@@ -16818,11 +16818,14 @@ window.addEventListener('blur',function(){pinchReset(true);});
 
 /* ================= FULLSCREEN =================
    Menu + pause carry a prominent button, the phone HUD a small toggle
-   beside Pause. Entering requests fullscreen on the document element and
-   tries to lock landscape (phones); leaving unlocks. Where the browser
-   has no element fullscreen (iPhone Safari) or blocks it (embedded
-   frame), a toast explains the Add to Home Screen route instead. */
-var _fsWantLock=false,_fsToastTimer=null;
+   beside Pause. Entering requests fullscreen on the document element
+   ONLY — it never locks orientation: portrait and landscape both work,
+   in the browser and in the installed app. Leaving fullscreen also
+   releases any orientation lock an older version may have left behind.
+   Where the browser has no element fullscreen (iPhone Safari) or
+   blocks it (embedded frame), a toast explains the Add to Home
+   Screen route instead. */
+var _fsToastTimer=null;
 function fsElement(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
 function fsStandalone(){
   try{return !!(navigator.standalone||
@@ -16853,13 +16856,16 @@ function syncFsUI(){
   if(hb){hb.setAttribute('aria-pressed',(on||alone)?'true':'false');
     hb.setAttribute('aria-label',on?'Exit fullscreen':'Toggle fullscreen');}
 }
-function fsLockLandscape(){
-  /* Owner fix: NO orientation lock. The installed app must work in
-     portrait AND landscape — forcing landscape trapped phone players
-     sideways. Fullscreen never touches orientation now. */
-}
 function fsUnlockOrientation(){
-  try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
+  /* Release any orientation lock a previous build may have applied, so
+     the installed app rotates freely. This only ever UNLOCKS — nothing
+     in the game locks orientation. */
+  try{
+    if(screen.orientation&&screen.orientation.unlock){
+      var p=screen.orientation.unlock();
+      if(p&&p.catch)p.catch(function(){});
+    }
+  }catch(e){}
 }
 function toggleFullscreen(){
   audio();buzz(10);
@@ -16868,7 +16874,6 @@ function toggleFullscreen(){
     return;
   }
   if(fsElement()){
-    _fsWantLock=false;
     try{
       var ex=document.exitFullscreen||document.webkitExitFullscreen;
       if(ex){var pr=ex.call(document);if(pr&&pr.catch)pr.catch(function(){});}
@@ -16884,21 +16889,21 @@ function toggleFullscreen(){
       :'This browser will not hand over the whole screen here. Open the game in its own browser tab, or Add to Home Screen, for true fullscreen.');
     return;
   }
-  _fsWantLock=PHONE||!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
   try{
     var el=document.documentElement;
     var req=el.requestFullscreen||el.webkitRequestFullscreen;
     var pr2=req.call(el);
+    /* No orientation lock on entry — the player keeps whatever way
+       they are holding the phone. Also clear any stale lock. */
+    fsUnlockOrientation();
     if(pr2&&pr2.then){
-      pr2.then(function(){if(_fsWantLock){fsLockLandscape();_fsWantLock=false;}})
+      pr2.then(function(){fsUnlockOrientation();})
          .catch(function(){
-           _fsWantLock=false;
            fsToast('Fullscreen was blocked here. Open the game in its own browser tab, or Add to Home Screen, to take the whole display.');
          });
     }
-    /* webkit-prefixed path returns no promise: fullscreenchange locks */
+    /* webkit-prefixed path returns no promise: fullscreenchange syncs UI */
   }catch(e){
-    _fsWantLock=false;
     fsToast('Fullscreen was blocked here. Open the game in its own browser tab, or Add to Home Screen, to take the whole display.');
   }
 }
@@ -16908,8 +16913,7 @@ function toggleFullscreen(){
 });
 function onFullscreenChange(){
   var on=!!fsElement();
-  if(on&&_fsWantLock){fsLockLandscape();_fsWantLock=false;}
-  if(!on){_fsWantLock=false;fsUnlockOrientation();}
+  if(!on)fsUnlockOrientation();
   syncFsUI();
   /* geometry + zoom recalc for the new viewport (chrome animates, so
      re-measure a few times); stale fingers never jump the camera */
