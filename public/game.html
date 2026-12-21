@@ -292,9 +292,7 @@
   #objSheet .osBtns{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
   #objSheet button,.chatChip{background:rgba(58,44,16,.9);border:1px solid #c9a227;color:#ffe9a8;
     border-radius:8px;min-height:40px;padding:5px 12px;font-size:12.5px}
-  #tutSkip{position:fixed;z-index:17;right:8px;top:126px;min-height:38px;padding:5px 13px;border-radius:999px;
     background:rgba(12,17,10,.78);border:1.5px solid rgba(232,193,90,.75);color:#ffe9a8;font-size:12.5px;font-weight:700}
-  body:not(.phone) #tutSkip{top:14px;right:190px}
   #chatBtn{position:fixed;z-index:16;left:8px;top:176px;
     width:44px;height:36px;min-height:36px;border-radius:999px;background:rgba(12,17,10,.78);
     border:1.5px solid rgba(232,193,90,.7);color:#ffe9a8;font-size:11.5px;font-weight:800;padding:0}
@@ -325,7 +323,7 @@
   .buildVer{margin:2px 0 0;font-size:12px;font-weight:800;letter-spacing:.08em;color:#e8c15a;text-align:center}
   #audioState{font-size:12px;color:#b9ac84}
   #advShow.unread{box-shadow:0 0 0 3px #e5484d,0 8px 22px rgba(0,0,0,.6)}
-  #chatBtn.hidden,#tutSkip.hidden,#objSheet.hidden,#chatPanel.hidden,#promoBtn.hidden{display:none!important}
+  #chatBtn.hidden,#objSheet.hidden,#chatPanel.hidden,#promoBtn.hidden{display:none!important}
   #promoBtn{position:fixed;z-index:16;left:8px;top:224px;min-height:40px;padding:5px 13px;border-radius:999px;border:1.5px solid #ffd76a;background:rgba(74,56,8,.92);color:#ffe9a8;font:800 13px Manrope,system-ui,sans-serif;cursor:pointer}
   body.phone.landscape #promoBtn{top:170px}
   body:not(.phone) #promoBtn{left:12px;top:auto;bottom:calc(300px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -374,7 +372,6 @@
     bottom:calc(12px + var(--safeB));width:auto;max-width:none;max-height:62vh;overflow-y:auto;touch-action:pan-y}
   body.phone #advisor.sheet .ask{min-height:48px;font-size:14px}
   body.phone #advisor.sheet .advMini{min-height:48px;min-width:56px;font-size:12px}
-  body.phone #tutSkip{right:calc(8px + var(--safeR));top:calc(112px + var(--safeT));min-height:48px;font-size:12.5px}
   body.phone #stickGhost{left:calc(16px + var(--safeL));bottom:calc(64px + var(--safeB))}
   /* --- build mode: dedicated, combat hidden except Dash above tray --- */
   body.phone.building #btnAtk,body.phone.building .abilBtn,body.phone.building #btnUlt,
@@ -493,7 +490,6 @@
   body.phone.landscape #chatBtn{top:calc(192px + var(--safeT))}
   body.phone.landscape #promoBtn{top:calc(248px + var(--safeT))}
   body.phone.landscape #advisor{top:calc(82px + var(--safeT));width:min(340px,calc(100vw - 160px));max-width:min(340px,calc(100vw - 160px))}
-  body.phone.landscape #tutSkip{top:calc(108px + var(--safeT))}
   body.phone.landscape #btnAtk{bottom:calc(14px + var(--safeB))}
   body.phone.landscape #btnDash{right:calc(92px + var(--safeR));bottom:calc(12px + var(--safeB))}
   body.phone.landscape #ordersBtn{bottom:calc(96px + var(--safeB))}
@@ -530,12 +526,10 @@
   body.phone #promoBtn{top:calc(204px + var(--safeT));background:rgba(74,56,8,.8)}
   body.phone #advisor{top:calc(82px + var(--safeT));width:min(232px,calc(100vw - 132px));
     max-width:min(232px,calc(100vw - 132px));background:rgba(8,12,7,.45)}
-  body.phone #tutSkip{top:calc(116px + var(--safeT))}
   body.phone.landscape #chatBtn{top:calc(136px + var(--safeT))}
   body.phone.landscape #promoBtn{top:calc(192px + var(--safeT))}
   body.phone.landscape #advisor{top:calc(82px + var(--safeT));width:min(272px,calc(100vw - 200px));
     max-width:min(272px,calc(100vw - 200px))}
-  body.phone.landscape #tutSkip{top:calc(116px + var(--safeT))}
   body.phone.landscape #stickGhost{bottom:calc(24px + var(--safeB))}
   /* HUD budget: translucent chrome, combat fades DOM chrome (no reflow) */
   body.phone .tbtn{background:rgba(16,22,14,.34);border-color:rgba(247,236,208,.45);
@@ -663,7 +657,6 @@
   </div>
 </div>
 <div id="objSheet" class="hidden"></div>
-<button id="tutSkip" class="hidden">Skip tutorial</button>
 <div id="touchUI" class="hidden">
   <div id="stickGhost"></div>
   <div id="stick"><div id="nub"></div></div>
@@ -694,7 +687,7 @@
   <div class="panel">
     <h1>Scholar's Mate</h1>
     <p class="sub">A chess kingdom hack-and-slash</p>
-    <p class="buildVer"><span id="buildVer">v2026.12.20-audiotidy</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.20-harvest</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <p class="story">You are White's champion — but not alone. Your <b>three hero companions</b> fight beside you with the same piece-pattern brains as the enemy, and <b>creep waves march three lanes</b> between the castles, clashing under <b>towers, barracks, shrines and gates</b> that both teams attack and defend. Black fields far more pieces than you; your team holds the lanes, <i>you</i> tip them. Capture districts for buffs, destroy his barracks, and bring down <b>both guard towers and the Black Queen</b> to break the King's shield and gate — then checkmate the King — and don't let your own castle fall.</p>
     <details class="acc" id="idAcc"><summary>Name &amp; world seed</summary>
@@ -738,10 +731,10 @@
     </details>
     <p id="rotateHint">↻ Landscape gives you the widest view of the board.<button id="rotateOk">Got it</button></p>
     <details class="acc" id="howAcc"><summary>How to play</summary>
-    <p id="touchHow"><b>Left thumb</b> moves (joystick appears where it lands) · <b>Slash</b> hold to attack — you auto-face the nearest enemy · <b>Dash</b> has 2 charges — the middle of the dash is invincible (En Passant), the tail can be hit; <b>CHECK</b> docks above Slash when the ultimate is ready · <b>Orders</b> opens Team stance (Follow / Push / Defend), Ping (then tap the board), Build, and Recall (channels home) · tap the <b>minimap</b>, the <b>Bishop</b>, or <b>Chat</b> (type orders like “push mid”) for more. In <b>Build</b>, drag anywhere on the board — the ghost floats above your thumb — then Confirm. Resources ride the objective tracker; the objective tracker (top-left) always shows what to do next, the King-shield checklist, and an arrow to the target — tap it for detail. Tap <b>Chat</b> to type orders to the Bishop and he commands your heroes. The board sits in a <b>4× outer kingdom</b>: cobbled <b>King's Roads</b> run 35% faster, <b>wayshrines</b> carry you around the ring (stand at one, Orders → <b>Recall</b>), and tapping the expanded <b>minimap</b> flips Kingdom/Board views. <b>Pinch</b> two fingers on the empty board to zoom — your joystick, Slash and build ghost keep working through it · tap <b>Fullscreen</b> (menu, pause, or the corners button beside Pause) to take the whole screen. Name + world seed live on the menu.</p>
+    <p id="touchHow"><b>Left thumb</b> moves (joystick appears where it lands) · <b>Slash</b> hold to attack — you auto-face the nearest enemy · <b>Dash</b> has 2 charges — the middle of the dash is invincible (En Passant), the tail can be hit; <b>CHECK</b> docks above Slash when the ultimate is ready · <b>Orders</b> opens Team stance (Follow / Push / Defend), Ping (then tap the board), Build, and Recall (channels home) · tap the <b>minimap</b>, the <b>Bishop</b>, or <b>Chat</b> (type orders like “push mid”) for more. In <b>Build</b>, drag anywhere on the board — the ghost floats above your thumb — then Confirm. Resources ride the objective tracker — slash <b>trees</b> for Timber, <b>rocks and enemy structures</b> for Marble, raid <b>village buildings</b> for all three (districts and carts pay on top); the objective tracker (top-left) always shows what to do next, the King-shield checklist, and an arrow to the target — tap it for detail. Tap <b>Chat</b> to type orders to the Bishop and he commands your heroes. The board sits in a <b>4× outer kingdom</b>: cobbled <b>King's Roads</b> run 35% faster, <b>wayshrines</b> carry you around the ring (stand at one, Orders → <b>Recall</b>), and tapping the expanded <b>minimap</b> flips Kingdom/Board views. <b>Pinch</b> two fingers on the empty board to zoom — your joystick, Slash and build ghost keep working through it · tap <b>Fullscreen</b> (menu, pause, or the corners button beside Pause) to take the whole screen. Name + world seed live on the menu.</p>
     </details>
     <p class="how"><b>Move</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> &nbsp; <b>Aim</b> mouse &nbsp; <b>Slash</b> hold left mouse &nbsp; <b>Dash</b> <kbd>Space</kbd> (2 charges, i-frames mid-dash) &nbsp; <b>CHECK ult</b> <kbd>V</kbd> &nbsp; <b>Recall</b> <kbd>T</kbd> &nbsp; <b>Abilities</b> <kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd><kbd>F</kbd> &nbsp; <b>Team stance</b> <kbd>C</kbd> (Follow / Push / Defend) &nbsp; <b>Build</b> <kbd>B</kbd> (walls drag in a line, right-click structures for orders) &nbsp; <b>Emergency barricade</b> <kbd>X</kbd> &nbsp; <b>Ping team</b> <kbd>Alt</kbd>+click &nbsp; <b>Pause</b> <kbd>P</kbd> &nbsp; <b>Mute</b> <kbd>M</kbd> &nbsp; <b>Bishop</b> <kbd>Shift</kbd>+<kbd>B</kbd> &nbsp; <b>Graphics</b> <kbd>G</kbd><br>
-    Every black piece fights the way it moves: knights leap in an <b>L</b>, bishops snipe on <b>diagonals</b>, rooks charge down <b>ranks and files</b>. Watch the telegraphs, dash through the gaps, and don't get surrounded. Towers shred heroes who dive without creeps — push with your wave. <b>Defense:</b> Marble/Timber/Tribute fund walls, chess-geometry towers and traps on claimed ground; carts deliver income and raiders hunt them. Black answers with a Siege Director — Probe at 5:30, Siege at 9:00, Night Assault at 13:00, forecast 75s ahead. Turtling starves. If you fall, you respawn at the White fountain; if the White Castle falls, the run is over. On touch: left thumb moves, buttons slash and dash. <b>The kingdom:</b> the 8×8 board sits inside a 4× outer ring — ring districts, keeps and elite dens wait beyond the gold rim. <b>King's Roads</b> (the cobbled grid) carry you 35% faster; <b>wayshrines</b> channel you around the ring with <kbd>T</kbd>. <kbd>N</kbd> flips the minimap between Kingdom and Board. Your <b>name</b> and <b>world seed</b> are set on the menu — same seed, same kingdom, ready to share.</p>
+    Every black piece fights the way it moves: knights leap in an <b>L</b>, bishops snipe on <b>diagonals</b>, rooks charge down <b>ranks and files</b>. Watch the telegraphs, dash through the gaps, and don't get surrounded. Towers shred heroes who dive without creeps — push with your wave. <b>Defense:</b> Marble/Timber/Tribute fund walls, chess-geometry towers and traps on claimed ground — slash <b>trees</b> for Timber, <b>rocks and enemy structures</b> for Marble, raid <b>village buildings</b> for all three; captured districts and carts deliver income on top, and raiders hunt the carts. Black answers with a Siege Director — Probe at 5:30, Siege at 9:00, Night Assault at 13:00, forecast 75s ahead. Turtling starves. If you fall, you respawn at the White fountain; if the White Castle falls, the run is over. On touch: left thumb moves, buttons slash and dash. <b>The kingdom:</b> the 8×8 board sits inside a 4× outer ring — ring districts, keeps and elite dens wait beyond the gold rim. <b>King's Roads</b> (the cobbled grid) carry you 35% faster; <b>wayshrines</b> channel you around the ring with <kbd>T</kbd>. <kbd>N</kbd> flips the minimap between Kingdom and Board. Your <b>name</b> and <b>world seed</b> are set on the menu — same seed, same kingdom, ready to share.</p>
   </div>
 </div>
 
@@ -805,6 +798,7 @@
     </div>
     <div class="qrow"><span>Tutorial</span>
       <button class="qbtn" id="tutPauseBtn">Tutorial: On</button>
+      <button class="qbtn" id="tutSkipPauseBtn">Skip tutorial</button>
       <button class="qbtn" id="tutReplayBtn">Replay tutorial</button>
     </div>
     <div class="volRow" id="volRow"></div>
@@ -813,7 +807,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.20-audiotidy</p>
+    <p class="buildVer" id="pauseVer">v2026.12.20-harvest</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -1442,7 +1436,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.20-audiotidy';
+var BUILD_VER='v2026.12.20-harvest';
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -2291,6 +2285,7 @@ function maxTokens(team){
 }
 function buildWorld(){
   decor=[];obstacles=[];walls=[];
+  if(typeof HARV!=='undefined')HARV=[]; /* harvest timers reset with the world */
   var i,x,y;
   // forests & rocks, kept clear of castles / hill / spawn lanes
   for(i=0;i<1150;i++){
@@ -2306,8 +2301,10 @@ function buildWorld(){
         if(dist(x,y,ax+(bx-ax)*tt,ay+(by-ay)*tt)<150)return true;
       }return false;}))continue; /* lanes keep a clear corridor */
     var t=rng();
-    if(t<.72){decor.push({kind:'tree',x:x,y:y,r:26+rng()*26,s:rng()*10});obstacles.push({x:x,y:y+8,r:13});}
-    else if(t<.9){decor.push({kind:'rock',x:x,y:y,r:16+rng()*22,s:rng()*10});obstacles.push({x:x,y:y,r:18});}
+    if(t<.72){var td={kind:'tree',x:x,y:y,r:26+rng()*26,s:rng()*10};decor.push(td);
+      td.ob={x:x,y:y+8,r:13};obstacles.push(td.ob);}
+    else if(t<.9){var rd2={kind:'rock',x:x,y:y,r:16+rng()*22,s:rng()*10};decor.push(rd2);
+      rd2.ob={x:x,y:y,r:18};obstacles.push(rd2.ob);}
     else decor.push({kind:'bush',x:x,y:y,r:14+rng()*14,s:rng()*10});
   }
   // castle walls: rect segments with a gate gap
@@ -2353,8 +2350,9 @@ function buildWorld(){
         if(bdx<92&&bdx>-92&&bdy<92&&bdy>-92&&bdx*bdx+bdy*bdy<8464){clash=true;break clashLoop;}}}
     if(clash)continue;
     var fk=fillKinds[Math.floor(rng()*fillKinds.length)];
-    decor.push({kind:fk,x:x,y:y,r:fk==='tree'?24+rng()*24:13+rng()*16,s:rng()*10});
-    if(fk==='tree')obstacles.push({x:x,y:y+8,r:12});
+    var fd={kind:fk,x:x,y:y,r:fk==='tree'?24+rng()*24:13+rng()*16,s:rng()*10};
+    decor.push(fd);
+    if(fk==='tree'){fd.ob={x:x,y:y+8,r:12};obstacles.push(fd.ob);}
     if(rng()<.45)decor.push({kind:rng()<.5?'flowers':'bush',x:x+34+rng()*40,y:y+22+rng()*34,r:11+rng()*10,s:rng()*10});
   }
 }
@@ -2381,7 +2379,7 @@ function addBuilding(x,y,kind,districtId){
     roof:ROOFS[Math.floor(rng()*ROOFS.length)],seed:rng()*100,
     chimney:(kind==='smithy'||kind==='houses'||kind==='farm')};
   buildings.push(b);
-  if(kind!=='farmfield'&&kind!=='garden')obstacles.push({x:x,y:y+6,r:Math.max(b.w,b.h)*0.40});
+  if(kind!=='farmfield'&&kind!=='garden'){b.ob={x:x,y:y+6,r:Math.max(b.w,b.h)*0.40};obstacles.push(b.ob);}
   return b;
 }
 function buildAmbientTown(){
@@ -2975,6 +2973,7 @@ function collide(e){
     }
   }
   for(var i=0;i<nearObs.length;i++){var o=nearObs[i];
+    if(o.disabled)continue; /* felled tree / ruined house no longer blocks */
     if(o.struct&&!o.struct.alive)continue;
     var dx=e.x-o.x,dy=e.y-o.y,d2=dx*dx+dy*dy,rr=e.r*.7+o.r;
     if(d2<rr*rr){if(d2>0.01){var d=Math.sqrt(d2);e.x=o.x+dx/d*rr;e.y=o.y+dy/d*rr;}
@@ -3003,6 +3002,16 @@ function aimAngle(){
     }
     enemies.forEach(function(e){if(!e.dead)consider(e.x,e.y,e.r);});
     structures.forEach(function(s){if(s.alive&&s.team!=='white')consider(s.x,s.y,s.r);});
+    /* harvestables: slash auto-faces trees/rocks/houses, but enemies win ties */
+    function considerHarv(tx,ty,tr){
+      var dx=tx-P.x,dy=ty-P.y;if(dx>340||dx<-340||dy>340||dy<-340)return;
+      var d=Math.sqrt(dx*dx+dy*dy)-(tr||0);if(d>300)return;
+      var a=Math.atan2(dy,dx);
+      var cone=Math.abs(angDiff(a,P.face))<.52?0:260;
+      if(d+cone+170<bd){bd=d+cone+170;best={x:tx,y:ty};}
+    }
+    decor.forEach(function(d){if((d.kind==='tree'||d.kind==='rock')&&!d.fallen)considerHarv(d.x,d.y,d.r);});
+    buildings.forEach(function(b){if(!b.fallen&&typeof HARV_BUILDING_LOOT!=='undefined'&&HARV_BUILDING_LOOT[b.kind])considerHarv(b.x,b.y,Math.max(b.w,b.h)*.5);});
     if(best)return Math.atan2(best.y-P.y,best.x-P.x);
     return P.face;
   }
@@ -3039,8 +3048,240 @@ function playerHitArea(cx,cy,radius,amount,knock,arcDir,arc,kind){
       }
     }
   });
+  if(typeof harvestHitArea==='function'&&harvestHitArea(cx,cy,radius,arcDir,arc,amount))hitAny=true;
   return hitAny;
 }
+/* ================= HARVESTING: slash the kingdom for build resources =================
+   Trees -> Timber. Rocks + enemy structures -> Marble. Village buildings ->
+   Marble/Timber/Tribute in loot bursts as they come down. Captured districts
+   and delivery carts keep paying on top; harvesting is the active route so
+   building onto the castle never waits on passive income. Felled trees and
+   ruined houses regrow/rebuild over time. */
+var HARV=[]; /* only harvestables with live timers (shake/fall/respawn/repair) */
+var HARV_ID=1;
+var HARV_BUILDING_LOOT={
+  houses:{timber:28,tribute:20,marble:8},
+  market:{tribute:36,marble:12,timber:12},
+  smithy:{marble:28,tribute:12,timber:8},
+  chapel:{marble:24,tribute:20},
+  stables:{timber:24,marble:12},
+  barracks:{timber:20,marble:20,tribute:12},
+  farm:{timber:32,tribute:8}
+};
+var HARV_BUILDING_HP={houses:150,market:170,smithy:190,chapel:190,stables:170,barracks:210,farm:150};
+function harvInit(o,kind){
+  if(o.harvestKind)return o;
+  o.harvestKind=kind;o.harvestId=HARV_ID++;
+  o.maxHp=kind==='tree'?64+o.r*.6:kind==='rock'?96+o.r:(HARV_BUILDING_HP[o.kind]||160);
+  o.hp=o.maxHp;o.shakeT=0;o.fallen=false;o.respawnT=0;o.fallT=0;o.fallDir=1;
+  o.lootStage=0;o.lastHitAt=-99;o.playerHitAt=-99;o.orderedT=0;
+  return o;
+}
+function harvTrack(o){if(!o._harvTracked){o._harvTracked=true;HARV.push(o);}}
+function harvHintOnce(){
+  if(!DEF||DEF.harvestHint)return;DEF.harvestHint=true;
+  if(typeof sayAdvisor==='function')
+    sayAdvisor('<b>Resources, sire:</b> slash <b>trees</b> for Timber, <b>rocks and enemy structures</b> for Marble, raid <b>village buildings</b> for Marble, Timber and Tribute. Captured districts and carts pay on top — spend it building onto our castle ('+(PHONE?'Orders \u2192 Build':'press <b>B</b>')+').',
+      'good','harvest_hint',30,true);
+}
+/* floating +resource text, aggregated per source so chopping reads cleanly;
+   HUD counts (objective tracker + build tray) read DEF.res every frame */
+function harvestGain(res,amt,x,y,key){
+  if(!DEF||amt<=0)return 0;
+  var before=DEF.res[res];
+  defGain(res,amt);
+  var gained=Math.round(DEF.res[res]-before);
+  if(gained<=0){
+    if(runTime-(DEF.harvestFullAt||-99)>8){DEF.harvestFullAt=runTime;
+      floater(x,y-84,res.charAt(0).toUpperCase()+res.slice(1)+' full — spend it building','#ffd9d9',true);}
+    return 0;
+  }
+  harvHintOnce();
+  var label='+'+gained+' '+res.charAt(0).toUpperCase()+res.slice(1);
+  var col=res==='marble'?'#e8dfc4':res==='timber'?'#d8b36a':'#ffd76a';
+  var yOff=res==='timber'?-98:res==='marble'?-80:-62;
+  var fkey=(key||'harv')+':'+res,found=null;
+  for(var i=0;i<floaters.length;i++){
+    if(floaters[i].harvKey===fkey&&floaters[i].t<.85){found=floaters[i];break;}
+  }
+  if(found){found.amt+=gained;found.t=0;found.x=x;found.y=y+yOff;
+    found.text='+'+found.amt+' '+res.charAt(0).toUpperCase()+res.slice(1);}
+  else{
+    if(floaters.length>=40){
+      var idx=floaters.findIndex(function(f){return !f.big;});
+      floaters.splice(idx>=0?idx:0,1);
+    }
+    floaters.push({x:x,y:y+yOff,text:label,color:col,t:0,big:false,harvKey:fkey,amt:gained});
+  }
+  if(DEF.buildMode&&typeof defSyncUI==='function')defSyncUI();
+  return gained;
+}
+function harvChips(o){
+  if(o.harvestKind==='tree'){
+    burst(o.x,o.y-26,6,'#8a6a42',200,.45,3.6); /* wood chips */
+    burst(o.x,o.y-40,5,'#5d8a40',170,.55,4);   /* leaves */
+    if(typeof woodHit==='function')woodHit(o.x,o.y,.75);
+  }else if(o.harvestKind==='rock'){
+    burst(o.x,o.y-14,7,'#a8a8b0',210,.45,3.6);
+    burst(o.x,o.y-20,4,'#e8dfc4',260,.35,2.6);
+    if(typeof marbleHit==='function')marbleHit(.5,o.x,o.y);
+  }else{
+    burst(o.x,o.y-30,7,'#c9b995',200,.5,4.4);  /* plaster dust */
+    burst(o.x,o.y-46,5,o.roof||'#8a4a32',190,.5,4);
+    if(typeof woodHit==='function')woodHit(o.x,o.y,.9);
+    if(typeof marbleHit==='function')marbleHit(.35,o.x,o.y);
+  }
+}
+function harvFall(o){
+  o.fallen=true;o.hp=0;o.fallT=0;
+  o.respawnT=o.harvestKind==='tree'?70:o.harvestKind==='rock'?85:
+    (typeof buildingState==='function'&&buildingState(o)==='white'?80:110);
+  if(o.ob)o.ob.disabled=true;
+  navDirty=true;
+  if(o.harvestKind==='tree'){
+    burst(o.x,o.y-34,26,'#5d8a40',260,.8,5);
+    burst(o.x,o.y-16,14,'#8a6a42',220,.6,4.4);
+    harvestGain('timber',6,o.x,o.y,'tree'+o.harvestId);
+    floater(o.x,o.y-126,'Tree felled','#d8b36a',true);
+  }else if(o.harvestKind==='rock'){
+    burst(o.x,o.y-12,24,'#9a9aa2',280,.7,5);
+    harvestGain('marble',6,o.x,o.y,'rock'+o.harvestId);
+    floater(o.x,o.y-112,'Rock split','#e8dfc4',true);
+  }else{
+    burst(o.x,o.y-26,34,'#c9b995',300,.9,6);
+    burst(o.x,o.y-44,16,o.roof||'#8a4a32',250,.8,5);
+    for(var i=0;i<5;i++)particles.push({smoke:true,x:o.x+(rng()*60-30),y:o.y-30-rng()*30,
+      vx:ENV.wind.x*.6+(rng()-.5)*30,vy:-28-rng()*26,t:0,life:2.2+rng(),
+      color:'rgba(140,128,110,.55)',size:11+rng()*10});
+    floater(o.x,o.y-132,'Village building razed — loot taken','#ffd76a',true);
+    if(typeof auCoin==='function')auCoin();
+  }
+  if(P&&dist(o.x,o.y,P.x,P.y)<700)cam.shake=Math.max(cam.shake,3.5);
+  if(typeof sfx!=='undefined'&&sfx.slam&&P&&dist(o.x,o.y,P.x,P.y)<900)sfx.slam();
+}
+function damageHarvestable(o,amount,byPlayer,dirX){
+  if(!o||o.fallen||state!=='playing')return false;
+  harvInit(o,o.kind==='tree'?'tree':o.kind==='rock'?'rock':'building');
+  o.hp-=amount;o.shakeT=.3;o.lastHitAt=runTime;
+  if(byPlayer)o.playerHitAt=runTime;
+  if(dirX)o.fallDir=dirX<0?-1:1;
+  harvTrack(o);
+  harvChips(o);
+  if(o.harvestKind==='tree'){
+    harvestGain('timber',clamp(Math.round(amount*.26),3,9),o.x,o.y,'tree'+o.harvestId);
+  }else if(o.harvestKind==='rock'){
+    harvestGain('marble',clamp(Math.round(amount*.2),3,7),o.x,o.y,'rock'+o.harvestId);
+  }else{
+    /* loot bursts at 75/50/25/0% standing; our own villages pay half */
+    var own=typeof buildingState==='function'&&buildingState(o)==='white';
+    if(own&&byPlayer&&DEF&&!DEF.harvestOwnWarned){
+      DEF.harvestOwnWarned=true;
+      if(typeof sayAdvisor==='function')
+        sayAdvisor('<b>Requisitioning our own village</b> — half loot, and they rebuild. Enemy and neutral villages pay in full.','info','harvest_own',30,true);
+    }
+    var stage=Math.min(4,Math.floor((1-Math.max(o.hp,0)/o.maxHp)*4));
+    var loot=HARV_BUILDING_LOOT[o.kind]||{};
+    while(o.lootStage<stage){
+      o.lootStage++;
+      Object.keys(loot).forEach(function(res){
+        harvestGain(res,Math.max(1,Math.floor(loot[res]/4*(own?.5:1))),o.x,o.y,'bld'+o.harvestId);
+      });
+      burst(o.x,o.y-52,12,'#ffd76a',240,.6,4.4);
+      if(typeof auCoin==='function')auCoin();
+    }
+  }
+  if(o.hp<=0)harvFall(o);
+  return true;
+}
+function harvestHitArea(cx,cy,radius,arcDir,arc,amount){
+  var hit=false;
+  function inArc(tx,ty,d){
+    if(arcDir===undefined||d<86)return true;
+    return Math.abs(angDiff(Math.atan2(ty-cy,tx-cx),arcDir))<arc/2;
+  }
+  for(var i=0;i<decor.length;i++){
+    var d=decor[i];
+    if((d.kind!=='tree'&&d.kind!=='rock')||d.fallen)continue;
+    var dx=d.x-cx,dy=d.y-cy;
+    if(dx>radius+80||dx<-radius-80||dy>radius+80||dy<-radius-80)continue;
+    var dd=Math.sqrt(dx*dx+dy*dy);
+    if(dd<radius+d.r+18&&inArc(d.x,d.y,dd)){
+      if(damageHarvestable(d,amount,true,dx))hit=true;
+    }
+  }
+  for(var j=0;j<buildings.length;j++){
+    var b=buildings[j];
+    if(b.fallen||!HARV_BUILDING_LOOT[b.kind])continue;
+    var bx=b.x-cx,by=b.y-cy;
+    if(bx>radius+130||bx<-radius-130||by>radius+130||by<-radius-130)continue;
+    var bd=Math.sqrt(bx*bx+by*by);
+    if(bd<radius+Math.max(b.w,b.h)*.52&&inArc(b.x,b.y,bd)){
+      if(damageHarvestable(b,amount,true,bx))hit=true;
+    }
+  }
+  return hit;
+}
+function harvestTick(dt){
+  for(var i=HARV.length-1;i>=0;i--){
+    var o=HARV[i];
+    o.shakeT=Math.max(0,(o.shakeT||0)-dt);
+    o.orderedT=Math.max(0,(o.orderedT||0)-dt);
+    if(o.fallen){
+      o.fallT+=dt;o.respawnT-=dt;
+      if(o.respawnT<=0){
+        var blocked=structures.some(function(s){
+          return s.alive&&dist(s.x,s.y,o.x,o.y)<(o.harvestKind==='building'?115:72);});
+        if(blocked){o.respawnT=12;} /* a fortification stands there now: wait */
+        else{
+          o.fallen=false;o.hp=o.maxHp;o.lootStage=0;
+          if(o.ob)o.ob.disabled=false;
+          navDirty=true;
+          if(P&&dist(o.x,o.y,P.x,P.y)<1100)
+            burst(o.x,o.y-24,16,o.harvestKind==='tree'?'#7da855':'#c9b995',190,.6,4.4);
+          o._harvTracked=false;HARV.splice(i,1);
+        }
+      }
+      continue;
+    }
+    /* untouched harvestables mend/regrow; loot stages only reset at full */
+    if(runTime-o.lastHitAt>15&&o.hp<o.maxHp){
+      o.hp=Math.min(o.maxHp,o.hp+o.maxHp*.02*dt);
+      if(o.hp>=o.maxHp){o.lootStage=0;o._harvTracked=false;HARV.splice(i,1);continue;}
+    }
+    /* hero companions help chop what you are chopping (or were ordered to),
+       when no fight needs them — the player still does the main work */
+    if((o.harvestKind==='tree'||o.harvestKind==='rock')&&
+       (runTime-o.playerHitAt<5||o.orderedT>0)){
+      for(var a=0;a<allies.length;a++){
+        var h=allies[a];
+        if(h.role!=='hero'||h.dead||h.retreating)continue;
+        if(dist(h.x,h.y,o.x,o.y)>205)continue;
+        if(h.foe&&typeof foeValid==='function'&&foeValid(h.foe)&&dist(h.x,h.y,h.foe.x,h.foe.y)<430)continue;
+        var danger=false;
+        for(var e=0;e<enemies.length;e++){
+          if(!enemies[e].dead&&enemies[e].alert&&dist(h.x,h.y,enemies[e].x,enemies[e].y)<380){danger=true;break;}
+        }
+        if(danger)continue;
+        h.harvestCd=(h.harvestCd||0)-dt;
+        if(h.harvestCd<=0){
+          h.harvestCd=1.15;
+          h.face=Math.atan2(o.y-h.y,o.x-h.x);
+          slashTrail.push({x:h.x,y:h.y,dir:h.face,range:h.r*3.2,arc:1.6,t:0,ally:true});
+          if(slashTrail.length>14)slashTrail.shift();
+          damageHarvestable(o,11,false,o.x-h.x);
+          if(o.fallen)break;
+        }
+      }
+    }
+  }
+}
+function harvBar(x,y,w,frac){
+  ctx.fillStyle='rgba(10,12,8,.72)';
+  ctx.fillRect(x-w/2-1,y-1,w+2,7);
+  ctx.fillStyle=frac>.5?'#9fe8a8':frac>.25?'#ffd76a':'#ff9a6a';
+  ctx.fillRect(x-w/2,y,Math.max(0,w*frac),5);
+}
+
 function doSlash(fromBuffer){
   if(P.dead||state!=='playing')return;
   if(P.recalling)cancelRecall('moved');
@@ -4037,6 +4278,7 @@ function buildNavGrid(){
       outer:for(var ax=ogx-1;ax<=ogx+1;ax++)for(var ay=ogy-1;ay<=ogy+1;ay++){
         var cell=obstacleGrid[ax+','+ay];if(!cell)continue;
         for(var i=0;i<cell.length;i++){var o=cell[i];
+          if(o.disabled)continue;
           if(o.struct&&!o.struct.alive)continue;
           var odx=x-o.x,ody=y-o.y,orr=o.r+24;
           if(odx<orr&&odx>-orr&&ody<orr&&ody>-orr&&odx*odx+ody*ody<orr*orr){blocked=1;break outer;}}
@@ -4291,6 +4533,10 @@ function damageStructure(s,amount,attacker){
   if(attacker&&attacker.cartBuffT>0)amount*=1.3;
   if(attacker&&attacker.siegeKind==='ram'&&typeof woodHit==='function'&&dist(s.x,s.y,P.x,P.y)<1100){woodHit(s.x,s.y,1.3);auPartial(72,.4,.14,{x:s.x,y:s.y,slideTo:44});}
   s.hp-=amount;s.flash=.15;s.underAttackT=7;s.lastAttackT=runTime;s.lastAttacker=attacker||null;
+  if(s.team==='black'&&attacker===P&&typeof harvestGain==='function'&&runTime-(s.harvestChipAt||-99)>.25){
+    s.harvestChipAt=runTime; /* chipping Marble off enemy stonework */
+    harvestGain('marble',2,s.x,s.y-30,'struct'+s.id);
+  }
   if(attacker===P)P.towerAggroT=3;
   if(dist(s.x,s.y,cam.x,cam.y)<900){
     burst(s.x,s.y-30,5,s.team==='white'?'#d8cba8':'#55555f',170,.45,5);
@@ -4323,6 +4569,12 @@ function destroyStructure(s,attacker){
   if(s.defKind){defOnDestroy(s,attacker);checkGate();return;}
   if(s.kind==='tower'||s.kind==='guard')towersDown[s.team]++;
   if(s.kind==='barracks')barracksDown[s.team]++;
+  if(s.team==='black'&&s.kind!=='castle'&&(attacker===P||(attacker&&attacker.team==='white'))&&typeof harvestGain==='function'){
+    var structLoot={tower:[20,14],guard:[26,18],barracks:[22,16],gate:[18,12],shrine:[14,10]}[s.kind]||[14,10];
+    harvestGain('marble',structLoot[0],s.x,s.y-40,'struct'+s.id);
+    harvestGain('tribute',structLoot[1],s.x,s.y-40,'struct'+s.id);
+    burst(s.x,s.y-30,22,'#e8dfc4',260,.7,5);
+  }
   var byPlayerTeam=attacker===P||(attacker&&attacker.team==='white');
   if(s.team==='black'&&byPlayerTeam)score+=s.kind==='barracks'?900:s.kind==='guard'?800:650;
   if(s.team==='white'&&s.kind!=='castle')spawnCrew(s.x-260,s.y+220,s,null);
@@ -5136,16 +5388,16 @@ function tutStart(fromStep){
   TUT.roadSeen=false;TUT.slashed=false;TUT.dashThrough=false;TUT.built=false;
   TUT.stanceSeen=false;TUT.granted=false;TUT.escCount=0;
   tutSetupStep();
-  var b=document.getElementById('tutSkip');if(b)b.classList.remove('hidden');
+  if(typeof syncSettingsUI==='function')syncSettingsUI();
 }
 function tutEnd(done,msg){
   TUT.active=false;TUT.objective=null;TUT.marker=null;
-  var b=document.getElementById('tutSkip');if(b)b.classList.add('hidden');
   if(done){tutorialDone=true;tutorialStepSaved=8;}
   saveSettings();
+  if(typeof syncSettingsUI==='function')syncSettingsUI();
   if(msg&&typeof sayAdvisor==='function')sayAdvisor(msg,'good','tut_end',5,true);
 }
-function tutSkip(){if(TUT.active)tutEnd(true,'Tutorial skipped. The tracker always shows what is next — replay it any time in Pause.');}
+function tutSkip(){if(TUT.active)tutEnd(true,'Tutorial skipped. The tracker always shows what is next — replay it any time in Pause \u2192 Gameplay.');}
 function tutSetupStep(){
   TUT.stepT=0;tutorialStepSaved=TUT.step;saveSettings();
   var touch=PHONE||touchMode;
@@ -5186,7 +5438,7 @@ function tutSetupStep(){
     if(!TUT.granted&&typeof DEF!=='undefined'&&DEF){DEF.res.marble+=30;DEF.res.timber+=40;TUT.granted=true;}
     TUT.marker={x:WHITE.x,y:WHITE.y-420};
     TUT.objective={title:'Build a palisade or turret',detail:touch?'Tap the hammer, drag on the board, Confirm.':'Press B, place a palisade or pawn turret, confirm.',target:TUT.marker};
-    tutSay('Starter Marble and Timber granted. '+(touch?'Tap the <b>hammer</b> and build.':'Press <b>B</b> and build.')+' Or skip — the tracker will remind you.');
+    tutSay('Starter Marble and Timber granted. '+(touch?'Tap the <b>hammer</b> and build.':'Press <b>B</b> and build.')+' Short on Timber or Marble? Slash trees and rocks, raid village buildings.');
   }else if(TUT.step===7){
     TUT.marker=null;
     TUT.objective={title:'Try stance and ping',detail:touch?'Stance button cycles Follow/Push/Defend. Ping sends heroes to a tap.':'C cycles Follow/Push/Defend. Alt-click pings heroes to a point.',target:null};
@@ -5327,7 +5579,7 @@ function bishopExecute(raw){
   var lane=laneFromText(t),tgt=targetFromText(t);
   function done(msg){chatLog('Bishop',msg);if(typeof sayAdvisor==='function')sayAdvisor('<b>Order received.</b> '+escHtml(msg),'good','chat_order',2,true);return true;}
   if(/\b(help|commands|what can)\b/.test(t)){
-    chatLog('Bishop','Try: push mid · defend castle · follow me · attack queen · focus towers · build walls here · repair · retreat · capture district · hold gate · guard economy.');
+    chatLog('Bishop','Try: push mid · defend castle · follow me · attack queen · focus towers · build walls here · harvest resources · repair · retreat · capture district · hold gate · guard economy.');
     return true;
   }
   if(/\b(retreat|fall back|run away|withdraw|regroup)\b/.test(t)){
@@ -5373,6 +5625,19 @@ function bishopExecute(raw){
     }
     TUT.built=true;
     return done('Build stance open — '+(DEF_DEFS[kind]?DEF_DEFS[kind].name:kind)+' selected. '+(PHONE?'Drag on the board, ghost above your thumb, Confirm.':'Click claimed ground to place.'));
+  }
+  if(/\b(harvest|chop|timber|marble|resources|wood|lumber)\b/.test(t)){
+    var ht=null,hd=1e18;
+    decor.forEach(function(d){
+      if((d.kind!=='tree'&&d.kind!=='rock')||d.fallen)return;
+      var dd=dist(P.x,P.y,d.x,d.y);if(dd<hd){hd=dd;ht=d;}
+    });
+    if(ht&&hd<1400){
+      harvInit(ht,ht.kind);ht.orderedT=25;harvTrack(ht);
+      heroesOrder(ht.x,ht.y,null);
+      return done('Heroes to the '+(ht.kind==='tree'?'trees — Timber for the castle walls':'rocks — Marble for the stonework')+'. Slash with them; village buildings and enemy structures pay Marble and Tribute too.');
+    }
+    return done('Slash trees for Timber, rocks and enemy structures for Marble, village buildings for all three. Captured districts and carts pay on top.');
   }
   if(/\b(push|attack|focus|hunt|kill|take|capture|go|march|charge|contest)\b/.test(t)){
     if(lane>=0&&!tgt)tgt=targetFromText(t);
@@ -5433,7 +5698,7 @@ function chatInit(){
     if(ev.key==='Enter'){ev.preventDefault();chatSend();}
     else if(ev.key==='Escape'){ev.preventDefault();chatOpen(false);inp.blur();}
   });
-  var chips=['Push mid','Defend castle','Follow me','Attack queen','Focus towers','Build walls here','Repair','Retreat'];
+  var chips=['Push mid','Defend castle','Follow me','Attack queen','Focus towers','Build walls here','Harvest resources','Repair','Retreat'];
   var chipBox=document.getElementById('chatChips');
   chips.forEach(function(c){
     var b=document.createElement('button');b.type='button';b.className='chatChip';b.textContent=c;
@@ -5544,7 +5809,7 @@ function startGame(){
   advEl.onclick=function(){if(!PHONE)advEl.classList.remove('compact');};
   showBanner('a1 \u2192 h8',(charName?charName+' marches. ':'')+(wantTut?'Calm opening. Follow the gold ring — the Bishop teaches as you play.':'Three lanes, a 4\u00d7 kingdom. Queen, towers, King.')+' Seed '+worldSeedCode+'.');
   if(DEF){DEF.buildMode=false;defSyncUI();}
-  setTimeout(function(){if(state==='playing'&&!TUT.active&&typeof sayAdvisor==='function')sayAdvisor('<b>Defense update:</b> '+(PHONE?'tap the hammer':'press <b>B</b>')+' to build on claimed ground. Marble, Timber, Tribute — the Probe comes at <b>5:30</b>. Fortify the castle or take a district first.','info','def_intro',30,true);},6500);
+  setTimeout(function(){if(state==='playing'&&!TUT.active&&typeof sayAdvisor==='function')sayAdvisor('<b>Defense update:</b> '+(PHONE?'tap the hammer':'press <b>B</b>')+' to build on claimed ground. Need resources? Slash <b>trees</b> for Timber, <b>rocks and enemy structures</b> for Marble, raid <b>village buildings</b> for all three — districts and carts pay on top. The Probe comes at <b>5:30</b>.','info','def_intro',30,true);},6500);
 }
 
 function update(dt){
@@ -5572,6 +5837,7 @@ function update(dt){
   updateWaves(dt);
   c4Update(dt);
   defUpdate(dt);
+  if(typeof harvestTick==='function')harvestTick(dt);
   rebuildSpatial();
   updateStructures(dt);
   allies.forEach(function(a){
@@ -6866,6 +7132,37 @@ function drawBuilding(b,vx,vy){
   var fadeBehind=P&&!P.dead&&Math.abs(P.x-b.x)<b.w*.62&&P.y<b.y+b.h*.42&&P.y>b.y-b.h*1.25;
   if(fadeBehind)ctx.globalAlpha=.55;
   var st=buildingState(b),w=b.w,h=b.h;
+  if(b.shakeT>0)x+=Math.sin(runTime*46+b.seed)*b.shakeT*13; /* harvest shake */
+  if(b.fallen){ /* razed village building: rubble, then scaffold as it rebuilds */
+    ctx.fillStyle='rgba(0,0,0,.42)';
+    ctx.beginPath();ctx.ellipse(x+8,y+h*.42,w*.58,h*.2,0,0,Math.PI*2);ctx.fill();
+    for(var rbi=0;rbi<9;rbi++){
+      var rbx=x+(hash2(b.seed,rbi)-.5)*w*.86,rby=y+h*.34-hash2(rbi,b.seed)*h*.3,
+          rbw=14+hash2(b.seed+rbi,3)*26,rbh=8+hash2(3,b.seed+rbi)*14;
+      ctx.fillStyle=rbi%3?'#8a7a66':'#6d5a44';
+      ctx.beginPath();
+      ctx.moveTo(rbx-rbw/2,rby);ctx.lineTo(rbx-rbw*.18,rby-rbh);
+      ctx.lineTo(rbx+rbw*.3,rby-rbh*.72);ctx.lineTo(rbx+rbw/2,rby);
+      ctx.closePath();ctx.fill();
+      ctx.strokeStyle='rgba(40,30,18,.55)';ctx.lineWidth=1.4;ctx.stroke();
+    }
+    ctx.strokeStyle='#5d4429';ctx.lineWidth=4;ctx.lineCap='round';
+    ctx.beginPath();
+    ctx.moveTo(x-w*.34,y+h*.4);ctx.lineTo(x-w*.08,y-h*.18);
+    ctx.moveTo(x+w*.3,y+h*.42);ctx.lineTo(x+w*.06,y-h*.1);
+    ctx.stroke();
+    if(b.respawnT<25){ /* rebuilding: timber scaffold rises first */
+      var sk=1-b.respawnT/25;
+      ctx.strokeStyle='rgba(122,90,56,.92)';ctx.lineWidth=3.4;
+      ctx.strokeRect(x-w/2,y+h*.5-h*1.05*sk,w,h*1.05*sk);
+      ctx.beginPath();
+      ctx.moveTo(x-w/2,y+h*.5);ctx.lineTo(x+w/2,y+h*.5-h*1.05*sk);
+      ctx.moveTo(x+w/2,y+h*.5);ctx.lineTo(x-w/2,y+h*.5-h*1.05*sk);
+      ctx.stroke();
+    }
+    if(fadeBehind)ctx.globalAlpha=1;
+    return;
+  }
   var ph=dayPhase(),sunX=ENV.sunDir.x*(34-ENV.sunElev*18);
   if(b.kind==='farmfield'){
     ctx.fillStyle=st==='black'?'rgba(74,64,40,.85)':'rgba(122,96,48,.85)';
@@ -7138,6 +7435,21 @@ function drawBuilding(b,vx,vy){
   [0,18,36,52].forEach(function(fo){ctx.fillStyle='#5d4429';ctx.fillRect(x+w*.58+fo-2,y+h*.36,5,26);});
   ctx.fillStyle=st==='black'?'#6d5a30':'#d8b95e';
   ctx.beginPath();ctx.ellipse(x+w*.72,y+h*.68,16,9,0,0,Math.PI*2);ctx.fill();
+  if(b.maxHp&&b.hp<b.maxHp){ /* harvest damage: scorch, cracks, hp bar */
+    var bfrac=clamp(b.hp/b.maxHp,0,1);
+    ctx.fillStyle='rgba(18,14,10,'+((1-bfrac)*.36)+')';
+    ctx.fillRect(x-w/2-4,y-h*.74,w+8,h*1.26);
+    if(bfrac<.65){
+      ctx.strokeStyle='rgba(12,10,8,.8)';ctx.lineWidth=1.8;
+      ctx.beginPath();
+      var bcx=x+(hash2(b.seed,11)-.5)*w*.5;
+      ctx.moveTo(bcx,y-h*.66);ctx.lineTo(bcx+9,y-h*.3);ctx.lineTo(bcx-6,y+h*.05);ctx.lineTo(bcx+8,y+h*.4);
+      ctx.moveTo(bcx-w*.3,y-h*.2);ctx.lineTo(bcx-w*.12,y+h*.16);
+      ctx.stroke();
+    }
+    if(runTime-(b.lastHitAt||-99)<6&&typeof harvBar==='function')
+      harvBar(x,y-h-16,Math.max(56,w*.72),bfrac);
+  }
   if(fadeBehind)ctx.globalAlpha=1;
 }
 function drawDistrictMarker(d,vx,vy){
@@ -7307,7 +7619,33 @@ function drawDecor(vx,vy,canopy){
       ctx.fillStyle='rgba(74,116,58,.65)';
       ctx.beginPath();ctx.ellipse(x+7,y-14,6,10,.4,0,Math.PI*2);ctx.fill();
     }else if(d.kind==='tree'){
-      if(!canopy){
+      if(d.shakeT>0)x+=Math.sin(runTime*46+d.s*7)*d.shakeT*13; /* harvest shake */
+      if(d.fallen){
+        if(!canopy){
+          ctx.fillStyle='rgba(24,22,48,.4)';
+          ctx.beginPath();ctx.ellipse(x+ENV.sunDir.x*d.r*.8,y+14,d.r*.9,d.r*.34,0,0,Math.PI*2);ctx.fill();
+          /* fallen trunk + fading canopy */
+          ctx.save();ctx.translate(x,y+8);ctx.rotate((d.fallDir||1)*.42);
+          ctx.fillStyle='#4a3520';ctx.fillRect(0,-5,d.r*2.1,10);
+          ctx.fillStyle='rgba(61,102,48,'+clamp(1-(d.fallT||0)/7,.22,.82)+')';
+          ctx.beginPath();ctx.ellipse(d.r*2.15,0,d.r*.95,d.r*.52,0,0,Math.PI*2);ctx.fill();
+          ctx.restore();
+          /* stump */
+          ctx.fillStyle='#5d4429';ctx.fillRect(x-7,y-2,14,16);
+          ctx.fillStyle='#c9a86a';ctx.beginPath();ctx.ellipse(x,y-2,7,3.4,0,0,Math.PI*2);ctx.fill();
+          ctx.strokeStyle='rgba(90,64,32,.8)';ctx.lineWidth=1.2;
+          ctx.beginPath();ctx.ellipse(x,y-2,4,1.9,0,0,Math.PI*2);ctx.stroke();
+        }else if(d.respawnT<18){ /* regrowing sapling */
+          var sk2=1-d.respawnT/18;
+          ctx.strokeStyle='#4a3520';ctx.lineWidth=3;
+          ctx.beginPath();ctx.moveTo(x,y+12);ctx.lineTo(x,y+12-(16+30*sk2));ctx.stroke();
+          ctx.fillStyle='rgba(93,138,64,.92)';
+          ctx.beginPath();ctx.arc(x,y-(14+32*sk2),7+17*sk2,0,Math.PI*2);ctx.fill();
+          ctx.fillStyle='rgba(125,168,85,.85)';
+          ctx.beginPath();ctx.arc(x-8*sk2,y-(8+24*sk2),5+11*sk2,0,Math.PI*2);ctx.fill();
+          ctx.beginPath();ctx.arc(x+8*sk2,y-(8+24*sk2),5+11*sk2,0,Math.PI*2);ctx.fill();
+        }
+      }else if(!canopy){
         ctx.fillStyle='rgba(24,22,48,.44)';
         ctx.beginPath();ctx.ellipse(x+ENV.sunDir.x*d.r*1.15,y+14+ENV.sunDir.y*10,d.r*1.02,d.r*.4,0,0,Math.PI*2);ctx.fill();
         ctx.fillStyle='rgba(0,0,0,.48)';
@@ -7365,17 +7703,41 @@ function drawDecor(vx,vy,canopy){
         ctx.fillStyle='rgba(255,240,180,'+(.16*ENV.sunIntensity)+')';
         ctx.beginPath();ctx.ellipse(x+sway-ENV.sunDir.x*d.r*.42,y-26-ENV.sunDir.y*d.r*.3,d.r*.52,d.r*.3,-.5,0,Math.PI*2);ctx.fill();
         if(fadeTree)ctx.globalAlpha=1;
+        if(d.maxHp&&d.hp<d.maxHp&&runTime-(d.lastHitAt||-99)<6&&typeof harvBar==='function')
+          harvBar(x,y-d.r*1.85,Math.max(44,d.r*1.3),clamp(d.hp/d.maxHp,0,1));
       }
     }else if(d.kind==='rock'&&!canopy){
+      if(d.shakeT>0)x+=Math.sin(runTime*46+d.s*7)*d.shakeT*11;
       ctx.fillStyle='rgba(0,0,0,.28)';
       ctx.beginPath();ctx.ellipse(x+8,y+d.r*.5,d.r,d.r*.4,0,0,Math.PI*2);ctx.fill();
-      var g2=ctx.createLinearGradient(x-d.r,y-d.r,x+d.r,y+d.r);
-      g2.addColorStop(0,'#9a9aa2');g2.addColorStop(.55,'#6d6d76');g2.addColorStop(1,'#45454e');
-      ctx.fillStyle=g2;
-      ctx.beginPath();
-      ctx.moveTo(x-d.r,y+d.r*.6);ctx.lineTo(x-d.r*.5,y-d.r*.7);ctx.lineTo(x+d.r*.3,y-d.r);
-      ctx.lineTo(x+d.r,y-d.r*.1);ctx.lineTo(x+d.r*.7,y+d.r*.6);ctx.closePath();ctx.fill();
-      ctx.strokeStyle='rgba(0,0,0,.3)';ctx.stroke();
+      if(d.fallen){ /* split rubble until the stone regrows */
+        for(var rki=0;rki<6;rki++){
+          var rkx=x+(hash2(d.s,rki)-.5)*d.r*1.7,rky=y+d.r*.34-hash2(rki,d.s)*d.r*.4,
+              rkw=8+hash2(d.s+rki,5)*15;
+          ctx.fillStyle=rki%2?'#7a7a84':'#5d5d66';
+          ctx.beginPath();ctx.arc(rkx,rky,rkw*.55,Math.PI,0);ctx.closePath();ctx.fill();
+        }
+      }else{
+        var g2=ctx.createLinearGradient(x-d.r,y-d.r,x+d.r,y+d.r);
+        g2.addColorStop(0,'#9a9aa2');g2.addColorStop(.55,'#6d6d76');g2.addColorStop(1,'#45454e');
+        ctx.fillStyle=g2;
+        ctx.beginPath();
+        ctx.moveTo(x-d.r,y+d.r*.6);ctx.lineTo(x-d.r*.5,y-d.r*.7);ctx.lineTo(x+d.r*.3,y-d.r);
+        ctx.lineTo(x+d.r,y-d.r*.1);ctx.lineTo(x+d.r*.7,y+d.r*.6);ctx.closePath();ctx.fill();
+        ctx.strokeStyle='rgba(0,0,0,.3)';ctx.stroke();
+        if(d.maxHp&&d.hp<d.maxHp){
+          var rfrac=clamp(d.hp/d.maxHp,0,1);
+          if(rfrac<.65){
+            ctx.strokeStyle='rgba(20,20,26,.75)';ctx.lineWidth=1.7;
+            ctx.beginPath();
+            ctx.moveTo(x-d.r*.2,y-d.r*.72);ctx.lineTo(x+d.r*.05,y-d.r*.2);ctx.lineTo(x-d.r*.16,y+d.r*.34);
+            ctx.moveTo(x+d.r*.34,y-d.r*.5);ctx.lineTo(x+d.r*.14,y+d.r*.1);
+            ctx.stroke();
+          }
+          if(runTime-(d.lastHitAt||-99)<6&&typeof harvBar==='function')
+            harvBar(x,y-d.r-15,Math.max(42,d.r*1.25),rfrac);
+        }
+      }
     }else if(d.kind==='bush'&&!canopy){
       var g3=ctx.createRadialGradient(x-6,y-8,3,x,y,d.r);
       g3.addColorStop(0,'#5d8a40');g3.addColorStop(1,'#33511f');
@@ -10714,7 +11076,7 @@ function defReset(){
     counterpushT:0,breachT:0,repairDiscountT:0,assign:{},shells:[],spawnQueue:[],flow:null,flowT:0,
     occupyPending:null,adapt:{towers:0,player:0,walls:0},scoutIntel:false,lastDistrictAt:0,
     assaultIdx:0,assault:null,forecastSaid:false,pathPreview:null,pathPreviewT:0,orderMode:'reserve',
-    ghostTouch:null,trayOpen:false,startedAt:runTime};
+    ghostTouch:null,trayOpen:false,startedAt:runTime,harvestHint:false,harvestOwnWarned:false,harvestFullAt:-99};
   defScheduleNext(0);
   if(typeof defSyncUI==='function')defSyncUI();
 }
@@ -10791,7 +11153,7 @@ function defValidate(kind,gx,gy,opts){
   for(var j=0;j<buildings.length;j++){var b=buildings[j];
     if(b.kind!=='farmfield'&&b.kind!=='garden'&&dist(x,y,b.x,b.y)<86)return bad('A building stands there');}
   for(var k=0;k<obstacles.length;k++){var o=obstacles[k];
-    if(!o.struct&&dist(x,y,o.x,o.y)<d.r*.7+o.r*.7)return bad('Blocked by terrain');}
+    if(!o.struct&&!o.disabled&&dist(x,y,o.x,o.y)<d.r*.7+o.r*.7)return bad('Blocked by terrain');}
   if(d.cap){var n=structures.filter(function(s2){return s2.alive&&s2.defKind===kind&&s2.team==='white';}).length;
     if(n>=d.cap)return bad(d.name+' limit reached ('+d.cap+')');}
   var foundations=structures.filter(function(s3){return s3.alive&&s3.defKind&&s3.team==='white'&&s3.building;}).length;
@@ -12679,11 +13041,6 @@ window.addEventListener('keydown',function(ev){
   if(k==='-'&&state==='playing'){customZoom=clamp(customZoom/1.06,.82,1.22);saveSettings();syncSettingsUI();return;}
   if(k==='0'&&state==='playing'){customZoom=1;saveSettings();syncSettingsUI();return;}
   if(k==='escape'&&state==='playing'&&typeof CHAT!=='undefined'&&CHAT.open){chatOpen(false);return;}
-  if(k==='escape'&&state==='playing'&&TUT.active){
-    TUT.escCount=(TUT.escCount||0)+1;
-    if(TUT.escCount>=2){tutSkip();return;}
-    floater(P.x,P.y-80,'Esc again to skip tutorial','#ffe9a8',true);return;
-  }
   if(k==='n'&&(state==='playing'||state==='paused')){
     mapMode=mapMode==='kingdom'?'board':'kingdom';miniCache.key='';saveSettings();syncSettingsUI();
     if(P&&state==='playing')floater(P.x,P.y-80,'Minimap: '+(mapMode==='board'?'Board a1–h8':'Kingdom 16×16'),'#f7ecd0',true);
@@ -13273,6 +13630,7 @@ function openPause(){
   document.getElementById('pauseOv').classList.remove('hidden');
   document.getElementById('touchUI').classList.add('hidden');
   var pn=document.getElementById('advisor');if(pn&&!advisor.sheetOpen)pn.classList.add('hidden');
+  if(typeof syncSettingsUI==='function')syncSettingsUI();
 }
 document.addEventListener('visibilitychange',function(){
   if(document.hidden&&state==='playing')openPause();
@@ -13757,6 +14115,11 @@ function syncSettingsUI(){
   document.body.classList.toggle('hiContrast',hiContrast);
   set('tutMenuBtn','Tutorial: '+(tutorialOn?'On':'Off'));
   set('tutPauseBtn','Tutorial: '+(tutorialOn?'On':'Off'));
+  var skb=document.getElementById('tutSkipPauseBtn');
+  if(skb){var tutActive=typeof TUT!=='undefined'&&TUT.active;
+    skb.disabled=!tutActive;
+    skb.textContent=tutActive?'Skip tutorial':'Skip tutorial (not running)';
+    skb.style.opacity=tutActive?'1':'.55';}
   var zr=document.getElementById('zoomRange');
   if(zr){zr.value=Math.round(customZoom*100);set('zoomLab',Math.round(customZoom*100)+'%');}
   var sr=document.getElementById('shakeRange');
@@ -13775,11 +14138,20 @@ var zoomReset=document.getElementById('zoomReset');
 if(zoomReset)zoomReset.onclick=function(){customZoom=1;saveSettings();syncSettingsUI();buzz(10);};
 ['tutMenuBtn','tutPauseBtn'].forEach(function(id){
   var b=document.getElementById(id);if(!b)return;
-  b.onclick=function(){tutorialOn=!tutorialOn;saveSettings();syncSettingsUI();buzz(10);};
+  b.onclick=function(){tutorialOn=!tutorialOn;
+    if(!tutorialOn&&typeof TUT!=='undefined'&&TUT.active)tutEnd(true);
+    saveSettings();syncSettingsUI();buzz(10);};
 });
 var promoBtnEl=document.getElementById('promoBtn');if(promoBtnEl)promoBtnEl.onclick=function(){audio();requestPromotion();};
-var tutSkipBtn=document.getElementById('tutSkip');
-if(tutSkipBtn)tutSkipBtn.onclick=function(){audio();tutSkip();};
+var tutSkipPauseBtn=document.getElementById('tutSkipPauseBtn');
+if(tutSkipPauseBtn)tutSkipPauseBtn.onclick=function(){
+  audio();
+  if(typeof TUT==='undefined'||!TUT.active){syncSettingsUI();return;}
+  tutSkip();
+  document.getElementById('pauseOv').classList.add('hidden');
+  if(touchMode||PHONE)document.getElementById('touchUI').classList.remove('hidden');
+  state='playing';showAdvisor(true);syncSettingsUI();buzz(10);
+};
 var tutReplayBtn=document.getElementById('tutReplayBtn');
 if(tutReplayBtn)tutReplayBtn.onclick=function(){
   tutorialDone=false;tutorialOn=true;tutorialStepSaved=0;saveSettings();syncSettingsUI();
@@ -13919,14 +14291,14 @@ function syncAccordions(){
     return row;
   }
   var groups=[
-    ['Run',[document.getElementById('pauseStats'),blockOf('#seedLab'),blockOf('#tutPauseBtn'),
+    ['Run',[document.getElementById('pauseStats'),blockOf('#seedLab'),
       document.getElementById('pauseVer')]],
     ['Display',[blockOf('.qsel'),blockOf('.hudSel'),blockOf('.plateSel'),blockOf('.fovSel'),
       blockOf('#zoomRange'),blockOf('#shakeRange'),
       btnRow(['tiltBtn','motionBtn','contrastBtn','fps30Btn'])]],
     ['Audio',[blockOf('#pauseAdvBtn'),document.getElementById('volRow'),blockOf('#soundBtn'),
       btnRow(['voicesBtn'])]],
-    ['Gameplay',[blockOf('.gsel'),btnRow(['hapticBtn']),
+    ['Gameplay',[blockOf('#tutPauseBtn'),blockOf('.gsel'),btnRow(['hapticBtn']),
       panel.querySelector('p.how:not(#pauseStats)')]]
   ];
   groups.forEach(function(g){
@@ -13970,8 +14342,6 @@ function frame(now){
     if(showP){_pb.textContent=PHONE?'Promote':'♛ Promote · '+xpNeed+' gold';
       _pb.style.cssText=PHONE?'display:block':
         'display:block;position:fixed;z-index:16;left:12px;top:auto;bottom:300px;min-height:42px;padding:5px 13px;border-radius:999px;border:1.5px solid #ffd76a;background:rgba(74,56,8,.94);color:#ffe9a8;font-weight:800;font-size:13px';}}
-  var _ts=document.getElementById('tutSkip');
-  if(_ts)_ts.classList.toggle('hidden',!(state==='playing'&&TUT.active));
   if(state!=='playing'&&typeof _pinch!=='undefined'&&(_pinch.pair||Object.keys(_pinch.pts).length))pinchReset(true);
   if(state!=='playing'){ /* chrome never bleeds through menu/pause/draft/end */
     var _cb2=document.getElementById('chatBtn');if(_cb2)_cb2.classList.add('hidden');
@@ -13986,16 +14356,12 @@ function frame(now){
       document.getElementById('advShow').classList.add('hidden');
     }
   }
-  if(state==='playing'){ /* Chat + Skip are always reachable in play */
+  if(state==='playing'){ /* Chat is always reachable in play; tutorial skip lives in Pause */
     if(PHONE)document.getElementById('touchUI').classList.remove('hidden');
     var _cb3=document.getElementById('chatBtn');
     if(_cb3){_cb3.classList.remove('hidden');
       _cb3.style.cssText=PHONE?'display:block':
         'display:block;position:fixed;z-index:16;left:12px;top:auto;bottom:252px;width:64px;height:44px;min-height:44px;border-radius:999px;background:rgba(12,17,10,.85);border:1.5px solid rgba(232,193,90,.8);color:#ffe9a8;font-size:12.5px;font-weight:800;padding:0';}
-    var _ts2=document.getElementById('tutSkip');
-    if(_ts2&&TUT.active){_ts2.classList.remove('hidden');
-      _ts2.style.cssText=PHONE?'display:block':
-        'display:block;position:fixed;z-index:17;right:190px;top:14px;min-height:44px;padding:5px 13px;border-radius:999px;background:rgba(12,17,10,.85);border:1.5px solid rgba(232,193,90,.85);color:#ffe9a8;font-size:12.5px;font-weight:700';}
   }
   var _bb=document.getElementById('beginBar');
   if(_bb)_bb.classList.toggle('hidden',state!=='menu');
