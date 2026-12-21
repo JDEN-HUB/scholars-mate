@@ -885,6 +885,7 @@
     </div>
     </details>
     <button class="big" id="startBtn">Begin the Campaign</button>
+    <button id="rpgBtn" type="button"><svg width="22" height="22" viewBox="0 0 24 24" style="vertical-align:-5px" aria-hidden="true"><path d="M12 2.2 20 5v6.1c0 5-3.4 9.3-8 10.7C7.4 20.4 4 16.1 4 11.1V5z" fill="#8fa1b8" stroke="#d8c690" stroke-width="1.5"/><path d="M12 5.4v12.8M7.2 8.4h9.6" stroke="#d8c690" stroke-width="1.3" fill="none"/></svg> RPG Mode — Emberfall Fields<small>Single-player RPG · own world · quests, stats, shield &amp; tall grass you can cut</small></button>
     <div id="coopPanel">
       <h3>Co-op — two champions, one kingdom</h3>
       <p><b>Host</b> and send your friend the room code, or enter their code to <b>join</b> as a hero companion with your name and piece above. Same seed, same kingdom — the host's board is the real one.</p>
@@ -919,6 +920,7 @@
 </div>
 
 <button class="big" id="beginBar">Begin the Campaign</button>
+<button id="rpgBar" type="button"><svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-4px" aria-hidden="true"><path d="M12 2.2 20 5v6.1c0 5-3.4 9.3-8 10.7C7.4 20.4 4 16.1 4 11.1V5z" fill="#8fa1b8" stroke="#d8c690" stroke-width="1.5"/><path d="M12 5.4v12.8M7.2 8.4h9.6" stroke="#d8c690" stroke-width="1.3" fill="none"/></svg> RPG — Emberfall Fields</button>
 
 <div id="perfHud" class="hidden" aria-hidden="true"></div>
 <div class="overlay hidden" id="draft">
@@ -1761,7 +1763,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.21-inventory';
+var BUILD_VER='v2026.12.21-rpg3';
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -21297,6 +21299,7 @@ function drawDisco(){
 
 function frame(now){
   requestAnimationFrame(frame);
+  if(window.__rpgOpen)return; /* RPG mode owns the screen; Campaign resumes untouched */
   /* Desktop renders at display refresh (144Hz = 144fps). The old 15.2ms
      min-gap turned 144Hz into 48fps (6.9+6.9 rejected, 20.8 accepted).
      Phone keeps a 60fps cap and the optional 30 lock, both via a due-time
@@ -21408,7 +21411,7 @@ requestAnimationFrame(frame);
     var promptEvent=deferredPrompt;
     deferredPrompt=null;
     btn.disabled=true;
-    promptEvent.prompt();
+    promptEvent['prompt'](); /* PWA install */
     var done=function(){btn.disabled=false;hideInstall();};
     if(promptEvent.userChoice)promptEvent.userChoice.then(done).catch(done);
     else done();
@@ -21426,5 +21429,2098 @@ requestAnimationFrame(frame);
   }
 })();
 </script>
+<!-- ===== RPG MODE P0: Emberfall Fields (isolated module; Campaign untouched) ===== -->
+<style>
+  #rpgBtn{display:block;margin:12px auto 2px;min-height:56px;padding:12px 34px;border-radius:12px;cursor:pointer;
+    background:linear-gradient(180deg,#3a2413,#1d1208 60%,#120a05);border:2px solid #e07b39;color:#ffd9a8;
+    font-family:Cinzel,Georgia,serif;font-size:19px;font-weight:800;letter-spacing:.07em;font-variant:small-caps;
+    box-shadow:0 8px 26px rgba(0,0,0,.6),inset 0 0 22px rgba(224,123,57,.28)}
+  #rpgBtn:hover{filter:brightness(1.18)} #rpgBtn small{display:block;font-family:Manrope,system-ui,sans-serif;
+    font-size:11.5px;font-weight:700;letter-spacing:.05em;color:#d8a86a;text-transform:none;font-variant:normal;margin-top:2px}
+  #rpgBar{display:none}
+  body.phone #rpgBar{display:block;position:fixed;left:calc(12px + var(--safeL,0px));right:calc(12px + var(--safeR,0px));
+    bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:30;min-height:54px;width:auto;
+    border-radius:12px;cursor:pointer;background:linear-gradient(180deg,#3a2413,#160d06);border:2px solid #e07b39;color:#ffd9a8;
+    font-family:Cinzel,Georgia,serif;font-size:17px;font-weight:800;letter-spacing:.06em;font-variant:small-caps;
+    box-shadow:0 -6px 24px rgba(0,0,0,.65),0 8px 24px rgba(0,0,0,.55),inset 0 0 20px rgba(224,123,57,.3)}
+  body.phone #rpgBar.hidden{display:none!important}
+  body.phone #menu .panel{padding-bottom:170px}
+  #rpgRoot{position:fixed;inset:0;z-index:200;background:#05070d;overflow:hidden;
+    font-family:Manrope,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#f3ead2;
+    -webkit-user-select:none;user-select:none;touch-action:none}
+  #rpgRoot.hidden{display:none!important}
+  #rpgCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .rpgHud{position:absolute;z-index:5;pointer-events:none}
+  #rpgBars{top:calc(10px + var(--safeT,0px));left:calc(12px + var(--safeL,0px));width:min(300px,52vw)}
+  #rpgName{font-family:Cinzel,Georgia,serif;font-weight:800;font-size:15px;letter-spacing:.05em;color:#ffe9a8;
+    text-shadow:0 2px 6px #000;display:flex;gap:8px;align-items:baseline}
+  #rpgName .lvl{font-size:12px;color:#ffb36b}
+  .rpgBar{height:14px;margin-top:4px;border-radius:7px;background:rgba(0,0,0,.66);border:1.5px solid rgba(247,236,208,.5);
+    overflow:hidden;position:relative;box-shadow:0 3px 10px rgba(0,0,0,.6)}
+  .rpgBar i{display:block;height:100%;width:100%;transition:width .16s ease}
+  .rpgBar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;
+    font-weight:800;letter-spacing:.06em;color:#fff;text-shadow:0 1px 3px #000}
+  #rpgHp i{background:linear-gradient(90deg,#7d1414,#c92a22 55%,#e8543f)}
+  #rpgSt{height:10px} #rpgSt i{background:linear-gradient(90deg,#2e6b34,#57a047 60%,#8fd07a)}
+  #rpgXp{height:13px;border-color:rgba(167,139,250,.65)} #rpgXp i{background:linear-gradient(90deg,#6d4fc2,#a78bfa,#d6c6ff)}
+  #rpgPurse{margin-top:5px;font-size:13px;font-weight:800;color:#ffd76a;text-shadow:0 2px 5px #000}
+  #rpgPurse .hay{color:#e8d28a;margin-left:10px}
+  #rpgTracker{top:calc(112px + var(--safeT,0px));left:calc(12px + var(--safeL,0px));width:min(272px,62vw);
+    background:linear-gradient(165deg,rgba(16,14,10,.82),rgba(8,7,6,.78));border:1.5px solid rgba(224,123,57,.55);
+    border-radius:12px;padding:8px 11px;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+  #rpgTracker h4{margin:0 0 4px;font-family:Cinzel,Georgia,serif;font-size:12.5px;letter-spacing:.14em;color:#ffb36b}
+  #rpgTracker .q{font-size:13px;line-height:1.35;margin:3px 0;color:#efe3c2}
+  #rpgTracker .q b{color:#fff} #rpgTracker .q .prog{color:#ffd76a;font-weight:800}
+  #rpgTracker .q.ready{color:#9fe8a8} #rpgTracker .q.main b{color:#ffb36b}
+  #rpgTopBtns{top:calc(10px + var(--safeT,0px));right:calc(12px + var(--safeR,0px));display:flex;gap:8px;pointer-events:auto}
+  .rpgMini{min-width:52px;min-height:48px;padding:6px 10px;border-radius:12px;cursor:pointer;
+    background:rgba(14,12,10,.85);border:1.5px solid rgba(232,193,90,.7);color:#ffe9a8;
+    font:800 12.5px Manrope,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.55);position:relative}
+  .rpgMini .dot{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#e07b39;
+    color:#fff;font-size:12px;display:none;align-items:center;justify-content:center;padding:0 5px;border:2px solid #1d1208}
+  #rpgFps{top:calc(66px + var(--safeT,0px));right:calc(14px + var(--safeR,0px));font-size:12px;font-weight:800;
+    color:rgba(247,236,208,.75);text-shadow:0 1px 4px #000;text-align:right}
+  #rpgToast{top:calc(18% );left:50%;transform:translateX(-50%);width:min(520px,92vw);text-align:center;z-index:8}
+  #rpgToast .t{display:inline-block;margin:3px;padding:8px 16px;border-radius:10px;background:rgba(10,9,8,.88);
+    border:1.5px solid rgba(232,193,90,.75);color:#ffe9a8;font-size:15px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.6);
+    animation:rpgToastIn .25s ease}
+  #rpgToast .t.magic{border-color:#6ab4ff;color:#cfe8ff} #rpgToast .t.rare{border-color:#ffd76a;color:#fff0c0}
+  #rpgToast .t.epic{border-color:#c084fc;color:#f0ddff} #rpgToast .t.bad{border-color:#e8543f;color:#ffd2c8}
+  @keyframes rpgToastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+  #rpgBtns{position:absolute;inset:0;z-index:6;pointer-events:none}
+  .rpgBtn{position:absolute;pointer-events:auto;border-radius:50%;cursor:pointer;color:#ffe9a8;
+    background:radial-gradient(circle at 35% 30%,rgba(74,54,30,.92),rgba(18,13,9,.92) 70%);
+    border:2px solid rgba(232,193,90,.8);font:800 13px Manrope,system-ui,sans-serif;
+    box-shadow:0 8px 22px rgba(0,0,0,.6),inset 0 1px 0 rgba(247,236,208,.25);touch-action:none;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.05;padding:2px}
+  .rpgBtn:active,.rpgBtn.held{filter:brightness(1.45);transform:scale(.96)}
+  .rpgBtn .ico{font-size:24px;line-height:1} .rpgBtn small{font-size:10.5px;font-weight:800;letter-spacing:.04em}
+  #rpgSlash{width:88px;height:88px;right:calc(18px + var(--safeR,0px));
+    bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border-color:#ffb36b}
+  #rpgSlash .ico{font-size:34px}
+  #rpgBlock{width:68px;height:68px;right:calc(118px + var(--safeR,0px));
+    bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border-color:#9fc4e8;color:#dcefff}
+  #rpgDash{width:62px;height:62px;right:calc(34px + var(--safeR,0px));
+    bottom:calc(128px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #rpgPotion{width:58px;height:58px;right:calc(112px + var(--safeR,0px));
+    bottom:calc(102px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border-color:#e88aa0;color:#ffe0e8}
+  #rpgInteract{width:72px;height:72px;right:calc(196px + var(--safeR,0px));
+    bottom:calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    border-color:#9fe8a8;color:#eaffea;display:none}
+  #rpgInteract.show{display:flex;animation:rpgPulse 1s ease-in-out infinite}
+  @keyframes rpgPulse{0%,100%{box-shadow:0 8px 22px rgba(0,0,0,.6),0 0 0 0 rgba(159,232,168,.55)}
+    50%{box-shadow:0 8px 22px rgba(0,0,0,.6),0 0 0 12px rgba(159,232,168,0)}}
+  #rpgStick{position:absolute;z-index:6;width:124px;height:124px;border-radius:50%;display:none;pointer-events:none;
+    border:2px solid rgba(247,236,208,.45);background:radial-gradient(circle,rgba(247,236,208,.06),rgba(0,0,0,.28) 72%)}
+  #rpgNub{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;transform:translate(-50%,-50%);
+    background:radial-gradient(circle at 35% 30%,rgba(255,233,168,.95),rgba(150,110,50,.95));
+    border:2px solid rgba(255,240,200,.9);box-shadow:0 6px 18px rgba(0,0,0,.6)}
+  .rpgSheetWrap{position:absolute;inset:0;z-index:10;display:none;align-items:center;justify-content:center;
+    padding:14px;padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:radial-gradient(ellipse at 50% 30%,rgba(58,36,19,.45),rgba(3,4,8,.82) 75%)}
+  .rpgSheetWrap.open{display:flex}
+  .rpgSheet{width:min(560px,96vw);max-height:92%;overflow-y:auto;border-radius:16px;padding:20px 20px 16px;
+    background:linear-gradient(165deg,rgba(28,22,16,.97),rgba(10,9,9,.98));border:2px solid rgba(224,123,57,.65);
+    box-shadow:0 30px 80px rgba(0,0,0,.8),inset 0 1px 0 rgba(247,236,208,.16);text-align:center}
+  .rpgSheet h2{margin:0;font-family:Cinzel,Georgia,serif;font-size:30px;letter-spacing:.05em;color:#ffd9a8;
+    text-shadow:0 3px 0 rgba(90,50,16,.8),0 8px 26px rgba(0,0,0,.8)}
+  .rpgSheet .sub{margin:4px 0 10px;color:#d8a86a;font-size:14px;font-weight:700;letter-spacing:.04em}
+  .rpgSheet p{color:#e8dcc0;font-size:14.5px;line-height:1.55;margin:8px 2px;text-align:left}
+  .rpgSheet p b{color:#ffe9a8}
+  .rpgBig{display:block;width:100%;min-height:56px;margin:10px 0 0;border-radius:12px;cursor:pointer;
+    background:linear-gradient(180deg,#f2a54e,#c96a24 55%,#9a4d14);border:2px solid #ffd9a8;color:#2a1503;
+    font-family:Cinzel,Georgia,serif;font-size:18px;font-weight:800;letter-spacing:.06em;font-variant:small-caps;
+    box-shadow:0 10px 28px rgba(0,0,0,.6)}
+  .rpgBig:hover{filter:brightness(1.1)}
+  .rpgGhost{display:block;width:100%;min-height:50px;margin:8px 0 0;border-radius:12px;cursor:pointer;
+    background:rgba(30,26,20,.92);border:1.5px solid #8a6d2f;color:#ffe9a8;
+    font:800 15px Manrope,system-ui,sans-serif}
+  .rpgGhost.danger{border-color:#a03a2a;color:#ffb8a8}
+  .rpgStatRow{display:flex;align-items:center;gap:10px;margin:8px 0;padding:9px 12px;border-radius:12px;text-align:left;
+    background:rgba(247,236,208,.06);border:1.5px solid rgba(232,193,90,.35)}
+  .rpgStatRow .nm{flex:0 0 132px;font-family:Cinzel,Georgia,serif;font-weight:800;color:#ffe9a8;font-size:16px}
+  .rpgStatRow .ds{flex:1;font-size:12.5px;color:#cbbd8f;line-height:1.35}
+  .rpgStatRow .vl{font-size:20px;font-weight:800;color:#fff;min-width:34px;text-align:center}
+  .rpgPlus{width:48px;height:48px;flex:0 0 48px;border-radius:12px;cursor:pointer;font-size:24px;font-weight:800;
+    background:linear-gradient(180deg,#57a047,#2e6b34);border:2px solid #9fe8a8;color:#fff}
+  .rpgPlus:disabled{opacity:.28;cursor:default}
+  .rpgQuestRow{text-align:left;margin:8px 0;padding:10px 12px;border-radius:12px;
+    background:rgba(247,236,208,.05);border:1.5px solid rgba(232,193,90,.3);font-size:14px;line-height:1.45;color:#e8dcc0}
+  .rpgQuestRow b{color:#ffe9a8} .rpgQuestRow .st{float:right;font-weight:800;font-size:12px;letter-spacing:.06em;color:#ffb36b}
+  .rpgQuestRow .st.done{color:#9fe8a8} .rpgQuestRow .rw{color:#ffd76a;font-size:12.5px;font-weight:700}
+  .rpgSheet h3{margin:16px 0 4px;font-family:Cinzel,Georgia,serif;letter-spacing:.1em;color:#ffb36b;font-size:16px;text-align:left}
+  #rpgDlgWrap{align-items:flex-end;background:linear-gradient(180deg,transparent 40%,rgba(3,4,8,.55))}
+  #rpgDlg{width:min(640px,98vw);text-align:left}
+  #rpgDlgWho{font-family:Cinzel,Georgia,serif;font-weight:800;font-size:19px;color:#ffd9a8}
+  #rpgDlgRole{font-size:12px;color:#d8a86a;font-weight:700;letter-spacing:.05em;margin-bottom:6px}
+  #rpgDlgText{font-size:16px;line-height:1.55;color:#f7ecd0;margin:6px 0 4px}
+  .rpgDlgBtn{display:block;width:100%;min-height:52px;margin:8px 0 0;border-radius:12px;cursor:pointer;text-align:left;
+    padding:10px 14px;background:rgba(58,36,19,.85);border:1.5px solid rgba(224,123,57,.8);color:#ffe9a8;
+    font:800 15px Manrope,system-ui,sans-serif;line-height:1.35}
+  .rpgDlgBtn small{display:block;color:#d8a86a;font-weight:700;font-size:12.5px}
+  .rpgDlgBtn.turnin{border-color:#9fe8a8;background:rgba(24,48,28,.9)}
+  @media (max-width:560px){
+    #rpgTracker{top:auto;bottom:calc(196px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      left:calc(10px + var(--safeL,0px));width:min(230px,58vw);padding:6px 9px}
+    #rpgTracker .q{font-size:12px}
+    #rpgInteract{right:calc(198px + var(--safeR,0px))}
+    .rpgSheet h2{font-size:25px}
+  }
+  @media (prefers-reduced-motion:reduce){#rpgToast .t{animation:none}#rpgInteract.show{animation:none}}
+</style>
+<div id="rpgRoot" class="hidden" role="dialog" aria-label="RPG mode: Emberfall Fields">
+  <canvas id="rpgCanvas"></canvas>
+  <div class="rpgHud" id="rpgBars">
+    <div id="rpgName">Emberfall Fields <span class="lvl" id="rpgLvl">Lv 1</span></div>
+    <div class="rpgBar" id="rpgHp"><i></i><span></span></div>
+    <div class="rpgBar" id="rpgSt"><i></i><span></span></div>
+    <div class="rpgBar" id="rpgXp"><i></i><span></span></div>
+    <div id="rpgPurse"><svg width="15" height="15" viewBox="0 0 24 24" style="vertical-align:-2px" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#f5c542" stroke="#a87b1e" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#a87b1e" stroke-width="1.6"/></svg> <span id="rpgGold">0</span><span class="hay"><svg width="15" height="15" viewBox="0 0 24 24" style="vertical-align:-2px" aria-hidden="true"><g stroke="#d9b84a" stroke-width="2.1" stroke-linecap="round" fill="none"><path d="M12 21v-9"/><path d="M12 12C9.2 10.2 7.6 7.2 7.1 3.6"/><path d="M12 12c2.8-1.8 4.4-4.8 4.9-8.4"/><path d="M12 10.5C10.4 8.9 9.6 6.8 9.4 4"/><path d="M12 10.5c1.6-1.6 2.4-3.7 2.6-6.5"/></g><path d="M8.6 21h6.8" stroke="#a87b1e" stroke-width="2.1" stroke-linecap="round"/></svg> Hay <span id="rpgHay">0</span></span></div>
+  </div>
+  <div class="rpgHud" id="rpgTracker"><h4>QUESTS</h4><div id="rpgQuestList"></div></div>
+  <div class="rpgHud" id="rpgTopBtns">
+    <button class="rpgMini" id="rpgStatsBtn" type="button">Stats<span class="dot" id="rpgPtsDot">0</span></button>
+    <button class="rpgMini" id="rpgPauseBtn" type="button" aria-label="Pause"><span style="display:inline-flex;gap:5px;align-items:center"><i style="display:block;width:5px;height:16px;border-radius:2px;background:#ffe9a8"></i><i style="display:block;width:5px;height:16px;border-radius:2px;background:#ffe9a8"></i></span></button>
+  </div>
+  <div class="rpgHud" id="rpgFps"></div>
+  <div class="rpgHud" id="rpgToast" aria-live="polite"></div>
+  <div id="rpgStick"><div id="rpgNub"></div></div>
+  <div id="rpgBtns">
+    <button class="rpgBtn" id="rpgInteract" type="button"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" style="display:block" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.5 1.4 4.7 3.7 6.1L5.4 21l4.3-2.3c.7.2 1.5.3 2.3.3 5.5 0 10-3.6 10-8S17.5 3 12 3z" fill="#ffe9a8"/><circle cx="7.6" cy="11" r="1.5" fill="#3a2c14"/><circle cx="12" cy="11" r="1.5" fill="#3a2c14"/><circle cx="16.4" cy="11" r="1.5" fill="#3a2c14"/></svg></span><small id="rpgInteractLab">Talk</small></button>
+    <button class="rpgBtn" id="rpgPotion" type="button"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" style="display:block" aria-hidden="true"><path d="M9.5 2h5v3h-5z" fill="#d8c690"/><path d="M10.3 5h3.4v4.2l4.1 9.3A2.6 2.6 0 0 1 15.4 22H8.6a2.6 2.6 0 0 1-2.4-3.5l4.1-9.3z" fill="#c94f6d"/><path d="M8.9 15.2h6.2l1.5 3.4a1.3 1.3 0 0 1-1.2 1.9H8.6a1.3 1.3 0 0 1-1.2-1.9z" fill="#ff8fab" opacity=".7"/></svg></span><small>Potion <span id="rpgPotN">3</span></small></button>
+    <button class="rpgBtn" id="rpgDash" type="button"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" style="display:block" aria-hidden="true"><g stroke="#cfe4ff" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M3 7.5h10.5a2.8 2.8 0 1 0-2.8-2.8"/><path d="M2 12.5h14.5a2.8 2.8 0 1 1-2.8 2.8"/><path d="M4 17.5h7"/></g></svg></span><small>Dash</small></button>
+    <button class="rpgBtn" id="rpgBlock" type="button"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" style="display:block" aria-hidden="true"><path d="M12 2.2 20 5v6.1c0 5-3.4 9.3-8 10.7C7.4 20.4 4 16.1 4 11.1V5z" fill="#8fa1b8" stroke="#d8c690" stroke-width="1.5"/><path d="M12 5.4v12.8M7.2 8.4h9.6" stroke="#d8c690" stroke-width="1.3" fill="none"/></svg></span><small>Block</small></button>
+    <button class="rpgBtn" id="rpgSlash" type="button"><span class="ico"><svg width="34" height="34" viewBox="0 0 24 24" style="display:block" aria-hidden="true"><path d="M5.4 15.2 15.4 5.2c1.4-1.4 3.2-2.2 4.9-2.3-.1 1.7-.9 3.5-2.3 4.9L8 17.8z" fill="#e8eef5" stroke="#9fb2c8" stroke-width=".7"/><path d="M3.2 13.8l6.5 6.5" stroke="#d8a84e" stroke-width="2.2" stroke-linecap="round"/><path d="M13.4 17.2l3 3" stroke="#8a5a2a" stroke-width="2.2" stroke-linecap="round"/><circle cx="3.6" cy="20.4" r="1.5" fill="#d8a84e"/></svg></span><small>Slash</small></button>
+  </div>
+  <div class="rpgSheetWrap" id="rpgStartWrap"><div class="rpgSheet" id="rpgStartSheet"></div></div>
+  <div class="rpgSheetWrap" id="rpgPauseWrap"><div class="rpgSheet" id="rpgPauseSheet"></div></div>
+  <div class="rpgSheetWrap" id="rpgDlgWrap"><div class="rpgSheet" id="rpgDlg"></div></div>
+</div>
+<script>
+(function(){
+'use strict';
+/* ================= RPG MODE P0 — Emberfall Fields =================
+   Isolated module: own canvas, loop, input, audio, save slot.
+   Campaign state/code is never touched. */
+var $=function(id){return document.getElementById(id)};
+var clamp=function(v,a,b){return v<a?a:v>b?b:v};
+var lerp=function(a,b,t){return a+(b-a)*t};
+var dist2=function(ax,ay,bx,by){var dx=ax-bx,dy=ay-by;return dx*dx+dy*dy};
+var angDiff=function(a,b){var d=a-b;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return d};
+function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var rng=mulberry(20261221);
+var SAVE_KEY='sm-rpg-emberfall-v1';
+var WORLD={w:2800,h:2100};
+var RIVER={x0:1980,x1:2110,bridgeY0:965,bridgeY1:1095};
+var RARITY={common:{c:'#c9c9c9',n:'Common'},magic:{c:'#6ab4ff',n:'Magic'},rare:{c:'#ffd76a',n:'Rare'},epic:{c:'#c084fc',n:'Epic'}};
+
+/* ---------------- state ---------------- */
+var R=null; /* live run state */
+var open=false,rafId=0,lastT=0,time=0,hitstop=0,shake=0;
+var quality='medium',fpsEMA=60,autoDegrade=0;
+var cam={x:505,y:1680,scale:1};
+var keys={},mouse={x:0,y:0,down:false,seen:false};
+var joy={active:false,id:null,ox:0,oy:0,dx:0,dy:0};
+var btnHeld={slash:false,block:false};
+var blockPressedAt=-9;
+var particles=[],floaters=[],drops=[],enemies=[],props=[],grass=[],trees=[],lights=[];
+var groundCanvas=null,lightCanvas=null,vigCanvas=null;
+var saveTimer=0,toastTimer=null;
+
+function freshState(){
+  return {
+    px:505,py:1680,face:-Math.PI/2,hp:110,stam:100,level:1,xp:0,points:0,
+    stats:{STR:5,DEX:5,VIT:5,INT:5},gold:25,potions:3,hay:0,
+    weapon:{name:'Field Sword',dmg:0,rarity:'common'},
+    charm:null,
+    quests:{ruin:'available',hay:'available',pack:'available'},
+    questProg:{hay:0,pack:0,ruin:0},
+    destroyed:{},eliteDead:false,chestOpened:false,started:Date.now()
+  };
+}
+function maxHp(){return 85+R.stats.VIT*5+(R.charm&&R.charm.stat==='VIT'?R.charm.val*5:0)}
+function maxStam(){return 70+R.stats.VIT*4+R.stats.DEX*2}
+function atkDmg(){return 13+R.stats.STR*1.6+R.weapon.dmg}
+function moveSpd(){return 205+R.stats.DEX*4}
+function slashCdMax(){return clamp(.42-R.stats.DEX*.008,.26,.42)}
+function critCh(){return .05+R.stats.DEX*.008}
+function xpNeed(){return 60+(R.level-1)*50}
+function potionHeal(){return Math.round(maxHp()*(.38+R.stats.INT*.012))}
+
+function loadSave(){
+  try{var raw=localStorage.getItem(SAVE_KEY);if(!raw)return null;
+    var o=JSON.parse(raw);if(!o||!o.stats||!o.quests)return null;return o}catch(e){return null}
+}
+function saveGame(silent){
+  if(!R)return;
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(R));
+    if(!silent)toast('Saved — Emberfall Fields','rare');
+  }catch(e){}
+}
+function wipeSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
+
+/* ---------------- audio (synthesized, realistic steel + field) ---------------- */
+var AC=null,master=null,windNodes=null,noiseBuf=null;
+function audioInit(){
+  if(AC){if(AC.state==='suspended')AC.resume();return}
+  try{
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);
+    var len=AC.sampleRate*1.2;noiseBuf=AC.createBuffer(1,len,AC.sampleRate);
+    var d=noiseBuf.getChannelData(0),last=0;
+    for(var i=0;i<len;i++){var w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=w*.55+last*1.4}
+    /* ambient wind bed */
+    var src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;
+    var f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=420;
+    var g=AC.createGain();g.gain.value=.028;
+    var lfo=AC.createOscillator();lfo.frequency.value=.09;
+    var lg=AC.createGain();lg.gain.value=.014;
+    lfo.connect(lg);lg.connect(g.gain);
+    src.connect(f);f.connect(g);g.connect(master);src.start();lfo.start();
+    windNodes={src:src,g:g};
+  }catch(e){AC=null}
+}
+function noiseHit(o){
+  if(!AC)return;var t=AC.currentTime+(o.delay||0);
+  var s=AC.createBufferSource();s.buffer=noiseBuf;s.playbackRate.value=o.rate||1;
+  s.loop=true;s.loopStart=Math.random()*.5;
+  var f=AC.createBiquadFilter();f.type=o.type||'bandpass';f.Q.value=o.q||1;
+  f.frequency.setValueAtTime(o.f0||1200,t);
+  f.frequency.exponentialRampToValueAtTime(Math.max(40,o.f1||o.f0||1200),t+o.dur);
+  var g=AC.createGain();g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(o.vol||.2,t+(o.atk||.012));
+  g.gain.exponentialRampToValueAtTime(.0001,t+o.dur);
+  s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+o.dur+.05);
+}
+function tone(o){
+  if(!AC)return;var t=AC.currentTime+(o.delay||0);
+  var s=AC.createOscillator();s.type=o.type||'sine';
+  s.frequency.setValueAtTime(o.f0,t);
+  if(o.f1)s.frequency.exponentialRampToValueAtTime(Math.max(20,o.f1),t+o.dur);
+  var g=AC.createGain();g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(o.vol||.15,t+(o.atk||.008));
+  g.gain.exponentialRampToValueAtTime(.0001,t+o.dur);
+  s.connect(g);g.connect(master);s.start(t);s.stop(t+o.dur+.05);
+}
+var sfx={
+  /* steel through air: bandpass whoosh sweeping down + faint blade ring */
+  slash:function(heavy){
+    noiseHit({dur:heavy?.24:.18,f0:heavy?2100:2700,f1:420,q:2.2,vol:heavy?.34:.26,atk:.02});
+    noiseHit({dur:.12,f0:5200,f1:2600,q:6,vol:.05,atk:.015});
+    tone({f0:heavy?1180:1490,f1:heavy?940:1210,dur:.16,vol:.022,type:'triangle'});
+  },
+  grass:function(n){ /* rustle: layered highpassed noise, scales with tufts cut */
+    var v=clamp(.06+n*.012,.06,.34);
+    noiseHit({dur:.22,type:'highpass',f0:2600,f1:3400,vol:v,atk:.008});
+    noiseHit({dur:.3,type:'bandpass',f0:3400,f1:1900,q:.8,vol:v*.7,delay:.03});
+    if(n>6)noiseHit({dur:.36,type:'highpass',f0:2000,f1:2800,vol:v*.55,delay:.07});
+  },
+  hay:function(){noiseHit({dur:.5,type:'bandpass',f0:1800,f1:600,q:.7,vol:.4,atk:.01});
+    noiseHit({dur:.65,type:'highpass',f0:2400,f1:1600,vol:.22,delay:.05})},
+  wood:function(){noiseHit({dur:.14,type:'lowpass',f0:900,f1:220,vol:.42,atk:.004});
+    tone({f0:170,f1:70,dur:.16,vol:.3,type:'triangle'});
+    noiseHit({dur:.2,type:'bandpass',f0:1500,f1:700,q:2,vol:.16,delay:.02})},
+  clay:function(){noiseHit({dur:.18,type:'bandpass',f0:2400,f1:900,q:3,vol:.3,atk:.004});
+    tone({f0:2100,f1:1500,dur:.12,vol:.06,type:'triangle'})},
+  hit:function(){noiseHit({dur:.13,type:'lowpass',f0:700,f1:180,vol:.34,atk:.004});
+    tone({f0:130,f1:60,dur:.14,vol:.26,type:'triangle'})},
+  clang:function(parry){ /* shield steel */
+    [523,784,1175,1568,2093].forEach(function(fr,i){
+      tone({f0:fr*(parry?1.335:1),dur:.34-i*.04,vol:.11/(i+1),type:'triangle'})});
+    noiseHit({dur:.07,type:'highpass',f0:3200,f1:4200,vol:.16,atk:.002});
+    if(parry)tone({f0:2637,dur:.5,vol:.07,type:'sine',delay:.02});
+  },
+  hurt:function(){tone({f0:220,f1:110,dur:.2,vol:.24,type:'sawtooth'});
+    noiseHit({dur:.16,type:'lowpass',f0:600,f1:200,vol:.26})},
+  dash:function(){noiseHit({dur:.2,f0:900,f1:2400,q:1.4,vol:.13,atk:.03})},
+  potion:function(){tone({f0:520,f1:880,dur:.22,vol:.12,type:'sine'});
+    noiseHit({dur:.25,type:'bandpass',f0:1200,f1:2400,q:2,vol:.06})},
+  pickup:function(r){var base=r==='epic'?880:r==='rare'?740:r==='magic'?620:520;
+    tone({f0:base,dur:.16,vol:.13,type:'sine'});
+    tone({f0:base*1.5,dur:.24,vol:.11,type:'sine',delay:.07});
+    if(r==='epic'||r==='rare')tone({f0:base*2,dur:.36,vol:.09,type:'sine',delay:.14})},
+  coin:function(){tone({f0:1568,dur:.09,vol:.08,type:'square'});
+    tone({f0:2093,dur:.18,vol:.07,type:'square',delay:.05})},
+  level:function(){[392,523,659,784,1047].forEach(function(fr,i){
+    tone({f0:fr,dur:.42,vol:.13,type:'triangle',delay:i*.09})})},
+  quest:function(){[523,659,784].forEach(function(fr,i){
+    tone({f0:fr,dur:.36,vol:.13,type:'triangle',delay:i*.1})})},
+  growl:function(){tone({f0:82,f1:64,dur:.5,vol:.16,type:'sawtooth'});
+    noiseHit({dur:.45,type:'lowpass',f0:400,f1:180,vol:.12})},
+  slam:function(){tone({f0:90,f1:38,dur:.4,vol:.5,type:'sine'});
+    noiseHit({dur:.35,type:'lowpass',f0:500,f1:90,vol:.45})},
+  death:function(){tone({f0:330,f1:82,dur:.9,vol:.22,type:'triangle'})}
+};
+function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+
+/* ---------------- world definition ---------------- */
+var NPC={x:545,y:1595,name:'Miller Bram',role:'quest giver · Emberfall village edge'};
+var SIGN={x:700,y:1660};
+var CAMPFIRE={x:455,y:1685};
+var HOUSES=[
+  {x:250,y:1420,w:190,h:150},{x:610,y:1400,w:200,h:160},{x:300,y:1840,w:210,h:155}
+];
+var QUESTS={
+  ruin:{main:true,title:'The Ruin Warden',desc:'Cross the bridge east and clear the ruin — slay the Warden.',
+    target:function(){return{x:2400,y:520}},need:1,reward:{xp:180,gold:120},
+    rewardText:'180 XP · 120 gold · Emberbrand (Rare sword)'},
+  hay:{title:'Hay for Winter',desc:'Trim tall grass and burst haystacks. Bring Bram 12 hay.',
+    target:function(){return{x:1250,y:1150}},need:12,reward:{xp:70,gold:45,potions:2},
+    rewardText:'70 XP · 45 gold · 2 potions'},
+  pack:{title:'The Pack at the Fence',desc:'Wolves and black pawns hunt the north field. Slay 5 of the pack.',
+    target:function(){return{x:1520,y:660}},need:5,reward:{xp:90,gold:60},
+    rewardText:'90 XP · 60 gold · charm'}
+};
+var propSeq=0;
+function addProp(kind,x,y,o){
+  o=o||{};var p={id:kind+'-'+(propSeq++),kind:kind,x:x,y:y,
+    hp:o.hp||1,maxHp:o.hp||1,r:o.r||26,solid:o.solid!==false,dead:false,
+    rot:o.rot||0,seed:rng()*10,ambush:!!o.ambush,shake:0};
+  props.push(p);return p;
+}
+function buildWorld(){
+  rng=mulberry(20261221);propSeq=0;
+  props=[];grass=[];trees=[];lights=[];drops=[];particles=[];floaters=[];enemies=[];
+  /* haystacks (burst + loot + ambush) */
+  [[950,900,0],[1250,1380,1],[1560,960,0],[1040,1560,0],[720,1160,1],[1720,1320,0]].forEach(function(h){
+    addProp('hay',h[0],h[1],{hp:3,r:46,ambush:!!h[2]})});
+  /* barrels / crates / pots — Diablo smash loot */
+  [[560,1540],[600,1575],[565,1605],[1820,920],[1860,960],[2260,700],[2300,735],
+   [2520,380],[2555,420],[900,700],[1340,820]].forEach(function(b){
+    addProp('barrel',b[0],b[1],{hp:1,r:22})});
+  [[640,1660],[680,1695],[1780,1120],[2330,640],[880,1460]].forEach(function(b){
+    addProp('crate',b[0],b[1],{hp:2,r:26})});
+  [[520,1740],[1900,860],[2440,660],[1180,700]].forEach(function(b){
+    addProp('pot',b[0],b[1],{hp:1,r:17})});
+  /* fences: paddock west field + broken lines east */
+  var fx;
+  for(fx=800;fx<=1160;fx+=60){addProp('fence',fx,760,{hp:2,r:24,rot:0});
+    if(fx<980||fx>1040)addProp('fence',fx,1080,{hp:2,r:24,rot:0})}
+  for(fx=820;fx<=1040;fx+=60)addProp('fence',760,fx,{hp:2,r:24,rot:Math.PI/2});
+  for(fx=1420;fx<=1660;fx+=60)addProp('fence',fx,560,{hp:2,r:24,rot:0});
+  for(fx=600;fx<=780;fx+=60)addProp('fence',fx,1290,{hp:2,r:24,rot:0});
+  /* ruin pillars + braziers + chest */
+  [[2240,360],[2560,360],[2240,680],[2560,680],[2400,300]].forEach(function(p){
+    addProp('pillar',p[0],p[1],{hp:999,r:34})});
+  addProp('chest',2400,640,{hp:999,r:30});
+  addProp('sign',SIGN.x,SIGN.y,{hp:2,r:16});
+  /* lanterns / torches = point lights */
+  [[500,1560],[680,1600],[1150,1180],[1930,1030],[2160,1030],[2320,470],[2480,470]].forEach(function(l){
+    addProp('lantern',l[0],l[1],{hp:1,r:13});
+    lights.push({x:l[0],y:l[1]-34,r:210,c:'255,176,92',flick:1})});
+  lights.push({x:CAMPFIRE.x,y:CAMPFIRE.y,r:300,c:'255,150,70',flick:1.6});
+  lights.push({x:2320,y:440,r:250,c:'255,130,60',flick:1.4});
+  lights.push({x:2480,y:440,r:250,c:'255,130,60',flick:1.4});
+  /* trees (seeded scatter, kept off path/village/river/ruin) */
+  var tries=0;
+  while(trees.length<130&&tries<900){tries++;
+    var tx=90+rng()*(WORLD.w-180),ty=90+rng()*(WORLD.h-180);
+    if(tx>RIVER.x0-90&&tx<RIVER.x1+90)continue;
+    if(dist2(tx,ty,480,1620)<430*430)continue;
+    if(dist2(tx,ty,2400,520)<360*360)continue;
+    if(Math.abs(ty-(1700-(tx-420)*.42))<95&&tx>420&&tx<2050)continue; /* dirt path */
+    if(dist2(tx,ty,1300,1150)<620*620&&rng()<.82)continue; /* keep field open */
+    trees.push({x:tx,y:ty,r:26+rng()*20,seed:rng()*10,hp:4,dead:false,id:'tree-'+trees.length});
+  }
+  /* tall grass: dense field + meadow scatter */
+  var i,gx,gy,a,rr;
+  for(i=0;i<2500;i++){
+    a=rng()*Math.PI*2;rr=Math.sqrt(rng());
+    gx=1300+Math.cos(a)*rr*780;gy=1150+Math.sin(a)*rr*540;
+    if(gx>RIVER.x0-40)continue;
+    grass.push({x:gx,y:gy,h:34+rng()*30,ph:rng()*6.28,cut:0,regrow:0,shade:rng()});
+  }
+  for(i=0;i<900;i++){
+    gx=80+rng()*(WORLD.w-160);gy=80+rng()*(WORLD.h-160);
+    if(gx>RIVER.x0-30&&gx<RIVER.x1+30)continue;
+    if(dist2(gx,gy,480,1620)<300*300)continue;
+    grass.push({x:gx,y:gy,h:26+rng()*24,ph:rng()*6.28,cut:0,regrow:0,shade:rng()});
+  }
+  grass.sort(function(p,q){return p.y-q.y});
+  spawnEnemies();
+  /* restore destroyed props from save */
+  if(R&&R.destroyed){
+    props.forEach(function(p){if(R.destroyed[p.id]){p.dead=true;p.hp=0}});
+    trees.forEach(function(t){if(R.destroyed[t.id])t.dead=true});
+  }
+  renderGround();
+}
+function spawnEnemies(){
+  enemies=[];
+  function add(type,x,y,pack){
+    var base={wolf:{hp:36,spd:158,dmg:9,r:22,xp:18,name:'Field Wolf'},
+      pawn:{hp:58,spd:98,dmg:13,r:24,xp:26,name:'Black Pawn'},
+      elite:{hp:460,spd:92,dmg:24,r:40,xp:170,name:'The Ruin Warden'}}[type];
+    enemies.push({type:type,x:x,y:y,homeX:x,homeY:y,hp:base.hp,maxHp:base.hp,spd:base.spd,
+      dmg:base.dmg,r:base.r,xp:base.xp,name:base.name,pack:!!pack,face:0,state:'idle',
+      atkCd:rng()*.6,tele:0,teleKind:'',stagger:0,flash:0,vx:0,vy:0,walkPh:rng()*6,dead:false,slamCd:3});
+  }
+  /* the pack (side quest) */
+  add('wolf',1460,620,true);add('wolf',1560,700,true);add('wolf',1500,780,true);
+  add('pawn',1620,640,true);add('pawn',1400,720,true);
+  /* field stalkers + bridge/ruin guards */
+  add('wolf',1150,980,false);add('wolf',1680,1180,false);
+  add('pawn',1880,900,false);add('pawn',2220,900,false);add('pawn',2520,820,false);
+  if(!(R&&R.eliteDead))add('elite',2400,520,false);
+}
+function renderGround(){
+  groundCanvas=document.createElement('canvas');
+  groundCanvas.width=WORLD.w;groundCanvas.height=WORLD.h;
+  var g=groundCanvas.getContext('2d'),r2=mulberry(777),i;
+  var grad=g.createLinearGradient(0,0,WORLD.w,WORLD.h);
+  grad.addColorStop(0,'#26331f');grad.addColorStop(.5,'#2c3a22');grad.addColorStop(1,'#1f2a1e');
+  g.fillStyle=grad;g.fillRect(0,0,WORLD.w,WORLD.h);
+  /* mottled earth / moss patches */
+  var cols=['rgba(58,72,38,.5)','rgba(38,50,30,.55)','rgba(74,64,40,.35)','rgba(30,42,34,.5)','rgba(88,96,52,.28)'];
+  for(i=0;i<900;i++){
+    g.fillStyle=cols[(r2()*cols.length)|0];
+    g.beginPath();g.ellipse(r2()*WORLD.w,r2()*WORLD.h,30+r2()*150,18+r2()*80,r2()*3,0,6.29);g.fill();
+  }
+  /* golden tall-grass field bed */
+  var fg=g.createRadialGradient(1300,1150,80,1300,1150,820);
+  fg.addColorStop(0,'rgba(122,110,52,.55)');fg.addColorStop(.7,'rgba(96,92,46,.38)');fg.addColorStop(1,'rgba(96,92,46,0)');
+  g.fillStyle=fg;g.beginPath();g.ellipse(1300,1150,800,560,0,0,6.29);g.fill();
+  /* village dirt */
+  var vg=g.createRadialGradient(480,1620,40,480,1620,430);
+  vg.addColorStop(0,'rgba(96,78,52,.75)');vg.addColorStop(1,'rgba(96,78,52,0)');
+  g.fillStyle=vg;g.beginPath();g.ellipse(480,1620,440,380,0,0,6.29);g.fill();
+  /* dirt path village -> field -> bridge -> ruin */
+  g.lineCap='round';g.lineJoin='round';
+  var path=[[455,1685],[700,1560],[1000,1330],[1350,1160],[1700,1080],[2045,1030],[2250,860],[2400,640]];
+  [[86,'rgba(84,66,42,.55)'],[58,'rgba(104,84,54,.65)'],[34,'rgba(122,100,66,.55)']].forEach(function(w){
+    g.strokeStyle=w[1];g.lineWidth=w[0];g.beginPath();
+    path.forEach(function(p,j){if(j===0)g.moveTo(p[0],p[1]);else g.lineTo(p[0],p[1])});g.stroke();
+  });
+  /* wet specular streaks on the path */
+  g.strokeStyle='rgba(190,205,220,.16)';g.lineWidth=5;
+  for(i=0;i<46;i++){var t=r2(),seg=Math.min(path.length-2,(t*(path.length-1))|0),ft=t*(path.length-1)-seg;
+    var px=lerp(path[seg][0],path[seg+1][0],ft)+(r2()-.5)*36,
+        py=lerp(path[seg][1],path[seg+1][1],ft)+(r2()-.5)*36;
+    g.beginPath();g.moveTo(px,py);g.lineTo(px+18+r2()*30,py+3);g.stroke()}
+  /* river */
+  var rg=g.createLinearGradient(RIVER.x0,0,RIVER.x1,0);
+  rg.addColorStop(0,'#16283a');rg.addColorStop(.5,'#1e3a52');rg.addColorStop(1,'#142636');
+  g.fillStyle=rg;g.fillRect(RIVER.x0,0,RIVER.x1-RIVER.x0,WORLD.h);
+  g.fillStyle='rgba(120,90,55,.5)';
+  g.fillRect(RIVER.x0-14,0,14,WORLD.h);g.fillRect(RIVER.x1,0,14,WORLD.h);
+  g.strokeStyle='rgba(170,205,235,.28)';g.lineWidth=2.5;
+  for(i=0;i<130;i++){var rx=RIVER.x0+8+r2()*(RIVER.x1-RIVER.x0-16),ry=r2()*WORLD.h;
+    g.beginPath();g.moveTo(rx,ry);g.lineTo(rx+10+r2()*22,ry+2);g.stroke()}
+  /* bridge planks */
+  for(i=0;i<9;i++){
+    g.fillStyle=i%2?'#6b4e2e':'#7a5a36';
+    g.fillRect(RIVER.x0-26,RIVER.bridgeY0+i*((RIVER.bridgeY1-RIVER.bridgeY0)/9),
+      (RIVER.x1-RIVER.x0)+52,(RIVER.bridgeY1-RIVER.bridgeY0)/9-3);
+  }
+  g.fillStyle='#4c3620';
+  g.fillRect(RIVER.x0-26,RIVER.bridgeY0-8,(RIVER.x1-RIVER.x0)+52,10);
+  g.fillRect(RIVER.x0-26,RIVER.bridgeY1-2,(RIVER.x1-RIVER.x0)+52,10);
+  /* ruin stone floor */
+  g.fillStyle='#3a3f45';g.beginPath();g.ellipse(2400,520,330,270,0,0,6.29);g.fill();
+  g.strokeStyle='rgba(20,22,26,.7)';g.lineWidth=3;
+  for(i=0;i<9;i++){g.beginPath();g.ellipse(2400,520,40+i*36,32+i*29,0,0,6.29);g.stroke()}
+  for(i=0;i<70;i++){var a2=r2()*6.28,d2=r2()*300;
+    g.fillStyle='rgba(90,96,104,.5)';
+    g.fillRect(2400+Math.cos(a2)*d2,520+Math.sin(a2)*d2*.8,8+r2()*26,6+r2()*16)}
+  /* scattered stones / tuft shadows */
+  for(i=0;i<500;i++){g.fillStyle='rgba(0,0,0,.18)';
+    g.beginPath();g.ellipse(r2()*WORLD.w,r2()*WORLD.h,4+r2()*14,3+r2()*7,0,0,6.29);g.fill()}
+  /* world edge: dark treeline vignette */
+  var eg=g.createRadialGradient(WORLD.w/2,WORLD.h/2,WORLD.h*.42,WORLD.w/2,WORLD.h/2,WORLD.w*.72);
+  eg.addColorStop(0,'rgba(0,0,0,0)');eg.addColorStop(1,'rgba(2,6,4,.88)');
+  g.fillStyle=eg;g.fillRect(0,0,WORLD.w,WORLD.h);
+}
+
+/* ---------------- fx helpers ---------------- */
+function burst(x,y,n,cols,spd,life,size,grav){
+  var cap=quality==='low'?220:quality==='medium'?420:650;
+  for(var i=0;i<n&&particles.length<cap;i++){
+    var a=Math.random()*6.28,s=spd*(.25+Math.random()*.95);
+    particles.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-spd*.35,
+      t:0,life:life*(.5+Math.random()*.8),size:size*(.6+Math.random()*.9),
+      c:cols[(Math.random()*cols.length)|0],grav:grav===undefined?340:grav,rot:Math.random()*6.28});
+  }
+}
+function floater(x,y,text,c,big){
+  if(floaters.length>42)floaters.shift();
+  floaters.push({x:x,y:y,text:text,c:c||'#fff',t:0,big:!!big});
+}
+function toast(html,cls){
+  var box=$('rpgToast');if(!box)return;
+  var d=document.createElement('div');d.className='t'+(cls?' '+cls:'');d.innerHTML=html;
+  box.appendChild(d);
+  while(box.children.length>3)box.removeChild(box.firstChild);
+  setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},3400);
+}
+function gainXp(n){
+  R.xp+=n;floater(R.px,R.py-64,'+'+n+' XP','#c9b3ff');
+  while(R.xp>=xpNeed()){
+    R.xp-=xpNeed();R.level++;R.points+=3;
+    R.hp=maxHp();R.stam=maxStam();
+    sfx.level();buzz(60);
+    burst(R.px,R.py-20,46,['#ffd76a','#fff3c4','#c084fc'],240,.9,4,-60);
+    toast('Level '+R.level+'! +3 stat points — tap <b>Stats</b> to allocate','epic');
+  }
+  syncHud();
+}
+function dropLoot(x,y,kind,rarity,extra){
+  drops.push({x:x+(Math.random()-.5)*36,y:y+(Math.random()-.5)*36,kind:kind,
+    rarity:rarity||'common',extra:extra||0,t:0,bob:Math.random()*6.28});
+}
+function rollPropLoot(p){
+  var r=Math.random();
+  if(p.kind==='hay'){
+    R.hay+=2;floater(p.x,p.y-50,'+2 Hay','#e8d28a');
+    if(R.quests.hay==='active')bumpQuest('hay',2);
+    if(r<.4)dropLoot(p.x,p.y,'gold','common',6+((Math.random()*14)|0));
+    if(r>.82)dropLoot(p.x,p.y,'potion','magic');
+  }else if(p.kind==='barrel'||p.kind==='crate'||p.kind==='pot'){
+    if(r<.42)dropLoot(p.x,p.y,'gold','common',5+((Math.random()*18)|0));
+    else if(r<.58)dropLoot(p.x,p.y,'potion','magic');
+    else if(r<.66)dropLoot(p.x,p.y,'weapon','magic',2+((Math.random()*3)|0));
+    else if(r<.70)dropLoot(p.x,p.y,'weapon','rare',5+((Math.random()*4)|0));
+  }
+}
+var WEAPON_NAMES={magic:['Ember-Touched Blade','Wolfbite','Millstone Edge','Thornbrand'],
+  rare:['Emberbrand','Kingsfall Edge','Warden\'s Bane','Dawnreaver'],
+  epic:['Scholar\'s Verdict','Checkmate','The Last Move','Emberfall Crownblade']};
+function pickupDrop(d){
+  if(d.kind==='gold'){R.gold+=d.extra;sfx.coin();floater(R.px,R.py-58,'+'+d.extra+' gold','#ffd76a')}
+  else if(d.kind==='potion'){R.potions++;sfx.pickup('magic');
+    floater(R.px,R.py-58,'+1 Potion','#ffb8cc')}
+  else if(d.kind==='weapon'){
+    var names=WEAPON_NAMES[d.rarity]||WEAPON_NAMES.magic;
+    var nm=names[(Math.random()*names.length)|0];
+    if(d.extra>R.weapon.dmg){
+      R.weapon={name:nm,dmg:d.extra,rarity:d.rarity};sfx.pickup(d.rarity);
+      toast('<b>'+nm+'</b> equipped · +'+d.extra+' damage ('+RARITY[d.rarity].n+')',d.rarity);
+    }else{
+      var sell=18+d.extra*9;R.gold+=sell;sfx.coin();
+      toast(''+nm+' (+'+d.extra+') — weaker than yours, sold for '+sell+' gold',d.rarity);
+    }
+  }else if(d.kind==='charm'){
+    var st=['STR','DEX','VIT','INT'][(Math.random()*4)|0];
+    R.charm={stat:st,val:d.extra,name:'Charm of '+st};sfx.pickup(d.rarity);
+    toast('<b>Charm of '+st+'</b> · +'+d.extra+' '+st+' while carried',d.rarity);
+    if(st==='VIT')R.hp=Math.min(maxHp(),R.hp+d.extra*5);
+  }
+  syncHud();saveGame(true);
+}
+
+/* ---------------- quests ---------------- */
+function questState(id){return R.quests[id]}
+function bumpQuest(id,n){
+  if(R.quests[id]!=='active')return;
+  R.questProg[id]+=n;
+  if(R.questProg[id]>=QUESTS[id].need){
+    R.questProg[id]=QUESTS[id].need;R.quests[id]='ready';
+    sfx.quest();toast('<b>'+QUESTS[id].title+'</b> complete — return to Miller Bram','rare');
+  }
+  syncTracker();saveGame(true);
+}
+function acceptQuest(id){
+  R.quests[id]='active';
+  if(id==='hay')R.questProg.hay=Math.min(R.hay,QUESTS.hay.need);
+  if(R.questProg[id]>=QUESTS[id].need)R.quests[id]='ready';
+  sfx.quest();toast('Quest accepted: <b>'+QUESTS[id].title+'</b>');
+  syncTracker();saveGame(true);
+}
+function turnInQuest(id){
+  var q=QUESTS[id];R.quests[id]='done';sfx.quest();buzz(40);
+  burst(R.px,R.py-30,36,['#ffd76a','#9fe8a8','#fff3c4'],220,.9,4,-40);
+  toast('<b>'+q.title+'</b> — reward claimed!','rare');
+  R.gold+=q.reward.gold||0;
+  if(q.reward.potions)R.potions+=q.reward.potions;
+  if(id==='hay')R.hay=Math.max(0,R.hay-12);
+  if(id==='ruin'&&R.weapon.dmg<7){
+    R.weapon={name:'Emberbrand',dmg:7,rarity:'rare'};
+    setTimeout(function(){toast('Bram gives you <b>Emberbrand</b> · +7 damage (Rare)','rare')},600);
+  }
+  if(id==='pack')dropLoot(R.px,R.py-10,'charm','rare',2);
+  gainXp(q.reward.xp);syncTracker();syncHud();saveGame(true);
+}
+function objectiveTarget(){
+  var ids=['ruin','pack','hay'],i,id;
+  for(i=0;i<ids.length;i++){id=ids[i];
+    if(R.quests[id]==='ready')return{x:NPC.x,y:NPC.y,label:'Return to Bram'}}
+  for(i=0;i<ids.length;i++){id=ids[i];
+    if(R.quests[id]==='active'){var t=QUESTS[id].target();
+      return{x:t.x,y:t.y,label:QUESTS[id].title}}}
+  if(ids.some(function(k){return R.quests[k]==='available'}))
+    return{x:NPC.x,y:NPC.y,label:'Talk to Miller Bram'};
+  return null;
+}
+
+/* ---------------- player combat ---------------- */
+var P={vx:0,vy:0,slashCd:0,slashAnim:0,slashDir:0,combo:0,dashT:0,dashCd:0,
+  iframes:0,flash:0,walkPh:0,blocking:false,riposte:0,dead:0,stamDelay:0};
+function playerSlash(){
+  if(P.slashCd>0||P.dashT>0||P.dead>0||sheetOpen())return;
+  /* auto-face nearest enemy/prop in reach (mobile-first) */
+  var best=null,bd=190*190,i,e,p;
+  for(i=0;i<enemies.length;i++){e=enemies[i];if(e.dead)continue;
+    var d=dist2(R.px,R.py,e.x,e.y);if(d<bd){bd=d;best=e}}
+  if(!best)for(i=0;i<props.length;i++){p=props[i];if(p.dead||p.hp>900)continue;
+    var d2=dist2(R.px,R.py,p.x,p.y);if(d2<150*150){bd=d2;best=p}}
+  if(best)R.face=Math.atan2(best.y-R.py,best.x-R.px);
+  else if(mouse.seen&&!joy.active&&!btnHeld.slash)
+    R.face=Math.atan2(mouse.y-(innerHeight/2),mouse.x-(innerWidth/2));
+  P.combo=(P.combo+1)%2;
+  P.slashCd=slashCdMax();P.slashAnim=.2;P.slashDir=R.face;
+  sfx.slash(P.riposte>0);buzz(8);
+  var range=104,arc=2.0,dmg=atkDmg()*(P.riposte>0?2:1);
+  var wasRiposte=P.riposte>0;P.riposte=0;
+  var hitAny=false;
+  /* enemies */
+  for(i=0;i<enemies.length;i++){e=enemies[i];if(e.dead)continue;
+    var dd=Math.sqrt(dist2(R.px,R.py,e.x,e.y));
+    if(dd>range+e.r)continue;
+    if(Math.abs(angDiff(Math.atan2(e.y-R.py,e.x-R.px),P.slashDir))>arc/2&&dd>44)continue;
+    var crit=Math.random()<critCh();
+    damageEnemy(e,dmg*(crit?1.8:1)*(0.9+Math.random()*.25),crit,wasRiposte);
+    hitAny=true;
+  }
+  /* props: hay / barrels / crates / fences / pots / lanterns / sign */
+  for(i=0;i<props.length;i++){p=props[i];if(p.dead||p.hp>900)continue;
+    var pd=Math.sqrt(dist2(R.px,R.py,p.x,p.y));
+    if(pd>range+p.r)continue;
+    if(Math.abs(angDiff(Math.atan2(p.y-R.py,p.x-R.px),P.slashDir))>arc/2&&pd>50)continue;
+    damageProp(p);hitAny=true;
+  }
+  /* trees */
+  for(i=0;i<trees.length;i++){var tr=trees[i];if(tr.dead)continue;
+    var td=Math.sqrt(dist2(R.px,R.py,tr.x,tr.y));
+    if(td>range+tr.r*.6)continue;
+    if(Math.abs(angDiff(Math.atan2(tr.y-R.py,tr.x-R.px),P.slashDir))>arc/2&&td>50)continue;
+    tr.hp--;burst(tr.x,tr.y-30,10,['#5a7a3a','#7a5a36','#3d5a2a'],190,.6,4);
+    sfx.wood();hitAny=true;
+    if(tr.hp<=0){tr.dead=true;R.destroyed[tr.id]=1;
+      burst(tr.x,tr.y-40,42,['#5a7a3a','#3d5a2a','#7a5a36'],280,1,5);
+      if(Math.random()<.35)dropLoot(tr.x,tr.y,'gold','common',4+((Math.random()*10)|0));
+      saveGame(true)}
+  }
+  /* tall grass: trim everything in the arc */
+  var cut=0;
+  for(i=0;i<grass.length;i++){var g=grass[i];if(g.cut)continue;
+    var gd2=dist2(R.px,R.py,g.x,g.y);
+    if(gd2>(range+14)*(range+14))continue;
+    if(Math.abs(angDiff(Math.atan2(g.y-R.py,g.x-R.px),P.slashDir))>arc/2+0.12)continue;
+    g.cut=1;g.regrow=42+Math.random()*26;cut++;
+    if(cut<=26)burst(g.x,g.y-g.h*.7,3,['#a8b45e','#c9c26a','#7d8f42'],210,.75,3,520);
+  }
+  if(cut>0){
+    sfx.grass(cut);
+    var hayGain=cut>=14?2:cut>=6?1:0;
+    if(hayGain>0){R.hay+=hayGain;floater(R.px,R.py-62,'+'+hayGain+' Hay','#e8d28a');
+      if(R.quests.hay==='active')bumpQuest('hay',hayGain);syncHud()}
+    floater(R.px+Math.cos(P.slashDir)*70,R.py+Math.sin(P.slashDir)*70-26,
+      cut+' trimmed','rgba(200,220,150,.95)');
+  }
+  if(hitAny){hitstop=Math.max(hitstop,wasRiposte?.09:.045);shake=Math.max(shake,wasRiposte?5:2.5)}
+}
+function damageEnemy(e,dmg,crit,riposte){
+  e.hp-=dmg;e.flash=.14;e.state='pursue';
+  e.vx+=Math.cos(P.slashDir)*(e.type==='elite'?60:230);
+  e.vy+=Math.sin(P.slashDir)*(e.type==='elite'?60:230);
+  sfx.hit();buzz(crit?26:12);
+  burst(e.x,e.y-24,crit?20:12,['#a31616','#d42a22','#6d0d0d'],250,.6,4);
+  floater(e.x,e.y-e.r-26,Math.round(dmg)+(crit?' CRIT!':''),crit?'#ffd76a':'#fff',crit||riposte);
+  if(e.hp<=0&&!e.dead){
+    e.dead=true;hitstop=Math.max(hitstop,.09);shake=Math.max(shake,4);
+    burst(e.x,e.y-20,e.type==='elite'?90:36,['#a31616','#2a2a32','#d42a22'],320,1,5);
+    gainXp(e.xp);
+    var gold=e.type==='elite'?140+((Math.random()*80)|0):8+((Math.random()*20)|0);
+    dropLoot(e.x,e.y,'gold',e.type==='elite'?'rare':'common',gold);
+    if(e.type==='elite'){
+      R.eliteDead=true;
+      dropLoot(e.x,e.y-16,'weapon','epic',10+((Math.random()*4)|0));
+      dropLoot(e.x,e.y+14,'potion','rare');
+      toast('<b>The Ruin Warden has fallen!</b>','epic');sfx.quest();
+      if(R.quests.ruin==='active')bumpQuest('ruin',1);
+      else if(R.quests.ruin==='available'){R.questProg.ruin=1}
+    }else{
+      if(Math.random()<.16)dropLoot(e.x,e.y,'potion','magic');
+      if(Math.random()<.07)dropLoot(e.x,e.y,'weapon','magic',2+((Math.random()*4)|0));
+      if(e.pack){if(R.quests.pack==='active')bumpQuest('pack',1);else if(R.quests.pack==='available')R.questProg.pack++}
+    }
+    saveGame(true);
+  }
+}
+function damageProp(p){
+  p.hp--;p.shake=.3;
+  if(p.kind==='hay'){
+    sfx.hay();burst(p.x,p.y-34,26,['#d8b95e','#c2a24a','#eedd96'],300,.95,4,460);
+    if(p.hp>0)floater(p.x,p.y-84,'Hay','#e8d28a');
+  }else if(p.kind==='pot'||p.kind==='lantern'){
+    sfx.clay();burst(p.x,p.y-16,16,['#b06a42','#8a4e2e','#d89a6a'],240,.7,4);
+  }else{
+    sfx.wood();burst(p.x,p.y-22,18,['#8a6238','#6b4a28','#a87e4c'],260,.8,4);
+  }
+  if(p.hp<=0&&!p.dead){
+    p.dead=true;R.destroyed[p.id]=1;
+    if(p.kind==='hay'){
+      sfx.hay();burst(p.x,p.y-30,64,['#d8b95e','#c2a24a','#eedd96','#a8893a'],380,1.2,5,430);
+      shake=Math.max(shake,3);buzz(24);
+      rollPropLoot(p);
+      if(p.ambush&&Math.random()<.75){
+        spawnAmbush(p.x,p.y);
+        toast('Something was nesting in the hay!','bad');sfx.growl();
+      }
+    }else if(p.kind==='fence'){
+      burst(p.x,p.y-18,22,['#8a6238','#6b4a28'],280,.8,4);
+    }else{
+      burst(p.x,p.y-18,30,['#8a6238','#c9a24a','#6b4a28'],300,.9,4);
+      rollPropLoot(p);
+    }
+    saveGame(true);
+  }
+}
+function spawnAmbush(x,y){
+  enemies.push({type:'wolf',x:x,y:y,homeX:x,homeY:y,hp:36,maxHp:36,spd:165,dmg:9,r:22,xp:18,
+    name:'Hay Wolf',pack:false,face:0,state:'pursue',atkCd:.7,tele:0,teleKind:'',stagger:0,
+    flash:0,vx:0,vy:0,walkPh:0,dead:false,slamCd:3});
+  burst(x,y-24,30,['#d8b95e','#c2a24a'],320,.9,4,430);
+}
+function hurtPlayer(dmg,fromX,fromY){
+  if(P.iframes>0||P.dashT>0||P.dead>0)return;
+  var ang=Math.atan2(fromY-R.py,fromX-R.px);
+  var facingHit=Math.abs(angDiff(ang,R.face))<1.25;
+  if(P.blocking&&facingHit){
+    var parryWindow=.2+R.stats.INT*.006;
+    if(time-blockPressedAt<parryWindow){
+      /* PARRY */
+      sfx.clang(true);buzz(30);hitstop=Math.max(hitstop,.08);
+      P.riposte=2.2;
+      burst(R.px+Math.cos(R.face)*34,R.py-26+Math.sin(R.face)*20,26,
+        ['#ffe9a8','#fff','#9fc4e8'],330,.55,3,120);
+      floater(R.px,R.py-78,'PARRY! Next slash ×2','#ffe9a8',true);
+      enemies.forEach(function(e){
+        if(!e.dead&&dist2(R.px,R.py,e.x,e.y)<150*150){e.stagger=1.6;e.tele=0;e.state='stagger'}});
+      return;
+    }
+    var stamCost=dmg*1.5;
+    if(R.stam>=stamCost){
+      R.stam-=stamCost;P.stamDelay=.7;
+      sfx.clang(false);buzz(18);shake=Math.max(shake,2.5);
+      burst(R.px+Math.cos(R.face)*34,R.py-26+Math.sin(R.face)*20,14,
+        ['#ffe9a8','#c9d6e8'],260,.45,3,160);
+      floater(R.px,R.py-72,'Blocked','#cfe4ff');
+      P.vx-=Math.cos(R.face)*130;P.vy-=Math.sin(R.face)*130;
+      syncHud();return;
+    }
+    dmg*=.55; /* guard broken: partial */
+    floater(R.px,R.py-72,'Guard broken!','#ffb8a8',true);
+    R.stam=0;P.stamDelay=1.1;
+  }
+  R.hp-=dmg;P.flash=.25;P.iframes=.45;shake=Math.max(shake,5);
+  sfx.hurt();buzz(45);
+  burst(R.px,R.py-28,16,['#a31616','#d42a22'],240,.6,4);
+  floater(R.px,R.py-74,'-'+Math.round(dmg),'#ff8a76',true);
+  syncHud();
+  if(R.hp<=0){
+    R.hp=0;P.dead=2.2;sfx.death();buzz(120);
+    toast('You fall in Emberfall Fields…','bad');
+  }
+}
+function usePotion(){
+  if(sheetOpen()||P.dead>0)return;
+  if(R.potions<=0){toast('No potions left — smash barrels, finish quests','bad');return}
+  if(R.hp>=maxHp()){toast('Health already full');return}
+  R.potions--;var heal=potionHeal();
+  R.hp=Math.min(maxHp(),R.hp+heal);sfx.potion();buzz(20);
+  burst(R.px,R.py-30,24,['#ff9fb8','#ffd2de','#9fe8a8'],170,.8,4,-90);
+  floater(R.px,R.py-76,'+'+heal+' HP','#9fe8a8',true);
+  syncHud();saveGame(true);
+}
+function playerDash(){
+  if(P.dashCd>0||P.dashT>0||P.dead>0||sheetOpen())return;
+  if(R.stam<22){floater(R.px,R.py-70,'No stamina','#cfe4ff');return}
+  R.stam-=22;P.stamDelay=.6;P.dashT=.24;P.dashCd=.85;P.iframes=Math.max(P.iframes,.3);
+  var mv=moveVec();
+  var a=(mv.x||mv.y)?Math.atan2(mv.y,mv.x):R.face;
+  P.vx=Math.cos(a)*880;P.vy=Math.sin(a)*880;R.face=a;
+  sfx.dash();buzz(14);syncHud();
+}
+function moveVec(){
+  var x=0,y=0;
+  if(keys.w||keys.arrowup)y-=1;if(keys.s||keys.arrowdown)y+=1;
+  if(keys.a||keys.arrowleft)x-=1;if(keys.d||keys.arrowright)x+=1;
+  if(joy.active&&(Math.abs(joy.dx)>.12||Math.abs(joy.dy)>.12)){x=joy.dx;y=joy.dy}
+  var m=Math.hypot(x,y);
+  if(m>1){x/=m;y/=m}
+  return{x:x,y:y,m:Math.min(1,m)};
+}
+function collideWorld(o,r){
+  o.x=clamp(o.x,50,WORLD.w-50);o.y=clamp(o.y,60,WORLD.h-40);
+  /* river: bridge only */
+  var inBridgeY=o.y>RIVER.bridgeY0+6&&o.y<RIVER.bridgeY1-6;
+  if(!inBridgeY&&o.x>RIVER.x0-r&&o.x<RIVER.x1+r){
+    if(o.x<(RIVER.x0+RIVER.x1)/2)o.x=RIVER.x0-r;else o.x=RIVER.x1+r;
+  }
+  /* houses */
+  for(var i=0;i<HOUSES.length;i++){var h=HOUSES[i];
+    var nx=clamp(o.x,h.x,h.x+h.w),ny=clamp(o.y,h.y+30,h.y+h.h);
+    var dx=o.x-nx,dy=o.y-ny,d=Math.hypot(dx,dy);
+    if(d<r&&d>0){o.x=nx+dx/d*r;o.y=ny+dy/d*r}
+    else if(d===0)o.y=h.y+h.h+r;
+  }
+  /* solid props + trees + NPC */
+  for(i=0;i<props.length;i++){var p=props[i];
+    if(p.dead||!p.solid)continue;
+    var pr=p.kind==='fence'?20:p.r*.72;
+    var ddx=o.x-p.x,ddy=o.y-p.y,dd=Math.hypot(ddx,ddy),min=r+pr;
+    if(dd<min&&dd>0){o.x=p.x+ddx/dd*min;o.y=p.y+ddy/dd*min}
+  }
+  for(i=0;i<trees.length;i++){var t=trees[i];if(t.dead)continue;
+    var tx=o.x-t.x,ty=o.y-t.y,td=Math.hypot(tx,ty),tm=r+13;
+    if(td<tm&&td>0){o.x=t.x+tx/td*tm;o.y=t.y+ty/td*tm}
+  }
+  var ndx=o.x-NPC.x,ndy=o.y-NPC.y,nd=Math.hypot(ndx,ndy);
+  if(nd<r+20&&nd>0){o.x=NPC.x+ndx/nd*(r+20);o.y=NPC.y+ndy/nd*(r+20)}
+}
+
+/* ---------------- update ---------------- */
+var nearInteract=null;
+function sheetOpen(){
+  return $('rpgStartWrap').classList.contains('open')||
+         $('rpgPauseWrap').classList.contains('open')||
+         $('rpgDlgWrap').classList.contains('open');
+}
+function update(dt){
+  time+=dt;
+  /* timers */
+  P.slashCd-=dt;P.slashAnim-=dt;P.dashCd-=dt;P.iframes-=dt;P.flash-=dt;
+  P.riposte=Math.max(0,P.riposte-dt);P.stamDelay-=dt;
+  if(P.dead>0){
+    P.dead-=dt;
+    if(P.dead<=0){
+      var lost=Math.floor(R.gold*.1);R.gold-=lost;
+      R.px=CAMPFIRE.x+50;R.py=CAMPFIRE.y+30;R.hp=maxHp();R.stam=maxStam();
+      toast('You wake by Bram\'s campfire'+(lost?' · lost '+lost+' gold':''));
+      syncHud();saveGame(true);
+    }
+    updateFx(dt);return;
+  }
+  /* block state */
+  var wantBlock=btnHeld.block||keys.shift||mouse.right;
+  if(wantBlock&&!P.blocking)blockPressedAt=time;
+  P.blocking=!!wantBlock&&P.dashT<=0;
+  if(P.blocking&&R.stam>0){R.stam=Math.max(0,R.stam-dt*7);P.stamDelay=Math.max(P.stamDelay,.25)}
+  else if(P.stamDelay<=0)R.stam=Math.min(maxStam(),R.stam+dt*26);
+  /* movement */
+  var mv=moveVec();
+  if(P.dashT>0){
+    P.dashT-=dt;
+    burst(R.px,R.py-14,2,['rgba(200,220,255,.8)'],40,.35,4,0);
+  }else{
+    var spd=moveSpd()*(P.blocking?.42:1)*(P.slashAnim>0?.55:1);
+    P.vx=lerp(P.vx,mv.x*spd,1-Math.pow(.0001,dt));
+    P.vy=lerp(P.vy,mv.y*spd,1-Math.pow(.0001,dt));
+    if(mv.m>.1&&!P.blocking)R.face=Math.atan2(mv.y,mv.x);
+    if(mv.m>.1)P.walkPh+=dt*11*mv.m;
+  }
+  var holder={x:R.px+P.vx*dt,y:R.py+P.vy*dt};
+  collideWorld(holder,20);R.px=holder.x;R.py=holder.y;
+  if(btnHeld.slash||mouse.down)playerSlash();
+  /* grass regrow + rustle while wading */
+  var wading=0;
+  for(var i=0;i<grass.length;i++){var g=grass[i];
+    if(g.cut){g.regrow-=dt;if(g.regrow<=0)g.cut=0}
+    else if(mv.m>.3&&dist2(R.px,R.py,g.x,g.y)<34*34)wading++;
+  }
+  if(wading>3&&Math.random()<dt*7)sfx.grass(Math.min(8,wading));
+  /* props shake decay */
+  for(i=0;i<props.length;i++)if(props[i].shake>0)props[i].shake-=dt;
+  updateEnemies(dt);
+  /* drops magnet + pickup */
+  for(i=drops.length-1;i>=0;i--){var d=drops[i];d.t+=dt;
+    var dd=Math.sqrt(dist2(R.px,R.py,d.x,d.y));
+    if(dd<120&&d.kind==='gold'){d.x=lerp(d.x,R.px,dt*7);d.y=lerp(d.y,R.py-10,dt*7)}
+    if(dd<40){pickupDrop(d);drops.splice(i,1)}
+  }
+  updateFx(dt);
+  /* interact proximity */
+  nearInteract=null;
+  if(dist2(R.px,R.py,NPC.x,NPC.y)<105*105)nearInteract={kind:'npc',label:'Talk'};
+  else if(dist2(R.px,R.py,SIGN.x,SIGN.y)<80*80)nearInteract={kind:'sign',label:'Read'};
+  else{
+    var chest=null;
+    for(i=0;i<props.length;i++)if(props[i].kind==='chest')chest=props[i];
+    if(chest&&!R.chestOpened&&dist2(R.px,R.py,chest.x,chest.y)<95*95)
+      nearInteract={kind:'chest',label:'Open'};
+  }
+  var ib=$('rpgInteract');
+  if(nearInteract){ib.classList.add('show');$('rpgInteractLab').textContent=nearInteract.label}
+  else ib.classList.remove('show');
+  /* camera follow */
+  cam.x=lerp(cam.x,R.px,1-Math.pow(.001,dt));
+  cam.y=lerp(cam.y,R.py,1-Math.pow(.001,dt));
+  /* autosave */
+  saveTimer+=dt;
+  if(saveTimer>6){saveTimer=0;saveGame(true)}
+  syncBars();
+}
+function updateFx(dt){
+  for(var i=particles.length-1;i>=0;i--){var p=particles[i];p.t+=dt;
+    if(p.t>p.life){particles.splice(i,1);continue}
+    p.vy+=p.grav*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.12,dt)}
+  for(i=floaters.length-1;i>=0;i--){var f=floaters[i];f.t+=dt;f.y-=dt*44;
+    if(f.t>1.25)floaters.splice(i,1)}
+  /* campfire + brazier embers */
+  if(Math.random()<dt*22)burst(CAMPFIRE.x,CAMPFIRE.y-14,1,['#ffb36b','#ff8a3d'],36,.9,3,-140);
+  if(Math.random()<dt*10)burst(2320,438,1,['#ffb36b'],30,.8,3,-120);
+  if(Math.random()<dt*10)burst(2480,438,1,['#ffb36b'],30,.8,3,-120);
+}
+function updateEnemies(dt){
+  for(var i=0;i<enemies.length;i++){var e=enemies[i];if(e.dead)continue;
+    e.flash-=dt;e.atkCd-=dt;
+    var dx=R.px-e.x,dy=R.py-e.y,dist=Math.hypot(dx,dy);
+    var aggro=e.type==='elite'?560:430;
+    if(e.stagger>0){e.stagger-=dt;e.state='stagger'}
+    else if(e.tele>0){
+      e.tele-=dt;e.face=Math.atan2(dy,dx);
+      if(e.tele<=0)enemyStrike(e,dist);
+    }else if(dist<aggro&&P.dead<=0){
+      e.state='pursue';e.face=Math.atan2(dy,dx);
+      var reach=e.type==='elite'?96:e.type==='pawn'?74:58;
+      if(dist>reach){
+        var sp=e.spd*(e.type==='wolf'&&dist>200?1.18:1);
+        e.vx=lerp(e.vx,dx/dist*sp,1-Math.pow(.001,dt));
+        e.vy=lerp(e.vy,dy/dist*sp,1-Math.pow(.001,dt));
+        e.walkPh+=dt*(e.type==='wolf'?15:9);
+      }else{
+        e.vx=lerp(e.vx,0,1-Math.pow(.0001,dt));
+        e.vy=lerp(e.vy,0,1-Math.pow(.0001,dt));
+        if(e.atkCd<=0){
+          e.tele=e.type==='elite'?.62:e.type==='pawn'?.48:.4;
+          e.teleKind=e.type==='elite'&&dist<120?'slam':e.type;
+          if(e.type==='wolf')sfx.growl();
+        }
+      }
+    }else{
+      e.state='idle';
+      var hx=e.homeX-e.x,hy=e.homeY-e.y,hd=Math.hypot(hx,hy);
+      if(hd>30){e.vx=lerp(e.vx,hx/hd*e.spd*.4,dt*2);e.vy=lerp(e.vy,hy/hd*e.spd*.4,dt*2);
+        e.face=Math.atan2(hy,hx);e.walkPh+=dt*6}
+      else{e.vx*=Math.pow(.01,dt);e.vy*=Math.pow(.01,dt)}
+    }
+    /* separation */
+    for(var j=0;j<enemies.length;j++){if(j===i)continue;var o=enemies[j];if(o.dead)continue;
+      var sx=e.x-o.x,sy=e.y-o.y,sd=Math.hypot(sx,sy),min=e.r+o.r;
+      if(sd<min&&sd>0){e.vx+=sx/sd*160*dt;e.vy+=sy/sd*160*dt}}
+    var hold={x:e.x+e.vx*dt,y:e.y+e.vy*dt};
+    collideWorld(hold,e.r*.8);e.x=hold.x;e.y=hold.y;
+    e.vx*=Math.pow(.02,dt);e.vy*=Math.pow(.02,dt);
+  }
+}
+function enemyStrike(e,dist){
+  e.atkCd=e.type==='elite'?1.7:e.type==='pawn'?1.45:1.15;
+  if(e.teleKind==='slam'){
+    sfx.slam();shake=Math.max(shake,7);buzz(50);
+    burst(e.x+Math.cos(e.face)*70,e.y+Math.sin(e.face)*70,40,
+      ['#8a8f96','#5a5f66','#ffb36b'],330,.8,5);
+    if(dist<150)hurtPlayer(e.dmg,e.x,e.y);
+  }else if(e.type==='wolf'){
+    e.vx+=Math.cos(e.face)*520;e.vy+=Math.sin(e.face)*520;
+    if(dist<96)hurtPlayer(e.dmg,e.x,e.y);
+  }else{ /* pawn spear thrust */
+    sfx.slash(false);
+    if(dist<104)hurtPlayer(e.dmg,e.x,e.y);
+  }
+}
+function doInteract(){
+  if(sheetOpen()||!nearInteract)return;
+  audioInit();
+  if(nearInteract.kind==='npc')openDialogue();
+  else if(nearInteract.kind==='sign'){
+    toast('<b>Emberfall Fields</b> — east: bridge &amp; ruin · north: the pack · slash the tall grass for hay');
+    sfx.pickup('common');
+  }else if(nearInteract.kind==='chest'){
+    R.chestOpened=true;sfx.pickup('epic');buzz(50);
+    burst(2400,620,50,['#ffd76a','#c084fc','#fff3c4'],300,1,4,-60);
+    dropLoot(2400,660,'weapon','rare',6+((Math.random()*3)|0));
+    dropLoot(2360,660,'gold','rare',90);
+    dropLoot(2440,660,'potion','rare');
+    toast('<b>Ruin chest</b> opened!','epic');saveGame(true);
+  }
+}
+
+/* ---------------- render ---------------- */
+var cv=null,ctx=null,VW=0,VH=0,DPR=1,fogSprite=null;
+function resize(){
+  if(!cv)return;
+  var cap=quality==='high'?2:quality==='medium'?1.75:1.25;
+  DPR=Math.min(window.devicePixelRatio||1,cap);
+  VW=innerWidth;VH=innerHeight;
+  cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);
+  cam.scale=clamp(Math.min(VW/980,VH/640),.52,1.12);
+  lightCanvas=document.createElement('canvas');
+  lightCanvas.width=Math.max(2,VW>>1);lightCanvas.height=Math.max(2,VH>>1);
+  vigCanvas=document.createElement('canvas');
+  vigCanvas.width=VW;vigCanvas.height=VH;
+  var vg=vigCanvas.getContext('2d');
+  var gr=vg.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.34,VW/2,VH/2,Math.max(VW,VH)*.72);
+  gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(2,3,10,.62)');
+  vg.fillStyle=gr;vg.fillRect(0,0,VW,VH);
+  if(!fogSprite){
+    fogSprite=document.createElement('canvas');fogSprite.width=fogSprite.height=256;
+    var fg=fogSprite.getContext('2d');
+    var fgr=fg.createRadialGradient(128,128,10,128,128,128);
+    fgr.addColorStop(0,'rgba(190,205,225,.20)');fgr.addColorStop(1,'rgba(190,205,225,0)');
+    fg.fillStyle=fgr;fg.fillRect(0,0,256,256);
+  }
+}
+function w2sX(x){return (x-cam.x)*cam.scale+VW/2}
+function w2sY(y){return (y-cam.y)*cam.scale+VH/2}
+function shadow(x,y,rx,ry){
+  ctx.fillStyle='rgba(0,0,0,.42)';
+  ctx.beginPath();ctx.ellipse(x+13,y+9,rx,ry,0,0,6.29);ctx.fill();
+}
+function render(){
+  if(!ctx||!R)return;
+  var shx=shake?(Math.random()-.5)*shake*2:0,shy=shake?(Math.random()-.5)*shake*2:0;
+  shake*=Math.pow(.001,1/60);if(shake<.1)shake=0;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.fillStyle='#0a0f14';ctx.fillRect(0,0,VW,VH);
+  ctx.save();ctx.translate(shx,shy);
+  var viewW=VW/cam.scale,viewH=VH/cam.scale;
+  var vx=cam.x-viewW/2-80,vy=cam.y-viewH/2-80,vx2=cam.x+viewW/2+80,vy2=cam.y+viewH/2+80;
+  /* ground crop */
+  if(groundCanvas){
+    var sx=clamp(vx,0,WORLD.w),sy=clamp(vy,0,WORLD.h);
+    var sw=Math.min(viewW+160,WORLD.w-sx),sh=Math.min(viewH+160,WORLD.h-sy);
+    if(sw>0&&sh>0)ctx.drawImage(groundCanvas,sx,sy,sw,sh,w2sX(sx),w2sY(sy),sw*cam.scale,sh*cam.scale);
+  }
+  /* river shimmer */
+  if(vx2>RIVER.x0&&vx<RIVER.x1){
+    ctx.strokeStyle='rgba(190,220,245,.35)';ctx.lineWidth=2;
+    for(var i=0;i<16;i++){
+      var ry=((i*173+time*46)%(viewH+120))+vy-60;
+      var rx=RIVER.x0+16+((i*67)%(RIVER.x1-RIVER.x0-40));
+      ctx.beginPath();ctx.moveTo(w2sX(rx),w2sY(ry));
+      ctx.lineTo(w2sX(rx+24),w2sY(ry+2));ctx.stroke();
+    }
+  }
+  drawDrops(vx,vy,vx2,vy2);
+  drawGrass(vx,vy,vx2,vy2,false);
+  /* y-sorted entities */
+  var list=[],i2;
+  HOUSES.forEach(function(h){list.push({y:h.y+h.h,k:'house',o:h})});
+  list.push({y:CAMPFIRE.y+16,k:'fire',o:CAMPFIRE});
+  props.forEach(function(p){if(!p.dead&&p.x>vx-90&&p.x<vx2+90&&p.y>vy-120&&p.y<vy2+90)
+    list.push({y:p.y,k:'prop',o:p})});
+  /* destroyed hay piles / fence stumps stay as scenery */
+  props.forEach(function(p){if(p.dead&&(p.kind==='hay'||p.kind==='fence')&&p.x>vx-90&&p.x<vx2+90&&p.y>vy-90&&p.y<vy2+90)
+    list.push({y:p.y-4,k:'ruin-prop',o:p})});
+  trees.forEach(function(t){if(!t.dead&&t.x>vx-110&&t.x<vx2+110&&t.y>vy-140&&t.y<vy2+110)
+    list.push({y:t.y,k:'tree',o:t})});
+  enemies.forEach(function(e){if(!e.dead)list.push({y:e.y,k:'enemy',o:e})});
+  list.push({y:NPC.y,k:'npc',o:NPC});
+  list.push({y:R.py,k:'player',o:null});
+  list.sort(function(a,b){return a.y-b.y});
+  for(i2=0;i2<list.length;i2++){
+    var it=list[i2];
+    if(it.k==='house')drawHouse(it.o);
+    else if(it.k==='fire')drawCampfire();
+    else if(it.k==='prop')drawProp(it.o);
+    else if(it.k==='ruin-prop')drawRuinProp(it.o);
+    else if(it.k==='tree')drawTree(it.o);
+    else if(it.k==='enemy')drawEnemy(it.o);
+    else if(it.k==='npc')drawNpc();
+    else drawPlayer();
+  }
+  drawGrass(vx,vy,vx2,vy2,true);
+  /* particles */
+  for(i2=0;i2<particles.length;i2++){var p=particles[i2];
+    ctx.globalAlpha=clamp(1-p.t/p.life,0,1);
+    ctx.fillStyle=p.c;
+    var px=w2sX(p.x),py=w2sY(p.y),ps=p.size*cam.scale;
+    ctx.save();ctx.translate(px,py);ctx.rotate(p.rot+p.t*7);
+    ctx.fillRect(-ps/2,-ps/4,ps,ps/2);ctx.restore();
+  }
+  ctx.globalAlpha=1;
+  /* floaters */
+  ctx.textAlign='center';
+  for(i2=0;i2<floaters.length;i2++){var f=floaters[i2];
+    ctx.globalAlpha=clamp(1.25-f.t,0,1);
+    ctx.font='800 '+(f.big?19:14)+'px Manrope,system-ui,sans-serif';
+    ctx.strokeStyle='rgba(0,0,0,.85)';ctx.lineWidth=4;
+    var fx=w2sX(f.x),fy=w2sY(f.y);
+    ctx.strokeText(f.text,fx,fy);ctx.fillStyle=f.c;ctx.fillText(f.text,fx,fy);
+  }
+  ctx.globalAlpha=1;
+  ctx.restore();
+  drawLighting(vx,vy,vx2,vy2);
+  drawFog();
+  if(vigCanvas)ctx.drawImage(vigCanvas,0,0,VW,VH);
+  drawObjectiveArrow();
+  drawEliteBar();
+}
+function drawGrass(vx,vy,vx2,vy2,front){
+  var density=quality==='low'?.55:autoDegrade>0?.7:1;
+  var wind=Math.sin(time*.7)*7+Math.sin(time*1.7)*3;
+  var buckets=[[],[],[]];
+  for(var i=0;i<grass.length;i++){
+    var g=grass[i];
+    if(g.x<vx||g.x>vx2||g.y<vy||g.y>vy2)continue;
+    if(front?(g.y<=R.py+14):(g.y>R.py+14))continue;
+    if(density<1&&((i*2654435761)%100)/100>density)continue;
+    buckets[g.shade<.33?0:g.shade<.66?1:2].push(g);
+  }
+  var cols=['#77873c','#93a04a','#b3ac58'];
+  ctx.lineCap='round';
+  for(var b=0;b<3;b++){
+    ctx.strokeStyle=cols[b];ctx.lineWidth=Math.max(1.6,2.6*cam.scale);
+    ctx.beginPath();
+    var arr=buckets[b];
+    for(i=0;i<arr.length;i++){
+      var t=arr[i],sx=w2sX(t.x),sy=w2sY(t.y);
+      if(t.cut){
+        ctx.moveTo(sx-5*cam.scale,sy);ctx.lineTo(sx-6*cam.scale,sy-7*cam.scale);
+        ctx.moveTo(sx,sy);ctx.lineTo(sx,sy-9*cam.scale);
+        ctx.moveTo(sx+5*cam.scale,sy);ctx.lineTo(sx+6*cam.scale,sy-6*cam.scale);
+        continue;
+      }
+      /* parting around the player (and dash wake) */
+      var part=0,pdx=t.x-R.px,pdy=t.y-R.py,pd2=pdx*pdx+pdy*pdy;
+      if(pd2<58*58){var pd=Math.sqrt(pd2)||1;part=(1-pd/58)*30*(pdx/pd)}
+      var sway=(Math.sin(time*2.1+t.ph+t.x*.012)*6+wind)*cam.scale;
+      var h=t.h*cam.scale;
+      for(var bl=-2;bl<=2;bl++){
+        var bx=sx+bl*3.4*cam.scale;
+        var tipX=bx+(sway+part*cam.scale)*(0.7+Math.abs(bl)*.22)+bl*4.5*cam.scale;
+        var tipY=sy-h*(1-Math.abs(bl)*.13);
+        ctx.moveTo(bx,sy);
+        ctx.quadraticCurveTo(bx+(sway*.4)+bl*2*cam.scale,sy-h*.55,tipX,tipY);
+      }
+    }
+    ctx.stroke();
+  }
+}
+function drawDropIcon(kind,x,y,s){
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.lineJoin='round';ctx.lineCap='round';
+  if(kind==='gold'){
+    ctx.beginPath();ctx.arc(0,0,8,0,6.29);ctx.fillStyle='#f5c542';ctx.fill();
+    ctx.lineWidth=1.8;ctx.strokeStyle='#a87b1e';ctx.stroke();
+    ctx.beginPath();ctx.arc(0,0,3.8,0,6.29);ctx.stroke();
+  }else if(kind==='potion'){
+    ctx.fillStyle='#c94f6d';
+    ctx.beginPath();ctx.moveTo(-2,-9);ctx.lineTo(2,-9);ctx.lineTo(2,-4);ctx.lineTo(6,5);
+    ctx.quadraticCurveTo(7.5,9.5,3.5,9.5);ctx.lineTo(-3.5,9.5);ctx.quadraticCurveTo(-7.5,9.5,-6,5);
+    ctx.lineTo(-2,-4);ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(255,143,171,.85)';ctx.fillRect(-4.6,3.2,9.2,2.8);
+    ctx.fillStyle='#d8c690';ctx.fillRect(-2.4,-11.2,4.8,2.2);
+  }else if(kind==='charm'){
+    ctx.beginPath();ctx.moveTo(0,-9.5);ctx.lineTo(6.5,-2);ctx.lineTo(0,10);ctx.lineTo(-6.5,-2);ctx.closePath();
+    ctx.fillStyle='#c084fc';ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle='#7b4bb5';ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-6.5,-2);ctx.lineTo(6.5,-2);ctx.moveTo(0,-9.5);ctx.lineTo(-2.6,-2);ctx.lineTo(0,10);
+    ctx.moveTo(2.6,-2);ctx.lineTo(0,-9.5);ctx.stroke();
+  }else{ /* weapon: drawn sword */
+    ctx.strokeStyle='#e8eef5';ctx.lineWidth=3.4;
+    ctx.beginPath();ctx.moveTo(-4.5,5.5);ctx.lineTo(6,-6);ctx.stroke();
+    ctx.strokeStyle='#d8a84e';ctx.lineWidth=2.4;
+    ctx.beginPath();ctx.moveTo(-7.5,3);ctx.lineTo(-3,7.5);ctx.stroke();
+    ctx.strokeStyle='#8a5a2a';
+    ctx.beginPath();ctx.moveTo(-4.5,5.5);ctx.lineTo(-8,9);ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawDrops(vx,vy,vx2,vy2){
+  for(var i=0;i<drops.length;i++){var d=drops[i];
+    if(d.x<vx||d.x>vx2||d.y<vy||d.y>vy2)continue;
+    var x=w2sX(d.x),y=w2sY(d.y)+Math.sin(time*3.4+d.bob)*4*cam.scale;
+    var c=RARITY[d.rarity].c;
+    if(d.rarity!=='common'){ /* Diablo loot beam */
+      var bg=ctx.createLinearGradient(x,y-130*cam.scale,x,y);
+      bg.addColorStop(0,'rgba(0,0,0,0)');
+      bg.addColorStop(1,c);
+      ctx.globalAlpha=.4+Math.sin(time*5+d.bob)*.12;
+      ctx.fillStyle=bg;
+      ctx.fillRect(x-5*cam.scale,y-130*cam.scale,10*cam.scale,130*cam.scale);
+      ctx.globalAlpha=1;
+    }
+    ctx.fillStyle='rgba(0,0,0,.5)';
+    ctx.beginPath();ctx.ellipse(x,y+8*cam.scale,13*cam.scale,5*cam.scale,0,0,6.29);ctx.fill();
+    drawDropIcon(d.kind,x,y+1*cam.scale,cam.scale);
+    if(d.rarity==='rare'||d.rarity==='epic'){
+      ctx.font='800 '+Math.max(10,11*cam.scale)+'px Manrope,sans-serif';
+      ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=3;
+      var label=d.kind==='weapon'?'Weapon +'+d.extra:d.kind==='charm'?'Charm':'Rare loot';
+      ctx.strokeText(label,x,y-20*cam.scale);ctx.fillStyle=c;ctx.fillText(label,x,y-20*cam.scale);
+    }
+  }
+}
+function drawHouse(h){
+  var x=w2sX(h.x),y=w2sY(h.y),w=h.w*cam.scale,hh=h.h*cam.scale;
+  shadow(x+w/2,y+hh,w*.55,16*cam.scale);
+  ctx.fillStyle='#4a3a28';ctx.fillRect(x,y+hh*.34,w,hh*.66);
+  ctx.fillStyle='#5d4a32';ctx.fillRect(x+4,y+hh*.34+4,w-8,hh*.66-8);
+  /* roof */
+  ctx.fillStyle='#33241a';
+  ctx.beginPath();ctx.moveTo(x-w*.06,y+hh*.4);ctx.lineTo(x+w/2,y-hh*.12);
+  ctx.lineTo(x+w*1.06,y+hh*.4);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#46301f';
+  ctx.beginPath();ctx.moveTo(x-w*.02,y+hh*.38);ctx.lineTo(x+w/2,y-hh*.06);
+  ctx.lineTo(x+w*1.02,y+hh*.38);ctx.closePath();ctx.fill();
+  /* door + glowing windows */
+  ctx.fillStyle='#2a1c10';ctx.fillRect(x+w*.42,y+hh*.62,w*.16,hh*.38);
+  ctx.fillStyle='rgba(255,190,100,.95)';
+  ctx.fillRect(x+w*.14,y+hh*.52,w*.13,hh*.16);
+  ctx.fillRect(x+w*.72,y+hh*.52,w*.13,hh*.16);
+  ctx.strokeStyle='#2a1c10';ctx.lineWidth=2;
+  ctx.strokeRect(x+w*.14,y+hh*.52,w*.13,hh*.16);
+  ctx.strokeRect(x+w*.72,y+hh*.52,w*.13,hh*.16);
+}
+function drawCampfire(){
+  var x=w2sX(CAMPFIRE.x),y=w2sY(CAMPFIRE.y),s=cam.scale;
+  shadow(x,y+8*s,40*s,12*s);
+  ctx.fillStyle='#3d3d42';
+  for(var i=0;i<7;i++){var a=i/7*6.28;
+    ctx.beginPath();ctx.ellipse(x+Math.cos(a)*30*s,y+Math.sin(a)*13*s,9*s,6*s,0,0,6.29);ctx.fill()}
+  ctx.strokeStyle='#4c3620';ctx.lineWidth=7*s;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x-20*s,y+6*s);ctx.lineTo(x+18*s,y-4*s);
+  ctx.moveTo(x+20*s,y+7*s);ctx.lineTo(x-16*s,y-5*s);ctx.stroke();
+  var fl=1+Math.sin(time*11)*.14+Math.sin(time*23)*.08;
+  [['rgba(255,110,40,.85)',26,52],['rgba(255,170,60,.9)',18,40],['rgba(255,225,150,.95)',10,26]]
+  .forEach(function(L){
+    ctx.fillStyle=L[0];ctx.beginPath();
+    ctx.moveTo(x-L[1]*s,y);
+    ctx.quadraticCurveTo(x-L[1]*.4*s,y-L[2]*fl*s,x+Math.sin(time*9)*4*s,y-L[2]*1.25*fl*s);
+    ctx.quadraticCurveTo(x+L[1]*.4*s,y-L[2]*fl*s,x+L[1]*s,y);
+    ctx.closePath();ctx.fill();
+  });
+}
+function drawTree(t){
+  var x=w2sX(t.x),y=w2sY(t.y),s=cam.scale;
+  shadow(x+16*s,y+8*s,t.r*1.15*s,t.r*.4*s);
+  ctx.fillStyle='#3d2c1c';ctx.fillRect(x-6*s,y-34*s,12*s,38*s);
+  var sway=Math.sin(time*1.3+t.seed)*2.4*s;
+  var cols=['#1e3320','#27452a','#315434'];
+  for(var i=0;i<5;i++){
+    var a=t.seed+i*1.7,rr=t.r*(.45+((i*37)%40)/90);
+    ctx.fillStyle=cols[i%3];
+    ctx.beginPath();
+    ctx.ellipse(x+Math.cos(a)*t.r*.5*s+sway,y-52*s+Math.sin(a)*t.r*.34*s,rr*s,rr*.82*s,0,0,6.29);
+    ctx.fill();
+  }
+  ctx.fillStyle='rgba(140,180,110,.16)';
+  ctx.beginPath();ctx.ellipse(x-t.r*.3*s+sway,y-66*s,t.r*.5*s,t.r*.3*s,-.5,0,6.29);ctx.fill();
+}
+function drawProp(p){
+  var sh=p.shake>0?Math.sin(time*70+p.seed)*3*cam.scale:0;
+  var x=w2sX(p.x)+sh,y=w2sY(p.y),s=cam.scale;
+  if(p.kind==='hay'){
+    shadow(x,y+6*s,50*s,15*s);
+    var dmgFrac=p.hp/p.maxHp;
+    ctx.fillStyle='#a8893a';
+    ctx.beginPath();ctx.ellipse(x,y-8*s,48*s,40*s*dmgFrac+10*s,0,Math.PI,0);ctx.fill();
+    ctx.fillRect(x-48*s,y-8*s,96*s,12*s);
+    ctx.strokeStyle='#d8b95e';ctx.lineWidth=2.4*s;ctx.lineCap='round';
+    for(var i=0;i<26;i++){
+      var a=p.seed+i*2.4,rx=Math.cos(a)*42*s,ry=-8*s-Math.abs(Math.sin(a))*34*s*dmgFrac;
+      ctx.beginPath();ctx.moveTo(x+rx*.4,y-6*s);
+      ctx.quadraticCurveTo(x+rx*.8,ry+10*s,x+rx,ry+16*s);ctx.stroke();
+    }
+    ctx.strokeStyle='#8a6d2c';ctx.lineWidth=3*s;
+    ctx.beginPath();ctx.ellipse(x,y-16*s,44*s,26*s*dmgFrac+6*s,0,Math.PI*.08,Math.PI*.92);ctx.stroke();
+    if(p.hp<p.maxHp)hpPips(x,y-88*s,p.hp,p.maxHp,'#d8b95e');
+  }else if(p.kind==='barrel'){
+    shadow(x,y+8*s,24*s,8*s);
+    ctx.fillStyle='#6b4a28';
+    ctx.beginPath();ctx.ellipse(x,y-24*s,21*s,26*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='#7d5830';
+    ctx.beginPath();ctx.ellipse(x,y-48*s,17*s,7*s,0,0,6.29);ctx.fill();
+    ctx.strokeStyle='#3d3d42';ctx.lineWidth=3.4*s;
+    [-38,-24,-10].forEach(function(off){
+      ctx.beginPath();ctx.ellipse(x,y+off*s,20.5*s,6*s,0,0,Math.PI);ctx.stroke()});
+  }else if(p.kind==='crate'){
+    shadow(x,y+10*s,30*s,9*s);
+    ctx.fillStyle='#7a5a36';ctx.fillRect(x-25*s,y-46*s,50*s,48*s);
+    ctx.fillStyle='#8a683e';ctx.fillRect(x-25*s,y-46*s,50*s,12*s);
+    ctx.strokeStyle='#4c3620';ctx.lineWidth=3.4*s;
+    ctx.strokeRect(x-25*s,y-46*s,50*s,48*s);
+    ctx.beginPath();ctx.moveTo(x-25*s,y-46*s);ctx.lineTo(x+25*s,y+2*s);
+    ctx.moveTo(x+25*s,y-46*s);ctx.lineTo(x-25*s,y+2*s);ctx.stroke();
+    if(p.hp<p.maxHp)hpPips(x,y-60*s,p.hp,p.maxHp,'#c9a24a');
+  }else if(p.kind==='fence'){
+    ctx.save();ctx.translate(x,y);ctx.rotate(p.rot);
+    shadow(0,8*s,34*s,7*s);
+    ctx.fillStyle='#5d4426';
+    [-26,0,26].forEach(function(off){ctx.fillRect((off-4)*s,-42*s,8*s,46*s)});
+    ctx.fillStyle='#6f5230';
+    ctx.fillRect(-34*s,-36*s,68*s,8*s);ctx.fillRect(-34*s,-18*s,68*s,8*s);
+    ctx.restore();
+    if(p.hp<p.maxHp)hpPips(x,y-56*s,p.hp,p.maxHp,'#c9a24a');
+  }else if(p.kind==='pot'){
+    shadow(x,y+6*s,18*s,6*s);
+    ctx.fillStyle='#9a5a36';
+    ctx.beginPath();ctx.ellipse(x,y-16*s,16*s,18*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='#7d4526';ctx.fillRect(x-9*s,y-38*s,18*s,9*s);
+    ctx.fillStyle='rgba(255,220,190,.35)';
+    ctx.beginPath();ctx.ellipse(x-6*s,y-22*s,5*s,9*s,-.4,0,6.29);ctx.fill();
+  }else if(p.kind==='lantern'){
+    shadow(x,y+5*s,13*s,5*s);
+    ctx.strokeStyle='#2c2620';ctx.lineWidth=5*s;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-62*s);
+    ctx.lineTo(x+14*s,y-62*s);ctx.stroke();
+    var fl=.85+Math.sin(time*9+p.seed*7)*.15;
+    ctx.fillStyle='rgba(255,190,100,'+(.95*fl)+')';
+    ctx.fillRect(x+7*s,y-58*s,14*s,18*s);
+    ctx.strokeStyle='#1c1712';ctx.lineWidth=2.4*s;
+    ctx.strokeRect(x+7*s,y-58*s,14*s,18*s);
+  }else if(p.kind==='pillar'){
+    shadow(x,y+10*s,40*s,12*s);
+    ctx.fillStyle='#565c64';ctx.fillRect(x-24*s,y-128*s,48*s,132*s);
+    ctx.fillStyle='#6a7078';ctx.fillRect(x-24*s,y-128*s,16*s,132*s);
+    ctx.fillStyle='#454b52';ctx.fillRect(x-30*s,y-140*s,60*s,16*s);
+    ctx.fillRect(x-30*s,y-8*s,60*s,14*s);
+    ctx.strokeStyle='rgba(20,22,26,.6)';ctx.lineWidth=2.4*s;
+    for(var j=1;j<5;j++){ctx.beginPath();
+      ctx.moveTo(x-24*s,y-128*s+j*26*s);ctx.lineTo(x+24*s,y-128*s+j*26*s);ctx.stroke()}
+  }else if(p.kind==='chest'){
+    shadow(x,y+10*s,36*s,10*s);
+    ctx.fillStyle=R.chestOpened?'#4c3620':'#6b4a28';
+    ctx.fillRect(x-32*s,y-34*s,64*s,38*s);
+    ctx.fillStyle='#7d5830';
+    ctx.beginPath();ctx.ellipse(x,y-34*s,32*s,15*s,0,Math.PI,0);ctx.fill();
+    ctx.strokeStyle='#c9a227';ctx.lineWidth=4*s;
+    ctx.strokeRect(x-32*s,y-34*s,64*s,38*s);
+    ctx.fillStyle='#ffd76a';ctx.fillRect(x-6*s,y-28*s,12*s,15*s);
+    if(!R.chestOpened){
+      ctx.font='800 '+Math.max(11,13*s)+'px Manrope,sans-serif';ctx.textAlign='center';
+      ctx.fillStyle='#ffd76a';ctx.fillText('✦',x,y-56*s+Math.sin(time*3)*3*s);
+    }
+  }else if(p.kind==='sign'){
+    shadow(x,y+5*s,16*s,5*s);
+    ctx.fillStyle='#4c3620';ctx.fillRect(x-4*s,y-52*s,8*s,54*s);
+    ctx.fillStyle='#7a5a36';ctx.fillRect(x-30*s,y-66*s,62*s,24*s);
+    ctx.strokeStyle='#4c3620';ctx.lineWidth=2.6*s;ctx.strokeRect(x-30*s,y-66*s,62*s,24*s);
+    ctx.fillStyle='#ffe9a8';ctx.font='800 '+Math.max(10,12*s)+'px Manrope,sans-serif';
+    ctx.textAlign='center';ctx.fillText('EMBERFALL →',x+1*s,y-49*s);
+  }
+}
+function drawRuinProp(p){
+  var x=w2sX(p.x),y=w2sY(p.y),s=cam.scale;
+  if(p.kind==='hay'){
+    ctx.fillStyle='rgba(168,137,58,.75)';
+    ctx.beginPath();ctx.ellipse(x,y,46*s,13*s,0,0,6.29);ctx.fill();
+    ctx.strokeStyle='rgba(216,185,94,.8)';ctx.lineWidth=2*s;
+    for(var i=0;i<12;i++){var a=p.seed+i*2.1;
+      ctx.beginPath();ctx.moveTo(x+Math.cos(a)*10*s,y);
+      ctx.lineTo(x+Math.cos(a)*42*s,y+Math.sin(a)*9*s);ctx.stroke()}
+  }else{
+    ctx.save();ctx.translate(x,y);ctx.rotate(p.rot);
+    ctx.fillStyle='#4c3620';
+    ctx.fillRect(-30*s,-9*s,9*s,13*s);ctx.fillRect(20*s,-7*s,9*s,11*s);
+    ctx.restore();
+  }
+}
+function hpPips(x,y,hp,max,c){
+  for(var i=0;i<max;i++){
+    ctx.fillStyle=i<hp?c:'rgba(0,0,0,.55)';
+    ctx.fillRect(x-(max*11)/2+i*11,y,8,5);
+  }
+}
+
+function drawNpc(){
+  var x=w2sX(NPC.x),y=w2sY(NPC.y),s=cam.scale;
+  var bob=Math.sin(time*2.2)*1.6*s;
+  shadow(x,y+8*s,24*s,8*s);
+  ctx.fillStyle='#5d4a32'; /* coat */
+  ctx.beginPath();ctx.ellipse(x,y-26*s+bob,20*s,28*s,0,0,6.29);ctx.fill();
+  ctx.fillStyle='#d8cbb0'; /* apron */
+  ctx.beginPath();ctx.ellipse(x,y-20*s+bob,13*s,20*s,0,0,6.29);ctx.fill();
+  ctx.fillStyle='#e0b48f'; /* head */
+  ctx.beginPath();ctx.arc(x,y-62*s+bob,13*s,0,6.29);ctx.fill();
+  ctx.fillStyle='#cfc8ba'; /* beard */
+  ctx.beginPath();ctx.ellipse(x,y-50*s+bob,10*s,12*s,0,0,Math.PI);ctx.fill();
+  ctx.fillStyle='#7a5a36'; /* hat */
+  ctx.beginPath();ctx.ellipse(x,y-72*s+bob,17*s,6*s,0,0,6.29);ctx.fill();
+  ctx.fillRect(x-10*s,y-86*s+bob,20*s,15*s);
+  /* lantern in hand */
+  var lx=x+26*s,ly=y-30*s+bob+Math.sin(time*2.2)*3*s;
+  ctx.strokeStyle='#2c2620';ctx.lineWidth=3*s;
+  ctx.beginPath();ctx.moveTo(x+14*s,y-38*s+bob);ctx.lineTo(lx,ly-10*s);ctx.stroke();
+  ctx.fillStyle='rgba(255,196,110,.95)';ctx.fillRect(lx-7*s,ly-10*s,14*s,17*s);
+  ctx.strokeRect(lx-7*s,ly-10*s,14*s,17*s);
+  /* quest marker */
+  var anyReady=['ruin','hay','pack'].some(function(k){return R.quests[k]==='ready'});
+  var anyAvail=['ruin','hay','pack'].some(function(k){return R.quests[k]==='available'});
+  if(anyReady||anyAvail){
+    var my=y-112*s+Math.sin(time*3.4)*4*s;
+    ctx.font='800 '+Math.max(18,24*s)+'px Manrope,sans-serif';ctx.textAlign='center';
+    ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=5;
+    var mark=anyReady?'?':'!';
+    ctx.strokeText(mark,x,my);ctx.fillStyle=anyReady?'#9fe8a8':'#ffd76a';ctx.fillText(mark,x,my);
+  }
+  ctx.font='800 '+Math.max(11,12.5*s)+'px Manrope,sans-serif';ctx.textAlign='center';
+  ctx.strokeStyle='rgba(0,0,0,.88)';ctx.lineWidth=4;
+  ctx.strokeText('Miller Bram',x,y-92*s);ctx.fillStyle='#ffe9a8';ctx.fillText('Miller Bram',x,y-92*s);
+}
+function drawPlayer(){
+  var x=w2sX(R.px),y=w2sY(R.py),s=cam.scale;
+  if(P.iframes>0&&P.dashT<=0&&((time*18)|0)%2===0)ctx.globalAlpha=.45;
+  ctx.strokeStyle='rgba(255,215,106,'+(.4+Math.sin(time*3.4)*.12)+')';
+  ctx.lineWidth=2.4*s;ctx.beginPath();ctx.ellipse(x,y+8*s,27*s,10*s,0,0,6.29);ctx.stroke();
+  var moving=Math.hypot(P.vx,P.vy)>24;
+  var bob=moving?Math.abs(Math.sin(P.walkPh))*4*s:Math.sin(time*2.4)*1.4*s;
+  shadow(x,y+9*s,26*s,9*s);
+  var fx=Math.cos(R.face),fy=Math.sin(R.face);
+  /* slash trail arc */
+  if(P.slashAnim>0){
+    var prog=1-P.slashAnim/.2;
+    var dir=P.combo?1:-1;
+    var a0=P.slashDir-dir*1.05,a1=P.slashDir+dir*1.05;
+    var cur=lerp(a0,a1,prog);
+    ctx.save();ctx.translate(x,y-26*s);
+    var grad=ctx.createRadialGradient(0,0,26*s,0,0,112*s);
+    grad.addColorStop(0,'rgba(200,225,255,0)');
+    grad.addColorStop(.75,P.riposte>0?'rgba(255,215,106,.5)':'rgba(200,225,255,.42)');
+    grad.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=grad;ctx.beginPath();
+    ctx.moveTo(0,0);
+    ctx.arc(0,0,112*s,Math.min(a0,cur),Math.max(a0,cur));
+    ctx.closePath();ctx.fill();ctx.restore();
+  }
+  /* cloak */
+  ctx.fillStyle=P.flash>0?'#e8e8e8':'#274b52';
+  ctx.beginPath();ctx.ellipse(x-fx*6*s,y-24*s+bob*-.4,21*s,29*s,0,0,6.29);ctx.fill();
+  /* armor torso */
+  ctx.fillStyle=P.flash>0?'#fff':'#8a939e';
+  ctx.beginPath();ctx.ellipse(x,y-32*s-bob*.3,16*s,20*s,0,0,6.29);ctx.fill();
+  ctx.fillStyle='#6a727c';
+  ctx.beginPath();ctx.ellipse(x,y-24*s-bob*.3,15*s,11*s,0,0,Math.PI);ctx.fill();
+  ctx.fillStyle='#c9a227';ctx.fillRect(x-3*s,y-46*s-bob*.3,6*s,16*s);
+  /* legs */
+  ctx.strokeStyle='#3a3f45';ctx.lineWidth=8*s;ctx.lineCap='round';
+  var lp=moving?Math.sin(P.walkPh)*11*s:0;
+  ctx.beginPath();
+  ctx.moveTo(x-7*s,y-12*s);ctx.lineTo(x-7*s+lp,y+2*s);
+  ctx.moveTo(x+7*s,y-12*s);ctx.lineTo(x+7*s-lp,y+2*s);ctx.stroke();
+  /* head + hood */
+  ctx.fillStyle='#e0b48f';
+  ctx.beginPath();ctx.arc(x+fx*3*s,y-60*s-bob*.3,12*s,0,6.29);ctx.fill();
+  ctx.fillStyle='#1f3d44';
+  ctx.beginPath();ctx.arc(x+fx*1*s,y-63*s-bob*.3,13.5*s,Math.PI*.95,Math.PI*2.05);ctx.fill();
+  ctx.beginPath();ctx.moveTo(x-13*s,y-62*s-bob*.3);ctx.lineTo(x,y-82*s-bob*.3);
+  ctx.lineTo(x+13*s,y-62*s-bob*.3);ctx.closePath();ctx.fill();
+  /* shield (left arm; raised center-front when blocking) */
+  var shAng=R.face+(P.blocking?0:-1.9);
+  var shDist=P.blocking?30:24;
+  var shx=x+Math.cos(shAng)*shDist*s,shy=y-34*s+Math.sin(shAng)*shDist*s*.7;
+  ctx.save();ctx.translate(shx,shy);ctx.rotate(shAng+Math.PI/2);
+  var shScale=P.blocking?1.22:1;
+  ctx.scale(shScale,shScale);
+  ctx.fillStyle=P.blocking?'#7d94ad':'#5d7288';
+  ctx.beginPath();
+  ctx.moveTo(-15*s,-18*s);ctx.lineTo(15*s,-18*s);ctx.lineTo(13*s,8*s);
+  ctx.quadraticCurveTo(0,26*s,-13*s,8*s);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#c9d6e8';ctx.lineWidth=2.6*s;ctx.stroke();
+  ctx.fillStyle='#c9a227';
+  ctx.beginPath();ctx.arc(0,-2*s,5.5*s,0,6.29);ctx.fill();
+  ctx.fillRect(-2*s,-16*s,4*s,28*s);
+  ctx.restore();
+  if(P.blocking){ /* guard arc shimmer */
+    ctx.strokeStyle='rgba(159,196,232,'+(.35+Math.sin(time*8)*.12)+')';
+    ctx.lineWidth=3*s;ctx.beginPath();
+    ctx.arc(x,y-30*s,46*s,R.face-1.15,R.face+1.15);ctx.stroke();
+  }
+  /* sword arm */
+  var swordAng;
+  if(P.slashAnim>0){
+    var pr=1-P.slashAnim/.2,dr=P.combo?1:-1;
+    swordAng=lerp(P.slashDir-dr*1.25,P.slashDir+dr*1.25,pr*pr*(3-2*pr));
+  }else swordAng=R.face+(P.blocking?.9:.65)+Math.sin(time*2.4)*.05;
+  var hx=x+Math.cos(R.face+.9)*15*s,hy=y-36*s+Math.sin(R.face+.9)*10*s;
+  ctx.strokeStyle='#6a727c';ctx.lineWidth=8*s;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x,y-40*s);ctx.lineTo(hx,hy);ctx.stroke();
+  var bl=52*s;
+  var tipX=hx+Math.cos(swordAng)*bl,tipY=hy+Math.sin(swordAng)*bl*.86-8*s;
+  ctx.strokeStyle='#3d2c1c';ctx.lineWidth=5*s;
+  ctx.beginPath();ctx.moveTo(hx-Math.cos(swordAng)*8*s,hy-Math.sin(swordAng)*7*s);
+  ctx.lineTo(hx+Math.cos(swordAng)*7*s,hy+Math.sin(swordAng)*6*s);ctx.stroke();
+  var bladeGrad=ctx.createLinearGradient(hx,hy,tipX,tipY);
+  bladeGrad.addColorStop(0,'#aeb9c4');
+  bladeGrad.addColorStop(.6,P.riposte>0?'#ffe9a8':'#e8f0f8');
+  bladeGrad.addColorStop(1,'#ffffff');
+  ctx.strokeStyle=bladeGrad;ctx.lineWidth=5*s;
+  ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(tipX,tipY);ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=1.6*s;
+  ctx.beginPath();ctx.moveTo(hx,hy-1.5*s);ctx.lineTo(tipX,tipY-1.5*s);ctx.stroke();
+  ctx.globalAlpha=1;
+  if(P.dead>0){
+    ctx.font='800 30px Manrope,sans-serif';ctx.textAlign='center';
+    ctx.fillStyle='#ff8a76';ctx.fillText('✕',x,y-90*s);
+  }
+}
+function drawEnemy(e){
+  var x=w2sX(e.x),y=w2sY(e.y),s=cam.scale;
+  var flash=e.flash>0;
+  /* telegraph */
+  if(e.tele>0){
+    ctx.fillStyle='rgba(220,50,40,'+(.16+Math.sin(time*22)*.08)+')';
+    ctx.strokeStyle='rgba(255,90,70,.8)';ctx.lineWidth=2.4*s;
+    ctx.beginPath();
+    if(e.teleKind==='slam')ctx.arc(x,y,150*s,0,6.29);
+    else{ctx.moveTo(x,y-20*s);
+      ctx.arc(x,y-20*s,(e.type==='wolf'?96:104)*s,e.face-.5,e.face+.5);ctx.closePath()}
+    ctx.fill();ctx.stroke();
+  }
+  shadow(x,y+8*s,e.r*1.1*s,e.r*.36*s);
+  if(e.type==='wolf'){
+    var trot=Math.sin(e.walkPh)*5*s;
+    ctx.save();ctx.translate(x,y);ctx.rotate(e.face);
+    ctx.strokeStyle=flash?'#fff':'#3a3f47';ctx.lineWidth=6*s;ctx.lineCap='round';
+    [[-14,-10,trot],[14,-10,-trot],[-14,10,-trot],[14,10,trot]].forEach(function(L){
+      ctx.beginPath();ctx.moveTo(L[0]*s,L[1]*s);
+      ctx.lineTo((L[0]+L[2]/s*.6)*s,(L[1]+(L[1]<0?-7:7))*s);ctx.stroke()});
+    ctx.fillStyle=flash?'#fff':'#4a5058';
+    ctx.beginPath();ctx.ellipse(0,-12*s,27*s,15*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle=flash?'#fff':'#3a3f47'; /* tail */
+    ctx.beginPath();ctx.ellipse(-30*s,-16*s+Math.sin(time*6+e.walkPh)*3*s,13*s,6*s,-.5,0,6.29);ctx.fill();
+    ctx.fillStyle=flash?'#fff':'#565e68'; /* head */
+    ctx.beginPath();ctx.ellipse(28*s,-18*s,15*s,11*s,0,0,6.29);ctx.fill();
+    ctx.beginPath();ctx.ellipse(42*s,-14*s,9*s,6*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='#2c3038'; /* ears */
+    ctx.beginPath();ctx.moveTo(18*s,-28*s);ctx.lineTo(23*s,-40*s);ctx.lineTo(28*s,-27*s);ctx.fill();
+    ctx.beginPath();ctx.moveTo(27*s,-29*s);ctx.lineTo(33*s,-40*s);ctx.lineTo(36*s,-26*s);ctx.fill();
+    ctx.fillStyle='#ffcf4d'; /* eyes */
+    ctx.beginPath();ctx.arc(33*s,-20*s,2.6*s,0,6.29);ctx.fill();
+    if(e.tele>0){ctx.fillStyle='#e8e8e8'; /* fangs */
+      ctx.beginPath();ctx.moveTo(46*s,-10*s);ctx.lineTo(49*s,-3*s);ctx.lineTo(42*s,-8*s);ctx.fill()}
+    ctx.restore();
+  }else if(e.type==='pawn'){
+    var bob=Math.abs(Math.sin(e.walkPh))*3*s;
+    ctx.fillStyle=flash?'#fff':'#1c1e24'; /* chess pawn body */
+    ctx.beginPath();
+    ctx.moveTo(x-19*s,y+2*s);ctx.quadraticCurveTo(x-15*s,y-30*s-bob,x-9*s,y-38*s-bob);
+    ctx.lineTo(x+9*s,y-38*s-bob);ctx.quadraticCurveTo(x+15*s,y-30*s-bob,x+19*s,y+2*s);
+    ctx.closePath();ctx.fill();
+    ctx.fillStyle=flash?'#fff':'#2c2f38';
+    ctx.beginPath();ctx.ellipse(x,y-40*s-bob,14*s,6*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle=flash?'#fff':'#23262e';
+    ctx.beginPath();ctx.arc(x,y-56*s-bob,13*s,0,6.29);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.18)';
+    ctx.beginPath();ctx.arc(x-4*s,y-60*s-bob,5*s,0,6.29);ctx.fill();
+    ctx.fillStyle='#ff4d3d'; /* eyes */
+    var ex=Math.cos(e.face)*4*s;
+    ctx.beginPath();ctx.arc(x-4*s+ex,y-56*s-bob,2.2*s,0,6.29);
+    ctx.arc(x+4*s+ex,y-56*s-bob,2.2*s,0,6.29);ctx.fill();
+    /* spear */
+    var thrust=e.tele>0?-14*s:0;
+    var hx2=x+Math.cos(e.face)*16*s,hy2=y-34*s+Math.sin(e.face)*10*s-bob;
+    var tx2=hx2+Math.cos(e.face)*(58*s+thrust),ty2=hy2+Math.sin(e.face)*(50*s+thrust)-6*s;
+    ctx.strokeStyle='#5d4426';ctx.lineWidth=4.4*s;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(hx2-Math.cos(e.face)*16*s,hy2-Math.sin(e.face)*13*s);
+    ctx.lineTo(tx2,ty2);ctx.stroke();
+    ctx.fillStyle='#c9d6e8';
+    ctx.beginPath();ctx.moveTo(tx2,ty2);
+    ctx.lineTo(tx2-Math.cos(e.face-.42)*15*s,ty2-Math.sin(e.face-.42)*13*s);
+    ctx.lineTo(tx2-Math.cos(e.face+.42)*15*s,ty2-Math.sin(e.face+.42)*13*s);
+    ctx.closePath();ctx.fill();
+  }else{ /* elite Ruin Warden */
+    var ebob=Math.abs(Math.sin(e.walkPh))*3*s;
+    ctx.fillStyle=flash?'#fff':'#4a1420'; /* cape */
+    ctx.beginPath();ctx.ellipse(x-Math.cos(e.face)*16*s,y-34*s,30*s,46*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle=flash?'#fff':'#23262e'; /* armor */
+    ctx.beginPath();ctx.ellipse(x,y-48*s-ebob*.3,30*s,40*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle=flash?'#fff':'#343945';
+    ctx.beginPath();ctx.ellipse(x,y-58*s-ebob*.3,26*s,26*s,0,0,6.29);ctx.fill();
+    ctx.strokeStyle='#c9a227';ctx.lineWidth=3.4*s;
+    ctx.beginPath();ctx.ellipse(x,y-58*s-ebob*.3,26*s,26*s,0,Math.PI*.15,Math.PI*.85);ctx.stroke();
+    ctx.fillStyle='#ff4d3d'; /* chest ember */
+    ctx.beginPath();ctx.arc(x,y-58*s-ebob*.3,(5+Math.sin(time*5)*1.4)*s,0,6.29);ctx.fill();
+    /* horned helm */
+    ctx.fillStyle=flash?'#fff':'#1c1e24';
+    ctx.beginPath();ctx.arc(x,y-98*s-ebob*.3,19*s,0,6.29);ctx.fill();
+    ctx.strokeStyle='#d8d2c4';ctx.lineWidth=6*s;ctx.lineCap='round';
+    ctx.beginPath();
+    ctx.moveTo(x-16*s,y-106*s);ctx.quadraticCurveTo(x-38*s,y-118*s,x-42*s,y-94*s);
+    ctx.moveTo(x+16*s,y-106*s);ctx.quadraticCurveTo(x+38*s,y-118*s,x+42*s,y-94*s);
+    ctx.stroke();
+    ctx.fillStyle='#ff4d3d';
+    ctx.beginPath();ctx.arc(x-6*s,y-98*s-ebob*.3,3*s,0,6.29);
+    ctx.arc(x+6*s,y-98*s-ebob*.3,3*s,0,6.29);ctx.fill();
+    /* greatsword: raised in telegraph, slammed after */
+    var raised=e.tele>0;
+    var ga=raised?-2.2:e.face+.8;
+    var ghx=x+Math.cos(e.face+.8)*30*s,ghy=y-62*s+Math.sin(e.face+.8)*18*s;
+    var gtx=ghx+Math.cos(ga)*86*s,gty=ghy+Math.sin(ga)*80*s-(raised?30*s:0);
+    ctx.strokeStyle='#343945';ctx.lineWidth=11*s;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(x,y-66*s);ctx.lineTo(ghx,ghy);ctx.stroke();
+    ctx.strokeStyle='#3d2c1c';ctx.lineWidth=7*s;
+    ctx.beginPath();ctx.moveTo(ghx-Math.cos(ga)*14*s,ghy-Math.sin(ga)*13*s);
+    ctx.lineTo(ghx+Math.cos(ga)*10*s,ghy+Math.sin(ga)*9*s);ctx.stroke();
+    var gg=ctx.createLinearGradient(ghx,ghy,gtx,gty);
+    gg.addColorStop(0,'#8a939e');gg.addColorStop(1,'#f0e6ff');
+    ctx.strokeStyle=gg;ctx.lineWidth=9*s;
+    ctx.beginPath();ctx.moveTo(ghx,ghy);ctx.lineTo(gtx,gty);ctx.stroke();
+    if(e.stagger>0){
+      ctx.font='800 '+Math.max(16,20*s)+'px Manrope,sans-serif';ctx.textAlign='center';
+      ctx.fillStyle='#ffe9a8';ctx.fillText('✦',x,y-140*s);
+    }
+  }
+  /* hp bar */
+  if(e.hp<e.maxHp){
+    var bw=(e.type==='elite'?92:52)*s,bx=x-bw/2,by=y-(e.type==='elite'?138:e.type==='pawn'?84:62)*s;
+    ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(bx-1.5,by-1.5,bw+3,8*s+3);
+    ctx.fillStyle=e.type==='elite'?'#c084fc':'#d42a22';
+    ctx.fillRect(bx,by,bw*clamp(e.hp/e.maxHp,0,1),8*s);
+  }
+  if(e.type==='elite'){
+    ctx.font='800 '+Math.max(12,14*s)+'px Cinzel,Georgia,serif';ctx.textAlign='center';
+    ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=4;
+    ctx.strokeText('♞ THE RUIN WARDEN',x,y-150*s);
+    ctx.fillStyle='#e9d5ff';ctx.fillText('♞ THE RUIN WARDEN',x,y-150*s);
+  }
+}
+function drawLighting(vx,vy,vx2,vy2){
+  if(!lightCanvas)return;
+  var lc=lightCanvas.getContext('2d');
+  var lw=lightCanvas.width,lh=lightCanvas.height,half=.5;
+  lc.setTransform(1,0,0,1,0,0);
+  lc.globalCompositeOperation='source-over';
+  lc.clearRect(0,0,lw,lh);
+  lc.fillStyle='rgba(5,8,22,.60)';
+  lc.fillRect(0,0,lw,lh);
+  lc.globalCompositeOperation='destination-out';
+  function cut(x,y,r,strength){
+    var g=lc.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,'rgba(0,0,0,'+strength+')');
+    g.addColorStop(.55,'rgba(0,0,0,'+(strength*.55)+')');
+    g.addColorStop(1,'rgba(0,0,0,0)');
+    lc.fillStyle=g;lc.beginPath();lc.arc(x,y,r,0,6.29);lc.fill();
+  }
+  var flick=1+Math.sin(time*9)*.035+Math.sin(time*23)*.02;
+  cut(w2sX(R.px)*half,w2sY(R.py-20)*half,355*cam.scale*half*flick,.96);
+  for(var i=0;i<lights.length;i++){var L=lights[i];
+    if(L.x<vx-320||L.x>vx2+320||L.y<vy-320||L.y>vy2+320)continue;
+    var lf=1+Math.sin(time*7+L.x)*.05*L.flick;
+    cut(w2sX(L.x)*half,w2sY(L.y)*half,L.r*cam.scale*half*lf,.9);
+  }
+  /* NPC lantern */
+  cut(w2sX(NPC.x+26)*half,w2sY(NPC.y-30)*half,150*cam.scale*half,.85);
+  ctx.drawImage(lightCanvas,0,0,VW,VH);
+  /* warm glow pass */
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  function glow(x,y,r,c,a){
+    var g=ctx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,'rgba('+c+','+a+')');g.addColorStop(1,'rgba('+c+',0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.29);ctx.fill();
+  }
+  glow(w2sX(R.px),w2sY(R.py-20),240*cam.scale,'255,176,92',.10*flick);
+  for(i=0;i<lights.length;i++){var L2=lights[i];
+    if(L2.x<vx-320||L2.x>vx2+320||L2.y<vy-320||L2.y>vy2+320)continue;
+    glow(w2sX(L2.x),w2sY(L2.y),L2.r*.72*cam.scale,L2.c,.16);
+  }
+  ctx.restore();
+}
+function drawFog(){
+  if(!fogSprite||quality==='low')return;
+  ctx.save();
+  var n=quality==='high'?16:11;
+  for(var i=0;i<n;i++){
+    var speed=9+(i%5)*3.4;
+    var fx=((i*397+time*speed)%(VW+560))-280;
+    var fy=((i*211)%(VH+200))-100+Math.sin(time*.24+i*1.7)*26;
+    var size=340+(i%4)*150;
+    ctx.globalAlpha=.5;
+    ctx.drawImage(fogSprite,fx-size/2,fy-size/4,size,size/2);
+  }
+  ctx.restore();ctx.globalAlpha=1;
+}
+function drawObjectiveArrow(){
+  var t=objectiveTarget();if(!t)return;
+  var sx=w2sX(t.x),sy=w2sY(t.y);
+  var margin=64;
+  if(sx>margin&&sx<VW-margin&&sy>margin&&sy<VH-margin){
+    /* on-screen beacon */
+    ctx.save();ctx.translate(sx,sy-86*cam.scale+Math.sin(time*3.4)*5);
+    ctx.fillStyle='rgba(255,215,106,.95)';
+    ctx.beginPath();ctx.moveTo(0,12);ctx.lineTo(-9,-6);ctx.lineTo(9,-6);ctx.closePath();ctx.fill();
+    ctx.restore();return;
+  }
+  var cx=clamp(sx,margin,VW-margin),cy=clamp(sy,margin+40,VH-margin-90);
+  var ang=Math.atan2(sy-VH/2,sx-VW/2);
+  var distM=Math.round(Math.hypot(t.x-R.px,t.y-R.py)/10);
+  ctx.save();ctx.translate(cx,cy);
+  ctx.fillStyle='rgba(12,10,8,.85)';
+  ctx.strokeStyle='rgba(255,215,106,.9)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(0,0,25,0,6.29);ctx.fill();ctx.stroke();
+  ctx.rotate(ang);ctx.fillStyle='#ffd76a';
+  ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-7,-9);ctx.lineTo(-3,0);ctx.lineTo(-7,9);
+  ctx.closePath();ctx.fill();ctx.rotate(-ang);
+  ctx.font='800 12px Manrope,sans-serif';ctx.textAlign='center';
+  ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=3.4;
+  var label=distM+'m';
+  ctx.strokeText(label,0,42);ctx.fillStyle='#ffe9a8';ctx.fillText(label,0,42);
+  ctx.restore();
+}
+function drawEliteBar(){
+  var elite=null;
+  enemies.forEach(function(e){if(e.type==='elite'&&!e.dead)elite=e});
+  if(!elite)return;
+  if(dist2(R.px,R.py,elite.x,elite.y)>640*640)return;
+  var w=Math.min(520,VW-90),x=(VW-w)/2,y=104;
+  ctx.font='800 14px Cinzel,Georgia,serif';ctx.textAlign='center';
+  ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=4;
+  ctx.strokeText('♞ THE RUIN WARDEN',VW/2,y-8);
+  ctx.fillStyle='#e9d5ff';ctx.fillText('♞ THE RUIN WARDEN',VW/2,y-8);
+  ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(x-2,y-2,w+4,16);
+  var g=ctx.createLinearGradient(x,0,x+w,0);
+  g.addColorStop(0,'#7c3aed');g.addColorStop(1,'#e8543f');
+  ctx.fillStyle=g;ctx.fillRect(x,y,w*clamp(elite.hp/elite.maxHp,0,1),12);
+  ctx.strokeStyle='rgba(233,213,255,.8)';ctx.lineWidth=1.6;ctx.strokeRect(x-2,y-2,w+4,16);
+}
+
+/* ---------------- HUD / sheets ---------------- */
+var barCache={};
+function bar(id,val,max,label){
+  if(barCache[id]===label)return;barCache[id]=label;
+  var el=$(id);if(!el)return;
+  el.querySelector('i').style.width=clamp(val/max*100,0,100)+'%';
+  el.querySelector('span').textContent=label;
+}
+function syncBars(){
+  if(!R)return;
+  bar('rpgHp',R.hp,maxHp(),'HP '+Math.ceil(R.hp)+' / '+maxHp());
+  bar('rpgSt',R.stam,maxStam(),'ST '+Math.floor(R.stam)+' / '+maxStam());
+  bar('rpgXp',R.xp,xpNeed(),'Lv '+R.level+' · '+R.xp+' / '+xpNeed()+' XP');
+}
+function syncHud(){
+  if(!R)return;syncBars();
+  $('rpgLvl').textContent='Lv '+R.level+(R.points>0?' · '+R.points+' pts':'');
+  $('rpgGold').textContent=R.gold;
+  $('rpgHay').textContent=R.hay;
+  $('rpgPotN').textContent=R.potions;
+  var dot=$('rpgPtsDot');
+  dot.style.display=R.points>0?'flex':'none';dot.textContent=R.points;
+  syncTracker();
+}
+function syncTracker(){
+  if(!R)return;
+  var html='',ids=['ruin','pack','hay'],any=false;
+  ids.forEach(function(id){
+    var st=R.quests[id],q=QUESTS[id];
+    if(st==='active'||st==='ready'){
+      any=true;
+      html+='<div class="q'+(q.main?' main':'')+(st==='ready'?' ready':'')+'">'+
+        (q.main?'Main · ':'Side · ')+'<b>'+q.title+'</b> '+
+        (st==='ready'?'— return to Bram':
+          '<span class="prog">'+Math.min(R.questProg[id],q.need)+' / '+q.need+'</span>')+'</div>';
+    }
+  });
+  if(!any){
+    var allDone=ids.every(function(id){return R.quests[id]==='done'});
+    html=allDone?'<div class="q ready">Emberfall is safe — free roam, hero.</div>'
+      :'<div class="q">Talk to <b>Miller Bram</b> at the village edge.</div>';
+  }
+  $('rpgQuestList').innerHTML=html;
+}
+function openDialogue(){
+  var lines={
+    none:'“Emberfall\'s gone dark since the Warden took the ruin, friend. Sword and shield suit you. Work for you, if you\'re willing — coin, and my thanks.”',
+    active:'“Mind the tall grass — wolves nest in it, and your blade trims it fine. Hay, pack, ruin. In any order you like.”',
+    ready:'“Ha! Knew that shield arm was steady. Here — earned, every coin.”',
+    done:'“Fields are quiet, hay\'s in, and the ruin sleeps. You\'ll always have a fire here, hero.”'
+  };
+  var ids=['ruin','pack','hay'];
+  var anyReady=ids.some(function(k){return R.quests[k]==='ready'});
+  var anyActive=ids.some(function(k){return R.quests[k]==='active'});
+  var anyAvail=ids.some(function(k){return R.quests[k]==='available'});
+  var text=anyReady?lines.ready:anyActive?lines.active:anyAvail?lines.none:lines.done;
+  var html='<div id="rpgDlgWho">Miller Bram</div><div id="rpgDlgRole">MILLER · EMBERFALL VILLAGE EDGE</div>'+
+    '<p id="rpgDlgText">'+text+'</p>';
+  ids.forEach(function(id){
+    var q=QUESTS[id],st=R.quests[id];
+    if(st==='available')
+      html+='<button class="rpgDlgBtn" data-accept="'+id+'" type="button">'+
+        'Accept: '+q.title+'<small>'+q.desc+'<br>Reward: '+q.rewardText+'</small></button>';
+    else if(st==='ready')
+      html+='<button class="rpgDlgBtn turnin" data-turnin="'+id+'" type="button">Turn in: '+q.title+
+        '<small>Reward: '+q.rewardText+'</small></button>';
+    else if(st==='active')
+      html+='<button class="rpgDlgBtn" disabled type="button" style="opacity:.65">'+q.title+
+        ' — '+Math.min(R.questProg[id],q.need)+' / '+q.need+'<small>'+q.desc+'</small></button>';
+  });
+  html+='<button class="rpgGhost" id="rpgDlgClose" type="button">Leave</button>';
+  $('rpgDlg').innerHTML=html;
+  $('rpgDlgWrap').classList.add('open');
+  $('rpgDlg').querySelectorAll('[data-accept]').forEach(function(b){
+    b.onclick=function(){acceptQuest(b.getAttribute('data-accept'));openDialogue()}});
+  $('rpgDlg').querySelectorAll('[data-turnin]').forEach(function(b){
+    b.onclick=function(){turnInQuest(b.getAttribute('data-turnin'));openDialogue()}});
+  $('rpgDlgClose').onclick=function(){$('rpgDlgWrap').classList.remove('open')};
+}
+var STAT_INFO={
+  STR:['Strength','+1.6 sword dmg / point'],
+  DEX:['Dexterity','Speed, slash rate, crit'],
+  VIT:['Vitality','+5 HP, +4 stamina / point'],
+  INT:['Intellect','Potion power, parry window']
+};
+function openPause(){
+  var html='<h2>Emberfall Fields</h2><div class="sub">LEVEL '+R.level+' · '+
+    R.weapon.name+' (+'+R.weapon.dmg+')'+(R.charm?' · '+R.charm.name+' +'+R.charm.val:'')+'</div>';
+  html+='<p style="text-align:center">'+R.gold+' gold · '+R.potions+' potions · '+R.hay+
+    ' hay · '+R.xp+' / '+xpNeed()+' XP'+
+    (R.points>0?'<br><b>'+R.points+' stat point'+(R.points>1?'s':'')+' to allocate!</b>':'')+'</p>';
+  ['STR','DEX','VIT','INT'].forEach(function(k){
+    var bonus=R.charm&&R.charm.stat===k?' <span style="color:#c084fc">(+'+R.charm.val+')</span>':'';
+    html+='<div class="rpgStatRow"><div class="nm">'+k+' · '+STAT_INFO[k][0]+'</div>'+
+      '<div class="ds">'+STAT_INFO[k][1]+'</div>'+
+      '<div class="vl">'+R.stats[k]+bonus+'</div>'+
+      '<button class="rpgPlus" data-stat="'+k+'" type="button" '+(R.points>0?'':'disabled')+
+      ' aria-label="Add point to '+k+'">+</button></div>';
+  });
+  html+='<h3>QUESTS</h3>';
+  ['ruin','pack','hay'].forEach(function(id){
+    var q=QUESTS[id],st=R.quests[id];
+    var stTxt=st==='done'?'DONE':st==='ready'?'RETURN TO BRAM':st==='active'?
+      Math.min(R.questProg[id],q.need)+' / '+q.need:'SEE BRAM';
+    html+='<div class="rpgQuestRow"><span class="st'+(st==='done'?' done':'')+'">'+stTxt+'</span>'+
+      '<b>'+(q.main?'Main · ':'Side · ')+q.title+'</b><br>'+q.desc+
+      '<br><span class="rw">Reward: '+q.rewardText+'</span></div>';
+  });
+  html+='<h3>HOW TO FIGHT</h3><p><b>Left thumb</b> joystick moves · <b>Slash</b> trims grass, bursts hay, smashes barrels, crates &amp; fences · hold <b>Block</b> to guard (stamina), tap it the instant a blow lands to <b>parry</b> — next slash ×2 · <b>Dash</b> through danger · <b>Potion</b> heals · <b>Talk</b> appears near Bram.<br>'+
+    'PC: WASD move · mouse aim, click slash · Shift / right-click block · Space dash · Q potion · E talk · C stats.</p>';
+  html+='<p style="text-align:center;color:#b9ac84">Graphics: <b>'+quality+'</b> · '+Math.round(fpsEMA)+' fps'+
+    (autoDegrade>0?' · auto-tuned for smoothness':'')+'</p>';
+  html+='<div style="display:flex;gap:8px">'+
+    ['low','medium','high'].map(function(q){
+      return '<button class="rpgGhost" data-quality="'+q+'" type="button" style="flex:1'+
+        (quality===q?';border-color:#ffb36b;color:#ffd9a8':'')+'">'+
+        q.charAt(0).toUpperCase()+q.slice(1)+'</button>'}).join('')+'</div>';
+  html+='<button class="rpgBig" id="rpgResume" type="button">Resume</button>';
+  html+='<button class="rpgGhost" id="rpgSaveBtn" type="button">Save now</button>';
+  html+='<button class="rpgGhost" id="rpgExitBtn" type="button">Save &amp; exit to menu</button>';
+  html+='<button class="rpgGhost danger" id="rpgNewBtn" type="button">New game (erase this hero)</button>';
+  $('rpgPauseSheet').innerHTML=html;
+  $('rpgPauseWrap').classList.add('open');
+  $('rpgPauseSheet').querySelectorAll('[data-stat]').forEach(function(b){
+    b.onclick=function(){
+      if(R.points<=0)return;
+      var k=b.getAttribute('data-stat');R.points--;R.stats[k]++;
+      if(k==='VIT')R.hp=Math.min(maxHp(),R.hp+5);
+      sfx.pickup('rare');syncHud();saveGame(true);openPause();
+    }});
+  $('rpgPauseSheet').querySelectorAll('[data-quality]').forEach(function(b){
+    b.onclick=function(){quality=b.getAttribute('data-quality');autoDegrade=0;resize();openPause()}});
+  $('rpgResume').onclick=function(){$('rpgPauseWrap').classList.remove('open')};
+  $('rpgSaveBtn').onclick=function(){saveGame(false)};
+  $('rpgExitBtn').onclick=function(){closeRpg()};
+  var newBtn=$('rpgNewBtn'),armed=false;
+  newBtn.onclick=function(){
+    if(!armed){armed=true;newBtn.textContent='Tap again to erase this hero forever';return}
+    wipeSave();startRun(freshState());
+    $('rpgPauseWrap').classList.remove('open');
+    toast('A new hero arrives in Emberfall Fields');
+  };
+}
+function openStart(){
+  var save=loadSave();
+  var html='<h2><svg width="26" height="26" viewBox="0 0 24 24" style="vertical-align:-5px" aria-hidden="true"><path d="M12 2.2 20 5v6.1c0 5-3.4 9.3-8 10.7C7.4 20.4 4 16.1 4 11.1V5z" fill="#8fa1b8" stroke="#d8c690" stroke-width="1.5"/><path d="M12 5.4v12.8M7.2 8.4h9.6" stroke="#d8c690" stroke-width="1.3" fill="none"/></svg> Emberfall Fields</h2><div class="sub">RPG MODE · SINGLE PLAYER · ITS OWN WORLD</div>'+
+    '<p>Dusk never quite lifts over Emberfall. You arrive at the village edge with a <b>sword and shield</b>, '+
+    'tall grass whispering to the north, haystacks in the field, a river bridge east — and something armored '+
+    'waiting in the ruin beyond it.</p>'+
+    '<p><b>Slash everything:</b> trim the tall grass, burst haystacks, smash barrels, crates and fences for loot. '+
+    '<b>Block</b> with your shield, <b>parry</b> at the last instant, level up and allocate <b>STR / DEX / VIT / INT</b>. '+
+    'Miller Bram has work for you.</p>'+
+    '<p style="color:#cbbd8f">Mobile first: left-thumb joystick, Slash / Block / Dash / Potion / Talk buttons. '+
+    'Progress saves on this device.</p>';
+  if(save){
+    html+='<button class="rpgBig" id="rpgContinue" type="button">Continue — Level '+save.level+
+      ' · '+save.gold+' gold</button>'+
+      '<button class="rpgGhost danger" id="rpgFresh" type="button">New game (erase saved hero)</button>';
+  }else{
+    html+='<button class="rpgBig" id="rpgBegin" type="button">Enter Emberfall Fields</button>';
+  }
+  html+='<button class="rpgGhost" id="rpgBack" type="button">Back to menu</button>';
+  $('rpgStartSheet').innerHTML=html;
+  $('rpgStartWrap').classList.add('open');
+  var begin=$('rpgBegin'),cont=$('rpgContinue'),fresh=$('rpgFresh');
+  if(begin)begin.onclick=function(){
+    $('rpgStartWrap').classList.remove('open');startRun(freshState());
+    toast('Talk to <b>Miller Bram</b> — follow the gold arrow');
+  };
+  if(cont)cont.onclick=function(){
+    $('rpgStartWrap').classList.remove('open');
+    var s=freshState();Object.keys(save).forEach(function(k){s[k]=save[k]});
+    startRun(s);toast('Welcome back to Emberfall Fields');
+  };
+  if(fresh){var armed=false;fresh.onclick=function(){
+    if(!armed){armed=true;fresh.textContent='Tap again to erase your saved hero';return}
+    wipeSave();$('rpgStartWrap').classList.remove('open');startRun(freshState());
+    toast('A new hero arrives in Emberfall Fields');
+  }}
+  $('rpgBack').onclick=function(){closeRpg(true)};
+}
+function startRun(state){
+  R=state;
+  R.hp=clamp(R.hp,1,maxHp());R.stam=maxStam();
+  P={vx:0,vy:0,slashCd:0,slashAnim:0,slashDir:0,combo:0,dashT:0,dashCd:0,
+    iframes:0,flash:0,walkPh:0,blocking:false,riposte:0,dead:0,stamDelay:0};
+  buildWorld();
+  cam.x=R.px;cam.y=R.py;
+  syncHud();saveGame(true);
+}
+
+/* ---------------- loop / open / close ---------------- */
+function frame(ts){
+  if(!open)return;
+  rafId=requestAnimationFrame(frame);
+  var rawDt=Math.min(.05,(ts-lastT)/1000||.016);lastT=ts;
+  if(rawDt>0)fpsEMA=lerp(fpsEMA,1/Math.max(rawDt,.001),.04);
+  /* auto-tune toward 60fps on Medium */
+  if(quality==='medium'){
+    if(fpsEMA<45&&autoDegrade<2)autoDegrade++;
+    else if(fpsEMA>57&&autoDegrade>0&&((ts/4000)|0)!==frame._lastUp){
+      frame._lastUp=(ts/4000)|0;autoDegrade--}
+  }
+  var dt=rawDt;
+  if(hitstop>0){hitstop-=rawDt;dt=rawDt*.08}
+  if(R&&!sheetOpen())update(dt);
+  else if(R){time+=dt*.25;updateFx(dt*.25)}
+  render();
+  var fpsEl=$('rpgFps');
+  if(fpsEl&&((ts/500)|0)!==frame._fpsTick){
+    frame._fpsTick=(ts/500)|0;
+    fpsEl.textContent=Math.round(fpsEMA)+' fps · '+quality;
+  }
+}
+function openRpg(){
+  if(open)return;open=true;window.__rpgOpen=true;
+  audioInit();
+  try{if(window.AU&&AU.master&&window.AC)
+    AU.master.gain.setTargetAtTime(0,window.AC.currentTime,.15)}catch(e){}
+  $('rpgRoot').classList.remove('hidden');
+  var barEl=$('rpgBar');if(barEl)barEl.classList.add('hidden');
+  resize();
+  if(!R){R=freshState();buildWorld();cam.x=R.px;cam.y=R.py;syncHud()}
+  openStart();
+  lastT=performance.now();
+  rafId=requestAnimationFrame(frame);
+}
+function closeRpg(skipSave){
+  if(!skipSave&&R&&!$('rpgStartWrap').classList.contains('open'))saveGame(true);
+  open=false;window.__rpgOpen=false;cancelAnimationFrame(rafId);
+  try{if(typeof window.auApplyVolumes==='function')window.auApplyVolumes()}catch(e){}
+  ['rpgStartWrap','rpgPauseWrap','rpgDlgWrap'].forEach(function(id){
+    $(id).classList.remove('open')});
+  $('rpgRoot').classList.add('hidden');
+  btnHeld.slash=false;btnHeld.block=false;mouse.down=false;joy.active=false;
+  $('rpgStick').style.display='none';
+  syncMenuBar();
+}
+function syncMenuBar(){
+  var barEl=$('rpgBar'),begin=$('beginBar');
+  if(!barEl||!begin)return;
+  barEl.classList.toggle('hidden',open||begin.classList.contains('hidden'));
+}
+
+/* ---------------- input ---------------- */
+function bindHold(el,on,off){
+  function start(e){e.preventDefault();audioInit();el.classList.add('held');on()}
+  function end(e){if(e)e.preventDefault();el.classList.remove('held');if(off)off()}
+  el.addEventListener('pointerdown',start);
+  el.addEventListener('pointerup',end);
+  el.addEventListener('pointercancel',end);
+  el.addEventListener('pointerleave',end);
+  el.addEventListener('contextmenu',function(e){e.preventDefault()});
+}
+function init(){
+  cv=$('rpgCanvas');ctx=cv.getContext('2d');
+  var menuBtn=$('rpgBtn'),barBtn=$('rpgBar');
+  if(menuBtn)menuBtn.addEventListener('click',openRpg);
+  if(barBtn)barBtn.addEventListener('click',openRpg);
+  /* mirror Campaign begin-bar visibility so the phone RPG bar only shows on the menu */
+  var begin=$('beginBar');
+  if(begin&&window.MutationObserver){
+    new MutationObserver(syncMenuBar).observe(begin,{attributes:true,attributeFilter:['class']});
+  }
+  syncMenuBar();
+  bindHold($('rpgSlash'),function(){btnHeld.slash=true;playerSlash()},
+    function(){btnHeld.slash=false});
+  bindHold($('rpgBlock'),function(){btnHeld.block=true},
+    function(){btnHeld.block=false});
+  bindHold($('rpgDash'),function(){playerDash()});
+  bindHold($('rpgPotion'),function(){usePotion()});
+  $('rpgInteract').addEventListener('click',function(e){e.preventDefault();audioInit();doInteract()});
+  $('rpgStatsBtn').addEventListener('click',function(){audioInit();if(R)openPause()});
+  $('rpgPauseBtn').addEventListener('click',function(){audioInit();if(R)openPause()});
+  /* joystick: touch/pointer on left ~58% of the canvas */
+  cv.addEventListener('pointerdown',function(e){
+    audioInit();
+    mouse.x=e.clientX;mouse.y=e.clientY;mouse.seen=true;
+    if(e.pointerType==='mouse'){
+      if(e.button===2)mouse.right=true;else mouse.down=true;
+      if(e.button===0)playerSlash();
+      return;
+    }
+    if(e.clientX<innerWidth*.58&&!joy.active){
+      joy.active=true;joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;
+      joy.dx=0;joy.dy=0;
+      var st=$('rpgStick');
+      st.style.display='block';
+      st.style.left=(e.clientX-62)+'px';st.style.top=(e.clientY-62)+'px';
+      $('rpgNub').style.transform='translate(-50%,-50%)';
+    }
+  });
+  cv.addEventListener('pointermove',function(e){
+    mouse.x=e.clientX;mouse.y=e.clientY;mouse.seen=true;
+    if(joy.active&&e.pointerId===joy.id){
+      var dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;
+      var m=Math.hypot(dx,dy),max=52;
+      if(m>max){dx=dx/m*max;dy=dy/m*max}
+      joy.dx=dx/max;joy.dy=dy/max;
+      $('rpgNub').style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';
+    }
+  });
+  function pointerEnd(e){
+    if(e.pointerType==='mouse'){mouse.down=false;mouse.right=false}
+    if(joy.active&&e.pointerId===joy.id){
+      joy.active=false;joy.dx=0;joy.dy=0;
+      $('rpgStick').style.display='none';
+    }
+  }
+  cv.addEventListener('pointerup',pointerEnd);
+  cv.addEventListener('pointercancel',pointerEnd);
+  cv.addEventListener('contextmenu',function(e){e.preventDefault()});
+  window.addEventListener('resize',function(){if(open)resize()});
+  window.addEventListener('keydown',function(e){
+    if(!open)return;
+    var k=e.key.toLowerCase();
+    keys[k]=true;
+    if([' ','arrowup','arrowdown','arrowleft','arrowright','tab'].indexOf(k)>=0)e.preventDefault();
+    e.stopPropagation();
+    if(e.repeat)return;
+    if(k===' '||k==='shift'){}
+    if(k===' ')playerDash();
+    if(k==='q')usePotion();
+    if(k==='e')doInteract();
+    if(k==='c'||k==='i'){if(sheetOpen())$('rpgPauseWrap').classList.remove('open');else if(R)openPause()}
+    if(k==='escape'){
+      if($('rpgDlgWrap').classList.contains('open'))$('rpgDlgWrap').classList.remove('open');
+      else if($('rpgPauseWrap').classList.contains('open'))$('rpgPauseWrap').classList.remove('open');
+      else if(R&&!$('rpgStartWrap').classList.contains('open'))openPause();
+    }
+    if(k==='j'||k==='z')playerSlash();
+  },true);
+  window.addEventListener('keyup',function(e){
+    if(!open)return;keys[e.key.toLowerCase()]=false;e.stopPropagation();
+  },true);
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden&&open&&R)saveGame(true);
+  });
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+else init();
+/* exposed for smoke tests */
+window.__rpg={open:openRpg,close:closeRpg,
+  state:function(){return R},slash:playerSlash,
+  counts:function(){return{grass:grass.length,props:props.length,enemies:enemies.length}}};
+})();
+</script>
+
 </body>
 </html>
