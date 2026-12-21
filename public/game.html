@@ -1981,7 +1981,7 @@ function autoQuality(dt,workMs,intervalMs){
   if(workEMA>budget*.94||(frameIntervalEMA>budget*1.45&&workEMA>budget*.7)){
     lowFpsT+=dt;hiFpsT=0;
     if(lowFpsT>.5){lowFpsT=0;lastQualityChange=now;
-      if(dynScale>.62){dynScale=Math.max(.6,Math.round((dynScale-(workEMA>budget*1.5?.25:.15))*100)/100);resize();}
+      if(dynScale>.8){dynScale=Math.max(.8,Math.round((dynScale-(workEMA>budget*1.5?.1:.05))*100)/100);resize();} /* SHARP floor .8, gentle steps */
       else if(!qualityManual&&quality!=='low'){setQuality(quality==='high'?'medium':'low',false);
         dynScale=.85;resize();
         if(typeof sayAdvisor==='function')sayAdvisor('Frame rate was dipping — I trimmed the shaders to keep you alive.','info','gfx',60);}
@@ -26017,7 +26017,7 @@ function renderGround(){
      1.15x Medium) so paths, cobbles and micro-detail stay crisp at
      DPR 2 and 200% zoom. Bake-time + memory only; the per-frame blit
      is the same partial drawImage, source rect scaled by groundScale. */
-  var groundScale=quality==='high'?1.3:quality==='medium'?1.15:1;
+  var groundScale=quality==='high'?1.5:quality==='medium'?1.35:1.1; /* SHARP: bake-time only, crisper paths/cobbles at phone DPR */
   groundCanvas=document.createElement('canvas');
   groundCanvas.width=Math.round(WORLD.w*groundScale);
   groundCanvas.height=Math.round(WORLD.h*groundScale);
@@ -26574,7 +26574,7 @@ function burst(x,y,n,cols,spd,life,size,grav){
      intended colour instead of a stale fillStyle. Fast sparks flagged
      for streak rendering. */
   if(typeof cols==='string')cols=[cols];
-  var cap=autoDegrade>=2?180:quality==='low'?220:quality==='medium'?320:520;
+  var cap=autoDegrade>=2?160:autoDegrade>0?240:quality==='low'?220:quality==='medium'?320:520; /* shed particles before resolution */
   for(var i=0;i<n&&particles.length<cap;i++){
     var a=Math.random()*6.28,s=spd*(.25+Math.random()*.95);
     var col=cols[(Math.random()*cols.length)|0];
@@ -28118,7 +28118,7 @@ function doInteract(){
 var cv=null,ctx=null,VW=0,VH=0,DPR=1,fogSprite=null;
 function resize(){
   if(!cv)return;
-  var cap=quality==='high'?2:quality==='medium'?1.6:1.25;
+  var cap=quality==='high'?2:quality==='medium'?1.85:1.4; /* SHARP: phone Medium renders near-native; garnish sheds before pixels */
   VW=innerWidth;VH=innerHeight;
   /* PC PERF: cap by PIXELS, not just DPR — a big/retina PC window at DPR 2
      was 5-15Mpx of software-canvas path work per frame. Budget keeps the
@@ -28126,9 +28126,13 @@ function resize(){
      only if frame time actually demands it. */
   var budget=quality==='high'?4200000:quality==='medium'?3200000:2200000;
   var pixCap=Math.sqrt(budget/Math.max(1,VW*VH));
-  DPR=Math.min(window.devicePixelRatio||1,cap,pixCap)*dynScale;
+  /* SHARP FLOOR: never render below 1 CSS pixel per CSS pixel — below
+     that the whole frame (sprites, text, telegraphs) upscales fuzzy.
+     dynScale itself now floors at .8, so worst case is still >1.1x. */
+  DPR=Math.max(Math.min(1,window.devicePixelRatio||1),
+    Math.min(window.devicePixelRatio||1,cap,pixCap)*dynScale);
   cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);
-  try{ctx.imageSmoothingQuality='medium';}catch(e){} /* PC PERF: 'high' resampling of full-screen blits is a software-canvas killer; medium is visually identical at these scales */
+  try{ctx.imageSmoothingQuality='high';}catch(e){} /* SHARP: high-quality resampling for ground/light blits; the auto-tuner sheds garnish, not sharpness */
   /* POLISH: fit ceiling raised 1.12 -> 2.00 (boss fix) so pinch / wheel /
      keys reach a true 200% render scale like the campaign; denominators
      retuned (980/640 -> 1150/745) so the default view on common screens
@@ -28141,7 +28145,7 @@ function resize(){
      derives its scale from the canvas size, so nothing else changes */
   /* UPSCALE P1: light layer at full CSS res on High (was 3/4) — lantern
      pools, moon and star field get clean edges; Medium .9, Low .7 */
-  var ls=autoDegrade>=2?.45:autoDegrade>0?.58:quality==='high'?.85:quality==='medium'?.62:.45; /* FINAL: crisper lantern pools on High; auto-degrade sheds light-layer pixels first, never colour/contrast */
+  var ls=autoDegrade>=2?.6:autoDegrade>0?.72:quality==='high'?1:quality==='medium'?.8:.6; /* SHARP: lantern-pool edges stay clean; auto-degrade trims this layer before main resolution */
   lightCanvas.width=Math.max(2,Math.round(VW*ls));lightCanvas.height=Math.max(2,Math.round(VH*ls));
   vigCanvas=document.createElement('canvas');
   var vs2=Math.min(DPR,1.25); /* vignette is a smooth gradient: 1.25x is banding-free and cheap to composite */
@@ -33174,7 +33178,7 @@ function openPause(){
     }});
   wireHudRows();
   $('rpgPauseSheet').querySelectorAll('[data-quality]').forEach(function(b){
-    b.onclick=function(){quality=b.getAttribute('data-quality');autoDegrade=0;resize();openPause()}});
+    b.onclick=function(){quality=b.getAttribute('data-quality');autoDegrade=0;dynScale=1;resize();openPause()}});
   $('rpgPauseSheet').querySelectorAll('[data-orient]').forEach(function(b){
     b.onclick=function(){setOrientation(b.getAttribute('data-orient'));openPause()}});
   $('rpgResume').onclick=function(){$('rpgPauseWrap').classList.remove('open')};
@@ -33764,29 +33768,41 @@ function frame(ts){
   var realDt=Math.min(.25,(ts-lastT)/1000||.016);
   var rawDt=Math.min(.05,realDt);lastT=ts;
   if(realDt>0)fpsEMA=lerp(fpsEMA,1/Math.max(realDt,.001),.08);
-  /* PC PERF: dynamic resolution reacts in well under a second and WHILE
-     travelling (the old build deferred every adjustment until the player
-     stood still, so a laggy PC stayed laggy for the whole session).
-     Frame-time EMA (alpha .15) is judged every 300ms: over ~19ms steps the
-     render scale down hard, under ~11.5ms for 3s earns a step back up.
-     Contrast/colour never change — only pixel count. */
-  frame._msEMA=lerp(frame._msEMA||16.7,realDt*1000,.2);
-  if(ts-(frame._dynT||0)>200){frame._dynT=ts;
-    if(frame._msEMA>18&&dynScale>.45){
-      dynScale=Math.max(.45,Math.round((dynScale-(frame._msEMA>25?.3:.18))*100)/100);
-      autoDegrade=dynScale<.75?2:1;frame._upT=0;resize();
-    }else if(frame._msEMA<11&&dynScale<1){
-      frame._upT=(frame._upT||0)+200;
-      if(frame._upT>=2400){frame._upT=0;
-        dynScale=Math.min(1,Math.round((dynScale+.07)*100)/100);
-        autoDegrade=dynScale<.85?1:0;resize();}
-    }else frame._upT=0;
+  /* SHARP-FIRST auto-tune. The old tuner judged rAF interval and
+     demanded <11ms to recover — impossible on a 60Hz phone (16.7ms
+     floor) — so one hitch ratcheted dynScale to its .45 floor and the
+     game stayed fuzzy forever. Now judged on measured WORK time:
+     sustained struggle sheds decorative detail/particles/lighting
+     FIRST (autoDegrade 1, then 2), and only then trims resolution in
+     gentle .05 steps to a hard .8 floor (never the old 45% blur).
+     Recovery restores resolution first, then garnish, and its
+     thresholds are reachable at 60Hz. Contrast/colour never change. */
+  frame._msEMA=lerp(frame._msEMA||16.7,Math.min(realDt*1000,50),.15);
+  if(ts-(frame._dynT||0)>350&&ts>(frame._graceUntil||0)){frame._dynT=ts;
+    var _work=frame._workEMA||8,_iv=frame._msEMA;
+    var _struggling=_work>15||(_iv>21&&_work>11.5);
+    var _comfy=_work<10&&_iv<18.5;
+    if(_struggling){
+      frame._badT=(frame._badT||0)+350;frame._upT=0;
+      if(frame._badT>=700){frame._badT=0;
+        if(autoDegrade<2){autoDegrade++;resize();}
+        else if(dynScale>.8){dynScale=Math.max(.8,Math.round((dynScale-.05)*100)/100);resize();}
+      }
+    }else if(_comfy&&(dynScale<1||autoDegrade>0)){
+      frame._badT=0;frame._upT=(frame._upT||0)+350;
+      if(frame._upT>=1750){frame._upT=0;
+        if(dynScale<1)dynScale=Math.min(1,Math.round((dynScale+.05)*100)/100);
+        else autoDegrade--;
+        resize();}
+    }else{frame._badT=0;frame._upT=0;}
   }
   var dt=rawDt;
   if(hitstop>0){hitstop-=rawDt;dt=rawDt*.08}
+  var _w0=performance.now();
   if(R&&!sheetOpen())update(dt);
   else if(R){time+=dt*.25;updateFx(dt*.25)}
   render();
+  frame._workEMA=lerp(frame._workEMA||8,Math.min(performance.now()-_w0,40),.12);
   var fpsEl=$('rpgFps');
   if(fpsEl&&((ts/500)|0)!==frame._fpsTick){
     frame._fpsTick=(ts/500)|0;
@@ -33847,6 +33863,8 @@ function openRpg(){
     AU.master.gain.setTargetAtTime(0,window.AC.currentTime,.15)}catch(e){}
   $('rpgRoot').classList.remove('hidden');
   var barEl=$('rpgBar');if(barEl)barEl.classList.add('hidden');
+  dynScale=1;autoDegrade=0;frame._badT=0;frame._upT=0; /* sharp first, every session */
+  frame._graceUntil=performance.now()+2000; /* world-build hitch must not degrade */
   resize();
   if(!R){R=freshState();buildWorld();cam.x=R.px;cam.y=R.py;syncHud()}
   showRpgLoad();
