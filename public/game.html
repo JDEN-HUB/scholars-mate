@@ -659,7 +659,7 @@
   <div class="panel">
     <h1>Scholar's Mate</h1>
     <p class="sub">A chess kingdom hack-and-slash</p>
-    <p class="buildVer"><span id="buildVer">v2026.12.20-mobileui3</span><button class="qbtn" id="menuTestBtn" type="button">&#9654; Test sound</button></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.20-queenvoice</span><button class="qbtn" id="menuTestBtn" type="button">&#9654; Test sound</button></p>
     <p class="story">You are White's champion — but not alone. Your <b>three hero companions</b> fight beside you with the same piece-pattern brains as the enemy, and <b>creep waves march three lanes</b> between the castles, clashing under <b>towers, barracks, shrines and gates</b> that both teams attack and defend. Black fields far more pieces than you; your team holds the lanes, <i>you</i> tip them. Capture districts for buffs, destroy his barracks, and bring down <b>both guard towers and the Black Queen</b> to break the King's shield and gate — then checkmate the King — and don't let your own castle fall.</p>
     <details class="acc" id="idAcc"><summary>Name &amp; world seed</summary>
     <div class="idrow">
@@ -776,7 +776,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.20-mobileui3</p>
+    <p class="buildVer" id="pauseVer">v2026.12.20-queenvoice</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -1404,7 +1404,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.20-mobileui3';
+var BUILD_VER='v2026.12.20-queenvoice';
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -1485,7 +1485,7 @@ function auInit(){
   limiter.connect(AC.destination);
   var master=AC.createGain();master.connect(comp);
   AU={comp:comp,master:master,bus:{},voices:0,prio2:0,stepT:0,birdT:.6,thunderT:8,hammerT:0,
-      musicT:0,bar:0,intensity:0,duck:0,ambNodes:null,last:{},repeat:{},
+      musicT:0,bar:0,nextBarT:0,intensity:0,duck:0,ambNodes:null,last:{},repeat:{},
       horseT:2.5,chatterT:4,murmurT:3,placeT:4,voiceCd:0,companionCd:0,
       queenStage:0,kingStage:0,combatT:0,stepSide:1,coinT:0};
   ['music','sfx','amb','ui','bishop'].forEach(function(k){
@@ -1569,7 +1569,7 @@ function auNoise(o){
   var sp=o.x!==undefined?auSpatial(o.x,o.y):{pan:o.pan||0,gain:1,lp:16000,d:0};
   var vol=(o.vol||.1)*sp.gain;
   if(o.x!==undefined&&!o.far&&(sp.d>1200||vol<.0015))return; /* culled: silent, not full-volume */
-  if(!auClaim(o.prio||0))return;
+  if(!o.free&&!auClaim(o.prio||0))return;
   var t0=AC.currentTime+(o.delay||0),dur=o.dur||.2;
   var src=AC.createBufferSource();src.buffer=o.brown?AU.brown:AU.noise;
   src.loop=true;src.playbackRate.value=o.rate||1;
@@ -1584,7 +1584,7 @@ function auNoise(o){
   var out=auOut(o.bus||'sfx',sp.pan,Math.min(sp.lp,o.lp||16000),o.verb||0);
   src.connect(f);f.connect(g);g.connect(out);
   src.start(t0,Math.random()*3);src.stop(t0+dur+.05);
-  src.onended=auRelease(o.prio||0);
+  if(!o.free)src.onended=auRelease(o.prio||0);
 }
 function auPartial(freq,dur,vol,o){
   o=o||{};
@@ -1592,7 +1592,7 @@ function auPartial(freq,dur,vol,o){
   var sp=o.x!==undefined?auSpatial(o.x,o.y):{pan:o.pan||0,gain:1,lp:16000,d:0};
   vol=vol*sp.gain;
   if(o.x!==undefined&&!o.far&&(sp.d>1200||vol<.0012))return;
-  if(!auClaim(o.prio||0))return;
+  if(!o.free&&!auClaim(o.prio||0))return;
   var t0=AC.currentTime+(o.delay||0);
   var osc=AC.createOscillator();osc.type=o.type||'sine';osc.frequency.value=freq;
   if(o.slideTo)osc.frequency.exponentialRampToValueAtTime(Math.max(28,o.slideTo),t0+dur);
@@ -1602,7 +1602,7 @@ function auPartial(freq,dur,vol,o){
   g.gain.exponentialRampToValueAtTime(.001,t0+dur);
   var out=auOut(o.bus||'sfx',sp.pan,sp.lp,o.verb||0);
   osc.connect(g);g.connect(out);osc.start(t0);osc.stop(t0+dur+.05);
-  osc.onended=auRelease(o.prio||0);
+  if(!o.free)osc.onended=auRelease(o.prio||0);
 }
 /* formant-ish voice tone: sawtooth through two bandpasses (grunts, whinny,
    vocal stingers when speechSynthesis is unavailable) */
@@ -1773,22 +1773,39 @@ function auPickVoice(female){
   try{
     var vs=speechSynthesis.getVoices()||[];
     if(!vs.length)return null;
-    var fem=/female|zira|samantha|victoria|karen|moira|fiona|serena|allison|ava|susan|catherine|joanna|salli|kendra|amy|emma|aria|jenny|michelle|google uk english female/i;
-    var male=/male|david|daniel|alex|fred|george|arthur|brian|matthew|justin|christopher|eric|guy|ryan|google uk english male/i;
+    /* ranked by warmth/femininity for her, depth for him; first match wins */
+    var femRank=['aria','jenny','samantha','serena','victoria','fiona','moira','karen',
+      'google uk english female','zira','ava','allison','susan','catherine','joanna',
+      'salli','kendra','amy','emma','michelle','nicky','tessa','veena','female'];
+    var maleRank=['christopher','eric','guy','david','daniel','george','arthur','brian',
+      'matthew','ryan','justin','alex','fred','google uk english male','male'];
+    var rank=female?femRank:maleRank;
+    var other=female?maleRank:femRank;
     var en=vs.filter(function(v){return /^en/i.test(v.lang||'');});
     var pool=en.length?en:vs;
-    var hit=pool.filter(function(v){return (female?fem:male).test(v.name||'');})[0];
-    return hit||pool[0];
+    var best=null,bestScore=-1e9;
+    pool.forEach(function(v){
+      var name=(v.name||'').toLowerCase(),score=0;
+      for(var i=0;i<rank.length;i++)if(name.indexOf(rank[i])>=0){score+=(rank.length-i)*10;break;}
+      for(var j=0;j<other.length;j++)if(name.indexOf(other[j])>=0){score-=120;break;}
+      if(/^en[-_]us/i.test(v.lang||''))score+=3;
+      else if(/^en[-_]gb/i.test(v.lang||''))score+=2;
+      if(v.default)score+=1;
+      if(score>bestScore){bestScore=score;best=v;}
+    });
+    return best||pool[0];
   }catch(e){return null;}
 }
-function auSpeak(line,female,pitch,rate,distPx){
+function auSpeak(line,female,pitch,rate,distPx,volScale){
   if(!voicesOn||muted)return false;
   var vol=clamp(1.05-(distPx||0)/1100,.12,1)*clamp(volSet.master*volSet.bishop*1.6,0,1);
+  if(volScale)vol=clamp(vol*volScale,.16,1); /* softer, but never lost under combat */
   if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
     try{
       var u=new SpeechSynthesisUtterance(line);
       var v=auPickVoice(female);if(v)u.voice=v;
       u.pitch=pitch;u.rate=rate;u.volume=vol;
+      if(AU)AU.duck=Math.max(AU.duck,clamp(line.length/(12.5*rate),2.2,7));
       speechSynthesis.speak(u);
       return true;
     }catch(e){/* fall through to stinger */}
@@ -1798,22 +1815,29 @@ function auSpeak(line,female,pitch,rate,distPx){
 function queenVoice(kind,x,y){
   if(!AU||!voicesOn||muted)return;
   var now=performance.now()/1000;
-  if(now<AU.voiceCd)return;
+  var prio=(kind==='death'||kind==='lowhp'||kind==='phase');
+  if(now<AU.voiceCd&&!prio)return;
+  if(kind==='death')auStopVoices(); /* her last line cuts any taunt still speaking */
+  /* sultry, teasing, dominant — ellipses are breathy pauses for the TTS */
   var lines={
-    approach:['You came all this way to die on my diagonal.','Little champion. The board is mine.','I see every square you stand on.'],
-    phase:['Enough. Pawns, to me!','You scratch my crown. Now bleed for it.','The seventh rank answers.'],
-    taunt:['Run, then. I enjoy the geometry.','Your heroes cannot save you.','Check is coming, darling.'],
-    death:['My king... run.','The diagonal... goes dark.']};
+    approach:['Well... look who came to kneel on my diagonal.','Mmm. Another champion... come closer, darling. I don\'t bite... often.','You crossed my whole kingdom for me? How sweet. Now... die pretty.'],
+    phase:['Oh... you actually touched me. Pawns... to your queen.','Careful, handsome. Scratch my crown again... and I\'ll make you beg.','Mmm, feisty. The seventh rank... answers to me.'],
+    taunt:['Run for me, darling... I do love watching you try.','Your little heroes can\'t save you. You\'re mine... you just don\'t know it yet.','Check is coming, sweetheart... try not to tremble.','Is that all you\'ve got? Come on... impress me.'],
+    lowhp:['Hah... you\'re stronger than you look. Don\'t stop now, darling... finish what you started.','Mmm... so close. One more push... if you dare.','You\'d really strike your queen? ...Then make it count, handsome.'],
+    death:['Ah... well played, darling. My king... run.','Mmm... the diagonal... goes dark. Remember me...']};
   var arr=lines[kind]||lines.taunt;
   var line=arr[Math.floor(Math.random()*arr.length)];
   var d=(x!==undefined&&P)?dist(x,y,P.x,P.y):300;
   AU.voiceCd=now+(kind==='death'?8:20);
   auDuck();
-  if(!auSpeak(line,true,.82,.88,d)){
-    /* procedural female stinger: regal falling phrase, formant voice */
-    auVoiceTone(392,330,.42,.07,{x:x,y:y,formant:900,verb:.2,bus:'bishop',prio:2});
-    auVoiceTone(330,262,.62,.065,{x:x,y:y,formant:820,delay:.4,verb:.2,bus:'bishop',prio:2});
-    auNoise({dur:.5,freq:1800,slideTo:1100,q:1.4,vol:.02,x:x,y:y,bus:'bishop'});
+  /* husky delivery: low pitch, slow rate, softer volume with presence */
+  var pitch=kind==='death'?.76:(kind==='lowhp'?.82:.80);
+  var rate=kind==='death'?.80:(kind==='lowhp'?.84:.88);
+  if(!auSpeak(line,true,pitch,rate,d,.82)){
+    /* procedural fallback: slow, low, breathy falling phrase */
+    auVoiceTone(330,262,.55,.055,{x:x,y:y,formant:760,verb:.2,bus:'bishop',prio:2});
+    auVoiceTone(262,196,.85,.05,{x:x,y:y,formant:680,delay:.5,verb:.2,bus:'bishop',prio:2});
+    auNoise({dur:.7,freq:1500,slideTo:900,q:1.2,vol:.014,x:x,y:y,bus:'bishop'});
   }
 }
 function kingVoice(kind,x,y){
@@ -1835,14 +1859,16 @@ function kingVoice(kind,x,y){
     auVoiceTone(123,92,.8,.08,{x:x,y:y,formant:430,delay:.5,verb:.2,bus:'bishop',prio:2});
   }
 }
-function companionCallout(x,y){
+function companionCallout(x,y,type){
   if(!AU||!voicesOn||muted)return;
   var now=performance.now()/1000;
   if(now<AU.voiceCd||now<AU.companionCd)return;
-  var lines=['On your flank, champion!','Hold the lane!','For White!','Push with the wave!','I have this side!'];
+  var her=(type==='queen'); /* the White Queen: warm and feminine, lighter than her rival */
+  var lines=her?['I\'m right beside you, champion... hold the lane.','For White... and for you. Push with me.','Mmm, I have this side, darling. Go.','Stay close to me... we take this together.']
+               :['On your flank, champion!','Hold the lane!','For White!','Push with the wave!','I have this side!'];
   AU.companionCd=now+38;AU.voiceCd=now+14;
   var d=P?dist(x,y,P.x,P.y):300;
-  if(!auSpeak(lines[Math.floor(Math.random()*lines.length)],false,.95,1.02,d)){
+  if(!auSpeak(lines[Math.floor(Math.random()*lines.length)],her,her?.92:.95,her?.94:1.02,d,her?.9:0)){
     auVoiceTone(262,330,.28,.055,{x:x,y:y,formant:700,verb:.1});
     auVoiceTone(330,294,.34,.05,{x:x,y:y,formant:680,delay:.26,verb:.1});
   }
@@ -1853,7 +1879,7 @@ function bishopCue(prio){
   /* soft wooden tick + low note: a cue, never a ping */
   auNoise({dur:.05,freq:1050,q:1.2,vol:.03*g,bus:'bishop'});
   auPartial(prio===0?294:247,.34,.032*g,{type:'triangle',verb:.14,bus:'bishop',delay:.04});
-  auDuck();
+  auDuck(.7); /* Bishop cue: brief dip */
 }
 /* ---- ambience: quiet water, living birds, wind/leaves, village life ---- */
 function auLoopNoise(brown,freq,ftype,q){
@@ -1918,34 +1944,64 @@ function auMurmur(x,y){
       {x:x+(Math.random()*160-80),y:y+(Math.random()*120-60),formant:680,bus:'amb',delay:i*.3});
   }
 }
-/* ---- adaptive music: sparse chess motif, rests, no octave doubling ---- */
-var MUSIC_ROOT=146.83; /* D3 */
-function auNote(semi,dur,vol,delay,type){
+/* ---- elevator bossa: cute chess-kingdom background loop, no files ----
+   Soft electric-piano chords, walking bass, brushed hats, vibraphone
+   melody. 8 bars in F, seamless via lookahead scheduling on the audio
+   clock. Low under SFX (Music slider = music bus); stays through combat
+   and dips only under voices (see voiceDuck in audioTick). */
+var MUSIC_ROOT=146.83; /* D3; semitone offsets below are from here */
+var BOSSA_BEAT=60/104,BOSSA_BAR=BOSSA_BEAT*4;
+/* per bar: bass root, chord third (for the walk), epiano voicing, vibes line [beat,semi] */
+var BOSSA=[
+  {bass:-9, third:4, chord:[7,10,14,17],  mel:[[0.5,19],[1.5,17],[3,14]]},          /* Fmaj9 */
+  {bass:-12,third:3, chord:[3,7,10,14],   mel:[[0.5,15],[2,14],[3.5,12]]},          /* Dm9 */
+  {bass:-7, third:3, chord:[8,12,15,19],  mel:[[0.5,19],[1.5,20],[2.5,19]]},        /* Gm9 */
+  {bass:-2, third:4, chord:[8,12,14,19],  mel:[[1,17],[2.5,14]]},                    /* C13 */
+  {bass:-4, third:4, chord:[7,10,12,15],  mel:[[0.5,19],[1.5,22],[3,19]]},          /* Bbmaj9 */
+  {bass:-5, third:3, chord:[5,9,14,17],   mel:[[0.5,21],[2,19],[3.5,17]]},          /* Am9 */
+  {bass:-7, third:3, chord:[8,12,15,19],  mel:[[0.5,20],[1.5,19],[2.5,15]]},        /* Gm9 */
+  {bass:-2, third:4, chord:[8,12,14,19],  mel:[[0.5,17],[1.5,14],[2.5,12],[3.5,10]]} /* C13 -> loop */
+];
+function auNote(semi,dur,vol,delay,type,pan){
   var f=MUSIC_ROOT*Math.pow(2,semi/12);
-  auPartial(f,dur,vol,{bus:'music',delay:delay||0,verb:.18,type:type||'triangle',attack:.03});
+  auPartial(f,dur,vol,{bus:'music',delay:delay||0,verb:.14,type:type||'sine',
+    attack:.012,pan:pan||0,free:true});
 }
-function auMusicBar(intensity){
-  var bar=AU.bar++;
-  if(intensity<.3&&bar%4===3)return; /* one silent bar in four: let birds carry it */
-  var roots=[0,-4,3,-2,0,5,3,-2],root=roots[bar%8];
-  auNote(root,4.4,.026,0);
-  if(intensity>.18)auNote(root+7,4.4,.014,.05);
-  var motif=[12,15,19,15,12,10,12,7];
-  var notes=intensity>.3?3:2;
-  for(var i=0;i<notes;i++){
-    if(Math.random()<.25)continue; /* rests inside the bar */
-    auNote(root+motif[(bar*2+i*2)%motif.length],1.6,.019,i*1.55+.4);
+function auEPiano(semi,delay,vol){ /* Rhodes-ish: sine body + soft octave tine */
+  auNote(semi,1.15,vol,delay,'sine',-.14);
+  auNote(semi+12,.5,vol*.32,delay,'triangle',-.14);
+}
+function auVibes(semi,delay,vol){ /* vibraphone: long ring + faint 4th partial */
+  auNote(semi,1.5,vol,delay,'sine',.16);
+  auNote(semi+24,.45,vol*.14,delay,'sine',.16);
+}
+function auMusicBar(startDelay){
+  var bar=AU.bar++,cur=BOSSA[bar%8],next=BOSSA[(bar+1)%8];
+  var d0=startDelay||0,B=BOSSA_BEAT;
+  /* epiano comping: 1, the 'and' of 2, the 'and' of 3 — bossa sway */
+  [[0,1],[1.5,.62],[2.5,.8]].forEach(function(hit){
+    cur.chord.forEach(function(semi,i){
+      auEPiano(semi,d0+hit[0]*B+i*.012,.017*hit[1]); /* tiny strum */
+    });
+  });
+  /* walking bass: root, third, fifth, chromatic approach into next bar */
+  var walk=[cur.bass,cur.bass+cur.third,cur.bass+7,next.bass-1];
+  walk.forEach(function(semi,i){
+    if(semi>2)semi-=12;
+    auNote(semi,B*.92,.042,d0+i*B,'triangle',0);
+    auNote(semi-12,B*.92,.02,d0+i*B,'sine',0);
+  });
+  /* brushed hats: soft 8ths, offbeat lift, brush swish on 2 & 4 */
+  for(var e=0;e<8;e++){
+    auNoise({dur:.05,freq:7600,ftype:'highpass',vol:e%2?.0075:.0045,
+      bus:'music',delay:d0+e*B/2,free:true});
   }
-  if(intensity>.3){ /* combat: audible pulse on 1 & 3 only */
-    auNote(root-5,.7,.03,0,'triangle');
-    auNote(root-5,.7,.026,2.48,'triangle');
-    auNoise({dur:.07,freq:190,ftype:'lowpass',vol:.028,bus:'music',delay:0});
-    auNoise({dur:.07,freq:190,ftype:'lowpass',vol:.024,bus:'music',delay:2.48});
-  }
-  if(intensity>.62){ /* siege: four low drums, no looped bell */
-    for(var d2=0;d2<4;d2++)auNoise({dur:.1,freq:125,ftype:'lowpass',
-      vol:d2%2?.03:.045,bus:'music',delay:d2*1.24,brown:true});
-  }
+  [1,3].forEach(function(beat){
+    auNoise({dur:.24,freq:6200,q:.7,vol:.0055,bus:'music',
+      delay:d0+beat*B,attack:.09,free:true});
+  });
+  /* vibraphone melody, sparse and cute */
+  cur.mel.forEach(function(n){auVibes(n[1],d0+n[0]*B,.026);});
 }
 function audioTick(dt){
   if(!AC||!AU||muted)return;
@@ -1965,9 +2021,10 @@ function audioTick(dt){
   var k=target>AU.intensity?1-Math.pow(.78,dt):1-Math.pow(.92,dt); /* slow attack/release */
   AU.intensity=lerp(AU.intensity,target,k);
   AU.duck=Math.max(0,AU.duck-dt);
-  var combatDuck=AU.combatT>0?.55:1;           /* water/music step back for steel */
-  var voiceDuck=AU.duck>0?.62:1;
-  AU.bus.music.gain.setTargetAtTime(auBusGain('music')*combatDuck*voiceDuck,t,.18);
+  /* elevator music rides through combat; it dips only under voices
+     (Queen/King/Bishop/companion lines) and eases back after */
+  var voiceDuck=AU.duck>0?.34:1;
+  AU.bus.music.gain.setTargetAtTime(auBusGain('music')*voiceDuck,t,AU.duck>0?.12:.5);
   AU.bus.amb.gain.setTargetAtTime(auBusGain('amb')*(AU.combatT>0?.7:1),t,.25);
   if(P&&AU.ambNodes&&state==='playing'){
     var nowS=performance.now()/1000;
@@ -2072,7 +2129,7 @@ function audioTick(dt){
         var hero=null;
         allies.forEach(function(u){
           if(!u.dead&&u.role==='hero'&&u.alert&&dist(u.x,u.y,P.x,P.y)<560)hero=u;});
-        if(hero&&Math.random()<.4)companionCallout(hero.x,hero.y);
+        if(hero&&Math.random()<.4)companionCallout(hero.x,hero.y,hero.type);
       }
     }
     /* villages + district places: murmur, smithy clang, chapel bell, stables */
@@ -2102,7 +2159,8 @@ function audioTick(dt){
       if(e.type==='queen'){
         if(AU.queenStage===0&&bd<780){AU.queenStage=1;queenVoice('approach',e.x,e.y);}
         else if(AU.queenStage===1&&e.hp<e.maxHp*.55&&bd<850){AU.queenStage=2;queenVoice('phase',e.x,e.y);}
-        else if(AU.queenStage===2&&bd<700&&Math.random()<dt*.012)queenVoice('taunt',e.x,e.y);
+        else if(AU.queenStage===2&&e.hp<e.maxHp*.25&&bd<900){AU.queenStage=3;queenVoice('lowhp',e.x,e.y);}
+        else if(AU.queenStage>=2&&bd<700&&Math.random()<dt*.012)queenVoice('taunt',e.x,e.y);
       }else if(e.type==='king'){
         if(AU.kingStage===0&&bd<820){AU.kingStage=1;kingVoice('approach',e.x,e.y);}
         else if(AU.kingStage===1&&gateOpen&&bd<900){AU.kingStage=2;kingVoice('exposed',e.x,e.y);}
@@ -2114,9 +2172,12 @@ function audioTick(dt){
     ['river','falls','wind','rain'].forEach(function(kk){
       AU.ambNodes[kk].g.gain.setTargetAtTime(state==='menu'?.006:0,t,.5);});
   }
-  AU.musicT-=dt;
-  if(AU.musicT<=0&&(state==='playing'||state==='menu')){
-    AU.musicT=4.96;auMusicBar(AU.intensity);
+  if(state==='playing'||state==='menu'){
+    if(!AU.nextBarT||AU.nextBarT<t)AU.nextBarT=t+.06; /* resume clean after pause/mute */
+    while(AU.nextBarT<t+.4){
+      auMusicBar(AU.nextBarT-t);
+      AU.nextBarT+=BOSSA_BAR;
+    }
   }
 }
 function auCoin(){
@@ -2127,7 +2188,7 @@ function auCoin(){
   auNoise({dur:.03,freq:3150,q:2.6,vol:.02,bus:'ui'});
   auNoise({dur:.028,freq:4050,q:2.8,vol:.013,bus:'ui',delay:.045});
 }
-function auDuck(){if(AU)AU.duck=1.4;}
+function auDuck(sec){if(AU)AU.duck=Math.max(AU.duck,sec||1.4);}
 
 /* ============================== classes & abilities ============================== */
 var CLASSES={
