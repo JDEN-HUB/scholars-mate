@@ -21962,7 +21962,7 @@ function buildWorld(){
   props=[];grass=[];trees=[];lights=[];drops=[];particles=[];floaters=[];enemies=[];
   /* haystacks (burst + loot + ambush) */
   [[950,900,0],[1250,1380,1],[1560,960,0],[1040,1560,0],[720,1160,1],[1720,1320,0]].forEach(function(h){
-    addProp('hay',h[0],h[1],{hp:3,r:46,ambush:!!h[2]})});
+    addProp('hay',h[0],h[1],{hp:3,r:36,ambush:!!h[2]})}); /* r matches the man-height stack drawn in drawProp (~68 wide, ~80 tall vs the ~74-tall player) */
   /* barrels / crates / pots — Diablo smash loot */
   [[560,1540],[600,1575],[565,1605],[1820,920],[1860,960],[2260,700],[2300,735],
    [2520,380],[2555,420],[900,700],[1340,820]].forEach(function(b){
@@ -22196,7 +22196,7 @@ function dropLoot(x,y,kind,rarity,extra,item){
 function rollPropLoot(p){
   var r=Math.random();
   if(p.kind==='hay'){
-    R.hay+=2;floater(p.x,p.y-50,'+2 Hay','#e8d28a');
+    R.hay+=2;floater(p.x,p.y-50,'+2 Hay','#c9b586');
     if(R.quests.hay==='active')bumpQuest('hay',2);
     if(r<.4)dropLoot(p.x,p.y,'gold','common',6+((Math.random()*14)|0));
     if(r>.82)dropLoot(p.x,p.y,'potion','magic');
@@ -22340,7 +22340,7 @@ function playerSlash(){
   if(cut>0){
     sfx.grass(cut);
     var hayGain=cut>=14?2:cut>=6?1:0;
-    if(hayGain>0){R.hay+=hayGain;floater(R.px,R.py-62,'+'+hayGain+' Hay','#e8d28a');
+    if(hayGain>0){R.hay+=hayGain;floater(R.px,R.py-62,'+'+hayGain+' Hay','#c9b586');
       if(R.quests.hay==='active')bumpQuest('hay',hayGain);syncHud()}
     floater(R.px+Math.cos(P.slashDir)*70,R.py+Math.sin(P.slashDir)*70-26,
       cut+' trimmed','rgba(200,220,150,.95)');
@@ -22388,8 +22388,8 @@ function damageEnemy(e,dmg,crit,riposte){
 function damageProp(p){
   p.hp--;p.shake=.3;
   if(p.kind==='hay'){
-    sfx.hay();burst(p.x,p.y-34,26,['#d8b95e','#c2a24a','#eedd96'],300,.95,4,460);
-    if(p.hp>0)floater(p.x,p.y-84,'Hay','#e8d28a');
+    sfx.hay();burst(p.x,p.y-34,26,['#9a8a5c','#7d6a3e','#b3a678','#86744a','#6b5836'],300,.95,4,460);
+    if(p.hp>0)floater(p.x,p.y-98,'Hay','#c9b586');
   }else if(p.kind==='pot'||p.kind==='lantern'){
     sfx.clay();burst(p.x,p.y-16,16,['#b06a42','#8a4e2e','#d89a6a'],240,.7,4);
   }else{
@@ -22398,7 +22398,7 @@ function damageProp(p){
   if(p.hp<=0&&!p.dead){
     p.dead=true;R.destroyed[p.id]=1;
     if(p.kind==='hay'){
-      sfx.hay();burst(p.x,p.y-30,64,['#d8b95e','#c2a24a','#eedd96','#a8893a'],380,1.2,5,430);
+      sfx.hay();burst(p.x,p.y-30,64,['#9a8a5c','#7d6a3e','#b3a678','#86744a','#6b5836','#8f8668'],380,1.2,5,430);
       shake=Math.max(shake,3);buzz(24);
       rollPropLoot(p);
       if(p.ambush&&Math.random()<.75){
@@ -22418,7 +22418,7 @@ function spawnAmbush(x,y){
   enemies.push({type:'wolf',x:x,y:y,homeX:x,homeY:y,hp:36,maxHp:36,spd:165,dmg:9,r:22,xp:18,
     name:'Hay Wolf',pack:false,face:0,state:'pursue',atkCd:.7,tele:0,teleKind:'',stagger:0,
     flash:0,vx:0,vy:0,walkPh:0,dead:false,slamCd:3});
-  burst(x,y-24,30,['#d8b95e','#c2a24a'],320,.9,4,430);
+  burst(x,y-24,30,['#9a8a5c','#7d6a3e','#86744a'],320,.9,4,430);
 }
 function hurtPlayer(dmg,fromX,fromY){
   if(P.iframes>0||P.dashT>0||P.dead>0)return;
@@ -22975,20 +22975,124 @@ function drawProp(p){
   var sh=p.shake>0?Math.sin(time*70+p.seed)*3*cam.scale:0;
   var x=w2sX(p.x)+sh,y=w2sY(p.y),s=cam.scale;
   if(p.kind==='hay'){
-    shadow(x,y+6*s,50*s,15*s);
+    /* RPG2 hay fix: a loose haycock at HUMAN scale. The player stands ~74
+       world units head-to-foot, so the stack is ~80-86 units tall (man-height
+       to ~8ft, never a 30ft dome) and ~68-74 wide, with a tapered cock
+       silhouette. Texture is individual weathered strands — muted, dusty
+       gold-browns, rain-bleached greys, dark crevices — draped over a shaded
+       core, seated in a tight ground-contact shadow with fallen straw
+       litter around the base. All strand placement is seeded from p.seed,
+       so the stack is stable frame to frame (no flicker). */
     var dmgFrac=p.hp/p.maxHp;
-    ctx.fillStyle='#a8893a';
-    ctx.beginPath();ctx.ellipse(x,y-8*s,48*s,40*s*dmgFrac+10*s,0,Math.PI,0);ctx.fill();
-    ctx.fillRect(x-48*s,y-8*s,96*s,12*s);
-    ctx.strokeStyle='#d8b95e';ctx.lineWidth=2.4*s;ctx.lineCap='round';
-    for(var i=0;i<26;i++){
-      var a=p.seed+i*2.4,rx=Math.cos(a)*42*s,ry=-8*s-Math.abs(Math.sin(a))*34*s*dmgFrac;
-      ctx.beginPath();ctx.moveTo(x+rx*.4,y-6*s);
-      ctx.quadraticCurveTo(x+rx*.8,ry+10*s,x+rx,ry+16*s);ctx.stroke();
+    var hr=function(n){var v=Math.sin(p.seed*127.1+n*311.7)*43758.5453;return v-Math.floor(v)};
+    var H=(80+hr(3)*6)*(0.52+0.48*dmgFrac)*s;  /* stack height: slumps as it is cut down */
+    var W=(34+hr(5)*3)*s;                       /* half-width */
+    var baseY=y+4*s,apexY=baseY-H,lean=(hr(7)-.5)*5*s;
+    var pal=['#7d6a3e','#9a8a5c','#86744a','#6b5836','#b3a678','#8f8668','#5d4c2a'];
+    /* --- ground contact: soft cast shadow, then a tight dark contact ring
+       so the stack sits ON the field instead of floating over it --- */
+    shadow(x,baseY,W*1.12,W*.3);
+    ctx.fillStyle='rgba(26,21,10,.5)';
+    ctx.beginPath();ctx.ellipse(x,baseY,W*1.04,9*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='rgba(12,10,4,.55)';
+    ctx.beginPath();ctx.ellipse(x,baseY,W*.78,5.5*s,0,0,6.29);ctx.fill();
+    /* fallen straw litter scattered flat around the base */
+    ctx.lineCap='round';
+    for(var li=0;li<22;li++){
+      var la=hr(li+40)*6.28,ld=.75+hr(li+60)*.75;
+      var lx=x+Math.cos(la)*W*ld,ly=baseY+Math.sin(la)*11*s*ld;
+      ctx.strokeStyle=pal[(hr(li+80)*3)|0];
+      ctx.globalAlpha=.5+hr(li+90)*.4;ctx.lineWidth=1.4*s;
+      var ldx=Math.cos(la+1.2)*(5+hr(li+100)*6)*s,ldy=Math.sin(la+1.2)*2.4*s;
+      ctx.beginPath();ctx.moveTo(lx-ldx,ly-ldy);ctx.lineTo(lx+ldx,ly+ldy);ctx.stroke();
     }
-    ctx.strokeStyle='#8a6d2c';ctx.lineWidth=3*s;
-    ctx.beginPath();ctx.ellipse(x,y-16*s,44*s,26*s*dmgFrac+6*s,0,Math.PI*.08,Math.PI*.92);ctx.stroke();
-    if(p.hp<p.maxHp)hpPips(x,y-88*s,p.hp,p.maxHp,'#d8b95e');
+    ctx.globalAlpha=1;
+    /* --- body silhouette: tapered cock, rounded apex, slight lean --- */
+    var bodyPath=function(){
+      ctx.beginPath();
+      ctx.moveTo(x-W,baseY);
+      ctx.quadraticCurveTo(x-W*.96,baseY-H*.52,x-W*.34+lean,apexY+H*.16);
+      ctx.quadraticCurveTo(x+lean,apexY-H*.05,x+W*.34+lean,apexY+H*.16);
+      ctx.quadraticCurveTo(x+W*.96,baseY-H*.52,x+W,baseY);
+      ctx.closePath();
+    };
+    var bg2=ctx.createLinearGradient(x,apexY,x,baseY);
+    bg2.addColorStop(0,'#9a8a5c');bg2.addColorStop(.45,'#86744a');
+    bg2.addColorStop(.8,'#6b5836');bg2.addColorStop(1,'#54432a');
+    bodyPath();ctx.fillStyle=bg2;ctx.fill();
+    /* --- stranded texture, clipped to the silhouette --- */
+    ctx.save();bodyPath();ctx.clip();
+    /* draped strands: hang from the upper stack down toward the base */
+    for(var si=0;si<110;si++){
+      var sx0=hr(si+100)*2-1;
+      var topY=apexY+H*(.04+hr(si+200)*.3);
+      var startX=x+lean*sx0*.4+sx0*W*.34;
+      var endX=x+sx0*W*(.82+hr(si+300)*.24);
+      var endY=baseY-H*hr(si+400)*.22;
+      ctx.strokeStyle=pal[(hr(si+500)*pal.length)|0];
+      ctx.globalAlpha=.45+hr(si+600)*.5;
+      ctx.lineWidth=(1.1+hr(si+700)*1.1)*s;
+      ctx.beginPath();ctx.moveTo(startX,topY);
+      ctx.quadraticCurveTo(startX+(endX-startX)*.3+(hr(si+800)-.5)*5*s,
+        topY+(endY-topY)*.55,endX,endY);ctx.stroke();
+    }
+    /* tangled cross-strands: the dry, messy interior */
+    for(var ci=0;ci<30;ci++){
+      var cx0=x+(hr(ci+900)-.5)*W*1.5,cy0=apexY+H*(.15+hr(ci+1000)*.7);
+      var ca=hr(ci+1100)*6.28,cl=(6+hr(ci+1200)*13)*s;
+      ctx.strokeStyle=pal[(hr(ci+1300)*pal.length)|0];
+      ctx.globalAlpha=.35+hr(ci+1400)*.4;ctx.lineWidth=1.2*s;
+      ctx.beginPath();ctx.moveTo(cx0,cy0);
+      ctx.lineTo(cx0+Math.cos(ca)*cl,cy0+Math.sin(ca)*cl*.55);ctx.stroke();
+    }
+    /* dark crevices between strand layers */
+    for(var di=0;di<16;di++){
+      var dx0=x+(hr(di+1500)-.5)*W*1.4,dy0=apexY+H*(.3+hr(di+1600)*.6);
+      ctx.strokeStyle='rgba(56,44,22,.55)';ctx.globalAlpha=.5;
+      ctx.lineWidth=(1.6+hr(di+1700)*1.6)*s;
+      ctx.beginPath();ctx.moveTo(dx0,dy0);
+      ctx.quadraticCurveTo(dx0+3*s,dy0+H*.16,dx0+(hr(di+1800)-.5)*8*s,dy0+H*.3);ctx.stroke();
+    }
+    /* sun-bleached tips on the lit shoulder only, kept desaturated */
+    for(var ti=0;ti<18;ti++){
+      var tx0=x-W*(.12+hr(ti+1900)*.5)+lean,ty0=apexY+H*(.06+hr(ti+2000)*.3);
+      ctx.strokeStyle='#b3a678';ctx.globalAlpha=.4+hr(ti+2100)*.35;ctx.lineWidth=1.2*s;
+      ctx.beginPath();ctx.moveTo(tx0,ty0);
+      ctx.lineTo(tx0-4*s,ty0+(6+hr(ti+2200)*8)*s);ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+    /* flank shading so the stack reads round, not flat */
+    var sg=ctx.createLinearGradient(x-W,0,x+W,0);
+    sg.addColorStop(0,'rgba(255,246,214,.07)');sg.addColorStop(.55,'rgba(0,0,0,0)');
+    sg.addColorStop(1,'rgba(24,18,6,.34)');
+    ctx.fillStyle=sg;ctx.fillRect(x-W,apexY-H*.06,W*2,H*1.12);
+    ctx.restore();
+    /* torn patch once cut into: darker exposed core, short broken strands */
+    if(p.hp<p.maxHp){
+      var px0=x+W*.18,py0=baseY-H*.52;
+      ctx.fillStyle='rgba(52,40,18,.8)';
+      ctx.beginPath();ctx.ellipse(px0,py0,W*.34,H*.17,-.3,0,6.29);ctx.fill();
+      ctx.strokeStyle='#4a3a1e';ctx.lineWidth=1.4*s;ctx.lineCap='round';
+      for(var bi=0;bi<10;bi++){var ba=hr(bi+2300)*6.28;
+        ctx.beginPath();ctx.moveTo(px0,py0);
+        ctx.lineTo(px0+Math.cos(ba)*W*.3,py0+Math.sin(ba)*H*.13);ctx.stroke()}
+    }
+    /* stray strands poking out of the silhouette + a small apex tuft */
+    ctx.lineWidth=1.3*s;ctx.lineCap='round';
+    for(var oi=0;oi<14;oi++){
+      var side=oi%2?1:-1,oy0=baseY-H*(.18+hr(oi+2400)*.6);
+      var ox0=x+side*W*(.86+hr(oi+2500)*.1);
+      ctx.strokeStyle=pal[(hr(oi+2600)*pal.length)|0];ctx.globalAlpha=.75;
+      ctx.beginPath();ctx.moveTo(ox0-side*4*s,oy0);
+      ctx.lineTo(ox0+side*(5+hr(oi+2700)*7)*s,oy0+(hr(oi+2800)-.6)*7*s);ctx.stroke();
+    }
+    for(var ai=0;ai<6;ai++){
+      ctx.strokeStyle=pal[(hr(ai+2900)*pal.length)|0];ctx.globalAlpha=.8;
+      ctx.beginPath();ctx.moveTo(x+lean+(hr(ai+3000)-.5)*6*s,apexY+3*s);
+      ctx.lineTo(x+lean+(hr(ai+3100)-.5)*13*s,apexY-(4+hr(ai+3200)*6)*s);ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+    if(p.hp<p.maxHp)hpPips(x,apexY-13*s,p.hp,p.maxHp,'#b3a678');
   }else if(p.kind==='barrel'){
     shadow(x,y+8*s,24*s,8*s);
     ctx.fillStyle='#6b4a28';
@@ -23103,12 +23207,30 @@ function drawProp(p){
 function drawRuinProp(p){
   var x=w2sX(p.x),y=w2sY(p.y),s=cam.scale;
   if(p.kind==='hay'){
-    ctx.fillStyle='rgba(168,137,58,.75)';
-    ctx.beginPath();ctx.ellipse(x,y,46*s,13*s,0,0,6.29);ctx.fill();
-    ctx.strokeStyle='rgba(216,185,94,.8)';ctx.lineWidth=2*s;
-    for(var i=0;i<12;i++){var a=p.seed+i*2.1;
-      ctx.beginPath();ctx.moveTo(x+Math.cos(a)*10*s,y);
-      ctx.lineTo(x+Math.cos(a)*42*s,y+Math.sin(a)*9*s);ctx.stroke()}
+    /* burst stack: a low trampled straw mat at ground level — same muted
+       weathered palette as the standing stack, tight contact shadow,
+       individual strands scattered flat (seeded, so it never flickers) */
+    var hr2=function(n){var v=Math.sin(p.seed*127.1+n*311.7)*43758.5453;return v-Math.floor(v)};
+    ctx.fillStyle='rgba(0,0,0,.4)';
+    ctx.beginPath();ctx.ellipse(x+8*s,y+6*s,46*s,11*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='rgba(24,19,9,.5)';
+    ctx.beginPath();ctx.ellipse(x,y+2*s,42*s,9*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='#6b5836';
+    ctx.beginPath();ctx.ellipse(x,y-2*s,40*s,10*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='#7d6a3e';
+    ctx.beginPath();ctx.ellipse(x-4*s,y-4*s,30*s,7*s,0,0,6.29);ctx.fill();
+    var pal2=['#7d6a3e','#9a8a5c','#86744a','#6b5836','#b3a678','#8f8668'];
+    ctx.lineCap='round';
+    for(var ri=0;ri<34;ri++){
+      var ra=hr2(ri+50)*6.28,rd=hr2(ri+70);
+      var rx0=x+Math.cos(ra)*30*rd*s,ry0=y-2*s+Math.sin(ra)*7*rd*s;
+      var rl=(7+hr2(ri+90)*13)*s,rang=ra+(hr2(ri+110)-.5)*.9;
+      ctx.strokeStyle=pal2[(hr2(ri+130)*pal2.length)|0];
+      ctx.globalAlpha=.55+hr2(ri+150)*.45;ctx.lineWidth=1.4*s;
+      ctx.beginPath();ctx.moveTo(rx0,ry0);
+      ctx.lineTo(rx0+Math.cos(rang)*rl,ry0+Math.sin(rang)*rl*.32);ctx.stroke();
+    }
+    ctx.globalAlpha=1;
   }else{
     ctx.save();ctx.translate(x,y);ctx.rotate(p.rot);
     ctx.fillStyle='#4c3620';
