@@ -823,6 +823,57 @@
   @keyframes siegeShake{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2.5deg) translateY(-3px)}}
   @media (prefers-reduced-motion:reduce){
     .siegeChaos .ember,.siegeChaos .slashFx,.siegeChaos .pieceFx{animation:none}}
+  /* OWNER MENU: Emberfall Fields — title alone over a living world, the
+     Siege selection's equal. No tagline, no chips, no description. */
+  .msRpg .msHead{position:relative;overflow:hidden;border-radius:12px;
+    margin:-6px -6px 2px;padding:40px 10px 30px;isolation:isolate;
+    background:
+      radial-gradient(ellipse 46% 62% at 78% 18%,rgba(255,196,92,.55),rgba(255,196,92,0) 62%),
+      radial-gradient(ellipse 60% 80% at 16% 0%,rgba(94,200,214,.34),rgba(94,200,214,0) 60%),
+      linear-gradient(168deg,#1d4a52 0%,#2a5d3a 46%,#3d4a1e 74%,#241a0c 100%);
+    box-shadow:inset 0 0 0 1.5px rgba(255,179,107,.5),inset 0 -30px 50px rgba(0,0,0,.5),0 14px 36px rgba(0,0,0,.55)}
+  .msRpg .msHead h2{position:relative;z-index:2;margin:0;
+    font-size:clamp(19px,6vw,45px);letter-spacing:.03em;color:#fff3d6;white-space:nowrap;
+    text-shadow:0 2px 0 #5a3d10,0 4px 0 rgba(0,0,0,.55),0 10px 30px rgba(0,0,0,.9),0 0 34px rgba(255,170,60,.4)}
+  .emberWorld{position:absolute;inset:0;z-index:1;pointer-events:none}
+  .emberWorld svg{width:100%;height:100%;display:block}
+  .emberWorld .grass{animation:emberSway 3.4s ease-in-out infinite;transform-origin:50% 100%;transform-box:fill-box}
+  .emberWorld .g2{animation-duration:4.3s;animation-delay:-1.4s}
+  .emberWorld .g3{animation-duration:2.9s;animation-delay:-.7s}
+  .emberWorld .flame{animation:emberFlame 1.15s ease-in-out infinite;transform-origin:50% 100%;transform-box:fill-box}
+  .emberWorld .ember{animation:siegeEmber 3.8s linear infinite}
+  .emberWorld .ember2{animation-duration:5.4s;animation-delay:-2s}
+  .emberWorld .ember3{animation-duration:4.6s;animation-delay:-3.2s}
+  .emberWorld .heroFx{animation:emberHero 5s ease-in-out infinite;transform-origin:50% 100%;transform-box:fill-box}
+  .emberWorld .wolfFx{animation:emberWolf 7s ease-in-out infinite}
+  .emberWorld .birdFx{animation:emberBird 11s linear infinite}
+  .emberWorld .winFx{animation:emberWin 4.2s ease-in-out infinite}
+  @keyframes emberSway{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(4deg)}}
+  @keyframes emberFlame{0%,100%{transform:scale(1,1)}30%{transform:scale(.92,1.14) rotate(-2deg)}60%{transform:scale(1.06,.94) rotate(2deg)}}
+  @keyframes emberHero{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  @keyframes emberWolf{0%,100%{transform:translateX(0)}50%{transform:translateX(14px)}}
+  @keyframes emberBird{0%{transform:translate(-30px,0)}100%{transform:translate(720px,-26px)}}
+  @keyframes emberWin{0%,100%{opacity:.75}50%{opacity:1}}
+  /* paused off-screen / in-game: the menu never costs frame time (PC lag) */
+  .animOff .emberWorld *, .animOff .siegeChaos *{animation-play-state:paused!important}
+  /* OWNER: Orientation BIG and unmissable on the main screen */
+  #orientBig{max-width:680px;margin:14px auto 2px;padding:12px 14px 14px;border-radius:16px;
+    text-align:center;border:2px solid rgba(232,193,90,.65);
+    background:linear-gradient(170deg,rgba(46,40,20,.94),rgba(18,16,8,.96));
+    box-shadow:0 12px 32px rgba(0,0,0,.5),inset 0 1px 0 rgba(247,236,208,.18)}
+  .orientBigLab{font-family:Cinzel,Georgia,serif;font-size:15px;font-weight:800;
+    letter-spacing:.22em;text-transform:uppercase;color:#ffe9a8;margin-bottom:10px}
+  .orientBigRow{display:flex;gap:10px}
+  .orientBigRow .orientSel{flex:1;min-height:58px;border-radius:13px;cursor:pointer;
+    font-family:Cinzel,Georgia,serif;font-size:clamp(16px,4.6vw,20px);font-weight:800;
+    letter-spacing:.05em;color:#f3ead2;background:linear-gradient(180deg,rgba(58,70,48,.95),rgba(28,36,24,.95));
+    border:2px solid #5a6647;box-shadow:inset 0 1px 0 rgba(247,236,208,.22),0 6px 16px rgba(0,0,0,.45)}
+  .orientBigRow .orientSel.sel{color:#2a1e05;border-color:#f7df9a;
+    background:linear-gradient(180deg,#f6d67c,#e8c15a 45%,#b98a2e);
+    box-shadow:0 0 0 1px #e8c15a,0 8px 22px rgba(0,0,0,.55),0 0 24px rgba(232,193,90,.35)}
+  @media (prefers-reduced-motion:reduce){
+    .emberWorld .grass,.emberWorld .flame,.emberWorld .ember,.emberWorld .heroFx,
+    .emberWorld .wolfFx,.emberWorld .birdFx,.emberWorld .winFx{animation:none}}
   #objSheet{max-height:30vh!important}
   /* ===== UPSCALE P4 UI richness: sheen, depth, gold edge — same
      elements, richer material. No new chrome (declutter law). ===== */
@@ -915,10 +966,17 @@
 <div class="overlay" id="menu">
   <div class="panel">
     <h1>Scholar's Mate</h1>
-    <p class="sub">A chess kingdom hack-and-slash</p>
     <p class="buildVer"><span id="buildVer">v2026.12.21-frontier1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div class="fsRow hidden" id="installRow"><button class="fsBtn" id="installBtn" type="button"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg><span>Install app — add Scholar's Mate to your home screen</span></button></div>
+    <div id="orientBig" role="group" aria-label="Orientation">
+      <div class="orientBigLab">Orientation</div>
+      <div class="orientBigRow">
+        <button class="orientSel" data-o="auto" type="button">Auto</button>
+        <button class="orientSel" data-o="portrait" type="button">Portrait</button>
+        <button class="orientSel" data-o="landscape" type="button">Landscape</button>
+      </div>
+    </div>
     <section class="menuSection msCampaign">
     <div class="msHead"><div class="siegeChaos" aria-hidden="true"><svg viewBox="0 0 680 170" preserveAspectRatio="xMidYMid slice">
 <defs><linearGradient id="sgFire" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a30" stop-opacity=".85"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></linearGradient></defs>
@@ -992,22 +1050,95 @@
     </div>
     </section>
     <section class="menuSection msRpg">
-    <div class="msHead"><h2>Emberfall Fields — RPG</h2><p>One hero. An endless frontier. Every weapon a prize.</p></div>
-    <button id="rpgBtn" type="button"><svg width="22" height="22" viewBox="0 0 24 24" style="vertical-align:-5px" aria-hidden="true"><path d="M5.4 15.2 15.4 5.2c1.4-1.4 3.2-2.2 4.9-2.3-.1 1.7-.9 3.5-2.3 4.9L8 17.8z" fill="#e8eef5" stroke="#9fb2c8" stroke-width=".7"/><path d="M3.2 13.8l6.5 6.5" stroke="#d8a84e" stroke-width="2.2" stroke-linecap="round"/><path d="M13.4 17.2l3 3" stroke="#8a5a2a" stroke-width="2.2" stroke-linecap="round"/><circle cx="3.6" cy="20.4" r="1.5" fill="#d8a84e"/></svg> Emberfall Fields — RPG<small>Single-player RPG · endless chunked frontier, region keys &amp; gates, gun cities and spear temples</small></button>
+    <div class="msHead"><div class="emberWorld" aria-hidden="true"><svg viewBox="0 0 680 170" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="ewSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd4de" stop-opacity=".55"/><stop offset=".55" stop-color="#f7c873" stop-opacity=".28"/><stop offset="1" stop-color="#f7c873" stop-opacity="0"/></linearGradient>
+<radialGradient id="ewSun"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#ffd76a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient>
+<linearGradient id="ewFire" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a30"/><stop offset=".6" stop-color="#ffb36b"/><stop offset="1" stop-color="#ffe9a8"/></linearGradient>
+</defs>
+<rect x="0" y="0" width="680" height="120" fill="url(#ewSky)"/>
+<circle cx="532" cy="34" r="46" fill="url(#ewSun)"/><circle cx="532" cy="34" r="15" fill="#fff8dc"/>
+<g class="birdFx" stroke="#17323a" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8">
+<path d="M18 30 q6 -6 12 0 q6 -6 12 0"/><path d="M52 44 q5 -5 10 0 q5 -5 10 0"/></g>
+<!-- far gate + dungeon mouth silhouettes -->
+<g fill="rgba(16,30,34,.72)">
+<rect x="588" y="66" width="14" height="58"/><rect x="632" y="66" width="14" height="58"/>
+<rect x="582" y="54" width="70" height="14"/><rect x="602" y="84" width="30" height="40" fill="rgba(8,16,20,.85)"/>
+<path d="M18 124 L44 78 L70 124 Z"/><rect x="36" y="98" width="16" height="26" fill="rgba(8,16,20,.85)"/>
+</g>
+<circle cx="617" cy="76" r="3.4" fill="#ffd76a" class="winFx"/>
+<!-- village -->
+<g>
+<g fill="#2c2118"><rect x="96" y="96" width="54" height="34"/><rect x="168" y="104" width="44" height="28"/><rect x="452" y="100" width="48" height="31"/></g>
+<g fill="#4a2e1c"><path d="M90 98 L123 74 L156 98 Z"/><path d="M163 106 L190 86 L217 106 Z"/><path d="M447 102 L476 80 L505 102 Z"/></g>
+<g fill="#ffca6a" class="winFx"><rect x="108" y="106" width="9" height="11"/><rect x="130" y="106" width="9" height="11"/><rect x="182" y="112" width="8" height="10"/><rect x="468" y="109" width="9" height="11"/></g>
+<rect x="119" y="112" width="10" height="18" fill="#17100a"/><rect x="472" y="114" width="10" height="17" fill="#17100a"/>
+</g>
+<!-- trees -->
+<g fill="#1e3d24">
+<circle cx="66" cy="92" r="24"/><circle cx="88" cy="102" r="17"/><rect x="63" y="104" width="6" height="26" fill="#2c2118"/>
+<circle cx="548" cy="96" r="21"/><circle cx="568" cy="105" r="15"/><rect x="545" y="106" width="6" height="24" fill="#2c2118"/>
+<circle cx="248" cy="106" r="16"/><rect x="245" y="114" width="5" height="18" fill="#2c2118"/>
+</g>
+<!-- ground -->
+<path d="M0 170 L0 128 Q170 112 340 124 Q510 136 680 122 L680 170 Z" fill="rgba(24,44,20,.88)"/>
+<path d="M0 170 L0 146 Q220 132 430 142 Q580 150 680 142 L680 170 Z" fill="rgba(14,30,14,.92)"/>
+<!-- campfire -->
+<g>
+<ellipse cx="330" cy="152" rx="30" ry="7" fill="rgba(255,150,60,.28)"/>
+<path d="M312 154 L348 146 M314 146 L346 154" stroke="#3a2614" stroke-width="5" stroke-linecap="round"/>
+<path class="flame" d="M330 118 Q344 138 338 152 Q330 158 322 152 Q316 138 330 118 Z" fill="url(#ewFire)"/>
+<path class="flame" d="M330 132 Q337 143 334 151 Q330 154 326 151 Q323 143 330 132 Z" fill="#fff3c4" opacity=".9"/>
+</g>
+<!-- hero -->
+<g class="heroFx">
+<ellipse cx="392" cy="156" rx="17" ry="4" fill="rgba(0,0,0,.45)"/>
+<path d="M392 106 L402 150 L396 150 L392 128 L388 150 L382 150 Z" fill="#141a24"/>
+<path d="M384 108 Q392 100 400 108 L402 128 L382 128 Z" fill="#24304a"/>
+<circle cx="392" cy="98" r="8" fill="#c99b72"/><path d="M384 96 Q392 86 400 96 L400 90 Q392 84 384 90 Z" fill="#3a2a1a"/>
+<path d="M400 112 L428 92" stroke="#e8eef5" stroke-width="4" stroke-linecap="round"/>
+<path d="M396 116 L404 108" stroke="#d8a84e" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M384 110 L368 122 L380 130 Z" fill="#5a1f24"/>
+</g>
+<!-- wolf -->
+<g class="wolfFx" fill="#10161e">
+<ellipse cx="262" cy="148" rx="24" ry="10"/><circle cx="286" cy="140" r="8"/>
+<path d="M292 136 L304 141 L292 146 Z"/><path d="M282 132 L286 124 L290 133 Z"/>
+<path d="M240 144 L224 134 L238 152 Z"/>
+<rect x="246" y="152" width="5" height="13"/><rect x="272" y="152" width="5" height="13"/>
+<circle cx="289" cy="139" r="1.8" fill="#ffd76a"/>
+</g>
+<!-- swaying tall grass -->
+<g><path class="grass" d="M5 170 Q7 156 8 146" stroke="#9fca5e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g2" d="M17 170 Q15 150 14 137" stroke="#c9d96a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g3" d="M32 170 Q25 151 21 138" stroke="#7fb84e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass" d="M49 170 Q44 157 40 148" stroke="#9fca5e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g2" d="M64 170 Q59 146 55 130" stroke="#c9d96a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g3" d="M77 170 Q83 149 87 135" stroke="#7fb84e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass" d="M94 170 Q101 152 106 140" stroke="#9fca5e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g2" d="M105 170 Q102 146 100 129" stroke="#c9d96a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g3" d="M120 170 Q117 156 115 147" stroke="#7fb84e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass" d="M140 170 Q141 155 142 146" stroke="#9fca5e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g2" d="M153 170 Q154 153 154 141" stroke="#c9d96a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g3" d="M163 170 Q159 157 156 149" stroke="#7fb84e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass" d="M183 170 Q180 152 178 140" stroke="#9fca5e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g2" d="M196 170 Q194 151 192 139" stroke="#c9d96a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g3" d="M213 170 Q209 148 207 133" stroke="#7fb84e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass" d="M226 170 Q231 150 235 137" stroke="#9fca5e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g2" d="M241 170 Q248 154 253 143" stroke="#c9d96a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g3" d="M251 170 Q255 152 257 140" stroke="#7fb84e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass" d="M266 170 Q260 151 255 138" stroke="#9fca5e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g2" d="M285 170 Q286 147 286 132" stroke="#c9d96a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g3" d="M301 170 Q304 153 306 142" stroke="#7fb84e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass" d="M313 170 Q313 150 312 136" stroke="#9fca5e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g2" d="M330 170 Q330 144 329 127" stroke="#c9d96a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g3" d="M343 170 Q346 157 348 149" stroke="#7fb84e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass" d="M358 170 Q362 144 365 126" stroke="#9fca5e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g2" d="M369 170 Q372 152 373 141" stroke="#c9d96a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g3" d="M382 170 Q377 151 374 139" stroke="#7fb84e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass" d="M397 170 Q401 157 404 149" stroke="#9fca5e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g2" d="M412 170 Q410 154 409 144" stroke="#c9d96a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g3" d="M432 170 Q432 157 431 148" stroke="#7fb84e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass" d="M444 170 Q449 145 452 129" stroke="#9fca5e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g2" d="M462 170 Q460 154 459 143" stroke="#c9d96a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g3" d="M472 170 Q478 145 483 129" stroke="#7fb84e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass" d="M485 170 Q481 155 479 146" stroke="#9fca5e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g2" d="M500 170 Q502 151 502 138" stroke="#c9d96a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g3" d="M515 170 Q514 158 513 150" stroke="#7fb84e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass" d="M531 170 Q537 150 541 136" stroke="#9fca5e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g2" d="M548 170 Q549 151 551 138" stroke="#c9d96a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g3" d="M562 170 Q568 157 572 149" stroke="#7fb84e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass" d="M578 170 Q582 145 585 129" stroke="#9fca5e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g2" d="M589 170 Q584 152 580 140" stroke="#c9d96a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g3" d="M606 170 Q600 157 595 149" stroke="#7fb84e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass" d="M617 170 Q615 156 613 146" stroke="#9fca5e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g2" d="M630 170 Q625 158 622 150" stroke="#c9d96a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass g3" d="M645 170 Q639 153 634 141" stroke="#7fb84e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path class="grass" d="M666 170 Q661 149 658 135" stroke="#9fca5e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/></g>
+<g fill="#ffd76a">
+<circle class="ember" cx="322" cy="146" r="2.6"/><circle class="ember ember2" cx="338" cy="150" r="2"/>
+<circle class="ember ember3" cx="330" cy="142" r="3"/><circle class="ember ember2" cx="120" cy="150" r="2.2"/>
+<circle class="ember" cx="476" cy="148" r="2.4"/><circle class="ember ember3" cx="560" cy="152" r="2"/>
+</g>
+</svg></div><h2>Emberfall Fields — RPG</h2></div>
+    <button class="big" id="rpgBtn" type="button">Play Emberfall Fields</button>
     </section>
+    <script>
+    (function(){var menu=document.getElementById('menu');if(!menu)return;
+      function setOff(off){menu.classList.toggle('animOff',!!off)}
+      if('IntersectionObserver' in window){
+        var heads=menu.querySelectorAll('.msHead'),vis=0;
+        var io=new IntersectionObserver(function(es){
+          es.forEach(function(e){vis+=e.isIntersecting?1:-1});
+          setOff(vis<=0||document.hidden);},{threshold:.05});
+        heads.forEach(function(h){io.observe(h)});
+      }
+      document.addEventListener('visibilitychange',function(){
+        if(document.hidden)setOff(true);});
+    })();
+    </script>
     <details class="acc" id="menuSetAcc"><summary>Settings</summary>
-    <div class="qrow"><span>Orientation</span>
-      <button class="qbtn orientSel sel" data-o="auto">Auto</button>
-      <button class="qbtn orientSel" data-o="portrait">Portrait</button>
-      <button class="qbtn orientSel" data-o="landscape">Landscape</button>
-    </div>
     <div class="qrow"><span>Gore</span>
       <button class="qbtn gsel" data-g="off">Off</button>
       <button class="qbtn gsel" data-g="reduced">Reduced</button>
       <button class="qbtn gsel sel" data-g="full">Full · war zone</button>
       <button class="qbtn" id="tutMenuBtn">Training: On</button>
     </div>
-    </details>
     <details class="acc" id="menuGfxAcc"><summary>Graphics</summary>
     <div class="qrow"><span>Graphics</span>
       <button class="qbtn qsel" data-q="high">High · shaders</button>
@@ -1019,6 +1150,7 @@
     <p id="rotateHint">Portrait or landscape — play however you hold your phone.<button id="rotateOk">Got it</button></p>
     <details class="acc" id="howAcc"><summary>How to play</summary>
     <p id="touchHow"><b>Move:</b> left thumb — the joystick appears where it lands. <b>Slash:</b> hold to attack; you auto-face the nearest enemy. <b>Dash:</b> 2 charges, invincible in the middle of the dash. <b>CHECK</b> appears above Slash when your ultimate is ready. <b>Orders</b> opens team stance (Follow / Push / Defend), Ping, Build and Recall. The <b>tracker (top-left)</b> always shows your next job, the King-shield checklist, and a gold arrow to the target — tap it for detail. Push lanes with your creep wave: towers shoot creeps first. Claim new land with a <b>Forward Banner</b> (Build → Support), then build on the gold ground inside the ring. Slash <b>trees</b> for Timber, <b>rocks and enemy structures</b> for Marble, raid <b>villages</b> for all three. The <b>river is bridge-only</b> — cross at the pale ticks on the minimap. <b>Pinch</b> two fingers on empty board to zoom (up to 200%). Weapons and items drop from fights and harvests — walk over them to collect; everything you own lives in your <b>Bag</b> (left rail, no carry limit), with 4 quick slots. Stuck? Tap the <b>Bishop</b> or <b>Chat</b> and type an order like “push mid”. <b>Co-op:</b> Host Co-op on the menu gives a room code; your friend joins with it and plays as a hero companion.</p>
+    </details>
     </details>
     <p class="how"><b>Move</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> &nbsp; <b>Aim</b> mouse &nbsp; <b>Slash</b> hold left mouse &nbsp; <b>Dash</b> <kbd>Space</kbd> (2 charges, i-frames mid-dash) &nbsp; <b>CHECK ult</b> <kbd>V</kbd> &nbsp; <b>Recall</b> <kbd>T</kbd> &nbsp; <b>Abilities</b> <kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd><kbd>F</kbd> &nbsp; <b>Team stance</b> <kbd>C</kbd> &nbsp; <b>Build</b> <kbd>B</kbd> &nbsp; <b>Barricade</b> <kbd>X</kbd> &nbsp; <b>Ping</b> <kbd>Alt</kbd>+click &nbsp; <b>Bag</b> <kbd>I</kbd> &nbsp; <b>Quick items</b> <kbd>1</kbd>–<kbd>4</kbd> &nbsp; <b>Zoom</b> <kbd>+</kbd>/<kbd>−</kbd> or pinch (to 200%) &nbsp; <b>Pause</b> <kbd>P</kbd> &nbsp; <b>Mute</b> <kbd>M</kbd> &nbsp; <b>Bishop</b> <kbd>Shift</kbd>+<kbd>B</kbd><br>Every black piece fights the way it moves: knights leap in an <b>L</b>, bishops snipe on <b>diagonals</b>, rooks charge down <b>ranks and files</b>. Watch the telegraphs, dash through the gaps, and push with your creep wave — towers shoot creeps first. <b>The win:</b> kill the <b>Black Queen</b> and both <b>guard towers</b> to break the King’s shield, then checkmate the King. If White Castle falls, the run is over; if you fall, you respawn at the fountain. <b>Build &amp; claim:</b> Timber, Marble and Tribute fund walls, towers and traps on claimed (gold) ground. Plant a <b>Forward Banner</b> (Build → Support) to claim new land instantly — banners are unlimited but Black hunts them and plants their own. Slash <b>trees</b> for Timber, <b>rocks and enemy stone</b> for Marble, raid <b>villages</b> for all three; districts and carts pay income on top. Black’s Siege Director answers at 5:30, 9:00 and 13:00, forecast 75s ahead — turtling starves. <b>The kingdom:</b> the 8×8 board sits in a 4× outer ring of districts, keeps and elite dens. Cobbled <b>King’s Roads</b> run 35% faster; <b>wayshrines</b> carry you around the ring (<kbd>T</kbd>); <kbd>N</kbd> flips the minimap. The <b>river is bridge-only</b> for everyone. <b>Loot:</b> weapons (Common to Legendary) and items — bombs, nets, potions, elixirs, smoke, bridge kits, torches, bait, repair kits, revive feathers, gold magnets — drop from enemies, chests, quests and harvests. Walk up and press <kbd>E</kbd> to compare and collect; your <b>Bag</b> keeps everything, no carry limit. <b>Quests:</b> the Bishop’s chain plus side bounties ride the tracker; the edge arrow points to your objective. <b>Co-op:</b> Host Co-op on the menu makes a room code — your friend joins as a hero companion; Enter opens chat.</p>
   </div>
@@ -1247,7 +1379,12 @@ function buzz(pat){if(hapticsOn&&navigator.vibrate){try{navigator.vibrate(pat);}
 var quality='high',qualityManual=qualityManual||false,fpsEMA=60,lowFpsT=0,hiFpsT=0,dynScale=1,lastQualityChange=0;
 function qualityDPR(){var d=window.devicePixelRatio||1;
   if(PHONE)return (quality==='high'?Math.min(d,2):quality==='medium'?Math.min(d,1.7):Math.min(d,1.25))*dynScale;
-  return (quality==='high'?Math.min(d,2):quality==='medium'?Math.min(d,1.5):Math.min(d,1.15))*dynScale;
+  /* PC PERF: pixel budget — DPR 2 on a 1440p/4K PC was 8-15Mpx/frame of
+     canvas + shader work. ~4.2Mpx keeps the vibrant grade and sharp
+     telegraphs; dynScale still trims if frame time demands it. */
+  var budget=quality==='high'?4200000:quality==='medium'?3200000:2200000;
+  var pixCap=Math.sqrt(budget/Math.max(1,VW*VH));
+  return Math.min(d,quality==='high'?2:quality==='medium'?1.5:1.15,pixCap)*dynScale;
   /* UPSCALE P1: render-resolution step up on every tier (phone Medium
      1.5->1.7, desktop High 1.75->2.0); dynamic resolution still steps
      back down first if the frame rate ever dips */
@@ -1282,7 +1419,7 @@ function resize(){
      (canvas resize resets context state, so set it here, after sizing) */
   try{worldCtx.imageSmoothingQuality='high';if(hudCtx)hudCtx.imageSmoothingQuality='high';}catch(e){}
   if(typeof deskMiniCache!=='undefined')deskMiniCache.key='';
-  var glScale=PHONE?(quality==='high'?1:.88):.85; /* UPSCALE P1: post pass nearer native res (was .9/.8 phone, .75 desktop) — the grade no longer softens the frame it polishes */
+  var glScale=PHONE?(quality==='high'?1:.88):.7; /* PC PERF: bloom/grade are low-frequency; .7 of the (budgeted) canvas is still >1x CSS and cuts shader fill ~40% */
   glCv.width=Math.max(2,Math.round(cv.width*glScale));glCv.height=Math.max(2,Math.round(cv.height*glScale));
   if(GL)GL.viewport(0,0,glCv.width,glCv.height);
   syncDockInset();
@@ -1803,12 +1940,12 @@ function autoQuality(dt,workMs,intervalMs){
   }
   if(workMs>0&&workMs<250)workEMA=lerp(workEMA,workMs,.06);
   var now=performance.now()/1000;
-  if(now-lastQualityChange<2.5)return;
+  if(now-lastQualityChange<1.2)return; /* PC PERF: react in ~1s, not ~4s */
   var budget=fps30Lock?33.3:PHONE?16.7:Math.max(5,refreshEMA);
   if(workEMA>budget*.94||(frameIntervalEMA>budget*1.45&&workEMA>budget*.7)){
     lowFpsT+=dt;hiFpsT=0;
-    if(lowFpsT>1.6){lowFpsT=0;lastQualityChange=now;
-      if(dynScale>.62){dynScale=Math.max(.6,Math.round((dynScale-.15)*100)/100);resize();}
+    if(lowFpsT>.5){lowFpsT=0;lastQualityChange=now;
+      if(dynScale>.62){dynScale=Math.max(.6,Math.round((dynScale-(workEMA>budget*1.5?.25:.15))*100)/100);resize();}
       else if(!qualityManual&&quality!=='low'){setQuality(quality==='high'?'medium':'low',false);
         dynScale=.85;resize();
         if(typeof sayAdvisor==='function')sayAdvisor('Frame rate was dipping — I trimmed the shaders to keep you alive.','info','gfx',60);}
@@ -3683,6 +3820,31 @@ function gateRect(){
     _gateRectCache={x:c.cx-c.gap/2,y:c.cy+c.h-c.t,w:c.gap,h:c.t};}
   return _gateRectCache;
 }
+/* DOOR MECHANISM (owner: doors let players walk through freely): the White
+   castle gate was an open gap in the wall — no door at all. It is now a
+   solid door volume exactly filling the gap (frame = wall ends): Black
+   pieces are stopped cold, White pieces pass their own gatehouse, same law
+   as player-built gatehouses. The Black gate volume already sealed its gap. */
+var _whiteGateCache=null,_whiteGateFor=null;
+function whiteGateRect(){
+  var c=window._whiteCastle;
+  if(_whiteGateFor!==c){_whiteGateFor=c;
+    _whiteGateCache={x:c.cx-c.gap/2,y:c.cy-c.h,w:c.gap,h:c.t};}
+  return _whiteGateCache;
+}
+function rectPushout(e,w){
+  var cx=clamp(e.x,w.x,w.x+w.w),cy=clamp(e.y,w.y,w.y+w.h);
+  var ddx=e.x-cx,ddy=e.y-cy,dd=Math.sqrt(ddx*ddx+ddy*ddy),rad=e.r*.75;
+  if(dd<rad){
+    if(dd<0.01){ /* centre inside the volume: exit by shallowest face */
+      var dl=e.x-w.x,dr=w.x+w.w-e.x,du=e.y-w.y,dn=w.y+w.h-e.y;
+      var m=Math.min(dl,dr,du,dn);
+      if(m===dl)e.x=w.x-rad;else if(m===dr)e.x=w.x+w.w+rad;
+      else if(m===du)e.y=w.y-rad;else e.y=w.y+w.h+rad;
+    }
+    else{e.x=cx+ddx/dd*rad;e.y=cy+ddy/dd*rad;}
+  }
+}
 
 /* ============================== entities ============================== */
 var ETYPES={
@@ -4216,13 +4378,8 @@ function collide(e){
     if(d2<rr*rr){if(d2>0.01){var d=Math.sqrt(d2);e.x=o.x+dx/d*rr;e.y=o.y+dy/d*rr;}
       else{e.x=o.x+rr;e.y=o.y;}}} /* exact-centre overlap still pushes out */
   for(var j=0;j<walls.length+(!gateOpen?1:0);j++){
-    var w=j<walls.length?walls[j]:gateRect();
-    var cx=clamp(e.x,w.x,w.x+w.w),cy=clamp(e.y,w.y,w.y+w.h);
-    var ddx=e.x-cx,ddy=e.y-cy,dd=Math.sqrt(ddx*ddx+ddy*ddy),rad=e.r*.75;
-    if(dd<rad){
-      if(dd<0.01){e.y=w.y-rad;}
-      else{e.x=cx+ddx/dd*rad;e.y=cy+ddy/dd*rad;}
-    }}
+    rectPushout(e,j<walls.length?walls[j]:gateRect());}
+  if((e.team||'white')==='black')rectPushout(e,whiteGateRect()); /* White's door is shut to Black */
   resolveRiver(e); /* river law last: walls/obstacles never push a unit into the water */
 }
 /* Swept move: dash/charge/leap travel in small steps with collide() at
@@ -5645,6 +5802,7 @@ function buildNavGrid(){
   }
   walls.forEach(rasterRect);
   if(!gateOpen)rasterRect(gateRect());
+  rasterRect(whiteGateRect()); /* Black routes around White's shut door */
   /* rasterize obstacle circles */
   obstacles.forEach(function(o){
     if(o.disabled)return;
@@ -5676,6 +5834,15 @@ function buildNavGrid(){
      another blocker also covers that cell centre */
   if(!navBlockedFriendly)navBlockedFriendly=new Uint8Array(NAV_N*NAV_N);
   navBlockedFriendly.set(navBlocked);
+  (function(){var w=whiteGateRect(); /* White's own door stands open to White */
+    var gx0=Math.max(0,Math.floor((w.x-12)/NAV_CELL)),gx1=Math.min(NAV_N-1,Math.floor((w.x+w.w+12)/NAV_CELL));
+    var gy0=Math.max(0,Math.floor((w.y-12)/NAV_CELL)),gy1=Math.min(NAV_N-1,Math.floor((w.y+w.h+12)/NAV_CELL));
+    for(var gy=gy0;gy<=gy1;gy++)for(var gx=gx0;gx<=gx1;gx++){
+      var cx=gx*NAV_CELL+NAV_CELL/2,cy=gy*NAV_CELL+NAV_CELL/2,covered=false;
+      for(var wi=0;wi<walls.length;wi++){var ww=walls[wi];
+        if(cx>ww.x-12&&cx<ww.x+ww.w+12&&cy>ww.y-12&&cy<ww.y+ww.h+12){covered=true;break}}
+      if(!covered&&!_navRiverBlocked[gy*NAV_N+gx])navBlockedFriendly[gy*NAV_N+gx]=0;
+    }})();
   function openGates(grid,team){
     obstacles.forEach(function(o){
       if(!o.gate||o.team!==team||!o.struct||!o.struct.alive)return;
@@ -9271,6 +9438,14 @@ function drawCastleLive(c,white,vx,vy){
     ctx.textAlign='left';
   }
   if(white){
+    var wg=whiteGateRect(); /* the door leaf, shut to Black, filling the gap */
+    ctx.fillStyle='#3a2c1c';ctx.fillRect(wg.x-vx,wg.y-vy,wg.w,wg.h);
+    ctx.fillStyle='#54402a';
+    for(var wx2=6;wx2<wg.w;wx2+=18)ctx.fillRect(wg.x-vx+wx2,wg.y-vy+2,10,wg.h-4);
+    ctx.strokeStyle='#c9a227';ctx.lineWidth=3;
+    ctx.strokeRect(wg.x-vx+1.5,wg.y-vy+1.5,wg.w-3,wg.h-3);
+    ctx.fillStyle='#e8c15a';ctx.beginPath();
+    ctx.arc(wg.x-vx+wg.w/2,wg.y-vy+wg.h/2,5,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(fcx+8,fcy+16,52,20,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#d8cba8';ctx.beginPath();ctx.ellipse(fcx,fcy+6,50,21,0,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle='#8a6d2f';ctx.lineWidth=2.4;ctx.stroke();
@@ -17735,19 +17910,31 @@ function fsUnlockOrientation(){
    (or an installed fullscreen app) — so picking one enters fullscreen
    first when needed, and the lock is re-applied whenever fullscreen
    is (re-)entered. Failures fall back to a plain-language toast. ---- */
+var _orientApplied=false,_orientRetryT=0;
+function orientMismatch(){
+  if(orientSet==='auto')return false;
+  var t=(window.screen&&screen.orientation&&screen.orientation.type)||'';
+  return t.indexOf(orientSet)!==0;
+}
 function applyOrientation(quiet){
   var so=window.screen?screen.orientation:null;
-  if(orientSet==='auto'||!so||!so.lock){fsUnlockOrientation();return;}
+  if(orientSet==='auto'||!so||!so.lock){fsUnlockOrientation();_orientApplied=true;return;}
   var target=orientSet;
   function doLock(){
-    try{
-      var p=so.lock(target);
-      if(p&&p.catch)p.catch(function(){
-        if(!quiet)fsToast('This browser would not hold '+target+' — it only locks orientation in fullscreen or the installed app.');
-      });
-    }catch(e){
-      if(!quiet)fsToast('This browser would not hold '+target+' — it only locks orientation in fullscreen or the installed app.');
+    function attempt(name,last){
+      try{
+        var p=so.lock(name);
+        if(p&&p.then)p.then(function(){_orientApplied=true;}).catch(function(){
+          if(!last)attempt(target+'-primary',true);
+          else if(!quiet)fsToast('This browser would not hold '+target+' — it only locks orientation in fullscreen or the installed app.');
+        });
+        else _orientApplied=true;
+      }catch(e){
+        if(!last)attempt(target+'-primary',true);
+        else if(!quiet)fsToast('This browser would not hold '+target+' — it only locks orientation in fullscreen or the installed app.');
+      }
     }
+    attempt(target,false);
   }
   if(fsElement()||fsStandalone()){doLock();return;}
   if(fsSupported()){
@@ -17833,7 +18020,38 @@ function onFullscreenChange(){
 document.addEventListener('fullscreenchange',onFullscreenChange);
 document.addEventListener('webkitfullscreenchange',onFullscreenChange);
 syncFsUI();
-applyOrientation(true); /* restore a saved Portrait/Landscape lock if already fullscreen / installed */
+/* SAVED-ORIENTATION RESTORATION (owner bug: relaunching the installed app
+   came up landscape although Portrait was saved — the lock was only ever
+   applied when toggling the setting). Now: apply on load where allowed
+   (installed/fullscreen, with retries while the app settles), on the
+   first tap anywhere, on pageshow/return to the app, whenever the screen
+   reports the wrong orientation, and on entering either mode. The player
+   never has to toggle away and back. */
+function restoreOrientation(){
+  if(orientSet==='auto')return;
+  if(fsElement()||fsStandalone())applyOrientation(true);
+}
+applyOrientation(true);
+[350,900,1800].forEach(function(ms){setTimeout(restoreOrientation,ms);});
+document.addEventListener('pointerdown',function(){
+  if(!_orientApplied||orientMismatch())restoreOrientation();
+},true);
+window.addEventListener('pageshow',restoreOrientation);
+document.addEventListener('visibilitychange',function(){
+  if(!document.hidden)restoreOrientation();});
+window.addEventListener('orientationchange',function(){
+  if(orientMismatch()&&(fsElement()||fsStandalone())){
+    var now=Date.now();
+    if(now-_orientRetryT>1200){_orientRetryT=now;
+      setTimeout(restoreOrientation,250);}
+  }
+});
+['campDoor','startBtn','rpgBtn','rpgBar','beginBar','hostCoopBtn','joinCoopBtn'].forEach(function(id){
+  var b=document.getElementById(id);
+  if(b)b.addEventListener('click',function(){
+    if(orientSet!=='auto')applyOrientation(true); /* entering a mode re-applies the saved orientation */
+  },true);
+});
 /* gesture kill: no browser pinch-zoom, pull-refresh or scroll fighting the game */
 document.addEventListener('gesturestart',function(ev){ev.preventDefault();});
 document.addEventListener('touchmove',function(ev){
@@ -21827,6 +22045,27 @@ function coopFrameTick(dt){
 })();
 window.__SM_COOP={NET:NET,host:coopHostStart,join:coopJoinStart,disconnect:coopDisconnect,
   encode:coopEncodeSnapshot,apply:coopApplySnapshot,status:coopStatus};
+/* automated door probe: Black body vs White's door and (while sealed) White
+   body vs Black's gate, 8 angles x walk/dash speeds, swept like real moves */
+window.__smDoorProbe=function(){
+  var fails=[],runs=0;
+  function trial(team,gx,gy,name){
+    [240,880].forEach(function(spd){for(var ai=0;ai<8;ai++){
+      var a=ai*Math.PI/4;
+      var e={x:gx-Math.cos(a)*260,y:gy-Math.sin(a)*260,r:24,team:team};
+      var side0=Math.sign(e.y-gy);
+      for(var st=0;st<Math.ceil(560/(spd/60));st++)
+        sweptMove(e,e.x,e.y,e.x+Math.cos(a)*spd/60,e.y+Math.sin(a)*spd/60);
+      runs++;
+      if(side0!==0&&Math.sign(e.y-gy)===-side0&&Math.abs(e.x-gx)<200)
+        fails.push(name+' spd'+spd+' ang'+(ai*45));
+    }});
+  }
+  var wg=whiteGateRect();
+  trial('black',wg.x+wg.w/2,wg.y+wg.h/2,'white-door');
+  if(!gateOpen){var bg=gateRect();trial('white',bg.x+bg.w/2,bg.y+bg.h/2,'black-gate');}
+  return{runs:runs,fails:fails,gateOpen:gateOpen};
+};
 /*COOP-END*/
 
 /* ================= SECRET LOUNGE =================
@@ -23083,6 +23322,22 @@ var ptrs={},pinch={active:false,d0:0,z0:1}; /* RPG3 pinch-to-zoom (50%\u2013200%
 var btnHeld={slash:false,block:false};
 var blockPressedAt=-9;
 var particles=[],floaters=[],drops=[],enemies=[],props=[],grass=[],trees=[],lights=[];
+/* DOOR/BORDER MECHANISM (owner: gaps at doors, walk-through gates):
+   borders and doors are no longer chains of collision CIRCLES — a circle
+   gate (r46 x .72 = 33) sitting in a 172px thorn gap left a walk-through
+   slot beside every gate. They are now solid RECT VOLUMES: border segments
+   run unbroken into the door frame, the door leaf volume overlaps both
+   frame posts, and collision is circle-vs-rect resolved last in
+   collideWorld, so a closed door seals at every angle and dash speed.
+   A door volume is live exactly while its door prop is alive: key opens
+   region gate / gate smashed / dungeon doorway framed by posts. */
+var BARRIERS=[],GATE_PROPS=[];
+function addBarrier(x,y,w,h,door){var b={x:x,y:y,w:w,h:h,door:door||null};BARRIERS.push(b);return b}
+function barrierSeg(vert,fixed,a,b,half,door){
+  if(b-a<4)return null;
+  return vert?addBarrier(fixed-half,a,half*2,b-a,door)
+             :addBarrier(a,fixed-half,b-a,half*2,door);
+}
 var grassGrid=null,cutList=[],GCELL=256;
 function buildGrassGrid(){
   grassGrid={};cutList=[];
@@ -23586,15 +23841,45 @@ function factionLevel(){
   return R.faction.level;
 }
 function factionScale(){return 1+(factionLevel()-1)*.12+Math.max(0,((R&&R.day)||1)-1)*.015}
+/* SPAWN SAFETY (owner P0: enemies spawned on top of the player, no chance
+   to start). Every ambient spawn — packs, chunk streaming, camps, raids,
+   nests, shelters, boss summons — passes one guard: never inside the
+   village safe zone, never within minimum distance of the player. They
+   approach from visible distance or not at all. Fixed placements
+   (wardens, dungeon guards) opt out explicitly. */
+var SAFE_ZONE={x:455,y:1685,r:470}; /* Emberfall village + campfire */
+function spawnGuard(x,y,opts){
+  if(opts&&opts.fixed)return{x:x,y:y};
+  var minD=(opts&&opts.minDist)||620;
+  if(!dungeon){
+    var sdx=x-SAFE_ZONE.x,sdy=y-SAFE_ZONE.y,sd=Math.hypot(sdx,sdy);
+    if(sd<SAFE_ZONE.r+90){
+      var sa=sd>1?Math.atan2(sdy,sdx):Math.random()*6.28;
+      x=SAFE_ZONE.x+Math.cos(sa)*(SAFE_ZONE.r+140);
+      y=SAFE_ZONE.y+Math.sin(sa)*(SAFE_ZONE.r+140);
+    }
+  }
+  if(R){
+    var dx=x-R.px,dy=y-R.py,d=Math.hypot(dx,dy);
+    if(d<minD){
+      var a=d>1?Math.atan2(dy,dx):Math.random()*6.28;
+      x=R.px+Math.cos(a)*minD;y=R.py+Math.sin(a)*minD;
+      if(!dungeon){x=clamp(x,60,WORLD.w-60);y=clamp(y,60,WORLD.h-60)}
+    }
+  }
+  return{x:x,y:y};
+}
 function addExpEnemy(type,x,y,opts){
   opts=opts||{};
   var b=EXP_TYPES[type];if(!b)return null;
+  var _sg=spawnGuard(x,y,opts);x=_sg.x;y=_sg.y;
   var sc=opts.boss?1:factionScale();
   var e={type:type,x:x,y:y,homeX:x,homeY:y,hp:Math.round(b.hp*sc),maxHp:Math.round(b.hp*sc),
     spd:b.spd,dmg:Math.round(b.dmg*(1+(factionLevel()-1)*.09)),r:b.r,xp:b.xp,name:b.name,
     behavior:b.behavior,pack:!!opts.pack,boss:false,raid:!!opts.raid,face:0,state:'idle',
     atkCd:Math.random()*.6,tele:0,teleKind:'',stagger:0,flash:0,vx:0,vy:0,
-    walkPh:Math.random()*6,dead:false,slamCd:3,shootCd:1+Math.random()*2,summonCd:14,slot:Math.random()*6.28};
+    walkPh:Math.random()*6,dead:false,slamCd:3,shootCd:1+Math.random()*2,summonCd:14,slot:Math.random()*6.28,
+    flank:Math.random()<.5?-1:1,memT:0,hurt:false,patrolT:Math.random()*4,patX:x,patY:y};
   enemies.push(e);return e;
 }
 function spawnExpansionEnemies(){
@@ -23677,7 +23962,7 @@ function launchRaid(){
   var n=3+lv*2,spawned=0;
   var kinds=['wolf','pawn','wolf','shieldpawn','spitter','boar'];
   for(var i=0;i<n;i++){
-    var a=i/n*Math.PI*2+.4,d=740+((i*137)%160);
+    var a=i/n*Math.PI*2+.4,d=840+((i*137)%180); /* approach from visible distance */
     var hx=clamp(R.px+Math.cos(a)*d,80,WORLD.w-80),hy=clamp(R.py+Math.sin(a)*d,80,WORLD.h-80);
     var hold={x:hx,y:hy};collideWorld(hold,22);
     var e=addExpEnemy(kinds[i%kinds.length],hold.x,hold.y,{raid:true,pack:true});
@@ -23727,7 +24012,7 @@ function factionTick(dt){
   if(Math.random()<dt*.5){
     var rats=0;enemies.forEach(function(e){if(!e.dead&&e.type==='rat')rats++});
     if(rats<16)for(var ni=0;ni<props.length;ni++){var np=props[ni];
-      if(np.kind==='nest'&&!np.dead&&dist2(R.px,R.py,np.x,np.y)<1500*1500&&Math.random()<.3){
+      if(np.kind==='nest'&&!np.dead&&dist2(R.px,R.py,np.x,np.y)<1500*1500&&dist2(R.px,R.py,np.x,np.y)>560*560&&Math.random()<.3){
         addExpEnemy('rat',np.x+(Math.random()*70-35),np.y+(Math.random()*70-35),{pack:true});
         burst(np.x,np.y-14,10,['#4a3a26','#6b5836'],140,.5,3);
         break}}
@@ -23791,7 +24076,7 @@ function genChunk(cx,cy){
   var placeRoll=cr();
   if(placeRoll<.30){
     var plx=bx0+190+cr()*(CHUNK-380),ply=by0+190+cr()*(CHUNK-380);
-    if(!inKnown(plx,ply)){
+    if(!inKnown(plx,ply)&&(!R||dist2(plx,ply,R.px,R.py)>780*780)){ /* camps/dungeons appear at visible distance, never on the player */
       if(placeRoll<.18){
         var wc=buildCamp(wildCampDef(key,depth,plx,ply,cr),key);
         wc.props.forEach(function(pp){pp.ch=key;rec.props.push(pp)});
@@ -23838,16 +24123,18 @@ function unloadChunk(key){
   cutList.length=0;grass.forEach(function(g){if(g.cut)cutList.push(g)});
 }
 function chunkTick(dt){
-  chunkTimer-=dt;if(chunkTimer>0||!R)return;chunkTimer=.6;
+  chunkTimer-=dt;if(chunkTimer>0||!R)return;chunkTimer=.12; /* PC PERF: spread chunk gen — one chunk per 120ms tick instead of up to 9 in one frame */
   var pcx=Math.floor(R.px/CHUNK),pcy=Math.floor(R.py/CHUNK);
   if(!R.explored)R.explored={};
   for(var ex2=-1;ex2<=1;ex2++)for(var ey2=-1;ey2<=1;ey2++)
     R.explored[chunkKey(pcx+ex2,pcy+ey2)]=1; /* the map reveals where you walk */
-  for(var dx=-1;dx<=1;dx++)for(var dy=-1;dy<=1;dy++){
+  var _genned=0;
+  for(var dx=-1;dx<=1&&!_genned;dx++)for(var dy=-1;dy<=1;dy++){
     var cx=pcx+dx,cy=pcy+dy;
     var x0=cx*CHUNK,y0=cy*CHUNK;
     if(x0>=0&&y0>=0&&x0+CHUNK<=WORLD.w&&y0+CHUNK<=WORLD.h)continue; /* fully handcrafted land */
-    genChunk(cx,cy);
+    if(chunks[chunkKey(cx,cy)])continue;
+    genChunk(cx,cy);_genned=1;break;
   }
   Object.keys(chunks).forEach(function(key){
     var parts=key.split(','),cx=+parts[0],cy=+parts[1];
@@ -23917,37 +24204,50 @@ var WARDENS=[ /* region key, warden stands on the near side of its gate */
   ['thorn',5445,3300],['emberwaste',1400,4245],['boneyards',4200,4245],['hollow',5445,5500]
 ];
 function buildBorders(){
-  ensureKeys();
+  ensureKeys();GATE_PROPS=[];
   BORDER_SEGS.forEach(function(sg,si){
     var vert=sg[0],fixed=sg[1],from=sg[2],to=sg[3],gate=sg[4];
     for(var t=from+26;t<to-10;t+=52){
-      if(Math.abs(t-gate)<86)continue; /* the gate owns this stretch */
+      if(Math.abs(t-gate)<96)continue; /* the gate frame owns this stretch */
       var x=vert?fixed:t,y=vert?t:fixed;
       if(x>RIVER.x0-70&&x<RIVER.x1+70)continue; /* the river seals its own crossing */
-      addProp('thorn',x,y,{hp:9999,r:30,id:'bw-'+si+'-'+t});
+      addProp('thorn',x,y,{hp:9999,r:30,solid:false,id:'bw-'+si+'-'+t}); /* visual; the barrier volume collides */
     }
+    /* thorn segments run past both ends (corner/joins overlap the crossing
+       border) and stop inside the door frame; the door volume overlaps
+       them by 12px a side, so frame, leaf and border are one solid. */
+    barrierSeg(vert,fixed,from-34,gate-72,30);
+    barrierSeg(vert,fixed,gate+72,to+34,30);
     var gx=vert?fixed:gate,gy=vert?gate:fixed;
-    var gp=addProp('regiongate',gx,gy,{hp:9999,r:46,id:'gate-'+sg[5]+'-'+si});
-    gp.needKey=sg[5];gp.vert=!!vert;
+    var gp=addProp('regiongate',gx,gy,{hp:9999,r:46,solid:false,id:'gate-'+sg[5]+'-'+si});
+    gp.needKey=sg[5];gp.vert=!!vert;GATE_PROPS.push(gp);
+    barrierSeg(vert,fixed,gate-84,gate+84,34,gp); /* the door leaf volume */
     if(R.keys[sg[5]]){gp.dead=true;gp.hp=0} /* an earned key means an open gate, forever */
   });
-  /* the known lands' outer rim: thorn, with four wild gaps onto the frontier */
+  /* the known lands' outer rim: thorn, with four wild gaps onto the frontier.
+     The gaps are real doorways now: barrier ends are the frame posts, the
+     opening is exactly the visible gap, no diagonal squeeze at the corners. */
   var rim=[];
   for(var rx=26;rx<WORLD.w-10;rx+=52){rim.push([rx,26]);rim.push([rx,WORLD.h-26])}
   for(var ry=26;ry<WORLD.h-10;ry+=52){rim.push([26,ry]);rim.push([WORLD.w-26,ry])}
   rim.forEach(function(pt,ix){
     var x=pt[0],y=pt[1];
-    if(Math.abs(x-WORLD.w/2)<110&&(y<60||y>WORLD.h-60))return; /* north & south wild gaps */
-    if(Math.abs(y-WORLD.h/2)<110&&(x<60||x>WORLD.w-60))return; /* east & west wild gaps */
+    if(Math.abs(x-WORLD.w/2)<86&&(y<60||y>WORLD.h-60))return; /* north & south wild gaps */
+    if(Math.abs(y-WORLD.h/2)<86&&(x<60||x>WORLD.w-60))return; /* east & west wild gaps */
     if(x>RIVER.x0-70&&x<RIVER.x1+70&&(y<60||y>WORLD.h-60))return;
-    addProp('thorn',x,y,{hp:9999,r:30,id:'rim-'+ix});
+    addProp('thorn',x,y,{hp:9999,r:30,solid:false,id:'rim-'+ix});
   });
+  var hw=WORLD.w/2,hh=WORLD.h/2;
+  barrierSeg(0,26,-34,hw-104,30);barrierSeg(0,26,hw+104,WORLD.w+34,30);
+  barrierSeg(0,WORLD.h-26,-34,hw-104,30);barrierSeg(0,WORLD.h-26,hw+104,WORLD.w+34,30);
+  barrierSeg(1,26,-34,hh-104,30);barrierSeg(1,26,hh+104,WORLD.h+34,30);
+  barrierSeg(1,WORLD.w-26,-34,hh-104,30);barrierSeg(1,WORLD.w-26,hh+104,WORLD.h+34,30);
 }
 function spawnWardens(){
   ensureKeys();
   WARDENS.forEach(function(wd){
     if(R.keys[wd[0]])return;
-    var e=addExpEnemy('shieldpawn',wd[1],wd[2],{pack:false});
+    var e=addExpEnemy('shieldpawn',wd[1],wd[2],{pack:false,fixed:true});
     if(!e)return;
     e.hp=e.maxHp=Math.round(e.hp*6+120);e.dmg+=7;e.r=31;e.xp=130;
     e.name='Gate Warden';e.warden=wd[0];e.spd=96;
@@ -23955,8 +24255,8 @@ function spawnWardens(){
 }
 function gateTick(){
   ensureKeys();
-  for(var i=0;i<props.length;i++){var p=props[i];
-    if(p.kind!=='regiongate'||p.dead)continue;
+  for(var i=0;i<GATE_PROPS.length;i++){var p=GATE_PROPS[i];
+    if(p.dead)continue;
     var d2=dist2(R.px,R.py,p.x,p.y);
     if(d2<120*120){
       if(R.keys[p.needKey]){
@@ -24161,26 +24461,35 @@ function buildCampsDungeons(){
 }
 function buildDungeonInterior(def){
   ensureDC();
-  props=[];enemies=[];grass=[];trees=[];lights=[];drops=[];eShots=[];
+  props=[];enemies=[];grass=[];trees=[];lights=[];drops=[];eShots=[];BARRIERS=[];GATE_PROPS=[];
   buildGrassGrid();cutList=[];
   var x0=DUN.cx-DUN.w/2,x1=DUN.cx+DUN.w/2,y0=DUN.cy-DUN.h/2,y1=DUN.cy+DUN.h/2;
   var t,x,y;
   for(t=x0;t<=x1;t+=52){
-    addProp('wall',t,y0,{hp:999,r:30,id:'dw-n'+t});
-    addProp('wall',t,y1,{hp:999,r:30,id:'dw-s'+t});
+    addProp('wall',t,y0,{hp:999,r:30,solid:false,id:'dw-n'+t});
+    addProp('wall',t,y1,{hp:999,r:30,solid:false,id:'dw-s'+t});
   }
   for(t=y0+52;t<y1;t+=52){
-    addProp('wall',x0,t,{hp:999,r:30,id:'dw-w'+t});
-    addProp('wall',x1,t,{hp:999,r:30,id:'dw-e'+t});
+    addProp('wall',x0,t,{hp:999,r:30,solid:false,id:'dw-w'+t});
+    addProp('wall',x1,t,{hp:999,r:30,solid:false,id:'dw-e'+t});
   }
+  /* perimeter volumes with overlapped corners: no diagonal corner squeeze */
+  barrierSeg(0,y0,x0-34,x1+34,30);barrierSeg(0,y1,x0-34,x1+34,30);
+  barrierSeg(1,x0,y0-34,y1+34,30);barrierSeg(1,x1,y0-34,y1+34,30);
   /* two divider walls, offset door gaps: three chambers to fight through */
   [[DUN.cy-150,DUN.cx-270],[DUN.cy+150,DUN.cx+270]].forEach(function(dv,di){
     for(x=x0+52;x<x1-30;x+=52){
       if(Math.abs(x-dv[1])<88)continue;
-      addProp('wall',x,dv[0],{hp:999,r:30,id:'dw-d'+di+'-'+x});
+      addProp('wall',x,dv[0],{hp:999,r:30,solid:false,id:'dw-d'+di+'-'+x});
     }
     addProp('pillar',dv[1]-104,dv[0],{hp:999,r:30,id:'dw-dp'+di+'a'});
     addProp('pillar',dv[1]+104,dv[0],{hp:999,r:30,id:'dw-dp'+di+'b'});
+    /* divider volumes meet the side walls and overlap the door posts;
+       the doorway is exactly the framed opening between the posts */
+    barrierSeg(0,dv[0],x0-20,dv[1]-88,28);
+    barrierSeg(0,dv[0],dv[1]+88,x1+20,28);
+    addBarrier(dv[1]-126,dv[0]-30,44,60);
+    addBarrier(dv[1]+82,dv[0]-30,44,60);
   });
   [[-400,-300],[400,-300],[-400,0],[400,0],[-400,300],[400,300]].forEach(function(o,i){
     addProp('pillar',DUN.cx+o[0],DUN.cy+o[1],{hp:999,r:32,id:'dw-pil'+i});
@@ -24207,7 +24516,7 @@ function buildDungeonInterior(def){
   var cleared=!!R.dungeonsCleared[def.id];
   var mix=def.mix&&def.mix.length?def.mix:['pawn','wolf'];
   var groups=[
-    {y:DUN.cy+270,n:2+(def.tier>=2?1:0)},
+    {y:DUN.cy+165,n:2+(def.tier>=2?1:0)}, /* visible distance from the entry door, never on top of it */
     {y:DUN.cy,n:3+(def.tier>=3?1:0)},
     {y:DUN.cy-285,n:cleared?1:2}
   ];
@@ -24215,13 +24524,13 @@ function buildDungeonInterior(def){
   groups.forEach(function(gr){
     for(var i=0;i<gr.n;i++){
       var gx=DUN.cx+(i-(gr.n-1)/2)*190+(dr()*70-35);
-      var e=addExpEnemy(mix[gi%mix.length],gx,gr.y+(dr()*60-30),{pack:true});
+      var e=addExpEnemy(mix[gi%mix.length],gx,gr.y+(dr()*60-30),{pack:true,fixed:true});
       gi++;
       if(e){scaleFoe(e,def.tier||0);e.dungeonGuard=def.id;e.homeX=e.x;e.homeY=e.y}
     }
   });
   if(!cleared){
-    var w=addExpEnemy(def.wardenType||'shieldpawn',DUN.cx,DUN.cy-318,{pack:true});
+    var w=addExpEnemy(def.wardenType||'shieldpawn',DUN.cx,DUN.cy-318,{pack:true,fixed:true});
     if(w){
       w.hp=w.maxHp=300+(def.tier||0)*165;w.dmg=17+(def.tier||0)*3;w.r=38;
       w.xp=100+(def.tier||0)*42;w.name=def.warden;w.spd=102;
@@ -24365,7 +24674,7 @@ function placeDiscoveryTick(){
 
 function buildWorld(){
   rng=mulberry(20261221);propSeq=0;ensureKeys();ensureDC();chunks={};
-  props=[];grass=[];trees=[];lights=[];drops=[];particles=[];floaters=[];enemies=[];
+  props=[];grass=[];trees=[];lights=[];drops=[];particles=[];floaters=[];enemies=[];BARRIERS=[];
   /* haystacks (burst + loot + ambush) */
   [[950,900,0],[1250,1380,1],[1560,960,0],[1040,1560,0],[720,1160,1],[1720,1320,0]].forEach(function(h){
     addProp('hay',h[0],h[1],{hp:3,r:36,ambush:!!h[2]})}); /* r matches the man-height stack drawn in drawProp (~68 wide, ~80 tall vs the ~74-tall player) */
@@ -24405,11 +24714,19 @@ function buildWorld(){
      the breakable gate (hp 6) on the south wall is the ONLY entrance.
      Towers flank the north wall; the banner inside flies black until
      Captain Vex falls, then gold (see drawProp 'banner'). */
-  [-150,-75,0,75,150].forEach(function(o){addProp('wall',MILL.x+o,MILL.y-75,{hp:999,r:30})});
-  [-150,-75,75,150].forEach(function(o){addProp('wall',MILL.x+o,MILL.y+85,{hp:999,r:30})});
-  addProp('wall',MILL.x-150,MILL.y+5,{hp:999,r:30});
-  addProp('wall',MILL.x+150,MILL.y+5,{hp:999,r:30});
-  addProp('gate',MILL.x,MILL.y+85,{hp:6,r:34});
+  [-150,-75,0,75,150].forEach(function(o){addProp('wall',MILL.x+o,MILL.y-75,{hp:999,r:30,solid:false})});
+  [-150,-75,75,150].forEach(function(o){addProp('wall',MILL.x+o,MILL.y+85,{hp:999,r:30,solid:false})});
+  addProp('wall',MILL.x-150,MILL.y+5,{hp:999,r:30,solid:false});
+  addProp('wall',MILL.x+150,MILL.y+5,{hp:999,r:30,solid:false});
+  var millGate=addProp('gate',MILL.x,MILL.y+85,{hp:6,r:34,solid:false});
+  /* sealed perimeter volumes, corners overlapped; the breakable gate leaf
+     overlaps both frame posts and is the ONLY way in until smashed */
+  barrierSeg(0,MILL.y-75,MILL.x-184,MILL.x+184,30);
+  barrierSeg(0,MILL.y+85,MILL.x-184,MILL.x-42,30);
+  barrierSeg(0,MILL.y+85,MILL.x+42,MILL.x+184,30);
+  barrierSeg(0,MILL.y+85,MILL.x-54,MILL.x+54,32,millGate);
+  barrierSeg(1,MILL.x-150,MILL.y-105,MILL.y+115,30);
+  barrierSeg(1,MILL.x+150,MILL.y-105,MILL.y+115,30);
   addProp('pillar',MILL.x-170,MILL.y-90,{hp:999,r:34});
   addProp('pillar',MILL.x+170,MILL.y-90,{hp:999,r:34});
   addProp('banner',MILL.x,MILL.y-40,{hp:999,r:18});
@@ -24775,7 +25092,7 @@ function drawOuterGround(vx,vy,vx2,vy2){
     /* seeded speckle: pebbles, ash, reed shadow, bone flecks by biome.
        UPSCALE P1: 7->16 flecks per cell + a soft value patch so frontier
        cells stop reading as flat checker squares (few cells on screen) */
-    var n=quality==='low'?9:16;
+    var n=quality==='low'||autoDegrade>=2?6:autoDegrade>0?10:16;
     var phx=hash2i(cx*7+3,cy*11+5),phy=hash2i(cx*11+1,cy*7+9);
     ctx.fillStyle=phx>.5?'rgba(255,244,200,.05)':'rgba(0,0,0,.07)';
     ctx.beginPath();ctx.ellipse(w2sX(wx+phx*cell),w2sY(wy+phy*cell),(90+phx*130)*cam.scale,(60+phy*90)*cam.scale,phx*3,0,6.29);ctx.fill();
@@ -25381,7 +25698,7 @@ function damageEnemy(e,dmg,crit,riposte,noProc){
       floater(e.x,e.y-e.r-24,'Blocked','#cfe4ff');
     }
   }
-  e.hp-=dmg;e.flash=.14;e.state='pursue';
+  e.hp-=dmg;e.flash=.14;e.state='pursue';e.hurt=true;e.alerted=true;e.memT=8;
   /* elemental procs: the element on YOUR blade answers the hit */
   if(!noProc&&!e.dead&&e.hp>0){
     var el=wpnElem();
@@ -25621,11 +25938,24 @@ function collideWorld(o,r){
     if(d<r&&d>0){o.x=nx+dx/d*r;o.y=ny+dy/d*r}
     else if(d===0)o.y=h.y+h.h+r;
   }
-  /* solid props + trees + NPC (quick rejects: the frontier has ~10x the props) */
-  for(i=0;i<props.length;i++){var p=props[i];
+  /* solid props via spatial grid (PC PERF: was every prop, every sub-step,
+     every enemy — the frontier holds thousands) */
+  if(!collideWorld._grid||collideWorld._gridLen!==props.length){
+    var _g={};
+    for(var gi2=0;gi2<props.length;gi2++){var gp2=props[gi2];
+      var gk=Math.floor(gp2.x/180)+':'+Math.floor(gp2.y/180);
+      (_g[gk]||(_g[gk]=[])).push(gp2)}
+    collideWorld._grid=_g;collideWorld._gridLen=props.length;
+  }
+  var _nearProps=[];
+  for(var _cx=-1;_cx<=1;_cx++)for(var _cy=-1;_cy<=1;_cy++){
+    var _cell=collideWorld._grid[(Math.floor(o.x/180)+_cx)+':'+(Math.floor(o.y/180)+_cy)];
+    if(_cell)for(var _ci=0;_ci<_cell.length;_ci++)_nearProps.push(_cell[_ci]);
+  }
+  for(i=0;i<_nearProps.length;i++){var p=_nearProps[i];
     if(p.dead||!p.solid)continue;
     if(Math.abs(o.x-p.x)>110||Math.abs(o.y-p.y)>110)continue;
-    var pr=p.kind==='fence'?20:p.r*.72;
+    var pr=p.kind==='fence'?20:(p.kind==='pwall'||p.kind==='pshelter')?p.r*.95:p.r*.72;
     var ddx=o.x-p.x,ddy=o.y-p.y,dd=Math.hypot(ddx,ddy),min=r+pr;
     if(dd<min&&dd>0){o.x=p.x+ddx/dd*min;o.y=p.y+ddy/dd*min}
   }
@@ -25636,6 +25966,24 @@ function collideWorld(o,r){
   }
   var ndx=o.x-NPC.x,ndy=o.y-NPC.y,nd=Math.hypot(ndx,ndy);
   if(nd<r+20&&nd>0){o.x=NPC.x+ndx/nd*(r+20);o.y=NPC.y+ndy/nd*(r+20)}
+  /* border / door volumes LAST: nothing pushes a body through a border.
+     Circle-vs-rect: outside push to the nearest face; centre inside
+     (spawn/teleport overlap) exits by the shallowest face. A door volume
+     exists exactly while its door is shut (prop alive). */
+  for(i=0;i<BARRIERS.length;i++){var b=BARRIERS[i];
+    if(b.door&&b.door.dead)continue;
+    if(o.x<b.x-r||o.x>b.x+b.w+r||o.y<b.y-r||o.y>b.y+b.h+r)continue;
+    var qx=clamp(o.x,b.x,b.x+b.w),qy=clamp(o.y,b.y,b.y+b.h);
+    var ex=o.x-qx,ey=o.y-qy,ed2=ex*ex+ey*ey;
+    if(ed2>r*r)continue;
+    if(ed2>0.0001){var ed=Math.sqrt(ed2);o.x=qx+ex/ed*r;o.y=qy+ey/ed*r}
+    else{
+      var dl=o.x-b.x,dr=b.x+b.w-o.x,du=o.y-b.y,dn=b.y+b.h-o.y;
+      var m=Math.min(dl,dr,du,dn);
+      if(m===dl)o.x=b.x-r;else if(m===dr)o.x=b.x+b.w+r;
+      else if(m===du)o.y=b.y-r;else o.y=b.y+b.h+r;
+    }
+  }
 }
 
 /* ---------------- update ---------------- */
@@ -25659,6 +26007,7 @@ function update(dt){
   if(P.godT>0){P.godT-=dt;
     if(P.godT<=0){P.godT=0;floater(R.px,R.py-84,'God mode ended','#ffe9a8',true);syncBars()}}
   P.riposte=Math.max(0,P.riposte-dt);P.stamDelay-=dt;
+  if(P.graceT>0)P.graceT-=dt;
   if(P.dead>0){
     P.dead-=dt;
     if(P.dead<=0){
@@ -25666,7 +26015,13 @@ function update(dt){
       if(dungeon){dungeon=null;R.dungeon=null;R.dungeonDef=null;R.dungeonReturn=null;
         R.px=CAMPFIRE.x+50;R.py=CAMPFIRE.y+30;buildWorld()}
       R.px=CAMPFIRE.x+50;R.py=CAMPFIRE.y+30;R.hp=maxHp();R.stam=maxStam();
-      cam.x=R.px;cam.y=R.py;grantGodMode(false);
+      cam.x=R.px;cam.y=R.py;grantGodMode(false);P.graceT=35;
+      /* respawn is safe: nothing camps the campfire */
+      enemies.forEach(function(e2){if(e2.dead||e2.boss)return;
+        var ddx=e2.x-R.px,ddy=e2.y-R.py,dd=Math.hypot(ddx,ddy);
+        if(dd<520){var aa=dd>1?Math.atan2(ddy,ddx):Math.random()*6.28;
+          e2.x=R.px+Math.cos(aa)*560;e2.y=R.py+Math.sin(aa)*560;
+          e2.homeX=e2.x;e2.homeY=e2.y;e2.alerted=false;e2.hurt=false;e2.memT=0}});
       toast('You wake by Bram\'s campfire'+(lost?' · lost '+lost+' gold':'')+' · god mode: 15 seconds');
       syncHud();saveGame(true);
     }
@@ -25764,15 +26119,18 @@ function update(dt){
       nearInteract={kind:'chest',label:'Open'};
   }
   var ib=$('rpgInteract');
-  if(nearInteract){ib.classList.add('show');$('rpgInteractLab').textContent=nearInteract.label}
-  else ib.classList.remove('show');
+  var _ibLab=nearInteract?nearInteract.label:'';
+  if(update._ibLab!==_ibLab){update._ibLab=_ibLab;
+    if(nearInteract){ib.classList.add('show');$('rpgInteractLab').textContent=_ibLab}
+    else ib.classList.remove('show');}
   /* camera follow */
   cam.x=lerp(cam.x,R.px,1-Math.pow(.001,dt));
   cam.y=lerp(cam.y,R.py,1-Math.pow(.001,dt));
   /* autosave */
   saveTimer+=dt;
   if(saveTimer>6){saveTimer=0;saveGame(true)}
-  syncBars();
+  update._barT=(update._barT||0)-dt; /* PC PERF: DOM HUD sync at 12Hz, not per frame */
+  if(update._barT<=0){update._barT=.08;syncBars()}
 }
 function updateFx(dt){
   for(var ti=tracers.length-1;ti>=0;ti--){tracers[ti].t+=dt;
@@ -25792,19 +26150,58 @@ function updateFx(dt){
   if(Math.random()<dt*10)burst(2320,438,1,['#ffb36b'],30,.8,3,-120);
   if(Math.random()<dt*10)burst(2480,438,1,['#ffb36b'],30,.8,3,-120);
 }
+var AGGRO_R={wolf:520,boar:380,rat:340,bat:460,spider:300,beetle:360,spitter:470,
+  pawn:450,shieldpawn:450,elite:620,captain:560,boss:640};
+function pointBlocked(x,y,r){
+  for(var i=0;i<BARRIERS.length;i++){var b=BARRIERS[i];
+    if(b.door&&b.door.dead)continue;
+    if(x>b.x-r&&x<b.x+b.w+r&&y>b.y-r&&y<b.y+b.h+r)return true}
+  for(var j=0;j<HOUSES.length;j++){var h=HOUSES[j];
+    if(x>h.x-r&&x<h.x+h.w+r&&y>h.y+30-r&&y<h.y+h.h+r)return true}
+  return false;
+}
+/* steering around walls/doors/props: if the way ahead is blocked, bend
+   the heading to the clearer side instead of grinding on the obstacle */
+function steerDir(e,dx,dy){
+  var px=e.x+dx*76,py=e.y+dy*76;
+  if(!pointBlocked(px,py,e.r*.8))return[dx,dy];
+  var c=Math.cos(.85),sn=Math.sin(.85);
+  var lx=dx*c-dy*sn,ly=dx*sn+dy*c,rx=dx*c+dy*sn,ry=-dx*sn+dy*c;
+  if(!pointBlocked(e.x+lx*76,e.y+ly*76,e.r*.8))return[lx,ly];
+  if(!pointBlocked(e.x+rx*76,e.y+ry*76,e.r*.8))return[rx,ry];
+  return[lx,ly];
+}
 function updateEnemies(dt){
   var night=factionLevel()>=2&&dayPhase().dark>.5; /* Lv2+: they hunt better after dark — an edge you can feel */
-  for(var i=0;i<enemies.length;i++){var e=enemies[i];if(e.dead)continue;
+  var grace=P.graceT>0;
+  var playerSafe=!dungeon&&dist2(R.px,R.py,SAFE_ZONE.x,SAFE_ZONE.y)<SAFE_ZONE.r*SAFE_ZONE.r;
+  /* attack tokens: at most 3 telegraphs at once — the rest circle */
+  var teleCount=0;
+  for(var ti=0;ti<enemies.length;ti++){var te=enemies[ti];
+    if(!te.dead&&te.tele>0&&dist2(te.x,te.y,R.px,R.py)<340*340)teleCount++}
+  /* near list once: separation + thinking only for creatures near you */
+  var near=[];
+  for(var ni=0;ni<enemies.length;ni++){var ne2=enemies[ni];
+    if(!ne2.dead&&(ne2.raid||dist2(ne2.x,ne2.y,R.px,R.py)<1650*1650))near.push(ne2)}
+  for(var i=0;i<near.length;i++){var e=near[i];
     e.flash-=dt;e.atkCd-=dt;if(e.shootCd>0)e.shootCd-=dt;
     var dx=R.px-e.x,dy=R.py-e.y,dist=Math.hypot(dx,dy);
-    /* dormancy: the frontier holds ~10x the creatures — only the ones
-       near you think every frame; the rest hold position */
-    if(dist>1650&&!e.raid)continue;
     var big=(e.type==='elite'||e.type==='captain'||e.boss);
-    var aggro=(big?600:430)*(night?1.22:1)*(e.behavior==='ambush'?.36:1);
+    var aggro=(AGGRO_R[e.type]||430)*(night?1.22:1)*(e.behavior==='ambush'?.36:1);
+    /* perception + fairness gates: grace period and the village safe zone
+       suppress aggro unless the player struck first; camp defenders only
+       engage near their territory; leashes end chases that leave home */
+    var homeDist=Math.hypot(e.x-e.homeX,e.y-e.homeY);
+    var leash=e.raid||e.boss?1e9:(e.campId?470:e.warden?420:680);
+    if(homeDist>leash&&!e.hurt){e.alerted=false;e.memT=0}
+    var canAggro=!grace||e.hurt;
+    if(playerSafe&&!e.hurt)canAggro=false;
+    if(e.campId&&!e.hurt&&dist2(R.px,R.py,e.homeX,e.homeY)>580*580)canAggro=false;
+    if(dist<aggro&&canAggro)e.memT=7;else if(e.memT>0)e.memT-=dt;
+    var pursuing=canAggro&&P.dead<=0&&(dist<aggro||(e.alerted&&e.memT>0&&dist<aggro*1.9));
     /* pack alert: the first to spot you calls the pack (Lv1+ behaviour,
        wider and faster as the faction learns) */
-    if(dist<aggro&&P.dead<=0&&!e.alerted){
+    if(pursuing&&!e.alerted){
       e.alerted=true;
       var alertR=200+factionLevel()*45;
       for(var aj=0;aj<enemies.length;aj++){var al=enemies[aj];
@@ -25814,7 +26211,7 @@ function updateEnemies(dt){
     else if(e.tele>0){
       e.tele-=dt;e.face=Math.atan2(dy,dx);
       if(e.tele<=0)enemyStrike(e,dist);
-    }else if(dist<aggro&&P.dead<=0){
+    }else if(pursuing){
       e.state='pursue';e.face=Math.atan2(dy,dx);
       /* bosses: enrage at half health, and call the wild to them */
       if(e.boss){
@@ -25826,7 +26223,7 @@ function updateEnemies(dt){
           var adds=0;enemies.forEach(function(o){if(!o.dead&&o.summonedBy===e)adds++});
           if(adds<5){var minion=e.bossKind==='alpha'?'wolf':e.bossKind==='mire'?'rat':
             e.bossKind==='thorn'?'spider':e.bossKind==='cinder'?'beetle':'pawn';
-            for(var sm=0;sm<2;sm++){var ne=addExpEnemy(minion,e.x+(Math.random()*140-70),e.y+(Math.random()*140-70),{pack:true});
+            for(var sm=0;sm<2;sm++){var ne=addExpEnemy(minion,e.x+(Math.random()*220-110),e.y+(Math.random()*220-110),{pack:true,minDist:230});
               if(ne){ne.summonedBy=e;ne.alerted=true}}
             sfx.growl()}
         }
@@ -25834,15 +26231,15 @@ function updateEnemies(dt){
       /* Lv3+: the wounded break off and heal at a shelter — kill them
          on the way, or burn the shelter */
       var fleeing=false;
-      if(factionLevel()>=3&&!e.boss&&!e.raid&&e.hp<e.maxHp*.25){
-        var sh=nearestShelter(e.x,e.y);
-        if(sh&&dist2(e.x,e.y,sh.x,sh.y)>130*130){
+      if(!e.boss&&!e.raid&&e.hp<e.maxHp*(e.state==='flee'?.55:.22)){
+        var sh=nearestShelter(e.x,e.y)||{x:e.homeX,y:e.homeY};
+        if(dist2(e.x,e.y,sh.x,sh.y)>130*130){
           fleeing=true;e.state='flee';
           var fx2=sh.x-e.x,fy2=sh.y-e.y,fd=Math.hypot(fx2,fy2)||1;
           e.vx=lerp(e.vx,fx2/fd*e.spd*1.12,1-Math.pow(.001,dt));
           e.vy=lerp(e.vy,fy2/fd*e.spd*1.12,1-Math.pow(.001,dt));
           e.walkPh+=dt*13;
-        }else if(sh){e.hp=Math.min(e.maxHp,e.hp+dt*e.maxHp*.06)}
+        }else{e.hp=Math.min(e.maxHp,e.hp+dt*e.maxHp*.06);fleeing=e.hp<e.maxHp*.55}
       }
       if(!fleeing&&e.behavior==='ranged'){
         /* spitters keep their distance and spit ruin — block or close in */
@@ -25861,7 +26258,7 @@ function updateEnemies(dt){
         var reach=big?96:e.type==='pawn'||e.type==='shieldpawn'?76:e.type==='rat'?46:58;
         /* surround slots: packs spread around you instead of queueing */
         var txp2=R.px,typ2=R.py;
-        if(e.pack&&dist<300){e.slot=(e.slot||0)+dt*.15;
+        if(e.pack&&dist<300){e.slot=(e.slot||0)+dt*.32*(e.flank||1); /* flank: circle to your side, not a queue */
           txp2=R.px+Math.cos(e.slot+(i%6))*reach*.9;
           typ2=R.py+Math.sin(e.slot+(i%6))*reach*.9}
         var tdx=txp2-e.x,tdy=typ2-e.y,td=Math.hypot(tdx,tdy);
@@ -25869,28 +26266,46 @@ function updateEnemies(dt){
         if(td>reach*.8||dist>reach){
           var sp=e.spd*(e.type==='wolf'&&dist>200?1.18:1)*chargerBoost*(e.behavior==='flyer'?1+Math.sin(time*3+e.walkPh)*.18:1);
           var mx2=dist>reach?dx/dist:tdx/(td||1),my2=dist>reach?dy/dist:tdy/(td||1);
+          var _sd=steerDir(e,mx2,my2);mx2=_sd[0];my2=_sd[1]; /* path around walls/doors */
           e.vx=lerp(e.vx,mx2*sp,1-Math.pow(.001,dt));
           e.vy=lerp(e.vy,my2*sp,1-Math.pow(.001,dt));
           e.walkPh+=dt*(e.type==='wolf'?15:9);
         }else{
           e.vx=lerp(e.vx,0,1-Math.pow(.0001,dt));
           e.vy=lerp(e.vy,0,1-Math.pow(.0001,dt));
-          if(e.atkCd<=0){
+          if(e.atkCd<=0&&teleCount<3){ /* staggered: max 3 telegraphs at once */
+            teleCount++;
             e.tele=big?.6:e.type==='pawn'||e.type==='shieldpawn'?.48:.4;
             e.teleKind=big&&dist<150?'slam':e.type;
             if(e.type==='wolf'||e.boss)sfx.growl();
+          }else if(e.atkCd<=0){
+            /* no token: circle and wait for an opening instead of stacking */
+            e.vx=lerp(e.vx,Math.cos(e.face+Math.PI/2*(e.flank||1))*e.spd*.55,dt*3);
+            e.vy=lerp(e.vy,Math.sin(e.face+Math.PI/2*(e.flank||1))*e.spd*.55,dt*3);
+            e.walkPh+=dt*9;
           }
         }
       }
     }else{
-      e.state='idle';if(dist>aggro*1.6)e.alerted=false;
+      e.state='idle';if(dist>aggro*1.6){e.alerted=false;e.hurt=false}
       var hx=e.homeX-e.x,hy=e.homeY-e.y,hd=Math.hypot(hx,hy);
-      if(hd>30){e.vx=lerp(e.vx,hx/hd*e.spd*.4,dt*2);e.vy=lerp(e.vy,hy/hd*e.spd*.4,dt*2);
-        e.face=Math.atan2(hy,hx);e.walkPh+=dt*6}
-      else{e.vx*=Math.pow(.01,dt);e.vy*=Math.pow(.01,dt)}
+      /* patrol their territory; drifted/leashed creatures head home and mend */
+      e.patrolT=(e.patrolT||0)-dt;
+      if(e.patrolT<=0){e.patrolT=3.5+Math.random()*4;
+        var pa=Math.random()*6.28,pr2=40+Math.random()*110;
+        e.patX=e.homeX+Math.cos(pa)*pr2;e.patY=e.homeY+Math.sin(pa)*pr2}
+      var inSafe=!dungeon&&dist2(e.x,e.y,SAFE_ZONE.x,SAFE_ZONE.y)<SAFE_ZONE.r*SAFE_ZONE.r;
+      var tx3=inSafe&&!e.hurt?e.homeX:(hd>170?e.homeX:(e.patX!==undefined?e.patX:e.homeX));
+      var ty3=inSafe&&!e.hurt?e.homeY:(hd>170?e.homeY:(e.patY!==undefined?e.patY:e.homeY));
+      var gx3=tx3-e.x,gy3=ty3-e.y,gd=Math.hypot(gx3,gy3);
+      if(gd>26){var _sd2=steerDir(e,gx3/gd,gy3/gd);
+        e.vx=lerp(e.vx,_sd2[0]*e.spd*.38,dt*2);e.vy=lerp(e.vy,_sd2[1]*e.spd*.38,dt*2);
+        e.face=Math.atan2(gy3,gx3);e.walkPh+=dt*6}
+      else{e.vx*=Math.pow(.01,dt);e.vy*=Math.pow(.01,dt);
+        if(e.hp<e.maxHp)e.hp=Math.min(e.maxHp,e.hp+dt*e.maxHp*.03)}
     }
-    /* separation (neighbours only — the frontier is crowded) */
-    for(var j=0;j<enemies.length;j++){if(j===i)continue;var o=enemies[j];if(o.dead)continue;
+    /* separation (near neighbours only — no stacking, no O(n^2) over the frontier) */
+    for(var j=0;j<near.length;j++){if(j===i)continue;var o=near[j];
       if(Math.abs(e.x-o.x)>90||Math.abs(e.y-o.y)>90)continue;
       var sx=e.x-o.x,sy=e.y-o.y,sd=Math.hypot(sx,sy),min=e.r+o.r;
       if(sd<min&&sd>0){e.vx+=sx/sd*160*dt;e.vy+=sy/sd*160*dt}}
@@ -25974,10 +26389,16 @@ var cv=null,ctx=null,VW=0,VH=0,DPR=1,fogSprite=null;
 function resize(){
   if(!cv)return;
   var cap=quality==='high'?2:quality==='medium'?1.85:1.35;
-  DPR=Math.min(window.devicePixelRatio||1,cap)*dynScale; /* RPG3 dynamic resolution; UPSCALE P1: Medium cap 1.75->1.85, Low 1.25->1.35 (dynScale still guards fps, only while still) */
   VW=innerWidth;VH=innerHeight;
+  /* PC PERF: cap by PIXELS, not just DPR — a big/retina PC window at DPR 2
+     was 5-15Mpx of software-canvas path work per frame. Budget keeps the
+     clear/vibrant look (still >1.3x CSS on 1080p) and dynScale trims more
+     only if frame time actually demands it. */
+  var budget=quality==='high'?4200000:quality==='medium'?3200000:2200000;
+  var pixCap=Math.sqrt(budget/Math.max(1,VW*VH));
+  DPR=Math.min(window.devicePixelRatio||1,cap,pixCap)*dynScale;
   cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);
-  try{ctx.imageSmoothingQuality='high';}catch(e){} /* UPSCALE P1: crisp ground/light/vignette resampling */
+  try{ctx.imageSmoothingQuality='medium';}catch(e){} /* PC PERF: 'high' resampling of full-screen blits is a software-canvas killer; medium is visually identical at these scales */
   /* POLISH: fit ceiling raised 1.12 -> 2.00 (boss fix) so pinch / wheel /
      keys reach a true 200% render scale like the campaign; denominators
      retuned (980/640 -> 1150/745) so the default view on common screens
@@ -25990,10 +26411,10 @@ function resize(){
      derives its scale from the canvas size, so nothing else changes */
   /* UPSCALE P1: light layer at full CSS res on High (was 3/4) — lantern
      pools, moon and star field get clean edges; Medium .9, Low .7 */
-  var ls=quality==='high'?1:quality==='medium'?.9:.7;
+  var ls=quality==='high'?.75:quality==='medium'?.65:.5; /* PC PERF: lighting is low-frequency; 3/4 res keeps clean lantern edges at 56% of the fill cost */
   lightCanvas.width=Math.max(2,Math.round(VW*ls));lightCanvas.height=Math.max(2,Math.round(VH*ls));
   vigCanvas=document.createElement('canvas');
-  var vs2=Math.min(DPR,1.75); /* vignette baked near device res: no banding upscale */
+  var vs2=Math.min(DPR,1.25); /* vignette is a smooth gradient: 1.25x is banding-free and cheap to composite */
   vigCanvas.width=Math.round(VW*vs2);vigCanvas.height=Math.round(VH*vs2);
   var vg=vigCanvas.getContext('2d');vg.scale(vs2,vs2);
   var gr=vg.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.36,VW/2,VH/2,Math.max(VW,VH)*.74);
@@ -26259,23 +26680,31 @@ function render(){
   }
   drawDrops(vx,vy,vx2,vy2);
   drawGrass(vx,vy,vx2,vy2,false);
-  /* y-sorted entities */
-  var list=[],i2;
+  /* y-sorted entities — pooled list/items (PC PERF: no per-frame allocation
+     churn) and houses culled like everything else */
+  var list=render._list||(render._list=[]),pool=render._pool||(render._pool=[]),i2;
+  list.length=0;
+  function pushIt(y,k,o){var it=pool[list.length]||(pool[list.length]={});
+    it.y=y;it.k=k;it.o=o;list.push(it)}
   if(!dungeon){
-    HOUSES.forEach(function(h){list.push({y:h.y+h.h,k:'house',o:h})});
-    list.push({y:CAMPFIRE.y+16,k:'fire',o:CAMPFIRE});
+    for(i2=0;i2<HOUSES.length;i2++){var hh=HOUSES[i2];
+      if(hh.x+hh.w>vx-60&&hh.x<vx2+60&&hh.y+hh.h>vy-60&&hh.y<vy2+160)
+        pushIt(hh.y+hh.h,'house',hh)}
+    pushIt(CAMPFIRE.y+16,'fire',CAMPFIRE);
   }
-  props.forEach(function(p){if(!p.dead&&p.x>vx-90&&p.x<vx2+90&&p.y>vy-120&&p.y<vy2+90)
-    list.push({y:p.y,k:'prop',o:p})});
-  /* destroyed hay piles / fence stumps stay as scenery */
-  props.forEach(function(p){if(p.dead&&(p.kind==='hay'||p.kind==='fence')&&p.x>vx-90&&p.x<vx2+90&&p.y>vy-90&&p.y<vy2+90)
-    list.push({y:p.y-4,k:'ruin-prop',o:p})});
-  trees.forEach(function(t){if(!t.dead&&t.x>vx-110&&t.x<vx2+110&&t.y>vy-140&&t.y<vy2+110)
-    list.push({y:t.y,k:'tree',o:t})});
-  enemies.forEach(function(e){if(!e.dead&&e.x>vx-220&&e.x<vx2+220&&e.y>vy-260&&e.y<vy2+220)
-    list.push({y:e.y,k:'enemy',o:e})});
-  if(!dungeon)list.push({y:NPC.y,k:'npc',o:NPC});
-  list.push({y:R.py,k:'player',o:null});
+  for(i2=0;i2<props.length;i2++){var pp=props[i2];
+    if(pp.x<=vx-90||pp.x>=vx2+90||pp.y<=vy-120||pp.y>=vy2+90)continue;
+    if(!pp.dead)pushIt(pp.y,'prop',pp);
+    else if(pp.kind==='hay'||pp.kind==='fence')pushIt(pp.y-4,'ruin-prop',pp);
+  }
+  for(i2=0;i2<trees.length;i2++){var tt=trees[i2];
+    if(!tt.dead&&tt.x>vx-110&&tt.x<vx2+110&&tt.y>vy-140&&tt.y<vy2+110)
+      pushIt(tt.y,'tree',tt)}
+  for(i2=0;i2<enemies.length;i2++){var ee=enemies[i2];
+    if(!ee.dead&&ee.x>vx-220&&ee.x<vx2+220&&ee.y>vy-260&&ee.y<vy2+220)
+      pushIt(ee.y,'enemy',ee)}
+  if(!dungeon)pushIt(NPC.y,'npc',NPC);
+  pushIt(R.py,'player',null);
   list.sort(function(a,b){return a.y-b.y});
   for(i2=0;i2<list.length;i2++){
     var it=list[i2];
@@ -26352,9 +26781,10 @@ function render(){
   drawEliteBar();
 }
 function drawGrass(vx,vy,vx2,vy2,front){
-  var density=quality==='low'?.55:autoDegrade>0?.7:1;
+  var density=quality==='low'?.55:autoDegrade>=2?.42:autoDegrade>0?.65:1; /* PC PERF: grass is the top CPU cost — thin it before touching colour/contrast */
   var wind=Math.sin(time*.7)*7+Math.sin(time*1.7)*3;
-  var buckets=[[],[],[]],i;
+  var buckets=drawGrass._b||(drawGrass._b=[[],[],[]]),i;
+  buckets[0].length=buckets[1].length=buckets[2].length=0;
   eachGrassIn(vx,vy,vx2,vy2,function(g){
     if(front?(g.y<=R.py+14):(g.y>R.py+14))return;
     if(density<1){var hh=Math.abs(Math.sin(g.x*12.9898+g.y*78.233)*43758.5453)%1;if(hh>density)return}
@@ -26362,7 +26792,7 @@ function drawGrass(vx,vy,vx2,vy2,front){
   });
   var cols=['#7a8c38','#9aa84a','#c2b65e']; /* UPSCALE P1: more vibrant blade tones */
   var tipCols=['#a8b85e','#c4cc78','#e2d488'];
-  var blades=quality==='high'?3:quality==='medium'?3:2; /* half-count: 7/7/5 blades per tuft (was 5) */
+  var blades=autoDegrade>=2?1:autoDegrade>0?2:(quality==='low'?2:3); /* 7 blades/tuft at full quality, 5 then 3 as auto-tune engages */
   ctx.lineCap='round';
   for(var b=0;b<3;b++){
     ctx.strokeStyle=cols[b];ctx.lineWidth=Math.max(1.5,2.35*cam.scale);
@@ -26392,7 +26822,7 @@ function drawGrass(vx,vy,vx2,vy2,front){
     ctx.stroke();
     /* UPSCALE P1: sunlit tip pass — the top third of each centre blade
        in a lighter tone, one extra batched path per shade bucket */
-    if(quality!=='low'){
+    if(quality!=='low'&&autoDegrade<1){ /* tip pass is pure garnish: first thing auto-tune sheds */
       ctx.strokeStyle=tipCols[b];ctx.lineWidth=Math.max(1.2,1.8*cam.scale);
       ctx.beginPath();
       for(i=0;i<arr.length;i++){
@@ -26413,8 +26843,8 @@ function drawGrass(vx,vy,vx2,vy2,front){
      pale seed head or a wildflower; tufts near the river, lake and
      pools grow cattails instead. One batched pass per colour, hash-
      gated harder on Medium so the frame budget holds */
-  if(quality!=='low'&&!dungeon){
-    var seedGate=quality==='high'?.84:.90;
+  if(quality!=='low'&&autoDegrade<2&&!dungeon){
+    var seedGate=autoDegrade>0?.93:(quality==='high'?.84:.90);
     var heads=[],flowers=[[],[],[]],tails=[];
     for(var b2=0;b2<3;b2++){
       var arr2=buckets[b2];
@@ -26562,7 +26992,7 @@ function drawHouse(h){
   /* UPSCALE P2 house material: plaster grain, timber frame, stone
      foundation courses, moss at the foot (seeded, stable) */
   if(quality!=='low'){
-    for(var hpi=0;hpi<(quality==='high'?22:12);hpi++){
+    for(var hpi=0;hpi<(autoDegrade>=2?7:autoDegrade>0?12:(quality==='high'?22:12));hpi++){
       ctx.fillStyle=hash2i(hSeed+hpi,hpi)>.5?'rgba(255,240,210,.10)':'rgba(20,14,8,.16)';
       ctx.fillRect(x+hash2i(hpi,hSeed)*w,y+hh*.38+hash2i(hSeed,hpi+30)*hh*.52,
         (4+hash2i(hpi,6)*9)*s,2.4*s);
@@ -26775,7 +27205,7 @@ function drawTree(t){
   ctx.beginPath();ctx.ellipse(x-t.r*.3*s+sway,y-66*s,t.r*.5*s,t.r*.3*s,-.5,0,6.29);ctx.fill();
   if(quality!=='low'){ /* UPSCALE P2 leaf skin: dabs lit top-left, shadow
      pockets, a few falling leaves on the wind */
-    for(var tli=0;tli<(quality==='high'?30:16);tli++){ /* Medium trims leaf dabs: 60fps guard */
+    for(var tli=0;tli<(autoDegrade>=2?9:autoDegrade>0?16:(quality==='high'?30:16));tli++){ /* Medium trims leaf dabs: 60fps guard */
       var tla=hash2i(t.seed+tli,tli)*6.28,tlr=Math.sqrt(hash2i(tli,t.seed))*t.r*.95,
           tlx=x+Math.cos(tla)*tlr*s+sway,tly=y-52*s+Math.sin(tla)*tlr*.62*s;
       ctx.fillStyle=tlx<x+sway&&tly<y-52*s?(_tv>=.88?'rgba(255,196,110,.6)':'rgba(170,218,130,.55)')
@@ -26806,31 +27236,34 @@ function drawProp(p){
     /* REGION GATE: stone posts, an iron-bound door, and a keyhole that
        glows gold for the hand that holds its key */
     var reg=regionById(p.needKey),hasKey=!!(R&&R.keys&&R.keys[p.needKey]);
-    shadow(x,y+12*s,52*s,13*s);
-    ctx.fillStyle='#4c4f52';ctx.fillRect(x-46*s,y-92*s,20*s,96*s);ctx.fillRect(x+26*s,y-92*s,20*s,96*s);
-    ctx.fillStyle='#5d6165';ctx.fillRect(x-46*s,y-92*s,8*s,96*s);ctx.fillRect(x+26*s,y-92*s,8*s,96*s);
-    ctx.fillStyle='#3a3d40';ctx.fillRect(x-52*s,y-104*s,104*s,15*s);
-    ctx.fillStyle='#2e2118';ctx.fillRect(x-26*s,y-88*s,52*s,92*s);
+    /* the drawn gate IS the collision volume: posts at +-56..84 overlap the
+       thorn border, leaf fills -56..56; vertical-border gates turn side-on */
+    if(p.vert){ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/2);ctx.translate(-x,-y)}
+    shadow(x,y+12*s,86*s,13*s);
+    ctx.fillStyle='#4c4f52';ctx.fillRect(x-84*s,y-92*s,28*s,96*s);ctx.fillRect(x+56*s,y-92*s,28*s,96*s);
+    ctx.fillStyle='#5d6165';ctx.fillRect(x-84*s,y-92*s,10*s,96*s);ctx.fillRect(x+56*s,y-92*s,10*s,96*s);
+    ctx.fillStyle='#3a3d40';ctx.fillRect(x-90*s,y-104*s,180*s,15*s);
+    ctx.fillStyle='#2e2118';ctx.fillRect(x-56*s,y-88*s,112*s,92*s);
     ctx.fillStyle='#453322';
-    [-13,0,13].forEach(function(off){ctx.fillRect(x+(off-4.5)*s,y-88*s,9*s,92*s)});
+    [-42,-14,14,42].forEach(function(off){ctx.fillRect(x+(off-9)*s,y-88*s,18*s,92*s)});
     ctx.strokeStyle='#1c1e20';ctx.lineWidth=4.4*s;
-    [-64,-34].forEach(function(off){ctx.beginPath();ctx.moveTo(x-26*s,y+off*s);ctx.lineTo(x+26*s,y+off*s);ctx.stroke()});
+    [-64,-34].forEach(function(off){ctx.beginPath();ctx.moveTo(x-56*s,y+off*s);ctx.lineTo(x+56*s,y+off*s);ctx.stroke()});
     if(quality!=='low'){ /* UPSCALE P2: ashlar joints, moss, door grain, studs */
       ctx.strokeStyle='rgba(18,20,22,.65)';ctx.lineWidth=1.8*s;
       for(var gji=1;gji<5;gji++){
-        ctx.beginPath();ctx.moveTo(x-46*s,y-92*s+gji*19*s);ctx.lineTo(x-26*s,y-92*s+gji*19*s);
-        ctx.moveTo(x+26*s,y-92*s+gji*19*s);ctx.lineTo(x+46*s,y-92*s+gji*19*s);ctx.stroke();}
+        ctx.beginPath();ctx.moveTo(x-84*s,y-92*s+gji*19*s);ctx.lineTo(x-56*s,y-92*s+gji*19*s);
+        ctx.moveTo(x+56*s,y-92*s+gji*19*s);ctx.lineTo(x+84*s,y-92*s+gji*19*s);ctx.stroke();}
       ctx.fillStyle='rgba(96,138,72,.45)';
       for(var gmi=0;gmi<5;gmi++){
-        ctx.beginPath();ctx.ellipse(x+(gmi<3?-38:36)*s,y-(8+gmi*16)*s,6*s,3*s,0,0,6.29);ctx.fill();}
+        ctx.beginPath();ctx.ellipse(x+(gmi<3?-70:70)*s,y-(8+gmi*16)*s,6*s,3*s,0,0,6.29);ctx.fill();}
       ctx.strokeStyle='rgba(20,12,6,.6)';ctx.lineWidth=1.2*s;
-      [-19,-6,6,19].forEach(function(off){
+      [-42,-21,0,21,42].forEach(function(off){
         ctx.beginPath();ctx.moveTo(x+off*s,y-86*s);
         ctx.quadraticCurveTo(x+(off+1.6)*s,y-44*s,x+off*s,y-2*s);ctx.stroke();});
       ctx.fillStyle='#9aa0a2';
-      [-20,20].forEach(function(off){[-64,-34].forEach(function(off2){
+      [-42,42].forEach(function(off){[-64,-34].forEach(function(off2){
         ctx.beginPath();ctx.arc(x+off*s,y+off2*s,1.9*s,0,6.29);ctx.fill();});});
-      ctx.fillStyle='rgba(255,246,220,.4)';ctx.fillRect(x-52*s,y-104*s,104*s,2.4*s);
+      ctx.fillStyle='rgba(255,246,220,.4)';ctx.fillRect(x-90*s,y-104*s,180*s,2.4*s);
     }
     var pulse=.6+Math.sin(time*3.2)*.25;
     ctx.fillStyle=hasKey?'rgba(255,215,106,'+pulse+')':'#6a6f75';
@@ -26838,6 +27271,7 @@ function drawProp(p){
     ctx.fillRect(x-1.8*s,y-46*s,3.6*s,9*s);
     if(hasKey){ctx.strokeStyle='rgba(255,215,106,'+(.35+Math.sin(time*3.2)*.15)+')';ctx.lineWidth=2*s;
       ctx.beginPath();ctx.arc(x,y-46*s,13*s+Math.sin(time*3.2)*2*s,0,6.29);ctx.stroke()}
+    if(p.vert)ctx.restore();
     if(dist2(R.px,R.py,p.x,p.y)<560*560){
       ctx.font='800 '+Math.max(11,13.5*s)+'px Cinzel,Georgia,serif';ctx.textAlign='center';
       ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=4;
@@ -27176,20 +27610,21 @@ function drawProp(p){
       ctx.fillStyle='rgba(255,246,220,.45)';ctx.fillRect(x-19*s,y-106*s,38*s,2.6*s);
     }
   }else if(p.kind==='gate'){
-    shadow(x,y+10*s,40*s,11*s);
-    ctx.fillStyle='#4a3826';ctx.fillRect(x-30*s,y-78*s,60*s,82*s);
+    shadow(x,y+10*s,58*s,11*s);
+    ctx.fillStyle='#4c4f52';ctx.fillRect(x-58*s,y-86*s,16*s,90*s);ctx.fillRect(x+42*s,y-86*s,16*s,90*s);
+    ctx.fillStyle='#4a3826';ctx.fillRect(x-42*s,y-78*s,84*s,82*s);
     ctx.fillStyle='#5d4426';
-    [-20,-7,7,20].forEach(function(off){ctx.fillRect(x+(off-4)*s,y-78*s,8*s,82*s)});
+    [-30,-10,10,30].forEach(function(off){ctx.fillRect(x+(off-6)*s,y-78*s,12*s,82*s)});
     ctx.strokeStyle='#2c2e30';ctx.lineWidth=4*s;
-    [-58,-30].forEach(function(off){ctx.beginPath();ctx.moveTo(x-30*s,y+off*s);ctx.lineTo(x+30*s,y+off*s);ctx.stroke()});
+    [-58,-30].forEach(function(off){ctx.beginPath();ctx.moveTo(x-42*s,y+off*s);ctx.lineTo(x+42*s,y+off*s);ctx.stroke()});
     ctx.fillStyle='#8f9291';ctx.fillRect(x-4*s,y-44*s,8*s,10*s);
     if(quality!=='low'){ /* UPSCALE P2 gate: plank grain, studs, ring handle */
       ctx.strokeStyle='rgba(24,16,8,.55)';ctx.lineWidth=1.2*s;
-      [-20,-7,7,20].forEach(function(off){
+      [-30,-10,10,30].forEach(function(off){
         ctx.beginPath();ctx.moveTo(x+(off+2)*s,y-74*s);
         ctx.quadraticCurveTo(x+(off+3.4)*s,y-38*s,x+(off+2)*s,y-2*s);ctx.stroke();});
       ctx.fillStyle='#c9ccca';
-      [-24,24].forEach(function(off){[-58,-30].forEach(function(off2){
+      [-34,34].forEach(function(off){[-58,-30].forEach(function(off2){
         ctx.beginPath();ctx.arc(x+off*s,y+off2*s,1.8*s,0,6.29);ctx.fill();});});
       ctx.strokeStyle='#c9a227';ctx.lineWidth=2*s;
       ctx.beginPath();ctx.arc(x+10*s,y-40*s,4.4*s,0,6.29);ctx.stroke();
@@ -30022,6 +30457,10 @@ function startRun(state){
   restoreDungeon(); /* a hero who saved inside a dungeon wakes inside it */
   cam.x=R.px;cam.y=R.py;
   grantGodMode(true); /* spawning into the world: 15 seconds of god mode */
+  /* fair start: a grace period with no hostile aggro (unless you strike
+     first) — longer on a brand-new hero */
+  P.graceT=(R.level<=1&&!(R.kills>0))?75:30;
+  if(P.graceT>30)setTimeout(function(){if(open&&R)toast('Safe start — nothing hunts you yet. Talk to Miller Bram.','rare')},600);
   syncHud();saveGame(true);
 }
 
@@ -30408,22 +30847,28 @@ function bindHudDrag(){
 function frame(ts){
   if(!open)return;
   rafId=requestAnimationFrame(frame);
-  var rawDt=Math.min(.05,(ts-lastT)/1000||.016);lastT=ts;
-  if(rawDt>0)fpsEMA=lerp(fpsEMA,1/Math.max(rawDt,.001),.04);
-  /* RPG3 dynamic resolution: hold the frame rate on PC — step the render
-     scale down before fps craters below 30, step back up when there is room */
-  /* LIGHT / SHARPNESS STABILITY (owner): resolution and effect-level
-     changes are DEFERRED while the player is travelling — a dynScale
-     step or auto-degrade toggle mid-walk reads as a contrast/sharpness
-     pop exactly when chunks stream. Adjustments only land when the
-     player is (nearly) still, where nobody can see them happen. */
-  var travelling=R&&(Math.abs(P.vx)+Math.abs(P.vy))>50;
-  if(!travelling&&ts-(frame._dynT||0)>1200){frame._dynT=ts;
-    if(fpsEMA<48&&dynScale>.55){dynScale=Math.max(.55,dynScale-.15);autoDegrade=dynScale<.72?2:1;resize()}
-    else if(fpsEMA>58&&dynScale<1){dynScale=Math.min(1,dynScale+.1);autoDegrade=dynScale<.85?1:0;resize()}
+  var realDt=Math.min(.25,(ts-lastT)/1000||.016);
+  var rawDt=Math.min(.05,realDt);lastT=ts;
+  if(realDt>0)fpsEMA=lerp(fpsEMA,1/Math.max(realDt,.001),.08);
+  /* PC PERF: dynamic resolution reacts in well under a second and WHILE
+     travelling (the old build deferred every adjustment until the player
+     stood still, so a laggy PC stayed laggy for the whole session).
+     Frame-time EMA (alpha .15) is judged every 300ms: over ~19ms steps the
+     render scale down hard, under ~11.5ms for 3s earns a step back up.
+     Contrast/colour never change — only pixel count. */
+  frame._msEMA=lerp(frame._msEMA||16.7,realDt*1000,.15);
+  if(ts-(frame._dynT||0)>300){frame._dynT=ts;
+    if(frame._msEMA>19&&dynScale>.5){
+      dynScale=Math.max(.5,Math.round((dynScale-(frame._msEMA>26?.25:.15))*100)/100);
+      autoDegrade=dynScale<.72?2:1;frame._upT=0;resize();
+    }else if(frame._msEMA<11.5&&dynScale<1){
+      frame._upT=(frame._upT||0)+300;
+      if(frame._upT>=3000){frame._upT=0;
+        dynScale=Math.min(1,Math.round((dynScale+.08)*100)/100);
+        autoDegrade=dynScale<.85?1:0;resize();}
+    }else frame._upT=0;
   }
-  /* auto-tune toward 60fps on Medium */
-  if(quality==='medium'&&!travelling){
+  if(quality==='medium'){
     if(fpsEMA<45&&autoDegrade<2)autoDegrade++;
     else if(fpsEMA>57&&autoDegrade>0&&((ts/4000)|0)!==frame._lastUp){
       frame._lastUp=(ts/4000)|0;autoDegrade--}
@@ -30436,7 +30881,7 @@ function frame(ts){
   var fpsEl=$('rpgFps');
   if(fpsEl&&((ts/500)|0)!==frame._fpsTick){
     frame._fpsTick=(ts/500)|0;
-    fpsEl.textContent=Math.round(fpsEMA)+' fps · '+quality;
+    fpsEl.textContent=Math.round(fpsEMA)+' fps · '+quality+(dynScale<1?' · '+Math.round(dynScale*100)+'%':'');
     /* portrait phones show a MAP button instead of the corner minimap
        (CSS) — don't waste frames drawing a hidden canvas; the check
        re-evaluates every tick, so rotating the phone switches live */
@@ -30675,7 +31120,45 @@ else init();
 /* exposed for smoke tests */
 window.__rpg={open:openRpg,close:closeRpg,
   state:function(){return R},slash:playerSlash,
-  counts:function(){return{grass:grass.length,props:props.length,enemies:enemies.length}}};
+  counts:function(){return{grass:grass.length,props:props.length,enemies:enemies.length}},
+  /* automated collision probe: drive a test body at every shut region gate
+     (plus Millfort's gate) from 8 angles at walk and dash speed, stepped
+     exactly like player movement; report any crossing of the door plane */
+  doorProbe:function(){
+    if(!R)return{error:'open the RPG first'};
+    var doors=GATE_PROPS.filter(function(p){return !p.dead})
+      .map(function(p){return{x:p.x,y:p.y,vert:p.vert,name:'gate-'+p.needKey}});
+    var mill=props.filter(function(p){return p.kind==='gate'&&!p.dead})[0];
+    if(mill)doors.push({x:mill.x,y:mill.y,vert:false,name:'millfort-gate'});
+    var fails=[],runs=0;
+    doors.forEach(function(d){
+      [240,880].forEach(function(spd){ /* walk, dash */
+        for(var ai=0;ai<8;ai++){
+          var a=ai*Math.PI/4;
+          /* start on the side the angle points FROM, aim through the door */
+          var o={x:d.x-Math.cos(a)*260,y:d.y-Math.sin(a)*260};
+          var side0=d.vert?Math.sign(o.x-d.x):Math.sign(o.y-d.y);
+          var steps=Math.ceil(560/(spd/60)),minD=1e9;
+          for(var st=0;st<steps;st++){
+            var mx=Math.cos(a)*spd/60,my=Math.sin(a)*spd/60;
+            var ss=Math.max(1,Math.ceil(Math.hypot(mx,my)/10));
+            for(var k=0;k<ss;k++){o.x+=mx/ss;o.y+=my/ss;collideWorld(o,20)}
+            minD=Math.min(minD,Math.hypot(o.x-d.x,o.y-d.y));
+          }
+          runs++;
+          var side1=d.vert?Math.sign(o.x-d.x):Math.sign(o.y-d.y);
+          /* crossing = ended on the far side of the door plane near the door */
+          var along=d.vert?Math.abs(o.y-d.y):Math.abs(o.x-d.x);
+          if(side1!==0&&side1!==side0&&along<200&&minD<95)
+            fails.push(d.name+' spd'+spd+' ang'+(ai*45)+' -> '+Math.round(o.x)+','+Math.round(o.y));
+        }
+      });
+    });
+    return{doors:doors.length,runs:runs,fails:fails,barriers:BARRIERS.length};
+  },
+  perf:function(){return{fps:Math.round(fpsEMA),ms:+(frame._msEMA||0).toFixed(1),
+    dynScale:dynScale,quality:quality,dpr:+DPR.toFixed(2),
+    canvas:cv?cv.width+'x'+cv.height:null,autoDegrade:autoDegrade}}};
 })();
 </script>
 
