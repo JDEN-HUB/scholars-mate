@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scholar's Mate — A Chess Kingdom Hack-and-Slash</title>
+<style>
+  body{margin:0;background:#14100c;color:#f3e9d2;font-family:Georgia,serif;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px;box-sizing:border-box}
+  h1{font-size:clamp(36px,8vw,72px);letter-spacing:.08em;margin:0 0 8px;color:#f2d98c}
+  p{opacity:.85;max-width:520px;line-height:1.5}
+  .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+  a.btn,button{background:#2a2118;color:#f2d98c;border:1px solid #8a6d3b;padding:14px 28px;
+    font-size:18px;font-family:inherit;cursor:pointer;text-decoration:none;border-radius:6px}
+  a.btn:hover,button:hover{background:#3a2d1e}
+  input{background:#1d1712;color:#f3e9d2;border:1px solid #8a6d3b;padding:14px;font-size:18px;
+    border-radius:6px;text-transform:uppercase;width:150px;text-align:center;letter-spacing:.2em}
+  #status{margin-top:16px;min-height:24px;color:#cbb27a}
+</style></head><body>
+  <h1>SCHOLAR'S MATE</h1>
+  <p>A chess kingdom hack-and-slash. Hold the lanes, raise your walls,
+     break the Black Queen's guard — and trap the King in his own castle.</p>
+  <div class="row"><a class="btn" href="/game.html">Play Solo</a></div>
+  <div class="row">
+    <button id="hostBtn">Host Co-op</button>
+    <input id="joinCode" maxlength="6" placeholder="CODE" autocomplete="off">
+    <button id="joinBtn">Join Friend</button>
+  </div>
+  <div id="status"></div>
+<script src="/signaling.js"></script>
+<script>
+  const status = document.getElementById('status');
+  document.getElementById('hostBtn').onclick = async () => {
+    const seed = Math.random().toString(36).slice(2, 10).toUpperCase();
+    const { code } = await ScholarsSignal.createRoom({ seed });
+    status.textContent = 'Room code: ' + code + ' — send it to your friend. Waiting…';
+    ScholarsSignal.on('guest-joined', () => {
+      location.href = '/game.html?mode=host&code=' + code + '&seed=' + seed;
+    });
+  };
+  document.getElementById('joinBtn').onclick = async () => {
+    const code = document.getElementById('joinCode').value.trim().toUpperCase();
+    try {
+      const { seed } = await ScholarsSignal.joinRoom(code, {});
+      location.href = '/game.html?mode=guest&code=' + code + '&seed=' + seed;
+    } catch (e) { status.textContent = 'Could not join: ' + e.message; }
+  };
+</script></body></html>
