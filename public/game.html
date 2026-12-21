@@ -824,6 +824,19 @@
   @media (prefers-reduced-motion:reduce){
     .siegeChaos .ember,.siegeChaos .slashFx,.siegeChaos .pieceFx{animation:none}}
   #objSheet{max-height:30vh!important}
+  /* ===== UPSCALE P4 UI richness: sheen, depth, gold edge — same
+     elements, richer material. No new chrome (declutter law). ===== */
+  .qbtn{background:linear-gradient(180deg,rgba(58,70,48,.95),rgba(28,36,24,.95));
+    box-shadow:inset 0 1px 0 rgba(247,236,208,.22),inset 0 -8px 14px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.45)}
+  .qbtn.sel{box-shadow:inset 0 1px 0 rgba(255,244,200,.5),0 0 0 1px #e8c15a,0 0 16px rgba(232,193,90,.35)}
+  .big{background:linear-gradient(180deg,#f6d67c,#e8c15a 45%,#b98a2e);
+    box-shadow:inset 0 1px 0 rgba(255,252,235,.85),inset 0 -10px 18px rgba(90,60,5,.45),0 10px 28px rgba(0,0,0,.6),0 0 22px rgba(232,193,90,.22)}
+  .card{background:linear-gradient(170deg,rgba(40,48,34,.92),rgba(18,24,16,.94));
+    box-shadow:inset 0 1px 0 rgba(247,236,208,.16),0 12px 32px rgba(0,0,0,.5)}
+  body .tbtn,body.phone .tbtn{
+    background-image:radial-gradient(circle at 34% 26%,rgba(255,246,220,.20),rgba(255,246,220,0) 55%);
+    box-shadow:inset 0 1px 0 rgba(247,236,208,.35),inset 0 -10px 18px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.5)}
+  .msCampaign .msHead{box-shadow:inset 0 0 0 1.5px rgba(232,193,90,.45),inset 0 -30px 50px rgba(0,0,0,.55),0 14px 36px rgba(0,0,0,.55)}
 </style>
 </head>
 <body>
@@ -1492,19 +1505,19 @@ function initGL(){
    ' float lum=dot(col,vec3(0.299,0.587,0.114));',
    ' float mxc=max(col.r,max(col.g,col.b));float mnc=min(col.r,min(col.g,col.b));',
    ' float satc=mxc>0.001?(mxc-mnc)/mxc:0.0;',
-   ' col=mix(vec3(lum),col,1.20-0.34*satc);',             /* UPSCALE P1: vibrance — muted colours lift most, already-rich colours never clip */
+   ' col=mix(vec3(lum),col,1.27-0.36*satc);',             /* UPSCALE P4 grade, final: CLEAR / VIBRANT / FULL CONTRAST — stronger vibrance on muted tones, deeper S-curve, thinner cool wash + haze + grain + vignette so nothing milks the frame */
    ' col*=tint;',                                         /* per-phase LUT-style grade */
-   ' col+=vec3(0.10,0.13,0.20)*(1.0-smoothstep(0.0,0.45,lum))*0.20;', /* cool shadows, lighter wash */
-   ' col+=vec3(1.0,0.72,0.38)*pow(max(lum-0.62,0.0),1.6)*0.10;',      /* warm highlights */
+   ' col+=vec3(0.10,0.13,0.20)*(1.0-smoothstep(0.0,0.45,lum))*0.13;', /* cool shadows, lighter wash */
+   ' col+=vec3(1.0,0.72,0.38)*pow(max(lum-0.62,0.0),1.6)*0.12;',      /* warm highlights */
    ' float sun=pow(max(1.0-distance(uv,sunUV)*1.7,0.0),3.0);',
    ' col+=vec3(1.0,0.66,0.32)*sun*sunAmt;',               /* dawn/dusk sun glow */
-   ' col=mix(col,vec3(0.60,0.66,0.62),r2*0.035);',        /* aerial haze at edges, halved: clear to the corners */
+   ' col=mix(col,vec3(0.60,0.66,0.62),r2*0.02);',        /* aerial haze at edges, halved: clear to the corners */
    ' col=aces(col*exposure);',                            /* filmic tonemap: ivory never clips */
    ' float lum2=dot(col,vec3(0.299,0.587,0.114));',
    ' col=mix(col,vec3(lum2),desat*0.55);',                 /* CHECK desaturation pulse */
-   ' col=col*col*(3.0-2.0*col)*0.16+col*0.84;',           /* UPSCALE P1: gentle S-curve — full-contrast punch after ACES */
-   ' col*=1.0-r2*0.30;',                                  /* vignette, eased */
-   ' col+=(hash(uv*res+time)-0.5)*0.012*(1.0-lum2*0.6);', /* luminance film grain */
+   ' col=col*col*(3.0-2.0*col)*0.21+col*0.79;',           /* UPSCALE P1: gentle S-curve — full-contrast punch after ACES */
+   ' col*=1.0-r2*0.25;',                                  /* vignette, eased */
+   ' col+=(hash(uv*res+time)-0.5)*0.007*(1.0-lum2*0.6);', /* luminance film grain */
    ' gl_FragColor=vec4(col,1.0);',
    ].join('\n');
   function sh(type,src){var o=GL.createShader(type);GL.shaderSource(o,src);GL.compileShader(o);
@@ -1609,18 +1622,18 @@ function initHDR(){
    ' float lum=dot(col,vec3(0.299,0.587,0.114));',
    ' float mxc=max(col.r,max(col.g,col.b));float mnc=min(col.r,min(col.g,col.b));',
    ' float satc=mxc>0.001?(mxc-mnc)/mxc:0.0;',
-   ' col=mix(vec3(lum),col,1.20-0.34*satc);col*=tint;', /* UPSCALE P1: vibrance (HDR path) */
-   ' col+=vec3(0.10,0.13,0.20)*(1.0-smoothstep(0.0,0.45,lum))*0.20;',
-   ' col+=vec3(1.0,0.72,0.38)*pow(max(lum-0.62,0.0),1.6)*0.10;',
+   ' col=mix(vec3(lum),col,1.27-0.36*satc);col*=tint;', /* UPSCALE P1: vibrance (HDR path) */
+   ' col+=vec3(0.10,0.13,0.20)*(1.0-smoothstep(0.0,0.45,lum))*0.13;',
+   ' col+=vec3(1.0,0.72,0.38)*pow(max(lum-0.62,0.0),1.6)*0.12;',
    ' float sun=pow(max(1.0-distance(uv,sunUV)*1.7,0.0),3.0);',
    ' col+=vec3(1.0,0.66,0.32)*sun*sunAmt;',
-   ' col=mix(col,vec3(0.60,0.66,0.62),r2*0.035);',
+   ' col=mix(col,vec3(0.60,0.66,0.62),r2*0.02);',
    ' col=aces(col*exposure);',
    ' float lum2=dot(col,vec3(0.299,0.587,0.114));',
    ' col=mix(col,vec3(lum2),desat*0.55);',
-   ' col=col*col*(3.0-2.0*col)*0.16+col*0.84;', /* UPSCALE P1: S-curve (HDR path) */
-   ' col*=1.0-r2*0.30;',
-   ' col+=(hash(uv*res+time)-0.5)*0.012*(1.0-lum2*0.6);',
+   ' col=col*col*(3.0-2.0*col)*0.21+col*0.79;', /* UPSCALE P1: S-curve (HDR path) */
+   ' col*=1.0-r2*0.25;',
+   ' col+=(hash(uv*res+time)-0.5)*0.007*(1.0-lum2*0.6);',
    ' gl_FragColor=vec4(col,1.0);}'].join('\n'));
   if(!hdrProgExpand||!hdrProgBlur||!hdrProgComp){hdrOK=false;return;}
   hdrUni.expand=hdrUniforms(hdrProgExpand,['tex']);
@@ -8130,6 +8143,10 @@ function drawSlashTrail(vx,vy){
   slashTrail.forEach(function(t){
     var base=(1-t.t/.24)*.4*(t.ally?.45:1); /* companions read quieter than the champion */
     ctx.save();ctx.translate(t.x-vx,t.y-vy-16);ctx.rotate(t.dir);
+    if(quality!=='low'){ /* UPSCALE P4: bright core line inside the trail */
+      ctx.strokeStyle='rgba(255,252,240,'+(base*.85)+')';ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(0,0,t.range*.96,-t.arc/2,t.arc/2);ctx.stroke();
+    }
     for(var gi=0;gi<3;gi++){ /* three ghost arcs trailing the swing */
       var ga=base*(1-gi*.32),gr=t.range*(.92-gi*.13),goff=-gi*.16;
       ctx.strokeStyle='rgba('+(t.colorRgb||'255,240,200')+','+(gi===0?ga:ga*.75)+')';
@@ -10773,6 +10790,14 @@ function drawSlash(vx,vy){
   ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,_wr,a0,a1);ctx.closePath();ctx.fill();
   ctx.strokeStyle='rgba(255,252,240,'+(.9*(1-k))+')';ctx.lineWidth=3.5;
   ctx.beginPath();ctx.arc(0,0,_wr*.92,a0,a1);ctx.stroke();
+  /* UPSCALE P4: crescent rim — a second, wider, softer arc just inside
+     the edge so the swing reads as a blade of light with depth */
+  if(quality!=='low'){
+    ctx.strokeStyle='rgba('+_wc+','+(.38*(1-k))+')';ctx.lineWidth=9;
+    ctx.beginPath();ctx.arc(0,0,_wr*.8,a0+.06,a1-.06);ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,'+(.55*(1-k))+')';ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.arc(0,0,_wr*.97,a0,a1);ctx.stroke();
+  }
   /* blade glint flash at slash apex */
   var apex=Math.sin(clamp(k,0,1)*Math.PI);
   if(apex>.55){
@@ -11757,6 +11782,17 @@ function draw(){
   // projectiles
   projectiles.forEach(function(pr){
     var x=pr.x-vx,y=pr.y-vy-16;
+    /* UPSCALE P4: magic comet tail — tapered streak behind the bolt,
+       white core inside the coloured sheath */
+    if(quality!=='low'&&(pr.vx||pr.vy)){
+      var ps3=Math.sqrt(pr.vx*pr.vx+pr.vy*pr.vy)||1,ptl=Math.min(64,ps3*.085);
+      ctx.lineCap='round';
+      ctx.strokeStyle='rgba('+(pr.friendly?'255,190,80':'255,90,90')+',.5)';
+      ctx.lineWidth=pr.r*1.15;ctx.beginPath();
+      ctx.moveTo(x-pr.vx/ps3*ptl,y-pr.vy/ps3*ptl);ctx.lineTo(x,y);ctx.stroke();
+      ctx.strokeStyle='rgba(255,250,235,.85)';ctx.lineWidth=Math.max(1.4,pr.r*.42);
+      ctx.beginPath();ctx.moveTo(x-pr.vx/ps3*ptl*.55,y-pr.vy/ps3*ptl*.55);ctx.lineTo(x,y);ctx.stroke();
+    }
     drawGlow(x,y,pr.r*1.8,pr.friendly?'255,215,106':'255,107,107',.95);
     ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x,y,pr.r*.55,0,Math.PI*2);ctx.fill();
   });
@@ -11834,9 +11870,25 @@ function draw(){
       ctx.beginPath();ctx.arc(p.x-vx,p.y-vy,1.9,0,Math.PI*2);ctx.fill();
       ctx.globalAlpha=1;
     }else{
-      ctx.globalAlpha=a;ctx.fillStyle=p.color;
-      ctx.beginPath();ctx.arc(p.x-vx,p.y-vy,p.size*a+1,0,Math.PI*2);ctx.fill();
-      ctx.globalAlpha=1;
+      /* UPSCALE P4: fast hit-sparks render as tapered streaks along
+         their velocity with a white-hot head — impacts read as
+         energy, not confetti dots. Slow motes stay soft dots. */
+      var pc2=p.color||p.c||'#fff';
+      if(p.spark&&quality!=='low'){
+        var sp2=Math.sqrt((p.vx||0)*(p.vx||0)+(p.vy||0)*(p.vy||0))||1;
+        var tl=Math.min(26,sp2*.055)*a;
+        ctx.globalAlpha=a;ctx.strokeStyle=pc2;ctx.lineWidth=Math.max(1.2,p.size*.55*a);
+        ctx.lineCap='round';ctx.beginPath();
+        ctx.moveTo(p.x-vx-p.vx/sp2*tl,p.y-vy-p.vy/sp2*tl);
+        ctx.lineTo(p.x-vx,p.y-vy);ctx.stroke();
+        ctx.fillStyle='rgba(255,252,240,'+(a*.9)+')';
+        ctx.beginPath();ctx.arc(p.x-vx,p.y-vy,Math.max(1,p.size*.34*a),0,Math.PI*2);ctx.fill();
+        ctx.globalAlpha=1;
+      }else{
+        ctx.globalAlpha=a;ctx.fillStyle=pc2;
+        ctx.beginPath();ctx.arc(p.x-vx,p.y-vy,p.size*a+1,0,Math.PI*2);ctx.fill();
+        ctx.globalAlpha=1;
+      }
     }
   });
   drawDecor(vx,vy,true);
@@ -12008,7 +12060,7 @@ function draw(){
         ctx.textAlign='center';
         ctx.lineWidth=3.4;ctx.strokeStyle='rgba(0,0,0,.88)';ctx.lineJoin='round';
         ctx.strokeText(f.text,f.x-vx,f.y-vy); /* outline, not shadowBlur */
-        ctx.fillStyle=f.color;ctx.fillText(f.text,f.x-vx,f.y-vy);
+        ctx.fillStyle=f.color||f.c||'#fff';ctx.fillText(f.text,f.x-vx,f.y-vy);
         ctx.globalAlpha=1;ctx.textAlign='left';
       });
       drawTutMarker(vx,vy);
@@ -22886,6 +22938,15 @@ requestAnimationFrame(frame);
       font-size:11.5px;padding:0;background:rgba(5,8,14,.55)}
     #rpgRoot.hudMini-map #rpgMapWrap{width:56px;height:38px}
   }
+  /* UPSCALE P4: glossed bars, richer chips — same HUD, better material */
+  .rpgBar{box-shadow:inset 0 2px 5px rgba(0,0,0,.8),0 3px 10px rgba(0,0,0,.6)}
+  .rpgBar i{background-image:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,.06) 48%,rgba(0,0,0,.18))}
+  #rpgHp i{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 50%),linear-gradient(90deg,#7d1414,#c92a22 55%,#f0644a)}
+  #rpgXp i{background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0) 50%),linear-gradient(90deg,#6d4fc2,#a78bfa,#e2d4ff)}
+  .rpgMini{background:linear-gradient(180deg,rgba(42,36,24,.92),rgba(14,12,10,.92));
+    box-shadow:inset 0 1px 0 rgba(255,233,168,.3),0 6px 18px rgba(0,0,0,.55)}
+  #rpgTracker{box-shadow:inset 0 1px 0 rgba(255,200,140,.18),0 8px 24px rgba(0,0,0,.55)}
+  #rpgToast .t{box-shadow:inset 0 1px 0 rgba(247,236,208,.2),0 8px 22px rgba(0,0,0,.6)}
 </style>
 <div id="rpgRoot" class="hidden" role="dialog" aria-label="RPG mode: Emberfall Fields">
   <canvas id="rpgCanvas"></canvas>
@@ -24984,17 +25045,26 @@ function drawOuterGround(vx,vy,vx2,vy2){
 
 /* ---------------- fx helpers ---------------- */
 function burst(x,y,n,cols,spd,life,size,grav){
+  /* UPSCALE P4: this definition shadows The Siege's burst() (shared
+     global scope) — it now speaks both dialects: a colour string or an
+     array, and stamps c AND color so Siege hit-bursts render in their
+     intended colour instead of a stale fillStyle. Fast sparks flagged
+     for streak rendering. */
+  if(typeof cols==='string')cols=[cols];
   var cap=quality==='low'?220:quality==='medium'?420:650;
   for(var i=0;i<n&&particles.length<cap;i++){
     var a=Math.random()*6.28,s=spd*(.25+Math.random()*.95);
+    var col=cols[(Math.random()*cols.length)|0];
     particles.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-spd*.35,
       t:0,life:life*(.5+Math.random()*.8),size:size*(.6+Math.random()*.9),
-      c:cols[(Math.random()*cols.length)|0],grav:grav===undefined?340:grav,rot:Math.random()*6.28});
+      c:col,color:col,spark:s>230,grav:grav===undefined?340:grav,rot:Math.random()*6.28});
   }
 }
 function floater(x,y,text,c,big){
+  /* UPSCALE P4: shadows The Siege's floater() too — stamp color as
+     well as c so Siege damage numbers keep their intended colour. */
   if(floaters.length>42)floaters.shift();
-  floaters.push({x:x,y:y,text:text,c:c||'#fff',t:0,big:!!big});
+  floaters.push({x:x,y:y,text:text,c:c||'#fff',color:c||'#fff',t:0,big:!!big});
 }
 function toast(html,cls){
   var box=$('rpgToast');if(!box)return;
@@ -26222,11 +26292,21 @@ function render(){
   drawGrass(vx,vy,vx2,vy2,true);
   /* particles */
   for(i2=0;i2<particles.length;i2++){var p=particles[i2];
-    ctx.globalAlpha=clamp(1-p.t/p.life,0,1);
-    ctx.fillStyle=p.c;
+    var pa4=clamp(1-p.t/p.life,0,1);
+    ctx.globalAlpha=pa4;
     var px=w2sX(p.x),py=w2sY(p.y),ps=p.size*cam.scale;
-    ctx.save();ctx.translate(px,py);ctx.rotate(p.rot+p.t*7);
-    ctx.fillRect(-ps/2,-ps/4,ps,ps/2);ctx.restore();
+    /* UPSCALE P4: fast sparks streak along velocity, white-hot head */
+    if(p.spark&&quality!=='low'){
+      var pv=Math.sqrt(p.vx*p.vx+p.vy*p.vy)||1,pt2=Math.min(24,pv*.05)*pa4*cam.scale;
+      ctx.strokeStyle=p.c;ctx.lineWidth=Math.max(1.1,ps*.5);ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(px-p.vx/pv*pt2,py-p.vy/pv*pt2);ctx.lineTo(px,py);ctx.stroke();
+      ctx.fillStyle='rgba(255,252,240,'+(pa4*.9)+')';
+      ctx.beginPath();ctx.arc(px,py,Math.max(.9,ps*.3),0,6.29);ctx.fill();
+    }else{
+      ctx.fillStyle=p.c;
+      ctx.save();ctx.translate(px,py);ctx.rotate(p.rot+p.t*7);
+      ctx.fillRect(-ps/2,-ps/4,ps,ps/2);ctx.restore();
+    }
   }
   ctx.globalAlpha=1;
   /* tracers: gunfire & volt arcs — bright core, fast fade */
@@ -26643,7 +26723,13 @@ function drawCampfire(){
     ctx.globalAlpha=1;
   }
   var fl=1+Math.sin(time*7)*.09+Math.sin(time*13.7)*.05; /* flame sway, slowed: the 23Hz term strobed */
-  [['rgba(255,110,40,.85)',26,52],['rgba(255,170,60,.9)',18,40],['rgba(255,225,150,.95)',10,26]]
+  if(quality!=='low'){ /* UPSCALE P4: warm halo breathing behind the flame */
+    var hg=ctx.createRadialGradient(x,y-18*s,4,x,y-18*s,86*s);
+    hg.addColorStop(0,'rgba(255,160,60,'+(.30+Math.sin(time*5.3)*.05)+')');
+    hg.addColorStop(1,'rgba(255,120,40,0)');
+    ctx.fillStyle=hg;ctx.beginPath();ctx.arc(x,y-18*s,86*s,0,6.29);ctx.fill();
+  }
+  [['rgba(255,110,40,.85)',26,52],['rgba(255,170,60,.9)',18,40],['rgba(255,225,150,.95)',10,26],['rgba(255,252,235,.95)',5,15]]
   .forEach(function(L){
     ctx.fillStyle=L[0];ctx.beginPath();
     ctx.moveTo(x-L[1]*s,y);
@@ -27724,7 +27810,19 @@ function drawPlayer(){
     grad.addColorStop(.78,P.riposte>0?'rgba(255,215,106,.5)':'rgba(205,228,255,.4)');
     grad.addColorStop(1,'rgba(255,255,255,0)');
     ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(0,0);
-    ctx.arc(0,0,118*s,Math.min(a0,cur),Math.max(a0,cur));ctx.closePath();ctx.fill();ctx.restore();
+    ctx.arc(0,0,118*s,Math.min(a0,cur),Math.max(a0,cur));ctx.closePath();ctx.fill();
+    /* UPSCALE P4: white-hot leading edge + soft crescent behind it —
+       the blade's cutting line, fading as the swing completes */
+    if(quality!=='low'){
+      var la=Math.min(a0,cur),lb=Math.max(a0,cur);
+      ctx.strokeStyle='rgba(255,252,240,'+(.85*(1-prog*.7))+')';
+      ctx.lineWidth=3*s;ctx.lineCap='round';
+      ctx.beginPath();ctx.arc(0,0,112*s,dir>0?lb-.5:la,dir>0?lb:la+.5);ctx.stroke();
+      ctx.strokeStyle=(P.riposte>0?'rgba(255,215,106,':'rgba(170,210,255,')+(.34*(1-prog))+')';
+      ctx.lineWidth=8*s;
+      ctx.beginPath();ctx.arc(0,0,100*s,la+.08,lb-.08);ctx.stroke();
+    }
+    ctx.restore();
   }
   var flash=P.flash>0;
   var GV=gearVis(); /* RPG3: the hero wears the equipped wardrobe */
@@ -29193,6 +29291,17 @@ function drawWeatherFx(vx,vy,vx2,vy2){
       else{ctx.moveTo(px,py);ctx.lineTo(px-3,py+(isSleet?7:13)*cam.scale)}
     }
     if(isSnow)ctx.fill();else ctx.stroke();
+    /* UPSCALE P4: bright heads on rain streaks / glinting snow —
+       second cheap pass, same batched path count */
+    if(quality!=='low'){
+      ctx.strokeStyle='rgba(235,248,255,.75)';ctx.fillStyle='rgba(255,255,255,.95)';
+      ctx.lineWidth=1.1;ctx.beginPath();
+      for(var j2=0;j2<wxParts.length;j2+=2){var wp2=wxParts[j2];
+        var qx=w2sX(wp2.x),qy=w2sY(wp2.y);
+        if(isSnow){ctx.fillRect(qx,qy,1.6,1.6)}
+        else{ctx.moveTo(qx,qy);ctx.lineTo(qx-1,qy+5*cam.scale)}}
+      if(isSnow)ctx.fill();else ctx.stroke();
+    }
   }
   /* breath puffs in the cold */
   if((wxState==='snow'||wxState==='sleet'||dayPhase().dark>.7)&&Math.random()<.02){
