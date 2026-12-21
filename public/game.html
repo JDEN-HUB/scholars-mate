@@ -322,6 +322,9 @@
   .volRow{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:8px 0 2px;font-size:12.5px;color:#d8c690}
   .volRow label{display:flex;align-items:center;gap:5px}
   .volRow input[type=range]{width:86px;accent-color:#e8c15a}
+  .buildVer{margin:2px 0 0;font-size:12px;font-weight:800;letter-spacing:.08em;color:#e8c15a;text-align:center}
+  .buildVer .qbtn{margin-left:8px;min-height:32px;padding:3px 12px;font-size:12px}
+  #audioState{font-size:12px;color:#b9ac84}
   #advShow.unread{box-shadow:0 0 0 3px #e5484d,0 8px 22px rgba(0,0,0,.6)}
   #chatBtn.hidden,#tutSkip.hidden,#objSheet.hidden,#chatPanel.hidden,#promoBtn.hidden{display:none!important}
   #promoBtn{position:fixed;z-index:16;left:8px;top:224px;min-height:40px;padding:5px 13px;border-radius:999px;border:1.5px solid #ffd76a;background:rgba(74,56,8,.92);color:#ffe9a8;font:800 13px Manrope,system-ui,sans-serif;cursor:pointer}
@@ -391,6 +394,7 @@
   <div class="panel">
     <h1>Scholar's Mate</h1>
     <p class="sub">A chess kingdom hack-and-slash</p>
+    <p class="buildVer"><span id="buildVer">v2026.12.20-audio2</span><button class="qbtn" id="menuTestBtn" type="button">&#9654; Test sound</button></p>
     <p class="story">You are White's champion — but not alone. Your <b>three hero companions</b> fight beside you with the same piece-pattern brains as the enemy, and <b>creep waves march three lanes</b> between the castles, clashing under <b>towers, barracks, shrines and gates</b> that both teams attack and defend. Black fields far more pieces than you; your team holds the lanes, <i>you</i> tip them. Capture districts for buffs, destroy his barracks, and bring down <b>both guard towers and the Black Queen</b> to break the King's shield and gate — then checkmate the King — and don't let your own castle fall.</p>
     <div class="idrow">
       <div class="idfield">
@@ -492,6 +496,12 @@
       <button class="qbtn" id="tutReplayBtn">Replay tutorial</button>
     </div>
     <div class="volRow" id="volRow"></div>
+    <div class="qrow"><span>Sound</span>
+      <button class="qbtn" id="testSoundBtn" type="button">&#9654; Test sound</button>
+      <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
+      <span id="audioState"></span>
+    </div>
+    <p class="buildVer" id="pauseVer">v2026.12.20-audio2</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -562,7 +572,7 @@ var goreMode='full',tiltShiftOn=true,reduceMotion=false;
 /* Phase 2a identity + world seed (persisted in settings; seed also shown in pause/end) */
 var charName='',plateMode='all',showMyName=true,mapMode='kingdom',savedSeed='',fovSet='wide',customZoom=1,_fovSaved=false;
 var tutorialOn=true,tutorialDone=false,tutorialStepSaved=0;
-var volSet={master:.9,music:.5,sfx:.9,amb:.65,ui:.7,bishop:.8};
+var volSet={master:1,music:.45,sfx:1,amb:.9,ui:.8,bishop:.85}; /* audio2: loud defaults, phone-first */
 var voicesOn=true; /* Queen/King/companion voices (pause toggle) */
 var shakeAmt=1,advisorVerbosity='alerts',savedQuality=null,lastHitStopAt=-9,riverDeaths=0,promoZoomT=0,bossQueue=[];
 var SETTINGS_KEY='scholarsMate.settings.v1';
@@ -592,6 +602,10 @@ function loadSettings(){
     if(typeof o.tutorialStep==='number')tutorialStepSaved=Math.max(0,Math.min(8,Math.floor(o.tutorialStep)));
     if(typeof o.voices==='boolean')voicesOn=o.voices;
     if(o.vol&&typeof o.vol==='object')Object.keys(volSet).forEach(function(k){if(typeof o.vol[k]==='number')volSet[k]=Math.max(0,Math.min(1,o.vol[k]));});
+    /* audio2: a saved master/sfx/amb at ~0 is the silent-phone bug, not a choice — restore loud defaults */
+    if(volSet.master<=.02)volSet.master=1;
+    if(volSet.sfx<=.02)volSet.sfx=1;
+    if(volSet.amb<=.02)volSet.amb=.9;
     if(typeof o.seed==='string')savedSeed=o.seed.slice(0,18);
     if(o.qualityManual&&(o.quality==='high'||o.quality==='medium'||o.quality==='low')){
       savedQuality=o.quality;qualityManual=true;}
@@ -1104,15 +1118,70 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
+var BUILD_VER='v2026.12.20-audio2';
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
-var AU_SCALE={master:.89,music:.62,sfx:.92,amb:.5,ui:.64,bishop:.69};
+var AU_SCALE={master:1,music:.55,sfx:1.15,amb:.95,ui:.8,bishop:.85}; /* audio2: amb was .5 — birds were buried */
 function audio(){
-  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
-  if(AC&&AC.state==='suspended')AC.resume();
+  if(!AC){
+    try{AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});}
+    catch(e){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e2){}}
+    if(AC){
+      /* Android/Chrome can re-suspend on tab switch, call, or screen lock:
+         note it, and the next tap (listener below) resumes. */
+      AC.onstatechange=function(){syncAudioState();};
+    }
+  }
+  if(AC&&AC.state!=='running'){
+    /* resume() must ride a user gesture; every caller of audio() is one,
+       plus the global pointerdown/touch/key listeners below. The silent
+       buffer kick is the classic unlock for strict mobile browsers. */
+    try{
+      var pr=AC.resume();
+      if(pr&&pr.catch)pr.catch(function(){});
+      var kick=AC.createBufferSource();
+      kick.buffer=AC.createBuffer(1,1,AC.sampleRate);
+      kick.connect(AC.destination);kick.start(0);
+    }catch(e){}
+  }
   if(AC&&!AU)auInit();
   if(AU)auApplyVolumes();
+  syncAudioState();
+}
+/* Unlock on ANY first interaction, and re-resume on every tap if the
+   context ever drops back to suspended/interrupted mid-run. */
+['pointerdown','touchstart','mousedown','keydown','click'].forEach(function(ev){
+  window.addEventListener(ev,function(){
+    if(!AC||AC.state!=='running')audio();
+  },{capture:true,passive:true});
+});
+document.addEventListener('visibilitychange',function(){
+  if(!document.hidden&&AC&&AC.state!=='running')audio();
+});
+function syncAudioState(){
+  var el=document.getElementById('audioState');
+  if(el)el.textContent=AC?('Audio: '+AC.state+(muted?' · muted':'')):'Audio: tap Test sound';
+  syncSoundBtn();
+}
+function syncSoundBtn(){
+  var b=document.getElementById('soundBtn');
+  if(b)b.textContent='Sound: '+(muted?'off':'on');
+}
+/* Pause/menu diagnostic: sword swing -> clash -> shield bash -> birds -> bell,
+   all centred at full gain so a silent result means unlock/volume, not mix. */
+function auTestSound(){
+  if(muted){muted=false;if(typeof auApplyVolumes==='function')auApplyVolumes();}
+  audio();
+  if(!AC||!AU){syncAudioState();return;}
+  AU.last={};AU.repeat={}; /* gates must not swallow the test */
+  var cx=(typeof cam!=='undefined'&&cam)?cam.x:0,cy=(typeof cam!=='undefined'&&cam)?cam.y:0;
+  steelSlash(cx,cy,true);
+  setTimeout(function(){steelClash(cx,cy,1.2);},200);
+  setTimeout(function(){shieldBash(cx,cy,1.25,true);},480);
+  setTimeout(function(){auBird(cx,cy,true);},820);
+  setTimeout(function(){warBell(cx,cy,true);syncAudioState();},1350);
+  syncAudioState();
 }
 function auInit(){
   var comp=AC.createDynamicsCompressor();
@@ -1129,7 +1198,7 @@ function auInit(){
   comp.connect(presence);presence.connect(shelf);shelf.connect(limiter);
   limiter.connect(AC.destination);
   var master=AC.createGain();master.connect(comp);
-  AU={comp:comp,master:master,bus:{},voices:0,prio2:0,stepT:0,birdT:1.2,thunderT:8,hammerT:0,
+  AU={comp:comp,master:master,bus:{},voices:0,prio2:0,stepT:0,birdT:.6,thunderT:8,hammerT:0,
       musicT:0,bar:0,intensity:0,duck:0,ambNodes:null,last:{},repeat:{},
       horseT:2.5,chatterT:4,murmurT:3,placeT:4,voiceCd:0,companionCd:0,
       queenStage:0,kingStage:0,combatT:0,stepSide:1,coinT:0};
@@ -1179,13 +1248,13 @@ function auRelease(prio){return function(){if(!AU)return;
   AU.voices=Math.max(0,AU.voices-1);
   if(prio>1)AU.prio2=Math.max(0,AU.prio2-1);};}
 /* per-sound throttle + anti-machine-gun repeat decay (-3dB per fast repeat) */
-function auGate(key,ms){
+function auGate(key,ms,decay){
   if(!AU)return 0;
   var now=AC.currentTime,last=AU.last[key]||-9;
   if(now-last<ms/1000)return 0;
   var rep=(now-last<.3)?((AU.repeat[key]||0)+1):0;
   AU.repeat[key]=rep;AU.last[key]=now;
-  return Math.pow(.71,Math.min(rep,4));
+  return Math.pow(decay||.82,Math.min(rep,4));
 }
 function auSpatial(x,y){
   if(x===undefined||!P)return {pan:0,gain:1,lp:16000,d:0};
@@ -1288,12 +1357,12 @@ function tone(f,dur,type,vol,slide){
 }
 /* ---- combat Foley: noise-led, midrange body for phone speakers ---- */
 function marbleHit(intensity,x,y){
-  var g=auGate('hit',70);if(!g)return;
+  var g=auGate('hit',55,.85);if(!g)return;
   var v=clamp(intensity||.6,.15,1.4)*g*auVar();
-  auNoise({dur:.07,freq:1350+Math.random()*450,q:.8,vol:.19*v,x:x,y:y,verb:.08,prio:1});
-  auPartial(470*auVar(),.16,.055*v,{x:x,y:y,type:'triangle',verb:.08});
-  auPartial(720*auVar(),.11,.032*v,{x:x,y:y,type:'triangle'});
-  auPartial(128,.14,.085*v,{x:x,y:y,slideTo:68}); /* thump with audible harmonics */
+  auNoise({dur:.07,freq:1350+Math.random()*450,q:.8,vol:.27*v,x:x,y:y,verb:.08,prio:1});
+  auPartial(470*auVar(),.16,.085*v,{x:x,y:y,type:'triangle',verb:.08});
+  auPartial(720*auVar(),.11,.05*v,{x:x,y:y,type:'triangle'});
+  auPartial(128,.14,.12*v,{x:x,y:y,slideTo:68}); /* thump with audible harmonics */
   if(v>.8){ /* crack + stone ticks, no sine shatter */
     for(var i=0;i<4;i++)auNoise({dur:.035,freq:2200+Math.random()*1400,q:1.4,
       vol:.028*v,x:x,y:y,delay:.03+i*.04,verb:.1});
@@ -1303,34 +1372,34 @@ function marbleHit(intensity,x,y){
   if(AU)AU.combatT=2.5;
 }
 function steelSlash(x,y,heavy){
-  var g=auGate('slash',90);if(!g)return;
+  var g=auGate('slash',60,.88);if(!g)return;
   var v=(heavy?1.25:1)*g*auVar();
   /* prominent whoosh: bright sweep + low midrange body a phone can reproduce */
-  auNoise({dur:heavy?.26:.2,freq:2500+Math.random()*500,slideTo:640,q:1.05,
-    vol:.17*v,x:x,y:y,verb:.06,prio:1,attack:.012});
-  auNoise({dur:heavy?.24:.18,freq:920,slideTo:380,q:.8,vol:.085*v,x:x,y:y,attack:.014});
-  auNoise({dur:.1,freq:3600,slideTo:2100,q:2.4,vol:.028*v,x:x,y:y,delay:.02}); /* steel edge */
+  auNoise({dur:heavy?.26:.2,freq:2300+Math.random()*500,slideTo:700,q:1.05,
+    vol:.3*v,x:x,y:y,verb:.06,prio:1,attack:.012});
+  auNoise({dur:heavy?.24:.18,freq:850,slideTo:360,q:.8,vol:.17*v,x:x,y:y,attack:.014});
+  auNoise({dur:.1,freq:3200,slideTo:1900,q:2.4,vol:.05*v,x:x,y:y,delay:.02}); /* steel edge */
   if(AU)AU.combatT=Math.max(AU.combatT,1.2);
 }
 function steelClash(x,y,v){
-  var g=auGate('clash',70);if(!g)return;
+  var g=auGate('clash',55,.88);if(!g)return;
   v=(v||1)*g*auVar();
-  var base=1150+Math.random()*350;
-  auNoise({dur:.06,freq:2700+Math.random()*700,q:2.6,vol:.11*v,x:x,y:y,verb:.1,prio:1});
-  auNoise({dur:.09,freq:950,q:1.1,vol:.09*v,x:x,y:y}); /* midrange body */
+  var base=1050+Math.random()*300;
+  auNoise({dur:.06,freq:2500+Math.random()*700,q:2.6,vol:.2*v,x:x,y:y,verb:.1,prio:1});
+  auNoise({dur:.09,freq:950,q:1.1,vol:.17*v,x:x,y:y}); /* midrange body */
   [1,1.51,2.09].forEach(function(m,i){
-    auPartial(base*m,.2-i*.045,[.05,.034,.02][i]*v,{x:x,y:y,type:'triangle',verb:.12});
+    auPartial(base*m,.2-i*.045,[.09,.06,.035][i]*v,{x:x,y:y,type:'triangle',verb:.12});
   });
   if(AU)AU.combatT=2.5;
 }
 function shieldBash(x,y,v,metal){
-  var g=auGate('bash',110);if(!g)return;
+  var g=auGate('bash',80,.88);if(!g)return;
   v=(v||1)*g*auVar();
-  auNoise({dur:.13,freq:460,ftype:'lowpass',vol:.19*v,x:x,y:y,brown:true,verb:.08,prio:1});
-  auPartial(185*auVar(),.18,.11*v,{x:x,y:y,slideTo:104,type:'triangle'});
-  auNoise({dur:.07,freq:1500,q:1.2,vol:.07*v,x:x,y:y}); /* wood/metal face slap */
-  if(metal!==false)[940,1410].forEach(function(f,i){
-    auPartial(f*auVar(),.26-i*.07,[.042,.026][i]*v,{x:x,y:y,type:'triangle',verb:.14});
+  auNoise({dur:.13,freq:460,ftype:'lowpass',vol:.26*v,x:x,y:y,brown:true,verb:.08,prio:1});
+  auPartial(185*auVar(),.18,.17*v,{x:x,y:y,slideTo:104,type:'triangle'});
+  auNoise({dur:.07,freq:1350,q:1.2,vol:.15*v,x:x,y:y}); /* wood/metal face slap — the part a phone hears */
+  if(metal!==false)[880,1320].forEach(function(f,i){
+    auPartial(f*auVar(),.26-i*.07,[.08,.05][i]*v,{x:x,y:y,type:'triangle',verb:.14});
   });
   if(AU)AU.combatT=2.5;
 }
@@ -1522,10 +1591,10 @@ function auStartAmbience(){
     rain:auLoopNoise(false,1750,'bandpass',.4)
   };
 }
-function auBird(x,y,dawn){
+function auBird(x,y,dawn,volMul){
   /* varied species: chirp pairs, trills, warbles — clearly audible by day */
-  var kind=Math.random(),f0=2300+Math.random()*1300;
-  var vol=(dawn?.062:.05)*auVar();
+  var kind=Math.random(),f0=2100+Math.random()*1200;
+  var vol=(dawn?.16:.14)*(volMul||1)*auVar();
   if(kind<.45){ /* chirp phrase */
     var n=2+Math.floor(Math.random()*3);
     for(var i=0;i<n;i++){
@@ -1546,7 +1615,7 @@ function auBird(x,y,dawn){
 }
 function auScatterFlutter(x,y){
   for(var i=0;i<5;i++)auNoise({dur:.05,freq:2100+Math.random()*600,q:1.2,
-    vol:.03,x:x,y:y,delay:i*.07,bus:'amb'});
+    vol:.06,x:x,y:y,delay:i*.07,bus:'amb'});
   auBird(x,y,false);
 }
 function auGrunt(x,y,white){
@@ -1639,20 +1708,22 @@ function audioTick(dt){
     AU.ambNodes.wind.g.gain.setTargetAtTime(Math.max(0,windV),t,.6);
     AU.ambNodes.wind.f.frequency.setTargetAtTime(260+Math.abs(ENV.wind.x)*3.2,t,.6);
     AU.ambNodes.rain.g.gain.setTargetAtTime(rainV,t,.5);
-    /* birds: dawn chorus, clear daytime song, scatter in combat/storm */
+    /* birds: frequent dawn chorus + daytime song, close enough to hear;
+       heavy combat only dims them, a siege scatters them briefly */
     AU.birdT-=dt;
     if(AU.birdT<=0){
-      var dawn=ENV.sunElev>.04&&ENV.sunElev<.5;
-      AU.birdT=dawn?1.4+Math.random()*2.4:2.2+Math.random()*3.8;
+      var dawn=ENV.sunElev>.03&&ENV.sunElev<.5;
+      AU.birdT=dawn?.9+Math.random()*1.6:1.3+Math.random()*2.4;
       var stormy=ENV.weather==='storm'||(ENV.rain||0)>.55;
-      if(ENV.sunElev>.05&&!stormy){
-        if(AU.intensity>.5||AU.combatT>1.6){
-          if(Math.random()<.35)auScatterFlutter(P.x+(Math.random()*500-250),P.y-220);
-          AU.birdT=5+Math.random()*5; /* they go quiet while steel rings */
+      if(ENV.sunElev>.03&&!stormy){
+        if(AU.intensity>.72&&AU.combatT>2){
+          if(Math.random()<.5)auScatterFlutter(P.x+(Math.random()*420-210),P.y-200);
+          AU.birdT=3+Math.random()*3;
         }else{
-          auBird(P.x+(Math.random()*640-320),P.y+(Math.random()*520-320),dawn);
-          if(dawn&&Math.random()<.55) /* answering bird across the field */
-            auBird(P.x+(Math.random()*700-350),P.y+(Math.random()*500-300),true);
+          var birdMul=(AU.intensity>.5||AU.combatT>0)?.55:1;
+          auBird(P.x+(Math.random()*560-280),P.y+(Math.random()*440-260),dawn,birdMul);
+          if(Math.random()<(dawn?.55:.3)) /* answering bird across the field */
+            auBird(P.x+(Math.random()*620-310),P.y+(Math.random()*460-280),dawn,birdMul);
         }
       }
     }
@@ -2611,7 +2682,7 @@ function executeSlash(w){
         e.frozenT=0;floater(e.x,e.y-e.r*2.4,'SHATTERSTEP','#9fd8ff',true);
         damageEnemy(e,60*playerDmgMul(),Math.sign(e.x-P.x)||1,0,300,P,{proc:false});}});}
   P.slashAnim=.18;P.slashDir=w.dir;P.face=P.slashDir;
-  sfx.slash();
+  steelSlash(P.x,P.y,step===2||P.cls==='knight'); /* swing on EVERY slash */
   var range=P.range,arc=P.arc,knock=P.cls==='knight'?340:190;
   var dmg=P.dmg*playerDmgMul()*fr.mul[step]*(dashStrike?1.4:1);
   if(dashStrike){
@@ -2640,6 +2711,7 @@ function executeSlash(w){
   /* commitment curve: brief lunge into the swing */
   P.vx+=Math.cos(P.slashDir)*(finisher?150:95);P.vy+=Math.sin(P.slashDir)*(finisher?150:95);
   var hitAny=playerHitArea(P.x,P.y,range,dmg,knock,P.slashDir,arc,'slash');
+  if(hitAny)steelClash(P.x,P.y,finisher?1.3:1.05); /* clash on EVERY connect */
   if(hitAny){hitTickT=.12;cam.shake=Math.max(cam.shake,finisher?4.5:2.5);
     var _n=performance.now();if(_n-lastSlashHaptic>90){lastSlashHaptic=_n;buzz(finisher?22:10);}}
 }
@@ -12133,7 +12205,7 @@ window.addEventListener('keydown',function(ev){
   if(bossCard&&state==='playing')bossCard.t=Math.max(bossCard.t,2.45); /* any key skips the card */
   if(k==='arrowup')keys.w=true;if(k==='arrowdown')keys.s=true;
   if(k==='arrowleft')keys.a=true;if(k==='arrowright')keys.d=true;
-  if(k==='m'){muted=!muted;if(muted&&typeof auStopVoices==='function')auStopVoices();if(typeof auApplyVolumes==='function')auApplyVolumes();if(P)floater(P.x,P.y-70,muted?'Muted':'Sound on','#f7ecd0');}
+  if(k==='m'){muted=!muted;if(muted&&typeof auStopVoices==='function')auStopVoices();if(typeof auApplyVolumes==='function')auApplyVolumes();if(P)floater(P.x,P.y-70,muted?'Muted':'Sound on','#f7ecd0');if(typeof syncAudioState==='function')syncAudioState();}
   if(k==='b'&&ev.shiftKey&&(state==='playing'||state==='paused'||state==='draft')){
     advisor.hidden=!advisor.hidden;showAdvisor(true);return;
   }
@@ -12945,6 +13017,34 @@ if(tutReplayBtn)tutReplayBtn.onclick=function(){
     };
     row.appendChild(lab);
   });
+})();
+/* audio2 wiring: test sound (menu + pause), pause sound toggle, stamps */
+(function wireAudioUI(){
+  var bv=document.getElementById('buildVer');if(bv)bv.textContent=BUILD_VER;
+  var pv=document.getElementById('pauseVer');if(pv)pv.textContent=BUILD_VER;
+  ['menuTestBtn','testSoundBtn'].forEach(function(id){
+    var b=document.getElementById(id);if(!b)return;
+    b.addEventListener('pointerdown',function(){audio();});
+    b.onclick=function(){
+      auTestSound();buzz(10);
+      var old=b.innerHTML;b.innerHTML='&#9654; Playing\u2026';
+      setTimeout(function(){b.innerHTML=old;},2100);
+    };
+  });
+  var sb=document.getElementById('soundBtn');
+  if(sb)sb.onclick=function(){
+    muted=!muted;audio();
+    if(muted&&typeof auStopVoices==='function')auStopVoices();
+    if(typeof auApplyVolumes==='function')auApplyVolumes();
+    syncAudioState();buzz(10);
+    if(!muted)auTestSound();
+  };
+  /* Begin unlocks on pointerdown, before the click that builds the world */
+  var st=document.getElementById('startBtn');
+  if(st)st.addEventListener('pointerdown',function(){audio();});
+  var ag=document.getElementById('againBtn');
+  if(ag)ag.addEventListener('pointerdown',function(){audio();});
+  syncAudioState();
 })();
 var shakeRange=document.getElementById('shakeRange');
 if(shakeRange)shakeRange.oninput=function(){

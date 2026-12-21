@@ -58,7 +58,7 @@ const server = http.createServer((req, res) => {
   fs.readFile(full, (err, data) => {
     if (err) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found'); }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(full)] || 'application/octet-stream',
-      'Cache-Control': file.endsWith('.html') ? 'no-cache' : 'public, max-age=3600' });
+      'Cache-Control': file.endsWith('.html') ? 'no-store, no-cache, must-revalidate' : 'public, max-age=3600' });
     res.end(data);
   });
 });
