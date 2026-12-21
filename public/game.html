@@ -442,7 +442,7 @@
   .acc>summary::-webkit-details-marker{display:none}
   .acc>summary:after{content:"▸";font-size:16px;color:#e8c15a}
   .acc[open]>summary:after{content:"▾"}
-  body:not(.phone) details.acc>summary{display:none!important}
+  body:not(.phone) #pauseOv details.acc>summary{display:none!important}
   body:not(.phone) .acc{margin-top:0}
   body.phone h1{font-size:36px}
   body.phone .buildVer{font-size:12px}
@@ -790,6 +790,16 @@
   body.phone .tutWhy{font-size:13px}
   body.phone.landscape #tutBanner{width:min(520px,calc(100vw - 190px))}
 
+
+  /* ===== OWNER PASS: SIMPLE MENU — title, two doors, nothing else ===== */
+  #menu .story,#menu .msChips,#menu #quickStart,#menu .how,#menu .buildVer,
+  #menu .fsRow,#menu #rotateHint{display:none!important}
+  #menu .card p,#menu .card .companions,#menu .card .statbar,#menu .card .sig{display:none!important}
+  #menu .classes{gap:8px;margin:12px 0 2px}
+  #menu .card{padding:10px 6px 8px}
+  .menuSection{padding:16px 16px 14px;margin:16px auto 4px}
+  .menuSection .big{margin-top:10px}
+  #objSheet{max-height:30vh!important}
 </style>
 </head>
 <body>
@@ -875,6 +885,8 @@
     <section class="menuSection msCampaign">
     <div class="msHead"><span class="msTag">CAMPAIGN</span><h2>The Chess Kingdom</h2><p>Three lanes. One King. Your move.</p></div>
     <p class="story">You are White's champion, fighting beside <b>three hero companions</b> while creep waves clash down three lanes. Bring down the <b>Black Queen and both guard towers</b> to break the King's shield — then checkmate him before your own castle falls.</p>
+    <button class="big" id="campDoor" type="button">Play the Campaign</button>
+    <div id="campSetup" class="hidden">
     <details class="acc" id="idAcc"><summary>Name &amp; world seed</summary>
     <div class="idrow">
       <div class="idfield">
@@ -911,6 +923,7 @@
     </div>
     </details>
     <button class="big" id="startBtn">Begin the Campaign</button>
+    </div>
     </section>
     <section class="menuSection msRpg">
     <div class="msHead"><span class="msTag">RPG</span><h2>Emberfall Fields</h2><p>One hero. An endless frontier. Every weapon a prize.</p></div>
@@ -943,7 +956,7 @@
       <span id="qNote">auto-degrades if fps drops</span>
     </div>
     </details>
-    <p id="rotateHint">↻ Landscape gives you the widest view of the board.<button id="rotateOk">Got it</button></p>
+    <p id="rotateHint">Portrait or landscape — play however you hold your phone.<button id="rotateOk">Got it</button></p>
     <details class="acc" id="howAcc"><summary>How to play</summary>
     <p id="touchHow"><b>Move:</b> left thumb — the joystick appears where it lands. <b>Slash:</b> hold to attack; you auto-face the nearest enemy. <b>Dash:</b> 2 charges, invincible in the middle of the dash. <b>CHECK</b> appears above Slash when your ultimate is ready. <b>Orders</b> opens team stance (Follow / Push / Defend), Ping, Build and Recall. The <b>tracker (top-left)</b> always shows your next job, the King-shield checklist, and a gold arrow to the target — tap it for detail. Push lanes with your creep wave: towers shoot creeps first. Claim new land with a <b>Forward Banner</b> (Build → Support), then build on the gold ground inside the ring. Slash <b>trees</b> for Timber, <b>rocks and enemy structures</b> for Marble, raid <b>villages</b> for all three. The <b>river is bridge-only</b> — cross at the pale ticks on the minimap. <b>Pinch</b> two fingers on empty board to zoom (up to 200%). Weapons and items drop from fights and harvests — walk over them to collect; everything you own lives in your <b>Bag</b> (left rail, no carry limit), with 4 quick slots. Stuck? Tap the <b>Bishop</b> or <b>Chat</b> and type an order like “push mid”. <b>Co-op:</b> Host Co-op on the menu gives a room code; your friend joins with it and plays as a hero companion.</p>
     </details>
@@ -1158,7 +1171,7 @@ function saveSettings(){
 }
 loadSettings();
 var caSpike=0,desatPulse=0,hitStopT=0,slowMoT=0,trauma=0,hitTickT=0,bossCard=null;
-var dmgVin={a:0,ang:0},exposureSmooth=1.05;
+var dmgVin={a:0,ang:0},exposureSmooth=1.16;
 function isPhone(){return Math.min(VW,VH)<=560;}
 function buzz(pat){if(hapticsOn&&navigator.vibrate){try{navigator.vibrate(pat);}catch(e){}}}
 /* graphics quality: high = full WebGL shader pass, medium = lighter shader, low = plain canvas.
@@ -1167,8 +1180,9 @@ function buzz(pat){if(hapticsOn&&navigator.vibrate){try{navigator.vibrate(pat);}
 var quality='high',qualityManual=qualityManual||false,fpsEMA=60,lowFpsT=0,hiFpsT=0,dynScale=1,lastQualityChange=0;
 function qualityDPR(){var d=window.devicePixelRatio||1;
   if(PHONE)return (quality==='high'?Math.min(d,2):quality==='medium'?Math.min(d,1.5):Math.min(d,1.25))*dynScale;
-  return dynScale; /* desktop world canvas capped at 1.0x CSS pixels (x dynamic scale);
-                      the HUD canvas stays at native DPR so text remains crisp */}
+  return (quality==='high'?Math.min(d,1.75):quality==='medium'?Math.min(d,1.3):1)*dynScale;
+  /* desktop world canvas supersampled per tier (was a flat 1.0x — soft on
+     retina); the HUD canvas stays at native DPR so text remains crisp */}
 function resize(){
   VW=window.innerWidth;VH=window.innerHeight;
   PHONE=isPhone();LANDSCAPE=VW>VH;
@@ -1635,7 +1649,7 @@ function renderShader(now){
   GL.texImage2D(GL.TEXTURE_2D,0,GL.RGBA,GL.RGBA,GL.UNSIGNED_BYTE,cv);
   var amb=ENV?ENV.ambient:.8,wet=ENV?ENV.wetness:0;
   var tod=ENV?ENV.timeOfDay:7;
-  var expT=tod<8?1.05:tod<16?0.98:tod<20?1.05:1.16; /* dawn ~1.05: crisp, ivory never clips */
+  var expT=tod<8?1.16:tod<16?1.09:tod<20?1.16:1.27; /* lifted a full step: phones read dark */
   exposureSmooth+=(expT-exposureSmooth)*(1-Math.pow(.985,frameDt*60)); /* eye-adaptation lag */
   var combat=0;
   if(P&&typeof enemies!=='undefined')for(var ei=0;ei<enemies.length;ei++){var ee=enemies[ei];
@@ -3796,7 +3810,7 @@ function damagePlayer(amount,srcX,srcY,attacker){
     }
   }
   floater(P.x,P.y-44,'-'+Math.round(amount),'#ff8a8a');
-  if(srcX!==undefined){var a=Math.atan2(P.y-srcY,P.x-srcX);P.vx+=Math.cos(a)*260;P.vy+=Math.sin(a)*260;}
+  if(srcX!==undefined){var a=Math.atan2(P.y-srcY,P.x-srcX);P.vx+=Math.cos(a)*120;P.vy+=Math.sin(a)*120;}
   if(P.hp<=0)startPlayerDeath();
 }
 
@@ -3849,7 +3863,7 @@ function damageEnemy(e,amount,dirX,dirY,knock,attacker,opts){
   if(dist(e.x,e.y,cam.x,cam.y)<900){burst(e.x,e.y,6,'#2b2b33',170,.4,4);
     burst(e.x,e.y-16,5,'#ffe9a8',300,.22,2.4); /* sparks off marble */}
   goreOnHit(e,amount,dirX,dirY,beforeHp);
-  var kb=(knock||160)*(1-e.poise);
+  var kb=Math.min(120,(knock||160)*.38)*(1-e.poise); /* owner: no more flinging — a firm shove, capped */
   e.vx+=dirX*kb;e.vy+=dirY*kb;
   if(!e.alert)alertCamp(e);
   if(attacker&&attacker!==P&&foeValid(attacker)&&e.role!=='creep')e.foe=attacker;
@@ -4117,6 +4131,16 @@ function collide(e){
       else{e.x=cx+ddx/dd*rad;e.y=cy+ddy/dd*rad;}
     }}
   resolveRiver(e); /* river law last: walls/obstacles never push a unit into the water */
+}
+/* Swept move: dash/charge/leap travel in small steps with collide() at
+   each step, so a fast move can NEVER tunnel through a wall, the sealed
+   castle gate, a gatehouse or a door. Borders are borders. */
+function sweptMove(e,x0,y0,x1,y1){
+  var dx=x1-x0,dy=y1-y0,d=Math.sqrt(dx*dx+dy*dy);
+  var steps=Math.max(1,Math.ceil(d/9));
+  for(var i=1;i<=steps;i++){e.x=x0+dx*i/steps;e.y=y0+dy*i/steps;collide(e);
+    /* if collide pushed us back hard, the border said no: stop there */
+    if(Math.abs(e.x-(x0+dx*i/steps))>10||Math.abs(e.y-(y0+dy*i/steps))>10)break;}
 }
 
 var touchMode=false,joy={active:false,id:null,ox:0,oy:0,dx:0,dy:0},touchAtk=false;
@@ -4577,7 +4601,7 @@ function updatePlayer(dt){
   if(P.leap){
     var L=P.leap;L.t+=dt;var k=clamp(L.t/L.dur,0,1);
     P.x=lerp(L.sx,L.tx,k);P.y=lerp(L.sy,L.ty,k);P.squash=Math.sin(k*Math.PI);
-    if(k>=1){var wasMeteor=!!L.meteor; /* capture BEFORE nulling the leap: the CHECK meteor branch was dead code */
+    if(k>=1){collide(P);var wasMeteor=!!L.meteor; /* capture BEFORE nulling the leap: the CHECK meteor branch was dead code */
       P.leap=null;P.squash=-.35;sfx.slam();cam.shake=Math.max(cam.shake,wasMeteor?11:7);
       burst(P.x,P.y,wasMeteor?52:26,wasMeteor?'#ff9a4a':'#d8c690',wasMeteor?420:280,.5,5);
       particles.push({ring:true,x:P.x,y:P.y,r:16,maxR:wasMeteor?185:125,t:0,life:.3,color:'#f7ecd0'});
@@ -4590,7 +4614,7 @@ function updatePlayer(dt){
   }else if(P.chargeT>0){
     P.chargeT-=dt;
     P.vx=Math.cos(P.chargeDir)*1050;P.vy=Math.sin(P.chargeDir)*1050;
-    P.x+=P.vx*dt;P.y+=P.vy*dt;
+    sweptMove(P,P.x,P.y,P.x+P.vx*dt,P.y+P.vy*dt);
     burst(P.x,P.y,2,'#d8c690',90,.42,4.6); /* rook dust trail */
     if(rng()<.5)addSplat(P.x,P.y+P.r*.7,7);
     enemies.forEach(function(e){if(e.dead||P.chargeHit[e.id])return;
@@ -4606,7 +4630,7 @@ function updatePlayer(dt){
     P.dashT-=dt;
     var dsp=1000; /* 260px over .26s: same distance, calmer dash */
     P.vx=Math.cos(P.dashDir)*dsp;P.vy=Math.sin(P.dashDir)*dsp;
-    P.x+=P.vx*dt;P.y+=P.vy*dt;
+    sweptMove(P,P.x,P.y,P.x+P.vx*dt,P.y+P.vy*dt); /* gates/walls stop a dash cold */
     particles.push({x:P.x,y:P.y,vx:0,vy:0,t:0,life:.28,color:'rgba(247,236,208,.8)',size:P.r*.7,ghost:P.cls});
     collide(P);
   }else{
@@ -6250,7 +6274,7 @@ function damageAlly(a,amount,dirX,dirY,knock,attacker){
   if(dist(a.x,a.y,cam.x,cam.y)<800)
     floaterAgg('a'+a.id,a.x+(rng()*16-8),a.y-a.r-16,amount,'#ffb3b3');
   goreOnHit(a,amount,dirX||0,dirY||0,beforeHpA);
-  var kb=(knock||150)*(1-a.poise);
+  var kb=Math.min(110,(knock||150)*.38)*(1-a.poise);
   a.vx+=(dirX||0)*kb;a.vy+=(dirY||0)*kb;
   if(a.hp>0)return;
   a.dead=true;releaseToken(a);a.tele=null;a.leap=null;
@@ -6864,7 +6888,7 @@ function openObjectiveSheet(){
     '<button id="osBishop" type="button">Ask Bishop</button>'+
     '<button id="osClose" type="button">Close</button></div>';
   el.classList.remove('hidden');
-  el.style.cssText='display:block;position:fixed;z-index:19;left:calc(8px + var(--safeL,0px));right:calc(8px + var(--safeR,0px));bottom:calc(10px + var(--safeB,0px));max-height:46vh;overflow-y:auto;background:linear-gradient(165deg,rgba(20,26,18,.97),rgba(8,11,7,.98));border:1.5px solid rgba(232,193,90,.65);border-radius:14px;padding:12px 14px;color:#f3ead2;box-shadow:0 18px 50px rgba(0,0,0,.7);font-size:13.5px;line-height:1.5';
+  el.style.cssText='display:block;position:fixed;z-index:19;left:calc(8px + var(--safeL,0px));right:calc(8px + var(--safeR,0px));bottom:calc(10px + var(--safeB,0px));max-height:30vh;overflow-y:auto;background:linear-gradient(165deg,rgba(20,26,18,.97),rgba(8,11,7,.98));border:1.5px solid rgba(232,193,90,.65);border-radius:14px;padding:12px 14px;color:#f3ead2;box-shadow:0 18px 50px rgba(0,0,0,.7);font-size:13.5px;line-height:1.5';
   document.getElementById('osClose').onclick=closeObjectiveSheet;
   document.getElementById('osMap').onclick=function(){closeObjectiveSheet();hudExpandUntil=performance.now()+5000;};
   document.getElementById('osBishop').onclick=function(){closeObjectiveSheet();
@@ -10165,6 +10189,13 @@ function drawHUD(){
     ctx.fillStyle=_w.color;
     ctx.fillText(fitText(_w.name+' · DMG '+_ws.dmg+' · DPS '+_ws.dps,small?196:236),14,224);
   }
+  /* HP TOP CENTRE (owner): one wide readable bar at the top middle */
+  var _hpW=Math.min(440,Math.max(240,VW*.5)),_hpX=(VW-_hpW)/2,_hpY=12;
+  ctx.fillStyle='rgba(8,12,7,.78)';ctx.beginPath();ctx.roundRect(_hpX-12,_hpY-7,_hpW+24,36,10);ctx.fill();
+  ctx.strokeStyle='rgba(232,193,90,.65)';ctx.lineWidth=1.4;ctx.stroke();
+  bar(_hpX,_hpY,_hpW,13,clamp(P.hp/P.maxHp,0,1),P.hp<P.maxHp*.3?'#e5484d':'#7fb069','rgba(0,0,0,.65)');
+  ctx.fillStyle='#fff';ctx.font='bold 11.5px Manrope,system-ui,sans-serif';ctx.textAlign='center';
+  ctx.fillText('HP '+Math.ceil(P.hp)+' / '+P.maxHp,VW/2,_hpY+25);ctx.textAlign='left';
   drawTeamPanel(small);
   drawBuildChips(14,(small?252:262)+100,small?200:244); /* owned schools + duos */
   var hudStackY=28; /* boss/castle bars stack at top-centre; objective lives in the panel */
@@ -10461,8 +10492,10 @@ function syncTouchButtons(){
   var C=_touchBtnCache;
   function setCd(el,v){var q=Math.round(v*60)/60;
     if(el&&el._cdQ!==q){el._cdQ=q;el.style.setProperty('--cd',q.toFixed(3));}}
-  if(C.dash){setCd(C.dash,P.dashCharges>0?0:clamp(P.dashRecharge/Math.max(.1,dashRechargeTime()),0,1));
-    if(C.dashLab)setText(C.dashLab,'Dash '+'◆'.repeat(P.dashCharges)+'◇'.repeat(Math.max(0,P.dashMax-P.dashCharges)));}
+  if(C.dash){ /* translucent cooldown bubble ON the dash button only:
+       the sweep shows the NEXT charge refilling, no extra HUD anywhere */
+    setCd(C.dash,P.dashCharges>=P.dashMax?0:clamp(P.dashRecharge/Math.max(.1,dashRechargeTime()),0,1));
+    if(C.dashLab)setText(C.dashLab,'Dash');}
   if(C.ult)setHidden(C.ult,!(P.checkUlt>=100&&state==='playing'));
   for(var i=0;i<4;i++){
     var el=C.abils[i];if(!el)continue;
@@ -10504,16 +10537,18 @@ function drawHUDPhone(){
   ctx.font='17px Manrope,system-ui,sans-serif';ctx.fillStyle='#f7ecd0';ctx.textAlign='center';
   
   ctx.fillText(CLASSES[P.cls].glyph,pcx,pcy+6);ctx.textAlign='left';
-  var hpW=62,hpX=sf.l+34;
-  bar(hpX,barY+5,hpW,10,P.hp/P.maxHp,P.hp<P.maxHp*.3?'#e5484d':'#7fb069','rgba(0,0,0,.6)');
-  bar(hpX,barY+18,hpW,4,Math.min(1,xp/xpNeed),'#e8c15a','rgba(0,0,0,.5)');
-  ctx.font='bold 12px Manrope,system-ui,sans-serif';ctx.fillStyle='#fff';
-  ctx.fillText(Math.ceil(P.hp)+'',hpX+hpW+5,barY+15);
+  /* HP TOP CENTRE (owner): the HP bar lives top-middle now, wide and
+     readable; gold sits quietly at its right end. No second HP bar. */
+  var hpW=Math.min(216,Math.max(130,VW*.44)),hpX=(VW-hpW)/2;
+  bar(hpX,barY+4,hpW,11,P.hp/P.maxHp,P.hp<P.maxHp*.3?'#e5484d':'#7fb069','rgba(0,0,0,.6)');
+  bar(hpX,barY+17,hpW,4,Math.min(1,xp/xpNeed),'#e8c15a','rgba(0,0,0,.5)');
+  ctx.font='bold 12px Manrope,system-ui,sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';
+  ctx.fillText(Math.ceil(P.hp)+'',VW/2,barY+13);ctx.textAlign='left';
   var goldTxt='\u265b'+Math.floor(xp)+'g';
   ctx.font='bold 12px Manrope,system-ui,sans-serif';ctx.fillStyle='#ffe9a8';
-  var goldX=hpX+hpW+34;
+  var goldX=hpX+hpW+8;
   ctx.fillText(goldTxt,goldX,barY+barH/2+4);
-  var chipStartX=Math.max(sf.l+184,goldX+ctx.measureText(goldTxt).width+14);
+  var chipStartX=Math.max(sf.l+150,goldX+ctx.measureText(goldTxt).width+10);
   ctx.globalAlpha=1;
   /* --- hero chips --- */
   hudHits.chips=[];
@@ -10599,17 +10634,8 @@ function drawHUDPhone(){
     ctx.font='800 12px Manrope,system-ui,sans-serif';ctx.fillStyle='#f7ecd0';ctx.textAlign='center';
     ctx.fillText(squares+'',ax2,ay2+20);ctx.textAlign='left';
   }
-  if(typeof QST!=='undefined'&&QST){
-    var qy=trY+trH+4,qh=25;
-    ctx.fillStyle='rgba(8,12,7,'+(combat?.26:.34)+')';
-    ctx.beginPath();ctx.roundRect(trX,qy,trW,qh,9);ctx.fill();
-    ctx.strokeStyle='rgba(232,193,90,.55)';ctx.lineWidth=1.1;ctx.stroke();
-    ctx.font='700 12px Manrope,system-ui,sans-serif';ctx.fillStyle='#ffe9a8';ctx.textAlign='left';
-    var qtxt=questLineText(QST.main,'♗')+(QST.side?' · Side '+questProgress(QST.side)+'/'+QST.side.need:'');
-    ctx.fillText(fitText(qtxt,trW-34),trX+10,qy+17);
-    ctx.fillStyle=curWeapon().color;
-    ctx.beginPath();ctx.arc(trX+trW-14,qy+qh/2,5,0,Math.PI*2);ctx.fill();
-  }
+  /* quest pill REMOVED (owner): one tracker line is enough on screen.
+     Full quest detail is one tap away in the objective sheet. */
   /* --- minimap: below the 48px pause button, clear of tracker + landscape rail --- */
   var ms=56,mx=VW-ms-8-sf.r-((land&&typeof DEF!=='undefined'&&DEF&&DEF.buildMode)?208:0),my=sf.t+52;
   hudHits.mini={x:mx-4,y:my-4,w:ms+8,h:ms+8};
@@ -12373,7 +12399,7 @@ function c4Update(dt){
       P.dashRecharge-=dt;
       if(P.dashRecharge<=0){P.dashCharges++;
         P.dashRecharge=P.dashCharges<P.dashMax?dashRechargeTime():0;
-        if(P.dashCharges>=P.dashMax)floater(P.x,P.y-66,'Dash ×2 ready','#9fe8a8');}
+        }
     }
     if(P.recalling){
       P.recallT-=dt;
@@ -16828,12 +16854,9 @@ function syncFsUI(){
     hb.setAttribute('aria-label',on?'Exit fullscreen':'Toggle fullscreen');}
 }
 function fsLockLandscape(){
-  try{
-    if(screen.orientation&&screen.orientation.lock){
-      var pr=screen.orientation.lock('landscape');
-      if(pr&&pr.catch)pr.catch(function(){}); /* unsupported / not allowed: play on */
-    }
-  }catch(e){}
+  /* Owner fix: NO orientation lock. The installed app must work in
+     portrait AND landscape — forcing landscape trapped phone players
+     sideways. Fullscreen never touches orientation now. */
 }
 function fsUnlockOrientation(){
   try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
@@ -17682,12 +17705,20 @@ if(myNameBtn)myNameBtn.onclick=function(){showMyName=!showMyName;saveSettings();
 syncSettingsUI();if(typeof perfHudSync==='function')perfHudSync();
 var rotateOk=document.getElementById('rotateOk');
 if(rotateOk)rotateOk.onclick=function(){document.getElementById('rotateHint').style.display='none';};
+/* MENU DOORS: the campaign setup (name/seed, class cards, settings, Begin)
+   stays folded behind one door button so the first screen is only the
+   title and the two doors — Campaign and RPG. */
+var campDoor=document.getElementById('campDoor'),campSetup=document.getElementById('campSetup');
+if(campDoor&&campSetup)campDoor.onclick=function(){
+  campSetup.classList.remove('hidden');campDoor.classList.add('hidden');buzz(10);
+  if(typeof syncDockInset==='function')syncDockInset();
+  campSetup.scrollIntoView({block:'nearest',behavior:'smooth'});};
 
 /* ============================== main loop ============================== */
 /* pause accordions: Run / Display / Audio / Gameplay (desktop: all open) */
 function syncAccordions(){
   if(PHONE)return;
-  document.querySelectorAll('details.acc').forEach(function(d){d.open=true;});
+  document.querySelectorAll('#pauseOv details.acc').forEach(function(d){d.open=true;});
 }
 (function buildPauseAccordions(){
   var panel=document.querySelector('#pauseOv .panel');if(!panel)return;
@@ -18449,10 +18480,7 @@ function questSheetHtml(){
   }
   var w=curWeapon(),st=weaponStats(w);
   return row(QST.main,'♗ Quest')+row(QST.side,'Side quest')+
-    '<div class="osRow"><b>Weapon:</b> <span style="color:'+w.color+'">'+escHtml(w.name)+'</span> ('+
-    WEAPON_RARITIES[w.rarity].label+' '+WEAPON_TYPES[w.type].label+') · DMG '+st.dmg+
-    ' · SPD '+st.spd+'% · RNG '+st.rng+' · DPS '+st.dps+'<br>'+escHtml(weaponFxText(w))+
-    '. Every weapon you collect is kept in your Bag ('+(PHONE?'Bag button':'<b>I</b>')+', no carry limit) — equip, sell or drop from there. Bombs, nets, potions and more ride the quick slots ('+(PHONE?'left rail':'<b>1–4</b>')+').</div>';
+    '<div class="osRow"><b>Weapon:</b> <span style="color:'+w.color+'">'+escHtml(w.name)+'</span> · DMG '+st.dmg+' · DPS '+st.dps+'</div>';
 }
 
 
@@ -21849,19 +21877,84 @@ requestAnimationFrame(frame);
     #quickStart .qsStep{padding:7px 11px 8px}
     #quickStart .qsStep span{font-size:12px}
   }
+
+  /* ===== OWNER PASS: HP TOP CENTRE - MINI QUEST CHIP - MAP - BUILD - HUD CFG ===== */
+  #rpgBars{left:50%;transform:translateX(-50%);width:min(330px,60vw);text-align:center}
+  #rpgName{justify-content:center}
+  #rpgSt{display:none!important}
+  #rpgSky{top:calc(182px + var(--safeT,0px))}
+  #rpgTracker{top:calc(98px + var(--safeT,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:88vw;
+    padding:5px 14px;border-radius:999px;pointer-events:auto;cursor:pointer;background:rgba(10,12,16,.8);
+    border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+  #rpgTracker h4{display:none}
+  #rpgTracker .q{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;margin:0}
+  @media (max-width:560px){#rpgTracker{top:calc(94px + var(--safeT,0px));bottom:auto}}
+  #rpgMapWrap{top:calc(66px + var(--safeT,0px));right:calc(12px + var(--safeR,0px));left:auto;width:106px;height:106px;
+    border-radius:14px;overflow:hidden;pointer-events:auto;cursor:pointer;background:#0b1220;
+    border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 26px rgba(0,0,0,.5);z-index:7}
+  #rpgMapCv{width:100%;height:100%;display:block}
+  #rpgMapLab{position:absolute;left:0;right:0;bottom:0;padding:2px 0 3px;text-align:center;
+    font:800 9.5px Manrope,system-ui,sans-serif;letter-spacing:.18em;color:#cfe0f4;background:rgba(5,8,14,.72)}
+  #rpgMapSheet canvas{width:100%;height:auto;display:block;border-radius:12px;background:#0b1220}
+  #rpgMapLegend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 2px;
+    font-size:12px;font-weight:700;color:#d8e2f0}
+  #rpgMapLegend span{border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:3px 9px;background:rgba(255,255,255,.05)}
+  #rpgDash{overflow:hidden}
+  .rpgDashCd{position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    background:conic-gradient(rgba(165,205,255,.55) calc(var(--cd,0)*1turn),rgba(165,205,255,.04) 0)}
+  #rpgDash.cooling .ico,#rpgDash.cooling small{opacity:.5}
+  #rpgRoot.hudOff-hp #rpgBars,#rpgRoot.hudOff-quest #rpgTracker,
+  #rpgRoot.hudOff-map #rpgMapWrap,#rpgRoot.hudOff-top #rpgTopBtns,
+  #rpgRoot.hudOff-act #rpgBtns,#rpgRoot.hudOff-sky #rpgSky{display:none!important}
+  #rpgRoot.hudMini-hp #rpgBars{width:min(228px,44vw)}
+  #rpgRoot.hudMini-map #rpgMapWrap{width:74px;height:74px}
+  #rpgRoot.hudMini-quest #rpgTracker{transform:translateX(-50%) scale(.86)}
+  #rpgRoot.hudMini-top #rpgTopBtns{transform:scale(.84);transform-origin:top right}
+  #rpgRoot.hudMini-act #rpgBtns{transform:scale(.9);transform-origin:bottom right}
+  #rpgRoot.hudPos-hp-tl #rpgBars{left:calc(12px + var(--safeL,0px));transform:none;text-align:left}
+  #rpgRoot.hudPos-hp-tl #rpgName{justify-content:flex-start}
+  #rpgRoot.hudPos-hp-tr #rpgBars{left:auto;right:calc(12px + var(--safeR,0px));transform:none;text-align:right}
+  #rpgRoot.hudPos-hp-tr #rpgName{justify-content:flex-end}
+  #rpgRoot.hudPos-map-tl #rpgMapWrap{left:calc(12px + var(--safeL,0px));right:auto}
+  #rpgRoot.hudPos-map-bl #rpgMapWrap{top:auto;bottom:calc(200px + var(--safeB,0px));right:auto;left:calc(12px + var(--safeL,0px))}
+  #rpgRoot.hudPos-map-br #rpgMapWrap{top:auto;bottom:calc(200px + var(--safeB,0px))}
+  #rpgRoot.hudPos-quest-tl #rpgTracker{left:calc(12px + var(--safeL,0px));transform:none;top:calc(10px + var(--safeT,0px))}
+  #rpgRoot.hudPos-quest-bl #rpgTracker{top:auto;bottom:calc(200px + var(--safeB,0px));left:calc(12px + var(--safeL,0px));transform:none}
+  #rpgRoot.hudPos-top-tl #rpgTopBtns{left:calc(12px + var(--safeL,0px));right:auto}
+  /* narrow screens: top buttons become a slim left rail so the centred
+     HP bar never runs underneath them */
+  @media (max-width:900px){
+    #rpgTopBtns{flex-direction:column;gap:6px;top:calc(10px + var(--safeT,0px));
+      left:calc(8px + var(--safeL,0px));right:auto}
+    #rpgTopBtns .rpgMini{min-width:48px}
+    #rpgBars{width:min(252px,56vw)}
+    #rpgRoot.hudMini-top #rpgTopBtns{transform-origin:top left}
+  }
+  .hudRow{display:flex;align-items:center;gap:8px;margin:7px 0;padding:8px 10px;border-radius:11px;
+    background:rgba(247,236,208,.05);border:1.5px solid rgba(232,193,90,.28);text-align:left}
+  .hudRow .hn{flex:1;font-weight:800;color:#ffe9a8;font-size:14px}
+  .hudRow button{min-height:44px;padding:6px 12px;border-radius:9px;border:1.5px solid #8a6d2f;
+    background:rgba(30,26,20,.95);color:#ffe9a8;font:800 12.5px Manrope,system-ui,sans-serif;cursor:pointer}
+  .buildRow{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px 12px;border-radius:12px;text-align:left;
+    background:rgba(247,236,208,.05);border:1.5px solid rgba(232,193,90,.3)}
+  .buildRow .bn{flex:1}.buildRow .bn b{color:#ffe9a8}.buildRow .bn small{display:block;color:#cbbd8f;font-size:12px;line-height:1.35}
+  .buildRow button{min-height:48px;padding:8px 16px;border-radius:10px;border:2px solid #ffd9a8;cursor:pointer;
+    background:linear-gradient(180deg,#f2a54e,#9a4d14);color:#2a1503;font:800 14px Manrope,system-ui,sans-serif}
+  .buildRow button:disabled{opacity:.35;cursor:default}
 </style>
 <div id="rpgRoot" class="hidden" role="dialog" aria-label="RPG mode: Emberfall Fields">
   <canvas id="rpgCanvas"></canvas>
   <div class="rpgHud" id="rpgBars">
     <div id="rpgName">Emberfall Fields <span class="lvl" id="rpgLvl">Lv 1</span></div>
     <div class="rpgBar" id="rpgHp"><i></i><span></span></div>
-    <div class="rpgBar" id="rpgSt"><i></i><span></span></div>
     <div class="rpgBar" id="rpgXp"><i></i><span></span></div>
     <div id="rpgPurse"><svg width="15" height="15" viewBox="0 0 24 24" style="vertical-align:-2px" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#f5c542" stroke="#a87b1e" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#a87b1e" stroke-width="1.6"/></svg> <span id="rpgGold">0</span><span class="hay"><svg width="15" height="15" viewBox="0 0 24 24" style="vertical-align:-2px" aria-hidden="true"><g stroke="#d9b84a" stroke-width="2.1" stroke-linecap="round" fill="none"><path d="M12 21v-9"/><path d="M12 12C9.2 10.2 7.6 7.2 7.1 3.6"/><path d="M12 12c2.8-1.8 4.4-4.8 4.9-8.4"/><path d="M12 10.5C10.4 8.9 9.6 6.8 9.4 4"/><path d="M12 10.5c1.6-1.6 2.4-3.7 2.6-6.5"/></g><path d="M8.6 21h6.8" stroke="#a87b1e" stroke-width="2.1" stroke-linecap="round"/></svg> Hay <span id="rpgHay">0</span></span><span class="hay" id="rpgAmmo" style="display:none;color:#ffd9a8">Ammo <span id="rpgAmmoN">30</span></span></div>
   </div>
   <div class="rpgHud" id="rpgTracker"><h4>QUESTS</h4><div id="rpgQuestList"></div></div>
+  <div class="rpgHud" id="rpgMapWrap" title="Map — tap for the big map"><canvas id="rpgMapCv" width="212" height="212"></canvas><div id="rpgMapLab">MAP</div></div>
   <div class="rpgHud" id="rpgTopBtns">
     <button class="rpgMini" id="rpgGearBtn" type="button">Gear</button>
+    <button class="rpgMini" id="rpgBuildBtn" type="button">Build</button>
     <button class="rpgMini" id="rpgBagBtn" type="button">Bag</button>
     <button class="rpgMini" id="rpgStatsBtn" type="button">Stats<span class="dot" id="rpgPtsDot">0</span></button>
     <button class="rpgMini" id="rpgPauseBtn" type="button" aria-label="Pause"><span style="display:inline-flex;gap:5px;align-items:center"><i style="display:block;width:5px;height:16px;border-radius:2px;background:#ffe9a8"></i><i style="display:block;width:5px;height:16px;border-radius:2px;background:#ffe9a8"></i></span></button>
@@ -21874,7 +21967,7 @@ requestAnimationFrame(frame);
   <div id="rpgBtns">
     <button class="rpgBtn" id="rpgInteract" type="button"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" style="display:block" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.5 1.4 4.7 3.7 6.1L5.4 21l4.3-2.3c.7.2 1.5.3 2.3.3 5.5 0 10-3.6 10-8S17.5 3 12 3z" fill="#ffe9a8"/><circle cx="7.6" cy="11" r="1.5" fill="#3a2c14"/><circle cx="12" cy="11" r="1.5" fill="#3a2c14"/><circle cx="16.4" cy="11" r="1.5" fill="#3a2c14"/></svg></span><small id="rpgInteractLab">Talk</small></button>
     <button class="rpgBtn" id="rpgPotion" type="button"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" style="display:block" aria-hidden="true"><path d="M9.5 2h5v3h-5z" fill="#d8c690"/><path d="M10.3 5h3.4v4.2l4.1 9.3A2.6 2.6 0 0 1 15.4 22H8.6a2.6 2.6 0 0 1-2.4-3.5l4.1-9.3z" fill="#c94f6d"/><path d="M8.9 15.2h6.2l1.5 3.4a1.3 1.3 0 0 1-1.2 1.9H8.6a1.3 1.3 0 0 1-1.2-1.9z" fill="#ff8fab" opacity=".7"/></svg></span><small>Potion <span id="rpgPotN">3</span></small></button>
-    <button class="rpgBtn" id="rpgDash" type="button"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" style="display:block" aria-hidden="true"><g stroke="#cfe4ff" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M3 7.5h10.5a2.8 2.8 0 1 0-2.8-2.8"/><path d="M2 12.5h14.5a2.8 2.8 0 1 1-2.8 2.8"/><path d="M4 17.5h7"/></g></svg></span><small>Dash</small></button>
+    <button class="rpgBtn" id="rpgDash" type="button"><span class="rpgDashCd"></span><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" style="display:block" aria-hidden="true"><g stroke="#cfe4ff" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M3 7.5h10.5a2.8 2.8 0 1 0-2.8-2.8"/><path d="M2 12.5h14.5a2.8 2.8 0 1 1-2.8 2.8"/><path d="M4 17.5h7"/></g></svg></span><small>Dash</small></button>
     <button class="rpgBtn" id="rpgBlock" type="button"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" style="display:block" aria-hidden="true"><path d="M12 2.2 20 5v6.1c0 5-3.4 9.3-8 10.7C7.4 20.4 4 16.1 4 11.1V5z" fill="#8fa1b8" stroke="#d8c690" stroke-width="1.5"/><path d="M12 5.4v12.8M7.2 8.4h9.6" stroke="#d8c690" stroke-width="1.3" fill="none"/></svg></span><small>Block</small></button>
     <button class="rpgBtn" id="rpgSlash" type="button"><span class="ico"><svg width="34" height="34" viewBox="0 0 24 24" style="display:block" aria-hidden="true"><path d="M5.4 15.2 15.4 5.2c1.4-1.4 3.2-2.2 4.9-2.3-.1 1.7-.9 3.5-2.3 4.9L8 17.8z" fill="#e8eef5" stroke="#9fb2c8" stroke-width=".7"/><path d="M3.2 13.8l6.5 6.5" stroke="#d8a84e" stroke-width="2.2" stroke-linecap="round"/><path d="M13.4 17.2l3 3" stroke="#8a5a2a" stroke-width="2.2" stroke-linecap="round"/><circle cx="3.6" cy="20.4" r="1.5" fill="#d8a84e"/></svg></span><small>Slash</small></button>
   </div>
@@ -21898,6 +21991,8 @@ requestAnimationFrame(frame);
   <div class="rpgSheetWrap" id="rpgShopWrap"><div class="rpgSheet" id="rpgShop"></div></div>
   <div class="rpgSheetWrap" id="rpgBagWrap"><div class="rpgSheet" id="rpgBag"></div></div>
   <div class="rpgSheetWrap" id="rpgGearWrap"><div class="rpgSheet" id="rpgGear"></div></div>
+  <div class="rpgSheetWrap" id="rpgBuildWrap"><div class="rpgSheet" id="rpgBuildSheet"></div></div>
+  <div class="rpgSheetWrap" id="rpgMapWrapBig"><div class="rpgSheet" id="rpgMapSheet"><h2>Map</h2><div class="sub" id="rpgMapSub">Explored land only — walk to reveal more</div><canvas id="rpgMapBigCv" width="660" height="660"></canvas><div id="rpgMapLegend"><span style="color:#ffd76a">◆ Gate (gold = your key)</span><span style="color:#ffb36b">● City — guns</span><span style="color:#9fe86a">▲ Temple — spears</span><span style="color:#ff9a8a">■ Enemy shelter</span><span style="color:#fff">■ Your building</span></div><button class="rpgBig" id="rpgMapClose" type="button">Close map</button></div></div>
   <div class="rpgSheetWrap" id="rpgFishWrap"><div class="rpgSheet" id="rpgFish"></div></div>
 </div>
 <script>
@@ -22107,7 +22202,7 @@ function freshState(){
     px:505,py:1680,face:-Math.PI/2,hp:110,stam:100,level:1,xp:0,points:0,
     stats:{STR:5,DEX:5,VIT:5,INT:5},gold:25,potions:3,hay:0,
     weapon:{name:'Worn Longsword',dmg:0,rarity:'common',cls:'sword',elem:null},
-    keys:{},gateGuide:null,ammo:30,
+    keys:{},gateGuide:null,ammo:30,explored:{},built:[],
     gear:{helm:'wayfarer_helm',chest:'wayfarer_chest',legs:'wayfarer_legs',boots:'wayfarer_boots'},
     wardrobe:['wayfarer_helm','wayfarer_chest','wayfarer_legs','wayfarer_boots'],
     shield:{name:'Oak Heater Shield',mat:'wood',rarity:'common'},
@@ -22714,6 +22809,9 @@ function unloadChunk(key){
 function chunkTick(dt){
   chunkTimer-=dt;if(chunkTimer>0||!R)return;chunkTimer=.6;
   var pcx=Math.floor(R.px/CHUNK),pcy=Math.floor(R.py/CHUNK);
+  if(!R.explored)R.explored={};
+  for(var ex2=-1;ex2<=1;ex2++)for(var ey2=-1;ey2<=1;ey2++)
+    R.explored[chunkKey(pcx+ex2,pcy+ey2)]=1; /* the map reveals where you walk */
   for(var dx=-1;dx<=1;dx++)for(var dy=-1;dy<=1;dy++){
     var cx=pcx+dx,cy=pcy+dy;
     var x0=cx*CHUNK,y0=cy*CHUNK;
@@ -22968,6 +23066,8 @@ function buildWorld(){
   }
   buildBorders();
   buildCitiesTemples();
+  restoreBuiltProps();
+  if(R&&R.explored){for(var _mx=-1;_mx<=1;_mx++)for(var _my=-1;_my<=1;_my++)R.explored[chunkKey(Math.floor(R.px/CHUNK)+_mx,Math.floor(R.py/CHUNK)+_my)]=1}
   buildExpansion();
   grass.sort(function(p,q){return p.y-q.y});
   buildGrassGrid();
@@ -23020,10 +23120,10 @@ function renderGround(){
   groundCanvas.width=WORLD.w;groundCanvas.height=WORLD.h;
   var g=groundCanvas.getContext('2d'),r2=mulberry(777),i;
   var grad=g.createLinearGradient(0,0,WORLD.w,WORLD.h);
-  grad.addColorStop(0,'#26331f');grad.addColorStop(.5,'#2c3a22');grad.addColorStop(1,'#1f2a1e');
+  grad.addColorStop(0,'#3e5331');grad.addColorStop(.5,'#475e34');grad.addColorStop(1,'#36492c');
   g.fillStyle=grad;g.fillRect(0,0,WORLD.w,WORLD.h);
   /* mottled earth / moss patches */
-  var cols=['rgba(58,72,38,.5)','rgba(38,50,30,.55)','rgba(74,64,40,.35)','rgba(30,42,34,.5)','rgba(88,96,52,.28)'];
+  var cols=['rgba(88,104,56,.5)','rgba(60,76,46,.55)','rgba(106,94,60,.35)','rgba(50,66,52,.5)','rgba(122,130,74,.28)'];
   for(i=0;i<900;i++){
     g.fillStyle=cols[(r2()*cols.length)|0];
     g.beginPath();g.ellipse(r2()*WORLD.w,r2()*WORLD.h,30+r2()*150,18+r2()*80,r2()*3,0,6.29);g.fill();
@@ -23131,9 +23231,9 @@ function renderGround(){
    Also paints the river's full southern run, its extra bridges, and
    the fen/coast pools. */
 function drawOuterGround(vx,vy,vx2,vy2){
-  var BIOME={core:['#2c3a22','#26331f'],ashen:['#3a3128','#33291f'],drowned:['#22352e','#1d2f2a'],
-    fens:['#27391f','#22331d'],steppes:['#31401f','#2b381e'],thorn:['#2a3320','#232d1c'],
-    emberwaste:['#3d2f22','#352818'],boneyards:['#33322a','#2c2b24'],hollow:['#20262a','#1b2126']};
+  var BIOME={core:['#475e34','#3e5331'],ashen:['#594a3b','#504234'],drowned:['#36554b','#304c43'],
+    fens:['#405b31','#39512c'],steppes:['#4e6432','#465a2d'],thorn:['#445031','#3c472c'],
+    emberwaste:['#5d4833','#53402d'],boneyards:['#504e41','#47453b'],hollow:['#343d46','#2e363f']};
   var cell=440,cx0=Math.floor(vx/cell),cy0=Math.floor(vy/cell);
   var cx1=Math.ceil(vx2/cell),cy1=Math.ceil(vy2/cell);
   for(var cx=cx0;cx<cx1;cx++)for(var cy=cy0;cy<cy1;cy++){
@@ -23272,6 +23372,44 @@ function rollPropLoot(p){
     else if(r<.58)dropLoot(p.x,p.y,'potion','magic');
     else if(r<.66)dropLoot(p.x,p.y,'weapon','magic',2+((Math.random()*3)|0));
     else if(r<.70)dropLoot(p.x,p.y,'weapon','rare',5+((Math.random()*4)|0));
+  }else if(p.kind==='pwall'){
+    /* player-built wooden wall: rough planks, iron bands, real cover */
+    shadow(x,y+9*s,34*s,9*s);
+    ctx.fillStyle='#6f5230';ctx.fillRect(x-30*s,y-52*s,60*s,54*s);
+    ctx.fillStyle='#7d5c34';
+    [-22,-8,7,21].forEach(function(off){ctx.fillRect(x+(off-5)*s,y-52*s,10*s,54*s)});
+    ctx.strokeStyle='#33363a';ctx.lineWidth=4*s;
+    [-38,-14].forEach(function(off){ctx.beginPath();ctx.moveTo(x-30*s,y+off*s);ctx.lineTo(x+30*s,y+off*s);ctx.stroke()});
+    ctx.fillStyle='#4c3620';ctx.fillRect(x-33*s,y-58*s,66*s,8*s);
+    if(p.hp<p.maxHp)hpPips(x,y-70*s,p.hp,p.maxHp,'#c9a24a');
+  }else if(p.kind==='pshelter'){
+    /* player-built shelter tent: canvas A-frame, warm door glow */
+    shadow(x,y+10*s,44*s,11*s);
+    ctx.fillStyle='#5a4632';
+    ctx.beginPath();ctx.moveTo(x-40*s,y+2*s);ctx.lineTo(x,y-58*s);ctx.lineTo(x+40*s,y+2*s);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#6d573d';
+    ctx.beginPath();ctx.moveTo(x,y-58*s);ctx.lineTo(x+40*s,y+2*s);ctx.lineTo(x+12*s,y+2*s);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#2a1c10';
+    ctx.beginPath();ctx.moveTo(x-11*s,y+2*s);ctx.lineTo(x,y-30*s);ctx.lineTo(x+11*s,y+2*s);ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(255,176,92,.85)';
+    ctx.beginPath();ctx.moveTo(x-6*s,y+2*s);ctx.lineTo(x,y-20*s);ctx.lineTo(x+6*s,y+2*s);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#3a2a18';ctx.lineWidth=3*s;
+    ctx.beginPath();ctx.moveTo(x-40*s,y+2*s);ctx.lineTo(x+40*s,y+2*s);ctx.stroke();
+    if(p.hp<p.maxHp)hpPips(x,y-72*s,p.hp,p.maxHp,'#c9a24a');
+  }else if(p.kind==='pcamp'){
+    /* player-built campfire: stone ring, logs, living flame, light */
+    shadow(x,y+6*s,26*s,7*s);
+    ctx.fillStyle='#6a6f75';
+    for(var cfi=0;cfi<7;cfi++){var cfa=cfi/7*6.28;
+      ctx.beginPath();ctx.arc(x+Math.cos(cfa)*19*s,y+Math.sin(cfa)*7*s,4.4*s,0,6.29);ctx.fill()}
+    ctx.strokeStyle='#4c3620';ctx.lineWidth=5*s;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(x-13*s,y+3*s);ctx.lineTo(x+11*s,y-3*s);
+    ctx.moveTo(x+13*s,y+3*s);ctx.lineTo(x-11*s,y-3*s);ctx.stroke();
+    var cfl=.8+Math.sin(time*11+p.seed*9)*.2;
+    ctx.fillStyle='rgba(255,122,42,.92)';
+    ctx.beginPath();ctx.moveTo(x-8*s,y-2*s);ctx.quadraticCurveTo(x,y-26*s*cfl,x+8*s,y-2*s);ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(255,214,120,.95)';
+    ctx.beginPath();ctx.moveTo(x-4*s,y-2*s);ctx.quadraticCurveTo(x,y-16*s*cfl,x+4*s,y-2*s);ctx.closePath();ctx.fill();
   }else if(p.kind==='bones'){
     if(r<.6)dropLoot(p.x,p.y,'gold','common',8+((Math.random()*22)|0));
     if(r>.7)dropLoot(p.x,p.y,'item','common',0,'ore');
@@ -23489,8 +23627,6 @@ function playerSlash(){
     var hayGain=cut>=14?2:cut>=6?1:0;
     if(hayGain>0){R.hay+=hayGain;floater(R.px,R.py-62,'+'+hayGain+' Hay','#c9b586');
       if(R.quests.hay==='active')bumpQuest('hay',hayGain);syncHud()}
-    floater(R.px+Math.cos(P.slashDir)*70,R.py+Math.sin(P.slashDir)*70-26,
-      cut+' trimmed','rgba(200,220,150,.95)');
   }
   if(hitAny){hitstop=Math.max(hitstop,wasRiposte?.09:.045);shake=Math.max(shake,wasRiposte?5:2.5)}
 }
@@ -23524,11 +23660,16 @@ function damageEnemy(e,dmg,crit,riposte,noProc){
         floater(chained.x,chained.y-chained.r-30,'ARC','#ffe95a')}
     }
   }
-  e.vx+=Math.cos(P.slashDir)*((e.type==='elite'||e.boss)?60:230);
-  e.vy+=Math.sin(P.slashDir)*((e.type==='elite'||e.boss)?60:230);
+  /* owner: enemies take a firm shove, never a fling (230 -> 55) */
+  e.vx+=Math.cos(P.slashDir)*((e.type==='elite'||e.boss)?24:55);
+  e.vy+=Math.sin(P.slashDir)*((e.type==='elite'||e.boss)?24:55);
   sfx.fleshHit(crit);buzz(crit?26:12);
-  burst(e.x,e.y-24,crit?20:12,['#a31616','#d42a22','#6d0d0d'],250,.6,4);
-  floater(e.x,e.y-e.r-26,Math.round(dmg)+(crit?' CRIT!':''),crit?'#ffd76a':'#fff',crit||riposte);
+  /* GRAPHICS carry the hit (burst, flash, shake). Damage TEXT only for
+     crits, ripostes and the killing blow — ordinary hits and DoT ticks
+     leave no trail of numbers behind a moving enemy. */
+  burst(e.x,e.y-24,crit?22:14,['#a31616','#d42a22','#6d0d0d'],250,.6,4);
+  if(!noProc&&(crit||riposte||e.hp<=0))
+    floater(e.x,e.y-e.r-26,Math.round(dmg)+(crit?' CRIT!':''),crit?'#ffd76a':'#fff',crit||riposte);
   if(e.hp<=0&&!e.dead){
     e.dead=true;hitstop=Math.max(hitstop,.09);shake=Math.max(shake,4);
     burst(e.x,e.y-20,e.type==='elite'?90:36,['#a31616','#2a2a32','#d42a22'],320,1,5);
@@ -23591,6 +23732,8 @@ function damageProp(p){
   }
   if(p.hp<=0&&!p.dead){
     p.dead=true;R.destroyed[p.id]=1;
+    if(p.id.indexOf('built-')===0&&R.built){ /* player-built: forget it entirely */
+      R.built=R.built.filter(function(b){return b.id!==p.id});delete R.destroyed[p.id];}
     if(p.kind==='hay'){
       sfx.hay();burst(p.x,p.y-30,64,['#9a8a5c','#7d6a3e','#b3a678','#86744a','#6b5836','#8f8668'],380,1.2,5,430);
       shake=Math.max(shake,3);buzz(24);
@@ -23644,19 +23787,14 @@ function hurtPlayer(dmg,fromX,fromY){
         if(!e.dead&&dist2(R.px,R.py,e.x,e.y)<150*150){e.stagger=1.6;e.tele=0;e.state='stagger'}});
       return;
     }
-    var stamCost=dmg*1.5;
-    if(R.stam>=stamCost){
-      R.stam-=stamCost;P.stamDelay=.7;
-      sfx.clang(false);buzz(18);shake=Math.max(shake,2.5);
-      burst(R.px+Math.cos(R.face)*34,R.py-26+Math.sin(R.face)*20,14,
-        ['#ffe9a8','#c9d6e8'],260,.45,3,160);
-      floater(R.px,R.py-72,'Blocked','#cfe4ff');
-      P.vx-=Math.cos(R.face)*130;P.vy-=Math.sin(R.face)*130;
-      syncHud();return;
-    }
-    dmg*=.55; /* guard broken: partial */
-    floater(R.px,R.py-72,'Guard broken!','#ffb8a8',true);
-    R.stam=0;P.stamDelay=1.1;
+    /* UNLIMITED STAMINA (owner): blocking costs nothing, never breaks.
+       Hold Block as long as you like — only Dash has a cooldown. */
+    sfx.clang(false);buzz(18);shake=Math.max(shake,2.5);
+    burst(R.px+Math.cos(R.face)*34,R.py-26+Math.sin(R.face)*20,14,
+      ['#ffe9a8','#c9d6e8'],260,.45,3,160);
+    floater(R.px,R.py-72,'Blocked','#cfe4ff');
+    P.vx-=Math.cos(R.face)*60;P.vy-=Math.sin(R.face)*60;
+    syncHud();return;
   }
   dmg*=1-Math.min(.35,gearDefTotal()*.01); /* RPG3 armour: worn gear really protects */
   R.hp-=dmg;P.flash=.25;P.iframes=.45;shake=Math.max(shake,5);
@@ -23681,8 +23819,8 @@ function usePotion(){
 }
 function playerDash(){
   if(P.dashCd>0||P.dashT>0||P.dead>0||sheetOpen())return;
-  if(R.stam<22){floater(R.px,R.py-70,'No stamina','#cfe4ff');return}
-  R.stam-=22;P.stamDelay=.6;P.dashT=.24;P.dashCd=.85;P.iframes=Math.max(P.iframes,.3);
+  /* Dash runs on its own cooldown (bubble on the button), never stamina */
+  P.dashT=.24;P.dashCd=P.dashCdMax=1.6;P.iframes=Math.max(P.iframes,.3);
   var mv=moveVec();
   var a=(mv.x||mv.y)?Math.atan2(mv.y,mv.x):R.face;
   P.vx=Math.cos(a)*880;P.vy=Math.sin(a)*880;R.face=a;
@@ -23755,7 +23893,9 @@ function sheetOpen(){
          $('rpgShopWrap').classList.contains('open')||
          $('rpgBagWrap').classList.contains('open')||
          $('rpgFishWrap').classList.contains('open')||
-         $('rpgGearWrap').classList.contains('open');
+         $('rpgGearWrap').classList.contains('open')||
+         $('rpgBuildWrap').classList.contains('open')||
+         $('rpgMapWrapBig').classList.contains('open');
 }
 function update(dt){
   time+=dt;
@@ -23776,8 +23916,7 @@ function update(dt){
   var wantBlock=btnHeld.block||keys.shift||mouse.right;
   if(wantBlock&&!P.blocking)blockPressedAt=time;
   P.blocking=!!wantBlock&&P.dashT<=0;
-  if(P.blocking&&R.stam>0){R.stam=Math.max(0,R.stam-dt*7);P.stamDelay=Math.max(P.stamDelay,.25)}
-  else if(P.stamDelay<=0)R.stam=Math.min(maxStam(),R.stam+dt*26);
+  R.stam=maxStam(); /* unlimited stamina: nothing drains it any more */
   /* movement */
   var mv=moveVec();
   if(P.dashT>0){
@@ -23790,8 +23929,15 @@ function update(dt){
     if(mv.m>.1&&!P.blocking)R.face=Math.atan2(mv.y,mv.x);
     if(mv.m>.1)P.walkPh+=dt*11*mv.m;
   }
-  var holder={x:R.px+P.vx*dt,y:R.py+P.vy*dt};
-  collideWorld(holder,20);R.px=holder.x;R.py=holder.y;
+  /* stepped collision: move in <=10px sub-steps, colliding at each,
+     so a dash (880 u/s) can never tunnel through a gate, door or thorn
+     wall — and wall-sliding still works, one sub-step at a time */
+  var _mdx=P.vx*dt,_mdy=P.vy*dt;
+  var _mss=Math.max(1,Math.ceil(Math.hypot(_mdx,_mdy)/10));
+  for(var _msi=0;_msi<_mss;_msi++){
+    var holder={x:R.px+_mdx/_mss,y:R.py+_mdy/_mss};
+    collideWorld(holder,20);R.px=holder.x;R.py=holder.y;
+  }
   if(btnHeld.slash||mouse.down)playerSlash();
   /* grass regrow (cut list only) + rustle while wading (nearby cells only).
      RPG3 perf: the old loop scanned all ~3,400 tufts every single frame. */
@@ -23804,6 +23950,7 @@ function update(dt){
   /* props shake decay */
   for(i=0;i<props.length;i++)if(props[i].shake>0)props[i].shake-=dt;
   updateEnemies(dt);
+  buildTick(dt);
   updateShots(dt);
   factionTick(dt);
   chunkTick(dt);
@@ -23979,6 +24126,8 @@ function updateEnemies(dt){
       if(Math.random()<dt*6)burst(e.x,e.y-28,2,['#9fe86a','#5da244'],80,.45,3,-50)}
     if(e.slowT>0)e.slowT-=dt;
     var smul=e.slowT>0?.42:1;
+    var _esp=Math.hypot(e.vx,e.vy),_ecap=e.spd*1.5+40;
+    if(_esp>_ecap){e.vx=e.vx/_esp*_ecap;e.vy=e.vy/_esp*_ecap}
     var hold={x:e.x+e.vx*dt*smul,y:e.y+e.vy*dt*smul};
     collideWorld(hold,e.r*.8);e.x=hold.x;e.y=hold.y;
     e.vx*=Math.pow(.02,dt);e.vy*=Math.pow(.02,dt);
@@ -24060,7 +24209,7 @@ function resize(){
   vigCanvas.width=VW;vigCanvas.height=VH;
   var vg=vigCanvas.getContext('2d');
   var gr=vg.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.34,VW/2,VH/2,Math.max(VW,VH)*.72);
-  gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(2,3,10,.62)');
+  gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(2,3,10,.4)');
   vg.fillStyle=gr;vg.fillRect(0,0,VW,VH);
   if(!fogSprite){
     fogSprite=document.createElement('canvas');fogSprite.width=fogSprite.height=256;
@@ -24619,22 +24768,50 @@ function drawProp(p){
     ctx.strokeText(fortLab,x,y-126*s);ctx.fillStyle=claimed?'#ffd76a':'#e8dfc4';
     ctx.fillText(fortLab,x,y-126*s);
   }else if(p.kind==='thorn'){
-    /* living thorn thicket: gnarled dark stems, hooked barbs, bruise-fruit */
-    shadow(x,y+8*s,36*s,10*s);
-    ctx.strokeStyle='#2c2418';ctx.lineCap='round';
-    for(var ti2=0;ti2<7;ti2++){
-      var ta=(ti2/7)*6.28+p.seed,tx5=x+Math.cos(ta)*10*s,ty5=y+2*s;
-      ctx.lineWidth=(5-ti2*.4)*s;
-      ctx.beginPath();ctx.moveTo(tx5,ty5);
-      ctx.quadraticCurveTo(tx5+Math.cos(ta)*16*s,ty5-26*s,tx5+Math.cos(ta)*24*s,ty5-44*s+Math.sin(ti2*3)*6*s);ctx.stroke();
-      ctx.strokeStyle='#3d3222';ctx.lineWidth=2*s;
-      ctx.beginPath();ctx.moveTo(tx5+Math.cos(ta)*14*s,ty5-20*s);
-      ctx.lineTo(tx5+Math.cos(ta)*20*s,ty5-24*s);ctx.stroke();ctx.strokeStyle='#2c2418';
+    /* REGION BORDER WALL — must read instantly as a SOLID BARRIER, never as
+       water or a fence: a deep cast shadow gives it height, chunky stone
+       blocks foot it, a dense hedge mass fills one unbroken silhouette
+       (segments sit 52px apart and overlap into a continuous wall), thick
+       limbs weave over the face, and pale spikes crest the top. No blue,
+       no shimmer, no thin posts, no gaps. */
+    shadow(x,y+14*s,46*s,11*s);
+    /* stone footing */
+    ctx.fillStyle='#57514a';ctx.fillRect(x-41*s,y-3*s,82*s,12*s);
+    ctx.fillStyle='#71685e';ctx.fillRect(x-41*s,y-3*s,82*s,4.5*s);
+    ctx.fillStyle='rgba(0,0,0,.4)';
+    [-27,-9,9,27].forEach(function(bx){ctx.fillRect(x+(bx-1)*s,y-3*s,2.2*s,12*s)});
+    /* hedge mass: one solid dark-green silhouette */
+    ctx.fillStyle='#26371c';
+    [[-26,-15,22],[0,-23,28],[26,-15,22],[-13,-33,20],[13,-33,20],[0,-43,18]].forEach(function(bm){
+      ctx.beginPath();ctx.arc(x+bm[0]*s,y+bm[1]*s,bm[2]*s,0,6.29);ctx.fill()});
+    /* lit crest: bright broken rim along the top = visible height */
+    ctx.fillStyle='#55763a';
+    [[-25,-29,10],[-6,-45,11],[13,-39,10],[27,-27,8],[0,-55,8]].forEach(function(bm2){
+      ctx.beginPath();ctx.arc(x+bm2[0]*s,y+bm2[1]*s,bm2[2]*s,0,6.29);ctx.fill()});
+    /* thick interwoven limbs over the face, with a lit edge */
+    ctx.strokeStyle='#4c3a24';ctx.lineCap='round';
+    for(var ti2=0;ti2<6;ti2++){
+      var ta2=(ti2/6)*6.28+p.seed,tx5=x+Math.cos(ta2)*12*s;
+      ctx.lineWidth=(7.5-ti2*.7)*s;
+      ctx.beginPath();ctx.moveTo(tx5,y+1*s);
+      ctx.quadraticCurveTo(tx5+Math.cos(ta2)*10*s,y-26*s,tx5+Math.cos(ta2)*20*s,y-45*s+Math.sin(ti2*3)*5*s);ctx.stroke();
     }
-    ctx.fillStyle='#5a2440';
-    [[-14,-30],[10,-40],[18,-18],[-4,-48]].forEach(function(fr){
-      ctx.beginPath();ctx.arc(x+fr[0]*s,y+fr[1]*s,3.4*s,0,6.29);ctx.fill()});
-    if(p.hp<p.maxHp)hpPips(x,y-62*s,p.hp,p.maxHp,'#c9a24a');
+    ctx.strokeStyle='rgba(216,188,132,.38)';ctx.lineWidth=1.7*s;
+    for(var ti3=0;ti3<6;ti3++){
+      var ta3=(ti3/6)*6.28+p.seed,tx6=x+Math.cos(ta3)*12*s;
+      ctx.beginPath();ctx.moveTo(tx6-2.4*s,y-2*s);
+      ctx.quadraticCurveTo(tx6+Math.cos(ta3)*8*s,y-26*s,tx6+Math.cos(ta3)*18*s,y-43*s+Math.sin(ti3*3)*5*s);ctx.stroke();
+    }
+    /* pale thorn spikes cresting the top: sharp, bright, unmistakable */
+    ctx.fillStyle='#ecdfb4';
+    [[-30,-37],[-15,-51],[0,-59],[15,-51],[30,-37],[-22,-45],[22,-45]].forEach(function(sp){
+      var sx2=x+sp[0]*s,sy2=y+sp[1]*s;
+      ctx.beginPath();ctx.moveTo(sx2-3.6*s,sy2+5*s);ctx.lineTo(sx2,sy2-6.5*s);ctx.lineTo(sx2+3.6*s,sy2+5*s);ctx.closePath();ctx.fill()});
+    /* bruise-berries low on the face */
+    ctx.fillStyle='#7c2d4e';
+    [[-18,-13],[16,-9],[4,-21]].forEach(function(fr){
+      ctx.beginPath();ctx.arc(x+fr[0]*s,y+fr[1]*s,3.2*s,0,6.29);ctx.fill()});
+    if(p.hp<p.maxHp)hpPips(x,y-76*s,p.hp,p.maxHp,'#c9a24a');
   }else if(p.kind==='nest'){
     /* vermin nest: burrow mound, bones, flies — it BREEDS until destroyed */
     shadow(x,y+8*s,38*s,11*s);
@@ -25694,7 +25871,7 @@ function drawLighting(vx,vy,vx2,vy2){
   /* NPC lantern */
   cut(w2sX(NPC.x+26)*half,w2sY(NPC.y-30)*half,175*cam.scale*half,.85);
   ctx.drawImage(lightCanvas,0,0,VW,VH);
-  if(ph.grade>0){ctx.fillStyle=ph.tint+ph.grade*.35+')';ctx.fillRect(0,0,VW,VH)}
+  if(ph.grade>0){ctx.fillStyle=ph.tint+ph.grade*.27+')';ctx.fillRect(0,0,VW,VH)}
   /* warm glow pass */
   ctx.save();ctx.globalCompositeOperation='lighter';
   function glow(x,y,r,c,a){
@@ -25776,13 +25953,13 @@ var WX_NEXT={clear:['clouding','clear','fog'],clouding:['overcast','clear'],over
   snow:['clearing','overcast'],fog:['clear','overcast'],clearing:['clear','clouding']};
 function dayPhase(){
   var w=R?R.worldTime:.3;
-  if(w<.22)return{name:'Night',dark:.8,tint:'rgba(16,22,52,',grade:.5};
-  if(w<.30)return{name:'Dawn',dark:.42,tint:'rgba(70,52,30,',grade:.3};
+  if(w<.22)return{name:'Night',dark:.64,tint:'rgba(16,22,52,',grade:.42};
+  if(w<.30)return{name:'Dawn',dark:.34,tint:'rgba(70,52,30,',grade:.26};
   if(w<.55)return{name:'Day',dark:.1,tint:'rgba(0,0,0,',grade:0};
-  if(w<.66)return{name:'Golden hour',dark:.3,tint:'rgba(80,44,16,',grade:.22};
-  if(w<.74)return{name:'Dusk',dark:.55,tint:'rgba(30,26,58,',grade:.38};
-  if(w>=.92||w<.06)return{name:'Witching hour',dark:.86,tint:'rgba(10,12,34,',grade:.55};
-  return{name:'Night',dark:.8,tint:'rgba(16,22,52,',grade:.5};
+  if(w<.66)return{name:'Golden hour',dark:.26,tint:'rgba(80,44,16,',grade:.2};
+  if(w<.74)return{name:'Dusk',dark:.45,tint:'rgba(30,26,58,',grade:.32};
+  if(w>=.92||w<.06)return{name:'Witching hour',dark:.72,tint:'rgba(10,12,34,',grade:.46};
+  return{name:'Night',dark:.64,tint:'rgba(16,22,52,',grade:.42};
 }
 function makeStarTile(){
   starTile=document.createElement('canvas');starTile.width=starTile.height=1024;
@@ -25922,12 +26099,14 @@ function bar(id,val,max,label){
 }
 function syncBars(){
   if(!R)return;
+  var _dEl=$('rpgDash');
+  if(_dEl){var _df=(P&&P.dashCdMax)?clamp(P.dashCd/P.dashCdMax,0,1):0;
+    _dEl.style.setProperty('--cd',_df.toFixed(3));_dEl.classList.toggle('cooling',_df>0)}
   var amEl2=$('rpgAmmo');
   if(amEl2){var rg2=wpnCls()==='gun'||wpnCls()==='dart';
     amEl2.style.display=rg2?'':'none';
     if(rg2)$('rpgAmmoN').textContent=P.reloadT>0?'—':P.ammo}
   bar('rpgHp',R.hp,maxHp(),'HP '+Math.ceil(R.hp)+' / '+maxHp());
-  bar('rpgSt',R.stam,maxStam(),'ST '+Math.floor(R.stam)+' / '+maxStam());
   bar('rpgXp',R.xp,xpNeed(),'Lv '+R.level+' · '+R.xp+' / '+xpNeed()+' XP');
 }
 function syncHud(){
@@ -25946,28 +26125,25 @@ function syncHud(){
 }
 function syncTracker(){
   if(!R)return;
-  var html='',ids=['mill','ruin','pack','hay','fish'],any=false;
+  /* MINI QUEST CHIP (owner): ONE line only — the current quest and its
+     progress. The full quest list lives in Pause (tap the chip). */
+  var ids=['mill','ruin','pack','hay','fish'],first=null,more=0;
   ids.forEach(function(id){
     var st=R.quests[id]||'available',q=QUESTS[id];
     if(st==='active'||st==='ready'){
-      any=true;
-      html+='<div class="q'+(q.main?' main':'')+(st==='ready'?' ready':'')+'">'+
-        (q.main?'Main · ':'Side · ')+'<b>'+q.title+'</b> '+
-        (st==='ready'?'— return to Bram':
-          '<span class="prog">'+Math.min(R.questProg[id],q.need)+' / '+q.need+'</span>')+'</div>';
+      if(!first)first={q:q,st:st,id:id};else more++;
     }
   });
-  if(!any){
+  var html;
+  if(first){
+    html='<div class="q'+(first.q.main?' main':'')+(first.st==='ready'?' ready':'')+'">'+
+      '<b>'+first.q.title+'</b> '+(first.st==='ready'?'— return to Bram':
+      '<span class="prog">'+Math.min(R.questProg[first.id],first.q.need)+' / '+first.q.need+'</span>')+
+      (more?' <span style="color:#cbbd8f">+'+more+' more</span>':'')+
+      (R.faction&&R.faction.raidT<45&&factionLevel()>=2?' · <b style="color:#ff9a8a">RAID SOON</b>':'')+'</div>';
+  }else{
     var allDone=ids.every(function(id){return R.quests[id]==='done'});
-    html=allDone?'<div class="q ready">Emberfall is safe — free roam, hero.</div>'
-      :'<div class="q">Talk to <b>Miller Bram</b> at the village edge.</div>';
-  }
-  if(R.faction){
-    var flv=factionLevel(),alive=sheltersAlive();
-    html+='<div class="q" style="border-top:1px solid rgba(255,179,107,.35);margin-top:5px;padding-top:5px">'+
-      'Enemy faction · <b style="color:#ff9a8a">Threat Lv '+flv+'</b> ('+Math.round(R.faction.threat)+'%)'+
-      (alive?' · '+alive+' shelter'+(alive>1?'s':'')+' standing — burn them':' · no shelters standing')+
-      (flv>=2&&R.faction.raidT<45?' · <b style="color:#ff9a8a">RAID INCOMING</b>':'')+'</div>';
+    html='<div class="q">'+(allDone?'Emberfall is safe — free roam':'Talk to <b>Miller Bram</b>')+'</div>';
   }
   $('rpgQuestList').innerHTML=html;
 }
@@ -26453,7 +26629,7 @@ function openDialogue(){
 var STAT_INFO={
   STR:['Strength','+1.6 sword dmg / point'],
   DEX:['Dexterity','Speed, slash rate, crit'],
-  VIT:['Vitality','+5 HP, +4 stamina / point'],
+  VIT:['Vitality','+5 HP / point'],
   INT:['Intellect','Potion power, parry window']
 };
 function openPause(){
@@ -26495,7 +26671,8 @@ function openPause(){
       '<b>Boss · '+h.name+'</b><br>'+h.desc+
       '<br><span class="rw">Reward: '+h.reward.xp+' XP · '+h.reward.gold+' gold · armour piece</span></div>';
   });
-  html+='<h3>HOW TO FIGHT</h3><p><b>Left thumb</b> joystick moves · <b>Slash</b> trims grass, bursts hay, smashes barrels, crates &amp; fences · hold <b>Block</b> to guard (stamina), tap it the instant a blow lands to <b>parry</b> — next slash ×2 · <b>Dash</b> through danger · <b>Potion</b> heals · <b>Talk</b> appears near Bram.<br>'+
+  html+=hudRowsHtml();
+  html+='<h3>HOW TO FIGHT</h3><p><b>Left thumb</b> joystick moves · <b>Slash</b> trims grass, bursts hay, smashes barrels, crates &amp; fences · hold <b>Block</b> to guard — free, no stamina — tap it the instant a blow lands to <b>parry</b> — next slash ×2 · <b>Dash</b> through danger · <b>Potion</b> heals · <b>Talk</b> appears near Bram.<br>'+
     'PC: WASD move · mouse aim, click slash · Shift / right-click block · Space dash · Q potion · E talk · C stats.</p>';
   html+='<p style="text-align:center;color:#b9ac84">Graphics: <b>'+quality+'</b> · '+Math.round(fpsEMA)+' fps'+
     (autoDegrade>0?' · auto-tuned for smoothness':'')+'</p>';
@@ -26518,6 +26695,7 @@ function openPause(){
       if(k==='VIT')R.hp=Math.min(maxHp(),R.hp+5);
       sfx.pickup('rare');syncHud();saveGame(true);openPause();
     }});
+  wireHudRows();
   $('rpgPauseSheet').querySelectorAll('[data-quality]').forEach(function(b){
     b.onclick=function(){quality=b.getAttribute('data-quality');autoDegrade=0;resize();openPause()}});
   $('rpgResume').onclick=function(){$('rpgPauseWrap').classList.remove('open')};
@@ -26579,7 +26757,7 @@ function startRun(state){
   R=state;
   /* RPG2 migration: fill new fields on older saves, never wipe progress */
   var d=freshState();
-  ['bag','laurels','worldTime','day','weather','wetness','fishCaught','bestFish','fishTotal','npcMem','kills','grassCut','targets','shield','gear','wardrobe','faction','hunts','bossDead','regionsFound'].forEach(function(k){
+  ['bag','laurels','worldTime','day','weather','wetness','fishCaught','bestFish','fishTotal','npcMem','kills','grassCut','targets','shield','gear','wardrobe','faction','hunts','bossDead','regionsFound','explored','built'].forEach(function(k){
     if(R[k]===undefined)R[k]=d[k]});
   ['mill','fish'].forEach(function(k){if(R.quests[k]===undefined)R.quests[k]='available';
     if(R.questProg[k]===undefined)R.questProg[k]=0});
@@ -26590,6 +26768,240 @@ function startRun(state){
   buildWorld();
   cam.x=R.px;cam.y=R.py;
   syncHud();saveGame(true);
+}
+
+
+/* ================= BUILD (RPG survival building) =================
+   Adapted from the Campaign building idea, kept deliberately small:
+   three structures, one Build button, one small sheet. Walls and the
+   shelter are SOLID — enemies must break through them, which is the
+   whole point against a growing faction. Campfires and shelters heal
+   you while you stand near them. Costs come from what you already
+   gather: Timber (bag) and Hay. Everything persists in the save. */
+var BUILDS={
+  wall:{name:'Wooden Wall',hp:36,r:30,cost:{timber:2},kind:'pwall',
+    desc:'Solid cover. Blocks enemies — they have to break through.'},
+  shelter:{name:'Shelter Tent',hp:90,r:40,cost:{timber:4,hay:2},kind:'pshelter',
+    desc:'Solid cover + slow healing nearby. A camp worth defending.'},
+  camp:{name:'Campfire',hp:999,r:20,cost:{hay:3},kind:'pcamp',walk:true,
+    desc:'Walk-through. Heals you nearby and lights the dark.'}
+};
+function buildCostText(c){var p=[];if(c.timber)p.push(c.timber+' Timber');if(c.hay)p.push(c.hay+' Hay');return p.join(' · ')}
+function buildAfford(c){return (!c.timber||bagQty('timber')>=c.timber)&&(!c.hay||R.hay>=c.hay)}
+function restoreBuiltProps(){
+  if(!R||!R.built)return;
+  R.built.forEach(function(b){
+    var d=BUILDS[b.kind];if(!d)return;
+    var p=addProp(d.kind,b.x,b.y,{hp:b.hp||d.hp,r:d.r,id:b.id,solid:!d.walk});
+    p.maxHp=d.hp;
+    if(d.kind==='pcamp')lights.push({x:b.x,y:b.y-10,r:230,c:'255,150,70',flick:1.2});
+  });
+}
+function openBuild(){
+  if(!R)return;
+  var html='<h2>Build</h2><div class="sub">SURVIVAL CAMP · PLACED JUST AHEAD OF YOU</div>'+
+    '<p style="text-align:left">The faction grows bolder every day. Build cover, hold ground, heal at your own fire. '+
+    'You carry <b>'+bagQty('timber')+' Timber</b> and <b>'+R.hay+' Hay</b> — slash trees and smash crates for more.</p>';
+  Object.keys(BUILDS).forEach(function(k){
+    var d=BUILDS[k],n=0;
+    if(R.built)R.built.forEach(function(b){if(b.kind===k)n++});
+    html+='<div class="buildRow"><div class="bn"><b>'+d.name+'</b> · '+buildCostText(d.cost)+
+      (n?' · '+n+' standing':'')+'<small>'+d.desc+'</small></div>'+
+      '<button type="button" data-build="'+k+'" '+(buildAfford(d.cost)?'':'disabled')+'>Build</button></div>';
+  });
+  html+='<button class="rpgBig" id="rpgBuildClose" type="button">Done</button>';
+  $('rpgBuildSheet').innerHTML=html;
+  $('rpgBuildWrap').classList.add('open');
+  $('rpgBuildSheet').querySelectorAll('[data-build]').forEach(function(b){
+    b.onclick=function(){doBuild(b.getAttribute('data-build'))}});
+  $('rpgBuildClose').onclick=function(){$('rpgBuildWrap').classList.remove('open')};
+}
+function doBuild(kind){
+  var d=BUILDS[kind];if(!d||!buildAfford(d.cost))return;
+  if(d.cost.timber)bagTake('timber',d.cost.timber);
+  if(d.cost.hay)R.hay-=d.cost.hay;
+  var a=R.face,hold={x:R.px+Math.cos(a)*84,y:R.py+Math.sin(a)*84};
+  collideWorld(hold,d.r);
+  var id='built-'+Date.now()+'-'+((Math.random()*9999)|0);
+  var p=addProp(d.kind,hold.x,hold.y,{hp:d.hp,r:d.r,id:id,solid:!d.walk});
+  p.maxHp=d.hp;
+  if(!R.built)R.built=[];
+  R.built.push({kind:kind,x:hold.x,y:hold.y,hp:d.hp,id:id});
+  if(d.kind==='pcamp')lights.push({x:hold.x,y:hold.y-10,r:230,c:'255,150,70',flick:1.2});
+  burst(hold.x,hold.y-16,22,['#c9a24a','#8a683e','#f7ecd0'],200,.6,4);
+  sfx.wood();buzz(20);
+  toast('<b>'+d.name+'</b> raised','rare');
+  syncHud();saveGame(true);
+  $('rpgBuildWrap').classList.remove('open');
+}
+function buildTick(dt){
+  if(!R||!R.built||!R.built.length)return;
+  /* heal aura: your own fire and shelter mend you */
+  for(var i=0;i<props.length;i++){var p=props[i];
+    if(p.dead||(p.kind!=='pcamp'&&p.kind!=='pshelter'))continue;
+    if(dist2(R.px,R.py,p.x,p.y)<150*150&&R.hp>0&&R.hp<maxHp()){
+      R.hp=Math.min(maxHp(),R.hp+(p.kind==='pcamp'?5:3)*dt);
+      if(Math.random()<dt*3)burst(R.px,R.py-34,2,['#9fe8a8','#ffd2de'],60,.6,3,-40);
+    }
+  }
+  /* enemies chew through your walls to reach you */
+  for(var ei=0;ei<enemies.length;ei++){var e=enemies[ei];if(e.dead)continue;
+    if(dist2(R.px,R.py,e.x,e.y)<(e.r+70)*(e.r+70))continue; /* already on you: it fights YOU */
+    for(var pi=0;pi<props.length;pi++){var bp=props[pi];
+      if(bp.dead||(bp.kind!=='pwall'&&bp.kind!=='pshelter'))continue;
+      var rr=e.r+bp.r+12;
+      if(dist2(e.x,e.y,bp.x,bp.y)<rr*rr){
+        bp.hp-=e.dmg*dt*1.15;bp.shake=.25;
+        if(Math.random()<dt*4)burst(bp.x,bp.y-24,3,['#8a683e','#6f5230'],150,.4,3);
+        if(bp.hp<=0&&!bp.dead){
+          bp.dead=true;
+          if(R.built)R.built=R.built.filter(function(b){return b.id!==bp.id});
+          burst(bp.x,bp.y-20,30,['#8a683e','#5d4426','#c9a24a'],260,.8,4);
+          sfx.wood();shake=Math.max(shake,3);
+          toast('<b>Your '+(bp.kind==='pwall'?'wall':'shelter')+' was smashed!</b>','bad');
+          saveGame(true);
+        }
+        /* keep the stored hp honest */
+        if(R.built)for(var bi=0;bi<R.built.length;bi++)if(R.built[bi].id===bp.id)R.built[bi].hp=Math.max(1,Math.ceil(bp.hp));
+        break;
+      }
+    }
+  }
+}
+
+/* ================= MAP: clean modern game map =================
+   Minimap in the TOP-RIGHT corner + a big map on tap. Crisp flat
+   colours, thin grid, simple shapes — a modern game UI map, not a
+   sketch. Only EXPLORED chunks are revealed; the rest stays fog. */
+var MAP_BIOME={core:'#3f5a36',ashen:'#5d4836',drowned:'#33566b',fens:'#3c6038',
+  steppes:'#5a6c3c',thorn:'#49602f',emberwaste:'#68462c',boneyards:'#5e5a4e',hollow:'#39445c'};
+function drawRpgMap(cvEl,mode){
+  if(!cvEl||!R)return;
+  var g=cvEl.getContext('2d'),W=cvEl.width,H=cvEl.height;
+  g.clearRect(0,0,W,H);
+  g.fillStyle='#0b1220';g.fillRect(0,0,W,H);
+  var x0,y0,x1,y1;
+  if(mode==='mini'){x0=R.px-2500;y0=R.py-2500;x1=R.px+2500;y1=R.py+2500}
+  else{
+    x0=0;y0=0;x1=WORLD.w;y1=WORLD.h;
+    if(R.explored)Object.keys(R.explored).forEach(function(k){
+      var p=k.split(','),cx=+p[0],cy=+p[1];
+      x0=Math.min(x0,cx*CHUNK);y0=Math.min(y0,cy*CHUNK);
+      x1=Math.max(x1,(cx+1)*CHUNK);y1=Math.max(y1,(cy+1)*CHUNK);});
+    var pad=300;x0-=pad;y0-=pad;x1+=pad;y1+=pad;
+  }
+  var sc=Math.min(W/(x1-x0),H/(y1-y0));
+  var ox=(W-(x1-x0)*sc)/2,oy=(H-(y1-y0)*sc)/2;
+  function MX(wx){return ox+(wx-x0)*sc} function MY(wy){return oy+(wy-y0)*sc}
+  /* explored chunks: flat modern biome tiles + hairline grid */
+  if(R.explored){
+    Object.keys(R.explored).forEach(function(k){
+      var p=k.split(','),cx=+p[0],cy=+p[1];
+      var wx=cx*CHUNK,wy=cy*CHUNK;
+      if(wx+CHUNK<x0||wx>x1||wy+CHUNK<y0||wy>y1)return;
+      var reg=regionAt(clamp(wx+CHUNK/2,0,WORLD.w),clamp(wy+CHUNK/2,0,WORLD.h));
+      g.fillStyle=MAP_BIOME[reg.biomeId||reg.id]||'#3f5a36';
+      g.fillRect(MX(wx),MY(wy),CHUNK*sc+1,CHUNK*sc+1);
+    });
+    g.strokeStyle='rgba(255,255,255,.055)';g.lineWidth=1;g.beginPath();
+    for(var gx2=Math.floor(x0/CHUNK);gx2<=Math.ceil(x1/CHUNK);gx2++){g.moveTo(MX(gx2*CHUNK),MY(Math.max(y0,0)));g.lineTo(MX(gx2*CHUNK),MY(Math.min(y1,WORLD.h)))}
+    for(var gy2=Math.floor(y0/CHUNK);gy2<=Math.ceil(y1/CHUNK);gy2++){g.moveTo(MX(Math.max(x0,0)),MY(gy2*CHUNK));g.lineTo(MX(Math.min(x1,WORLD.w)),MY(gy2*CHUNK))}
+    g.stroke();
+  }
+  /* river: one clean band */
+  g.fillStyle='#2e5f7d';
+  g.fillRect(MX(RIVER.x0),MY(Math.max(y0,0)),(RIVER.x1-RIVER.x0)*sc,(Math.min(y1,WORLD.h)-Math.max(y0,0))*sc);
+  /* region borders + gates */
+  g.strokeStyle='rgba(255,215,106,.28)';g.lineWidth=Math.max(1,2*sc*8);g.beginPath();
+  BORDER_SEGS.forEach(function(sg){
+    if(sg[0]){g.moveTo(MX(sg[1]),MY(sg[2]));g.lineTo(MX(sg[1]),MY(sg[3]))}
+    else{g.moveTo(MX(sg[2]),MY(sg[1]));g.lineTo(MX(sg[3]),MY(sg[1]))}});
+  g.stroke();
+  function dot(wx,wy,c,r){if(wx<x0||wx>x1||wy<y0||wy>y1)return;
+    g.fillStyle=c;g.beginPath();g.arc(MX(wx),MY(wy),r,0,6.29);g.fill()}
+  function diamond(wx,wy,c,r){if(wx<x0||wx>x1||wy<y0||wy>y1)return;
+    g.fillStyle=c;g.beginPath();var X=MX(wx),Y=MY(wy);
+    g.moveTo(X,Y-r);g.lineTo(X+r,Y);g.lineTo(X,Y+r);g.lineTo(X-r,Y);g.closePath();g.fill()}
+  var big=mode==='big',gr=big?6:3.4;
+  BORDER_SEGS.forEach(function(sg){
+    var gx=sg[0]?sg[1]:sg[4],gy=sg[0]?sg[4]:sg[1];
+    diamond(gx,gy,(R.keys&&R.keys[sg[5]])?'#ffd76a':'#79828f',gr);});
+  CITIES.forEach(function(c){dot(c.x,c.y,'#ffb36b',big?6:3.6);
+    if(big){g.fillStyle='#ffd9a8';g.font='700 12px Manrope,sans-serif';g.textAlign='center';g.fillText(c.name,MX(c.x),MY(c.y)-10)}});
+  TEMPLES.forEach(function(t){if(t.x<x0||t.x>x1||t.y<y0||t.y>y1)return;
+    g.fillStyle='#9fe86a';g.beginPath();var X=MX(t.x),Y=MY(t.y),r=big?7:4;
+    g.moveTo(X,Y-r);g.lineTo(X+r,Y+r);g.lineTo(X-r,Y+r);g.closePath();g.fill()});
+  dot(CAMPFIRE.x,CAMPFIRE.y,'#ffe9a8',big?5:3); /* home village */
+  dot(MILL.x,MILL.y,'#c9c2b2',big?5:3);
+  if(R.faction&&R.faction.shelters)R.faction.shelters.forEach(function(sh){
+    if(R.destroyed&&R.destroyed['shelter-'+R.faction.shelters.indexOf(sh)])return;
+    g.fillStyle='#ff9a8a';g.fillRect(MX(sh.x)-gr*.7,MY(sh.y)-gr*.7,gr*1.4,gr*1.4)});
+  if(R.built)R.built.forEach(function(b){g.fillStyle='#ffffff';
+    g.fillRect(MX(b.x)-gr*.6,MY(b.y)-gr*.6,gr*1.2,gr*1.2)});
+  if(R.gateGuide){ /* gold ring on the gate your key opens */
+    g.strokeStyle='#ffd76a';g.lineWidth=2;
+    g.beginPath();g.arc(MX(R.gateGuide.x),MY(R.gateGuide.y),gr+4+Math.sin(time*4)*1.5,0,6.29);g.stroke()}
+  /* player: gold dot, white ring, facing tick */
+  var px=MX(R.px),py=MY(R.py);
+  g.fillStyle='#ffd76a';g.beginPath();g.arc(px,py,big?7:5,0,6.29);g.fill();
+  g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(px,py,big?7:5,0,6.29);g.stroke();
+  g.strokeStyle='#fff';g.beginPath();g.moveTo(px,py);
+  g.lineTo(px+Math.cos(R.face)*(big?13:9),py+Math.sin(R.face)*(big?13:9));g.stroke();
+  if(big){
+    g.fillStyle='rgba(230,238,248,.92)';g.font='800 13px Manrope,sans-serif';g.textAlign='left';
+    g.fillText(regionAt(R.px,R.py).name,12,20);
+    g.textAlign='right';g.fillText('N ↑',W-12,20);g.textAlign='left';
+  }
+}
+
+/* ================= HUD CUSTOMIZATION (persisted) =================
+   Per-element On / Mini / Off + position presets for the movable
+   elements. One small block in Pause — no new screens. */
+var HUDCFG=null;
+function hudCfg(){
+  if(HUDCFG)return HUDCFG;
+  var d={hp:'on',quest:'on',map:'on',top:'on',act:'on',sky:'on',
+    pos:{hp:'tc',quest:'tc',map:'tr',top:'tr'}};
+  try{var raw=localStorage.getItem('scholarsMate.hud.v1');
+    if(raw){var o=JSON.parse(raw);
+      if(o){['hp','quest','map','top','act','sky'].forEach(function(k){if(o[k])d[k]=o[k]});
+        if(o.pos)Object.keys(d.pos).forEach(function(k){if(o.pos[k])d.pos[k]=o.pos[k]});}}
+  }catch(e){}
+  HUDCFG=d;return d;
+}
+function hudSave(){try{localStorage.setItem('scholarsMate.hud.v1',JSON.stringify(HUDCFG))}catch(e){}}
+function applyHudCfg(){
+  var c=hudCfg(),root=$('rpgRoot');if(!root)return;
+  ['hp','quest','map','top','act','sky'].forEach(function(k){
+    root.classList.remove('hudOff-'+k,'hudMini-'+k);
+    if(c[k]==='off')root.classList.add('hudOff-'+k);
+    else if(c[k]==='mini')root.classList.add('hudMini-'+k);});
+  var posOpts={hp:['tc','tl','tr'],quest:['tc','tl','bl'],map:['tr','tl','bl','br'],top:['tr','tl']};
+  Object.keys(posOpts).forEach(function(k){
+    posOpts[k].forEach(function(p){root.classList.remove('hudPos-'+k+'-'+p)});
+    root.classList.add('hudPos-'+k+'-'+c.pos[k]);});
+}
+function hudRowsHtml(){
+  var c=hudCfg();
+  var names={hp:'HP bar',quest:'Quest chip',map:'Mini-map',top:'Top buttons',act:'Action buttons',sky:'Region / day chip'};
+  var posOpts={hp:['tc','tl','tr'],quest:['tc','tl','bl'],map:['tr','tl','bl','br'],top:['tr','tl']};
+  var posNames={tc:'Top centre',tl:'Top left',tr:'Top right',bl:'Bottom left',br:'Bottom right'};
+  var h='<h3>HUD — MAKE IT YOURS</h3><p style="text-align:left">Tap an element to cycle <b>On · Mini · Off</b>. '+
+    'Movable elements get a place button too. Saved automatically.</p>';
+  ['hp','quest','map','top','act','sky'].forEach(function(k){
+    h+='<div class="hudRow"><span class="hn">'+names[k]+'</span>'+
+      '<button type="button" data-hud="'+k+'">'+(c[k]==='on'?'On':c[k]==='mini'?'Mini':'Off')+'</button>'+
+      (posOpts[k]?'<button type="button" data-hudpos="'+k+'">'+posNames[c.pos[k]]+'</button>':'')+'</div>';});
+  return h;
+}
+function wireHudRows(){
+  $('rpgPauseSheet').querySelectorAll('[data-hud]').forEach(function(b){
+    b.onclick=function(){var c=hudCfg(),k=b.getAttribute('data-hud');
+      c[k]=c[k]==='on'?'mini':c[k]==='mini'?'off':'on';hudSave();applyHudCfg();openPause()}});
+  $('rpgPauseSheet').querySelectorAll('[data-hudpos]').forEach(function(b){
+    b.onclick=function(){var c=hudCfg(),k=b.getAttribute('data-hudpos');
+      var opts={hp:['tc','tl','tr'],quest:['tc','tl','bl'],map:['tr','tl','bl','br'],top:['tr','tl']}[k];
+      c.pos[k]=opts[(opts.indexOf(c.pos[k])+1)%opts.length];hudSave();applyHudCfg();openPause()}});
 }
 
 /* ---------------- loop / open / close ---------------- */
@@ -26619,6 +27031,8 @@ function frame(ts){
   if(fpsEl&&((ts/500)|0)!==frame._fpsTick){
     frame._fpsTick=(ts/500)|0;
     fpsEl.textContent=Math.round(fpsEMA)+' fps · '+quality;
+    drawRpgMap($('rpgMapCv'),'mini');
+    if($('rpgMapWrapBig')&&$('rpgMapWrapBig').classList.contains('open'))drawRpgMap($('rpgMapBigCv'),'big');
     var skyEl=$('rpgSky');
     if(skyEl&&R)skyEl.textContent='Day '+R.day+' · '+dayPhase().name+' · '+
       (wxState==='clear'?'Clear sky':wxState.charAt(0).toUpperCase()+wxState.slice(1))+
@@ -26671,7 +27085,7 @@ function closeRpg(skipSave){
   if(!skipSave&&R&&!$('rpgStartWrap').classList.contains('open'))saveGame(true);
   open=false;window.__rpgOpen=false;cancelAnimationFrame(rafId);
   try{if(typeof window.auApplyVolumes==='function')window.auApplyVolumes()}catch(e){}
-  ['rpgStartWrap','rpgPauseWrap','rpgDlgWrap','rpgChatWrap','rpgShopWrap','rpgBagWrap','rpgFishWrap','rpgGearWrap'].forEach(function(id){
+  ['rpgStartWrap','rpgPauseWrap','rpgDlgWrap','rpgChatWrap','rpgShopWrap','rpgBagWrap','rpgFishWrap','rpgGearWrap','rpgBuildWrap','rpgMapWrapBig'].forEach(function(id){
     $(id).classList.remove('open')});
   $('rpgRoot').classList.add('hidden');
   btnHeld.slash=false;btnHeld.block=false;mouse.down=false;joy.active=false;
@@ -26734,6 +27148,11 @@ function init(){
   if(bagBtn)bagBtn.addEventListener('click',function(){audioInit();if(R)openBag()});
   $('rpgPauseBtn').addEventListener('click',function(){audioInit();if(R)openPause()});
   var gearBtn=$('rpgGearBtn');if(gearBtn)gearBtn.addEventListener('click',function(){audioInit();if(R)openGear()});
+  var buildBtn=$('rpgBuildBtn');if(buildBtn)buildBtn.addEventListener('click',function(){audioInit();if(R)openBuild()});
+  var mapWrapEl=$('rpgMapWrap');if(mapWrapEl)mapWrapEl.addEventListener('click',function(){audioInit();if(R){$('rpgMapWrapBig').classList.add('open');drawRpgMap($('rpgMapBigCv'),'big')}});
+  var mapCloseEl=$('rpgMapClose');if(mapCloseEl)mapCloseEl.addEventListener('click',function(){$('rpgMapWrapBig').classList.remove('open')});
+  var trackerEl=$('rpgTracker');if(trackerEl)trackerEl.addEventListener('click',function(){audioInit();if(R)openPause()});
+  applyHudCfg();
   /* joystick: touch/pointer on left ~58% of the canvas */
   cv.addEventListener('pointerdown',function(e){
     audioInit();
@@ -26818,6 +27237,8 @@ function init(){
     if(k==='-')setZoom(cam.zoom/1.15);
     if(k==='0')setZoom(1);
     if(k==='g'){if($('rpgGearWrap').classList.contains('open'))$('rpgGearWrap').classList.remove('open');else if(R)openGear()}
+    if(k==='m'){var _mw=$('rpgMapWrapBig');if(_mw.classList.contains('open'))_mw.classList.remove('open');else if(R){_mw.classList.add('open');drawRpgMap($('rpgMapBigCv'),'big')}}
+    if(k==='n'){if($('rpgBuildWrap').classList.contains('open'))$('rpgBuildWrap').classList.remove('open');else if(R)openBuild()}
     if(k==='j'||k==='z')playerSlash();
   },true);
   window.addEventListener('keyup',function(e){
