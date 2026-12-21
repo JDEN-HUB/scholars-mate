@@ -222,9 +222,9 @@
   body.phone.landscape #btnAbil2{right:calc(84px + var(--safeR));bottom:calc(108px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   body.phone.landscape #btnAbil3{right:calc(140px + var(--safeR));bottom:calc(64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   body.phone.landscape #btnAbil4{right:calc(160px + var(--safeR));bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  body.phone.landscape #btnTeam{right:calc(152px + var(--safeR));bottom:calc(128px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  body.phone.landscape #btnTeam{right:calc(152px + var(--safeR));bottom:calc(128px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     width:calc(50px*var(--hudScale));height:calc(50px*var(--hudScale))}
-  body.phone.landscape #btnPing{right:calc(214px + var(--safeR));bottom:calc(106px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  body.phone.landscape #btnPing{right:calc(214px + var(--safeR));bottom:calc(106px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   body.phone.landscape #advShow{top:calc(106px + var(--safeT))}
   body.phone.landscape #advisor{top:calc(106px + var(--safeT))}
   body.phone.landscape #btnPause{right:calc(4px + var(--safeR))}
@@ -330,6 +330,263 @@
   #promoBtn{position:fixed;z-index:16;left:8px;top:224px;min-height:40px;padding:5px 13px;border-radius:999px;border:1.5px solid #ffd76a;background:rgba(74,56,8,.92);color:#ffe9a8;font:800 13px Manrope,system-ui,sans-serif;cursor:pointer}
   body.phone.landscape #promoBtn{top:170px}
   body:not(.phone) #promoBtn{left:12px;top:auto;bottom:calc(300px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+
+  /* ===== MOBILE UI LOOP CYCLE 1: clean HUD, sheets, 48px targets, 12px floor ===== */
+  :root{--safeB:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));--trayH:288px}
+  #ordersBtn,#ordersSheet{display:none}
+  body.phone .overlay{touch-action:pan-y;-webkit-overflow-scrolling:touch}
+  body.phone #chatLog,body.phone #objSheet{touch-action:pan-y;-webkit-overflow-scrolling:touch}
+  /* --- right thumb cluster: Slash72 Dash56 abilities48 arc Orders52 CHECK dock --- */
+  body.phone #btnTeam,body.phone #btnPing,body.phone #btnRecall,body.phone #defHammer{display:none!important}
+  body.phone .tbtn{opacity:.92;background:rgba(16,22,14,.5)}
+  body.phone #btnAtk{width:72px;height:72px;right:calc(12px + var(--safeR));bottom:calc(20px + var(--safeB));font-size:13px}
+  body.phone #btnDash{width:56px;height:56px;right:calc(92px + var(--safeR));bottom:calc(16px + var(--safeB));font-size:12px}
+  body.phone .abilBtn{width:48px;height:48px;font-size:20px}
+  body.phone #btnAbil{right:calc(96px + var(--safeR));bottom:calc(84px + var(--safeB))}
+  body.phone #btnAbil2{right:calc(148px + var(--safeR));bottom:calc(52px + var(--safeB))}
+  body.phone #btnAbil3{right:calc(96px + var(--safeR));bottom:calc(140px + var(--safeB))}
+  body.phone #btnAbil4{display:none!important} /* 4th ability lives in Orders on phone: 3 persistent */
+  body.phone #ordersBtn{display:block;position:absolute;pointer-events:auto;width:52px;height:52px;border-radius:50%;
+    right:calc(16px + var(--safeR));bottom:calc(104px + var(--safeB));border:2px solid rgba(232,193,90,.75);
+    background:rgba(16,22,14,.62);color:#ffe9a8;font-size:12px;font-weight:800;font-variant:small-caps;touch-action:none;padding:0}
+  body.phone #ordersBtn.open{background:rgba(232,193,90,.85);color:#2a1e05}
+  body.phone #btnUlt{width:64px;height:48px;border-radius:999px;right:calc(12px + var(--safeR));
+    bottom:calc(164px + var(--safeB));font-size:12px;border-color:#ffd76a;background:rgba(90,64,10,.62)}
+  body.phone #ordersSheet{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:absolute;pointer-events:auto;
+    right:calc(12px + var(--safeR));bottom:calc(220px + var(--safeB));width:min(272px,calc(100vw - 24px));z-index:13;
+    background:linear-gradient(165deg,rgba(20,26,18,.97),rgba(8,11,7,.98));border:1.5px solid rgba(232,193,90,.65);
+    border-radius:14px;padding:10px;box-shadow:0 18px 50px rgba(0,0,0,.7)}
+  body.phone #ordersSheet.hidden{display:none!important}
+  body.phone #ordersSheet button{min-height:56px;border-radius:10px;border:1.5px solid #c9a227;
+    background:rgba(58,44,16,.92);color:#ffe9a8;font-size:14px;font-weight:800;padding:6px 8px;line-height:1.2}
+  body.phone #ordersSheet button small{display:block;font-size:12px;font-weight:600;color:#d8c690;margin-top:2px}
+  body.phone #btnPause{width:48px;height:48px;min-height:48px;top:var(--safeT);right:var(--safeR)}
+  /* --- left rail: Bishop / Chat / Promote, 48px --- */
+  body.phone #advShow{width:48px;height:48px;min-height:48px;font-size:26px;left:calc(8px + var(--safeL));
+    top:calc(144px + var(--safeT));bottom:auto;border-radius:50%;z-index:16}
+  body.phone #chatBtn{left:calc(8px + var(--safeL));top:calc(200px + var(--safeT));width:48px;height:48px;
+    min-height:48px;border-radius:50%;font-size:12px;padding:0}
+  body.phone #promoBtn{left:calc(8px + var(--safeL));top:calc(256px + var(--safeT));width:48px;height:48px;
+    min-height:48px;border-radius:50%;font-size:12px;padding:0;line-height:1.1}
+  body.phone #advisor{left:calc(8px + var(--safeL));top:calc(92px + var(--safeT));bottom:auto;
+    width:min(248px,calc(100vw - 132px));max-width:min(248px,calc(100vw - 132px));padding:7px 10px}
+  body.phone #advisor #advText{font-size:12px;-webkit-line-clamp:2}
+  body.phone #advisor.sheet{left:calc(8px + var(--safeL));right:calc(8px + var(--safeR));top:auto;
+    bottom:calc(12px + var(--safeB));width:auto;max-width:none;max-height:62vh;overflow-y:auto;touch-action:pan-y}
+  body.phone #advisor.sheet .ask{min-height:48px;font-size:14px}
+  body.phone #advisor.sheet .advMini{min-height:48px;min-width:56px;font-size:12px}
+  body.phone #tutSkip{right:calc(8px + var(--safeR));top:calc(112px + var(--safeT));min-height:48px;font-size:12.5px}
+  body.phone #stickGhost{left:calc(16px + var(--safeL));bottom:calc(64px + var(--safeB))}
+  /* --- build mode: dedicated, combat hidden except Dash above tray --- */
+  body.phone.building #btnAtk,body.phone.building .abilBtn,body.phone.building #btnUlt,
+  body.phone.building #ordersBtn,body.phone.building #ordersSheet,body.phone.building #chatBtn,
+  body.phone.building #promoBtn,body.phone.building #advShow,body.phone.building #stickGhost{display:none!important}
+  body.phone.building #btnDash{left:calc(12px + var(--safeL));right:auto;bottom:calc(var(--trayH) + 14px + var(--safeB))}
+  /* --- chat: visualViewport sheet, 4 chips 44px, input 16px --- */
+  body.phone #chatPanel{left:calc(8px + var(--safeL));right:calc(8px + var(--safeR));padding:10px}
+  body.phone #chatLog{max-height:24vh;font-size:13px}
+  body.phone #chatChips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  body.phone .chatChip{min-height:44px;font-size:13px;padding:6px 8px}
+  body.phone .chatChip:nth-child(n+5){display:none}
+  body.phone #chatInput{font-size:16px;min-height:48px}
+  body.phone #chatSend,body.phone #chatMode,body.phone #chatClose{min-height:48px;min-width:48px;font-size:13px}
+  body.phone #objSheet{left:calc(8px + var(--safeL));right:calc(8px + var(--safeR));bottom:calc(10px + var(--safeB));font-size:13.5px}
+  body.phone #objSheet button{min-height:48px;font-size:13px}
+  /* --- menu: sticky Begin, slim cards, collapsed rows --- */
+  .acc{margin:10px auto 0;max-width:760px;text-align:left}
+  details.acc>summary{list-style:none;cursor:pointer;min-height:48px;display:flex!important;align-items:center;justify-content:space-between;text-align:left;
+    padding:8px 14px;border:1.5px solid rgba(232,193,90,.45);border-radius:10px;background:rgba(12,17,10,.72);
+    color:#ffe9a8;font-size:14px;font-weight:800;font-variant:small-caps;letter-spacing:.05em}
+  .acc>summary::-webkit-details-marker{display:none}
+  .acc>summary:after{content:"▸";font-size:16px;color:#e8c15a}
+  .acc[open]>summary:after{content:"▾"}
+  body:not(.phone) details.acc>summary{display:none!important}
+  body:not(.phone) .acc{margin-top:0}
+  body.phone h1{font-size:36px}
+  body.phone .buildVer{font-size:12px}
+  body.phone .buildVer .qbtn{min-height:48px;font-size:12.5px}
+  body.phone .classes{gap:8px;margin:10px 0 4px}
+  body.phone .classes .card{padding:9px 8px;min-height:0}
+  body.phone .classes .card .glyph{font-size:30px}
+  body.phone .classes .card h3{font-size:16px;margin:3px 0 1px}
+  body.phone .card .title{font-size:12px;margin:0 0 3px}
+  body.phone .card p{font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  body.phone .card .sig{font-size:12px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  body.phone .classes .card .companions{display:none!important}
+  body.phone .statbar{font-size:12px;margin-top:3px}
+  body.phone #startBtn{display:none}
+  #beginBar{display:none}
+  body.phone #beginBar{display:block;position:fixed;left:calc(12px + var(--safeL));right:calc(12px + var(--safeR));
+    bottom:calc(10px + var(--safeB));z-index:30;min-height:56px;width:auto;
+    box-shadow:0 -6px 24px rgba(0,0,0,.65),0 8px 24px rgba(0,0,0,.55)}
+  body.phone #beginBar.hidden{display:none!important}
+  body.phone #menu .panel{padding-bottom:88px}
+  body.phone .qbtn{min-height:48px;font-size:13px;padding:8px 14px}
+  body.phone .idfield input{font-size:16px;min-height:48px}
+  body.phone .diceBtn{min-height:48px;font-size:13px}
+  body.phone .idHint{font-size:12px}
+  body.phone #rotateHint{font-size:12.5px}
+  body.phone #rotateHint button{min-height:48px;font-size:12.5px;padding:6px 14px}
+  body.phone #touchHow{display:block;font-size:13px;line-height:1.6;margin:8px 2px 2px;text-align:left}
+  /* --- pause: sticky Resume + accordions --- */
+  body.phone #pauseOv .panel{padding:12px 10px}
+  body.phone .pauseBar{position:sticky;top:0;z-index:6;display:flex;gap:8px;padding:8px 0;
+    background:linear-gradient(180deg,rgba(14,19,12,.98),rgba(14,19,12,.92));border-radius:10px}
+  body.phone .pauseBar #resumeBtn{flex:1;min-height:56px}
+  body.phone .pauseBar #quitBtn{min-height:56px;font-size:14px;padding:10px 16px}
+  body.phone #pauseOv .acc{margin-top:8px}
+  body.phone #pauseOv .qrow{justify-content:flex-start;margin:10px 2px 2px;font-size:13px}
+  body.phone #pauseOv .row{justify-content:flex-start;margin-top:10px}
+  body.phone #pauseOv .ghost{min-height:48px;font-size:14px;padding:9px 16px}
+  body.phone #pauseStats{font-size:13px;line-height:1.55;text-align:left;margin:8px 2px 0}
+  body.phone .volRow{justify-content:flex-start;font-size:13px}
+  body.phone .volRow input[type=range]{height:48px;width:110px}
+  body.phone #pauseOv input[type=range]{height:48px}
+  /* --- draft: compact rows, all 3 visible --- */
+  body.phone #draft .panel{padding:14px 12px}
+  body.phone #draft h2{font-size:27px}
+  body.phone #draft .sub{font-size:13px}
+  body.phone .draftCards{grid-template-columns:1fr;gap:8px;margin:12px 0 4px}
+  body.phone .draftCards .card{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:11px 12px;min-height:0}
+  body.phone .draftCards .card .glyph{font-size:36px;flex:0 0 44px;text-align:center;padding-top:2px}
+  body.phone .draftCards .card .dBody{flex:1;min-width:0}
+  body.phone .draftCards .card h3{font-size:17px;margin:1px 0 3px}
+  body.phone .draftCards .card .rarity{font-size:12px}
+  body.phone .draftCards .card p{font-size:12.5px;-webkit-line-clamp:3}
+  body.phone .draftCards .card .sig{-webkit-line-clamp:2;color:#9fe8a8}
+  body.phone .kbdHint{display:none!important}
+  body.phone .draftCards .card .recTag{top:-11px;right:10px;border-radius:3px}
+  .draftCards .card .rarity{font-size:12px}
+  /* --- decree: bottom sheet 3x56 --- */
+  body.phone #defOccupy{left:calc(8px + var(--safeL));right:calc(8px + var(--safeR));transform:none;top:auto;
+    bottom:calc(8px + var(--safeB));flex-direction:column;align-items:stretch;z-index:18;padding:12px;max-width:none}
+  body.phone #defOccupy span{text-align:center;font-size:15px}
+  body.phone #defOccupy button{min-height:56px;font-size:14px;width:100%}
+  /* --- build tray: horizontal card row, scrollable, descriptions on --- */
+  body.phone #defTray{left:0;right:0;transform:none;width:auto;max-height:none;overflow:visible;
+    bottom:0;border-radius:16px 16px 0 0;padding:8px 10px calc(8px + var(--safeB))}
+  body.phone #defTray .defHead{flex-wrap:nowrap;margin-bottom:6px}
+  body.phone #defTray .defRes{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  body.phone .defTabs{display:flex;gap:6px;margin-bottom:6px}
+  body.phone .defTab{flex:1;min-height:48px;font-size:13px;padding:6px 4px}
+  body.phone #defCloseTray{flex:0 0 auto;min-height:48px}
+  body.phone #defUndoChip{flex:0 0 auto;min-height:48px;border-radius:999px;border:1.5px solid #ffd76a;
+    background:rgba(74,56,8,.95);color:#ffe9a8;font-weight:800;font-size:12.5px;padding:6px 12px}
+  body.phone #defItems{display:flex;overflow-x:auto;gap:8px;padding-bottom:4px;touch-action:pan-x;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none}
+  body.phone #defItems::-webkit-scrollbar{display:none}
+  body.phone .defItem{flex:0 0 96px;min-height:104px;padding:8px}
+  body.phone .defItem .g{font-size:24px}
+  body.phone .defItem .n{font-size:12.5px}
+  body.phone .defItem .c{font-size:12px}
+  body.phone #defTray .defItem .d{display:-webkit-box!important;font-size:12px;line-height:1.3;-webkit-line-clamp:3;
+    -webkit-box-orient:vertical;overflow:hidden}
+  body.phone #defOrders{flex-wrap:nowrap;overflow-x:auto;margin-top:6px;padding-bottom:2px;touch-action:pan-x;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none}
+  body.phone #defOrders::-webkit-scrollbar{display:none}
+  body.phone .defAct{flex:0 0 auto;min-height:48px;font-size:13px}
+  body.phone #defConfirm{left:auto;right:calc(12px + var(--safeR));transform:none;
+    bottom:calc(var(--trayH) + 12px + var(--safeB));gap:10px}
+  body.phone #defConfirm button{min-height:64px;min-width:0;padding:8px 20px;font-size:16px;border-radius:999px}
+  body.phone #defRadial button{width:72px;height:72px;font-size:12px}
+  body.phone.building #defUndo{display:none!important}
+  /* --- landscape phone --- */
+  body.phone.landscape #advShow{top:calc(136px + var(--safeT))}
+  body.phone.landscape #chatBtn{top:calc(192px + var(--safeT))}
+  body.phone.landscape #promoBtn{top:calc(248px + var(--safeT))}
+  body.phone.landscape #advisor{top:calc(82px + var(--safeT));width:min(340px,calc(100vw - 160px));max-width:min(340px,calc(100vw - 160px))}
+  body.phone.landscape #tutSkip{top:calc(108px + var(--safeT))}
+  body.phone.landscape #btnAtk{bottom:calc(14px + var(--safeB))}
+  body.phone.landscape #btnDash{right:calc(92px + var(--safeR));bottom:calc(12px + var(--safeB))}
+  body.phone.landscape #ordersBtn{bottom:calc(96px + var(--safeB))}
+  body.phone.landscape #btnUlt{bottom:calc(156px + var(--safeB))}
+  body.phone.landscape #btnAbil{right:calc(96px + var(--safeR));bottom:calc(76px + var(--safeB))}
+  body.phone.landscape #btnAbil2{right:calc(152px + var(--safeR));bottom:calc(44px + var(--safeB))}
+  body.phone.landscape #btnAbil3{right:calc(96px + var(--safeR));bottom:calc(132px + var(--safeB))}
+  body.phone.landscape #btnAbil4{display:none!important}
+  body.phone.landscape #ordersSheet{right:calc(84px + var(--safeR));bottom:calc(12px + var(--safeB))}
+  body.phone.landscape #stickGhost{bottom:calc(40px + var(--safeB))}
+  body.phone.landscape .classes{grid-template-columns:repeat(4,1fr)}
+  body.phone.landscape .classes .card p{-webkit-line-clamp:2}
+  body.phone.landscape .draftCards{grid-template-columns:repeat(3,1fr)}
+  body.phone.landscape .draftCards .card{flex-direction:column;gap:4px}
+  body.phone.landscape .draftCards .card .glyph{flex:none}
+  body.phone.landscape #defTray{left:auto;right:0;top:0;bottom:0;width:224px;height:100%;max-height:none;
+    overflow-y:auto;touch-action:pan-y;border-radius:16px 0 0 16px;
+    padding:calc(8px + var(--safeT)) calc(10px + var(--safeR)) calc(8px + var(--safeB)) 10px}
+  body.phone.landscape #defTray .defHead{flex-wrap:wrap}
+  body.phone.landscape #defTray .defRes{white-space:normal}
+  body.phone.landscape .defTabs{flex-wrap:wrap}
+  body.phone.landscape .defTab{flex:1 1 44%}
+  body.phone.landscape #defItems{flex-direction:column;overflow-x:visible}
+  body.phone.landscape .defItem{flex:none;min-height:64px}
+  body.phone.landscape #defOrders{flex-wrap:wrap;overflow-x:visible}
+  body.phone.landscape #defConfirm{right:calc(236px + var(--safeR));bottom:calc(14px + var(--safeB))}
+  body.phone.landscape.building #btnDash{left:auto;right:calc(92px + var(--safeR));bottom:calc(12px + var(--safeB))}
+
+  /* ===== MOBILE UI LOOP CYCLE 3: P0 geometry / z-order / HUD budget ===== */
+  :root{--trayW:208px}
+  /* duplicate Bishop rail removed: tracker bishop segment is the one entry (<=10 persistent) */
+  body.phone #advShow{display:none!important}
+  body.phone #chatBtn{top:calc(148px + var(--safeT));background:rgba(12,17,10,.55)}
+  body.phone #promoBtn{top:calc(204px + var(--safeT));background:rgba(74,56,8,.8)}
+  body.phone #advisor{top:calc(82px + var(--safeT));width:min(232px,calc(100vw - 132px));
+    max-width:min(232px,calc(100vw - 132px));background:rgba(8,12,7,.45)}
+  body.phone #tutSkip{top:calc(116px + var(--safeT))}
+  body.phone.landscape #chatBtn{top:calc(136px + var(--safeT))}
+  body.phone.landscape #promoBtn{top:calc(192px + var(--safeT))}
+  body.phone.landscape #advisor{top:calc(82px + var(--safeT));width:min(272px,calc(100vw - 200px));
+    max-width:min(272px,calc(100vw - 200px))}
+  body.phone.landscape #tutSkip{top:calc(116px + var(--safeT))}
+  body.phone.landscape #stickGhost{bottom:calc(24px + var(--safeB))}
+  /* HUD budget: translucent chrome, combat fades DOM chrome (no reflow) */
+  body.phone .tbtn{background:rgba(16,22,14,.34);border-color:rgba(247,236,208,.45);
+    transition:opacity .3s}
+  body.phone #ordersBtn{background:rgba(16,22,14,.4);transition:opacity .3s}
+  body.phone #chatBtn,body.phone #promoBtn{transition:opacity .3s}
+  body.phone.combatChrome .tbtn,body.phone.combatChrome #ordersBtn,
+  body.phone.combatChrome #chatBtn,body.phone.combatChrome #promoBtn{opacity:.38}
+  body.phone.combatChrome .tbtn.pressed{opacity:1}
+  /* landscape build: Dash bottom-left, Pause left of rail, both above tray z16 */
+  body.phone.building #touchUI{z-index:18}
+  body.phone.landscape.building #btnDash{left:calc(12px + var(--safeL));right:auto;
+    bottom:calc(14px + var(--safeB))}
+  body.phone.landscape.building #btnPause{right:calc(var(--trayW) + 8px + var(--safeR))}
+  body.phone.landscape #defTray{width:var(--trayW);overflow-y:auto;touch-action:pan-y;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  body.phone.landscape #defTray *{touch-action:pan-y}
+  body.phone #defItems,body.phone #defOrders{overscroll-behavior:contain}
+  body.phone #defItems *,body.phone #defOrders *{touch-action:pan-x}
+  body.phone.landscape #defItems *,body.phone.landscape #defOrders *{touch-action:pan-y}
+  body.phone #defTray{max-height:none!important}
+  /* card row 88px portrait; glyph+name share a line, desc 2 lines */
+  body.phone .defItem{flex:0 0 96px;height:88px;min-height:88px!important;padding:6px 8px;overflow:hidden;line-height:1.15}
+  body.phone .defItem .g{display:inline-block;font-size:18px;vertical-align:-2px}
+  body.phone .defItem .n{display:inline;font-size:13px;margin-left:5px}
+  body.phone .defItem .c{margin-top:3px}
+  body.phone #defTray .defItem .d{-webkit-line-clamp:2;line-height:1.25;margin-top:2px}
+  body.phone.landscape .defItem{flex:none;height:auto;min-height:64px!important}
+  body.phone #defConfirm button{min-width:118px!important;min-height:64px!important;font-size:16px!important}
+  body.phone.landscape #defConfirm{right:calc(var(--trayW) + 12px + var(--safeR))}
+  body.phone #defRadial button{font-size:12px!important}
+  /* decree: scale only on phone (JS), landscape is a 3-across row sheet */
+  body.phone #defOccupy{transform-origin:50% 100%}
+  body.phone.landscape #defOccupy{flex-direction:row;flex-wrap:wrap;align-items:stretch}
+  body.phone.landscape #defOccupy span{flex:1 1 100%}
+  body.phone.landscape #defOccupy button{flex:1 1 0;width:auto}
+  /* undo pill clear of the ability arc */
+  body.phone #defUndo{left:calc(12px + var(--safeL))!important;transform:none!important;
+    bottom:calc(196px + var(--safeB))!important;min-height:52px}
+  body.phone.landscape #defUndo{left:50%!important;transform:translateX(-50%)!important;
+    bottom:calc(24px + var(--safeB))!important}
+  /* font / tap floors >=12 / >=48 */
+  body.phone .chatChip{min-height:48px}
+  body.phone.landscape #chatChips{grid-template-columns:repeat(4,1fr)}
+  body.phone.landscape #chatLog{max-height:18vh}
+  body.phone .idfield label{font-size:12px}
+  body.phone .card .recTag{font-size:12px}
+  body.phone .draftCards .card .recTag{font-size:12px}
+
 </style>
 </head>
 <body>
@@ -386,6 +643,14 @@
   <button class="tbtn" id="btnTeam" aria-label="Team stance"><span class="tLab" id="teamLab"></span></button>
   <button class="tbtn" id="btnPing" aria-label="Ping team"><span class="tLab" id="pingLab"></span></button>
   <button class="tbtn hidden" id="btnUlt" aria-label="Check ultimate"><span class="tLab">CHECK</span></button>
+  <button id="ordersBtn" aria-label="Orders">Orders</button>
+  <div id="ordersSheet" class="hidden">
+    <button id="ordTeam" type="button">Team<small id="ordTeamSub">Follow</small></button>
+    <button id="ordPing" type="button">Ping<small>tap the board</small></button>
+    <button id="ordBuild" type="button">Build<small>walls &amp; towers</small></button>
+    <button id="ordRecall" type="button">Recall<small>channel home</small></button>
+    <button id="ordAbil4" type="button" class="hidden" style="grid-column:1/-1">Ability 4</button>
+  </div>
   <button class="tbtn" id="btnRecall" aria-label="Recall to fountain"><span class="tLab">Recall</span></button>
   <button id="btnPause" aria-label="Pause"><span class="pauseBars"><i></i><i></i></span></button>
 </div>
@@ -394,8 +659,9 @@
   <div class="panel">
     <h1>Scholar's Mate</h1>
     <p class="sub">A chess kingdom hack-and-slash</p>
-    <p class="buildVer"><span id="buildVer">v2026.12.20-audio2</span><button class="qbtn" id="menuTestBtn" type="button">&#9654; Test sound</button></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.20-mobileui3</span><button class="qbtn" id="menuTestBtn" type="button">&#9654; Test sound</button></p>
     <p class="story">You are White's champion — but not alone. Your <b>three hero companions</b> fight beside you with the same piece-pattern brains as the enemy, and <b>creep waves march three lanes</b> between the castles, clashing under <b>towers, barracks, shrines and gates</b> that both teams attack and defend. Black fields far more pieces than you; your team holds the lanes, <i>you</i> tip them. Capture districts for buffs, destroy his barracks, and bring down <b>both guard towers and the Black Queen</b> to break the King's shield and gate — then checkmate the King — and don't let your own castle fall.</p>
+    <details class="acc" id="idAcc"><summary>Name &amp; world seed</summary>
     <div class="idrow">
       <div class="idfield">
         <label for="nameInput">Character name <span style="text-transform:none;letter-spacing:0;font-weight:600">(optional)</span></label>
@@ -415,31 +681,40 @@
         <div class="idHint" id="seedHint">Share the seed and a friend spawns in the identical kingdom. The board now sits inside a 4× outer kingdom — roads run faster, wayshrines carry you across it.</div>
       </div>
     </div>
+    </details>
     <div class="classes" id="classRow"></div>
+    <details class="acc" id="menuSetAcc"><summary>Settings</summary>
     <div class="qrow"><span>Gore</span>
       <button class="qbtn gsel" data-g="off">Off</button>
       <button class="qbtn gsel" data-g="reduced">Reduced</button>
       <button class="qbtn gsel sel" data-g="full">Full · war zone</button>
       <button class="qbtn" id="tutMenuBtn">Tutorial: On</button>
     </div>
+    </details>
     <button class="big" id="startBtn">Begin the Campaign</button>
+    <details class="acc" id="menuGfxAcc"><summary>Graphics</summary>
     <div class="qrow"><span>Graphics</span>
       <button class="qbtn qsel" data-q="high">High · shaders</button>
       <button class="qbtn qsel" data-q="medium">Medium</button>
       <button class="qbtn qsel" data-q="low">Low</button>
       <span id="qNote">auto-degrades if fps drops</span>
     </div>
+    </details>
     <p id="rotateHint">↻ Landscape gives you the widest view of the board.<button id="rotateOk">Got it</button></p>
-    <p id="touchHow"><b>Left thumb</b> moves (joystick appears where it lands) · <b>Slash</b> hold to attack — you auto-face the nearest enemy · <b>Dash</b> has 2 charges — the middle of the dash is invincible (En Passant), the tail can be hit; <b>CHECK</b> button appears when the ultimate is ready, <b>Recall</b> channels home · <b>stance button</b> (Follow / Push / Defend) · <b>Ping</b> then tap the board to ping your heroes there · tap the <b>minimap</b>, the <b>Bishop</b>, or <b>Chat</b> (type orders like “push mid”) for more. <b>Hammer button</b> opens build stance: drag on the right side of the board, the ghost floats above your thumb, then Confirm. Resources ride the top bar; the objective tracker (top-left) always shows what to do next, the King-shield checklist, and an arrow to the target — tap it for detail. Tap <b>Chat</b> to type orders to the Bishop and he commands your heroes. The board sits in a <b>4× outer kingdom</b>: cobbled <b>King's Roads</b> run 35% faster, <b>wayshrines</b> carry you around the ring (stand at one, tap <b>Recall</b>), and tapping the expanded <b>minimap</b> flips Kingdom/Board views. Name + world seed live on the menu.</p>
+    <details class="acc" id="howAcc"><summary>How to play</summary>
+    <p id="touchHow"><b>Left thumb</b> moves (joystick appears where it lands) · <b>Slash</b> hold to attack — you auto-face the nearest enemy · <b>Dash</b> has 2 charges — the middle of the dash is invincible (En Passant), the tail can be hit; <b>CHECK</b> docks above Slash when the ultimate is ready · <b>Orders</b> opens Team stance (Follow / Push / Defend), Ping (then tap the board), Build, and Recall (channels home) · tap the <b>minimap</b>, the <b>Bishop</b>, or <b>Chat</b> (type orders like “push mid”) for more. In <b>Build</b>, drag anywhere on the board — the ghost floats above your thumb — then Confirm. Resources ride the objective tracker; the objective tracker (top-left) always shows what to do next, the King-shield checklist, and an arrow to the target — tap it for detail. Tap <b>Chat</b> to type orders to the Bishop and he commands your heroes. The board sits in a <b>4× outer kingdom</b>: cobbled <b>King's Roads</b> run 35% faster, <b>wayshrines</b> carry you around the ring (stand at one, Orders → <b>Recall</b>), and tapping the expanded <b>minimap</b> flips Kingdom/Board views. Name + world seed live on the menu.</p>
+    </details>
     <p class="how"><b>Move</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> &nbsp; <b>Aim</b> mouse &nbsp; <b>Slash</b> hold left mouse &nbsp; <b>Dash</b> <kbd>Space</kbd> (2 charges, i-frames mid-dash) &nbsp; <b>CHECK ult</b> <kbd>V</kbd> &nbsp; <b>Recall</b> <kbd>T</kbd> &nbsp; <b>Abilities</b> <kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd><kbd>F</kbd> &nbsp; <b>Team stance</b> <kbd>C</kbd> (Follow / Push / Defend) &nbsp; <b>Build</b> <kbd>B</kbd> (walls drag in a line, right-click structures for orders) &nbsp; <b>Emergency barricade</b> <kbd>X</kbd> &nbsp; <b>Ping team</b> <kbd>Alt</kbd>+click &nbsp; <b>Pause</b> <kbd>P</kbd> &nbsp; <b>Mute</b> <kbd>M</kbd> &nbsp; <b>Bishop</b> <kbd>Shift</kbd>+<kbd>B</kbd> &nbsp; <b>Graphics</b> <kbd>G</kbd><br>
     Every black piece fights the way it moves: knights leap in an <b>L</b>, bishops snipe on <b>diagonals</b>, rooks charge down <b>ranks and files</b>. Watch the telegraphs, dash through the gaps, and don't get surrounded. Towers shred heroes who dive without creeps — push with your wave. <b>Defense:</b> Marble/Timber/Tribute fund walls, chess-geometry towers and traps on claimed ground; carts deliver income and raiders hunt them. Black answers with a Siege Director — Probe at 5:30, Siege at 9:00, Night Assault at 13:00, forecast 75s ahead. Turtling starves. If you fall, you respawn at the White fountain; if the White Castle falls, the run is over. On touch: left thumb moves, buttons slash and dash. <b>The kingdom:</b> the 8×8 board sits inside a 4× outer ring — ring districts, keeps and elite dens wait beyond the gold rim. <b>King's Roads</b> (the cobbled grid) carry you 35% faster; <b>wayshrines</b> channel you around the ring with <kbd>T</kbd>. <kbd>N</kbd> flips the minimap between Kingdom and Board. Your <b>name</b> and <b>world seed</b> are set on the menu — same seed, same kingdom, ready to share.</p>
   </div>
 </div>
 
+<button class="big" id="beginBar">Begin the Campaign</button>
+
 <div class="overlay hidden" id="draft">
   <div class="panel">
-    <h2>♟ Promotion ♟</h2>
-    <p class="sub">The board rewards you. Choose one<span class="kbdHint"> — <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> works too</span>.</p>
+    <h2 id="draftTitle">♟ Promotion ♟</h2>
+    <p class="sub" id="draftSub">The board rewards you. Choose one<span class="kbdHint"> — <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> works too</span>.</p>
     <div class="draftCards" id="draftRow"></div>
   </div>
 </div>
@@ -501,7 +776,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.20-audio2</p>
+    <p class="buildVer" id="pauseVer">v2026.12.20-mobileui3</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -644,7 +919,18 @@ function resize(){
   document.body.classList.toggle('phone',PHONE);
   document.body.classList.toggle('landscape',PHONE&&LANDSCAPE);
   document.body.classList.toggle('portrait',PHONE&&!LANDSCAPE);
+  if(!window._safeProbe){var sp=document.createElement('div');
+    sp.style.cssText='position:fixed;visibility:hidden;pointer-events:none;'+
+    'padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+    document.body.appendChild(sp);window._safeProbe=sp;}
+  var _cs=getComputedStyle(window._safeProbe);
+  window._safe={t:parseFloat(_cs.paddingTop)||0,r:parseFloat(_cs.paddingRight)||0,
+    b:parseFloat(_cs.paddingBottom)||0,l:parseFloat(_cs.paddingLeft)||0};
+  if(typeof syncAccordions==='function')syncAccordions();
   document.documentElement.style.setProperty('--hudScale',hudScale);
+  document.documentElement.style.setProperty('--trayW','208px');
+  if(typeof DEF!=='undefined'&&DEF&&DEF.buildMode&&state==='playing'&&typeof defSyncUI==='function')defSyncUI();
+  if(typeof DEF!=='undefined'&&DEF&&DEF.radial&&typeof defSyncRadial==='function')defSyncRadial();
   DPR=qualityDPR();
   cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);
   if(hudCv){hudCv.width=cv.width;hudCv.height=cv.height;}
@@ -1118,7 +1404,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.20-audio2';
+var BUILD_VER='v2026.12.20-mobileui3';
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -3919,7 +4205,7 @@ function damageStructure(s,amount,attacker){
   if(s.team==='white'&&state==='playing'&&runTime-lastAlertHaptic>10){lastAlertHaptic=runTime;buzz([30,60,30]);}
   if(s.team==='white'&&typeof sayAdvisor==='function'&&state==='playing'){
     if(s.kind==='castle')sayAdvisor('<b>THE WHITE CASTLE IS UNDER ATTACK!</b> Get back to a1 — if it falls, we lose everything.','alert','castle_atk',18);
-    else sayAdvisor('<b>Our '+s.name+' ('+s.sectorName+')</b> is under attack! '+(teamStance==='defend'?'Heroes are moving to defend.':PHONE?'Tap the stance button to Defend, or go yourself.':'Press <b>C</b> for Defend, or go yourself.'),'alert','struct_atk_'+s.id,26);
+    else sayAdvisor('<b>Our '+s.name+' ('+s.sectorName+')</b> is under attack! '+(teamStance==='defend'?'Heroes are moving to defend.':PHONE?'Orders → Team: Defend, or go yourself.':'Press <b>C</b> for Defend, or go yourself.'),'alert','struct_atk_'+s.id,26);
   }
   if(s.hp<=0)destroyStructure(s,attacker);
 }
@@ -4517,6 +4803,9 @@ function promoDelta(u){
 }
 function openDraft(){if(typeof TUT!=='undefined')TUT.draftSeen=true;
   state='draft';
+  var dt=document.getElementById('draftTitle'),ds=document.getElementById('draftSub');
+  if(dt)dt.innerHTML='\u265f Promotion \u265f';
+  if(ds)ds.innerHTML='The board rewards you. Choose one<span class="kbdHint"> — <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> works too</span>.';
   var pool=UPGRADES.slice().concat(schoolCards());
   DUO_DEFS.forEach(function(dd){
     if(P.promo.schools[dd.a]>0&&P.promo.schools[dd.b]>0&&P.promo.duos.indexOf(dd.id)<0)
@@ -4542,7 +4831,7 @@ function openDraft(){if(typeof TUT!=='undefined')TUT.draftSeen=true;
     var rare=u.id.indexOf('unlock_')===0||u.duo;
     b.className='card'+(rec.u===u?' rec':'')+(rare?' rare':'');
     var tag=u.duo?'Duo promotion':u.school?u.school+' school · '+u.slot+' slot':rare?'New ability':'Promotion';
-    b.innerHTML='<div class="rarity">'+tag+'</div><div class="glyph">'+u.glyph+'</div><h3>'+u.name+'</h3><p>'+u.desc+'</p><p class="sig" style="color:#9fe8a8">'+promoDelta(u)+'</p><p class="sig kbdHint">Press '+(i+1)+'</p>'+
+    b.innerHTML='<div class="glyph">'+u.glyph+'</div><div class="dBody"><div class="rarity">'+tag+'</div><h3>'+u.name+'</h3><p>'+u.desc+'</p><p class="sig" style="color:#9fe8a8">'+promoDelta(u)+'</p><p class="sig kbdHint">Press '+(i+1)+'</p></div>'+
       (rec.u===u?'<p class="recTag">♗ Bishop\'s pick</p>':'');
     b.onclick=function(){chooseDraft(u);};
     row.appendChild(b);
@@ -4725,7 +5014,7 @@ function openObjectiveSheet(){
     '<button id="osBishop" type="button">Ask Bishop</button>'+
     '<button id="osClose" type="button">Close</button></div>';
   el.classList.remove('hidden');
-  el.style.cssText='display:block;position:fixed;z-index:19;left:8px;right:8px;bottom:10px;max-height:46vh;overflow-y:auto;background:linear-gradient(165deg,rgba(20,26,18,.97),rgba(8,11,7,.98));border:1.5px solid rgba(232,193,90,.65);border-radius:14px;padding:12px 14px;color:#f3ead2;box-shadow:0 18px 50px rgba(0,0,0,.7);font-size:13.5px;line-height:1.5';
+  el.style.cssText='display:block;position:fixed;z-index:19;left:calc(8px + var(--safeL,0px));right:calc(8px + var(--safeR,0px));bottom:calc(10px + var(--safeB,0px));max-height:46vh;overflow-y:auto;background:linear-gradient(165deg,rgba(20,26,18,.97),rgba(8,11,7,.98));border:1.5px solid rgba(232,193,90,.65);border-radius:14px;padding:12px 14px;color:#f3ead2;box-shadow:0 18px 50px rgba(0,0,0,.7);font-size:13.5px;line-height:1.5';
   document.getElementById('osClose').onclick=closeObjectiveSheet;
   document.getElementById('osMap').onclick=function(){closeObjectiveSheet();hudExpandUntil=performance.now()+5000;};
   document.getElementById('osBishop').onclick=function(){closeObjectiveSheet();
@@ -4867,11 +5156,19 @@ function chatLog(who,text,cls){
   }).join('');
   el.scrollTop=el.scrollHeight;
 }
+function chatFit(){
+  var p=document.getElementById('chatPanel');if(!p||!CHAT.open)return;
+  var vv=window.visualViewport;
+  var kb=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;
+  p.style.bottom=(kb+8)+'px';
+  if(vv)p.style.maxHeight=Math.max(180,vv.height-16)+'px';
+}
 function chatOpen(open){
   CHAT.open=open;
   var p=document.getElementById('chatPanel');
   if(p){p.classList.toggle('hidden',!open);
-    if(open)p.style.cssText='display:block;position:fixed;z-index:19;left:8px;right:8px;bottom:10px;background:linear-gradient(165deg,rgba(18,24,16,.96),rgba(8,11,7,.97));border:1.5px solid rgba(232,193,90,.65);border-radius:14px;padding:10px 11px;box-shadow:0 18px 50px rgba(0,0,0,.7);color:#f3ead2';
+    if(open){p.style.cssText='display:block;position:fixed;z-index:19;left:calc(8px + var(--safeL,0px));right:calc(8px + var(--safeR,0px));bottom:10px;overflow-y:auto;background:linear-gradient(165deg,rgba(18,24,16,.96),rgba(8,11,7,.97));border:1.5px solid rgba(232,193,90,.65);border-radius:14px;padding:10px 11px;box-shadow:0 18px 50px rgba(0,0,0,.7);color:#f3ead2';
+      chatFit();}
     else p.style.display='none';}
   if(open){closeObjectiveSheet();
     var inp=document.getElementById('chatInput');
@@ -5028,6 +5325,10 @@ function chatInit(){
       :'Friend channel — relays to your co-op partner when connected.','sys');
   };
   var inp=document.getElementById('chatInput');
+  if(window.visualViewport&&!window._vvWired){window._vvWired=true;
+    window.visualViewport.addEventListener('resize',chatFit);
+    window.visualViewport.addEventListener('scroll',chatFit);}
+  inp.addEventListener('focus',function(){setTimeout(chatFit,60);setTimeout(chatFit,320);});
   inp.addEventListener('keydown',function(ev){
     ev.stopPropagation();
     if(ev.key==='Enter'){ev.preventDefault();chatSend();}
@@ -7339,10 +7640,7 @@ function c4DrawPhoneExtras(){
       ctx.beginPath();ctx.arc(cx,cy,rad,0,Math.PI*2);ctx.stroke();
       ctx.strokeStyle=P.checkUlt>=100?'#ffd76a':'#b8912f';
       ctx.beginPath();ctx.arc(cx,cy,rad,-Math.PI/2,-Math.PI/2+P.checkUlt/100*Math.PI*2);ctx.stroke();
-      if(P.checkUlt>=100){ctx.font='bold 11px Manrope,system-ui,sans-serif';ctx.textAlign='center';
-        ctx.fillStyle='#ffd76a';ctx.shadowColor='rgba(0,0,0,.9)';ctx.shadowBlur=4;
-        ctx.fillText('CHECK',cx,cy-rad-18);ctx.shadowBlur=0;ctx.textAlign='left';}
-      drawComboPips(cx,cy-rad-8,.85);
+      drawComboPips(cx,cy-rad+9,.85);
     }
   }
   /* ticker/buff text retired: objective tracker + pause carry it; centre stays combat */
@@ -7583,8 +7881,8 @@ function drawEdgeArrows(g,ox,oy,s){
     g.fillStyle=t.c;g.strokeStyle='rgba(8,12,7,.9)';g.lineWidth=1.2;
     g.beginPath();g.moveTo(8,0);g.lineTo(-5,-5.5);g.lineTo(-5,5.5);g.closePath();g.fill();g.stroke();
     g.restore();
-    g.font='bold 9px Manrope,system-ui,sans-serif';g.fillStyle=t.c;g.textAlign='center';
-    g.fillText(t.g,ox+ex,oy+ey-9);g.textAlign='left';
+    if(s>100){g.font='bold 12px Manrope,system-ui,sans-serif';g.fillStyle=t.c;g.textAlign='center';
+    g.fillText(t.g,ox+ex,oy+ey-10);g.textAlign='left';}
   });
 }
 function drawNameplates(vx,vy){
@@ -7699,8 +7997,8 @@ function drawMinimapPhone(x,y,s,expanded){
     g.beginPath();g.moveTo(8,0);g.lineTo(-5.5,-5);g.lineTo(-5.5,5);g.closePath();g.fill();g.restore();
     g.restore();
     drawEdgeArrows(g,0,0,s);
-    g.fillStyle='rgba(247,236,208,.85)';g.font='bold 9px Manrope,system-ui,sans-serif';
-    g.fillText(mapMode==='board'?'BOARD':'KINGDOM',6,s-6);
+    if(expanded){g.fillStyle='rgba(247,236,208,.9)';g.font='bold 12px Manrope,system-ui,sans-serif';
+    g.fillText(mapMode==='board'?'BOARD':'KINGDOM',8,s-8);}
     g.strokeStyle='#8a6d2f';g.lineWidth=3.4;g.strokeRect(1.7,1.7,s-3.4,s-3.4);
     g.strokeStyle='#e8c15a';g.lineWidth=1.4;g.strokeRect(4.2,4.2,s-8.4,s-8.4);
   }
@@ -7734,41 +8032,57 @@ function syncTouchButtons(){
   if(pl&&!pl.innerHTML)pl.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f7ecd0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V3"/><path d="M6 3h12l-3.5 4.5L18 12H6" fill="#f7ecd0" stroke="none"/></svg>';
   var pb=document.getElementById('btnPing');
   if(pb)pb.classList.toggle('armed',!!ping.arming);
+  var oa4=document.getElementById('ordAbil4');
+  if(oa4){var ab4=P.abilities[3];
+    oa4.classList.toggle('hidden',!ab4);
+    if(ab4){var t4=ABIL[ab4.id].glyph+' '+ABIL[ab4.id].name+(ab4.cd>0?' · '+ab4.cd.toFixed(1)+'s':'');
+      if(oa4.textContent!==t4)oa4.textContent=t4;}}
+  var ots=document.getElementById('ordTeamSub');
+  if(ots){var _tl=teamStance.charAt(0).toUpperCase()+teamStance.slice(1);
+    if(ots.textContent!==_tl)ots.textContent=_tl;}
 }
 function drawHUDPhone(){
   var hs=hudScale,land=LANDSCAPE;
   var aggro=0;enemies.forEach(function(e){if(e.alert&&!e.dead&&dist(e.x,e.y,P.x,P.y)<560)aggro++;});
   var combat=aggro>0||(runTime-lastDamageT<3);
   hudFade=lerp(hudFade,combat?.55:1,.12); /* 200ms-ish fade, no reflow */
-  var barH=(land?32:36)*hs;
-  /* --- slim top bar, gradient fade, no solid box --- */
-  var grad=ctx.createLinearGradient(0,0,0,barH+10);
-  grad.addColorStop(0,'rgba(8,12,7,'+(hiContrast?.92:.66)+')'); /* faded: opaque chrome <=8% */
+  var _cc=combat&&!(typeof DEF!=='undefined'&&DEF&&DEF.buildMode);
+  if(document.body.classList.contains('combatChrome')!==_cc)
+    document.body.classList.toggle('combatChrome',_cc); /* DOM chrome fades in combat */
+  var sf=window._safe||{t:0,r:0,b:0,l:0};
+  var barH=land?28:30,barY=sf.t;
+  /* --- slim top band: portrait / HP / gold / hero chips / pause only --- */
+  var grad=ctx.createLinearGradient(0,0,0,barY+barH+2);
+  grad.addColorStop(0,'rgba(8,12,7,'+(hiContrast?.92:.32)+')');
   grad.addColorStop(1,'rgba(8,12,7,0)');
-  ctx.fillStyle=grad;ctx.fillRect(0,0,VW,barH+10);
+  ctx.fillStyle=grad;ctx.fillRect(0,0,VW,barY+barH+2);
   ctx.textAlign='left';
-  ctx.fillStyle='rgba(12,17,10,.72)';ctx.beginPath();
-  ctx.arc(17*hs,barH*.52,12*hs,0,Math.PI*2);ctx.fill();
+  var pcx=sf.l+16,pcy=barY+barH/2;
+  ctx.fillStyle='rgba(12,17,10,.55)';ctx.beginPath();
+  ctx.arc(pcx,pcy,12,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle='rgba(232,193,90,.7)';ctx.lineWidth=1.2;ctx.stroke();
-  ctx.font=(17*hs)+'px Manrope,system-ui,sans-serif';ctx.fillStyle='#f7ecd0';ctx.textAlign='center';
+  ctx.font='17px Manrope,system-ui,sans-serif';ctx.fillStyle='#f7ecd0';ctx.textAlign='center';
   ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=3;
-  ctx.fillText(CLASSES[P.cls].glyph,17*hs,barH*.52+6*hs);ctx.textAlign='left';
-  var hpW=110*hs,hpX=34*hs;
-  bar(hpX,barH*.28,hpW,10*hs,P.hp/P.maxHp,P.hp<P.maxHp*.3?'#e5484d':'#7fb069','rgba(0,0,0,.6)');
-  bar(hpX,barH*.28+12*hs,hpW,3.5,Math.min(1,xp/xpNeed),'#e8c15a','rgba(0,0,0,.5)');
-  ctx.font='bold '+(12*hs)+'px Manrope,system-ui,sans-serif';ctx.fillStyle='#fff';
-  ctx.fillText(Math.ceil(P.hp),hpX+hpW+6,barH*.28+10*hs);
-  ctx.font='bold '+(11*hs)+'px Manrope,system-ui,sans-serif';ctx.fillStyle='#ffe9a8';
-  ctx.fillText('Lv'+level+' '+Math.floor(xp)+'g',hpX+hpW+34*hs,barH*.66);
+  ctx.fillText(CLASSES[P.cls].glyph,pcx,pcy+6);ctx.textAlign='left';
+  var hpW=62,hpX=sf.l+34;
+  bar(hpX,barY+5,hpW,10,P.hp/P.maxHp,P.hp<P.maxHp*.3?'#e5484d':'#7fb069','rgba(0,0,0,.6)');
+  bar(hpX,barY+18,hpW,4,Math.min(1,xp/xpNeed),'#e8c15a','rgba(0,0,0,.5)');
+  ctx.font='bold 12px Manrope,system-ui,sans-serif';ctx.fillStyle='#fff';
+  ctx.fillText(Math.ceil(P.hp)+'',hpX+hpW+5,barY+15);
+  var goldTxt='\u265b'+Math.floor(xp)+'g';
+  ctx.font='bold 12px Manrope,system-ui,sans-serif';ctx.fillStyle='#ffe9a8';
+  var goldX=hpX+hpW+34;
+  ctx.fillText(goldTxt,goldX,barY+barH/2+4);
+  var chipStartX=Math.max(sf.l+198,goldX+ctx.measureText(goldTxt).width+14);
   ctx.globalAlpha=1;ctx.shadowBlur=0;
   /* --- hero chips --- */
   hudHits.chips=[];
   var heroes=allies.filter(function(a){return a.role==='hero';});
-  var chipR=12*hs,chipY=barH*.52;
+  var chipR=12,chipY=barY+barH/2;
   heroes.forEach(function(h,i){
-    var cx=hpX+hpW+72*hs+i*(chipR*2+5),cy=chipY;
-    if(cx+chipR>VW-52*hs)return;
-    hudHits.chips.push({x:cx-chipR-3,y:cy-chipR-3,w:chipR*2+6,h:chipR*2+6,hero:h});
+    var cx=chipStartX+i*(chipR*2+5),cy=chipY;
+    if(cx+chipR>VW-sf.r-56)return; /* pause zone stays clear */
+    hudHits.chips.push({x:cx-24,y:cy-24,w:48,h:48,cx:cx,hero:h});
     ctx.globalAlpha=(h.dead||h.hp<h.maxHp*.35)?1:.55+.45*hudFade;
     ctx.fillStyle=h.dead?'rgba(70,20,20,.8)':'rgba(12,17,10,.72)';
     ctx.beginPath();ctx.arc(cx,cy,chipR,0,Math.PI*2);ctx.fill();
@@ -7777,69 +8091,86 @@ function drawHUDPhone(){
       ctx.beginPath();ctx.arc(cx,cy,chipR-1.5,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(h.hp/h.maxHp,0,1));ctx.stroke();}
     else if(Math.floor(runTime*2.4)%2===0){ctx.strokeStyle='#ff5a4d';ctx.lineWidth=3;
       ctx.beginPath();ctx.arc(cx,cy,chipR-1.5,0,Math.PI*2);ctx.stroke();}
-    ctx.font=(15*hs)+'px Manrope,system-ui,sans-serif';ctx.fillStyle=h.dead?'#c9a8a8':'#f7ecd0';ctx.textAlign='center';
-    ctx.fillText({queen:'♕',knight:'♞',bishop:'♗',rook:'♖'}[h.type]||'♟',cx,cy+5*hs);
+    ctx.font='15px Manrope,system-ui,sans-serif';ctx.fillStyle=h.dead?'#c9a8a8':'#f7ecd0';ctx.textAlign='center';
+    ctx.fillText({queen:'♕',knight:'♞',bishop:'♗',rook:'♖'}[h.type]||'♟',cx,cy+5);
     var intent=h.dead?null:intentKind(h);
     ctx.fillStyle=h.dead?'#7a1f1f':'rgba(20,34,20,.95)';
-    ctx.beginPath();ctx.arc(cx+chipR*.78,cy+chipR*.78,8.5*hs,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(cx+chipR*.78,cy+chipR*.78,9.5,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle=h.dead?'#ff8a8a':'#9fe8a8';ctx.lineWidth=1.1;ctx.stroke();
-    if(h.dead){ctx.font='bold '+(10*hs)+'px Manrope,system-ui,sans-serif';ctx.fillStyle='#eaffea';
-      ctx.fillText(Math.ceil(h.respawnT)+'',cx+chipR*.78,cy+chipR*.78+3.5*hs);}
-    else drawIntentIcon(intent,cx+chipR*.78,cy+chipR*.78,7.5*hs,'#eaffea');
+    if(h.dead){ctx.font='bold 12px Manrope,system-ui,sans-serif';ctx.fillStyle='#eaffea';
+      ctx.fillText(Math.ceil(h.respawnT)+'',cx+chipR*.78,cy+chipR*.78+4);}
+    else drawIntentIcon(intent,cx+chipR*.78,cy+chipR*.78,7.5,'#eaffea');
     ctx.textAlign='left';ctx.globalAlpha=1;
   });
   if(chipTip&&performance.now()<chipTipUntil){
     ctx.font=(12*hs)+'px Manrope,system-ui,sans-serif';ctx.fillStyle='#f3ead2';
     ctx.fillStyle='rgba(12,17,10,.88)';
     var tw=ctx.measureText(chipTip).width+18;
-    ctx.beginPath();ctx.roundRect(8,barH+52,tw,24,8);ctx.fill();
-    ctx.fillStyle='#f3ead2';ctx.fillText(chipTip,17,barH+68);
+    ctx.beginPath();ctx.roundRect(sf.l+8,barY+barH+56,tw,26,8);ctx.fill();
+    ctx.fillStyle='#f3ead2';ctx.fillText(chipTip,sf.l+17,barY+barH+73);
   }
   /* --- objective tracker: NOW + shield checklist + arrow/distance, always visible --- */
   var obj=objectiveNow();
-  var trW=Math.round(Math.min(236,Math.max(212,VW*.59))),trH=land?42:46,trX=8,trY=land?38:44;
-  if(land)trW=Math.min(240,Math.round(VW*.42));
-  hudHits.pill={x:trX,y:trY,w:trW,h:trH};
+  var trH=land?40:42,trX=sf.l+8,trY=barY+barH+4;
+  var trW=land?Math.min(312,VW-160):VW-trX-72-sf.r;
+  hudHits.pill={x:trX,y:trY-3,w:trW,h:48}; /* 48px tap floor, 42px visual */
+  hudHits.bishop={x:trX,y:trY-3,w:48,h:48};
   var urgent=obj.urgency==='urgent';
   var pulse=performance.now()-_objPulseT<600;
-  ctx.fillStyle='rgba(8,12,7,'+(combat?.42:.58)+')';
+  ctx.fillStyle='rgba(8,12,7,'+(combat?.26:.34)+')';
   ctx.beginPath();ctx.roundRect(trX,trY,trW,trH,10);ctx.fill();
   ctx.strokeStyle=urgent?'#ff8a8a':pulse?'#ffe9a8':'rgba(201,162,39,.85)';
   ctx.lineWidth=pulse?2.2:1.2;ctx.stroke();
   ctx.shadowColor='rgba(0,0,0,.92)';ctx.shadowBlur=3;
+  ctx.font='20px Manrope,system-ui,sans-serif';ctx.fillStyle='#f7ecd0';ctx.textAlign='center';
+  ctx.fillText('\u2657',trX+20,trY+trH/2+7);ctx.textAlign='left';
+  var _advBtn=document.getElementById('advShow');
+  if(_advBtn&&_advBtn.classList.contains('unread')){
+    ctx.fillStyle='#e5484d';ctx.beginPath();ctx.arc(trX+32,trY+8,4,0,Math.PI*2);ctx.fill();}
+  ctx.strokeStyle='rgba(232,193,90,.35)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(trX+40,trY+7);ctx.lineTo(trX+40,trY+trH-7);ctx.stroke();
   ctx.font='800 12.5px Manrope,system-ui,sans-serif';
   ctx.fillStyle=urgent?'#ffd9d9':'#ffe9a8';
   var nowTxt=(urgent?'\u25b2 ':'NOW  ')+obj.title;
-  while(ctx.measureText(nowTxt).width>trW-52&&nowTxt.length>8)nowTxt=nowTxt.slice(0,-2);
-  ctx.fillText(nowTxt,trX+9,trY+18);
-  ctx.font='600 11.5px Manrope,system-ui,sans-serif';
+  while(ctx.measureText(nowTxt).width>trW-92&&nowTxt.length>8)nowTxt=nowTxt.slice(0,-2);
+  ctx.fillText(nowTxt,trX+48,trY+18);
+  ctx.font='600 12px Manrope,system-ui,sans-serif';
   ctx.fillStyle=obj.shield.gateOpen?'#9fe8a8':'#f3ead2';
-  ctx.fillText(shieldLine(),trX+9,trY+trH-8);
+  var shieldTxt=obj.shield.gateOpen?'\u2654 King exposed \u2713':
+    (trW<300?'':'Shield ')+'\u265b'+(queenDead?'\u2713':'\u25cb')+' \u265c'+(2-guardTowersAlive())+'/2';
+  ctx.fillText(shieldTxt,trX+48,trY+trH-8);
+  if(typeof DEF!=='undefined'&&DEF){ /* resources live here, never over shield/chips */
+    var kfmt=function(v){v=Math.floor(v);return v>=1000?(v/1000).toFixed(1)+'k':''+v;};
+    var resTxt='\u25c6'+kfmt(DEF.res.marble)+'\u00b7\u265f'+kfmt(DEF.res.timber)+'\u00b7\u265b'+kfmt(DEF.res.tribute);
+    ctx.font='bold 12px Manrope,system-ui,sans-serif';
+    if(trX+48+ctx.measureText(shieldTxt).width+8<trX+trW-44-ctx.measureText(resTxt).width){
+      ctx.fillStyle='#e8dfc4';ctx.textAlign='right';
+      ctx.fillText(resTxt,trX+trW-44,trY+trH-8);ctx.textAlign='left';}}
   ctx.shadowBlur=0;
   if(obj.target){
     var tdx=obj.target.x-P.x,tdy=obj.target.y-P.y;
     var tdist=Math.sqrt(tdx*tdx+tdy*tdy);
     var squares=Math.max(1,Math.round(tdist/600));
-    var ax2=trX+trW-30,ay2=trY+trH/2;
+    var ax2=trX+trW-22,ay2=trY+trH/2-6;
     ctx.save();ctx.translate(ax2,ay2);ctx.rotate(Math.atan2(tdy,tdx));
     ctx.fillStyle=urgent?'#ff8a8a':'#ffd76a';
     ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(-6,-6);ctx.lineTo(-6,6);ctx.closePath();ctx.fill();
     ctx.restore();
-    ctx.font='800 11px Manrope,system-ui,sans-serif';ctx.fillStyle='#f7ecd0';ctx.textAlign='center';
-    ctx.fillText(squares+'',ax2+13,ay2+4);ctx.textAlign='left';
+    ctx.font='800 12px Manrope,system-ui,sans-serif';ctx.fillStyle='#f7ecd0';ctx.textAlign='center';
+    ctx.fillText(squares+'',ax2,ay2+20);ctx.textAlign='left';
   }
-  /* --- minimap --- */
-  var ms=land?80:72,mx=VW-ms-8,my=barH+6; /* 72px portrait navigation minimap */
-  hudHits.mini={x:mx,y:my,w:ms,h:ms};
-  ctx.globalAlpha=combat?.8:.92;
+  /* --- minimap: below the 48px pause button, clear of tracker + landscape rail --- */
+  var ms=56,mx=VW-ms-8-sf.r-((land&&typeof DEF!=='undefined'&&DEF&&DEF.buildMode)?208:0),my=sf.t+52;
+  hudHits.mini={x:mx-4,y:my-4,w:ms+8,h:ms+8};
+  ctx.globalAlpha=combat?.62:.78;
   drawMinimapPhone(mx,my,ms,false);
   ctx.globalAlpha=1;
   /* --- boss / castle slim bars, bottom-centre clear of thumbs --- */
-  var stackY=VH-(land?118:158)*hs;
+  var stackY=VH-(land?118:212);
   var boss=null;enemies.forEach(function(e){if(e.role==='boss'&&e.alert&&!e.dead)boss=e;});
   if(boss){
     var bw=Math.min(300*hs,VW-190*hs),bx=(VW-bw)/2;
-    ctx.font='bold '+(12*hs)+'px Manrope,system-ui,sans-serif';ctx.fillStyle='#f7ecd0';ctx.textAlign='center';
+    ctx.font='bold 12px Manrope,system-ui,sans-serif';ctx.fillStyle='#f7ecd0';ctx.textAlign='center';
     ctx.shadowColor='rgba(0,0,0,.9)';ctx.shadowBlur=4;
     ctx.fillText(boss.type==='queen'?'♛ Black Queen':'♚ Black King',VW/2,stackY-4);
     ctx.shadowBlur=0;ctx.textAlign='left';
@@ -7850,7 +8181,7 @@ function drawHUDPhone(){
   var wc2=whiteCastle();
   if(wc2&&(wc2.hp<wc2.maxHp||wc2.underAttackT>0)){
     var cw=Math.min(300*hs,VW-190*hs),cx2=(VW-cw)/2;
-    ctx.font='bold '+(11*hs)+'px Manrope,system-ui,sans-serif';ctx.textAlign='center';
+    ctx.font='bold 12px Manrope,system-ui,sans-serif';ctx.textAlign='center';
     ctx.fillStyle=wc2.underAttackT>0?'#ffb3b3':'#f7ecd0';
     ctx.shadowColor='rgba(0,0,0,.9)';ctx.shadowBlur=4;
     ctx.fillText('♜ Castle '+Math.ceil(wc2.hp)+(wc2.underAttackT>0?' — UNDER ATTACK':''),VW/2,stackY+10);
@@ -7863,7 +8194,7 @@ function drawHUDPhone(){
     var sx=(e.x-cam.x)*viewZoom+VW/2,sy=(e.y-cam.y)*viewZoom+VH/2;
     if(sx>=-10&&sx<=VW+10&&sy>=-10&&sy<=VH+10)return;
     if(dist(e.x,e.y,P.x,P.y)>780&&!e.tele)return;
-    var ex=clamp(sx,20,VW-20),ey=clamp(sy,barH+18,VH-24);
+    var ex=clamp(sx,20,VW-20),ey=clamp(sy,barY+barH+18,VH-24);
     var a=Math.atan2(sy-VH/2,sx-VW/2);
     ctx.save();ctx.translate(ex,ey);ctx.rotate(a);
     ctx.fillStyle=e.tele?'rgba(255,42,42,.95)':'rgba(229,72,77,.75)';
@@ -7874,17 +8205,17 @@ function drawHUDPhone(){
     ctx.textAlign='left';
   });
   if(ping.arming){
-    ctx.font='bold '+(13*hs)+'px Manrope,system-ui,sans-serif';ctx.textAlign='center';
+    ctx.font='bold 13px Manrope,system-ui,sans-serif';ctx.textAlign='center';
     ctx.fillStyle='rgba(12,26,14,.88)';
     var aw=ctx.measureText('Tap the board to ping your heroes').width+26;
-    ctx.beginPath();ctx.roundRect((VW-aw)/2,barH+10,aw,30,10);ctx.fill();
+    ctx.beginPath();ctx.roundRect((VW-aw)/2,VH*.2,aw,32,10);ctx.fill();
     ctx.strokeStyle='#9fe8a8';ctx.stroke();
-    ctx.fillStyle='#c9f5d2';ctx.fillText('Tap the board to ping your heroes',VW/2,barH+30);
+    ctx.fillStyle='#c9f5d2';ctx.fillText('Tap the board to ping your heroes',VW/2,VH*.2+21);
     ctx.textAlign='left';
   }
   /* --- expanded minimap / objective sheet --- */
   if(performance.now()<hudExpandUntil){
-    var es=Math.min(VW*.8,320,VH*.52),ex2=(VW-es)/2,ey2=barH+14;
+    var es=Math.min(VW*.8,320,VH*.52),ex2=(VW-es)/2,ey2=barY+barH+10;
     hudHits.expanded={x:ex2,y:ey2,w:es,h:es};
     ctx.fillStyle='rgba(6,9,5,.72)';ctx.fillRect(0,0,VW,VH);
     drawMinimapPhone(ex2,ey2,es,true);
@@ -7899,7 +8230,7 @@ function drawHUDPhone(){
     words.forEach(function(w){if(ctx.measureText(line+' '+w).width>es-8){lines.push(line);line=w;}else line=line?line+' '+w:w;});
     lines.push(line);
     lines.slice(0,3).forEach(function(l,i){ctx.fillText(l,ex2+4,ly+34+i*16);});
-    ctx.fillStyle='#d8c690';ctx.font='11px Manrope,system-ui,sans-serif';
+    ctx.fillStyle='#d8c690';ctx.font='12px Manrope,system-ui,sans-serif';
     ctx.fillText(shieldLine()+' · '+(objectiveNow().secondary?objectiveNow().secondary.title:'') ,ex2+4,ly+88);
     ctx.fillText('tap map: '+(mapMode==='board'?'Kingdom':'Board')+' · seed '+worldSeedCode,ex2+4,ly+102);
   }
@@ -9237,6 +9568,9 @@ function applySpec(d,opt){
 }
 function openSpecDraft(d){
   state='draft';
+  var dt2=document.getElementById('draftTitle'),ds2=document.getElementById('draftSub');
+  if(dt2)dt2.innerHTML='\u265c '+d.name+' \u265c';
+  if(ds2)ds2.innerHTML='District specialisation — choose what '+d.name+' becomes<span class="kbdHint"> — <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> works too</span>.';
   var opts=(SPEC_OPTS[d.kind]||SPEC_OPTS.market).map(function(o){
     return {id:'spec_'+o[0],glyph:'♜',name:d.name+': '+o[1],desc:o[2],
       apply:function(){applySpec(d,o);}};
@@ -9245,7 +9579,7 @@ function openSpecDraft(d){
   opts.forEach(function(u,i){
     var b=document.createElement('button');
     b.className='card'+(i===0?' rec':'');
-    b.innerHTML='<div class="rarity">District specialisation</div><div class="glyph">'+u.glyph+'</div><h3>'+u.name+'</h3><p>'+u.desc+'</p><p class="sig kbdHint">Press '+(i+1)+'</p>'+
+    b.innerHTML='<div class="glyph">'+u.glyph+'</div><div class="dBody"><div class="rarity">District specialisation</div><h3>'+u.name+'</h3><p>'+u.desc+'</p><p class="sig kbdHint">Press '+(i+1)+'</p></div>'+
       (i===0?'<p class="recTag">♗ Bishop\'s pick</p>':'');
     b.onclick=function(){chooseDraft(u);};
     row.appendChild(b);
@@ -10563,6 +10897,7 @@ function defNearestDistrict(x,y){
   return best;
 }
 function defEconomy(dt){
+  if(DEF.undoBuild&&runTime>=DEF.undoBuild.until){DEF.undoBuild=null;defSyncUI();} /* 5s undo expiry */
   DEF.ecoT-=dt;DEF.exchangeCd=Math.max(0,DEF.exchangeCd-dt);
   DEF.counterpushT=Math.max(0,DEF.counterpushT-dt);
   DEF.repairDiscountT=Math.max(0,DEF.repairDiscountT-dt);
@@ -10578,7 +10913,7 @@ function defEconomy(dt){
     op.deferT-=dt;if(op.deferT<=0)defChooseOccupy(false,true);
     var occEl=document.getElementById('defOccupy');
     if(occEl&&op.shown){var danger=enemies.some(function(e){return e.tele&&foeValid(e.foe)&&e.foe.isPlayer;})||P.hp<P.maxHp*.3;
-      occEl.style.opacity=danger?'.55':'1';occEl.style.transform='translateX(-50%) scale('+(danger?.82:1)+')';
+      occEl.style.opacity=danger?'.55':'1';occEl.style.transform=(PHONE?'':'translateX(-50%) ')+'scale('+(danger?.82:1)+')';
       var cd=occEl.querySelector('.occCd');if(cd)cd.textContent=' · '+Math.ceil(op.t)+'s';}}
   var turtle=(districtsCaptured===0&&runTime>150)||(runTime-DEF.lastDistrictAt>240&&dist(P.x,P.y,WHITE.x,WHITE.y)<900);
   DEF.warEffort+=dt*(.5+districts.filter(function(d){return !d.captured;}).length*.035+(turtle?.55:0));
@@ -11790,14 +12125,12 @@ function defDrawHUD(phone){
   var assaultTxt=a?(a.state==='forecast'?a.name.replace('The ','')+' '+Math.max(0,Math.ceil(a.at-runTime))+'s'
     :a.state==='active'?a.name.replace('The ','')+' NOW':'Next assault '+fmtTime(Math.max(0,a.at-60-runTime))):'';
   if(phone){
-    if(!DEF.buildMode&&!(a&&(a.state==='forecast'||a.state==='active'))&&DEF.counterpushT<=0)return;
-    ctx.font='bold '+(11*hudScale)+'px Manrope,system-ui,sans-serif';ctx.textAlign='right';
+    if(!(a&&(a.state==='forecast'||a.state==='active'))&&DEF.counterpushT<=0)return;
+    var sf2=window._safe||{t:0,r:0};
+    ctx.font='bold 12px Manrope,system-ui,sans-serif';ctx.textAlign='right';
     ctx.shadowColor='rgba(0,0,0,.92)';ctx.shadowBlur=4;
-    ctx.fillStyle='#e8dfc4';
-    ctx.fillText('◆'+Math.floor(DEF.res.marble)+'  ♟'+Math.floor(DEF.res.timber)+'  ♛'+Math.floor(DEF.res.tribute),
-      VW-8,(LANDSCAPE?15:17)*hudScale);
     ctx.fillStyle=DEF.counterpushT>0?'#9fe8a8':'#ffd9d9';
-    ctx.fillText(assaultTxt,VW-8,(LANDSCAPE?29:32)*hudScale);
+    ctx.fillText(DEF.counterpushT>0?'Counterpush!':assaultTxt,VW-8-sf2.r-((LANDSCAPE&&DEF.buildMode)?208:0),sf2.t+116);
     ctx.shadowBlur=0;ctx.textAlign='left';
     return;
   }
@@ -11866,6 +12199,7 @@ function defInitUI(){
     'border-radius:14px;padding:8px 10px;box-shadow:0 18px 50px rgba(0,0,0,.7)}'+
     'body.phone #defTray{max-height:38vh}body.phone .defTab,body.phone .defAct{min-height:48px;font-size:13.5px;padding:7px 13px}body.phone .defItem{min-height:82px}body.phone .defItem .n{font-size:13px}body.phone .defItem .c{font-size:12.5px}body.phone #defTray .defRes{font-size:14px}body.phone #defConfirm button{min-height:72px;min-width:142px;font-size:17px}body.phone #defRadial button{width:72px;height:72px;font-size:11.5px}body.phone #defCloseTray{background:rgba(122,22,32,.95);border-color:#ff8a8a;color:#ffe9a8;font-weight:800}'+
     '#defTray .defHead{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:7px}'+
+    '.defTabs{display:flex;gap:6px;margin-bottom:7px}'+
     '#defTray .defRes{font-weight:800;font-size:13px;color:#ffe9a8;margin-right:auto}'+
     '.defTab,.defAct{background:rgba(46,54,38,.95);border:1.5px solid #5a6647;color:#f3ead2;border-radius:8px;'+
     'min-height:40px;padding:5px 11px;font-size:12.5px;font-variant:small-caps;letter-spacing:.04em}'+
@@ -11933,6 +12267,13 @@ function defToggleBuild(force){
   }
   defSyncUI();buzz(12);
 }
+function defTap(el,fn){ /* pointerup threshold: scrolling the tray never selects */
+  var sx=0,sy=0,t0=0;
+  el.addEventListener('pointerdown',function(ev){sx=ev.clientX;sy=ev.clientY;t0=performance.now();});
+  el.addEventListener('pointerup',function(ev){
+    if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<12&&performance.now()-t0<700){ev.preventDefault();fn();}
+  });
+}
 function defSyncUI(){
   if(!DEF||typeof document==='undefined')return;
   var hammer=document.getElementById('defHammer'),tray=document.getElementById('defTray');
@@ -11940,6 +12281,7 @@ function defSyncUI(){
   hammer.classList.toggle('hidden',state!=='playing');
   hammer.classList.toggle('on',!!DEF.buildMode);
   tray.classList.toggle('hidden',!(DEF.buildMode&&state==='playing'));
+  document.body.classList.toggle('building',!!(DEF.buildMode&&state==='playing'));
   var confirm=document.getElementById('defConfirm');
   if(confirm){var showC=!!(DEF.buildMode&&DEF.confirmCells&&DEF.confirmCells.length);
     confirm.classList.toggle('hidden',!showC);
@@ -11948,22 +12290,30 @@ function defSyncUI(){
         Object.keys(vv.cost).forEach(function(k){tot[k]=(tot[k]||0)+vv.cost[k];});});
         cy.textContent='Build · '+defCostText(tot);}}}
   var undoEl=document.getElementById('defUndo');
-  if(undoEl)undoEl.classList.toggle('hidden',!(DEF.undoBuild&&runTime<DEF.undoBuild.until));
+  if(undoEl)undoEl.classList.toggle('hidden',!(DEF.undoBuild&&runTime<DEF.undoBuild.until&&!DEF.buildMode));
   if(!DEF.buildMode||state!=='playing')return;
   var a=DEF.assault;
-  var head='<div class="defHead"><span class="defRes">◆ '+Math.floor(DEF.res.marble)+' Marble · ♟ '+
-    Math.floor(DEF.res.timber)+' Timber · ♛ '+Math.floor(DEF.res.tribute)+' Tribute · Supply '+
-    defSupplyUsed()+'/'+defSupplyCap()+' · Fort '+defFortUsed()+'/'+defFortCap()+'</span>';
+  var head='<div class="defHead"><span class="defRes">'+(PHONE?
+    '◆'+Math.floor(DEF.res.marble)+'·♟'+Math.floor(DEF.res.timber)+'·♛'+Math.floor(DEF.res.tribute)+
+    ' Sup'+defSupplyUsed()+'/'+defSupplyCap()+' Fort'+defFortUsed()+'/'+defFortCap():
+    '◆ '+Math.floor(DEF.res.marble)+' Marble · ♟ '+Math.floor(DEF.res.timber)+' Timber · ♛ '+
+    Math.floor(DEF.res.tribute)+' Tribute · Supply '+defSupplyUsed()+'/'+defSupplyCap()+
+    ' · Fort '+defFortUsed()+'/'+defFortCap())+'</span>';
+  if(DEF.undoBuild&&runTime<DEF.undoBuild.until)
+    head+='<button id="defUndoChip">Undo · refund</button>';
+  head+='<button class="defTab" id="defCloseTray">✕ Exit build</button></div><div class="defTabs">';
   ['Walls','Towers','Traps','Support'].forEach(function(cat){
     head+='<button class="defTab'+(DEF.cat===cat?' sel':'')+'" data-cat="'+cat+'">'+cat+'</button>';});
-  head+='<button class="defTab" id="defCloseTray">✕ Exit build</button></div>';
+  head+='</div>';
   var items='<div id="defItems">';
   Object.keys(DEF_DEFS).forEach(function(kind){
     var d=DEF_DEFS[kind];if(d.cat!==DEF.cat)return;
     var afford=defAfford(d.cost);
     items+='<button class="defItem'+(DEF.sel===kind?' sel':'')+'" data-kind="'+kind+'"'+(afford?'':' disabled')+'>'+
-      '<span class="g">'+d.glyph+'</span><div class="n">'+d.name+'</div>'+
-      '<div class="c">'+defCostText(d.cost)+' · Fort '+d.fort+(d.supply?' · Supply '+d.supply:'')+'</div>'+
+      '<span class="g">'+d.glyph+'</span><span class="n">'+d.name+'</span>'+
+      '<div class="c">'+(PHONE?((d.cost.marble?d.cost.marble+'◆ ':'')+(d.cost.timber?d.cost.timber+'♟ ':'')+
+        (d.cost.tribute?d.cost.tribute+'♛ ':'')+'· F'+d.fort+(d.supply?' S'+d.supply:''))
+        :defCostText(d.cost)+' · Fort '+d.fort+(d.supply?' · Supply '+d.supply:''))+'</div>'+
       '<div class="d">'+d.desc+'</div></button>';
   });
   items+='</div>';
@@ -11978,26 +12328,50 @@ function defSyncUI(){
     '<button class="defAct" data-ex="marbleToTimber">30◆→12♟</button>'+
     '<button class="defAct" data-ex="tributeToMarble">40♛→15◆</button>'+
     '<button class="defAct" data-ex="tributeToTimber">40♛→15♟</button></div>';
+  var _sig=[PHONE?1:0,LANDSCAPE?1:0,DEF.cat,DEF.sel,Math.floor(DEF.res.marble),
+    Math.floor(DEF.res.timber),Math.floor(DEF.res.tribute),defSupplyUsed(),defFortUsed(),
+    (DEF.undoBuild&&runTime<DEF.undoBuild.until)?1:0,DEF.barricade,DEF.patchCd>0?1:0,
+    (a&&(a.state==='forecast'))?1:0,
+    Object.keys(DEF_DEFS).filter(function(k){return DEF_DEFS[k].cat===DEF.cat;})
+      .map(function(k){return defAfford(DEF_DEFS[k].cost)?1:0;}).join('')].join('|');
+  if(tray._sig===_sig&&tray.children.length){ /* unchanged: keep DOM + scroll gesture alive */
+    document.documentElement.style.setProperty('--trayH',(tray.offsetHeight||288)+'px');
+    document.documentElement.style.setProperty('--trayW',(tray.offsetWidth||208)+'px');
+    return;
+  }
+  tray._sig=_sig;
+  var _keep={trayT:tray.scrollTop,trayL:tray.scrollLeft,itemsT:0,itemsL:0,ordersT:0,ordersL:0};
+  var _oi=document.getElementById('defItems'),_oo=document.getElementById('defOrders');
+  if(_oi){_keep.itemsT=_oi.scrollTop;_keep.itemsL=_oi.scrollLeft;}
+  if(_oo){_keep.ordersT=_oo.scrollTop;_keep.ordersL=_oo.scrollLeft;}
   tray.innerHTML=head+items+orders;
+  var _ni=document.getElementById('defItems'),_no=document.getElementById('defOrders');
+  tray.scrollTop=_keep.trayT;tray.scrollLeft=_keep.trayL;
+  if(_ni){_ni.scrollTop=_keep.itemsT;_ni.scrollLeft=_keep.itemsL;}
+  if(_no){_no.scrollTop=_keep.ordersT;_no.scrollLeft=_keep.ordersL;}
+  document.documentElement.style.setProperty('--trayH',(tray.offsetHeight||288)+'px');
+  document.documentElement.style.setProperty('--trayW',(tray.offsetWidth||208)+'px');
   tray.querySelectorAll('.defTab[data-cat]').forEach(function(b){
-    b.addEventListener('pointerdown',function(ev){ev.preventDefault();DEF.cat=b.dataset.cat;
+    defTap(b,function(){DEF.cat=b.dataset.cat;
       var first=Object.keys(DEF_DEFS).filter(function(k){return DEF_DEFS[k].cat===DEF.cat;})[0];
       if(first)DEF.sel=first;defSyncUI();});});
   tray.querySelectorAll('.defItem').forEach(function(b){
-    b.addEventListener('pointerdown',function(ev){ev.preventDefault();DEF.sel=b.dataset.kind;
+    defTap(b,function(){DEF.sel=b.dataset.kind;
       DEF.confirmCells=null;defSyncUI();buzz(8);});});
   tray.querySelectorAll('[data-order]').forEach(function(b){
-    b.addEventListener('pointerdown',function(ev){ev.preventDefault();defSetOrder(b.dataset.order);});});
+    defTap(b,function(){defSetOrder(b.dataset.order);});});
   tray.querySelectorAll('[data-ex]').forEach(function(b){
-    b.addEventListener('pointerdown',function(ev){ev.preventDefault();defExchange(b.dataset.ex);});});
+    defTap(b,function(){defExchange(b.dataset.ex);});});
   var close=document.getElementById('defCloseTray');
-  if(close)close.addEventListener('pointerdown',function(ev){ev.preventDefault();defToggleBuild(false);});
+  if(close)defTap(close,function(){defToggleBuild(false);});
+  var undoChip=document.getElementById('defUndoChip');
+  if(undoChip)defTap(undoChip,function(){defUndoBuild();});
   var bar2=document.getElementById('defBarricadeBtn');
-  if(bar2)bar2.addEventListener('pointerdown',function(ev){ev.preventDefault();defEmergencyBarricade();});
+  if(bar2)defTap(bar2,function(){defEmergencyBarricade();});
   var patch=document.getElementById('defPatchBtn');
-  if(patch)patch.addEventListener('pointerdown',function(ev){ev.preventDefault();defEmergencyPatch();});
+  if(patch)defTap(patch,function(){defEmergencyPatch();});
   var bell=document.getElementById('defBellBtn');
-  if(bell)bell.addEventListener('pointerdown',function(ev){ev.preventDefault();defWarBell();});
+  if(bell)defTap(bell,function(){defWarBell();});
 }
 function defShowOccupy(d){
   var el=document.getElementById('defOccupy');if(!el)return;
@@ -12054,8 +12428,12 @@ function defSyncRadial(){
   var el=document.getElementById('defRadial'),s=DEF&&DEF.radial;
   if(!el||!s)return;
   if(!s.alive){defCloseRadial();return;}
-  el.style.left=((s.x-cam.x)*viewZoom+VW/2)+'px';
-  el.style.top=((s.y-40-cam.y)*viewZoom+VH/2)+'px';
+  var ext=PHONE?132:128,sf3=window._safe||{t:0,r:0,b:0,l:0};
+  var trayEl=document.getElementById('defTray');
+  var trayW=(PHONE&&LANDSCAPE&&DEF.buildMode&&trayEl)?trayEl.offsetWidth:0;
+  var trayH=(PHONE&&!LANDSCAPE&&DEF.buildMode&&trayEl)?trayEl.offsetHeight:0;
+  el.style.left=clamp((s.x-cam.x)*viewZoom+VW/2,sf3.l+ext,Math.max(sf3.l+ext,VW-sf3.r-trayW-ext))+'px';
+  el.style.top=clamp((s.y-40-cam.y)*viewZoom+VH/2,sf3.t+ext,Math.max(sf3.t+ext,VH-sf3.b-trayH-ext))+'px';
 }
 function defCloseRadial(){
   if(DEF)DEF.radial=null;
@@ -12073,6 +12451,7 @@ function defWallCells(a,b){
 }
 function defUndoBuild(){
   if(!DEF.undoBuild)return;
+  if(runTime>=DEF.undoBuild.until){DEF.undoBuild=null;defSyncUI();return;} /* expired: no refund */
   DEF.undoBuild.structs.forEach(function(st){st.alive=false;st.hp=0;});
   Object.keys(DEF.undoBuild.cost).forEach(function(k){DEF.res[k]+=DEF.undoBuild.cost[k];});
   floater(P.x,P.y-90,'Build undone — full refund','#9fe8a8',true);
@@ -12134,6 +12513,10 @@ function defPointerDown(sx,sy,button,isTouch){
     /* ghost floats above the thumb */
     var gw=screenToWorld(sx,sy-104);
     cell=defCellOf(gw.x,gw.y);
+    var st3=defStructureAt(gw.x,gw.y);
+    if(st3&&Math.abs(st3.gx-cell.gx)+Math.abs(st3.gy-cell.gy)===0){
+      defOpenRadial(st3);return true;
+    }
     DEF.ghostTouch={sx:sx,sy:sy,id:null};
   }
   DEF.ghost={gx:cell.gx,gy:cell.gy};
@@ -12282,6 +12665,13 @@ function armPing(){
 function screenToWorld(sx,sy){
   return {x:cam.x+(sx-VW/2)/viewZoom,y:cam.y+(sy-VH/2)/viewZoom};
 }
+function hudHitAt(sx,sy){ /* geometry only: pinch fingers never start on HUD */
+  if(performance.now()<hudExpandUntil)return true;
+  var rects=[hudHits.mini,hudHits.bishop,hudHits.pill].concat(hudHits.chips||[]);
+  for(var i=0;i<rects.length;i++){var r=rects[i];
+    if(r&&sx>=r.x&&sx<=r.x+r.w&&sy>=r.y&&sy<=r.y+r.h)return true;}
+  return false;
+}
 function hudTap(sx,sy){
   /* returns true if the tap hit a HUD element (never spawns the joystick) */
   if(performance.now()<hudExpandUntil){
@@ -12305,39 +12695,53 @@ function hudTap(sx,sy){
       hudExpandUntil=performance.now()+4000;lastMiniTap=0;}},390);
     return true;
   }
+  var bh=hudHits.bishop;
+  if(bh&&sx>=bh.x&&sx<=bh.x+bh.w&&sy>=bh.y&&sy<=bh.y+bh.h){
+    var ab=document.getElementById('advShow');if(ab)ab.click();buzz(10);return true;
+  }
   var pl=hudHits.pill;
   if(pl&&sx>=pl.x-4&&sx<=pl.x+pl.w+4&&sy>=pl.y-6&&sy<=pl.y+pl.h+6){
     openObjectiveSheet();buzz(10);return true;
   }
+  var bestChip=null,bestD=1e9;
   for(var i=0;i<hudHits.chips.length;i++){var c=hudHits.chips[i];
-    if(sx>=c.x&&sx<=c.x+c.w&&sy>=c.y&&sy<=c.y+c.h){
-      var h=c.hero;
-      chipTip=(h.name||h.type)+' · '+(h.dead?'down, back in '+Math.ceil(h.respawnT)+'s':
-        Math.ceil(h.hp)+'/'+h.maxHp+(h.retreating?' · healing':''));
-      chipTipUntil=performance.now()+2200;return true;
+    if(sx>=c.x&&sx<=c.x+c.w&&sy>=c.y&&sy<=c.y+c.h&&Math.abs(sx-c.cx)<bestD){
+      bestD=Math.abs(sx-c.cx);bestChip=c;
     }}
+  if(bestChip){
+    var h=bestChip.hero;
+    chipTip=(h.name||h.type)+' · '+(h.dead?'down, back in '+Math.ceil(h.respawnT)+'s':
+      Math.ceil(h.hp)+'/'+h.maxHp+(h.retreating?' · healing':''));
+    chipTipUntil=performance.now()+2200;return true;
+  }
   return false;
 }
-function joyStart(ev){
+function joyDraw(dx,dy,d){
+  var travel=44,cl=Math.min(d,travel);
+  var vx=clamp(joy.ox-55,2,Math.max(2,VW-112)),vy=clamp(joy.oy-55,2,Math.max(2,VH-112));
+  stickEl.style.left=vx+'px';stickEl.style.top=vy+'px';
+  nubEl.style.left=(joy.ox+(d>0?dx/d*cl:0)-vx-25)+'px';
+  nubEl.style.top=(joy.oy+(d>0?dy/d*cl:0)-vy-25)+'px';
+}
+function joyStart(ev,el){
   joy.active=true;joy.id=ev.pointerId;joy.ox=ev.clientX;joy.oy=ev.clientY;joy.dx=0;joy.dy=0;
+  if(el){try{el.setPointerCapture(ev.pointerId);}catch(e){}}
   stickEl.style.display='block';
-  stickEl.style.left=(ev.clientX-55)+'px';stickEl.style.top=(ev.clientY-55)+'px';
-  nubEl.style.left='28px';nubEl.style.top='28px';
+  joyDraw(0,0,0);
   if(ghostEl)ghostEl.style.opacity='0';
 }
 function joyMove(ev){
   var dx=ev.clientX-joy.ox,dy=ev.clientY-joy.oy,d=Math.sqrt(dx*dx+dy*dy);
   if(d>60){ /* base follows the thumb so direction never saturates */
-    joy.ox+=dx/d*(d-60);joy.oy+=dy/d*(d-60);
-    stickEl.style.left=(joy.ox-55)+'px';stickEl.style.top=(joy.oy-55)+'px';
-    dx=ev.clientX-joy.ox;dy=ev.clientY-joy.oy;d=60;
+    joy.ox=clamp(joy.ox+dx/d*(d-60),24,Math.max(24,VW-24));
+    joy.oy=clamp(joy.oy+dy/d*(d-60),24,Math.max(24,VH-24));
+    dx=ev.clientX-joy.ox;dy=ev.clientY-joy.oy;
+    d=Math.sqrt(dx*dx+dy*dy);
   }
   var travel=44,frac=d/travel;
   var mag=frac<=.12?0:Math.pow(clamp((frac-.12)/(.85-.12),0,1),1.15);
   joy.dx=d>2?dx/d*mag:0;joy.dy=d>2?dy/d*mag:0;
-  var cl=Math.min(d,travel);
-  nubEl.style.left=(28+(d>0?dx/d*cl:0))+'px';
-  nubEl.style.top=(28+(d>0?dy/d*cl:0))+'px';
+  joyDraw(dx,dy,d);
 }
 function joyEnd(){
   joy.active=false;joy.id=null;joy.dx=0;joy.dy=0;
@@ -12357,14 +12761,16 @@ function joyEnd(){
       return;
     }
     if(PHONE&&hudTap(ev.clientX,ev.clientY))return;
-    var joyZone=MIRROR?ev.clientX>VW*.55:ev.clientX<VW*.45;
-    if(DEF&&DEF.buildMode&&!joyZone){
+    if(DEF&&DEF.buildMode){ /* dedicated build: drag anywhere above the tray */
       if(defPointerDown(ev.clientX,ev.clientY,0,true)){
-        if(DEF.ghostTouch)DEF.ghostTouch.id=ev.pointerId;
+        if(DEF.ghostTouch){DEF.ghostTouch.id=ev.pointerId;
+          try{el.setPointerCapture(ev.pointerId);}catch(e){} /* release over tray still lands */}
         return;
       }
+      return;
     }
-    if(joyZone&&ev.clientY>VH*.4&&!joy.active)joyStart(ev);
+    var joyZone=MIRROR?ev.clientX>VW*.55:ev.clientX<VW*.45;
+    if(joyZone&&ev.clientY>VH*.38&&!joy.active)joyStart(ev,el);
   },{passive:false});
   el.addEventListener('pointermove',function(ev){
     if(ev.pointerType==='mouse')return;
@@ -12375,7 +12781,9 @@ function joyEnd(){
   ['pointerup','pointercancel'].forEach(function(t){
     el.addEventListener(t,function(ev){
       if(DEF&&DEF.buildMode&&DEF.ghostTouch&&ev.pointerId===DEF.ghostTouch.id){
-        defPointerUp(ev.clientX,ev.clientY,true);return;}
+        if(t==='pointerup')defPointerUp(ev.clientX,ev.clientY,true);
+        else{DEF.ghostTouch=null;DEF.wallDrag=null;defSyncUI();}
+        return;}
       if(joy.active&&ev.pointerId===joy.id)joyEnd();
     });
   });
@@ -12385,13 +12793,16 @@ var _pinch={pts:{},d0:0,z0:1,active:false};
 [cv,glCv].forEach(function(el){
   el.addEventListener('pointerdown',function(ev){
     if(ev.pointerType!=='touch'||state!=='playing')return;
+    if(joy.active&&ev.pointerId===joy.id)return; /* joystick thumb is never a pinch finger */
+    if(DEF&&DEF.ghostTouch&&ev.pointerId===DEF.ghostTouch.id)return;
+    if(PHONE&&hudHitAt(ev.clientX,ev.clientY))return; /* HUD taps are never pinch fingers */
     _pinch.pts[ev.pointerId]={x:ev.clientX,y:ev.clientY};
     var ids=Object.keys(_pinch.pts);
     if(ids.length===2){
       var a=_pinch.pts[ids[0]],b=_pinch.pts[ids[1]];
       _pinch.d0=Math.max(20,Math.hypot(a.x-b.x,a.y-b.y));
       _pinch.z0=customZoom;_pinch.active=true;
-      joyEnd();touchAtk=false;
+      /* joystick and held Slash keep running through the pinch */
     }
   });
   el.addEventListener('pointermove',function(ev){
@@ -12418,10 +12829,28 @@ var _pinch={pts:{},d0:0,z0:1,active:false};
     saveSettings();syncSettingsUI();
   },{passive:false});
 });
+['pointerup','pointercancel'].forEach(function(t){
+  window.addEventListener(t,function(ev){
+    if(DEF&&DEF.ghostTouch&&ev.pointerId===DEF.ghostTouch.id){
+      if(t==='pointerup')defPointerUp(ev.clientX,ev.clientY,true); /* release over tray confirms */
+      else{DEF.ghostTouch=null;DEF.wallDrag=null;defSyncUI();}
+    }
+    if(joy.active&&ev.pointerId===joy.id)joyEnd();
+    if(_pinch.pts[ev.pointerId]){
+      delete _pinch.pts[ev.pointerId];
+      if(_pinch.active&&Object.keys(_pinch.pts).length<2){
+        _pinch.active=false;saveSettings();syncSettingsUI();}
+    }
+  });
+});
+window.addEventListener('blur',function(){_pinch.pts={};_pinch.active=false;});
 /* gesture kill: no browser pinch-zoom, pull-refresh or scroll fighting the game */
 document.addEventListener('gesturestart',function(ev){ev.preventDefault();});
 document.addEventListener('touchmove',function(ev){
-  if(state==='playing')ev.preventDefault();
+  if(state!=='playing')return;
+  var t=ev.target;
+  if(t&&t.closest&&t.closest('#defTray,#chatPanel,#chatLog,#objSheet,#ordersSheet,#advisor.sheet,.overlay'))return;
+  ev.preventDefault();
 },{passive:false});
 function bindBtn(id,down,up,longPress){
   var el=document.getElementById(id);if(!el)return;
@@ -12471,9 +12900,57 @@ bindBtn('btnPing',function(){},function(){
 bindBtn('btnPause',function(){},function(){
   if(state==='playing')openPause();
 });
+/* Orders sheet: Team / Ping / Build / Recall, one thumb, phone only */
+function ordersOpen(open){
+  var sh=document.getElementById('ordersSheet'),ob=document.getElementById('ordersBtn');
+  if(sh)sh.classList.toggle('hidden',!open);
+  if(ob)ob.classList.toggle('open',!!open);
+  if(open){var sub=document.getElementById('ordTeamSub');
+    if(sub)sub.textContent=teamStance.charAt(0).toUpperCase()+teamStance.slice(1);}
+}
+(function(){
+  var ob=document.getElementById('ordersBtn');
+  if(ob)ob.addEventListener('pointerdown',function(ev){
+    ev.preventDefault();ev.stopPropagation();touchMode=true;audio();
+    var sh=document.getElementById('ordersSheet');
+    ordersOpen(!!(sh&&sh.classList.contains('hidden')));buzz(10);
+  },{passive:false});
+  function wire(id,fn){var el=document.getElementById(id);
+    if(el)el.addEventListener('pointerdown',function(ev){
+      ev.preventDefault();ev.stopPropagation();touchMode=true;audio();fn();
+    },{passive:false});}
+  wire('ordTeam',function(){
+    if(state!=='playing')return;
+    cycleTeamStance();buzz(15);
+    var sub=document.getElementById('ordTeamSub');
+    if(sub)sub.textContent=teamStance.charAt(0).toUpperCase()+teamStance.slice(1);
+    showBanner('Team: '+teamStance.charAt(0).toUpperCase()+teamStance.slice(1),
+      {follow:'Heroes stay with you',push:'Heroes take a lane',defend:'Heroes guard our buildings'}[teamStance]);
+    sayAdvisor('Team stance: <b>'+teamStance+'</b>.','info','stance',2,true);
+  });
+  wire('ordPing',function(){
+    if(state!=='playing')return;
+    ordersOpen(false);
+    if(ping.arming){ping.arming=false;return;}
+    armPing();buzz(10);
+  });
+  wire('ordBuild',function(){
+    if(state!=='playing')return;
+    ordersOpen(false);defToggleBuild(true);
+  });
+  wire('ordAbil4',function(){
+    if(state!=='playing')return;
+    ordersOpen(false);useAbility(3);
+  });
+  wire('ordRecall',function(){
+    if(state!=='playing')return;
+    ordersOpen(false);startRecall();
+  });
+})();
 function openPause(){
   if(state!=='playing')return;
   state='paused';
+  document.body.classList.remove('combatChrome');
   var el=document.getElementById('pauseStats');
   if(el)el.innerHTML='<b>Score</b> '+score+' · <b>Captures</b> '+captures+' · <b>Districts</b> '+
     districtsCaptured+'/'+districts.length+' · <b>Towers</b> '+towersDown.black+' down · <b>Seed</b> '+worldSeedCode+' · <b>Time</b> '+fmtTime(runTime)+
@@ -12518,10 +12995,10 @@ function bishopCombatGate(){
   return near>=3||tele;
 }
 function sayAdvisor(html,prio,key,coolSec,force){
-  if(PHONE)html=html.replace(/Press <b>C<\/b>/g,'Tap the stance button')
+  if(PHONE)html=html.replace(/Press <b>C<\/b>/g,'Orders → Team')
     .replace(/press <b>C<\/b> twice/g,'tap stance to Defend')
     .replace(/<b>C<\/b> twice/g,'Stance button to Defend')
-    .replace(/<b>C<\/b>/g,'the stance button')
+    .replace(/<b>C<\/b>/g,'Orders → Team')
     .replace(/press <b>B<\/b>/g,'tap the hammer')
     .replace(/<b>B<\/b>/g,'the hammer');
   var pri=bishopPriority(prio,key,force);
@@ -12837,7 +13314,7 @@ Object.keys(CLASSES).forEach(function(id){
   b.className='card'+(id===selClass?' sel':'');b.dataset.cls=id;
   var companions=Object.keys(CLASSES).filter(function(o){return o!==id;})
     .map(function(o){return CLASSES[o].glyph;}).join(' ');
-  var bar2=function(lab,v){return '<div class="statbar" style="display:grid;grid-template-columns:38px 1fr;align-items:center;gap:8px;width:100%;margin:4px 0 0;text-align:left;font-size:10.5px;font-weight:800;letter-spacing:.1em;color:#cbbd8f"><span>'+lab+'</span><div style="display:block;height:7px;border-radius:4px;background:rgba(247,236,208,.24);box-shadow:inset 0 1px 2px rgba(0,0,0,.55);overflow:hidden"><div style="display:block;height:7px;border-radius:4px;width:'+Math.round(clamp(v,0,1)*100)+'%;background:linear-gradient(90deg,#9a7a24,#e8c15a,#ffe9a8)"></div></div></div>';};
+  var bar2=function(lab,v){return '<div class="statbar" style="display:grid;grid-template-columns:44px 1fr;align-items:center;gap:8px;width:100%;margin:4px 0 0;text-align:left;font-size:12px;font-weight:800;letter-spacing:.1em;color:#cbbd8f"><span>'+lab+'</span><div style="display:block;height:7px;border-radius:4px;background:rgba(247,236,208,.24);box-shadow:inset 0 1px 2px rgba(0,0,0,.55);overflow:hidden"><div style="display:block;height:7px;border-radius:4px;width:'+Math.round(clamp(v,0,1)*100)+'%;background:linear-gradient(90deg,#9a7a24,#e8c15a,#ffe9a8)"></div></div></div>';};
   b.innerHTML='<div class="glyph">'+c.glyph+'</div><h3>'+c.name+'</h3><div class="title">'+CLASS_TITLES[id]+'</div><p>'+c.desc+'</p>'+
     bar2('HP',c.hp/145)+bar2('SPD',c.speed/212)+bar2('DMG',c.dmg/32)+
     '<p class="sig">'+c.sigText+'</p><div class="companions">Companions '+companions+'</div>';
@@ -12850,6 +13327,7 @@ Object.keys(CLASSES).forEach(function(id){
   classRow.appendChild(b);
 });
 document.getElementById('startBtn').onclick=startGame;
+document.getElementById('beginBar').onclick=startGame;
 document.getElementById('againBtn').onclick=startGame;
 document.getElementById('classBtn').onclick=function(){
   document.getElementById('endOv').classList.add('hidden');
@@ -13117,6 +13595,42 @@ var rotateOk=document.getElementById('rotateOk');
 if(rotateOk)rotateOk.onclick=function(){document.getElementById('rotateHint').style.display='none';};
 
 /* ============================== main loop ============================== */
+/* pause accordions: Run / Display / Audio / Gameplay (desktop: all open) */
+function syncAccordions(){
+  if(PHONE)return;
+  document.querySelectorAll('details.acc').forEach(function(d){d.open=true;});
+}
+(function buildPauseAccordions(){
+  var panel=document.querySelector('#pauseOv .panel');if(!panel)return;
+  var resumeRow=document.getElementById('resumeBtn').closest('.row');
+  if(resumeRow)resumeRow.classList.add('pauseBar');
+  function blockOf(sel){var el=panel.querySelector(sel);return el?el.closest('.qrow,.row,.volRow,p'):null;}
+  function btnRow(ids){
+    var row=document.createElement('div');row.className='qrow';
+    ids.forEach(function(id){var b=document.getElementById(id);if(b)row.appendChild(b);});
+    return row;
+  }
+  var groups=[
+    ['Run',[document.getElementById('pauseStats'),blockOf('#seedLab'),blockOf('#tutPauseBtn'),
+      document.getElementById('pauseVer')]],
+    ['Display',[blockOf('.qsel'),blockOf('.hudSel'),blockOf('.plateSel'),blockOf('.fovSel'),
+      blockOf('#zoomRange'),blockOf('#shakeRange'),
+      btnRow(['tiltBtn','motionBtn','contrastBtn','fps30Btn'])]],
+    ['Audio',[blockOf('#pauseAdvBtn'),document.getElementById('volRow'),blockOf('#soundBtn'),
+      btnRow(['voicesBtn'])]],
+    ['Gameplay',[blockOf('.gsel'),btnRow(['hapticBtn']),
+      panel.querySelector('p.how:not(#pauseStats)')]]
+  ];
+  groups.forEach(function(g){
+    var d=document.createElement('details');d.className='acc';
+    var sum=document.createElement('summary');sum.textContent=g[0];d.appendChild(sum);
+    g[1].forEach(function(el){if(el)d.appendChild(el);});
+    panel.appendChild(d);
+  });
+  panel.querySelectorAll('.qrow,.row').forEach(function(r){
+    if(!r.children.length&&!r.textContent.trim())r.remove();});
+  syncAccordions();
+})();
 newRun(selClass); // living board behind the menu
 var last=performance.now();
 function frame(now){
@@ -13145,15 +13659,16 @@ function frame(now){
   var _pb=document.getElementById('promoBtn');
   if(_pb){var showP=state==='playing'&&typeof xp!=='undefined'&&xp>=xpNeed&&pendingDraft===0;
     _pb.classList.toggle('hidden',!showP);
-    if(showP){_pb.textContent='♛ Promote · '+xpNeed+' gold';
-      _pb.style.cssText='display:block;position:fixed;z-index:16;left:8px;top:'+(PHONE?224:0)+'px;'+(PHONE?'':'top:auto;bottom:300px;')+'min-height:42px;padding:5px 13px;border-radius:999px;border:1.5px solid #ffd76a;background:rgba(74,56,8,.94);color:#ffe9a8;font-weight:800;font-size:13px';}}
+    if(showP){_pb.textContent=PHONE?'Promote':'♛ Promote · '+xpNeed+' gold';
+      _pb.style.cssText=PHONE?'display:block':
+        'display:block;position:fixed;z-index:16;left:12px;top:auto;bottom:300px;min-height:42px;padding:5px 13px;border-radius:999px;border:1.5px solid #ffd76a;background:rgba(74,56,8,.94);color:#ffe9a8;font-weight:800;font-size:13px';}}
   var _ts=document.getElementById('tutSkip');
   if(_ts)_ts.classList.toggle('hidden',!(state==='playing'&&TUT.active));
   if(state!=='playing'){ /* chrome never bleeds through menu/pause/draft/end */
     var _cb2=document.getElementById('chatBtn');if(_cb2)_cb2.classList.add('hidden');
     if(typeof chatOpen==='function'&&CHAT.open)chatOpen(false);
     document.getElementById('touchUI').classList.add('hidden');
-    if(state==='menu'||state==='paused'||state==='over'||state==='victory'){
+    if(state==='menu'||state==='paused'||state==='over'||state==='victory'||state==='draft'){
       var cb=document.getElementById('chatBtn');if(cb)cb.classList.add('hidden');
       var pb0=document.getElementById('promoBtn');if(pb0)pb0.classList.add('hidden');
       if(typeof chatOpen==='function'&&CHAT.open)chatOpen(false);
@@ -13163,13 +13678,18 @@ function frame(now){
     }
   }
   if(state==='playing'){ /* Chat + Skip are always reachable in play */
+    if(PHONE)document.getElementById('touchUI').classList.remove('hidden');
     var _cb3=document.getElementById('chatBtn');
     if(_cb3){_cb3.classList.remove('hidden');
-      _cb3.style.cssText='display:block;position:fixed;z-index:16;left:8px;top:'+(PHONE?176:0)+'px;'+(PHONE?'':'top:auto;bottom:252px;')+'width:52px;height:40px;min-height:40px;border-radius:999px;background:rgba(12,17,10,.85);border:1.5px solid rgba(232,193,90,.8);color:#ffe9a8;font-size:12px;font-weight:800;padding:0';}
+      _cb3.style.cssText=PHONE?'display:block':
+        'display:block;position:fixed;z-index:16;left:12px;top:auto;bottom:252px;width:64px;height:44px;min-height:44px;border-radius:999px;background:rgba(12,17,10,.85);border:1.5px solid rgba(232,193,90,.8);color:#ffe9a8;font-size:12.5px;font-weight:800;padding:0';}
     var _ts2=document.getElementById('tutSkip');
     if(_ts2&&TUT.active){_ts2.classList.remove('hidden');
-      _ts2.style.cssText='display:block;position:fixed;z-index:17;right:8px;top:'+(PHONE?126:14)+'px;min-height:40px;padding:5px 13px;border-radius:999px;background:rgba(12,17,10,.85);border:1.5px solid rgba(232,193,90,.85);color:#ffe9a8;font-size:12.5px;font-weight:700';}
+      _ts2.style.cssText=PHONE?'display:block':
+        'display:block;position:fixed;z-index:17;right:190px;top:14px;min-height:44px;padding:5px 13px;border-radius:999px;background:rgba(12,17,10,.85);border:1.5px solid rgba(232,193,90,.85);color:#ffe9a8;font-size:12.5px;font-weight:700';}
   }
+  var _bb=document.getElementById('beginBar');
+  if(_bb)_bb.classList.toggle('hidden',state!=='menu');
   document.body.classList.toggle('idleChrome',
     PHONE&&state==='playing'&&performance.now()-lastTouchAt>4000&&runTime-lastDamageT>3);
   draw();
