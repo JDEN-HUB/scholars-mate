@@ -883,8 +883,8 @@
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div class="fsRow hidden" id="installRow"><button class="fsBtn" id="installBtn" type="button"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg><span>Install app — add Scholar's Mate to your home screen</span></button></div>
     <section class="menuSection msCampaign">
-    <div class="msHead"><span class="msTag">CAMPAIGN</span><h2>The Chess Kingdom</h2><p>Three lanes. One King. Your move.</p></div>
-    <button class="big" id="campDoor" type="button">Play the Campaign</button>
+    <div class="msHead"><span class="msTag">THE SIEGE</span><h2>The Chess Kingdom</h2><p>Three lanes. One King. Your move.</p></div>
+    <button class="big" id="campDoor" type="button">Play The Siege</button>
     <div id="campSetup" class="hidden">
     <details class="acc" id="idAcc"><summary>Name &amp; world seed</summary>
     <div class="idrow">
@@ -926,7 +926,7 @@
       <div id="coopStatus" aria-live="polite"></div>
     </div>
     </details>
-    <button class="big" id="startBtn">Begin the Campaign</button>
+    <button class="big" id="startBtn">Begin The Siege</button>
     </div>
     </section>
     <section class="menuSection msRpg">
@@ -962,7 +962,7 @@
   </div>
 </div>
 
-<button class="big" id="beginBar">Begin the Campaign</button>
+<button class="big" id="beginBar">Begin The Siege</button>
 <button id="rpgBar" type="button"><svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-4px" aria-hidden="true"><path d="M5.4 15.2 15.4 5.2c1.4-1.4 3.2-2.2 4.9-2.3-.1 1.7-.9 3.5-2.3 4.9L8 17.8z" fill="#e8eef5" stroke="#9fb2c8" stroke-width=".7"/><path d="M3.2 13.8l6.5 6.5" stroke="#d8a84e" stroke-width="2.2" stroke-linecap="round"/><path d="M13.4 17.2l3 3" stroke="#8a5a2a" stroke-width="2.2" stroke-linecap="round"/><circle cx="3.6" cy="20.4" r="1.5" fill="#d8a84e"/></svg> RPG — Emberfall Fields</button>
 
 <div id="perfHud" class="hidden" aria-hidden="true"></div>
@@ -977,7 +977,7 @@
 <div class="overlay hidden" id="pauseOv">
   <div class="panel">
     <h2>Paused</h2>
-    <p class="sub">The board holds its breath.</p>
+    <p class="sub">The Siege holds its breath.</p>
     <div class="row">
       <button class="big" id="resumeBtn">Resume</button>
       <button class="ghost" id="quitBtn">Abandon Run</button>
@@ -7099,7 +7099,7 @@ function tutSetupStep(){
     TUT.objective={title:'Command your heroes',
       detail:(touch?'Orders → Team cycles Follow / Push / Defend; Ping sends heroes to a tap; Chat types orders to me. ':
         'C cycles Follow / Push / Defend; Alt-click pings; Enter types orders to me. ')+
-      'The campaign: kill the Black Queen and both guard towers to break the King\u2019s shield — then checkmate him at h8. The checklist top-left never lies.',
+      'The Siege: kill the Black Queen and both guard towers to break the King\u2019s shield — then checkmate him at h8. The checklist top-left never lies.',
       target:TUT.marker};
     tutSay('<b>Queen + both guard towers</b>, then the King. Command the heroes, push a lane — I will call what I see.');
   }
@@ -17747,8 +17747,8 @@ function syncNamePreview(){
     seedEl.addEventListener('input',function(){
       var sh=document.getElementById('seedHint');
       if(sh)sh.textContent=seedEl.value.trim()
-        ?'Seed '+seedEl.value.trim().toUpperCase()+' — same seed, identical kingdom. Applies when the campaign begins.'
-        :'Blank rolls a fresh world when the campaign begins.';
+        ?'Seed '+seedEl.value.trim().toUpperCase()+' — same seed, identical kingdom. Applies when The Siege begins.'
+        :'Blank rolls a fresh world when The Siege begins.';
     });
     seedEl.addEventListener('change',function(){applySeedInput(true);saveSettings();newRun(selClass);});
   }
@@ -27462,7 +27462,7 @@ function openStart(){
     html+='<button class="rpgBig" id="rpgBegin" type="button">Enter Emberfall Fields</button>';
   }
   html+='<h3>MULTIPLAYER</h3>'+
-    '<p style="text-align:left">Emberfall is a solo world — invites play out as co-op in the <b>Campaign kingdom</b>, your friend beside you as a hero companion.</p>'+
+    '<p style="text-align:left">Emberfall is a solo world — invites play out as co-op in <b>The Siege</b>, your friend beside you as a hero companion.</p>'+
     '<button class="rpgGhost" id="rpgHostCoop" type="button">Host co-op — get a room code</button>'+
     '<div style="display:flex;gap:8px;margin-top:8px">'+
     '<input id="rpgJoinCode" type="text" maxlength="6" placeholder="CODE" aria-label="Friend\'s room code" style="flex:1;min-width:0;min-height:50px;border-radius:12px;border:1.5px solid #8a6d2f;background:#14100c;color:#f7ecd0;font:800 16px Manrope,system-ui,sans-serif;padding:10px 12px;text-align:center;letter-spacing:.2em;text-transform:uppercase">'+
