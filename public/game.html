@@ -797,8 +797,10 @@
   #menu .card p,#menu .card .companions,#menu .card .statbar,#menu .card .sig{display:none!important}
   #menu .classes{gap:8px;margin:12px 0 2px}
   #menu .card{padding:10px 6px 8px}
-  .menuSection{padding:16px 16px 14px;margin:16px auto 4px}
-  .menuSection .big{margin-top:10px}
+  .menuSection{width:100%;min-width:0;padding:16px 16px 14px;margin:16px auto 4px}
+  .menuSection .big{margin-top:10px;max-width:100%;min-width:0;
+    padding-left:clamp(14px,6vw,44px);padding-right:clamp(14px,6vw,44px);
+    font-size:clamp(16px,4.8vw,20px);white-space:normal;overflow-wrap:break-word}
   /* OWNER MENU: The Siege — the title alone, battle chaos behind it.
      No tag, no subtitle, no description text in the selection head. */
   .msCampaign .msHead{position:relative;overflow:hidden;border-radius:12px;
@@ -808,8 +810,8 @@
       radial-gradient(ellipse 55% 70% at 12% -10%,rgba(106,180,255,.35),rgba(106,180,255,0) 60%),
       radial-gradient(ellipse 55% 70% at 88% -10%,rgba(190,90,255,.32),rgba(190,90,255,0) 60%),
       linear-gradient(165deg,#1b2c4e 0%,#101a30 52%,#241016 100%)}
-  .msCampaign .msHead h2{position:relative;z-index:2;margin:0;
-    font-size:clamp(38px,8vw,56px);letter-spacing:.05em;color:#fdf6e0;
+  .msCampaign .msHead h2{position:relative;z-index:2;margin:0;max-width:100%;
+    font-size:clamp(32px,8vw,56px);letter-spacing:.04em;color:#fdf6e0;white-space:nowrap;
     text-shadow:0 2px 0 #6b5320,0 4px 0 rgba(0,0,0,.55),0 10px 30px rgba(0,0,0,.9),0 0 34px rgba(255,170,60,.35)}
   .siegeChaos{position:absolute;inset:0;z-index:1;pointer-events:none}
   .siegeChaos svg{width:100%;height:100%;display:block}
@@ -832,8 +834,8 @@
       radial-gradient(ellipse 60% 80% at 16% 0%,rgba(94,200,214,.34),rgba(94,200,214,0) 60%),
       linear-gradient(168deg,#1d4a52 0%,#2a5d3a 46%,#3d4a1e 74%,#241a0c 100%);
     box-shadow:inset 0 0 0 1.5px rgba(255,179,107,.5),inset 0 -30px 50px rgba(0,0,0,.5),0 14px 36px rgba(0,0,0,.55)}
-  .msRpg .msHead h2{position:relative;z-index:2;margin:0;
-    font-size:clamp(19px,6vw,45px);letter-spacing:.03em;color:#fff3d6;white-space:nowrap;
+  .msRpg .msHead h2{position:relative;z-index:2;margin:0;max-width:100%;
+    font-size:clamp(16px,5.6vw,45px);letter-spacing:.02em;color:#fff3d6;white-space:nowrap;
     text-shadow:0 2px 0 #5a3d10,0 4px 0 rgba(0,0,0,.55),0 10px 30px rgba(0,0,0,.9),0 0 34px rgba(255,170,60,.4)}
   .emberWorld{position:absolute;inset:0;z-index:1;pointer-events:none}
   .emberWorld svg{width:100%;height:100%;display:block}
@@ -857,17 +859,28 @@
   /* paused off-screen / in-game: the menu never costs frame time (PC lag) */
   .animOff .emberWorld *, .animOff .siegeChaos *{animation-play-state:paused!important}
   /* OWNER: Orientation BIG and unmissable on the main screen */
-  #orientBig{max-width:680px;margin:14px auto 2px;padding:12px 14px 14px;border-radius:16px;
+  #orientBig{width:100%;max-width:680px;min-width:0;margin:14px auto 2px;padding:12px 14px 14px;border-radius:16px;
     text-align:center;border:2px solid rgba(232,193,90,.65);
     background:linear-gradient(170deg,rgba(46,40,20,.94),rgba(18,16,8,.96));
     box-shadow:0 12px 32px rgba(0,0,0,.5),inset 0 1px 0 rgba(247,236,208,.18)}
   .orientBigLab{font-family:Cinzel,Georgia,serif;font-size:15px;font-weight:800;
     letter-spacing:.22em;text-transform:uppercase;color:#ffe9a8;margin-bottom:10px}
-  .orientBigRow{display:flex;gap:10px}
-  .orientBigRow .orientSel{flex:1;min-height:58px;border-radius:13px;cursor:pointer;
-    font-family:Cinzel,Georgia,serif;font-size:clamp(16px,4.6vw,20px);font-weight:800;
-    letter-spacing:.05em;color:#f3ead2;background:linear-gradient(180deg,rgba(58,70,48,.95),rgba(28,36,24,.95));
+  /* equal grid columns that can shrink below text width: LANDSCAPE can
+     never push past the card edge at phone widths (owner screenshot) */
+  .orientBigRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;min-width:0}
+  .orientBigRow .orientSel{width:100%;min-width:0;min-height:58px;border-radius:13px;cursor:pointer;
+    padding:8px 2px;white-space:nowrap;overflow:hidden;text-overflow:clip;
+    font-family:Cinzel,Georgia,serif;font-size:clamp(12px,3.6vw,20px);font-weight:800;
+    letter-spacing:.02em;color:#f3ead2;background:linear-gradient(180deg,rgba(58,70,48,.95),rgba(28,36,24,.95));
     border:2px solid #5a6647;box-shadow:inset 0 1px 0 rgba(247,236,208,.22),0 6px 16px rgba(0,0,0,.45)}
+  @media (max-width:480px){
+    #orientBig{padding:10px 10px 12px}
+    .orientBigLab{font-size:13px;letter-spacing:.16em;margin-bottom:8px}
+    .orientBigRow{gap:7px}
+    .orientBigRow .orientSel{min-height:52px;letter-spacing:0;padding:8px 1px}
+    .menuSection{padding:14px 12px 12px}
+    .msCampaign .msHead,.msRpg .msHead{margin:-4px -4px 2px;padding:34px 6px 26px}
+  }
   .orientBigRow .orientSel.sel{color:#2a1e05;border-color:#f7df9a;
     background:linear-gradient(180deg,#f6d67c,#e8c15a 45%,#b98a2e);
     box-shadow:0 0 0 1px #e8c15a,0 8px 22px rgba(0,0,0,.55),0 0 24px rgba(232,193,90,.35)}
@@ -1309,7 +1322,7 @@ var goreMode='full',tiltShiftOn=true,reduceMotion=false;
 var charName='',plateMode='all',showMyName=true,mapMode='kingdom',savedSeed='',fovSet='wide',customZoom=1,_fovSaved=false;
 var orientSet='auto'; /* Orientation setting: 'auto' | 'portrait' | 'landscape' (persisted) */
 var tutorialOn=true,tutorialDone=false,tutorialStepSaved=0;
-var volSet={master:1,music:.6,sfx:1,amb:.9,ui:.8,bishop:.85}; /* audio3: elevator bossa clearly audible by default */
+var volSet={master:1,music:.6,sfx:1,amb:.9,ui:.8,bishop:.85}; /* cyber-sonic score clearly audible by default */
 var voicesOn=true; /* Queen/King/companion voices (pause toggle) */
 var shakeAmt=1,advisorVerbosity='alerts',savedQuality=null,lastHitStopAt=-9,riverDeaths=0,promoZoomT=0,bossQueue=[];
 var SETTINGS_KEY='scholarsMate.settings.v1';
@@ -2078,7 +2091,7 @@ var BUILD_VER='v2026.12.21-polish1';
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
-var AU_SCALE={master:1,music:.95,sfx:1.0,amb:.9,ui:.7,bishop:.8}; /* audio3: bossa back up front, ping buses pulled down */
+var AU_SCALE={master:1,music:.95,sfx:1.0,amb:.9,ui:.7,bishop:.8}; /* cyber-sonic score up front, ping buses pulled down */
 function audio(){
   if(!AC){
     try{AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});}
@@ -2830,7 +2843,7 @@ auBankDef('splash',3,function(){
     return s;
   });
 });
-/* ---- bossa instruments: modal tine/vibes, Karplus-Strong bass ---- */
+/* ---- modal tine/vibes + Karplus-Strong slap bass (score + disco) ---- */
 function auNoteBuf(kind,semi){
   var key=kind+'|'+semi;
   if(AU.noteCache[key])return AU.noteCache[key];
@@ -3188,24 +3201,29 @@ function auMurmur(x,y){
       {x:x+(Math.random()*160-80),y:y+(Math.random()*120-60),formant:680,bus:'amb',delay:i*.3});
   }
 }
-/* ---- elevator bossa: cute chess-kingdom background loop, no files ----
-   Soft electric-piano chords, walking bass, brushed hats, vibraphone
-   melody. 8 bars in F, seamless via lookahead scheduling on the audio
-   clock. Low under SFX (Music slider = music bus); stays through combat
-   and dips only under voices (see voiceDuck in audioTick). */
+/* ---- CYBER-SONIC SOUNDTRACK (owner: thrilling, OG-Sonic energy,
+   cyber twist; original composition, no borrowed melodies) ----
+   156 BPM, 8-bar loop in A minor: FM chiptune lead, slap-funk bass
+   (Karplus-Strong pluck), punchy electronic drums, 16th arpeggios and
+   detuned synthwave pads. Adaptive layers ride AU.intensity (menu /
+   exploration / combat / boss) with smooth gain ramps between them —
+   the groove never stops or jumps, it only grows teeth. Everything
+   routes through the music bus, so mute + Music slider rule it, and
+   lead/arp tops are lowpassed so nothing pings. */
 var MUSIC_ROOT=146.83; /* D3; semitone offsets below are from here */
-var BOSSA_BEAT=60/104,BOSSA_BAR=BOSSA_BEAT*4;
-/* per bar: bass root, chord third (for the walk), epiano voicing, vibes line [beat,semi] */
-var BOSSA=[
-  {bass:-9, third:4, chord:[7,10,14,17],  mel:[[0.5,19],[1.5,17],[3,14]]},          /* Fmaj9 */
-  {bass:-12,third:3, chord:[3,7,10,14],   mel:[[0.5,15],[2,14],[3.5,12]]},          /* Dm9 */
-  {bass:-7, third:3, chord:[8,12,15,19],  mel:[[0.5,19],[1.5,20],[2.5,19]]},        /* Gm9 */
-  {bass:-2, third:4, chord:[8,12,14,19],  mel:[[1,17],[2.5,14]]},                    /* C13 */
-  {bass:-4, third:4, chord:[7,10,12,15],  mel:[[0.5,19],[1.5,22],[3,19]]},          /* Bbmaj9 */
-  {bass:-5, third:3, chord:[5,9,14,17],   mel:[[0.5,21],[2,19],[3.5,17]]},          /* Am9 */
-  {bass:-7, third:3, chord:[8,12,15,19],  mel:[[0.5,20],[1.5,19],[2.5,15]]},        /* Gm9 */
-  {bass:-2, third:4, chord:[8,12,14,19],  mel:[[0.5,17],[1.5,14],[2.5,12],[3.5,10]]} /* C13 -> loop */
+var CY_BPM=156,CY_BEAT=60/CY_BPM,CY_BAR=CY_BEAT*4,CY_STEP=CY_BEAT/4;
+/* per bar: bass root semi, chord semis, FM lead line (16 steps, 0=rest) */
+var CY_BARS=[
+  {r:-5,c:[7,10,14],  mel:[19,0,22,24,26,0,24,22,19,0,17,19,22,0,0,0]},   /* Am */
+  {r:-9,c:[3,7,12],   mel:[15,0,19,22,24,22,19,0,17,19,15,0,19,0,0,0]},   /* F  */
+  {r:-2,c:[10,14,17], mel:[22,0,24,26,29,26,24,22,19,0,22,24,26,0,0,0]},  /* C  */
+  {r:-7,c:[5,9,14],   mel:[21,0,24,26,24,21,19,0,17,19,21,24,26,24,0,0]}, /* G  */
+  {r:-5,c:[7,10,14],  mel:[26,0,24,22,19,22,24,26,29,0,26,24,22,19,0,0]}, /* Am */
+  {r:-12,c:[12,15,19],mel:[24,0,27,24,22,24,27,29,27,24,22,19,22,0,0,0]}, /* Dm */
+  {r:-10,c:[14,18,21],mel:[26,0,21,26,30,0,29,26,24,21,18,21,26,0,0,0]},  /* E  */
+  {r:-5,c:[7,10,14],  mel:[19,22,24,26,29,26,24,22,24,22,19,17,19,0,0,0]} /* Am */
 ];
+var CY_BASS=[0,-1,0,-1,12,-1,0,3,-1,0,-1,12,10,-1,7,-1]; /* slap pattern, -1=rest */
 function auNote(semi,dur,vol,delay,type,pan){
   var f=MUSIC_ROOT*Math.pow(2,semi/12);
   auPartial(f,dur,vol,{bus:'music',delay:delay||0,verb:.14,type:type||'sine',
@@ -3219,37 +3237,106 @@ function auVibes(semi,delay,vol){ /* modal bar + motor tremolo */
 }
 function auHuman(amt){return (Math.random()*2-1)*amt;} /* timing jitter */
 function auVel(){return .84+Math.random()*.3;}          /* velocity humanize */
+/* FM chiptune voice: carrier + modulator, bright attack decaying to a
+   round body — the Genesis-chip lead, lowpassed so it sings, not pings */
+function auFM(semi,dur,vol,delay,pan,bright){
+  if(!AC||!AU||muted)return;
+  if(AU.musicVoices>=(PHONE?20:28))return;AU.musicVoices++;
+  var f=MUSIC_ROOT*Math.pow(2,semi/12),t0=AC.currentTime+(delay||0);
+  var car=AC.createOscillator();car.type='sine';car.frequency.value=f;
+  var mod=AC.createOscillator();mod.type='sine';
+  mod.frequency.value=f*(bright?3.01:2.01);
+  var mg=AC.createGain();
+  mg.gain.setValueAtTime(f*(bright?2.6:1.7),t0);
+  mg.gain.exponentialRampToValueAtTime(Math.max(8,f*.12),t0+dur);
+  mod.connect(mg);mg.connect(car.frequency);
+  var g=AC.createGain();
+  g.gain.setValueAtTime(0,t0);
+  g.gain.linearRampToValueAtTime(vol,t0+.006);
+  g.gain.exponentialRampToValueAtTime(.001,t0+dur);
+  car.connect(g);g.connect(auOut('music',pan||0,4200,.1));
+  car.start(t0);mod.start(t0);car.stop(t0+dur+.05);mod.stop(t0+dur+.05);
+  car.onended=function(){AU.musicVoices=Math.max(0,AU.musicVoices-1);
+    try{car.disconnect();mod.disconnect();g.disconnect();mg.disconnect();}catch(e){}};
+}
+/* synthwave pad: detuned saws through a slowly opening lowpass */
+function auPad(semi,dur,vol,delay,pan){
+  if(!AC||!AU||muted)return;
+  if(AU.musicVoices>=(PHONE?20:28))return;AU.musicVoices++;
+  var f=MUSIC_ROOT*Math.pow(2,semi/12),t0=AC.currentTime+(delay||0);
+  var lp=AC.createBiquadFilter();lp.type='lowpass';lp.Q.value=.7;
+  lp.frequency.setValueAtTime(650,t0);
+  lp.frequency.linearRampToValueAtTime(1500,t0+dur*.6);
+  lp.frequency.linearRampToValueAtTime(800,t0+dur);
+  var g=AC.createGain();
+  g.gain.setValueAtTime(0,t0);
+  g.gain.linearRampToValueAtTime(vol,t0+dur*.22);
+  g.gain.setValueAtTime(vol,t0+dur*.72);
+  g.gain.linearRampToValueAtTime(0,t0+dur);
+  lp.connect(g);g.connect(auOut('music',pan||0,5200,.22));
+  [-7,7].forEach(function(det){
+    var o=AC.createOscillator();o.type='sawtooth';o.frequency.value=f;
+    o.detune.value=det;o.connect(lp);o.start(t0);o.stop(t0+dur+.05);
+    if(det>0)o.onended=function(){AU.musicVoices=Math.max(0,AU.musicVoices-1);
+      try{lp.disconnect();g.disconnect();}catch(e){}};
+  });
+}
 function auMusicBar(startDelay){
-  var bar=AU.bar++,cur=BOSSA[bar%8],next=BOSSA[(bar+1)%8];
-  var d0=startDelay||0,B=BOSSA_BEAT;
-  /* epiano comping: 1, the 'and' of 2, the 'and' of 3 — bossa sway,
-     humanized strum and touch, never metronome-exact */
-  [[0,1],[1.5,.62],[2.5,.8]].forEach(function(hit){
-    var strum=.006+Math.random()*.013,hitT=d0+hit[0]*B+auHuman(.011);
-    cur.chord.forEach(function(semi,i){
-      auEPiano(semi,hitT+i*strum,.022*hit[1]*auVel());
-    });
+  var bar=AU.bar++,cur=CY_BARS[bar%8];
+  var d0=startDelay||0,st=CY_STEP;
+  var menu=(state==='menu'||state==='draft'||state==='over'||state==='victory');
+  var I=menu?.1:clamp(AU.intensity||.12,0,1);
+  /* layer gains are smooth functions of intensity: no hard switches */
+  var gArp=menu?0:clamp((I-.16)/.26,0,1);
+  var gCombat=menu?0:clamp((I-.32)/.3,0,1);
+  var gBoss=menu?0:clamp((I-.68)/.26,0,1);
+  var volScale=menu?.78:1;
+  /* synthwave pad chord, whole bar */
+  cur.c.forEach(function(semi,i){
+    auPad(semi,CY_BAR,.0135*volScale,d0,(i-1)*.34);
   });
-  /* walking bass: Karplus-Strong plucked string, laid back a hair */
-  var walk=[cur.bass,cur.bass+cur.third,cur.bass+7,next.bass-1];
-  walk.forEach(function(semi,i){
-    if(semi>2)semi-=12;
-    auPlayNote('bass',semi,.062*auVel(),d0+i*B+.006+auHuman(.008),0);
-  });
-  /* brushed hats: soft 8ths, offbeat lift, brush swish on 2 & 4 */
-  for(var e=0;e<8;e++){
-    auNoise({dur:.05,freq:5000,ftype:'highpass',
-      vol:(e%2?.0048:.0028)*auVel(), /* audio3: brush, not hiss */
-      bus:'music',delay:d0+e*B/2+auHuman(.006),free:true});
+  for(var s=0;s<16;s++){
+    var d=d0+s*st;
+    /* punchy electronic kick: four on the floor, boss adds the push */
+    if(s%4===0||(gBoss>.4&&s===14))
+      auPartial(150,.16,.155*volScale,{type:'sine',slideTo:45,bus:'music',
+        delay:d,free:true,verb:.04});
+    /* snare/clap on 2 & 4, ghost strokes creep in with combat */
+    if(s===4||s===12){
+      auNoise({dur:.11,freq:1900,q:.8,vol:.05*volScale,bus:'music',delay:d,free:true,verb:.1});
+      auPartial(196,.06,.02*volScale,{type:'triangle',bus:'music',delay:d,free:true});
+    }else if((s===7||s===15)&&gCombat>.25){
+      auNoise({dur:.06,freq:2100,q:1,vol:.016*gCombat,bus:'music',delay:d,free:true});
+    }
+    /* hats: 8ths cruising, 16ths when the fight is on; soft top, no hiss-ping */
+    if(s%2===0||gCombat>.3)
+      auNoise({dur:s===14?.14:.032,freq:7200,ftype:'highpass',
+        vol:(s%4===2?.013:.0085)*volScale*(s%2?.7:1),
+        bus:'music',delay:d,free:true});
+    /* slap-funk bass: syncopated plucks with octave pops */
+    var bo=CY_BASS[s];
+    if(menu){ if(s%4===0)auPlayNote('bass',cur.r+(s===8?12:0),.1*volScale,d,0); }
+    else if(bo>=0)auPlayNote('bass',cur.r+bo,(bo===12?.125:.105)*auVel(),d,0);
+    /* FM lead: full line in play, only the downbeats on the menu */
+    var mel=cur.mel[s];
+    if(mel&&(!menu||s%4===0)){
+      auFM(mel,s%4===0?.34:.2,.052*volScale,d,.08,gBoss>.4);
+      if(gCombat>.35)auFM(mel+7,.16,.016*gCombat,d+.012,-.22,false); /* harmony shadow */
+    }
+    /* cyber arp: chord tones racing in 16ths, panned wide */
+    if(gArp>.03&&(s%2===0||gArp>.55)){
+      var ai=[0,1,2,1][s%4];
+      auFM(cur.c[ai]+12+(s>=8?12:0),.09,.02*gArp,d,s%4<2?-.42:.42,true);
+    }
+    /* tom fill closing every 4th bar */
+    if(bar%4===3&&s>=12&&!menu)
+      auPartial([185,155,128,98][s-12],.14,.07,{type:'sine',
+        slideTo:[120,102,84,62][s-12],bus:'music',delay:d,free:true,verb:.08});
   }
-  [1,3].forEach(function(beat){
-    auNoise({dur:.24,freq:4100,q:.7,vol:.004*auVel(),bus:'music',
-      delay:d0+beat*B+auHuman(.009),attack:.09,free:true});
-  });
-  /* vibraphone melody, sparse and cute, phrased not quantized */
-  cur.mel.forEach(function(n){
-    auVibes(n[1],d0+n[0]*B+auHuman(.015),.031*auVel());
-  });
+  /* boss riser into the next loop */
+  if(gBoss>.4&&bar%8===7)
+    auNoise({dur:CY_BAR,freq:500,slideTo:2600,q:2.2,vol:.02*gBoss,
+      bus:'music',delay:d0,attack:CY_BAR*.7,free:true});
 }
 function audioTick(dt){
   if(!AC||!AU||muted)return;
@@ -3279,7 +3366,7 @@ function audioTick(dt){
   var k=target>AU.intensity?1-Math.pow(.78,dt):1-Math.pow(.92,dt); /* slow attack/release */
   AU.intensity=lerp(AU.intensity,target,k);
   AU.duck=Math.max(0,AU.duck-dt);
-  /* elevator music rides through combat; it dips only under voices
+  /* the groove rides through combat; it dips only under voices
      (Queen/King/Bishop/companion lines) and eases back after */
   var voiceDuck=AU.duck>0?.5:1; /* audio3: gentle dip under voices only, never combat */
   AU.bus.music.gain.setTargetAtTime(auBusGain('music')*voiceDuck,t,AU.duck>0?.12:.5);
@@ -3453,12 +3540,12 @@ function audioTick(dt){
       AU.ambNodes[kk].g.gain.setTargetAtTime(state==='menu'?.006:0,t,.5);});
   }
   if(state==='playing'||state==='menu'||state==='draft'||state==='over'||state==='victory'){
-    /* audio3: elevator bossa in menu, gameplay, draft and end screens;
-       only Pause rests it */
+    /* cyber-sonic loop in menu, gameplay, draft and end screens;
+       only Pause rests it; layers follow AU.intensity */
     if(!AU.nextBarT||AU.nextBarT<t)AU.nextBarT=t+.06; /* resume clean after pause/mute */
     while(AU.nextBarT<t+.4){
       auMusicBar(AU.nextBarT-t);
-      AU.nextBarT+=BOSSA_BAR;
+      AU.nextBarT+=CY_BAR;
     }
   }
 }
@@ -23483,6 +23570,7 @@ function freshState(){
     questProg:{hay:0,pack:0,ruin:0,mill:0,fish:0},
     destroyed:{},eliteDead:false,chestOpened:false,
     dungeonsCleared:{},dungeonChests:{},campsCleared:{},seenPlaces:{},
+    chain:{idx:0,place:false,contract:null,contractsDone:0},
     dungeon:null,dungeonDef:null,dungeonReturn:null,started:Date.now()
   };
 }
@@ -23508,12 +23596,15 @@ function saveGame(silent){
 function wipeSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
 
 /* ---------------- audio (synthesized, realistic steel + field) ---------------- */
-var AC=null,master=null,windNodes=null,noiseBuf=null;
+var AC=null,master=null,musBus=null,sfxBus=null,windNodes=null,noiseBuf=null;
 function audioInit(){
   if(AC){if(AC.state==='suspended')AC.resume();return}
   try{
     AC=new (window.AudioContext||window.webkitAudioContext)();
     master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);
+    musBus=AC.createGain();musBus.connect(master);
+    sfxBus=AC.createGain();sfxBus.connect(master);
+    applyAudioVol();
     var len=AC.sampleRate*1.2;noiseBuf=AC.createBuffer(1,len,AC.sampleRate);
     var d=noiseBuf.getChannelData(0),last=0;
     for(var i=0;i<len;i++){var w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=w*.55+last*1.4}
@@ -23524,9 +23615,19 @@ function audioInit(){
     var lfo=AC.createOscillator();lfo.frequency.value=.09;
     var lg=AC.createGain();lg.gain.value=.014;
     lfo.connect(lg);lg.connect(g.gain);
-    src.connect(f);f.connect(g);g.connect(master);src.start();lfo.start();
+    src.connect(f);f.connect(g);g.connect(sfxBus);src.start();lfo.start();
     windNodes={src:src,g:g};
   }catch(e){AC=null}
+}
+/* the RPG honours the same Sound toggle + volume sliders as The Siege */
+function applyAudioVol(){
+  if(!AC||!master)return;
+  var vs=window.volSet||{master:1,music:.6,sfx:1,amb:.9};
+  var t=AC.currentTime;
+  master.gain.setTargetAtTime(window.muted?0:.9*(vs.master==null?1:vs.master),t,.05);
+  if(musBus)musBus.gain.setTargetAtTime(1.15*(vs.music==null?.6:vs.music),t,.08);
+  if(sfxBus)sfxBus.gain.setTargetAtTime(vs.sfx==null?1:vs.sfx,t,.05);
+  if(windNodes)windNodes.g.gain.setTargetAtTime(.028*(vs.amb==null?.9:vs.amb),t,.2);
 }
 function noiseHit(o){
   if(!AC)return;var t=AC.currentTime+(o.delay||0);
@@ -23538,7 +23639,7 @@ function noiseHit(o){
   var g=AC.createGain();g.gain.setValueAtTime(0,t);
   g.gain.linearRampToValueAtTime(o.vol||.2,t+(o.atk||.012));
   g.gain.exponentialRampToValueAtTime(.0001,t+o.dur);
-  s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+o.dur+.05);
+  s.connect(f);f.connect(g);g.connect(o.bus==='music'&&musBus?musBus:(sfxBus||master));s.start(t);s.stop(t+o.dur+.05);
 }
 function tone(o){
   if(!AC)return;var t=AC.currentTime+(o.delay||0);
@@ -23548,7 +23649,7 @@ function tone(o){
   var g=AC.createGain();g.gain.setValueAtTime(0,t);
   g.gain.linearRampToValueAtTime(o.vol||.15,t+(o.atk||.008));
   g.gain.exponentialRampToValueAtTime(.0001,t+o.dur);
-  s.connect(g);g.connect(master);s.start(t);s.stop(t+o.dur+.05);
+  s.connect(g);g.connect(o.bus==='music'&&musBus?musBus:(sfxBus||master));s.start(t);s.stop(t+o.dur+.05);
 }
 var sfx={
   /* steel through air: bandpass whoosh sweeping down + faint blade ring */
@@ -23640,37 +23741,149 @@ var sfx={
     tone({f0:190,f1:150,dur:.08,vol:.14,type:'square',delay:.5})}
 };
 function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
-/* ---------------- SONIC-STYLE SOUNDTRACK ----------------
-   A speed-runner's loop, synthesized live: 142 BPM, driving 8th-note
-   bass, bright square-wave arpeggios in A-minor pentatonic, noise
-   hats on the off-beats. Pure momentum — green hills at a dead run. */
+/* ---------------- CYBER-SONIC SOUNDTRACK ----------------
+   Original speed-runner loop with a cyber twist: 160 BPM, FM chiptune
+   lead, slap-funk bass, punchy electronic drums, racing arpeggios and
+   detuned synthwave pads. Adaptive: menu / exploration / combat /
+   dungeon-boss layers crossfade smoothly on a smoothed intensity, so
+   the groove never stops — it only grows teeth. Synthesized live, no
+   files; routed through the music bus (mute + sliders rule it) and
+   lowpassed on top so nothing pings. */
 var MUS=null;
+var MUS_BPM=160,MUS_STEP=(60/MUS_BPM)/4;
+/* per bar: bass root semi (from D2), chord quality, FM lead (16 steps,
+   semis from D4, 0=rest) — D minor, composed for Emberfall */
+var MUS_BARS=[
+  {r:0,q:'m', mel:[12,0,10,12,15,0,12,10,7,0,10,12,14,0,0,0]},    /* Dm */
+  {r:-4,q:'M',mel:[10,0,15,14,12,10,7,0,5,7,10,12,10,0,0,0]},     /* Bb */
+  {r:3,q:'M', mel:[15,0,14,12,10,12,15,17,15,12,10,7,10,0,0,0]},   /* F  */
+  {r:-2,q:'M',mel:[12,0,14,17,19,17,14,12,10,0,12,14,15,14,0,0]},  /* C  */
+  {r:0,q:'m', mel:[19,0,17,15,14,15,17,19,22,19,17,15,14,12,0,0]}, /* Dm */
+  {r:5,q:'m', mel:[17,0,15,14,12,14,15,17,19,17,15,14,12,0,0,0]},  /* Gm */
+  {r:-5,q:'M',mel:[13,0,14,19,17,14,13,9,7,9,13,14,19,0,0,0]},     /* A  */
+  {r:0,q:'m', mel:[12,15,17,19,17,15,14,12,10,12,7,5,12,0,0,0]}   /* Dm */
+];
+var MUS_BASS=[0,-1,0,-1,12,-1,0,3,-1,0,-1,12,10,-1,7,-1];
+function musHz(semi){return 293.66*Math.pow(2,semi/12)} /* D4 = 0 */
+function fmTone(semi,dur,vol,delay,pan,bright){
+  if(!AC||window.muted)return;
+  var f=musHz(semi),t=AC.currentTime+(delay||0);
+  var car=AC.createOscillator();car.type='sine';car.frequency.value=f;
+  var mod=AC.createOscillator();mod.type='sine';
+  mod.frequency.value=f*(bright?3.01:2.01);
+  var mg=AC.createGain();
+  mg.gain.setValueAtTime(f*(bright?2.5:1.6),t);
+  mg.gain.exponentialRampToValueAtTime(Math.max(8,f*.12),t+dur);
+  mod.connect(mg);mg.connect(car.frequency);
+  var lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4000;
+  var g=AC.createGain();
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+.006);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  car.connect(lp);lp.connect(g);
+  if(AC.createStereoPanner&&pan){var pn=AC.createStereoPanner();pn.pan.value=pan;
+    g.connect(pn);pn.connect(musBus||master);}
+  else g.connect(musBus||master);
+  car.start(t);mod.start(t);car.stop(t+dur+.05);mod.stop(t+dur+.05);
+}
+function sawPad(semi,dur,vol,delay,pan){
+  if(!AC||window.muted)return;
+  var f=musHz(semi),t=AC.currentTime+(delay||0);
+  var lp=AC.createBiquadFilter();lp.type='lowpass';lp.Q.value=.7;
+  lp.frequency.setValueAtTime(620,t);
+  lp.frequency.linearRampToValueAtTime(1450,t+dur*.6);
+  lp.frequency.linearRampToValueAtTime(780,t+dur);
+  var g=AC.createGain();
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+dur*.22);
+  g.gain.setValueAtTime(vol,t+dur*.72);
+  g.gain.linearRampToValueAtTime(0,t+dur);
+  lp.connect(g);
+  if(AC.createStereoPanner&&pan){var pn=AC.createStereoPanner();pn.pan.value=pan;
+    g.connect(pn);pn.connect(musBus||master);}
+  else g.connect(musBus||master);
+  [-7,7].forEach(function(det){
+    var o=AC.createOscillator();o.type='sawtooth';o.frequency.value=f;
+    o.detune.value=det;o.connect(lp);o.start(t);o.stop(t+dur+.05);
+  });
+}
+function musicIntensityTarget(){
+  if(!R||sheetOpen())return .12;                 /* menu / sheets */
+  if(dungeon){
+    var ward=false;
+    enemies.forEach(function(e){if(e.dungeonWarden&&!e.dead)ward=true});
+    return ward?.95:.58;                          /* dungeon / its warden */
+  }
+  var n=0,boss=false;
+  enemies.forEach(function(e){
+    if(e.dead||!e.alerted)return;
+    if(dist2(e.x,e.y,R.px,R.py)<640*640){n++;
+      if(e.boss||e.campChief||e.type==='elite'||e.type==='captain')boss=true;}
+  });
+  if(R.faction&&R.faction.raidActive>0)n+=3;
+  return boss?.92:n>=4?.72:n>=1?.48:.22;           /* boss / combat / roam */
+}
 function musicStart(){
   if(MUS||!AC)return;
-  MUS={step:0,next:AC.currentTime+.08,
+  MUS={step:0,next:AC.currentTime+.08,inten:.12,
     timer:setInterval(function(){
       if(!MUS||!AC)return;
-      while(MUS.next<AC.currentTime+.16){
+      applyAudioVol(); /* sliders + mute stay live */
+      var target=musicIntensityTarget();
+      MUS.inten+=(target-MUS.inten)*.055; /* smooth layer crossfade */
+      while(MUS.next<AC.currentTime+.18){
         musicStep(MUS.step,MUS.next-AC.currentTime);
-        MUS.step++;MUS.next+=(60/142)/2;
+        MUS.step++;MUS.next+=MUS_STEP;
       }
     },42)};
 }
 function musicStop(){if(MUS){clearInterval(MUS.timer);MUS=null}}
 function musicStep(st,delay){
-  var bar=(st/16)|0,root=[110,87.31,130.81,98][bar%4]; /* Am F C G */
-  var sub=st%16;
-  if(sub%2===0) /* bass: driving eighths, octave pops */
-    tone({f0:sub%8===6?root*2:root,dur:.16,vol:.085,type:'triangle',delay:delay});
-  else /* hat on off-beats */
-    noiseHit({dur:.05,type:'highpass',f0:6000,f1:5000,vol:.028,delay:delay});
-  if(sub%4===2)noiseHit({dur:.09,type:'bandpass',f0:1900,f1:1500,q:1.2,vol:.05,delay:delay}); /* snare-ish */
-  /* lead arp: pentatonic, seeded per bar so it feels composed, fast */
-  var scale=[440,523.25,587.33,659.25,783.99,880,783.99,659.25];
-  var arp=[0,2,4,5,4,2,1,3,0,2,4,7,5,4,2,1];
-  var idx=arp[sub]%scale.length;
-  tone({f0:scale[idx]*(bar%8>=6?1:1),dur:.13,vol:sub%4===0?.05:.038,type:'square',delay:delay});
-  if(sub===0)tone({f0:root*4,dur:.3,vol:.02,type:'sine',delay:delay}); /* sparkle on the bar line */
+  if(window.muted)return;
+  var bar=(st/16)|0,cur=MUS_BARS[bar%8],sub=st%16;
+  var I=MUS?MUS.inten:.22,menu=I<.16;
+  var gArp=clamp((I-.2)/.28,0,1),gCombat=clamp((I-.36)/.3,0,1),
+      gBoss=clamp((I-.7)/.26,0,1),vs=menu?.8:1;
+  var third=cur.q==='m'?3:4,chord=[cur.r+12,cur.r+12+third,cur.r+19];
+  if(sub===0)chord.forEach(function(semi,i){
+    sawPad(semi,MUS_STEP*16,.013*vs,delay,(i-1)*.34);});
+  /* punchy electronic drums */
+  if(sub%4===0||(gBoss>.4&&sub===14))
+    tone({f0:150,f1:45,dur:.16,vol:.15*vs,type:'sine',delay:delay,bus:'music'});
+  if(sub===4||sub===12){
+    noiseHit({dur:.11,type:'bandpass',f0:1900,f1:1500,q:.8,vol:.048*vs,delay:delay,bus:'music'});
+    tone({f0:196,dur:.06,vol:.018*vs,type:'triangle',delay:delay,bus:'music'});
+  }else if((sub===7||sub===15)&&gCombat>.25)
+    noiseHit({dur:.06,type:'bandpass',f0:2100,f1:1700,q:1,vol:.015*gCombat,delay:delay,bus:'music'});
+  if(sub%2===0||gCombat>.3)
+    noiseHit({dur:sub===14?.14:.032,type:'highpass',f0:7200,f1:6400,
+      vol:(sub%4===2?.012:.008)*vs*(sub%2?.7:1),delay:delay,bus:'music'});
+  /* slap-funk bass: syncopated triangle+saw pluck with octave pops */
+  var bo=MUS_BASS[sub];
+  if(menu){ if(sub%4===0)tone({f0:musHz(cur.r-24+(sub===8?12:0)),dur:.22,vol:.085*vs,type:'triangle',delay:delay,bus:'music'}); }
+  else if(bo>=0){
+    var bf=musHz(cur.r-24+bo);
+    tone({f0:bf,dur:.15,vol:bo===12?.11:.095,type:'triangle',delay:delay,bus:'music'});
+    tone({f0:bf*2,dur:.07,vol:.02,type:'sawtooth',delay:delay,bus:'music'});
+  }
+  /* FM lead: full line in the field, downbeats only on the menu */
+  var mel=cur.mel[sub];
+  if(mel&&(!menu||sub%4===0)){
+    fmTone(mel,sub%4===0?.34:.2,.05*vs,delay,.08,gBoss>.4);
+    if(gCombat>.35)fmTone(mel+7,.16,.015*gCombat,delay+.012,-.22,false);
+  }
+  /* cyber arp racing over the chord */
+  if(gArp>.03&&(sub%2===0||gArp>.55)){
+    var ai=[0,1,2,1][sub%4];
+    fmTone(chord[ai]+12+(sub>=8?12:0),.09,.019*gArp,delay,sub%4<2?-.42:.42,true);
+  }
+  /* tom fill closing every 4th bar; boss riser into the loop */
+  if(bar%4===3&&sub>=12&&!menu)
+    tone({f0:[185,155,128,98][sub-12],f1:[120,102,84,62][sub-12],
+      dur:.14,vol:.065,type:'sine',delay:delay,bus:'music'});
+  if(gBoss>.4&&bar%8===7&&sub===0)
+    noiseHit({dur:MUS_STEP*16,type:'bandpass',f0:500,f1:2600,q:2.2,
+      vol:.018*gBoss,atk:MUS_STEP*11,delay:delay,bus:'music'});
 }
 
 /* ---------------- world definition ---------------- */
@@ -25518,6 +25731,231 @@ function pickupDrop(d){
   syncHud();saveGame(true);
 }
 
+/* ================= STORY CHAPTERS + CONTRACTS (owner: quests must
+   never just end in "free roam") =================
+   After Bram's early quests the tracker always carries the next story
+   chapter — gates/wardens, camps, dungeons, bosses, cities/temples,
+   the faction, exploration — each measured against the real world
+   state, rewarded on completion, and immediately replaced by the next
+   chapter. When the story is told, rotating contracts take over
+   forever. One tracker line; the full board lives in Pause (tap chip). */
+var CHAIN=[
+ {id:'key1',title:'The Roads Beyond',desc:'Slay a Gate Warden and claim your first region key.',need:1,metric:'keys',target:'warden',reward:{xp:140,gold:100}},
+ {id:'camps2',title:'Break the Camps',desc:'Clear 2 enemy camps — slay their chiefs.',need:2,metric:'camps',target:'camp',reward:{xp:160,gold:120,potions:1}},
+ {id:'dun1',title:'Into the Deep',desc:'Clear your first dungeon and take its chest.',need:1,metric:'dungeons',target:'dungeon',reward:{xp:200,gold:150}},
+ {id:'reg3',title:'New Lands',desc:'Discover 3 regions beyond the village fields.',need:3,metric:'regions',target:'warden',reward:{xp:180,gold:140}},
+ {id:'place1',title:'Guns & Green Spears',desc:'Reach a gun city or a forest temple.',need:1,metric:'place',target:'place',reward:{xp:200,gold:160}},
+ {id:'boss1',title:'A Name in the Frontier',desc:'Slay your first frontier boss.',need:1,metric:'bosses',target:'boss',reward:{xp:260,gold:220,laurels:1}},
+ {id:'key3',title:'Three Keys',desc:'Hold 3 region keys.',need:3,metric:'keys',target:'warden',reward:{xp:240,gold:190}},
+ {id:'dun3',title:'The Deepening Dark',desc:'Clear 3 dungeons.',need:3,metric:'dungeons',target:'dungeon',reward:{xp:300,gold:230,potions:1}},
+ {id:'camps6',title:'No Safe Fires',desc:'Clear 6 enemy camps.',need:6,metric:'camps',target:'camp',reward:{xp:320,gold:250}},
+ {id:'fac2',title:'Push Them Back',desc:'Burn faction shelters or break raids — 2 in all.',need:2,metric:'faction',target:'shelter',reward:{xp:320,gold:260,laurels:1}},
+ {id:'boss3',title:'Boss-Hunter',desc:'Slay 3 frontier bosses.',need:3,metric:'bosses',target:'boss',reward:{xp:420,gold:340}},
+ {id:'reg6',title:'Half the World',desc:'Discover 6 regions.',need:6,metric:'regions',target:'warden',reward:{xp:360,gold:290}},
+ {id:'dun6',title:'Warden of Wardens',desc:'Clear 6 dungeons.',need:6,metric:'dungeons',target:'dungeon',reward:{xp:480,gold:380,potions:2}},
+ {id:'camps12',title:'Scour the Wilds',desc:'Clear 12 enemy camps.',need:12,metric:'camps',target:'camp',reward:{xp:520,gold:420,laurels:1}},
+ {id:'key6',title:'Keeper of Keys',desc:'Hold 6 region keys.',need:6,metric:'keys',target:'warden',reward:{xp:520,gold:430}},
+ {id:'boss5',title:'The Frontier Trembles',desc:'Slay 5 frontier bosses.',need:5,metric:'bosses',target:'boss',reward:{xp:640,gold:520,laurels:2}},
+ {id:'hollow',title:'The Hollow King',desc:'End the far dark — slay the Hollow King.',need:1,metric:'hollow',target:'hollow',reward:{xp:900,gold:750,laurels:3,potions:2}},
+ {id:'dun9',title:'Master of the Deep',desc:'Clear all 9 named dungeons.',need:9,metric:'dungeons',target:'dungeon',reward:{xp:800,gold:650,laurels:2}},
+ {id:'camps18',title:'The Long Peace',desc:'Clear all 18 named enemy camps.',need:18,metric:'camps',target:'camp',reward:{xp:900,gold:750,laurels:3}}
+];
+function chainCount(o){return o?Object.keys(o).filter(function(k){return o[k]}).length:0}
+function chainMetric(m){
+  ensureKeys();ensureDC();
+  if(m==='keys')return chainCount(R.keys);
+  if(m==='camps')return chainCount(R.campsCleared);
+  if(m==='dungeons')return chainCount(R.dungeonsCleared);
+  if(m==='regions')return chainCount(R.regionsFound);
+  if(m==='bosses')return chainCount(R.bossDead);
+  if(m==='hollow')return (R.bossDead&&R.bossDead.hollowking)?1:0;
+  if(m==='place')return (R.chain&&R.chain.place)?1:0;
+  if(m==='faction'){
+    var burned=0;
+    if(R.faction&&R.faction.shelters)R.faction.shelters.forEach(function(sh,ix){
+      if(R.destroyed&&R.destroyed['shelter-'+ix])burned++});
+    return burned+((R.faction&&R.faction.raidsBeaten)||0);
+  }
+  return 0;
+}
+function chainRewardText(r){
+  var p=[];if(r.xp)p.push(r.xp+' XP');if(r.gold)p.push(r.gold+' gold');
+  if(r.potions)p.push(r.potions+' potion'+(r.potions>1?'s':''));
+  if(r.laurels)p.push('+'+r.laurels+' Laurel'+(r.laurels>1?'s':''));
+  return p.join(' · ');
+}
+function grantChainReward(r){
+  if(r.gold)R.gold+=r.gold;
+  if(r.potions)R.potions+=r.potions;
+  if(r.laurels)R.laurels+=r.laurels;
+  if(r.xp)gainXp(r.xp);
+}
+var CONTRACT_KINDS=[
+ {kind:'kills',title:'Cull the Wilds',desc:'Slay 12 foes anywhere in Emberfall.',need:12,target:'foe'},
+ {kind:'camps',title:'Camp Contract',desc:'Clear another enemy camp.',need:1,target:'camp'},
+ {kind:'dungeons',title:'Deep Contract',desc:'Clear another dungeon.',need:1,target:'dungeon'},
+ {kind:'fish',title:'Still Water Contract',desc:'Catch 3 fish at Mirror Lake.',need:3,target:'lake'},
+ {kind:'grass',title:'Harvest Contract',desc:'Cut 120 tufts of tall grass.',need:120,target:'field'},
+ {kind:'explore',title:'Survey Contract',desc:'Reach the marked frontier point.',need:1,target:'point'},
+ {kind:'faction',title:'Faction Contract',desc:'Burn a shelter or break a raid.',need:1,target:'shelter'}
+];
+function contractBase(kind){
+  if(kind==='kills')return R.kills||0;
+  if(kind==='fish')return R.fishTotal||0;
+  if(kind==='grass')return R.grassCut||0;
+  return chainMetric(kind);
+}
+function newContract(){
+  var done=R.chain.contractsDone||0;
+  var def=CONTRACT_KINDS[done%CONTRACT_KINDS.length];
+  var c={kind:def.kind,title:def.title,desc:def.desc,need:def.need,
+    target:def.target,base:contractBase(def.kind),
+    reward:{xp:90+done*15,gold:70+done*12,potions:done%3===2?1:0}};
+  if(def.kind==='explore'){
+    var a=(done*2.399)%(Math.PI*2); /* golden-angle march, always new ground */
+    c.tx=clamp(R.px+Math.cos(a)*1900,220,WORLD.w-220);
+    c.ty=clamp(R.py+Math.sin(a)*1500,220,WORLD.h-220);
+    c.reached=false;
+  }
+  R.chain.contract=c;
+  return c;
+}
+function contractProg(c){
+  if(!c)return 0;
+  if(c.kind==='explore')return c.reached?1:0;
+  return Math.max(0,contractBase(c.kind)-c.base);
+}
+var _chainBusy=false,_chainT=0;
+function ensureChain(){
+  if(!R||_chainBusy)return;
+  if(!R.chain||typeof R.chain!=='object')
+    R.chain={idx:0,place:false,contract:null,contractsDone:0};
+  var now=performance.now();
+  if(now-_chainT<240)return;_chainT=now;
+  _chainBusy=true;
+  try{
+    /* city / temple reached? */
+    if(!R.chain.place&&!dungeon){
+      var places=CITIES.concat(TEMPLES);
+      for(var i=0;i<places.length;i++)
+        if(dist2(R.px,R.py,places[i].x,places[i].y)<460*460){R.chain.place=true;break}
+    }
+    var c=R.chain.contract;
+    if(c&&c.kind==='explore'&&!c.reached&&!dungeon&&
+       dist2(R.px,R.py,c.tx,c.ty)<170*170)c.reached=true;
+    /* chapters complete against real world state — old saves catch up
+       in one combined celebration, never a toast storm */
+    var doneNames=[],xp=0,gold=0,pot=0,lau=0;
+    while(R.chain.idx<CHAIN.length){
+      var ch=CHAIN[R.chain.idx];
+      if(chainMetric(ch.metric)<ch.need)break;
+      doneNames.push(ch.title);R.chain.idx++;
+      xp+=ch.reward.xp||0;gold+=ch.reward.gold||0;
+      pot+=ch.reward.potions||0;lau+=ch.reward.laurels||0;
+    }
+    if(doneNames.length){
+      grantChainReward({xp:xp,gold:gold,potions:pot,laurels:lau});
+      sfx.quest();buzz(50);
+      burst(R.px,R.py-36,44,['#ffd76a','#9fe8a8','#c084fc','#fff3c4'],260,1,4,-50);
+      var nxt=R.chain.idx<CHAIN.length?CHAIN[R.chain.idx]:null;
+      toast('<b>'+(doneNames.length>1?doneNames.length+' chapters complete':'Chapter complete — '+doneNames[0])+
+        '</b> · '+chainRewardText({xp:xp,gold:gold,potions:pot,laurels:lau})+
+        (nxt?'<br>Next: <b>'+nxt.title+'</b> — '+nxt.desc:
+             '<br>The story is told. Contracts on the board from here.'),'epic');
+    }
+    /* contract done? pay out and offer the next at once */
+    if(R.chain.contract&&contractProg(R.chain.contract)>=R.chain.contract.need){
+      var cc=R.chain.contract;R.chain.contract=null;R.chain.contractsDone++;
+      grantChainReward(cc.reward);sfx.quest();buzz(40);
+      var nc=newContract();
+      toast('<b>Contract complete — '+cc.title+'</b> · '+chainRewardText(cc.reward)+
+        '<br>New contract: <b>'+nc.title+'</b> — '+nc.desc,'rare');
+    }
+    if(R.chain.idx>=CHAIN.length&&!R.chain.contract)newContract();
+  }catch(e){}
+  _chainBusy=false;
+  if(doneNames&&doneNames.length)saveGame(true);
+}
+/* the one objective the tracker + gold arrow agree on; never empty */
+function currentObjective(){
+  ensureChain();
+  var ids=['mill','ruin','pack','hay','fish'],i,id;
+  for(i=0;i<ids.length;i++){id=ids[i];
+    if(R.quests[id]==='ready')
+      return{kind:'early',id:id,title:QUESTS[id].title,ready:true,
+        prog:QUESTS[id].need,need:QUESTS[id].need,main:!!QUESTS[id].main};}
+  for(i=0;i<ids.length;i++){id=ids[i];
+    if(R.quests[id]==='active')
+      return{kind:'early',id:id,title:QUESTS[id].title,
+        prog:Math.min(R.questProg[id],QUESTS[id].need),need:QUESTS[id].need,
+        main:!!QUESTS[id].main};}
+  var earlyLeft=ids.some(function(k){return R.quests[k]==='available'});
+  var storyStarted=R.chain&&R.chain.idx>0;
+  if(earlyLeft&&!storyStarted&&R.level<4)
+    return{kind:'bram',title:'Talk to Miller Bram',prog:0,need:1};
+  if(R.chain&&R.chain.idx<CHAIN.length){
+    var ch=CHAIN[R.chain.idx];
+    return{kind:'chapter',ch:ch,title:ch.title,
+      prog:Math.min(chainMetric(ch.metric),ch.need),need:ch.need,main:true};
+  }
+  var c=R.chain&&R.chain.contract;
+  if(c)return{kind:'contract',contract:c,title:c.title,
+    prog:Math.min(contractProg(c),c.need),need:c.need};
+  return{kind:'bram',title:'Talk to Miller Bram',prog:0,need:1};
+}
+function nearestOf(list,filter){
+  var best=null,bd=1e18;
+  list.forEach(function(o){
+    if(filter&&!filter(o))return;
+    var d=dist2(R.px,R.py,o.x,o.y);
+    if(d<bd){bd=d;best=o}});
+  return best;
+}
+function chainTarget(kind,contract){
+  ensureKeys();ensureDC();
+  var t=null;
+  if(kind==='warden'){
+    var ws=WARDENS.filter(function(w){return !R.keys[w[0]]})
+      .map(function(w){return{x:w[1],y:w[2],reg:w[0]}});
+    t=nearestOf(ws);
+    if(t)return{x:t.x,y:t.y,label:'Gate Warden — Key of '+regionById(t.reg).name};
+  }else if(kind==='camp'){
+    t=nearestOf(CAMPS,function(c){return !R.campsCleared[c.id]});
+    if(t)return{x:t.x,y:t.y,label:t.name};
+    return{x:WORLD.w/2,y:420,label:'Frontier camps — north wilds'};
+  }else if(kind==='dungeon'){
+    t=nearestOf(DUNGEONS,function(d){return !R.dungeonsCleared[d.id]});
+    if(t)return{x:t.x,y:t.y,label:t.name};
+    t=DUNGEONS[DUNGEONS.length-1];
+    return{x:t.x,y:t.y,label:t.name};
+  }else if(kind==='boss'||kind==='hollow'){
+    if(kind==='hollow'&&!(R.bossDead&&R.bossDead.hollowking)){
+      var h=HUNTS.hollowking;return{x:h.x,y:h.y,label:h.name};}
+    var hs=Object.keys(HUNTS).filter(function(k){return !(R.bossDead&&R.bossDead[k])})
+      .map(function(k){return HUNTS[k]});
+    t=nearestOf(hs);
+    if(t)return{x:t.x,y:t.y,label:'Hunt: '+t.name};
+  }else if(kind==='place'){
+    t=nearestOf(CITIES.concat(TEMPLES));
+    if(t)return{x:t.x,y:t.y,label:t.name};
+  }else if(kind==='shelter'){
+    t=nearestShelter(R.px,R.py);
+    if(t)return{x:t.x,y:t.y,label:'Enemy shelter — burn it'};
+    return{x:CAMPFIRE.x,y:CAMPFIRE.y,label:'Defend Emberfall — raids will come'};
+  }else if(kind==='lake'){
+    return{x:LAKE.dockX,y:LAKE.dockY,label:'Mirror Lake'};
+  }else if(kind==='field'){
+    return{x:1250,y:1150,label:'Tall grass fields'};
+  }else if(kind==='point'&&contract){
+    return{x:contract.tx,y:contract.ty,label:'Survey point'};
+  }else if(kind==='foe'){
+    t=nearestOf(enemies,function(e){return !e.dead});
+    if(t)return{x:t.x,y:t.y,label:'Hunt'};
+    return chainTarget('camp');
+  }
+  return{x:NPC.x,y:NPC.y,label:'Miller Bram'};
+}
+
 /* ---------------- quests ---------------- */
 function questState(id){return R.quests[id]}
 function bumpQuest(id,n){
@@ -25549,7 +25987,11 @@ function turnInQuest(id){
     setTimeout(function(){toast('Bram gives you <b>Emberbrand</b> · +7 damage (Rare)','rare')},600);
   }
   if(id==='pack')dropLoot(R.px,R.py-10,'charm','rare',2);
-  gainXp(q.reward.xp);syncTracker();syncHud();saveGame(true);
+  gainXp(q.reward.xp);ensureChain();syncTracker();syncHud();saveGame(true);
+  var _next=currentObjective();
+  setTimeout(function(){if(open&&R)toast('Next: <b>'+_next.title+'</b>'+
+    (_next.need>1?' · '+_next.prog+' / '+_next.need:'')+
+    ' — follow the gold arrow','rare')},900);
 }
 function objectiveTarget(){
   if(dungeon){
@@ -25561,22 +26003,13 @@ function objectiveTarget(){
     return{x:DUN.cx,y:DUN.cy+392,label:'Exit'};
   }
   if(R.gateGuide)return{x:R.gateGuide.x,y:R.gateGuide.y,label:'The gate your key opens'};
-  var ids=['mill','ruin','pack','hay','fish'],i,id;
-  for(i=0;i<ids.length;i++){id=ids[i];
-    if(R.quests[id]==='ready')return{x:NPC.x,y:NPC.y,label:'Return to Bram'}}
-  for(i=0;i<ids.length;i++){id=ids[i];
-    if(R.quests[id]==='active'){var t=QUESTS[id].target();
-      return{x:t.x,y:t.y,label:QUESTS[id].title}}}
-  if(ids.some(function(k){return R.quests[k]==='available'}))
-    return{x:NPC.x,y:NPC.y,label:'Talk to Miller Bram'};
-  /* frontier hunts: point at the nearest living boss */
-  var bestH=null,bhd=1e12;
-  Object.keys(HUNTS).forEach(function(k){
-    if(R.bossDead&&R.bossDead[k])return;
-    var h=HUNTS[k],d=dist2(R.px,R.py,h.x,h.y);
-    if(d<bhd){bhd=d;bestH=h}});
-  if(bestH)return{x:bestH.x,y:bestH.y,label:'Hunt: '+bestH.name};
-  return null;
+  var o=currentObjective();
+  if(o.kind==='early'&&o.ready)return{x:NPC.x,y:NPC.y,label:'Return to Bram'};
+  if(o.kind==='early'){var t=QUESTS[o.id].target();
+    return{x:t.x,y:t.y,label:QUESTS[o.id].title};}
+  if(o.kind==='chapter')return chainTarget(o.ch.target);
+  if(o.kind==='contract')return chainTarget(o.contract.target,o.contract);
+  return{x:NPC.x,y:NPC.y,label:'Talk to Miller Bram'};
 }
 
 /* ---------------- player combat ---------------- */
@@ -29787,26 +30220,18 @@ function syncHud(){
 }
 function syncTracker(){
   if(!R)return;
-  /* MINI QUEST CHIP (owner): ONE line only — the current quest and its
-     progress. The full quest list lives in Pause (tap the chip). */
-  var ids=['mill','ruin','pack','hay','fish'],first=null,more=0;
-  ids.forEach(function(id){
-    var st=R.quests[id]||'available',q=QUESTS[id];
-    if(st==='active'||st==='ready'){
-      if(!first)first={q:q,st:st,id:id};else more++;
-    }
-  });
-  var html;
-  if(first){
-    html='<div class="q'+(first.q.main?' main':'')+(first.st==='ready'?' ready':'')+'">'+
-      '<b>'+first.q.title+'</b> '+(first.st==='ready'?'— return to Bram':
-      '<span class="prog">'+Math.min(R.questProg[first.id],first.q.need)+' / '+first.q.need+'</span>')+
-      (more?' <span style="color:#cbbd8f">+'+more+' more</span>':'')+
-      (R.faction&&R.faction.raidT<45&&factionLevel()>=2?' · <b style="color:#ff9a8a">RAID SOON</b>':'')+'</div>';
-  }else{
-    var allDone=ids.every(function(id){return R.quests[id]==='done'});
-    html='<div class="q">'+(allDone?'Emberfall is safe — free roam':'Talk to <b>Miller Bram</b>')+'</div>';
-  }
+  /* MINI QUEST CHIP (owner): ONE line only — the current objective and
+     its progress. Early quest, story chapter or contract: there is
+     always a next job, never a bare "free roam". Tap = quest board. */
+  var o=currentObjective();
+  var label=o.kind==='chapter'?('Ch. '+(R.chain.idx+1)+' · '):
+            o.kind==='contract'?'Contract · ':'';
+  var html='<div class="q'+(o.main?' main':'')+(o.ready?' ready':'')+'">'+
+    label+'<b>'+o.title+'</b>'+
+    (o.ready?' — return to Bram':
+     o.need>1?' <span class="prog">'+o.prog+' / '+o.need+'</span>':'')+
+    (R.faction&&R.faction.raidT<45&&factionLevel()>=2&&!R.faction.raidActive?
+      ' · <b style="color:#ff9a8a">RAID SOON</b>':'')+'</div>';
   $('rpgQuestList').innerHTML=html;
 }
 
@@ -30258,7 +30683,7 @@ function openDialogue(){
     none:'“Emberfall\'s gone dark since the Warden took the ruin, friend. Sword and shield suit you. Work for you, if you\'re willing — coin, and my thanks.”',
     active:'“Mind the tall grass — wolves nest in it, and your blade trims it fine. Hay, pack, ruin. In any order you like.”',
     ready:'“Ha! Knew that shield arm was steady. Here — earned, every coin.”',
-    done:'“Fields are quiet, hay\'s in, and the ruin sleeps. You\'ll always have a fire here, hero.”'
+    done:'“Fields are quiet, but the board never is. Chapters and contracts, hero — the gold arrow knows the way.”'
   };
   var ids=['mill','ruin','pack','hay','fish'];
   var anyReady=ids.some(function(k){return R.quests[k]==='ready'});
@@ -30279,6 +30704,15 @@ function openDialogue(){
       html+='<button class="rpgDlgBtn" disabled type="button" style="opacity:.65">'+q.title+
         ' — '+Math.min(R.questProg[id],q.need)+' / '+q.need+'<small>'+q.desc+'</small></button>';
   });
+  if(!anyReady&&!anyActive&&!anyAvail){
+    var _o=currentObjective();
+    html+='<button class="rpgDlgBtn" disabled type="button" style="opacity:.8">'+
+      (_o.kind==='chapter'?'Chapter '+(R.chain.idx+1)+' · ':'Contract · ')+_o.title+
+      (_o.need>1?' — '+_o.prog+' / '+_o.need:'')+
+      '<small>'+(_o.kind==='chapter'?_o.ch.desc+'<br>Reward: '+chainRewardText(_o.ch.reward):
+        _o.kind==='contract'?_o.contract.desc+'<br>Reward: '+chainRewardText(_o.contract.reward):'')+
+      '</small></button>';
+  }
   html+='<button class="rpgGhost" id="rpgDlgClose" type="button">Leave</button>';
   $('rpgDlg').innerHTML=html;
   $('rpgDlgWrap').classList.add('open');
@@ -30319,6 +30753,34 @@ function openPause(){
       '<b>'+(q.main?'Main · ':'Side · ')+q.title+'</b><br>'+q.desc+
       '<br><span class="rw">Reward: '+q.rewardText+'</span></div>';
   });
+  ensureChain();
+  html+='<h3>STORY &amp; CONTRACTS</h3>';
+  if(R.chain.idx<CHAIN.length){
+    var _ch=CHAIN[R.chain.idx];
+    html+='<div class="rpgQuestRow"><span class="st">'+
+      Math.min(chainMetric(_ch.metric),_ch.need)+' / '+_ch.need+'</span>'+
+      '<b>Chapter '+(R.chain.idx+1)+' of '+CHAIN.length+' · '+_ch.title+'</b><br>'+_ch.desc+
+      '<br><span class="rw">Reward: '+chainRewardText(_ch.reward)+'</span></div>';
+    if(R.chain.idx+1<CHAIN.length){
+      var _nx=CHAIN[R.chain.idx+1];
+      html+='<div class="rpgQuestRow" style="opacity:.62"><span class="st">NEXT</span>'+
+        '<b>Chapter '+(R.chain.idx+2)+' · '+_nx.title+'</b><br>'+_nx.desc+
+        '<br><span class="rw">Reward: '+chainRewardText(_nx.reward)+'</span></div>';
+    }
+  }else{
+    html+='<div class="rpgQuestRow"><span class="st done">TOLD</span>'+
+      '<b>The story of Emberfall is complete</b><br>Contracts keep the board full — there is always a next job.</div>';
+  }
+  if(R.chain.contract){
+    var _ct=R.chain.contract;
+    html+='<div class="rpgQuestRow"><span class="st">'+
+      Math.min(contractProg(_ct),_ct.need)+' / '+_ct.need+'</span>'+
+      '<b>Contract · '+_ct.title+'</b><br>'+_ct.desc+
+      '<br><span class="rw">Reward: '+chainRewardText(_ct.reward)+'</span></div>';
+  }
+  html+='<p style="text-align:left;color:#cbbd8f">Chapters done: <b>'+R.chain.idx+' / '+CHAIN.length+
+    '</b> · Contracts done: <b>'+(R.chain.contractsDone||0)+
+    '</b> · The gold arrow always points at the current objective.</p>';
   if(R.faction){
     html+='<h3>THE ENEMY FACTION</h3><p style="text-align:left">Threat Level <b>'+factionLevel()+'</b> ('+Math.round(R.faction.threat)+'%) · '+
       sheltersAlive()+' shelter(s) standing · Raids beaten: '+R.faction.raidsBeaten+'<br>'+
@@ -30443,7 +30905,7 @@ function startRun(state){
   R=state;
   /* RPG2 migration: fill new fields on older saves, never wipe progress */
   var d=freshState();
-  ['bag','laurels','worldTime','day','weather','wetness','fishCaught','bestFish','fishTotal','npcMem','kills','grassCut','targets','shield','gear','wardrobe','faction','hunts','bossDead','regionsFound','explored','built','dungeonsCleared','dungeonChests','campsCleared','seenPlaces','dungeon','dungeonDef','dungeonReturn'].forEach(function(k){
+  ['bag','laurels','worldTime','day','weather','wetness','fishCaught','bestFish','fishTotal','npcMem','kills','grassCut','targets','shield','gear','wardrobe','faction','hunts','bossDead','regionsFound','explored','built','dungeonsCleared','dungeonChests','campsCleared','seenPlaces','chain','dungeon','dungeonDef','dungeonReturn'].forEach(function(k){
     if(R[k]===undefined)R[k]=d[k]});
   ['mill','fish'].forEach(function(k){if(R.quests[k]===undefined)R.quests[k]='available';
     if(R.questProg[k]===undefined)R.questProg[k]=0});
