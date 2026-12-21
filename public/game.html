@@ -1418,7 +1418,7 @@ function qualityDPR(){var d=window.devicePixelRatio||1;
   /* PC PERF: pixel budget — DPR 2 on a 1440p/4K PC was 8-15Mpx/frame of
      canvas + shader work. ~4.2Mpx keeps the vibrant grade and sharp
      telegraphs; dynScale still trims if frame time demands it. */
-  var budget=quality==='high'?4200000:quality==='medium'?3200000:2200000;
+  var budget=quality==='high'?3600000:quality==='medium'?2400000:1600000;
   var pixCap=Math.sqrt(budget/Math.max(1,VW*VH));
   return Math.min(d,quality==='high'?2:quality==='medium'?1.5:1.15,pixCap)*dynScale;
   /* UPSCALE P1: render-resolution step up on every tier (phone Medium
@@ -23391,7 +23391,7 @@ requestAnimationFrame(frame);
   <div class="rpgSheetWrap" id="rpgBagWrap"><div class="rpgSheet" id="rpgBag"></div></div>
   <div class="rpgSheetWrap" id="rpgGearWrap"><div class="rpgSheet" id="rpgGear"></div></div>
   <div class="rpgSheetWrap" id="rpgBuildWrap"><div class="rpgSheet" id="rpgBuildSheet"></div></div>
-  <div class="rpgSheetWrap" id="rpgMapWrapBig"><div class="rpgSheet" id="rpgMapSheet"><div class="sheetBar"><span class="sbTitle">Map</span><button class="sheetX" id="rpgMapX" type="button" aria-label="Close map">✕</button></div><h2>Map</h2><div class="sub" id="rpgMapSub">Explored land only — walk to reveal more</div><canvas id="rpgMapBigCv" width="660" height="660"></canvas><div id="rpgMapLegend"><span style="color:#ffd76a">◆ Gate (gold = your key)</span><span style="color:#ffb36b">● City — guns</span><span style="color:#9fe86a">▲ Temple — spears</span><span style="color:#ff9a8a">■ Enemy shelter</span><span style="color:#c084fc">◆ Dungeon</span><span style="color:#ff6a5a">✕ Enemy camp</span><span style="color:#9fe8a8">◆/✕ green = cleared</span><span style="color:#fff">■ Your building</span><span style="color:#ffd76a">♜ Castle / arena (north of village)</span><span style="color:#ff8fab">✿ Flowers to pick</span><span style="color:#ffe9a8">† Church</span><span style="color:#c9a86a">▦ City district</span><span style="color:#9a8f7a">✕ Abandoned town</span></div><button class="rpgBig" id="rpgMapClose" type="button">Close map</button></div></div>
+  <div class="rpgSheetWrap" id="rpgMapWrapBig"><div class="rpgSheet" id="rpgMapSheet"><div class="sheetBar"><span class="sbTitle">Map</span><button class="sheetX" id="rpgMapX" type="button" aria-label="Close map">✕</button></div><h2>Map</h2><div class="sub" id="rpgMapSub">Explored land only — walk to reveal more</div><canvas id="rpgMapBigCv" width="660" height="660"></canvas><div id="rpgMapLegend"><span style="color:#ffd76a">◆ Gate (gold = your key)</span><span style="color:#ffb36b">● City — guns</span><span style="color:#9fe86a">▲ Temple — spears</span><span style="color:#ff9a8a">■ Enemy shelter</span><span style="color:#c084fc">◆ Dungeon</span><span style="color:#ff6a5a">✕ Enemy camp</span><span style="color:#9fe8a8">◆/✕ green = cleared</span><span style="color:#fff">■ Your building</span><span style="color:#ffd76a">♜ Castle / arena (north of village)</span><span style="color:#9fe8a8">SHOPS — castle gate market</span><span style="color:#ff8fab">✿ Flowers to pick</span><span style="color:#ffe9a8">† Church</span><span style="color:#c9a86a">▦ City district</span><span style="color:#9a8f7a">✕ Abandoned town</span></div><button class="rpgBig" id="rpgMapClose" type="button">Close map</button></div></div>
   <div class="rpgSheetWrap" id="rpgFishWrap"><div class="rpgSheet" id="rpgFish"></div></div>
 </div>
 <script>
@@ -23456,7 +23456,14 @@ var RARITY={common:{c:'#c9c9c9',n:'Common'},magic:{c:'#6ab4ff',n:'Magic'},rare:{
 /* ---------------- state ---------------- */
 var R=null; /* live run state */
 var open=false,rafId=0,lastT=0,time=0,hitstop=0,shake=0;
-var quality='high',fpsEMA=60,autoDegrade=0,dynScale=1; /* VISUAL UPSCALE: RPG defaults to High (DPR cap 2); auto-degrade still protects fps, and only adjusts while the player is still */
+/* PERF (owner: choppy on phone): phones start on Medium with a lower
+   pixel budget — same colours/telegraphs, fewer pixels and garnish.
+   Desktop starts High. Pause lets anyone change it; dynamic
+   resolution + auto-degrade then protect the frame rate live. */
+var IS_PHONE=(window.matchMedia&&matchMedia('(pointer:coarse)').matches&&
+  Math.min(innerWidth,innerHeight)<900);
+var quality=IS_PHONE?'medium':'high',fpsEMA=60,autoDegrade=0,dynScale=1;
+function detailOn(){return quality!=='low'&&autoDegrade<2}
 var cam={x:505,y:1680,scale:1,base:1,zoom:1};
 var zoomChipT=null;
 function setZoom(z){ /* pinch / wheel / keys: 50% out to 200% in, and the
@@ -24211,7 +24218,7 @@ var EXP_TYPES={
   boar:{hp:66,spd:122,dmg:14,r:24,xp:22,name:'Razorback Boar',behavior:'charger'},
   bat:{hp:20,spd:170,dmg:7,r:15,xp:14,name:'Grave Bat',behavior:'flyer'},
   spitter:{hp:42,spd:96,dmg:11,r:22,xp:24,name:'Hollow Spitter',behavior:'ranged'},
-  shieldpawn:{hp:90,spd:82,dmg:13,r:25,xp:30,name:'Shield Pawn',behavior:'melee'}
+  shieldpawn:{hp:72,spd:86,dmg:12,r:25,xp:30,name:'Shield Pawn',behavior:'melee'}
 };
 var BOSS_STATS={
   mire:{hp:640,spd:88,dmg:22,r:52},cinder:{hp:840,spd:84,dmg:27,r:56},
@@ -24277,7 +24284,7 @@ function spawnExpansionEnemies(){
   pack('beetle',3900,800,6,320);pack('beetle',4900,1500,5,300);pack('spitter',4400,1100,3,200);
   pack('boar',3400,1700,4,260);pack('pawn',5200,600,4,240);
   /* Drowned Coast */
-  pack('bat',6600,700,5,300);pack('shieldpawn',7100,1350,4,260);pack('spitter',7700,900,4,260);
+  pack('bat',6600,700,5,300);pack('shieldpawn',7100,1350,2,260);pack('spitter',7700,900,4,260);
   pack('bat',8100,1600,4,260);pack('pawn',6200,1800,4,240);
   /* Mire Fens */
   pack('rat',1200,2600,7,320);pack('rat',1900,3500,6,300);pack('spider',900,3950,4,240);
@@ -24287,15 +24294,15 @@ function spawnExpansionEnemies(){
   pack('rat',3200,3900,5,240);pack('pawn',5200,2900,4,240);
   /* Thornwild */
   pack('spider',6500,2800,6,340);pack('spider',7900,3700,5,300);pack('bat',7000,2400,4,260);
-  pack('shieldpawn',6100,3500,4,260);pack('spitter',8300,2600,3,220);
+  pack('shieldpawn',6100,3500,2,260);pack('spitter',8300,2600,3,220);
   /* Ember Wastes */
   pack('beetle',1100,5000,7,360);pack('beetle',2100,5900,6,320);pack('spitter',1500,4700,3,220);
   pack('boar',700,6200,4,240);
   /* Boneyards */
-  pack('shieldpawn',3700,5100,5,300);pack('pawn',4600,5700,6,320);pack('bat',3300,6100,5,280);
+  pack('shieldpawn',3700,5100,2,300);pack('pawn',4600,5700,6,320);pack('bat',3300,6100,5,280);
   pack('spitter',5100,4900,4,260);
   /* Hollow Deep */
-  pack('shieldpawn',6500,5000,5,300);pack('spitter',7900,6100,5,280);pack('spider',6100,5900,4,260);
+  pack('shieldpawn',6500,5000,2,300);pack('spitter',7900,6100,5,280);pack('spider',6100,5900,4,260);
   pack('pawn',8300,4800,5,260);pack('bat',7200,4700,4,240);
   /* shelter garrisons */
   if(R&&R.faction&&R.faction.shelters)R.faction.shelters.forEach(function(sh){
@@ -24345,7 +24352,7 @@ function addShelterAt(x,y,announce){
 function launchRaid(){
   var lv=factionLevel();
   var n=3+lv*2,spawned=0;
-  var kinds=['wolf','pawn','wolf','shieldpawn','spitter','boar'];
+  var kinds=['wolf','pawn','wolf','pawn','spitter','boar'];
   for(var i=0;i<n;i++){
     var a=i/n*Math.PI*2+.4,d=840+((i*137)%180); /* approach from visible distance */
     var hx=clamp(R.px+Math.cos(a)*d,80,WORLD.w-80),hy=clamp(R.py+Math.sin(a)*d,80,WORLD.h-80);
@@ -24475,7 +24482,7 @@ function genChunk(cx,cy){
       }
     }
   }
-  var pool=['wolf','pawn','rat','beetle','spider','boar','bat','spitter','shieldpawn'];
+  var pool=['wolf','pawn','rat','beetle','spider','boar','bat','spitter','pawn'];
   var nE=Math.min(8,3+((cr()*3)|0)+depth);
   for(i=0;i<nE;i++){
     x=bx0+70+cr()*(CHUNK-140);y=by0+70+cr()*(CHUNK-140);if(inKnown(x,y))continue;
@@ -24508,7 +24515,7 @@ function unloadChunk(key){
   cutList.length=0;grass.forEach(function(g){if(g.cut)cutList.push(g)});
 }
 function chunkTick(dt){
-  chunkTimer-=dt;if(chunkTimer>0||!R)return;chunkTimer=.12; /* PC PERF: spread chunk gen — one chunk per 120ms tick instead of up to 9 in one frame */
+  chunkTimer-=dt;if(chunkTimer>0||!R)return;chunkTimer=(IS_PHONE||autoDegrade>0)?.17:.12; /* spread chunk gen: one chunk per tick, slower on phone */
   var pcx=Math.floor(R.px/CHUNK),pcy=Math.floor(R.py/CHUNK);
   if(!R.explored)R.explored={};
   for(var ex2=-1;ex2<=1;ex2++)for(var ey2=-1;ey2<=1;ey2++)
@@ -24556,7 +24563,7 @@ function showPrize(kick,ttl,sub,color){
 var confetti=[];
 function spawnConfetti(x,y){
   var cols=['#ffd76a','#ff5a5a','#6ab4ff','#9fe86a','#c084fc','#fff3c4','#ff9a3d'];
-  for(var i=0;i<130&&confetti.length<260;i++){
+  for(var i=0;i<(IS_PHONE||autoDegrade>0?70:130)&&confetti.length<200;i++){
     confetti.push({x:x+(Math.random()-.5)*90,y:y+(Math.random()-.5)*30,
       vx:(Math.random()-.5)*300,vy:-140-Math.random()*260,rot:Math.random()*6.28,
       vr:(Math.random()-.5)*14,w:5+Math.random()*6,h:3+Math.random()*4,
@@ -24747,15 +24754,15 @@ var DUNGEONS=[
  {id:'thorndeep',x:8350,y:2550,name:'Widow\u2019s Thorn Deep',sub:'living thorn over a hollow full of webs',tier:3,
   warden:'The Thorn Widow',wardenType:'spider',mix:['spider','bat','spider','spitter'],floor:'#2c3324',accent:'#9fe86a'},
  {id:'catacomb',x:5050,y:6050,name:'Catacomb of the Fallen',sub:'armies stacked in the dark, still on duty',tier:3,
-  warden:'Marshal of the Fallen',wardenType:'shieldpawn',mix:['shieldpawn','pawn','bat','spitter'],floor:'#35332e',accent:'#d8d2c2'},
+  warden:'Marshal of the Fallen',wardenType:'shieldpawn',mix:['pawn','pawn','bat','spitter'],floor:'#35332e',accent:'#d8d2c2'},
  {id:'nightvault',x:8350,y:4750,name:'Nightvault of the Hollow King',sub:'the far dark has a door, and it opens inward',tier:4,
-  warden:'Nightvault Keeper',wardenType:'spitter',mix:['spitter','shieldpawn','spider','bat'],floor:'#262b38',accent:'#c084fc'}
+  warden:'Nightvault Keeper',wardenType:'spitter',mix:['spitter','pawn','spider','bat'],floor:'#262b38',accent:'#c084fc'}
 ];
 var CAMPS=[
  {id:'tolltakers',x:900,y:420,name:'Toll-Takers\u2019 Camp',chief:'Chief Marrow',tier:0,mix:['pawn','wolf','pawn','rat']},
  {id:'bridgeraiders',x:2350,y:1750,name:'Bridge Raiders\u2019 Camp',chief:'Chief Sella Vane',tier:0,mix:['pawn','pawn','wolf','pawn']},
  {id:'ashhounds',x:3650,y:350,name:'Ash Hounds Camp',chief:'Chief Emberjaw',tier:1,mix:['wolf','beetle','wolf','pawn']},
- {id:'cinderwarband',x:5200,y:1750,name:'Cinder Warband Camp',chief:'Warlord Cindermark',tier:1,mix:['pawn','shieldpawn','beetle','pawn']},
+ {id:'cinderwarband',x:5200,y:1750,name:'Cinder Warband Camp',chief:'Warlord Cindermark',tier:1,mix:['pawn','pawn','beetle','pawn']},
  {id:'mirepoachers',x:2350,y:2550,name:'Mire Poachers\u2019 Camp',chief:'Chief Fenwick',tier:1,mix:['rat','pawn','spider','rat']},
  {id:'reedbandits',x:500,y:3650,name:'Reed Bandits\u2019 Camp',chief:'Chief Lowwater',tier:1,mix:['pawn','rat','boar','pawn']},
  {id:'blackcoast',x:6000,y:450,name:'Black Coast Reavers',chief:'Captain Brine',tier:2,mix:['pawn','bat','shieldpawn','pawn']},
@@ -24765,11 +24772,11 @@ var CAMPS=[
  {id:'glassraiders',x:2400,y:4750,name:'Glass Raiders\u2019 Camp',chief:'Chief Shard',tier:2,mix:['beetle','pawn','spitter','beetle']},
  {id:'scarabcult',x:600,y:6000,name:'Scarab Cult Camp',chief:'High Husk',tier:2,mix:['beetle','beetle','spitter','rat']},
  {id:'thornpoachers',x:6000,y:2400,name:'Thorn Poachers\u2019 Camp',chief:'Chief Briar',tier:3,mix:['spider','pawn','bat','spider']},
- {id:'widowharvest',x:8000,y:4150,name:'Widow\u2019s Harvest Camp',chief:'Mother Harvest',tier:3,mix:['spider','shieldpawn','spitter','bat']},
+ {id:'widowharvest',x:8000,y:4150,name:'Widow\u2019s Harvest Camp',chief:'Mother Harvest',tier:3,mix:['spider','pawn','spitter','bat']},
  {id:'graverobbers',x:3200,y:4750,name:'Grave Robbers\u2019 Camp',chief:'Chief Sexton',tier:3,mix:['pawn','bat','shieldpawn','rat']},
  {id:'bonepickers',x:5300,y:5200,name:'Bonepicker Warband',chief:'Warlord Ossuary',tier:3,mix:['shieldpawn','pawn','spitter','bat']},
  {id:'hollowacolytes',x:6000,y:4750,name:'Hollow Acolytes\u2019 Camp',chief:'Acolyte Prime',tier:4,mix:['spitter','shieldpawn','spider','pawn']},
- {id:'nightcourt',x:8100,y:6250,name:'Night Court Camp',chief:'The Night Herald',tier:4,mix:['shieldpawn','spitter','bat','spider']}
+ {id:'nightcourt',x:8100,y:6250,name:'Night Court Camp',chief:'The Night Herald',tier:4,mix:['pawn','spitter','bat','spider']}
 ];
 var dungeon=null; /* live interior: {def,returnX,returnY} */
 var DUN={cx:30000,cy:30000,w:1900,h:1350};
@@ -25139,9 +25146,16 @@ function ensureGrandNpcs(){
     }
   });
   NPCS.push({id:'arenaMaster',x:398,y:1008,name:'Arena Master Roan',role:'Battle arena · waves & duels',shop:null});
-  NPCS.push({id:'gardener',x:318,y:1118,name:'Gardener Willa',role:'Castle gardens · flowers & goods',shop:'goods'});
+  NPCS.push({id:'gardener',x:300,y:1095,name:'Gardener Willa',role:'Castle gardens · pick the flowers',shop:null});
   NPCS.push({id:'guardCap',x:205,y:1062,name:'Guard Captain Hale',role:'Castle guard · arena & road quests',shop:null});
-  VILLAGERS.push({name:'Squire Tam',x:520,y:1030,homeX:520,homeY:1030,ph:2.7});
+  /* CASTLE MARKET (owner): four stalls just inside the south gate, by
+     spawn — smith, potions, general goods, item swaps. Every vendor
+     buys everything the player carries, purse unlimited. */
+  NPCS.push({id:'cSmith',x:170,y:1214,name:'Haldor',role:'Castle smith · weapons & armour',shop:'castleSmith'});
+  NPCS.push({id:'cPotions',x:305,y:1214,name:'Mira',role:'Castle alchemist · potions & items',shop:'castlePotions'});
+  NPCS.push({id:'cGoods',x:555,y:1214,name:'Odric',role:'Castle trader · general goods',shop:'castleGoods'});
+  NPCS.push({id:'cSwap',x:690,y:1214,name:'Tilda',role:'Swap stall · trade items & weapons',shop:'castleSwap'});
+  VILLAGERS.push({name:'Squire Tam',x:470,y:1085,homeX:470,homeY:1085,ph:2.7});
   VILLAGERS.push({name:'Cook Marta',x:185,y:1015,homeX:185,homeY:1015,ph:4.9});
   VILLAGERS.push({name:'Odile',x:4200,y:5220,homeX:4200,homeY:5220,ph:1.8});
   VILLAGERS.push({name:'Pell',x:4320,y:5300,homeX:4320,homeY:5300,ph:5.6});
@@ -25151,13 +25165,13 @@ function ensureGrandNpcs(){
       rumour:['Wave three is always a champion. Champions hate being circled.'],
       danger:['Block the telegraph, parry if you are brave, dash if you are honest.'],
       work:['I run the Emberfall arena. Waves, duels, rewards — gold, XP, and a prize for champions.'],
-      place:['Emberfall Castle. Keep west, arena east, gardens south. Pick the flowers, Willa insists.'],
+      place:['Emberfall Castle. Shops at the south gate, keep west, arena east, gardens south.'],
       weather:['Good fighting weather. It is always good fighting weather in the ring.'],
       lore:'The arena stones are older than the castle. Something fought here before there were kings.'};
     PERSONA.gardener={greet:['Mind the beds, {name} — and pick what you like. Ember Blooms mend small hurts.','The garden feeds the castle. Flowers for the soul, herbs for the pot.'],
       rumour:['Night blooms grow at the Night Keep. Pretty. Poisonous company, though.'],
       danger:['Wolves hate the smell of ember blooms. Or love it. Gardening is not science.'],
-      work:['I keep the castle gardens. Pick flowers, sell them to Sella, or keep them for luck.'],
+      work:['I keep the castle gardens. Pick flowers, sell them at the castle stalls, or keep them for luck.'],
       place:['Castle courtyard, south beds. The fountain water is clean, whatever Hale says.'],
       weather:['Rain coming. The blooms will stand taller tomorrow.'],
       lore:'Every castle flower is planted over a fallen guard. That is why they grow so red.'};
@@ -25168,6 +25182,34 @@ function ensureGrandNpcs(){
       place:['Emberfall Castle, north of the village. Millfort is north-west — that one is theirs.'],
       weather:['Clear enough to see Millfort smoke. Good. I like knowing where they are.'],
       lore:'This castle held when the board broke. The keep rooms still have scorch marks. Look for them.'};
+    PERSONA.cSmith={greet:['Weapons, armour, shields. I buy your spares too — purse never empties.'],
+      rumour:['Arena winners spend their gold here. Arena losers sell me their swords.'],
+      danger:'Buy the shield before the road buys you.',
+      work:'Castle smith. Buy steel here, sell me anything you carry — unlimited coin.',
+      place:'South gate market, inside Emberfall Castle. Potions, goods and swaps beside me.',
+      weather:'Forge weather. It is always forge weather.',
+      lore:'Every castle blade passed through hands like mine.'};
+    PERSONA.cPotions={greet:['Potions and supplies. Sell me anything — I always have coin.'],
+      rumour:['Ember blooms in a potion? No. In a salad? Also no.'],
+      danger:'Carry two potions. The second one is for the walk home.',
+      work:'Castle alchemist. Healing potions, herbs, meals, honey. I buy everything.',
+      place:'South gate market, inside Emberfall Castle.',
+      weather:'Herbs like this weather. So do I.',
+      lore:'The castle garden grows half my stock. Willa pretends not to notice.'};
+    PERSONA.cGoods={greet:['General goods, fair prices. I buy everything, no limit.'],
+      rumour:['Hay is gold that smells better. Mark my words.'],
+      danger:'Sell your loot before the road takes it back.',
+      work:'Castle trader. Timber, ore, pelts, food — buy or sell, purse unlimited.',
+      place:'South gate market. Smith west, swaps east.',
+      weather:'Good trading weather, whatever it does.',
+      lore:'I have bought the same wolf pelt three times. It keeps coming back.'};
+    PERSONA.cSwap={greet:['No coin needed — trade goods for goods, weapons for weapons.'],
+      rumour:['A sword swapped for a rifle saved a man once. Or doomed him. I forget.'],
+      danger:'Trade before you travel. The right weapon beats the strong one.',
+      work:'Swap stall. Bring hay, herbs, pelts — or a spare weapon to change its kind. I buy for coin too.',
+      place:'South gate market, east end, inside Emberfall Castle.',
+      weather:'Swaps happen in any weather.',
+      lore:'Everything here belonged to someone else first. That is the point.'};
   }
 }
 function flowerBed(cx,cy,cols,rows,gap,prefix,dark){
@@ -25213,7 +25255,7 @@ function castleWalls(C,enemy){
   var plate=addProp('banner',C.gateX,C.y1-56,{hp:999,r:18,id:C.name+'-plate'});
   plate.placeName=C.name;
   plate.placeSub=enemy?'enemy castle — courtyard, keep and night blooms inside':
-    'ally castle — keep, courtyard, battle arena and gardens';
+    'ally castle — shops at the gate, keep, arena, gardens';
   if(enemy)plate.enemyBanner=1;
 }
 function buildGrandPlaces(){
@@ -25230,12 +25272,20 @@ function buildGrandPlaces(){
   /* ---- Emberfall Castle courtyard ---- */
   addProp('fountain',430,1046,{hp:999,r:34,id:'castle-fountain'});
   lights.push({x:430,y:1020,r:300,c:'255,196,120',flick:1});
-  flowerBed(268,1128,6,3,42,'castle-flower-a',0);
-  flowerBed(592,1128,6,3,42,'castle-flower-b',0);
-  flowerBed(430,1178,8,1,44,'castle-flower-c',0);
+  flowerBed(268,1092,6,2,42,'castle-flower-a',0);
+  flowerBed(592,1092,6,2,42,'castle-flower-b',0);
+  flowerBed(300,1282,5,1,42,'castle-flower-c',0);
+  flowerBed(560,1282,5,1,42,'castle-flower-d',0);
   [[500,1010],[356,1086]].forEach(function(o,i){
     addProp('dummy',o[0],o[1],{hp:999,r:22,id:'castle-dummy'+i})});
-  [[180,1030],[680,1030],[180,1170],[680,1170]].forEach(function(o,i){
+  /* CASTLE MARKET: four signed stalls inside the south gate */
+  [[170,'castleSmith','SMITH','#7a2e22'],[305,'castlePotions','POTIONS','#3d6b4f'],
+   [555,'castleGoods','GOODS','#b98a2e'],[690,'castleSwap','SWAP','#27436e']
+  ].forEach(function(st){
+    var sp=addProp('stall',st[0],1186,{hp:999,r:42,id:'castle-stall-'+st[1]});
+    sp.shopId=st[1];sp.sign=st[2];sp.col=st[3];
+    lights.push({x:st[0],y:1130,r:190,c:'255,196,120',flick:.8});});
+  [[180,1030],[680,1030],[382,1168],[478,1168]].forEach(function(o,i){
     addProp('lantern',o[0],o[1],{hp:1,r:13,id:'castle-lamp'+i});
     lights.push({x:o[0],y:o[1]-30,r:220,c:'255,176,92',flick:1});});
   /* battle arena: stone ring, west gate door */
@@ -25262,7 +25312,7 @@ function buildGrandPlaces(){
     addProp('tent',o[0],o[1],{hp:8,r:44,id:'ecas-tent'+i})});
   if(!(R&&R.campsCleared&&R.campsCleared.ecas)){
     [['shieldpawn',6720,5800],['pawn',6980,5800],['spitter',6850,5620],
-     ['pawn',6640,5900],['shieldpawn',7060,5900]].forEach(function(g){
+     ['pawn',6640,5900],['pawn',7060,5900]].forEach(function(g){
       var e=addExpEnemy(g[0],g[1],g[2],{pack:true,fixed:true});
       if(e){e.homeX=g[1];e.homeY=g[2];e.campId='ecas';scaleFoe(e,4)}});
   }
@@ -25274,7 +25324,7 @@ function buildGrandPlaces(){
     addProp(i%2?'barrel':'crate',o[0],o[1],{hp:i%2?1:2,r:24,id:'village-market'+i})});
   var vb=addProp('banner',505,1496,{hp:999,r:18,id:'village-banner'});vb.noPlate=1;
   var cs=addProp('banner',430,1360,{hp:999,r:18,id:'castle-signpost'});
-  cs.placeName='Emberfall Castle \u2191';cs.placeSub='friendly castle — safe grounds, keep, arena, gardens, quests';
+  cs.placeName='Emberfall Castle \u2191';cs.placeSub='friendly castle — smith, potions, goods & swaps at the gate';
   /* ---- Lanternwick town dressing ---- */
   addProp('well',4210,5260,{hp:999,r:30,id:'lantern-well'});
   flowerBed(4210,5140,7,2,42,'lantern-flower',0);
@@ -25531,7 +25581,7 @@ function startArena(){
 function spawnArenaWave(wave){
   var A=CASTLE.arena;
   var kinds=wave===1?['wolf','pawn','wolf']:
-    wave===2?['pawn','shieldpawn','spitter','wolf']:['shieldpawn'];
+    wave===2?['pawn','pawn','spitter','wolf']:['shieldpawn'];
   var scale=1+(R.level-1)*.14+(R.arenaWins||0)*.18;
   kinds.forEach(function(kind,i){
     var a=i/kinds.length*Math.PI*2+.6;
@@ -25581,6 +25631,16 @@ function arenaTick(dt){
   syncHud();saveGame(true);
 }
 /* ---------------- grand interact scan ---------------- */
+function nearProps(x,y){
+  var g=collideWorld._grid;
+  if(!g||collideWorld._gridLen!==props.length)return props;
+  var out=nearProps._out||(nearProps._out=[]);out.length=0;
+  var cx=Math.floor(x/180),cy=Math.floor(y/180);
+  for(var ix=cx-1;ix<=cx+1;ix++)for(var iy=cy-1;iy<=cy+1;iy++){
+    var cell=g[ix+':'+iy];if(!cell)continue;
+    for(var i=0;i<cell.length;i++)out.push(cell[i]);}
+  return out;
+}
 function grandInteract(){
   var i,p,best=null,bd=1e18;
   function offer(cand,d,pri){if(d<bd||(pri>=(best?best.pri:0)&&d<bd*1.6)){
@@ -25604,7 +25664,8 @@ function grandInteract(){
     var dx=h.x+h.w/2,dy=h.y+h.h+14,dh=dist2(R.px,R.py,dx,dy);
     if(dh<105*105)offer({kind:'house',house:h,label:'Enter'},dh,2);
   }
-  for(i=0;i<props.length;i++){p=props[i];if(p.dead)continue;
+  var _gp=nearProps(R.px,R.py);
+  for(i=0;i<_gp.length;i++){p=_gp[i];if(p.dead)continue;
     var dd=dist2(R.px,R.py,p.x,p.y);
     if(dd>115*115)continue;
     if(p.kind==='tent'||p.kind==='shelter'||p.kind==='shrine')
@@ -25613,6 +25674,8 @@ function grandInteract(){
       offer({kind:'doorleaf',prop:p,label:p.open?'Close gate':'Open gate'},dd,2);
     else if(p.kind==='flower'&&dd<78*78)
       offer({kind:'flower',prop:p,label:'Pick flower'},dd,1);
+    else if(p.kind==='stall')
+      offer({kind:'stall',prop:p,label:p.sign==='SWAP'?'Swap · sell':'Shop · '+p.sign.toLowerCase()},dd,2);
   }
   var A=CASTLE.arena;
   if(dist2(R.px,R.py,A.x-A.r,A.y)<95*95||dist2(R.px,R.py,A.x,A.y)<(A.r-30)*(A.r-30))
@@ -25628,6 +25691,7 @@ function grandDoInteract(ni){
     toast('<b>'+ni.prop.doorLabel+'</b> '+(ni.prop.open?'opened':'shut — solid as stone'));
     return true}
   if(ni.kind==='flower'){pickFlower(ni.prop);return true}
+  if(ni.kind==='stall'){openShop(ni.prop.shopId);return true}
   if(ni.kind==='arena'){startArena();return true}
   if(ni.kind==='inpc'){
     var lines=['Mind the hearth, '+heroName()+'. Rooms are warmer with a hero in them.',
@@ -25669,7 +25733,7 @@ function drawGrandGround(vx,vy,vx2,vy2){
      streets, cracked ruin slabs. Everything is view-culled, batched
      into single paths, seeded (stable, no flicker), and sheds detail
      on Low / auto-degrade before it can cost a frame. */
-  var detail=quality!=='low'&&autoDegrade<2;
+  var detail=detailOn()&&autoDegrade<2;
   var step=quality==='high'&&autoDegrade<1?46:64;
   function rect(x,y,w,h,fill){if(x>vx2||x+w<vx||y>vy2||y+h<vy)return;
     ctx.fillStyle=fill;ctx.fillRect(w2sX(x),w2sY(y),w*cam.scale,h*cam.scale)}
@@ -26245,7 +26309,7 @@ function drawOuterGround(vx,vy,vx2,vy2){
         reg.id==='boneyards'?'rgba(226,222,210,.16)':reg.id==='hollow'?'rgba(140,170,200,.10)':
         si%4===0?'rgba(150,164,84,.20)':'rgba(0,0,0,.16)';
       ctx.beginPath();ctx.ellipse(w2sX(px),w2sY(py),(3+hx*13)*cam.scale,(2+hy*7)*cam.scale,hx*3,0,6.29);ctx.fill();
-      if(si%3===0&&quality!=='low'){ /* tiny blade pair */
+      if(si%3===0&&detailOn()){ /* tiny blade pair */
         ctx.strokeStyle='rgba(110,136,62,.4)';ctx.lineWidth=Math.max(1,1.6*cam.scale);
         ctx.beginPath();ctx.moveTo(w2sX(px),w2sY(py));
         ctx.lineTo(w2sX(px-3),w2sY(py-9-hx*7));
@@ -26257,7 +26321,7 @@ function drawOuterGround(vx,vy,vx2,vy2){
        — ember cracks in the wastes, reeds and black sheen in the wet
        lands, bone and thorn scrub, steppe seed heads. Seeded per cell
        (world-locked), a handful of batched strokes per visible cell */
-    if(quality!=='low'){
+    if(detailOn()){
       var bid=reg.biomeId||reg.id;
       var bn2=quality==='high'?7:5;
       for(var bj=0;bj<bn2;bj++){
@@ -26339,7 +26403,7 @@ function drawOuterGround(vx,vy,vx2,vy2){
   /* UPSCALE P3 city & temple ground: paved plazas and stone circles
      under the gun cities and spear temples, seeded cobbles culled to
      the viewport (drawn over frontier cells, under every entity) */
-  if(quality!=='low'){
+  if(detailOn()){
     CITIES.forEach(function(c){
       if(c.x+560<vx||c.x-560>vx2||c.y+460<vy||c.y-460>vy2)return;
       var cg=ctx.createRadialGradient(w2sX(c.x),w2sY(c.y),30,w2sX(c.x),w2sY(c.y),520*cam.scale);
@@ -26405,7 +26469,7 @@ function drawOuterGround(vx,vy,vx2,vy2){
     /* UPSCALE P3 southern river: wet waterline, foam lace, seeded
        reed beds and current streaks — the frontier run matches the
        baked core instead of reading as a flat blue band */
-    if(ry1>ry0&&quality!=='low'){
+    if(ry1>ry0&&detailOn()){
       ctx.fillStyle='rgba(30,38,34,.55)';
       ctx.fillRect(w2sX(RIVER.x0-5),w2sY(ry0),7*cam.scale,(ry1-ry0)*cam.scale);
       ctx.fillRect(w2sX(RIVER.x1-2),w2sY(ry0),7*cam.scale,(ry1-ry0)*cam.scale);
@@ -26461,7 +26525,7 @@ function drawOuterGround(vx,vy,vx2,vy2){
     for(var wi=0;wi<7;wi++){var wxp=pl.x+(hash2i(pl.x,wi)-.5)*pl.rx*1.5,wyp=pl.y+(hash2i(wi,pl.y)-.5)*pl.ry*1.4;
       ctx.beginPath();ctx.moveTo(w2sX(wxp),w2sY(wyp));ctx.lineTo(w2sX(wxp+16),w2sY(wyp+2));ctx.stroke()}
     /* UPSCALE P3 pools: foam rim, reed fringe, lily pads, sun glitter */
-    if(quality!=='low'){
+    if(detailOn()){
       ctx.strokeStyle='rgba(238,250,252,.4)';ctx.lineWidth=Math.max(1,2*cam.scale);
       ctx.setLineDash([15*cam.scale,12*cam.scale]);ctx.lineDashOffset=time*14;
       ctx.beginPath();ctx.ellipse(w2sX(pl.x),w2sY(pl.y),(pl.rx-4)*cam.scale,(pl.ry-3)*cam.scale,0,0,6.29);ctx.stroke();
@@ -26510,7 +26574,7 @@ function burst(x,y,n,cols,spd,life,size,grav){
      intended colour instead of a stale fillStyle. Fast sparks flagged
      for streak rendering. */
   if(typeof cols==='string')cols=[cols];
-  var cap=quality==='low'?220:quality==='medium'?420:650;
+  var cap=autoDegrade>=2?180:quality==='low'?220:quality==='medium'?320:520;
   for(var i=0;i<n&&particles.length<cap;i++){
     var a=Math.random()*6.28,s=spd*(.25+Math.random()*.95);
     var col=cols[(Math.random()*cols.length)|0];
@@ -27101,12 +27165,29 @@ function playerSlash(){
   if(hitAny){hitstop=Math.max(hitstop,wasRiposte?.09:.045);shake=Math.max(shake,wasRiposte?5:2.5)}
 }
 function damageEnemy(e,dmg,crit,riposte,noProc){
-  /* Shield Pawns block frontal slashes: flank them or parry first */
-  if(e.type==='shieldpawn'&&!riposte){
+  /* Enemy shields break (owner): narrow block arc, only part of the
+     hit is stopped, and the shield itself takes the blow — two solid
+     frontal hits (one crit/riposte) shatter it for good. The player's
+     own shield stays strong: this only weakens enemy shields. */
+  if(e.type==='shieldpawn'&&!e.shieldBroken&&!noProc){
+    if(e.shieldHp===undefined)e.shieldHp=e.shieldMax=26;
     var atkAng=Math.atan2(R.py-e.y,R.px-e.x);
-    if(Math.abs(angDiff(atkAng,e.face))<1.0){
-      dmg*=.25;sfx.clang(false);
-      floater(e.x,e.y-e.r-24,'Blocked','#cfe4ff');
+    if(riposte||Math.abs(angDiff(atkAng,e.face))<.65){
+      var shieldHit=dmg*(riposte?2.2:crit?1.8:1);
+      e.shieldHp-=shieldHit;
+      if(e.shieldHp<=0){
+        e.shieldBroken=true;e.stagger=Math.max(e.stagger||0,1.15);
+        sfx.clang(true);sfx.wood();buzz(38);shake=Math.max(shake,4);
+        burst(e.x+Math.cos(e.face)*22,e.y-30,26,
+          ['#c9ccca','#8f9291','#5a5e62','#ffd76a'],300,.7,4,320);
+        floater(e.x,e.y-e.r-34,'SHIELD BROKEN!','#ffd76a',true);
+        toast('<b>Shield broken!</b> Finish him.','rare');
+      }else{
+        if(!riposte)dmg*=.45;
+        sfx.clang(false);
+        floater(e.x,e.y-e.r-24,e.shieldHp<=13?'Shield cracking!':'Blocked','#cfe4ff');
+        burst(e.x+Math.cos(e.face)*24,e.y-32,8,['#e8eef4','#9aa0a2'],190,.4,3,260);
+      }
     }
   }
   e.hp-=dmg;e.flash=.14;e.state='pursue';e.hurt=true;e.alerted=true;e.memT=8;
@@ -27192,13 +27273,15 @@ function damageEnemy(e,dmg,crit,riposte,noProc){
     saveGame(true);
   }
 }
+var shakeList=[];
+function markShake(p){p.shake=.3;if(shakeList.indexOf(p)<0)shakeList.push(p)}
 function damageProp(p){
   if(p.kind==='flower'){pickFlower(p);return}
   if(p.kind==='doorleaf'||p.kind==='inpc'||p.kind==='bed'||p.kind==='throne'||
      p.kind==='shelf'||p.kind==='table'||p.kind==='fountain'||p.kind==='well'||
      p.kind==='dummy')return; /* furniture & doors do not break */
   if(p.hp>900)return; /* thorn walls & region gates do not break */
-  p.hp--;p.shake=.3;
+  p.hp--;markShake(p);
   if(p.kind==='hay'){
     sfx.hay();burst(p.x,p.y-34,26,['#9a8a5c','#7d6a3e','#b3a678','#86744a','#6b5836'],300,.95,4,460);
     if(p.hp>0)floater(p.x,p.y-98,'Hay','#c9b586');
@@ -27396,7 +27479,7 @@ function collideWorld(o,r){
       (_g[gk]||(_g[gk]=[])).push(gp2)}
     collideWorld._grid=_g;collideWorld._gridLen=props.length;
   }
-  var _nearProps=[];
+  var _nearProps=collideWorld._near||(collideWorld._near=[]);_nearProps.length=0;
   for(var _cx=-1;_cx<=1;_cx++)for(var _cy=-1;_cy<=1;_cy++){
     var _cell=collideWorld._grid[(Math.floor(o.x/180)+_cx)+':'+(Math.floor(o.y/180)+_cy)];
     if(_cell)for(var _ci=0;_ci<_cell.length;_ci++)_nearProps.push(_cell[_ci]);
@@ -27500,8 +27583,9 @@ function update(dt){
      wall — and wall-sliding still works, one sub-step at a time */
   var _mdx=P.vx*dt,_mdy=P.vy*dt;
   var _mss=Math.max(1,Math.ceil(Math.hypot(_mdx,_mdy)/10));
+  var holder=update._holder||(update._holder={x:0,y:0});
   for(var _msi=0;_msi<_mss;_msi++){
-    var holder={x:R.px+_mdx/_mss,y:R.py+_mdy/_mss};
+    holder.x=R.px+_mdx/_mss;holder.y=R.py+_mdy/_mss;
     collideWorld(holder,20);R.px=holder.x;R.py=holder.y;
   }
   if(btnHeld.slash||mouse.down)playerSlash();
@@ -27513,9 +27597,11 @@ function update(dt){
   if(mv.m>.3)eachGrassIn(R.px-40,R.py-40,R.px+40,R.py+40,function(g){
     if(!g.cut&&dist2(R.px,R.py,g.x,g.y)<34*34)wading++});
   if(wading>3&&Math.random()<dt*7)sfx.grass(Math.min(8,wading));
-  /* props shake decay */
-  for(i=0;i<props.length;i++)if(props[i].shake>0)props[i].shake-=dt;
+  /* props shake decay (only shaking props are tracked) */
+  for(i=shakeList.length-1;i>=0;i--){var _sp=shakeList[i];
+    _sp.shake-=dt;if(_sp.shake<=0)shakeList.splice(i,1)}
   updateEnemies(dt);
+  if(!dungeon)updateFriendly(dt);
   if(!dungeon)buildTick(dt);
   updateShots(dt);
   if(!dungeon){factionTick(dt);chunkTick(dt);gateTick();arenaTick(dt);
@@ -27560,10 +27646,11 @@ function update(dt){
   else if(dist2(R.px,R.py,SIGN.x,SIGN.y)<80*80)nearInteract={kind:'sign',label:'Read'};
   else if(!dungeon){
     var chest=null,door=null;
-    for(i=0;i<props.length;i++){
-      if(props[i].kind==='chest')chest=props[i];
-      if(props[i].kind==='dungeon'&&!props[i].dead&&
-        dist2(R.px,R.py,props[i].x,props[i].y)<125*125)door=props[i];
+    var _np=nearProps(R.px,R.py);
+    for(i=0;i<_np.length;i++){
+      if(_np[i].kind==='chest')chest=_np[i];
+      if(_np[i].kind==='dungeon'&&!_np[i].dead&&
+        dist2(R.px,R.py,_np[i].x,_np[i].y)<125*125)door=_np[i];
     }
     if(door)nearInteract={kind:'dungeon',def:door.dungeonDef,label:'Enter dungeon'};
     else if(chest&&!R.chestOpened&&dist2(R.px,R.py,chest.x,chest.y)<95*95)
@@ -27610,19 +27697,198 @@ function pointBlocked(x,y,r){
     if(b.door&&(b.door.dead||b.door.open))continue;
     if(x>b.x-r&&x<b.x+b.w+r&&y>b.y-r&&y<b.y+b.h+r)return true}
   for(var j=0;j<HOUSES.length;j++){var h=HOUSES[j];
-    if(x>h.x-r&&x<h.x+h.w+r&&y>h.y+30-r&&y<h.y+h.h+r)return true}
+    if(x<h.x-r||x>h.x+h.w+r||y<h.y+30-r||y>h.y+h.h+r)continue;
+    return true}
   return false;
 }
-/* steering around walls/doors/props: if the way ahead is blocked, bend
-   the heading to the clearer side instead of grinding on the obstacle */
+/* solid-prop check via the collision spatial grid (stalls, fountain,
+   dummies, crates...) so steering bends around props, not just walls */
+function propBlocked(x,y,r){
+  var g=collideWorld._grid;
+  if(!g||collideWorld._gridLen!==props.length)return false;
+  var cx=Math.floor(x/180),cy=Math.floor(y/180);
+  for(var ix=cx-1;ix<=cx+1;ix++)for(var iy=cy-1;iy<=cy+1;iy++){
+    var cell=g[ix+':'+iy];if(!cell)continue;
+    for(var i=0;i<cell.length;i++){var p=cell[i];
+      if(p.dead||!p.solid)continue;
+      var rr=p.r+r,dx=x-p.x,dy=y-p.y;
+      if(dx*dx+dy*dy<rr*rr)return true;}
+  }
+  return false;
+}
+/* steering around buildings/doors/walls/props: try headings fanning
+   out from the desired direction and take the first clear one, so
+   folk slide around corners instead of grinding or clipping */
+var _steerOut=[0,0];
 function steerDir(e,dx,dy){
-  var px=e.x+dx*76,py=e.y+dy*76;
-  if(!pointBlocked(px,py,e.r*.8))return[dx,dy];
-  var c=Math.cos(.85),sn=Math.sin(.85);
-  var lx=dx*c-dy*sn,ly=dx*sn+dy*c,rx=dx*c+dy*sn,ry=-dx*sn+dy*c;
-  if(!pointBlocked(e.x+lx*76,e.y+ly*76,e.r*.8))return[lx,ly];
-  if(!pointBlocked(e.x+rx*76,e.y+ry*76,e.r*.8))return[rx,ry];
-  return[lx,ly];
+  var r=Math.max(10,(e.r||20)*.7),look=68;
+  var angs=[0,.45,-.45,.9,-.9,1.4,-1.4,2.1,-2.1];
+  for(var i=0;i<angs.length;i++){
+    var a=angs[i],c=Math.cos(a),sn=Math.sin(a);
+    var hx=dx*c-dy*sn,hy=dx*sn+dy*c;
+    var px=e.x+hx*look,py=e.y+hy*look;
+    if(!pointBlocked(px,py,r)&&!propBlocked(px,py,r*.8)){
+      _steerOut[0]=hx;_steerOut[1]=hy;return _steerOut;}
+  }
+  _steerOut[0]=-dy;_steerOut[1]=dx;return _steerOut;
+}
+/* ================= FRIENDLY AI (owner) =================
+   Villagers and castle/village folk wander between points of
+   interest, steer around buildings/doors/walls/props, pause and
+   chat, step aside for the player, flee danger, and never stay
+   stuck: no progress for a second means sidestep, then re-route.
+   Shopkeepers stay at their stalls and call out now and then;
+   talking/shopping pauses the world sheet-side as before. */
+var FRIENDLY_POIS={
+  village:[[648,1695],[455,1750],[700,1725],[610,1490],[250,1520],[215,1815],[955,1865],[1230,1765]],
+  castle:[[430,1112],[430,1138],[268,1148],[592,1148],[400,962],[255,992],[205,1105],[470,1085]],
+  lantern:[[4210,5385],[4210,5275],[4115,5225],[4515,5225],[4065,5625],[4565,5625]]
+};
+var NPC_WANDER={
+  gardener:[[268,1148],[592,1148],[430,1112],[300,1095]],
+  guardCap:[[430,1138],[430,1112],[400,962],[255,992]],
+  arenaMaster:[[400,905],[430,1005],[470,1085]],
+  wren:[[1080,1290],[1230,1765],[700,1725],[648,1695]],
+  pip:[[520,1660],[455,1750],[648,1695],[700,1725]]
+};
+var FRIENDLY_CHAT=['Morning.','Mind the road.','Castle shops are open.','Fine day for it.',
+  'Heard the arena crowd?','Hay prices are up.','Stay safe out there.','The gardens look well.'];
+function friendlyPois(a){
+  if(a.id&&NPC_WANDER[a.id])return NPC_WANDER[a.id];
+  var hx=a.homeX!==undefined?a.homeX:a.x,hy=a.homeY!==undefined?a.homeY:a.y;
+  if(hx>CASTLE.x0&&hx<CASTLE.x1&&hy>CASTLE.y0&&hy<CASTLE.y1)return FRIENDLY_POIS.castle;
+  if(hx>3000)return FRIENDLY_POIS.lantern;
+  return FRIENDLY_POIS.village;
+}
+function friendlyInit(a){
+  if(a._fInit)return;a._fInit=1;
+  if(a.homeX===undefined){a.homeX=a.x;a.homeY=a.y}
+  a.r=18;a.face=Math.PI/2;a.walkPh=Math.random()*6;a.moving=false;
+  a._wait=Math.random()*3;a._tx=a.x;a._ty=a.y;a._think=Math.random()*.5;
+  a._stuckT=0;a._lastX=a.x;a._lastY=a.y;a._stuckN=0;a._chatCd=8+Math.random()*20;
+  a._spd=50+Math.random()*16;
+}
+function friendlyPickPoi(a){
+  var pois=friendlyPois(a),best=null;
+  for(var i=0;i<6;i++){
+    var poi=pois[(Math.random()*pois.length)|0];
+    if(dist2(a.x,a.y,poi[0],poi[1])>120*120){best=poi;break}
+    best=poi;
+  }
+  a._tx=best[0]+(Math.random()*36-18);a._ty=best[1]+(Math.random()*24-12);
+  a._wait=0;
+}
+var _friendlyHolder={x:0,y:0};
+function friendlyStep(a,dt,agents){
+  friendlyInit(a);
+  a.moving=false;
+  /* far from the player: sleep (perf), state kept */
+  if(dist2(a.x,a.y,R.px,R.py)>1750*1750)return;
+  a._think-=dt;a._chatCd-=dt;
+  var pdx=R.px-a.x,pdy=R.py-a.y,pd=Math.hypot(pdx,pdy);
+  /* danger: flee home, faster */
+  var fleeing=false;
+  if(a._think<=0){
+    a._think=.45+Math.random()*.3;
+    a._danger=false;
+    for(var ei=0;ei<enemies.length;ei++){var e=enemies[ei];
+      if(e.dead||e.arenaWave)continue;
+      if(dist2(a.x,a.y,e.x,e.y)<215*215){a._danger=true;break}}
+    /* chat with a neighbour now and then */
+    if(a._chatCd<=0&&pd<620){
+      for(var ci=0;ci<agents.length;ci++){var o=agents[ci];
+        if(o===a)continue;
+        if(dist2(a.x,a.y,o.x,o.y)<95*95){
+          a._wait=Math.max(a._wait,2.2);a.face=Math.atan2(o.y-a.y,o.x-a.x);
+          if(o._wait!==undefined)o._wait=Math.max(o._wait,2.2);
+          floater(a.x,a.y-86,FRIENDLY_CHAT[(Math.random()*FRIENDLY_CHAT.length)|0],'#d8e8ff');
+          a._chatCd=26+Math.random()*30;break}}
+      if(a._chatCd<=0)a._chatCd=10+Math.random()*14;
+    }
+  }
+  if(a._danger){
+    fleeing=true;a._tx=a.homeX;a._ty=a.homeY;a._wait=0;
+    if(dist2(a.x,a.y,a.homeX,a.homeY)<60*60){a._wait=Math.max(a._wait,.6);return}
+  }
+  /* pause for the player; step aside if crowded */
+  if(!fleeing&&pd<108){
+    a.face=Math.atan2(pdy,pdx);
+    if(pd>=52)return;
+    var side=(a.ph||1)%2<1?1:-1;
+    a._tx=a.x+(-pdy/(pd||1))*side*86-pdx/(pd||1)*30;
+    a._ty=a.y+(pdx/(pd||1))*side*86-pdy/(pd||1)*30;
+    a._wait=0;
+  }
+  if(a._wait>0&&!fleeing){
+    a._wait-=dt;
+    if(a._wait<=0)friendlyPickPoi(a);
+    return;
+  }
+  var dx=a._tx-a.x,dy=a._ty-a.y,d=Math.hypot(dx,dy);
+  if(d<26){
+    a._wait=fleeing?.4:2.5+Math.random()*4.5;
+    a.face=Math.random()*6.28;
+    return;
+  }
+  var sd=steerDir(a,dx/d,dy/d);
+  var spd=a._spd*(fleeing?2.1:1);
+  _friendlyHolder.x=a.x+sd[0]*spd*dt;
+  _friendlyHolder.y=a.y+sd[1]*spd*dt;
+  collideWorld(_friendlyHolder,16);
+  var moved=Math.hypot(_friendlyHolder.x-a.x,_friendlyHolder.y-a.y);
+  a.x=_friendlyHolder.x;a.y=_friendlyHolder.y;
+  a.face=Math.atan2(sd[1],sd[0]);
+  a.walkPh+=dt*9;a.moving=moved>spd*dt*.25;
+  /* stuck detection: sidestep once, then pick a new destination */
+  a._stuckT+=dt;
+  if(a._stuckT>1){
+    var prog=Math.hypot(a.x-a._lastX,a.y-a._lastY);
+    a._lastX=a.x;a._lastY=a.y;a._stuckT=0;
+    if(prog<7&&d>60){
+      a._stuckN++;
+      if(a._stuckN>=2){a._stuckN=0;friendlyPickPoi(a)}
+      else{
+        var sa=a.face+(Math.random()<.5?1.5:-1.5);
+        a._tx=a.x+Math.cos(sa)*110;a._ty=a.y+Math.sin(sa)*110;
+      }
+    }else a._stuckN=0;
+  }
+  /* gentle separation so folk do not stack */
+  for(var si=0;si<agents.length;si++){var so=agents[si];
+    if(so===a)continue;
+    var sx=a.x-so.x,sy=a.y-so.y,sd2=sx*sx+sy*sy;
+    if(sd2<34*34&&sd2>.01){var sdd=Math.sqrt(sd2);
+      _friendlyHolder.x=a.x+sx/sdd*22*dt;_friendlyHolder.y=a.y+sy/sdd*22*dt;
+      collideWorld(_friendlyHolder,16);a.x=_friendlyHolder.x;a.y=_friendlyHolder.y;}
+  }
+}
+var _friendlyAgents=[];
+var _vendorCallT=6;
+function updateFriendly(dt){
+  if(dungeon)return;
+  _friendlyAgents.length=0;
+  var i,a;
+  for(i=0;i<VILLAGERS.length;i++)_friendlyAgents.push(VILLAGERS[i]);
+  for(i=0;i<NPCS.length;i++){a=NPCS[i];
+    if(NPC_WANDER[a.id])_friendlyAgents.push(a);
+    else if(a.id!=='bram'){ /* shop/quest folk: stay put, face the player */
+      friendlyInit(a);
+      if(dist2(a.x,a.y,R.px,R.py)<190*190)a.face=Math.atan2(R.py-a.y,R.px-a.x);
+    }
+  }
+  for(i=0;i<_friendlyAgents.length;i++)friendlyStep(_friendlyAgents[i],dt,_friendlyAgents);
+  /* castle vendors call out, rarely, when you are in the market */
+  _vendorCallT-=dt;
+  if(_vendorCallT<=0){
+    _vendorCallT=13+Math.random()*10;
+    if(R.px>CASTLE.x0&&R.px<CASTLE.x1&&R.py>1000&&R.py<CASTLE.y1){
+      var calls=[['cSmith','Weapons & armour!'],['cPotions','Potions here!'],
+        ['cGoods','Buy & sell — unlimited coin!'],['cSwap','Swaps! Trade anything!']];
+      var c=calls[(Math.random()*calls.length)|0];
+      var vn=NPCS.filter(function(n){return n.id===c[0]})[0];
+      if(vn&&dist2(vn.x,vn.y,R.px,R.py)<560*560)floater(vn.x,vn.y-96,c[1],'#ffe9a8');
+    }
+  }
 }
 function updateEnemies(dt){
   var night=factionLevel()>=2&&dayPhase().dark>.5; /* Lv2+: they hunt better after dark — an edge you can feel */
@@ -27634,9 +27900,9 @@ function updateEnemies(dt){
   for(var ti=0;ti<enemies.length;ti++){var te=enemies[ti];
     if(!te.dead&&te.tele>0&&dist2(te.x,te.y,R.px,R.py)<340*340)teleCount++}
   /* near list once: separation + thinking only for creatures near you */
-  var near=[];
+  var near=updateEnemies._near||(updateEnemies._near=[]);near.length=0;
   for(var ni=0;ni<enemies.length;ni++){var ne2=enemies[ni];
-    if(!ne2.dead&&(ne2.raid||dist2(ne2.x,ne2.y,R.px,R.py)<1650*1650))near.push(ne2)}
+    if(!ne2.dead&&(ne2.raid||ne2.boss||dist2(ne2.x,ne2.y,R.px,R.py)<1350*1350))near.push(ne2)}
   for(var i=0;i<near.length;i++){var e=near[i];
     e.flash-=dt;e.atkCd-=dt;if(e.shootCd>0)e.shootCd-=dt;
     var dx=R.px-e.x,dy=R.py-e.y,dist=Math.hypot(dx,dy);
@@ -27779,7 +28045,8 @@ function updateEnemies(dt){
     var smul=e.slowT>0?.42:1;
     var _esp=Math.hypot(e.vx,e.vy),_ecap=e.spd*1.5+40;
     if(_esp>_ecap){e.vx=e.vx/_esp*_ecap;e.vy=e.vy/_esp*_ecap}
-    var hold={x:e.x+e.vx*dt*smul,y:e.y+e.vy*dt*smul};
+    var hold=updateEnemies._hold||(updateEnemies._hold={x:0,y:0});
+    hold.x=e.x+e.vx*dt*smul;hold.y=e.y+e.vy*dt*smul;
     collideWorld(hold,e.r*.8);e.x=hold.x;e.y=hold.y;
     e.vx*=Math.pow(.02,dt);e.vy*=Math.pow(.02,dt);
   }
@@ -27851,7 +28118,7 @@ function doInteract(){
 var cv=null,ctx=null,VW=0,VH=0,DPR=1,fogSprite=null;
 function resize(){
   if(!cv)return;
-  var cap=quality==='high'?2:quality==='medium'?1.85:1.35;
+  var cap=quality==='high'?2:quality==='medium'?1.6:1.25;
   VW=innerWidth;VH=innerHeight;
   /* PC PERF: cap by PIXELS, not just DPR — a big/retina PC window at DPR 2
      was 5-15Mpx of software-canvas path work per frame. Budget keeps the
@@ -27874,7 +28141,7 @@ function resize(){
      derives its scale from the canvas size, so nothing else changes */
   /* UPSCALE P1: light layer at full CSS res on High (was 3/4) — lantern
      pools, moon and star field get clean edges; Medium .9, Low .7 */
-  var ls=autoDegrade>=2?.55:autoDegrade>0?.68:quality==='high'?.85:quality==='medium'?.72:.5; /* FINAL: crisper lantern pools on High; auto-degrade sheds light-layer pixels first, never colour/contrast */
+  var ls=autoDegrade>=2?.45:autoDegrade>0?.58:quality==='high'?.85:quality==='medium'?.62:.45; /* FINAL: crisper lantern pools on High; auto-degrade sheds light-layer pixels first, never colour/contrast */
   lightCanvas.width=Math.max(2,Math.round(VW*ls));lightCanvas.height=Math.max(2,Math.round(VH*ls));
   vigCanvas=document.createElement('canvas');
   var vs2=Math.min(DPR,1.25); /* vignette is a smooth gradient: 1.25x is banding-free and cheap to composite */
@@ -27921,7 +28188,7 @@ function render(){
     ctx.fillRect(w2sX(dfx0),w2sY(dfy0),DUN.w*cam.scale,DUN.h*cam.scale);
     /* UPSCALE P1: per-tile value variation + seeded cracks/speck so the
        dungeon floor is stone, not a flat slab with a grid on it */
-    if(quality!=='low'){
+    if(detailOn()){
       for(var dtx2=dfx0;dtx2<dfx0+DUN.w;dtx2+=104)for(var dty2=dfy0;dty2<dfy0+DUN.h;dty2+=104){
         if(dtx2>vx2||dtx2+104<vx||dty2>vy2||dty2+104<vy)continue;
         var dh3=hash2i(dtx2*.37,dty2*.53);
@@ -27951,7 +28218,7 @@ function render(){
     ctx.globalAlpha=1;
     ctx.strokeStyle='rgba(255,215,106,.35)';ctx.lineWidth=Math.max(1,2*cam.scale);
     ctx.strokeRect(w2sX(DUN.cx-70),w2sY(dfy0+40),140*cam.scale,(DUN.h-80)*cam.scale);
-    if(dungeon.def.interior&&quality!=='low'){
+    if(dungeon.def.interior&&detailOn()){
       /* FINAL: interior floors by theme — plank boards in homes,
          checker stone in castle/church, cracked slabs in ruins,
          concrete panels in city rooms; a woven rug in each room. */
@@ -28010,7 +28277,7 @@ function render(){
        rune circle before the altar, diamond inlay down the runner,
        wall-base shadow and dust drifting in the lantern light.
        Seeded per tile; batched; Medium keeps the same read */
-    if(quality!=='low'){
+    if(detailOn()){
       var did=dungeon.def.id,dacc=dungeon.def.accent||'#7b4bb5';
       var flooded=did==='pawncrypt'||did==='reedgrave'||did==='tidebound';
       var ember=did==='cinderdeep'||did==='glassforge';
@@ -28156,7 +28423,7 @@ function render(){
     ctx.stroke();
     /* UPSCALE P3 current: faster centre streaks + caustic sparkle,
        seeded on a world grid so the flow is stable while travelling */
-    if(quality!=='low'){
+    if(detailOn()){
       ctx.strokeStyle='rgba(225,244,252,.42)';ctx.lineWidth=Math.max(1,1.7*cam.scale);
       ctx.lineCap='round';ctx.beginPath();
       var _seg0=Math.floor(vy/96);
@@ -28173,7 +28440,7 @@ function render(){
   }
   /* UPSCALE P3 Mirror Lake live water: sun glitter path, slow shore
      foam breathing, dock ripple rings */
-  if(!dungeon&&quality!=='low'&&vx2>LAKE.x-LAKE.rx&&vx<LAKE.x+LAKE.rx&&
+  if(!dungeon&&detailOn()&&vx2>LAKE.x-LAKE.rx&&vx<LAKE.x+LAKE.rx&&
      vy2>LAKE.y-LAKE.ry&&vy<LAKE.y+LAKE.ry){
     ctx.fillStyle='rgba(255,240,200,.8)';
     for(var lgi=0;lgi<26;lgi++){
@@ -28244,7 +28511,7 @@ function render(){
     ctx.globalAlpha=pa4;
     var px=w2sX(p.x),py=w2sY(p.y),ps=p.size*cam.scale;
     /* UPSCALE P4: fast sparks streak along velocity, white-hot head */
-    if(p.spark&&quality!=='low'){
+    if(p.spark&&detailOn()){
       var pv=Math.sqrt(p.vx*p.vx+p.vy*p.vy)||1,pt2=Math.min(24,pv*.05)*pa4*cam.scale;
       ctx.strokeStyle=p.c;ctx.lineWidth=Math.max(1.1,ps*.5);ctx.lineCap='round';
       ctx.beginPath();ctx.moveTo(px-p.vx/pv*pt2,py-p.vy/pv*pt2);ctx.lineTo(px,py);ctx.stroke();
@@ -28341,7 +28608,7 @@ function drawGrass(vx,vy,vx2,vy2,front){
     ctx.stroke();
     /* UPSCALE P1: sunlit tip pass — the top third of each centre blade
        in a lighter tone, one extra batched path per shade bucket */
-    if(quality!=='low'&&autoDegrade<1){ /* tip pass is pure garnish: first thing auto-tune sheds */
+    if(detailOn()&&autoDegrade<1){ /* tip pass is pure garnish: first thing auto-tune sheds */
       ctx.strokeStyle=tipCols[b];ctx.lineWidth=Math.max(1.2,1.8*cam.scale);
       ctx.beginPath();
       for(i=0;i<arr.length;i++){
@@ -28362,9 +28629,12 @@ function drawGrass(vx,vy,vx2,vy2,front){
      pale seed head or a wildflower; tufts near the river, lake and
      pools grow cattails instead. One batched pass per colour, hash-
      gated harder on Medium so the frame budget holds */
-  if(quality!=='low'&&autoDegrade<2&&!dungeon){
+  if(detailOn()&&autoDegrade<2&&!dungeon){
     var seedGate=autoDegrade>0?.93:(quality==='high'?.84:.90);
-    var heads=[],flowers=[[],[],[]],tails=[];
+    var _gp2=drawGrass._pool||(drawGrass._pool={heads:[],flowers:[[],[],[]],tails:[]});
+    var heads=_gp2.heads,flowers=_gp2.flowers,tails=_gp2.tails;
+    heads.length=0;tails.length=0;
+    flowers[0].length=flowers[1].length=flowers[2].length=0;
     for(var b2=0;b2<3;b2++){
       var arr2=buckets[b2];
       for(i=0;i<arr2.length;i++){
@@ -28381,26 +28651,26 @@ function drawGrass(vx,vy,vx2,vy2,front){
         }
         var sway3=(Math.sin(time*2.1+t3.ph+t3.x*.012)*6+wind)*cam.scale;
         var tipx=w2sX(t3.x)+sway3*.7,tipy=w2sY(t3.y)-t3.h*cam.scale;
-        if(nearWater&&hh5>.9)tails.push([tipx,tipy]);
-        else if(hh5>.955)flowers[(hh5*997|0)%3].push([tipx,tipy]);
-        else heads.push([tipx,tipy]);
+        if(nearWater&&hh5>.9)tails.push(tipx,tipy);
+        else if(hh5>.955)flowers[(hh5*997|0)%3].push(tipx,tipy);
+        else heads.push(tipx,tipy);
       }
     }
     if(heads.length){
       ctx.fillStyle='rgba(238,220,158,.92)';
       ctx.beginPath();
-      for(i=0;i<heads.length;i++){
-        ctx.moveTo(heads[i][0]+2.2*cam.scale,heads[i][1]);
-        ctx.ellipse(heads[i][0],heads[i][1],2.2*cam.scale,4.2*cam.scale,.35,0,6.29);
+      for(i=0;i<heads.length;i+=2){
+        ctx.moveTo(heads[i]+2.2*cam.scale,heads[i+1]);
+        ctx.ellipse(heads[i],heads[i+1],2.2*cam.scale,4.2*cam.scale,.35,0,6.29);
       }
       ctx.fill();
     }
     if(tails.length){
       ctx.fillStyle='#6d4a26';
       ctx.beginPath();
-      for(i=0;i<tails.length;i++){
-        ctx.moveTo(tails[i][0]+3*cam.scale,tails[i][1]-6*cam.scale);
-        ctx.ellipse(tails[i][0],tails[i][1]-6*cam.scale,3*cam.scale,8*cam.scale,0,0,6.29);
+      for(i=0;i<tails.length;i+=2){
+        ctx.moveTo(tails[i]+3*cam.scale,tails[i+1]-6*cam.scale);
+        ctx.ellipse(tails[i],tails[i+1]-6*cam.scale,3*cam.scale,8*cam.scale,0,0,6.29);
       }
       ctx.fill();
     }
@@ -28409,8 +28679,8 @@ function drawGrass(vx,vy,vx2,vy2,front){
       if(!flowers[fc2].length)continue;
       ctx.fillStyle=fcols2[fc2];
       ctx.beginPath();
-      for(i=0;i<flowers[fc2].length;i++){
-        var fx6=flowers[fc2][i][0],fy6=flowers[fc2][i][1];
+      for(i=0;i<flowers[fc2].length;i+=2){
+        var fx6=flowers[fc2][i],fy6=flowers[fc2][i+1];
         for(var fp4=0;fp4<5;fp4++){var fa6=fp4/5*6.29;
           ctx.moveTo(fx6+Math.cos(fa6)*3.2*cam.scale+2.4*cam.scale,fy6+Math.sin(fa6)*3.2*cam.scale);
           ctx.arc(fx6+Math.cos(fa6)*3.2*cam.scale,fy6+Math.sin(fa6)*3.2*cam.scale,2.4*cam.scale,0,6.29);}
@@ -28504,7 +28774,7 @@ function drawDrops(vx,vy,vx2,vy2){
 }
 function drawHouse(h){
   var x=w2sX(h.x),y=w2sY(h.y),w=h.w*cam.scale,hh=h.h*cam.scale,s=cam.scale;
-  var detail=quality!=='low'&&autoDegrade<2;
+  var detail=detailOn()&&autoDegrade<2;
   var hsh=function(a,b){return hash2i(h.x*.37+a,h.y*.53+b)};
   if(h.castle){ /* FINAL: the keep gets dressed stone — ashlar joints,
        corner quoins, battlement caps, slate roof courses, arched lit
@@ -28813,7 +29083,7 @@ function drawHouse(h){
   ctx.fillStyle='#5d4a32';ctx.fillRect(x+4,y+hh*.34+4,w-8,hh*.66-8);
   /* UPSCALE P2 house material: plaster grain, timber frame, stone
      foundation courses, moss at the foot (seeded, stable) */
-  if(quality!=='low'){
+  if(detailOn()){
     for(var hpi=0;hpi<(autoDegrade>=2?7:autoDegrade>0?12:(quality==='high'?22:12));hpi++){
       ctx.fillStyle=hash2i(hSeed+hpi,hpi)>.5?'rgba(255,240,210,.10)':'rgba(20,14,8,.16)';
       ctx.fillRect(x+hash2i(hpi,hSeed)*w,y+hh*.38+hash2i(hSeed,hpi+30)*hh*.52,
@@ -28848,7 +29118,7 @@ function drawHouse(h){
   ctx.lineTo(x+w*1.02,y+hh*.38);ctx.closePath();ctx.fill();
   /* UPSCALE P2 roof: shingle courses following the slope, ridge caps,
      moss flecks, eave shadow */
-  if(quality!=='low'){
+  if(detailOn()){
     ctx.strokeStyle='rgba(16,10,6,.65)';ctx.lineWidth=1.8*s;
     for(var hri=1;hri<5;hri++){
       var hrt=hri/5,hry=y-hh*.06+hrt*hh*.44,hrw=w*.52*hrt;
@@ -28905,7 +29175,7 @@ function drawHouse(h){
   });
   /* UPSCALE P3 city house dressing: brick chimney with drifting smoke,
      striped shop awning over the door, hanging trade sign */
-  if(h.city!==undefined&&quality!=='low'){
+  if(h.city!==undefined&&detailOn()){
     var chx=x+w*.78,chy=y-hh*.02;
     ctx.fillStyle='#6d4a3a';ctx.fillRect(chx,chy-hh*.2,w*.09,hh*.24);
     ctx.fillStyle='#7d5844';ctx.fillRect(chx,chy-hh*.2,w*.04,hh*.24);
@@ -28974,7 +29244,7 @@ function drawCampfire(){
   ctx.strokeStyle='#4c3620';ctx.lineWidth=7*s;ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(x-20*s,y+6*s);ctx.lineTo(x+18*s,y-4*s);
   ctx.moveTo(x+20*s,y+7*s);ctx.lineTo(x-16*s,y-5*s);ctx.stroke();
-  if(quality!=='low'){ /* UPSCALE P2: charred log ends, ember bed, rising sparks */
+  if(detailOn()){ /* UPSCALE P2: charred log ends, ember bed, rising sparks */
     ctx.fillStyle='#1c1410';
     ctx.beginPath();ctx.arc(x-19*s,y+5.6*s,3.6*s,0,6.29);ctx.arc(x+19*s,y+6.6*s,3.6*s,0,6.29);ctx.fill();
     ctx.fillStyle='rgba(255,110,40,'+(.55+Math.sin(time*6)*.25)+')';
@@ -28990,7 +29260,7 @@ function drawCampfire(){
     ctx.globalAlpha=1;
   }
   var fl=1+Math.sin(time*7)*.09+Math.sin(time*13.7)*.05; /* flame sway, slowed: the 23Hz term strobed */
-  if(quality!=='low'){ /* UPSCALE P4: warm halo breathing behind the flame */
+  if(detailOn()){ /* UPSCALE P4: warm halo breathing behind the flame */
     var hg=ctx.createRadialGradient(x,y-18*s,4,x,y-18*s,86*s);
     hg.addColorStop(0,'rgba(255,160,60,'+(.30+Math.sin(time*5.3)*.05)+')');
     hg.addColorStop(1,'rgba(255,120,40,0)');
@@ -29009,7 +29279,7 @@ function drawTree(t){
   var x=w2sX(t.x),y=w2sY(t.y),s=cam.scale;
   shadow(x+16*s,y+8*s,t.r*1.15*s,t.r*.4*s);
   ctx.fillStyle='#3d2c1c';ctx.fillRect(x-6*s,y-34*s,12*s,38*s);
-  if(quality!=='low'){ /* UPSCALE P2 bark: fissures, lit edge, root flare */
+  if(detailOn()){ /* UPSCALE P2 bark: fissures, lit edge, root flare */
     ctx.strokeStyle='rgba(16,10,6,.75)';ctx.lineWidth=1.5*s;
     [-3.4,.4,3.6].forEach(function(off){
       ctx.beginPath();ctx.moveTo(x+off*s,y-32*s);
@@ -29040,7 +29310,7 @@ function drawTree(t){
   }
   ctx.fillStyle='rgba(140,180,110,.16)';
   ctx.beginPath();ctx.ellipse(x-t.r*.3*s+sway,y-66*s,t.r*.5*s,t.r*.3*s,-.5,0,6.29);ctx.fill();
-  if(quality!=='low'){ /* UPSCALE P2 leaf skin: dabs lit top-left, shadow
+  if(detailOn()){ /* UPSCALE P2 leaf skin: dabs lit top-left, shadow
      pockets, a few falling leaves on the wind */
     for(var tli=0;tli<(autoDegrade>=2?9:autoDegrade>0?16:(quality==='high'?30:16));tli++){ /* Medium trims leaf dabs: 60fps guard */
       var tla=hash2i(t.seed+tli,tli)*6.28,tlr=Math.sqrt(hash2i(tli,t.seed))*t.r*.95,
@@ -29085,7 +29355,7 @@ function drawProp(p){
     [-42,-14,14,42].forEach(function(off){ctx.fillRect(x+(off-9)*s,y-88*s,18*s,92*s)});
     ctx.strokeStyle='#1c1e20';ctx.lineWidth=4.4*s;
     [-64,-34].forEach(function(off){ctx.beginPath();ctx.moveTo(x-56*s,y+off*s);ctx.lineTo(x+56*s,y+off*s);ctx.stroke()});
-    if(quality!=='low'){ /* UPSCALE P2: ashlar joints, moss, door grain, studs */
+    if(detailOn()){ /* UPSCALE P2: ashlar joints, moss, door grain, studs */
       ctx.strokeStyle='rgba(18,20,22,.65)';ctx.lineWidth=1.8*s;
       for(var gji=1;gji<5;gji++){
         ctx.beginPath();ctx.moveTo(x-84*s,y-92*s+gji*19*s);ctx.lineTo(x-56*s,y-92*s+gji*19*s);
@@ -29248,7 +29518,7 @@ function drawProp(p){
     ctx.strokeStyle='#3d3d42';ctx.lineWidth=3.4*s;
     [-38,-24,-10].forEach(function(off){
       ctx.beginPath();ctx.ellipse(x,y+off*s,20.5*s,6*s,0,0,Math.PI);ctx.stroke()});
-    if(quality!=='low'){ /* UPSCALE P2 barrel: stave seams, grain, lid rings */
+    if(detailOn()){ /* UPSCALE P2 barrel: stave seams, grain, lid rings */
       ctx.strokeStyle='rgba(40,26,12,.6)';ctx.lineWidth=1.3*s;
       [-13,-6.5,0,6.5,13].forEach(function(off){
         ctx.beginPath();ctx.moveTo(x+off*s,y-46*s);
@@ -29267,7 +29537,7 @@ function drawProp(p){
     ctx.strokeRect(x-25*s,y-46*s,50*s,48*s);
     ctx.beginPath();ctx.moveTo(x-25*s,y-46*s);ctx.lineTo(x+25*s,y+2*s);
     ctx.moveTo(x+25*s,y-46*s);ctx.lineTo(x-25*s,y+2*s);ctx.stroke();
-    if(quality!=='low'){ /* UPSCALE P2 crate: plank seams, grain, nails, stencil */
+    if(detailOn()){ /* UPSCALE P2 crate: plank seams, grain, nails, stencil */
       ctx.strokeStyle='rgba(52,36,18,.55)';ctx.lineWidth=1.3*s;
       [-30,-14].forEach(function(off){
         ctx.beginPath();ctx.moveTo(x-25*s,y+off*s);ctx.lineTo(x+25*s,y+off*s);ctx.stroke();});
@@ -29288,7 +29558,7 @@ function drawProp(p){
     [-26,0,26].forEach(function(off){ctx.fillRect((off-4)*s,-42*s,8*s,46*s)});
     ctx.fillStyle='#6f5230';
     ctx.fillRect(-34*s,-36*s,68*s,8*s);ctx.fillRect(-34*s,-18*s,68*s,8*s);
-    if(quality!=='low'){ /* UPSCALE P2 fence: grain, knots, nails, post caps */
+    if(detailOn()){ /* UPSCALE P2 fence: grain, knots, nails, post caps */
       ctx.strokeStyle='rgba(40,26,12,.55)';ctx.lineWidth=1.1*s;
       [-32.4,-14.4].forEach(function(off){
         ctx.beginPath();ctx.moveTo(-33*s,off*s);
@@ -29310,7 +29580,7 @@ function drawProp(p){
     ctx.fillStyle='#7d4526';ctx.fillRect(x-9*s,y-38*s,18*s,9*s);
     ctx.fillStyle='rgba(255,220,190,.35)';
     ctx.beginPath();ctx.ellipse(x-6*s,y-22*s,5*s,9*s,-.4,0,6.29);ctx.fill();
-    if(quality!=='low'){ /* UPSCALE P2 pot: thrown rings, painted band, crack */
+    if(detailOn()){ /* UPSCALE P2 pot: thrown rings, painted band, crack */
       ctx.strokeStyle='rgba(80,40,20,.55)';ctx.lineWidth=1.2*s;
       [-26,-19,-11].forEach(function(off){
         ctx.beginPath();ctx.ellipse(x,y+off*s,(15-Math.abs(off+18)*.4)*s,4*s,0,Math.PI*.1,Math.PI*.9);ctx.stroke();});
@@ -29329,7 +29599,7 @@ function drawProp(p){
     ctx.fillRect(x+7*s,y-58*s,14*s,18*s);
     ctx.strokeStyle='#1c1712';ctx.lineWidth=2.4*s;
     ctx.strokeRect(x+7*s,y-58*s,14*s,18*s);
-    if(quality!=='low'){ /* UPSCALE P2 lantern: cap, cage bars, flame core, sway */
+    if(detailOn()){ /* UPSCALE P2 lantern: cap, cage bars, flame core, sway */
       var lsw=Math.sin(time*1.9+p.seed*5)*1.6*s;
       ctx.fillStyle='#2c2620';
       ctx.beginPath();ctx.moveTo(x+5*s+lsw,y-58*s);ctx.lineTo(x+14*s+lsw,y-65*s);
@@ -29351,7 +29621,7 @@ function drawProp(p){
     ctx.strokeStyle='rgba(20,22,26,.6)';ctx.lineWidth=2.4*s;
     for(var j=1;j<5;j++){ctx.beginPath();
       ctx.moveTo(x-24*s,y-128*s+j*26*s);ctx.lineTo(x+24*s,y-128*s+j*26*s);ctx.stroke()}
-    if(quality!=='low'){ /* UPSCALE P2 pillar: fluting, chips, moss, capital */
+    if(detailOn()){ /* UPSCALE P2 pillar: fluting, chips, moss, capital */
       ctx.strokeStyle='rgba(24,26,30,.5)';ctx.lineWidth=1.6*s;
       [-14,-5,5,14].forEach(function(off){
         ctx.beginPath();ctx.moveTo(x+off*s,y-124*s);ctx.lineTo(x+off*s,y-12*s);ctx.stroke();});
@@ -29370,7 +29640,7 @@ function drawProp(p){
     }
     /* UPSCALE P3 temple pillars: climbing vines with leaves, and the
        heart pillar carries a green crystal breathing light */
-    if(p.id&&p.id.indexOf('temple-')===0&&quality!=='low'){
+    if(p.id&&p.id.indexOf('temple-')===0&&detailOn()){
       ctx.strokeStyle='rgba(74,124,54,.9)';ctx.lineWidth=2.4*s;ctx.lineCap='round';
       ctx.beginPath();
       ctx.moveTo(x-18*s,y-4*s);
@@ -29405,7 +29675,7 @@ function drawProp(p){
     ctx.beginPath();ctx.ellipse(x,y-34*s,32*s,15*s,0,Math.PI,0);ctx.fill();
     ctx.strokeStyle='#c9a227';ctx.lineWidth=4*s;
     ctx.strokeRect(x-32*s,y-34*s,64*s,38*s);
-    if(quality!=='low'){ /* UPSCALE P2 chest: plank grain, iron straps, studs */
+    if(detailOn()){ /* UPSCALE P2 chest: plank grain, iron straps, studs */
       ctx.strokeStyle='rgba(36,24,12,.6)';ctx.lineWidth=1.3*s;
       [-21,-8].forEach(function(off){
         ctx.beginPath();ctx.moveTo(x-32*s,y+off*s);ctx.lineTo(x+32*s,y+off*s);ctx.stroke();});
@@ -29434,7 +29704,7 @@ function drawProp(p){
     ctx.fillStyle='#3a3d40';ctx.fillRect(x-19*s,y-106*s,38*s,13*s);
     ctx.strokeStyle='rgba(18,20,22,.65)';ctx.lineWidth=2.2*s;
     for(var wj=1;wj<4;wj++){ctx.beginPath();ctx.moveTo(x-15*s,y-96*s+wj*25*s);ctx.lineTo(x+15*s,y-96*s+wj*25*s);ctx.stroke()}
-    if(quality!=='low'){ /* UPSCALE P2 wall: block joints, tone, moss, cap light */
+    if(detailOn()){ /* UPSCALE P2 wall: block joints, tone, moss, cap light */
       ctx.strokeStyle='rgba(18,20,22,.5)';ctx.lineWidth=1.5*s;
       for(var wj2=0;wj2<4;wj2++){
         var wjx=x+(wj2%2?-4:5)*s;
@@ -29455,7 +29725,7 @@ function drawProp(p){
     ctx.strokeStyle='#2c2e30';ctx.lineWidth=4*s;
     [-58,-30].forEach(function(off){ctx.beginPath();ctx.moveTo(x-42*s,y+off*s);ctx.lineTo(x+42*s,y+off*s);ctx.stroke()});
     ctx.fillStyle='#8f9291';ctx.fillRect(x-4*s,y-44*s,8*s,10*s);
-    if(quality!=='low'){ /* UPSCALE P2 gate: plank grain, studs, ring handle */
+    if(detailOn()){ /* UPSCALE P2 gate: plank grain, studs, ring handle */
       ctx.strokeStyle='rgba(24,16,8,.55)';ctx.lineWidth=1.2*s;
       [-30,-10,10,30].forEach(function(off){
         ctx.beginPath();ctx.moveTo(x+(off+2)*s,y-74*s);
@@ -29467,6 +29737,76 @@ function drawProp(p){
       ctx.beginPath();ctx.arc(x+10*s,y-40*s,4.4*s,0,6.29);ctx.stroke();
     }
     if(p.hp<p.maxHp)hpPips(x,y-94*s,p.hp,p.maxHp,'#c9a24a');
+  }else if(p.kind==='stall'){
+    /* CASTLE MARKET stall: striped canopy, counter, big sign word.
+       Vendor stands behind the counter (drawn clipped in drawOtherNpcs). */
+    shadow(x,y+10*s,58*s,11*s);
+    ctx.strokeStyle='#4c3620';ctx.lineWidth=5*s;ctx.lineCap='round';
+    ctx.beginPath();
+    ctx.moveTo(x-50*s,y+6*s);ctx.lineTo(x-50*s,y-96*s);
+    ctx.moveTo(x+50*s,y+6*s);ctx.lineTo(x+50*s,y-96*s);ctx.stroke();
+    /* canopy: coloured stripes with a scalloped front edge */
+    for(var sti=0;sti<6;sti++){
+      ctx.fillStyle=sti%2?'#e8dfc4':(p.col||'#7a2e22');
+      var stx=x-58*s+sti*19.4*s;
+      ctx.beginPath();
+      ctx.moveTo(stx,y-96*s);ctx.lineTo(stx+19.4*s,y-96*s);
+      ctx.lineTo(stx+16*s,y-72*s);ctx.lineTo(stx+3*s,y-72*s);
+      ctx.closePath();ctx.fill();
+      ctx.beginPath();ctx.arc(stx+9.7*s,y-72*s,8*s,0,Math.PI);ctx.fill();
+    }
+    ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(x-58*s,y-96*s,116*s,5*s);
+    /* counter */
+    ctx.fillStyle='#6b4a28';ctx.fillRect(x-54*s,y-30*s,108*s,38*s);
+    ctx.fillStyle='#8a683e';ctx.fillRect(x-57*s,y-36*s,114*s,9*s);
+    ctx.strokeStyle='rgba(40,26,12,.65)';ctx.lineWidth=1.6*s;
+    [-36,-18,0,18,36].forEach(function(off){
+      ctx.beginPath();ctx.moveTo(x+off*s,y-27*s);ctx.lineTo(x+off*s,y+6*s);ctx.stroke()});
+    /* goods on the counter, by trade */
+    if(p.shopId==='castleSmith'){
+      ctx.strokeStyle='#c9ccca';ctx.lineWidth=3*s;
+      ctx.beginPath();ctx.moveTo(x-38*s,y-38*s);ctx.lineTo(x-18*s,y-52*s);ctx.stroke();
+      ctx.strokeStyle='#8a6d2f';
+      ctx.beginPath();ctx.moveTo(x-24*s,y-40*s);ctx.lineTo(x-16*s,y-46*s);ctx.stroke();
+      ctx.fillStyle='#33373c';
+      ctx.beginPath();ctx.moveTo(x+24*s,y-54*s);ctx.lineTo(x+40*s,y-54*s);
+      ctx.lineTo(x+37*s,y-36*s);ctx.quadraticCurveTo(x+32*s,y-30*s,x+27*s,y-36*s);
+      ctx.closePath();ctx.fill();
+      ctx.fillStyle='#c9ccca';ctx.beginPath();ctx.arc(x+32*s,y-45*s,3.4*s,0,6.29);ctx.fill();
+    }else if(p.shopId==='castlePotions'){
+      [[-34,'#c92a4a'],[-14,'#57a047'],[8,'#7b3fc9'],[30,'#e07b39']].forEach(function(bt){
+        ctx.fillStyle=bt[1];
+        ctx.beginPath();ctx.ellipse(x+bt[0]*s,y-44*s,6.4*s,8*s,0,0,6.29);ctx.fill();
+        ctx.fillRect(x+(bt[0]-2)*s,y-56*s,4*s,6*s);
+        ctx.fillStyle='rgba(255,255,255,.55)';
+        ctx.beginPath();ctx.ellipse(x+(bt[0]-2)*s,y-47*s,1.8*s,3.4*s,-.3,0,6.29);ctx.fill();});
+    }else if(p.shopId==='castleGoods'){
+      ctx.fillStyle='#7a5a36';ctx.fillRect(x-42*s,y-52*s,24*s,17*s);
+      ctx.strokeStyle='#4c3620';ctx.lineWidth=2*s;ctx.strokeRect(x-42*s,y-52*s,24*s,17*s);
+      ctx.fillStyle='#9a6a3a';
+      ctx.beginPath();ctx.ellipse(x+16*s,y-44*s,11*s,9*s,0,0,6.29);ctx.fill();
+      ctx.fillStyle='#c9a227';
+      [[34,-40],[42,-40],[38,-47]].forEach(function(cn){
+        ctx.beginPath();ctx.arc(x+cn[0]*s,y+cn[1]*s,4.4*s,0,6.29);ctx.fill()});
+    }else{ /* swap: two arrows trading places */
+      ctx.strokeStyle='#ffd76a';ctx.lineWidth=3.4*s;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(x-26*s,y-50*s);ctx.lineTo(x+18*s,y-50*s);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x+10*s,y-56*s);ctx.lineTo(x+20*s,y-50*s);ctx.lineTo(x+10*s,y-44*s);ctx.stroke();
+      ctx.strokeStyle='#9fe8a8';
+      ctx.beginPath();ctx.moveTo(x+26*s,y-38*s);ctx.lineTo(x-18*s,y-38*s);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x-10*s,y-44*s);ctx.lineTo(x-20*s,y-38*s);ctx.lineTo(x-10*s,y-32*s);ctx.stroke();
+    }
+    /* sign board on the counter front: one clear word */
+    ctx.fillStyle='#2c2114';ctx.fillRect(x-44*s,y-24*s,88*s,24*s);
+    ctx.strokeStyle='#c9a227';ctx.lineWidth=2*s;ctx.strokeRect(x-44*s,y-24*s,88*s,24*s);
+    ctx.font='800 '+Math.max(12,16*s)+'px Cinzel,Georgia,serif';ctx.textAlign='center';
+    ctx.fillStyle='#ffe9a8';ctx.fillText(p.sign||'SHOP',x,y-7*s);
+    if(dist2(R.px,R.py,p.x,p.y)<520*520){
+      ctx.font='800 '+Math.max(11,12*s)+'px Manrope,sans-serif';
+      ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=4;
+      var sub=p.sign==='SWAP'?'trade · sell — unlimited coin':'buy · sell — unlimited coin';
+      ctx.strokeText(sub,x,y-108*s);ctx.fillStyle='#d9ffd9';ctx.fillText(sub,x,y-108*s);
+    }
   }else if(p.kind==='banner'){
     shadow(x,y+5*s,14*s,5*s);
     ctx.strokeStyle='#2c2620';ctx.lineWidth=4.4*s;ctx.lineCap='round';
@@ -29482,7 +29822,7 @@ function drawProp(p){
     ctx.fillStyle=p.enemyBanner?'#c084fc':'#ffd76a';
     ctx.beginPath();ctx.moveTo(x+12*s,y-96*s+sway*.6);ctx.lineTo(x+22*s,y-87*s+sway*.6);
     ctx.lineTo(x+12*s,y-78*s+sway*.6);ctx.closePath();ctx.fill();
-    if(quality!=='low'){ /* UPSCALE P2 banner: fold shading following the sway */
+    if(detailOn()){ /* UPSCALE P2 banner: fold shading following the sway */
       ctx.fillStyle='rgba(0,0,0,.32)';
       ctx.beginPath();ctx.moveTo(x+10*s,y-102*s+sway*.3);
       ctx.quadraticCurveTo(x+18*s,y-88*s+sway*.7,x+10*s,y-74*s+sway*.3);
@@ -29557,7 +29897,7 @@ function drawProp(p){
     ctx.fillStyle='rgba(20,16,8,.9)';
     for(var fi2=0;fi2<3;fi2++){var fa2=time*3+p.seed+fi2*2.1;
       ctx.fillRect(x+Math.cos(fa2)*20*s,y-24*s+Math.sin(fa2*1.7)*6*s,2.2*s,2.2*s)}
-    if(quality!=='low'){ /* UPSCALE P2 nest: dug soil clods, scratch marks, eggshell */
+    if(detailOn()){ /* UPSCALE P2 nest: dug soil clods, scratch marks, eggshell */
       ctx.fillStyle='#5d4a30';
       for(var nci=0;nci<8;nci++){
         ctx.beginPath();ctx.ellipse(x+(hash2i(p.seed,nci)-.5)*62*s,
@@ -29580,7 +29920,7 @@ function drawProp(p){
     ctx.beginPath();ctx.arc(x+14*s,y-8*s,6*s,0,6.29);ctx.fill();
     ctx.fillStyle='#17140f';
     ctx.beginPath();ctx.arc(x+12.4*s,y-9*s,1.7*s,0,6.29);ctx.arc(x+16*s,y-9*s,1.7*s,0,6.29);ctx.fill();
-    if(quality!=='low'){ /* UPSCALE P2 bones: joint knobs, cracks, teeth */
+    if(detailOn()){ /* UPSCALE P2 bones: joint knobs, cracks, teeth */
       ctx.fillStyle='#ddd6c4';
       [[-13,2],[11,-3],[-8,-7],[13,4]].forEach(function(kn){
         ctx.beginPath();ctx.arc(x+kn[0]*s,y+kn[1]*s,2.6*s,0,6.29);ctx.fill();});
@@ -29615,7 +29955,7 @@ function drawProp(p){
     var fl2=1+Math.sin(time*11+p.seed)*.15;
     ctx.fillStyle='rgba(255,140,50,.9)';
     ctx.beginPath();ctx.ellipse(x-32*s,y+2*s,6*s,8*fl2*s,0,0,6.29);ctx.fill();
-    if(quality!=='low'){ /* UPSCALE P2 shelter: hide seams, patches, stake grain */
+    if(detailOn()){ /* UPSCALE P2 shelter: hide seams, patches, stake grain */
       ctx.strokeStyle='rgba(16,12,8,.6)';ctx.lineWidth=1.4*s;
       ctx.beginPath();ctx.moveTo(x,y-52*s);ctx.lineTo(x-14*s,y+4*s);
       ctx.moveTo(x,y-52*s);ctx.lineTo(x+15*s,y+4*s);ctx.stroke();
@@ -29644,7 +29984,7 @@ function drawProp(p){
     dg.addColorStop(0,dCleared?'#101216':'#1d1030');
     dg.addColorStop(1,dCleared?'#050607':'#341a5e');
     ctx.fillStyle=dg;ctx.fillRect(x-28*s,y-112*s,56*s,112*s);
-    if(quality!=='low'){ /* UPSCALE P2 dungeon mouth: ashlar joints, runes,
+    if(detailOn()){ /* UPSCALE P2 dungeon mouth: ashlar joints, runes,
        moss, rubble at the threshold */
       ctx.strokeStyle='rgba(14,16,18,.65)';ctx.lineWidth=1.9*s;
       for(var dji2=1;dji2<6;dji2++){
@@ -29688,7 +30028,7 @@ function drawProp(p){
     ctx.beginPath();ctx.moveTo(x-30*s,y-24*s);ctx.lineTo(x+30*s,y-24*s);ctx.stroke();
     ctx.fillStyle='#0c0a08';
     ctx.beginPath();ctx.moveTo(x-10*s,y+4*s);ctx.lineTo(x,y-34*s);ctx.lineTo(x+10*s,y+4*s);ctx.closePath();ctx.fill();
-    if(quality!=='low'){ /* UPSCALE P2 tent: hide seams, stitching, guy ropes */
+    if(detailOn()){ /* UPSCALE P2 tent: hide seams, stitching, guy ropes */
       ctx.strokeStyle='rgba(14,10,6,.6)';ctx.lineWidth=1.5*s;
       ctx.beginPath();ctx.moveTo(x,y-64*s);ctx.lineTo(x-24*s,y+4*s);
       ctx.moveTo(x,y-64*s);ctx.lineTo(x+25*s,y+4*s);ctx.stroke();
@@ -29735,7 +30075,7 @@ function drawProp(p){
     ctx.fillStyle='rgba(255,214,120,.95)';
     ctx.beginPath();ctx.moveTo(x-4.5*s,y-2*s);
     ctx.quadraticCurveTo(x,y-18*s*efl,x+4.5*s,y-2*s);ctx.closePath();ctx.fill();
-    if(quality!=='low'){ /* UPSCALE P2 fire: ember bed + sparks */
+    if(detailOn()){ /* UPSCALE P2 fire: ember bed + sparks */
       ctx.fillStyle='rgba(255,110,40,'+(.5+Math.sin(time*7+p.seed)*.3)+')';
       for(var fei=0;fei<5;fei++){
         ctx.beginPath();ctx.arc(x+(hash2i(p.seed,fei)-.5)*22*s,y+3*s,1.7*s,0,6.29);ctx.fill();}
@@ -29755,7 +30095,7 @@ function drawProp(p){
     ctx.strokeStyle='#33363a';ctx.lineWidth=4*s;
     [-38,-14].forEach(function(off){ctx.beginPath();ctx.moveTo(x-30*s,y+off*s);ctx.lineTo(x+30*s,y+off*s);ctx.stroke()});
     ctx.fillStyle='#4c3620';ctx.fillRect(x-33*s,y-58*s,66*s,8*s);
-    if(quality!=='low'){ /* UPSCALE P2 built wall: grain, nails, cap light */
+    if(detailOn()){ /* UPSCALE P2 built wall: grain, nails, cap light */
       ctx.strokeStyle='rgba(40,26,12,.55)';ctx.lineWidth=1.2*s;
       [-22,-8,7,21].forEach(function(off){
         ctx.beginPath();ctx.moveTo(x+(off+2.4)*s,y-50*s);
@@ -29776,7 +30116,7 @@ function drawProp(p){
     ctx.beginPath();ctx.moveTo(x-11*s,y+2*s);ctx.lineTo(x,y-30*s);ctx.lineTo(x+11*s,y+2*s);ctx.closePath();ctx.fill();
     ctx.fillStyle='rgba(255,176,92,.85)';
     ctx.beginPath();ctx.moveTo(x-6*s,y+2*s);ctx.lineTo(x,y-20*s);ctx.lineTo(x+6*s,y+2*s);ctx.closePath();ctx.fill();
-    if(quality!=='low'){ /* UPSCALE P2 built shelter: thatch strokes, seams */
+    if(detailOn()){ /* UPSCALE P2 built shelter: thatch strokes, seams */
       ctx.strokeStyle='rgba(30,22,14,.55)';ctx.lineWidth=1.3*s;
       for(var psi=0;psi<9;psi++){
         var pst=psi/8;
@@ -29796,7 +30136,7 @@ function drawProp(p){
     ctx.beginPath();ctx.ellipse(x,y-36*s,34*s,16*s,0,Math.PI,0);ctx.fill();
     ctx.strokeStyle='#ffd76a';ctx.lineWidth=4*s;
     ctx.strokeRect(x-34*s,y-36*s,68*s,40*s);
-    if(quality!=='low'){ /* UPSCALE P2 dungeon chest: grain, straps, gem studs */
+    if(detailOn()){ /* UPSCALE P2 dungeon chest: grain, straps, gem studs */
       ctx.strokeStyle='rgba(24,14,30,.6)';ctx.lineWidth=1.3*s;
       [-22,-8].forEach(function(off){
         ctx.beginPath();ctx.moveTo(x-34*s,y+off*s);ctx.lineTo(x+34*s,y+off*s);ctx.stroke();});
@@ -29846,7 +30186,7 @@ function drawProp(p){
     ctx.fillStyle=p.dark?'#7b4bb5':'#d89a2e';
     for(var fs2=0;fs2<5;fs2++){ctx.beginPath();
       ctx.arc(x+swayF+Math.cos(fs2*1.26)*1.9*s,y-28*s+Math.sin(fs2*1.26)*1.9*s,1*s,0,6.29);ctx.fill();}
-    if(quality!=='low'&&Math.sin(time*2.4+p.seed*9)>.82){ /* pick-me sparkle */
+    if(detailOn()&&Math.sin(time*2.4+p.seed*9)>.82){ /* pick-me sparkle */
       ctx.strokeStyle='rgba(255,252,240,.9)';ctx.lineWidth=1.2*s;ctx.beginPath();
       ctx.moveTo(x+swayF-6*s,y-38*s);ctx.lineTo(x+swayF+6*s,y-38*s);
       ctx.moveTo(x+swayF,y-44*s);ctx.lineTo(x+swayF,y-32*s);ctx.stroke();}
@@ -29870,7 +30210,7 @@ function drawProp(p){
       ctx.beginPath();ctx.moveTo(-64*s,off*s);ctx.lineTo(64*s,off*s);ctx.stroke()});
     ctx.strokeStyle='#ffd76a';ctx.lineWidth=2.6*s;
     ctx.beginPath();ctx.arc(44*s,-18*s,6*s,0,6.29);ctx.stroke();
-    if(quality!=='low'){ /* FINAL door: grain, hinge straps, studs, worn foot */
+    if(detailOn()){ /* FINAL door: grain, hinge straps, studs, worn foot */
       ctx.strokeStyle='rgba(24,16,8,.55)';ctx.lineWidth=1.2*s;ctx.beginPath();
       [-52,-28,0,28,52].forEach(function(off){
         ctx.moveTo(off*s,-43*s);ctx.quadraticCurveTo((off+2)*s,-20*s,off*s,3*s);});
@@ -29894,7 +30234,7 @@ function drawProp(p){
     shadow(x,y+8*s,46*s,11*s);
     ctx.fillStyle='#4c3620';ctx.fillRect(x-40*s,y-26*s,80*s,34*s);
     ctx.fillStyle='#7a2a3a';ctx.fillRect(x-36*s,y-22*s,72*s,26*s);
-    if(quality!=='low'){
+    if(detailOn()){
       var quilt=['rgba(255,205,150,.20)','rgba(30,10,16,.24)'];
       for(var qx=0;qx<6;qx++)for(var qy=0;qy<2;qy++){
         ctx.fillStyle=quilt[(qx+qy)%2];
@@ -29916,7 +30256,7 @@ function drawProp(p){
     ctx.fillRect(x-40*s,y-6*s,8*s,14*s);ctx.fillRect(x+32*s,y-6*s,8*s,14*s);
     ctx.fillStyle='#5d4430';ctx.fillRect(x-44*s,y-24*s,88*s,30*s);
     ctx.fillStyle='#7a5a36';ctx.fillRect(x-44*s,y-24*s,88*s,8*s);
-    if(quality!=='low'){
+    if(detailOn()){
       ctx.strokeStyle='rgba(36,24,14,.6)';ctx.lineWidth=1.3*s;ctx.beginPath();
       [-14,-4,4].forEach(function(off){ctx.moveTo(x-44*s,y+off*s);ctx.lineTo(x+44*s,y+off*s);});
       ctx.stroke();
@@ -29936,7 +30276,7 @@ function drawProp(p){
     ctx.fillStyle='#e8dcc0';ctx.fillRect(x+2*s,y-26*s,4*s,12*s); /* candle */
     ctx.fillStyle='rgba(255,205,120,'+(.85+Math.sin(time*6+p.seed)*.12)+')';
     ctx.beginPath();ctx.ellipse(x+4*s,y-30*s,3*s,5*s,0,0,6.29);ctx.fill();
-    if(quality!=='low'){ctx.fillStyle='rgba(255,180,90,.16)';
+    if(detailOn()){ctx.fillStyle='rgba(255,180,90,.16)';
       ctx.beginPath();ctx.arc(x+4*s,y-26*s,20*s,0,6.29);ctx.fill();}
   }else if(p.kind==='shelf'){ /* FINAL: varied spines, leaning book, candle */
     shadow(x,y+8*s,40*s,10*s);
@@ -29961,7 +30301,7 @@ function drawProp(p){
     ctx.fillStyle='#5d5468';ctx.fillRect(x-34*s,y-4*s,68*s,7*s);
     ctx.fillStyle='#2c2138';ctx.fillRect(x-30*s,y-96*s,60*s,102*s);
     ctx.fillStyle='#5b3a6e';ctx.fillRect(x-24*s,y-88*s,48*s,80*s);
-    if(quality!=='low'){
+    if(detailOn()){
       ctx.fillStyle='rgba(0,0,0,.35)';
       for(var tx2=0;tx2<4;tx2++)for(var ty2=0;ty2<5;ty2++){
         ctx.beginPath();ctx.arc(x+(-16.5+tx2*11)*s,y+(-78+ty2*13)*s,1.9*s,0,6.29);ctx.fill();}
@@ -29983,7 +30323,7 @@ function drawProp(p){
   }else if(p.kind==='fountain'||p.kind==='well'){ /* FINAL: rim stones, ripples, moss */
     shadow(x,y+12*s,54*s,14*s);
     ctx.fillStyle='#5d6165';ctx.beginPath();ctx.ellipse(x,y,48*s,20*s,0,0,6.29);ctx.fill();
-    if(quality!=='low'){
+    if(detailOn()){
       for(var rs2=0;rs2<10;rs2++){
         var ra2=rs2/10*6.29;
         ctx.fillStyle=rs2%2?'#767c82':'#646a70';
@@ -29999,7 +30339,7 @@ function drawProp(p){
     ctx.fillStyle=watG;ctx.beginPath();ctx.ellipse(x,y-4*s,40*s,15*s,0,0,6.29);ctx.fill();
     ctx.fillStyle='rgba(225,244,252,.75)';
     ctx.beginPath();ctx.ellipse(x-12*s,y-7*s,13*s,4*s,-.3,0,6.29);ctx.fill();
-    if(quality!=='low'){
+    if(detailOn()){
       ctx.strokeStyle='rgba(225,244,252,.5)';ctx.lineWidth=1.5*s;ctx.beginPath();
       var rip=(time*.45+p.seed)%1;
       ctx.ellipse(x,y-4*s,(8+rip*28)*s,(3+rip*10)*s,0,0,6.29);ctx.stroke();
@@ -30018,7 +30358,7 @@ function drawProp(p){
       for(var fj=0;fj<5;fj++){var fa2=(fj/4-.5)*1.7;
         ctx.beginPath();ctx.moveTo(x,y-58*s);
         ctx.quadraticCurveTo(x+Math.sin(fa2)*36*s,y-78*s,x+Math.sin(fa2)*46*s,y-8*s);ctx.stroke()}
-      if(quality!=='low'){ /* falling droplets */
+      if(detailOn()){ /* falling droplets */
         ctx.fillStyle='rgba(200,235,252,.9)';
         for(var fd=0;fd<8;fd++){
           var fp3=(time*.9+fd*.17+p.seed)%1,fa3=((fd%5)/4-.5)*1.7;
@@ -30038,7 +30378,7 @@ function drawProp(p){
     ctx.beginPath();ctx.moveTo(x,y+4*s);ctx.lineTo(x,y-62*s);
     ctx.moveTo(x-24*s,y-48*s);ctx.lineTo(x+24*s,y-48*s);ctx.stroke();
     ctx.fillStyle='#b39b58';ctx.beginPath();ctx.ellipse(x,y-34*s,15*s,22*s,0,0,6.29);ctx.fill();
-    if(quality!=='low'){ /* straw strands + bucket helm */
+    if(detailOn()){ /* straw strands + bucket helm */
       ctx.strokeStyle='rgba(122,98,52,.8)';ctx.lineWidth=1.3*s;ctx.beginPath();
       for(var ds2=0;ds2<9;ds2++){
         ctx.moveTo(x-12*s+ds2*3*s,y-52*s);
@@ -30059,7 +30399,7 @@ function drawProp(p){
     ctx.fillStyle='#3d4a38';ctx.fillRect(x-64*s,y-88*s,128*s,94*s);
     ctx.fillStyle='#2e5a34';ctx.beginPath();
     ctx.moveTo(x-76*s,y-84*s);ctx.lineTo(x,y-138*s);ctx.lineTo(x+76*s,y-84*s);ctx.closePath();ctx.fill();
-    if(quality!=='low'){ /* stone joints, moss, roof ridge, lanterns */
+    if(detailOn()){ /* stone joints, moss, roof ridge, lanterns */
       ctx.strokeStyle='rgba(10,14,10,.55)';ctx.lineWidth=1.6*s;ctx.beginPath();
       for(var sj2=1;sj2<5;sj2++){ctx.moveTo(x-64*s,y-88*s+sj2*18*s);
         ctx.lineTo(x+64*s,y-88*s+sj2*18*s);}
@@ -30097,7 +30437,7 @@ function drawProp(p){
     ctx.fillStyle='#4c3620';ctx.fillRect(x-4*s,y-52*s,8*s,54*s);
     ctx.fillStyle='#7a5a36';ctx.fillRect(x-30*s,y-66*s,62*s,24*s);
     ctx.strokeStyle='#4c3620';ctx.lineWidth=2.6*s;ctx.strokeRect(x-30*s,y-66*s,62*s,24*s);
-    if(quality!=='low'){ /* UPSCALE P2 sign: plank seams, grain, nails */
+    if(detailOn()){ /* UPSCALE P2 sign: plank seams, grain, nails */
       ctx.strokeStyle='rgba(40,26,12,.6)';ctx.lineWidth=1.2*s;
       ctx.beginPath();ctx.moveTo(x-30*s,y-54*s);ctx.lineTo(x+32*s,y-54*s);ctx.stroke();
       for(var sgi=0;sgi<3;sgi++){
@@ -30157,10 +30497,10 @@ function drawPerson(x,y,s,o){
      cloth folds and hem trim — villagers idle like people, not statues */
   var sway=Math.sin(time*1.15+(o.ph||0))*1.6*s;
   x+=sway;
-  var bob=Math.sin(time*2+ (o.ph||0))*1.3*s;
+  var bob=o.moving?Math.abs(Math.sin(o.walkPh||0))*2.6*s:Math.sin(time*2+ (o.ph||0))*1.3*s;
   shadow(x-sway,y+8*s,20*s,7*s);
   var robe=o.robe||'#5d4a32',skin=o.skin||'#ad7d58',hat=o.hat;
-  var armSw=Math.sin(time*1.7+(o.ph||0))*2.6*s;
+  var armSw=o.moving?Math.sin(o.walkPh||0)*5*s:Math.sin(time*1.7+(o.ph||0))*2.6*s;
   ctx.strokeStyle=robe;ctx.lineWidth=5.4*s;ctx.lineCap='round'; /* sleeves */
   ctx.beginPath();ctx.moveTo(x-11*s,y-38*s+bob);ctx.lineTo(x-14*s+armSw,y-20*s+bob);
   ctx.moveTo(x+11*s,y-38*s+bob);ctx.lineTo(x+14*s-armSw,y-20*s+bob);ctx.stroke();
@@ -30173,7 +30513,7 @@ function drawPerson(x,y,s,o){
   ctx.fillStyle=robe;ctx.beginPath();ctx.ellipse(x,y-20*s+bob,15*s,26*s,0,0,6.29);ctx.fill();
   ctx.fillStyle=robeG;ctx.globalAlpha=.55;
   ctx.beginPath();ctx.ellipse(x,y-20*s+bob,15*s,26*s,0,0,6.29);ctx.fill();ctx.globalAlpha=1;
-  if(quality!=='low'){ /* cloth folds falling from the waist */
+  if(detailOn()){ /* cloth folds falling from the waist */
     ctx.strokeStyle='rgba(0,0,0,.34)';ctx.lineWidth=1.3*s;
     [-8,-3.5,1,6].forEach(function(off){
       ctx.beginPath();ctx.moveTo(x+off*s*.7,y-34*s+bob);
@@ -30265,7 +30605,7 @@ function drawPerson(x,y,s,o){
   ctx.font='800 '+Math.max(11,12*s)+'px Manrope,sans-serif';ctx.textAlign='center';
   ctx.strokeStyle='rgba(0,0,0,.88)';ctx.lineWidth=4;
   var plate='◆ '+o.name; /* ALLY plate: blue-gold, never enemy red */
-  if(quality!=='low'){var pw=ctx.measureText(plate).width+16*s;
+  if(detailOn()){var pw=ctx.measureText(plate).width+16*s;
     ctx.fillStyle='rgba(8,12,18,.62)';
     ctx.beginPath();ctx.ellipse(x,y-80*s,pw/2,10.5*s,0,0,6.29);ctx.fill();
     ctx.strokeStyle='rgba(140,200,255,.4)';ctx.lineWidth=1.2*s;ctx.stroke();}
@@ -30306,24 +30646,30 @@ function drawOtherNpcs(){
     guns1:{robe:'#37424a',apron:'#5a4632',skin:'#8a6248',beard:'#3a3630',hat:'cap',prop:'purse',ph:9.9},
     arenaMaster:{robe:'#6e2f26',apron:'#3a2c16',skin:'#a87a56',beard:'#2c2118',hat:'cap',ph:1.4},
     gardener:{robe:'#2e5a34',apron:'#c9b18a',skin:'#bb9878',hat:'straw',ph:2.6},
-    guardCap:{robe:'#27436e',skin:'#96755e',hat:'cap',prop:'staff',ph:3.8}
+    guardCap:{robe:'#27436e',skin:'#96755e',hat:'cap',prop:'staff',ph:3.8},
+    cSmith:{robe:'#4c3428',apron:'#3a2c20',skin:'#8a5f42',beard:'#2c2118',soot:true,prop:'hammer',ph:4.1,stall:1},
+    cPotions:{robe:'#2e5a44',apron:'#c9b18a',skin:'#bb9878',hat:'hood',ph:5.2,stall:1},
+    cGoods:{robe:'#6e5a2a',apron:'#c9b18a',skin:'#ad7d58',hat:'cap',prop:'purse',ph:6.3,stall:1},
+    cSwap:{robe:'#27436e',apron:'#8a9ab0',skin:'#c08e64',hat:'scarf',scarf:'#b98a2e',prop:'purse',ph:7.4,stall:1}
   };
   NPCS.forEach(function(n){
     if(n.id==='bram')return;
     var st=styles[n.id];if(!st)return;
     var x=w2sX(n.x),y=w2sY(n.y);
+    if(x<-90||x>VW+90||y<-120||y>VH+90)return; /* PERF: cull off-screen folk */
     if(st.child){ /* Pip: the one true child — 4.5 heads, adult-hand height */
       ctx.save();ctx.translate(x,y+8*s);ctx.scale(.62,.62);ctx.translate(-x,-y);
-      drawPerson(x,y,s,Object.assign({},st,{name:n.name}));ctx.restore();
-    }else drawPerson(x,y,s,Object.assign({},st,{name:n.name}));
+      drawPerson(x,y,s,Object.assign({},st,{name:n.name,moving:n.moving,walkPh:n.walkPh}));ctx.restore();
+    }else if(st.stall){ /* vendor behind the counter: clip below counter top */
+      ctx.save();ctx.beginPath();ctx.rect(x-70*s,y-130*s,140*s,66*s);ctx.clip();
+      drawPerson(x,y,s,Object.assign({},st,{name:n.name,moving:n.moving,walkPh:n.walkPh}));ctx.restore();
+    }else drawPerson(x,y,s,Object.assign({},st,{name:n.name,moving:n.moving,walkPh:n.walkPh}));
   });
   VILLAGERS.forEach(function(v){
-    var wx=v.homeX+Math.sin(time*.14+v.ph)*46,wy=v.homeY+Math.cos(time*.11+v.ph)*30;
-    v.x=wx;v.y=wy;
-    var x=w2sX(wx),y=w2sY(wy);
-    if(x<-80||x>VW+80||y<-80||y>VH+80)return;
-    drawPerson(x,y,s,{name:v.name,robe:v.ph<3?'#5a5142':'#54453a',skin:'#ad7d58',
-      hat:v.ph<3?'scarf':'cap',scarf:'#6a4a5a',ph:v.ph});
+    var x=w2sX(v.x),y=w2sY(v.y);
+    if(x<-80||x>VW+80||y<-120||y>VH+80)return;
+    drawPerson(x,y,s,{name:v.name,robe:v.robe||(v.ph<3?'#5a5142':'#54453a'),skin:'#ad7d58',
+      hat:v.ph<3?'scarf':'cap',scarf:'#6a4a5a',ph:v.ph,moving:v.moving,walkPh:v.walkPh});
   });
 }
 function drawPlayer(){
@@ -30364,7 +30710,7 @@ function drawPlayer(){
     ctx.arc(0,0,118*s,Math.min(a0,cur),Math.max(a0,cur));ctx.closePath();ctx.fill();
     /* UPSCALE P4: white-hot leading edge + soft crescent behind it —
        the blade's cutting line, fading as the swing completes */
-    if(quality!=='low'){
+    if(detailOn()){
       var la=Math.min(a0,cur),lb=Math.max(a0,cur);
       ctx.strokeStyle='rgba(255,252,240,'+(.85*(1-prog*.7))+')';
       ctx.lineWidth=3*s;ctx.lineCap='round';
@@ -30438,7 +30784,7 @@ function drawPlayer(){
   ctx.strokeStyle='rgba(10,9,8,.7)';ctx.lineWidth=1.4*s;
   [-6,-3,0,3,6].forEach(function(off){
     ctx.beginPath();ctx.moveTo(x+off*s,ty+2*s);ctx.lineTo(x+off*s,ty+34*s);ctx.stroke()});
-  if(quality!=='low'&&!flash){ /* UPSCALE P2: quilt stitching + worn patches */
+  if(detailOn()&&!flash){ /* UPSCALE P2: quilt stitching + worn patches */
     ctx.strokeStyle='rgba(216,198,160,.35)';ctx.lineWidth=1*s;ctx.setLineDash([2.6*s,2.6*s]);
     [-4.5,4.5].forEach(function(off){
       ctx.beginPath();ctx.moveTo(x+off*s,ty+4*s);ctx.lineTo(x+off*s,ty+32*s);ctx.stroke();});
@@ -30793,7 +31139,7 @@ function drawPlayer(){
     /* nameplate */
     var plate=CD.glyph+' '+heroName();
     ctx.font='800 '+Math.max(11,12.5*s)+'px Manrope,sans-serif';ctx.textAlign='center';
-    if(quality!=='low'){var pw2=ctx.measureText(plate).width+18*s;
+    if(detailOn()){var pw2=ctx.measureText(plate).width+18*s;
       ctx.fillStyle='rgba(10,10,8,.66)';
       ctx.beginPath();ctx.ellipse(x,y-92.5*s,pw2/2,11*s,0,0,6.29);ctx.fill();
       ctx.strokeStyle='rgba(255,215,106,.55)';ctx.lineWidth=1.3*s;ctx.stroke();}
@@ -30826,7 +31172,7 @@ function drawCritter(e){
     ctx.fillStyle='#2c231a';
     ctx.beginPath();ctx.moveTo(10*s,-16*s);ctx.lineTo(8*s,-21*s);ctx.lineTo(14*s,-17*s);ctx.fill();
     ctx.fillStyle='#ffb347';ctx.beginPath();ctx.arc(18*s,-12*s,1.8*s,0,6.29);ctx.fill();
-    if(quality!=='low'&&!flash){ /* UPSCALE P2: fur strokes, ear, whiskers, nose */
+    if(detailOn()&&!flash){ /* UPSCALE P2: fur strokes, ear, whiskers, nose */
       ctx.strokeStyle='rgba(150,128,104,.65)';ctx.lineWidth=1.2*s;
       for(var rfi=0;rfi<7;rfi++){
         ctx.beginPath();ctx.moveTo((-14+rfi*4.4)*s,(-15+((rfi*7)%5))*s-bob*.3);
@@ -30857,7 +31203,7 @@ function drawCritter(e){
     ctx.strokeStyle='rgba(224,123,57,.75)';ctx.lineWidth=1.8*s;
     ctx.beginPath();ctx.moveTo(x,y-23*s);ctx.lineTo(x,y-3*s);ctx.stroke();
     ctx.beginPath();ctx.ellipse(x,y-13*s,9*s,6*s,0,0,6.29);ctx.stroke();
-    if(quality!=='low'&&!flash){ /* UPSCALE P2: shell plates, pits, sheen, mandibles */
+    if(detailOn()&&!flash){ /* UPSCALE P2: shell plates, pits, sheen, mandibles */
       ctx.strokeStyle='rgba(224,150,90,.5)';ctx.lineWidth=1.3*s;
       [-6,0,6].forEach(function(off){
         ctx.beginPath();ctx.ellipse(x,y-13*s,(9+Math.abs(off))*s,6.4*s,0,Math.PI*1.1,Math.PI*1.9);ctx.stroke();});
@@ -30898,7 +31244,7 @@ function drawCritter(e){
     ctx.arc(x+Math.cos(e.face)*16*s+3*s,y-15*s,1.8*s,0,6.29);ctx.fill();
     ctx.fillStyle='rgba(200,132,252,.5)';
     ctx.beginPath();ctx.ellipse(x-Math.cos(e.face)*8*s,y-16*s,6*s,4*s,0,0,6.29);ctx.fill();
-    if(quality!=='low'&&!flash){ /* UPSCALE P2: abdomen bands, hairs, fangs, eye cluster */
+    if(detailOn()&&!flash){ /* UPSCALE P2: abdomen bands, hairs, fangs, eye cluster */
       ctx.strokeStyle='rgba(200,132,252,.45)';ctx.lineWidth=1.4*s;
       [-4,1,6].forEach(function(off){
         ctx.beginPath();ctx.ellipse(x-Math.cos(e.face)*off*s,y-(lurking?8:15)*s,
@@ -30927,7 +31273,7 @@ function drawCritter(e){
     ctx.beginPath();ctx.moveTo(32*s,-8*s);ctx.lineTo(38*s,-13*s);ctx.lineTo(31*s,-13*s);ctx.fill();
     ctx.beginPath();ctx.moveTo(32*s,-17*s);ctx.lineTo(38*s,-20*s);ctx.lineTo(30*s,-19*s);ctx.fill();
     ctx.fillStyle='#ffb347';ctx.beginPath();ctx.arc(26*s,-16*s,2*s,0,6.29);ctx.fill();
-    if(quality!=='low'&&!flash){ /* UPSCALE P2: bristle rows, snout, ear, tail curl */
+    if(detailOn()&&!flash){ /* UPSCALE P2: bristle rows, snout, ear, tail curl */
       ctx.strokeStyle='rgba(24,16,10,.75)';ctx.lineWidth=1.6*s;
       for(var bbi=0;bbi<10;bbi++){
         ctx.beginPath();ctx.moveTo((-22+bbi*4.6)*s,(-24+((bbi*5)%4))*s-bob*.3);
@@ -30964,7 +31310,7 @@ function drawCritter(e){
     ctx.fillStyle='#e8543f';ctx.beginPath();ctx.arc(x-3*s,flyY-4*s,1.7*s,0,6.29);ctx.arc(x+3*s,flyY-4*s,1.7*s,0,6.29);ctx.fill();
     ctx.fillStyle='#e8e4d0';
     ctx.beginPath();ctx.moveTo(x-2.6*s,flyY+4*s);ctx.lineTo(x-1.4*s,flyY+8*s);ctx.lineTo(x-.4*s,flyY+4*s);ctx.fill();
-    if(quality!=='low'&&!flash){ /* UPSCALE P2: wing finger bones, ears, chest fur */
+    if(detailOn()&&!flash){ /* UPSCALE P2: wing finger bones, ears, chest fur */
       ctx.strokeStyle='rgba(190,170,220,.5)';ctx.lineWidth=1.2*s;
       [-1,1].forEach(function(sd){
         [10,18,26].forEach(function(off){
@@ -30995,7 +31341,7 @@ function drawCritter(e){
     ctx.beginPath();ctx.ellipse(x+15*s,y-26*s-bob,6*s,8*s,0,0,6.29);ctx.fill();
     ctx.fillStyle='rgba(184,233,134,.8)';
     ctx.beginPath();ctx.ellipse(x+15*s,y-29*s-bob,3.4*s,3.6*s,0,0,6.29);ctx.fill();
-    if(quality!=='low'&&!flash){ /* UPSCALE P2: robe folds, hood rim, sloshing gourd */
+    if(detailOn()&&!flash){ /* UPSCALE P2: robe folds, hood rim, sloshing gourd */
       ctx.strokeStyle='rgba(10,14,8,.55)';ctx.lineWidth=1.3*s;
       [-7,-2,4].forEach(function(off){
         ctx.beginPath();ctx.moveTo(x+off*s*.7,y-38*s-bob);
@@ -31009,9 +31355,25 @@ function drawCritter(e){
         ctx.beginPath();ctx.arc(x+15*s,y-16*s-bob,1.5*s,0,6.29);ctx.fill();}
     }
   }else if(e.type==='shieldpawn'){
-    /* pawn frame behind a tower shield: only the carried head peeks out */
+    /* pawn frame behind a tower shield: only the carried head peeks out.
+       Broken shield: shards at his feet, body fully exposed. */
     ctx.fillStyle=flash?'#fff':'#4c4438';
     ctx.beginPath();ctx.ellipse(x,y-24*s-bob,15*s,22*s,0,0,6.29);ctx.fill();
+    if(e.shieldBroken){
+      ctx.fillStyle='#3a3e42';
+      [[-16,2],[-4,6],[9,3],[18,7]].forEach(function(shd){
+        ctx.beginPath();ctx.moveTo(x+(shd[0]-6)*s,y+shd[1]*s);
+        ctx.lineTo(x+shd[0]*s,y+(shd[1]-6)*s);ctx.lineTo(x+(shd[0]+7)*s,y+shd[1]*s);
+        ctx.closePath();ctx.fill();});
+      ctx.fillStyle=flash?'#fff':'#8f8a74';
+      ctx.beginPath();ctx.arc(x,y-52*s-bob,8*s,0,6.29);ctx.fill();
+      ctx.fillStyle='#e8e4d0';
+      ctx.beginPath();ctx.arc(x-2.4*s,y-53*s-bob,1.6*s,0,6.29);
+      ctx.arc(x+3.4*s,y-52.4*s-bob,1.6*s,0,6.29);ctx.fill();
+      ctx.strokeStyle='#5d5044';ctx.lineWidth=3.4*s;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(x+10*s,y-34*s-bob);
+      ctx.lineTo(x+22*s,y-18*s-bob);ctx.stroke(); /* bare spear arm */
+    }else{
     var shx2=x+Math.cos(e.face)*15*s,shy2=y-30*s-bob+Math.sin(e.face)*10*s;
     ctx.save();ctx.translate(shx2,shy2);ctx.rotate(e.face+Math.PI/2);
     ctx.fillStyle=flash?'#fff':'#33373c';
@@ -31029,7 +31391,7 @@ function drawCritter(e){
     ctx.fillStyle='#e8e4d0';
     ctx.beginPath();ctx.arc(x-Math.cos(e.face)*10*s-2.4*s,y-53*s-bob,1.6*s,0,6.29);
     ctx.arc(x-Math.cos(e.face)*10*s+3.4*s,y-52.4*s-bob,1.6*s,0,6.29);ctx.fill();
-    if(quality!=='low'&&!flash){ /* UPSCALE P2: shield scratches, rivets, cloth folds */
+    if(detailOn()&&!flash){ /* UPSCALE P2: shield scratches, rivets, cloth folds */
       ctx.save();ctx.translate(shx2,shy2);ctx.rotate(e.face+Math.PI/2);
       ctx.strokeStyle='rgba(220,228,238,.55)';ctx.lineWidth=1.2*s;
       [[-11,-16,-4,-2],[7,-18,12,-6],[-8,4,-2,14]].forEach(function(sc){
@@ -31038,10 +31400,20 @@ function drawCritter(e){
       [[-14,-19],[14,-19],[-12,8],[12,8]].forEach(function(rv){
         ctx.beginPath();ctx.arc(rv[0]*s,rv[1]*s,1.7*s,0,6.29);ctx.fill();});
       ctx.restore();
+      /* cracks grow as the shield weakens — break feedback you can read */
+      if(e.shieldHp!==undefined&&e.shieldHp<26){
+        ctx.save();ctx.translate(shx2,shy2);ctx.rotate(e.face+Math.PI/2);
+        ctx.strokeStyle='rgba(12,12,14,.9)';ctx.lineWidth=2*s;ctx.lineCap='round';
+        ctx.beginPath();ctx.moveTo(-12*s,-18*s);ctx.lineTo(-3*s,-6*s);ctx.lineTo(-9*s,4*s);
+        if(e.shieldHp<=17){ctx.moveTo(11*s,-16*s);ctx.lineTo(3*s,-4*s);ctx.lineTo(10*s,8*s)}
+        if(e.shieldHp<=9){ctx.moveTo(-14*s,10*s);ctx.lineTo(0,-2*s);ctx.lineTo(14*s,12*s)}
+        ctx.stroke();ctx.restore();
+      }
       ctx.strokeStyle='rgba(10,10,8,.5)';ctx.lineWidth=1.3*s;
       [-8,0,8].forEach(function(off){
         ctx.beginPath();ctx.moveTo(x+off*s*.7,y-40*s-bob);
         ctx.quadraticCurveTo(x+off*s,y-22*s-bob,x+off*1.25*s,y-5*s-bob);ctx.stroke();});
+    }
     }
   }
 }
@@ -31079,7 +31451,7 @@ function drawBoss(e){
     ctx.beginPath();ctx.moveTo(50*s*W*.62,-16*s);ctx.lineTo(54*s*W*.62,-8*s);ctx.lineTo(45*s*W*.62,-13*s);ctx.fill();
     ctx.fillStyle=e.enraged?'#ff5a3d':'#ffb347';
     ctx.beginPath();ctx.arc(42*s*W*.62,-27*s,3.4*s,0,6.29);ctx.fill();
-    if(quality!=='low'&&!flash){ /* UPSCALE P2 boss skin: guard hairs or
+    if(detailOn()&&!flash){ /* UPSCALE P2 boss skin: guard hairs or
        mire warts, scarred snout, breath fog in the cold */
       if(kind==='alpha'){
         ctx.strokeStyle='rgba(215,220,232,.4)';ctx.lineWidth=1.8*s;
@@ -31160,7 +31532,7 @@ function drawBoss(e){
     ctx.strokeStyle='#8b95a1';ctx.lineWidth=9*s;
     ctx.beginPath();ctx.moveTo(ghx,ghy);
     ctx.lineTo(ghx+Math.cos(ga)*92*s,ghy+Math.sin(ga)*86*s-(raised?30*s:0));ctx.stroke();
-    if(quality!=='low'&&!flash){ /* UPSCALE P2: plate seams, cloth tears,
+    if(detailOn()&&!flash){ /* UPSCALE P2: plate seams, cloth tears,
        crown/weed detail, weapon fuller */
       ctx.strokeStyle='rgba(6,6,10,.7)';ctx.lineWidth=2*s;
       [-76,-58,-40].forEach(function(off){
@@ -31204,7 +31576,7 @@ function drawEnemy(e){
   /* SCARY: void aura pooling under every enemy; alerted ones burn red */
   ctx.fillStyle=e.alerted?'rgba(120,10,20,'+(.3+Math.sin(time*6+e.walkPh)*.1)+')':'rgba(16,8,28,.34)';
   ctx.beginPath();ctx.ellipse(x,y+6*s,e.r*1.5*s,e.r*.52*s,0,0,6.29);ctx.fill();
-  if(e.alerted&&quality!=='low'){
+  if(e.alerted&&detailOn()){
     ctx.strokeStyle='rgba(255,60,50,'+(.5+Math.sin(time*7)*.25)+')';ctx.lineWidth=2*s;
     ctx.beginPath();ctx.ellipse(x,y+6*s,e.r*1.34*s,e.r*.46*s,0,0,6.29);ctx.stroke();
     ctx.fillStyle='#ff5040';ctx.font='800 '+Math.max(13,16*s)+'px Manrope,sans-serif';
@@ -31253,7 +31625,7 @@ function drawEnemy(e){
     if(e.tele>0){ctx.fillStyle='#e8e4d0';
       ctx.beginPath();ctx.moveTo(50*s,-8*s);ctx.lineTo(53*s,-1*s);ctx.lineTo(46*s,-6*s);ctx.fill();
       ctx.beginPath();ctx.moveTo(44*s,-7*s);ctx.lineTo(46*s,0);ctx.lineTo(41*s,-5*s);ctx.fill()}
-    if(quality!=='low'&&!flash){ /* UPSCALE P2 wolf skin: guard hairs, belly
+    if(detailOn()&&!flash){ /* UPSCALE P2 wolf skin: guard hairs, belly
        shade, scarred muzzle, ear leather, panting jaw in pursuit */
       ctx.strokeStyle='rgba(210,214,224,.4)';ctx.lineWidth=1.3*s;
       for(var wfi=0;wfi<8;wfi++){var wfx=-22*s+wfi*6.4*s;
@@ -31322,7 +31694,7 @@ function drawEnemy(e){
     ctx.arc(chx+4.6*s,chy-.6*s,1.9*s,0,6.29);ctx.fill();
     ctx.fillStyle='#3d3a30'; /* hanging hair */
     ctx.fillRect(chx-9*s,chy-4*s,4*s,12*s);ctx.fillRect(chx+6*s,chy-6*s,3*s,9*s);
-    if(quality!=='low'&&!flash){ /* UPSCALE P2: stitched cloth, tear threads,
+    if(detailOn()&&!flash){ /* UPSCALE P2: stitched cloth, tear threads,
        hair strands on the carried head, nail marks */
       ctx.strokeStyle='rgba(220,210,180,.5)';ctx.lineWidth=1.1*s;ctx.setLineDash([2.4*s,2.4*s]);
       ctx.beginPath();ctx.moveTo(x-13*s,y-28*s-bob);ctx.lineTo(x+13*s,y-28*s-bob);ctx.stroke();
@@ -31385,7 +31757,7 @@ function drawEnemy(e){
     cg.addColorStop(0,'#8b95a1');cg.addColorStop(1,'#eef3f7');
     ctx.strokeStyle=cg;ctx.lineWidth=7.4*s;
     ctx.beginPath();ctx.moveTo(cgx,cgy);ctx.lineTo(ctx2,cty2);ctx.stroke();
-    if(quality!=='low'&&!flash){ /* UPSCALE P2: plate seams, rivets, plume
+    if(detailOn()&&!flash){ /* UPSCALE P2: plate seams, rivets, plume
        strands swaying, tabard trim, sword fuller — clean, perfect, wrong */
       ctx.strokeStyle='rgba(16,18,24,.65)';ctx.lineWidth=1.5*s;
       [-58,-44,-30].forEach(function(off){
@@ -31478,7 +31850,7 @@ function drawEnemy(e){
     ctx.strokeStyle='rgba(110,69,38,.9)';ctx.lineWidth=2*s; /* rust in the fuller */
     ctx.beginPath();ctx.moveTo(ghx+Math.cos(ga)*8*s,ghy+Math.sin(ga)*7*s);
     ctx.lineTo(ghx+Math.cos(ga)*44*s,ghy+Math.sin(ga)*40*s);ctx.stroke();
-    if(quality!=='low'&&!flash){ /* UPSCALE P2: plate seams, horn ridges,
+    if(detailOn()&&!flash){ /* UPSCALE P2: plate seams, horn ridges,
        banner fold shading, cape tears, sword notches */
       ctx.strokeStyle='rgba(8,8,12,.7)';ctx.lineWidth=1.8*s;
       [-72,-54,-36].forEach(function(off){
@@ -31601,7 +31973,8 @@ function drawLighting(vx,vy,vx2,vy2){
      contrast across the whole scene — the owner's look is CLEAR,
      VIBRANT, FULL CONTRAST, so the tint only breathes at dawn/dusk */
   if(ph.grade>0){ctx.fillStyle=ph.tint+ph.grade*.15+')';ctx.fillRect(0,0,VW,VH)}
-  /* warm glow pass */
+  /* warm glow pass (garnish: shed under auto-degrade, cuts stay) */
+  if(autoDegrade>=2)return;
   ctx.save();ctx.globalCompositeOperation='lighter';
   function glow(x,y,r,c,a){
     var g=ctx.createRadialGradient(x,y,0,x,y,r);
@@ -31852,7 +32225,7 @@ function drawWeatherFx(vx,vy,vx2,vy2){
      drifting with the wind — the old five hard ellipses read as dark
      ovals and vanished past the known lands; these are seamless in
      the frontier and never follow the camera */
-  if(over>.015&&quality!=='low'){
+  if(over>.015&&detailOn()){
     if(!drawWeatherFx._cs){
       var csc=document.createElement('canvas');csc.width=csc.height=256;
       var csg=csc.getContext('2d');
@@ -31885,7 +32258,7 @@ function drawWeatherFx(vx,vy,vx2,vy2){
   }
   /* UPSCALE P3 rain splashes striking the ground, seeded on a world
      grid; storm adds sideways wind streaks through the grass */
-  if((wxState==='rain'||wxState==='storm')&&quality!=='low'){
+  if((wxState==='rain'||wxState==='storm')&&detailOn()){
     var scell=190;
     var sgx0=Math.floor(vx/scell),sgx1=Math.floor(vx2/scell);
     var sgy0=Math.floor(vy/scell),sgy1=Math.floor(vy2/scell);
@@ -31932,7 +32305,7 @@ function drawWeatherFx(vx,vy,vx2,vy2){
     if(isSnow)ctx.fill();else ctx.stroke();
     /* UPSCALE P4: bright heads on rain streaks / glinting snow —
        second cheap pass, same batched path count */
-    if(quality!=='low'){
+    if(detailOn()){
       ctx.strokeStyle='rgba(235,248,255,.75)';ctx.fillStyle='rgba(255,255,255,.95)';
       ctx.lineWidth=1.1;ctx.beginPath();
       for(var j2=0;j2<wxParts.length;j2+=2){var wp2=wxParts[j2];
@@ -31960,17 +32333,21 @@ function syncBars(){
   if(!R)return;
   var godEl=$('rpgGod');
   if(godEl){
-    var godOn=P&&P.godT>0;
-    godEl.style.display=godOn?'block':'none';
-    if(godOn)godEl.textContent='GOD MODE '+Math.ceil(P.godT)+'s';
+    var godTxt=(P&&P.godT>0)?'GOD MODE '+Math.ceil(P.godT)+'s':'';
+    if(syncBars._god!==godTxt){syncBars._god=godTxt;
+      godEl.style.display=godTxt?'block':'none';
+      if(godTxt)godEl.textContent=godTxt;}
   }
   var _dEl=$('rpgDash');
   if(_dEl){var _df=(P&&P.dashCdMax)?clamp(P.dashCd/P.dashCdMax,0,1):0;
-    _dEl.style.setProperty('--cd',_df.toFixed(3));_dEl.classList.toggle('cooling',_df>0)}
+    var _dfs=_df.toFixed(2);
+    if(syncBars._dash!==_dfs){syncBars._dash=_dfs;
+      _dEl.style.setProperty('--cd',_dfs);_dEl.classList.toggle('cooling',_df>0)}}
   var amEl2=$('rpgAmmo');
   if(amEl2){var rg2=wpnCls()==='gun'||wpnCls()==='dart'||wpnCls()==='magic';
-    amEl2.style.display=rg2?'':'none';
-    if(rg2)$('rpgAmmoN').textContent='∞'}
+    if(syncBars._ammo!==rg2){syncBars._ammo=rg2;
+      amEl2.style.display=rg2?'':'none';
+      if(rg2)$('rpgAmmoN').textContent='∞'}}
   bar('rpgHp',R.hp,maxHp(),'HP '+Math.ceil(R.hp)+' / '+maxHp());
   bar('rpgXp',R.xp,xpNeed(),'Lv '+R.level+' · '+R.xp+' / '+xpNeed()+' XP');
   var _xl=$('rpgXpLab');if(_xl)_xl.textContent='EXPERIENCE';
@@ -32005,7 +32382,7 @@ function syncTracker(){
      o.need>1?' <span class="prog">'+o.prog+' / '+o.need+'</span>':'')+
     (R.faction&&R.faction.raidT<45&&factionLevel()>=2&&!R.faction.raidActive?
       ' · <b style="color:#ff9a8a">RAID SOON</b>':'')+'</div>';
-  $('rpgQuestList').innerHTML=html;
+  if(syncTracker._h!==html){syncTracker._h=html;$('rpgQuestList').innerHTML=html}
 }
 
 /* ---------------- RPG2: Bag, shops, NPC chat, fishing ---------------- */
@@ -32079,41 +32456,129 @@ var SHOPS={
     {kind:'weapon',name:'Dragonbreath AK',dmg:11,price:760,rarity:'epic',cls:'gun',elem:'fire'},
     {kind:'weapon',name:'Temple Dartcaster',dmg:5,price:180,rarity:'magic',cls:'dart',elem:'venom'},
     {kind:'potion',name:'Healing Potion',price:22}],
-    buys:['ore','ruinsteel','pelt']}
+    buys:['ore','ruinsteel','pelt']},
+  /* CASTLE MARKET (owner): four stalls at Emberfall Castle south gate.
+     Every vendor buys EVERYTHING (all Bag items, spare weapons,
+     potions, hay) with an unlimited purse. Sell prices stay below
+     buy prices everywhere, so no buy/sell or swap loop prints gold. */
+  castleSmith:{owner:'cSmith',castle:1,stock:[
+    {kind:'weapon',name:'Castle Blade',dmg:4,price:95,rarity:'magic',cls:'sword'},
+    {kind:'weapon',name:'Emberfall Edge',dmg:7,price:210,rarity:'rare',cls:'sword',elem:'fire'},
+    {kind:'weapon',name:'Castle Pike',dmg:6,price:170,rarity:'magic',cls:'spear'},
+    {kind:'weapon',name:'Castle Rifle',dmg:5,price:230,rarity:'magic',cls:'gun'},
+    {kind:'shield',name:'Iron-Bound Shield',mat:'metal',price:110,rarity:'magic'},
+    {kind:'gear',id:'ember_helm',name:'Ember Skullcap',price:90},
+    {kind:'gear',id:'ember_chest',name:'Ember Guard Cuirass',price:160},
+    {kind:'gear',id:'ember_legs',name:'Ember Greaves',price:110},
+    {kind:'gear',id:'ember_boots',name:'Ember Sabatons',price:80}],
+    buys:['pelt','timber','herb','ore','ruinsteel','sunperch','carp','pike','trout','koi','honey','meal','flower']},
+  castlePotions:{owner:'cPotions',castle:1,stock:[
+    {kind:'potion',name:'Healing Potion',price:16},
+    {kind:'item',id:'herb',name:'Ember Herb',price:8},
+    {kind:'item',id:'meal',name:'Field Meal',price:12},
+    {kind:'item',id:'honey',name:'Wild Honey',price:12},
+    {kind:'item',id:'flower',name:'Ember Bloom',price:18}],
+    buys:['pelt','timber','herb','ore','ruinsteel','sunperch','carp','pike','trout','koi','honey','meal','flower']},
+  castleGoods:{owner:'cGoods',castle:1,stock:[
+    {kind:'item',id:'meal',name:'Field Meal',price:14},
+    {kind:'item',id:'honey',name:'Wild Honey',price:12},
+    {kind:'item',id:'timber',name:'Timber',price:10},
+    {kind:'item',id:'ore',name:'Iron Ore',price:16},
+    {kind:'item',id:'pelt',name:'Wolf Pelt',price:18},
+    {kind:'potion',name:'Healing Potion',price:18}],
+    buys:['pelt','timber','herb','ore','ruinsteel','sunperch','carp','pike','trout','koi','honey','meal','flower']},
+  castleSwap:{owner:'cSwap',castle:1,stock:[],
+    buys:['pelt','timber','herb','ore','ruinsteel','sunperch','carp','pike','trout','koi','honey','meal','flower'],
+    swaps:[
+      {give:{hay:5},get:{kind:'item',id:'herb',qty:1},label:'5 Hay \u2192 Ember Herb'},
+      {give:{timber:3},get:{kind:'item',id:'meal',qty:1},label:'3 Timber \u2192 Field Meal'},
+      {give:{herb:3},get:{kind:'potion',qty:1},label:'3 Ember Herbs \u2192 Healing Potion'},
+      {give:{pelt:2},get:{kind:'potion',qty:1},label:'2 Wolf Pelts \u2192 Healing Potion'},
+      {give:{flower:2},get:{kind:'item',id:'honey',qty:1},label:'2 Ember Blooms \u2192 Wild Honey'},
+      {give:{ore:3},get:{kind:'item',id:'ruinsteel',qty:1},label:'3 Iron Ore \u2192 Ruin-Steel'},
+      {give:{trout:1},get:{kind:'potion',qty:2},label:'Ghost Trout \u2192 2 Healing Potions'}]}
 };
-var shopPurses={};
-function shopPurse(id){if(shopPurses[id]===undefined)shopPurses[id]=SHOPS[id].purse;return shopPurses[id]}
+/* Vendors never run out of coin (owner): no purse limit on selling. */
+function swapHave(id){return id==='hay'?R.hay:bagQty(id)}
+function swapCan(sw){
+  for(var k in sw.give)if(swapHave(k)<sw.give[k])return false;
+  return true;
+}
 function openShop(shopId){
   var sh=SHOPS[shopId];if(!sh)return;
+  ensureKeys();ensureGear();
   var owner=NPCS.filter(function(n){return n.id===sh.owner})[0];
   var mod=priceMod(sh.owner,true),smod=priceMod(sh.owner,false);
   var html='<h2>'+(owner?owner.name:'Shop')+'</h2><div class="sub">'+
-    (owner?owner.role:'')+' · Your gold: <b style="color:#ffd76a">'+R.gold+'</b> · Purse: '+shopPurse(shopId)+'g</div>';
-  html+='<h3>BUY</h3>';
-  sh.stock.forEach(function(it,ix){
-    var pr=Math.max(1,Math.round(it.price*mod));
-    var own=it.kind==='weapon'?(ownsWeaponCopy({name:it.name,dmg:it.dmg,rarity:it.rarity||'magic',cls:it.cls||'sword',elem:it.elem||null})?' · already owned — duplicate auto-sells':
-      R.weapon.dmg>=(it.dmg||0)?' · weaker — goes to your Bag':''):
-      it.kind==='shield'?' · shield':'';
-    html+='<div class="rpgItemRow"><div><b>'+it.name+'</b>'+own+'<br><span style="color:#cbbd8f;font-size:12.5px">'+
-      (it.kind==='weapon'?'Weapon +'+it.dmg+' damage':it.kind==='shield'?'Shield ('+it.mat+')':it.kind==='potion'?'Restores health':'Supply')+
-      '</span></div><span class="pr">'+pr+'g</span>'+
-      '<button class="rpgTradeBtn" data-buy="'+ix+'" type="button">Buy</button></div>';
-  });
-  html+='<h3>SELL (from your Bag)</h3>';
+    (owner?owner.role:'')+' · Your gold: <b style="color:#ffd76a">'+R.gold+
+    '</b> · Purse: <b style="color:#9fe8a8">∞ unlimited</b></div>';
+  if(sh.swaps){
+    html+='<h3>SWAP — no gold needed</h3>';
+    sh.swaps.forEach(function(sw,ix){
+      var can=swapCan(sw);
+      var have=Object.keys(sw.give).map(function(k){
+        return (k==='hay'?'Hay':ITEMS[k].name)+' '+swapHave(k)+'/'+sw.give[k]}).join(' · ');
+      html+='<div class="rpgItemRow"><div><b>'+sw.label+'</b><br>'+
+        '<span style="color:#cbbd8f;font-size:12.5px">You have: '+have+'</span></div>'+
+        '<button class="rpgTradeBtn" data-swap="'+ix+'" type="button"'+
+        (can?'':' disabled style="opacity:.4"')+'>Swap</button></div>';
+    });
+    html+='<h3>SWAP A SPARE WEAPON — same damage, new kind</h3>';
+    if(!R.weaponBag.length)
+      html+='<p>No spare weapons in your Bag. Loot or buy one, then trade its kind here.</p>';
+    R.weaponBag.slice(0,8).forEach(function(w,ix){
+      var kinds=[['sword','Sword'],['spear','Spear'],['gun','Gun'],['magic','Staff']]
+        .filter(function(k){return k[0]!==(w.cls||'sword')});
+      html+='<div class="rpgItemRow"><div><b>'+w.name+'</b><br>'+
+        '<span style="color:#cbbd8f;font-size:12.5px">'+wpnLabel(w)+' · '+RARITY[w.rarity].n+'</span></div>'+
+        kinds.map(function(k){
+          return '<button class="rpgTradeBtn" data-wswap="'+ix+':'+k[0]+'" type="button">→ '+k[1]+'</button>'}).join('')+
+        '</div>';
+    });
+    if(R.weaponBag.length>8)
+      html+='<p>Showing 8 spare weapons — sell or equip some to see the rest.</p>';
+  }
+  if(sh.stock.length){
+    html+='<h3>BUY</h3>';
+    sh.stock.forEach(function(it,ix){
+      var pr=Math.max(1,Math.round(it.price*mod));
+      var own=it.kind==='weapon'?(ownsWeaponCopy({name:it.name,dmg:it.dmg,rarity:it.rarity||'magic',cls:it.cls||'sword',elem:it.elem||null})?' · already owned — duplicate auto-sells':
+        R.weapon.dmg>=(it.dmg||0)?' · weaker — goes to your Bag':''):
+        it.kind==='gear'?(R.wardrobe.indexOf(it.id)>=0?' · owned':' · armour DEF +'+GEAR[it.id].def):'';
+      var desc=it.kind==='weapon'?'Weapon +'+it.dmg+' damage · '+(it.cls||'sword'):
+        it.kind==='shield'?'Shield ('+it.mat+') — strong block':
+        it.kind==='gear'?'Armour — wear it from Gear':
+        it.kind==='potion'?'Restores health':'Supply';
+      var ownedGear=it.kind==='gear'&&R.wardrobe.indexOf(it.id)>=0;
+      html+='<div class="rpgItemRow"><div><b>'+it.name+'</b>'+own+'<br><span style="color:#cbbd8f;font-size:12.5px">'+
+        desc+'</span></div><span class="pr">'+pr+'g</span>'+
+        '<button class="rpgTradeBtn" data-buy="'+ix+'" type="button"'+
+        (ownedGear?' disabled style="opacity:.4"':'')+'>'+(ownedGear?'Owned':'Buy')+'</button></div>';
+    });
+  }
+  html+='<h3>SELL — vendor buys everything, unlimited coin</h3>';
   var soldAny=false;
   R.bag.forEach(function(b){
-    if(sh.buys.indexOf(b.id)<0)return;soldAny=true;
-    var it=ITEMS[b.id];if(!it)return;
+    if(sh.buys.indexOf(b.id)<0)return;
+    var it=ITEMS[b.id];if(!it)return;soldAny=true;
     var pr=Math.max(1,Math.round(it.val*.5*smod));
     html+='<div class="rpgItemRow"><div><b>'+it.name+'</b> x'+b.qty+'</div><span class="pr">'+pr+'g each</span>'+
       '<button class="rpgTradeBtn sell" data-sell="'+b.id+'" type="button">Sell 1</button>'+
       '<button class="rpgTradeBtn sell" data-sellall="'+b.id+'" type="button">Sell all</button></div>';
   });
-  if(R.hay>0&&sh.buys.indexOf('timber')>=0){soldAny=true;
+  R.weaponBag.forEach(function(w,ix){soldAny=true;
+    html+='<div class="rpgItemRow"><div><b>'+w.name+'</b><br><span style="color:#cbbd8f;font-size:12.5px">'+
+      wpnLabel(w)+' · spare weapon</span></div><span class="pr">'+weaponSellValue(w)+'g</span>'+
+      '<button class="rpgTradeBtn sell" data-wsell2="'+ix+'" type="button">Sell</button></div>';
+  });
+  if(R.potions>0){soldAny=true;
+    var ppr=Math.max(1,Math.round(6*smod));
+    html+='<div class="rpgItemRow"><div><b>Healing Potion</b> x'+R.potions+'</div><span class="pr">'+ppr+'g each</span>'+
+      '<button class="rpgTradeBtn sell" data-sellpotion="1" type="button">Sell 1</button></div>';}
+  if(R.hay>0){soldAny=true;
     html+='<div class="rpgItemRow"><div><b>Hay</b> x'+R.hay+'</div><span class="pr">1g each</span>'+
       '<button class="rpgTradeBtn sell" data-sellhay="1" type="button">Sell all hay</button></div>'}
-  if(!soldAny)html+='<p>Nothing this shop buys is in your Bag right now.</p>';
+  if(!soldAny)html+='<p>Nothing to sell yet — loot, harvest and hunt, then come back. Your equipped weapon stays yours.</p>';
   html+='<button class="rpgGhost" id="rpgShopClose" type="button">Leave shop</button>';
   $('rpgShop').innerHTML=html;
   $('rpgShopWrap').classList.add('open');
@@ -32123,27 +32588,77 @@ function openShop(shopId){
     b.onclick=function(){sellItem(shopId,b.getAttribute('data-sell'),1)}});
   $('rpgShop').querySelectorAll('[data-sellall]').forEach(function(b){
     b.onclick=function(){sellItem(shopId,b.getAttribute('data-sellall'),9999)}});
+  $('rpgShop').querySelectorAll('[data-swap]').forEach(function(b){
+    b.onclick=function(){doSwap(shopId,parseInt(b.getAttribute('data-swap'),10))}});
+  $('rpgShop').querySelectorAll('[data-wswap]').forEach(function(b){
+    b.onclick=function(){var parts=b.getAttribute('data-wswap').split(':');
+      swapWeaponKind(shopId,parseInt(parts[0],10),parts[1])}});
+  $('rpgShop').querySelectorAll('[data-wsell2]').forEach(function(b){
+    b.onclick=function(){
+      var ix=parseInt(b.getAttribute('data-wsell2'),10),w=R.weaponBag[ix];if(!w)return;
+      R.weaponBag.splice(ix,1);
+      var val=weaponSellValue(w);R.gold+=val;sfx.coin();
+      floater(R.px,R.py-58,'+'+val+' gold','#ffd76a');
+      toast('Sold <b>'+w.name+'</b> · +'+val+' gold','rare');
+      syncHud();saveGame(true);openShop(shopId);}});
+  var sp=$('rpgShop').querySelector('[data-sellpotion]');
+  if(sp)sp.onclick=function(){
+    if(R.potions<=0)return;R.potions--;
+    var gain=Math.max(1,Math.round(6*priceMod(sh.owner,false)));
+    R.gold+=gain;sfx.coin();syncHud();saveGame(true);openShop(shopId)};
   var sh2=$('rpgShop').querySelector('[data-sellhay]');
   if(sh2)sh2.onclick=function(){
-    var n=R.hay,gain=Math.min(n,shopPurse(shopId));
-    R.hay-=gain;R.gold+=gain;shopPurses[shopId]-=gain;sfx.coin();syncHud();saveGame(true);openShop(shopId)};
+    var gain=R.hay;R.hay=0;R.gold+=gain;sfx.coin();
+    floater(R.px,R.py-58,'+'+gain+' gold','#ffd76a');
+    syncHud();saveGame(true);openShop(shopId)};
   $('rpgShopClose').onclick=function(){$('rpgShopWrap').classList.remove('open')};
+}
+function doSwap(shopId,ix){
+  var sh=SHOPS[shopId],sw=sh&&sh.swaps&&sh.swaps[ix];if(!sw)return;
+  if(!swapCan(sw)){toast('Not enough to trade yet','bad');return}
+  for(var k in sw.give){
+    if(k==='hay')R.hay-=sw.give[k];else bagTake(k,sw.give[k]);}
+  var got='';
+  if(sw.get.kind==='potion'){R.potions+=sw.get.qty;got=sw.get.qty+' Healing Potion'+(sw.get.qty>1?'s':'')}
+  else{bagAdd(sw.get.id,sw.get.qty);got=ITEMS[sw.get.id].name}
+  sfx.coin();buzz(16);
+  toast('Swapped — <b>'+got+'</b> is yours','rare');
+  syncHud();saveGame(true);openShop(shopId);
+}
+function swapWeaponKind(shopId,ix,cls){
+  ensureKeys();
+  var w=R.weaponBag[ix];if(!w)return;
+  var names={sword:'Castle Blade',spear:'Castle Pike',gun:'Castle Rifle',magic:'Castle Staff',dart:'Castle Dartcaster'};
+  R.weaponBag.splice(ix,1);
+  var nw={name:names[cls]||'Castle Blade',dmg:w.dmg,rarity:w.rarity,cls:cls,
+    elem:w.elem||null,rate:cls==='gun'?.13:cls==='magic'?.3:cls==='dart'?.16:undefined,
+    dmgMul:undefined};
+  var res=receiveWeapon(nw);
+  if(res!=='sold')toast('Swapped <b>'+w.name+'</b> → <b>'+nw.name+'</b> · '+wpnLabel(nw),'rare');
+  sfx.clang(false);buzz(16);
+  syncHud();saveGame(true);openShop(shopId);
 }
 function buyItem(shopId,ix){
   var sh=SHOPS[shopId],it=sh.stock[ix];if(!it)return;
+  ensureGear();
+  if(it.kind==='gear'&&R.wardrobe.indexOf(it.id)>=0){toast('Already owned — wear it from Gear');return}
   var pr=Math.max(1,Math.round(it.price*priceMod(sh.owner,true)));
   if(R.gold<pr){toast('Not enough gold — that costs '+pr+'g','bad');return}
-  R.gold-=pr;shopPurses[shopId]=shopPurse(shopId)+pr;
+  R.gold-=pr;
   var mem=npcMem(sh.owner);mem.sent=clamp(mem.sent+1,-100,100);
   if(it.kind==='potion'){R.potions++;toast('Bought a Healing Potion')}
   else if(it.kind==='weapon'){
-    var buyRes=receiveWeapon({name:it.name,dmg:it.dmg,rarity:it.rarity||'magic',cls:it.cls||'sword',elem:it.elem||null});
+    var buyRes=receiveWeapon({name:it.name,dmg:it.dmg,rarity:it.rarity||'magic',cls:it.cls||'sword',elem:it.elem||null,rate:it.rate,dmgMul:it.dmgMul});
     if(buyRes==='equipped'){P.ammo=magSize();P.reloadT=0;
       showPrize('NEW WEAPON',it.name,wpnLabel(R.weapon)+' — bought and paid for. It is yours.',RARITY[R.weapon.rarity].c);
       toast('<b>'+it.name+'</b> equipped · '+wpnLabel(R.weapon),'rare')}
   }
   else if(it.kind==='shield'){R.shield={name:it.name,mat:it.mat,rarity:it.rarity||'magic'};
-    toast('<b>'+it.name+'</b> equipped — metal rings true on blocks','rare')}
+    toast('<b>'+it.name+'</b> equipped — strong block, rings true','rare')}
+  else if(it.kind==='gear'){
+    R.wardrobe.push(it.id);R.gear[GEAR[it.id].slot]=it.id;
+    if(R.look)R.look.outfit=null;
+    toast('<b>'+it.name+'</b> bought &amp; equipped · DEF +'+GEAR[it.id].def,'rare')}
   else if(it.kind==='item'){bagAdd(it.id,1);toast('Bought '+it.name)}
   sfx.pickup('magic');syncHud();saveGame(true);openShop(shopId);
 }
@@ -32151,9 +32666,8 @@ function sellItem(shopId,itemId,n){
   var sh=SHOPS[shopId],it=ITEMS[itemId];if(!it)return;
   var have=bagQty(itemId);if(have<=0)return;
   var pr=Math.max(1,Math.round(it.val*.5*priceMod(sh.owner,false)));
-  var count=Math.min(n,have,Math.floor(shopPurse(shopId)/pr));
-  if(count<=0){toast('The purse here is empty — try another shop','bad');return}
-  bagTake(itemId,count);R.gold+=count*pr;shopPurses[shopId]-=count*pr;
+  var count=Math.min(n,have); /* unlimited purse: vendor always pays */
+  bagTake(itemId,count);R.gold+=count*pr;
   sfx.coin();floater(R.px,R.py-58,'+'+(count*pr)+' gold','#ffd76a');
   syncHud();saveGame(true);openShop(shopId);
 }
@@ -32167,7 +32681,7 @@ function openBag(){
   html+='<div class="rpgItemRow"><div><b>'+R.weapon.name+'</b> (equipped)<br><span style="color:#cbbd8f;font-size:12.5px">Weapon +'+R.weapon.dmg+' damage · '+RARITY[R.weapon.rarity].n+'</span></div></div>';
   html+='<div class="rpgItemRow"><div><b>'+(R.shield?R.shield.name:'Oak Heater Shield')+'</b> (equipped)<br><span style="color:#cbbd8f;font-size:12.5px">Shield · '+(R.shield?R.shield.mat:'wood')+'</span></div></div>';
   html+='<div class="rpgItemRow"><div><b>Healing Potions</b> x'+R.potions+'</div><span class="pr">Q / Potion button</span></div>';
-  html+='<div class="rpgItemRow"><div><b>Hay</b> x'+R.hay+'</div><span class="pr">Sell at the smithy</span></div>';
+  html+='<div class="rpgItemRow"><div><b>Hay</b> x'+R.hay+'</div><span class="pr">Sell at any shop</span></div>';
   html+='<div class="rpgTabs">'+tabs.map(function(tb){
     return '<button class="rpgTab'+(bagTab===tb?' on':'')+'" data-tab="'+tb+'" type="button">'+tb+'</button>'}).join('')+'</div>';
   var shown=0;
@@ -32221,7 +32735,7 @@ var PERSONA={
     greet:['Well now — a blade, a shield, and pockets I hope are heavy.','Back again? The sunset today: four gold, if I stocked it.'],
     rumour:['They say Captain Vex tolls the Millfort road double since the Warden woke.','A wolf pack denning in the tall grass, north field. Pelts fetch fair coin, mind.'],
     danger:'The north field is wolf country and the ruin road runs past Hollow Pawns. Cut the grass first — fight in the open, never in the stalks.',
-    work:'I buy pelts, timber, herbs, ore and good fish. My purse refills at dawn — sell early, sell often.',
+    work:'I buy pelts, timber, herbs, ore and good fish — and spare weapons, potions and hay. My purse never empties.',
     place:'Pawnbrook is small, but every road out of it leads somewhere worth bleeding for.',
     weather:'Weather turns, prices turn with it. Stock up before a storm, traveller.',
     lore:'The Queen took my brother caravan for her tax. Everything I sell, I sell spiteful and fair.'},
@@ -32366,7 +32880,7 @@ function openChat(id){
   chatPush('npc',greet);
   var chips=[['Rumours','rumour'],['The road ahead','danger'],['Your work','work'],['This place','place'],['Weather','weather']];
   var chipHtml=chips.map(function(c){return '<button class="rpgChip" data-topic="'+c[1]+'" type="button">'+c[0]+'</button>'}).join('');
-  if(n.shop)chipHtml+='<button class="rpgChip shop" id="rpgChipShop" type="button">Open shop — buy & sell</button>';
+  if(n.shop)chipHtml+='<button class="rpgChip shop" id="rpgChipShop" type="button">'+(n.shop==='castleSwap'?'Open swaps — trade & sell':'Open shop — buy & sell')+'</button>';
   if(id==='fen')chipHtml+='<button class="rpgChip shop" id="rpgChipFish" type="button">Fish from the dock</button>';
   $('rpgChips').innerHTML=chipHtml;
   $('rpgChips').querySelectorAll('[data-topic]').forEach(function(b){
@@ -32617,7 +33131,7 @@ function openPause(){
       '<b>Dungeon \u00b7 '+d.name+'</b><br>'+d.sub+' \u2014 warden: '+d.warden+
       '<br><span class="rw">Chest: weapon \u00b7 gold \u00b7 potion \u00b7 ruin-steel \u00b7 +2 Laurels</span></div>';
   });
-  html+='<h3>PLACES</h3><p style="text-align:left">Every building has <b>rooms inside</b> — stand at a door, tap <b>Enter</b>. Shut doors are solid; tap to open/close. <b>Emberfall Castle</b> (north of village): keep, courtyard, <b>battle arena</b>, flower gardens — <b>pick flowers</b> with Talk or a slash. The <b>Night Keep</b> in the Hollow Deep is theirs. <b>Churches</b> heal the soul; <b>abandoned churches/towns</b> bite back. <b>Brickhaven</b> and <b>Concrete Flats</b> are new city districts. Ammo is <b>∞</b>.</p>';
+  html+='<h3>PLACES</h3><p style="text-align:left">Every building has <b>rooms inside</b> — stand at a door, tap <b>Enter</b>. Shut doors are solid; tap to open/close. <b>Emberfall Castle</b> (north of village): <b>shops at the south gate</b> — SMITH, POTIONS, GOODS, SWAP. Every vendor buys everything (items, spare weapons, potions, hay) with <b>unlimited coin</b>; swap goods and weapon kinds at the SWAP stall. Keep, courtyard, <b>battle arena</b>, flower gardens — <b>pick flowers</b> with Talk or a slash. The <b>Night Keep</b> in the Hollow Deep is theirs. <b>Churches</b> heal the soul; <b>abandoned churches/towns</b> bite back. <b>Brickhaven</b> and <b>Concrete Flats</b> are new city districts. Ammo is <b>∞</b>.</p>';
   html+='</details><details class="acc" data-cat="hud"><summary>Controls / HUD</summary>';
   html+=hudRowsHtml();
   html+='<h3>HOW TO FIGHT</h3><p><b>Left thumb</b> joystick moves · <b>Slash</b> trims grass, bursts hay, smashes barrels, crates &amp; fences · hold <b>Block</b> to guard — free, no stamina — tap it the instant a blow lands to <b>parry</b> — next slash ×2 · <b>Dash</b> through danger · <b>Potion</b> heals · <b>Talk</b> appears near Bram.<br>'+
@@ -32912,7 +33426,7 @@ function buildTick(dt){
       if(bp.dead||(bp.kind!=='pwall'&&bp.kind!=='pshelter'))continue;
       var rr=e.r+bp.r+12;
       if(dist2(e.x,e.y,bp.x,bp.y)<rr*rr){
-        bp.hp-=e.dmg*dt*1.15;bp.shake=.25;
+        bp.hp-=e.dmg*dt*1.15;markShake(bp);
         if(Math.random()<dt*4)burst(bp.x,bp.y-24,3,['#8a683e','#6f5230'],150,.4,3);
         if(bp.hp<=0&&!bp.dead){
           bp.dead=true;
@@ -33034,6 +33548,8 @@ function drawRpgMap(cvEl,mode){
         g.beginPath();g.arc(MX(cx),MY(cy),17,0,6.29);g.stroke();
         g.fillStyle='#ff8fab';g.font='900 11px Georgia,serif';g.textAlign='center';
         g.fillText('\u273f',MX(430),MY(1140)+4); /* castle gardens */
+        g.fillStyle='#9fe8a8';g.font='800 9px Manrope,sans-serif';
+        g.fillText('SHOPS',MX(430),MY(1196)+3); /* castle market stalls */
         g.fillStyle='#fff3c4';g.font='800 9px Manrope,sans-serif';
         g.fillText('ARENA',MX(CASTLE.arena.x),MY(CASTLE.arena.y)+3);}
       g.fillStyle='#ffd76a';g.font='900 '+(big?20:13)+'px Georgia,serif';g.textAlign='center';
@@ -33254,22 +33770,17 @@ function frame(ts){
      Frame-time EMA (alpha .15) is judged every 300ms: over ~19ms steps the
      render scale down hard, under ~11.5ms for 3s earns a step back up.
      Contrast/colour never change — only pixel count. */
-  frame._msEMA=lerp(frame._msEMA||16.7,realDt*1000,.15);
-  if(ts-(frame._dynT||0)>300){frame._dynT=ts;
-    if(frame._msEMA>19&&dynScale>.5){
-      dynScale=Math.max(.5,Math.round((dynScale-(frame._msEMA>26?.25:.15))*100)/100);
-      autoDegrade=dynScale<.72?2:1;frame._upT=0;resize();
-    }else if(frame._msEMA<11.5&&dynScale<1){
-      frame._upT=(frame._upT||0)+300;
-      if(frame._upT>=3000){frame._upT=0;
-        dynScale=Math.min(1,Math.round((dynScale+.08)*100)/100);
+  frame._msEMA=lerp(frame._msEMA||16.7,realDt*1000,.2);
+  if(ts-(frame._dynT||0)>200){frame._dynT=ts;
+    if(frame._msEMA>18&&dynScale>.45){
+      dynScale=Math.max(.45,Math.round((dynScale-(frame._msEMA>25?.3:.18))*100)/100);
+      autoDegrade=dynScale<.75?2:1;frame._upT=0;resize();
+    }else if(frame._msEMA<11&&dynScale<1){
+      frame._upT=(frame._upT||0)+200;
+      if(frame._upT>=2400){frame._upT=0;
+        dynScale=Math.min(1,Math.round((dynScale+.07)*100)/100);
         autoDegrade=dynScale<.85?1:0;resize();}
     }else frame._upT=0;
-  }
-  if(quality==='medium'){
-    if(fpsEMA<45&&autoDegrade<2)autoDegrade++;
-    else if(fpsEMA>57&&autoDegrade>0&&((ts/4000)|0)!==frame._lastUp){
-      frame._lastUp=(ts/4000)|0;autoDegrade--}
   }
   var dt=rawDt;
   if(hitstop>0){hitstop-=rawDt;dt=rawDt*.08}
@@ -33588,7 +34099,7 @@ window.__rpg={open:openRpg,close:closeRpg,
       d.open=was;return{id:d.id,shutBlocked:shut,openFree:openFree,wasOpen:was};}
     var keep=CASTLE.keep;
     var castleNpcs=NPCS.filter(function(n){
-      return ['arenaMaster','gardener','guardCap'].indexOf(n.id)>=0;})
+      return ['arenaMaster','gardener','guardCap','cSmith','cPotions','cGoods','cSwap'].indexOf(n.id)>=0;})
       .map(function(n){return{id:n.id,x:n.x,y:n.y,shop:n.shop||null,
         insideSolidHouse:HOUSES.some(function(h){
           return n.x>h.x&&n.x<h.x+h.w&&n.y>h.y+30&&n.y<h.y+h.h;})};});
@@ -33611,11 +34122,25 @@ window.__rpg={open:openRpg,close:closeRpg,
         fourRooms:def.iw>=1150},
       inInterior:!!(dungeon&&dungeon.def.interior),
       godT:P?P.godT:0,godIndoors:!!(dungeon&&P&&P.godT>0),
-      mapMark:'Emberfall Castle (gold rook + ring, arena + gardens on big map)'};
+      shops:props.filter(function(p){return p.kind==='stall'}).map(function(p){
+        var sh=SHOPS[p.shopId];
+        return{sign:p.sign,x:p.x,y:p.y,shop:p.shopId,
+          stock:sh.stock.length,swaps:sh.swaps?sh.swaps.length:0,
+          buysAll:sh.buys.length>=13,unlimitedPurse:true,
+          vendor:(NPCS.filter(function(n){return n.id===sh.owner})[0]||{}).name};}),
+      friendly:VILLAGERS.map(function(v){return{name:v.name,x:Math.round(v.x),y:Math.round(v.y),
+        moving:!!v.moving,wait:+(v._wait||0).toFixed(1),
+        target:v._tx!==undefined?[Math.round(v._tx),Math.round(v._ty)]:null,
+        insideSolidHouse:HOUSES.some(function(h){
+          return v.x>h.x&&v.x<h.x+h.w&&v.y>h.y+30&&v.y<h.y+h.h;})};}),
+      shieldPawns:enemies.filter(function(e){return e.type==='shieldpawn'&&!e.dead}).length,
+      mapMark:'Emberfall Castle (gold rook + ring, SHOPS at gate, arena + gardens)'};
   },
   startArena:startArena,
   perf:function(){return{fps:Math.round(fpsEMA),ms:+(frame._msEMA||0).toFixed(1),
-    dynScale:dynScale,quality:quality,dpr:+DPR.toFixed(2),
+    dynScale:dynScale,quality:quality,dpr:+DPR.toFixed(2),isPhone:IS_PHONE,
+    detail:detailOn(),props:props.length,enemies:enemies.length,
+    particles:particles.length,
     canvas:cv?cv.width+'x'+cv.height:null,autoDegrade:autoDegrade}}};
 })();
 </script>
