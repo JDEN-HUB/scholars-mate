@@ -13,34 +13,19 @@
   a.btn:hover,button:hover{background:#3a2d1e}
   input{background:#1d1712;color:#f3e9d2;border:1px solid #8a6d3b;padding:14px;font-size:18px;
     border-radius:6px;text-transform:uppercase;width:150px;text-align:center;letter-spacing:.2em}
-  #status{margin-top:16px;min-height:24px;color:#cbb27a}
 </style></head><body>
   <h1>SCHOLAR'S MATE</h1>
   <p>A chess kingdom hack-and-slash. Hold the lanes, raise your walls,
      break the Black Queen's guard — and trap the King in his own castle.</p>
-  <div class="row"><a class="btn" href="/game.html">Play Solo</a></div>
+  <div class="row"><a class="btn" href="/game.html">Play Solo</a>
+  <a class="btn" href="/game.html?mode=host">Host Co-op</a></div>
   <div class="row">
-    <button id="hostBtn">Host Co-op</button>
     <input id="joinCode" maxlength="6" placeholder="CODE" autocomplete="off">
     <button id="joinBtn">Join Friend</button>
   </div>
-  <div id="status"></div>
-<script src="/signaling.js"></script>
 <script>
-  const status = document.getElementById('status');
-  document.getElementById('hostBtn').onclick = async () => {
-    const seed = Math.random().toString(36).slice(2, 10).toUpperCase();
-    const { code } = await ScholarsSignal.createRoom({ seed });
-    status.textContent = 'Room code: ' + code + ' — send it to your friend. Waiting…';
-    ScholarsSignal.on('guest-joined', () => {
-      location.href = '/game.html?mode=host&code=' + code + '&seed=' + seed;
-    });
-  };
-  document.getElementById('joinBtn').onclick = async () => {
+  document.getElementById('joinBtn').onclick = () => {
     const code = document.getElementById('joinCode').value.trim().toUpperCase();
-    try {
-      const { seed } = await ScholarsSignal.joinRoom(code, {});
-      location.href = '/game.html?mode=guest&code=' + code + '&seed=' + seed;
-    } catch (e) { status.textContent = 'Could not join: ' + e.message; }
+    if (code) location.href = '/game.html?mode=guest&code=' + encodeURIComponent(code);
   };
 </script></body></html>

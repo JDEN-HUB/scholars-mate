@@ -91,6 +91,25 @@
   .big{background:linear-gradient(180deg,#e8c15a,#b98a2e);border:2px solid #f7df9a;color:#2a1e05;font-size:20px;font-weight:bold;letter-spacing:.08em;font-variant:small-caps;padding:12px 44px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.55)}
   .big:hover{filter:brightness(1.08)}
   .ghost{background:rgba(30,38,26,.9);border:2px solid #5a6647;color:#f3ead2;font-size:16px;padding:10px 26px;border-radius:10px;font-variant:small-caps;letter-spacing:.06em}
+  /* co-op (Phase 2b): host/join panel, room code, HUD chip */
+  #coopPanel{max-width:640px;margin:14px auto 2px;padding:12px 14px;border:1.5px solid rgba(232,193,90,.55);border-radius:12px;background:linear-gradient(165deg,rgba(24,32,20,.94),rgba(10,14,8,.96));color:#f3ead2}
+  #coopPanel h3{margin:0 0 2px;font-variant:small-caps;letter-spacing:.07em;color:#ffe9a8;font-size:19px}
+  #coopPanel p{margin:2px 0 10px;font-size:13px;line-height:1.45;color:#d8cba4}
+  .coopRow{display:flex;gap:10px;justify-content:center;align-items:stretch;flex-wrap:wrap}
+  .coopBtn{background:linear-gradient(180deg,#3d5a34,#24381e);border:2px solid #9fe8a8;color:#eaffea;font-size:17px;font-weight:bold;padding:11px 22px;border-radius:10px;font-variant:small-caps;letter-spacing:.06em;cursor:pointer;min-height:50px}
+  .coopBtn:hover{filter:brightness(1.15)} .coopBtn:disabled{opacity:.45;cursor:wait}
+  #joinCodeInput{width:132px;text-align:center;font-size:20px;font-weight:800;letter-spacing:.28em;text-transform:uppercase;background:#10160d;color:#ffe9a8;border:2px solid #8a6d3b;border-radius:10px;padding:8px 6px 8px 12px}
+  #coopStatus{margin-top:9px;font-size:13.5px;color:#cbbd8f;min-height:19px}
+  #coopStatus.bad{color:#ff9a9a} #coopStatus.good{color:#9fe8a8}
+  #coopCodeBox{display:none;margin-top:10px;padding:10px;border:1.5px dashed rgba(232,193,90,.7);border-radius:10px;background:rgba(232,193,90,.08)}
+  #coopCodeBox.show{display:block}
+  #coopCodeBig{font-size:clamp(34px,9vw,52px);font-weight:900;letter-spacing:.3em;color:#ffe9a8;line-height:1.1;text-shadow:0 3px 0 #6b5320,0 6px 18px rgba(0,0,0,.7);user-select:all}
+  #coopSeedLine{font-size:13px;color:#d8cba4;margin:2px 0 8px}
+  #coopChip{position:fixed;z-index:16;top:calc(8px + var(--safeT,0px));left:50%;transform:translateX(-50%);padding:5px 14px;border-radius:999px;background:rgba(12,17,10,.86);border:1.5px solid rgba(159,232,168,.75);color:#eaffea;font-size:12.5px;font-weight:800;letter-spacing:.04em;pointer-events:none;white-space:nowrap}
+  #coopChip.hidden{display:none!important}
+  #chatLog .cm.friend{color:#bfe8ff} #chatLog .cm.friend .who{color:#7fc4ff}
+  #pauseCoop{justify-content:center;align-items:center;gap:10px}
+  #pauseCoopLab{color:#9fe8a8;font-weight:800;font-size:14px}
   .how{max-width:700px;margin:16px auto 0;font-size:13.5px;line-height:1.65;color:#e6dcba;text-shadow:0 1px 6px rgba(0,0,0,.9)}
   .how b{color:#f7ecd0}
   kbd{background:#222b1e;border:1px solid #5a6647;border-bottom-width:3px;border-radius:5px;padding:0 6px;font-family:inherit;font-size:12px}
@@ -697,12 +716,13 @@
   <button id="btnFs" type="button" aria-label="Toggle fullscreen" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
 </div>
 <div id="fsToast" class="hidden" role="status" aria-live="polite"></div>
+<div id="coopChip" class="hidden" aria-live="polite"></div>
 
 <div class="overlay" id="menu">
   <div class="panel">
     <h1>Scholar's Mate</h1>
     <p class="sub">A chess kingdom hack-and-slash</p>
-    <p class="buildVer"><span id="buildVer">v2026.12.20-buildcoc</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.20-coop</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <p class="story">You are White's champion — but not alone. Your <b>three hero companions</b> fight beside you with the same piece-pattern brains as the enemy, and <b>creep waves march three lanes</b> between the castles, clashing under <b>towers, barracks, shrines and gates</b> that both teams attack and defend. Black fields far more pieces than you; your team holds the lanes, <i>you</i> tip them. Capture districts for buffs, destroy his barracks, and bring down <b>both guard towers and the Black Queen</b> to break the King's shield and gate — then checkmate the King — and don't let your own castle fall.</p>
     <details class="acc" id="idAcc"><summary>Name &amp; world seed</summary>
@@ -736,6 +756,22 @@
     </div>
     </details>
     <button class="big" id="startBtn">Begin the Campaign</button>
+    <div id="coopPanel">
+      <h3>Co-op — two champions, one kingdom</h3>
+      <p><b>Host</b> and send your friend the room code, or enter their code to <b>join</b> as a hero companion with your name and piece above. Same seed, same kingdom — the host's board is the real one.</p>
+      <div class="coopRow">
+        <button class="coopBtn" id="hostCoopBtn" type="button">Host Co-op</button>
+        <input id="joinCodeInput" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Friend's room code">
+        <button class="coopBtn" id="joinCoopBtn" type="button">Join Friend</button>
+      </div>
+      <div id="coopCodeBox">
+        <div style="font-size:12px;letter-spacing:.18em;color:#cbbd8f">ROOM CODE — SEND THIS TO YOUR FRIEND</div>
+        <div id="coopCodeBig">------</div>
+        <div id="coopSeedLine"></div>
+        <button class="coopBtn" id="coopCopyBtn" type="button" style="min-height:44px;font-size:15px">Copy code</button>
+      </div>
+      <div id="coopStatus" aria-live="polite"></div>
+    </div>
     <details class="acc" id="menuGfxAcc"><summary>Graphics</summary>
     <div class="qrow"><span>Graphics</span>
       <button class="qbtn qsel" data-q="high">High · shaders</button>
@@ -746,10 +782,10 @@
     </details>
     <p id="rotateHint">↻ Landscape gives you the widest view of the board.<button id="rotateOk">Got it</button></p>
     <details class="acc" id="howAcc"><summary>How to play</summary>
-    <p id="touchHow"><b>Left thumb</b> moves (joystick appears where it lands) · <b>Slash</b> hold to attack — you auto-face the nearest enemy · <b>Dash</b> has 2 charges — the middle of the dash is invincible (En Passant), the tail can be hit; <b>CHECK</b> docks above Slash when the ultimate is ready · <b>Orders</b> opens Team stance (Follow / Push / Defend), Ping (then tap the board), Build, and Recall (channels home) · tap the <b>minimap</b>, the <b>Bishop</b>, or <b>Chat</b> (type orders like “push mid”) for more. In <b>Build</b>, drag anywhere on the board — the ghost floats above your thumb — then Confirm. Gold ground is claimed and buildable; on unclaimed land plant a <b>Forward Banner</b> (Support tab) to claim it first. Resources ride the objective tracker — slash <b>trees</b> for Timber, <b>rocks and enemy structures</b> for Marble, raid <b>village buildings</b> for all three (districts and carts pay on top); the objective tracker (top-left) always shows what to do next, the King-shield checklist, and an arrow to the target — tap it for detail. Tap <b>Chat</b> to type orders to the Bishop and he commands your heroes. The board sits in a <b>4× outer kingdom</b>: cobbled <b>King's Roads</b> run 35% faster, <b>wayshrines</b> carry you around the ring (stand at one, Orders → <b>Recall</b>), and tapping the expanded <b>minimap</b> flips Kingdom/Board views. <b>Pinch</b> two fingers on the empty board to zoom — your joystick, Slash and build ghost keep working through it · tap <b>Fullscreen</b> (menu, pause, or the corners button beside Pause) to take the whole screen. The <b>river is bridge-only</b> — no wading, dashing or leaping across; bridges show as pale ticks on the minimap, and bishops shoot over the water. The <b>Bishop gives quests</b> (gold tracker under NOW) plus side bounties — the <b>edge arrow</b> points to your current objective with distance in squares. Enemies, elites, war chests and quest rewards drop <b>weapons</b> (sword / axe / spear / bow, Common to Legendary): walk up, compare stats, tap <b>Take</b> to swap — your old weapon drops at your feet. Name + world seed live on the menu.</p>
+    <p id="touchHow"><b>Left thumb</b> moves (joystick appears where it lands) · <b>Slash</b> hold to attack — you auto-face the nearest enemy · <b>Dash</b> has 2 charges — the middle of the dash is invincible (En Passant), the tail can be hit; <b>CHECK</b> docks above Slash when the ultimate is ready · <b>Orders</b> opens Team stance (Follow / Push / Defend), Ping (then tap the board), Build, and Recall (channels home) · tap the <b>minimap</b>, the <b>Bishop</b>, or <b>Chat</b> (type orders like “push mid”) for more. In <b>Build</b>, drag anywhere on the board — the ghost floats above your thumb — then Confirm. Gold ground is claimed and buildable; on unclaimed land plant a <b>Forward Banner</b> (Support tab) to claim it first. Resources ride the objective tracker — slash <b>trees</b> for Timber, <b>rocks and enemy structures</b> for Marble, raid <b>village buildings</b> for all three (districts and carts pay on top); the objective tracker (top-left) always shows what to do next, the King-shield checklist, and an arrow to the target — tap it for detail. Tap <b>Chat</b> to type orders to the Bishop and he commands your heroes. The board sits in a <b>4× outer kingdom</b>: cobbled <b>King's Roads</b> run 35% faster, <b>wayshrines</b> carry you around the ring (stand at one, Orders → <b>Recall</b>), and tapping the expanded <b>minimap</b> flips Kingdom/Board views. <b>Pinch</b> two fingers on the empty board to zoom — your joystick, Slash and build ghost keep working through it · tap <b>Fullscreen</b> (menu, pause, or the corners button beside Pause) to take the whole screen. The <b>river is bridge-only</b> — no wading, dashing or leaping across; bridges show as pale ticks on the minimap, and bishops shoot over the water. The <b>Bishop gives quests</b> (gold tracker under NOW) plus side bounties — the <b>edge arrow</b> points to your current objective with distance in squares. Enemies, elites, war chests and quest rewards drop <b>weapons</b> (sword / axe / spear / bow, Common to Legendary): walk up, compare stats, tap <b>Take</b> to swap — your old weapon drops at your feet. Name + world seed live on the menu. <b>Co-op:</b> Host Co-op gives a room code — your friend enters it under Join Friend and drops in as a hero companion; friend chat lives in Chat (tap Bishop to switch channels).</p>
     </details>
     <p class="how"><b>Move</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> &nbsp; <b>Aim</b> mouse &nbsp; <b>Slash</b> hold left mouse &nbsp; <b>Dash</b> <kbd>Space</kbd> (2 charges, i-frames mid-dash) &nbsp; <b>CHECK ult</b> <kbd>V</kbd> &nbsp; <b>Recall</b> <kbd>T</kbd> &nbsp; <b>Abilities</b> <kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd><kbd>F</kbd> &nbsp; <b>Team stance</b> <kbd>C</kbd> (Follow / Push / Defend) &nbsp; <b>Build</b> <kbd>B</kbd> (edit mode: drag to pan, tap buildings to move/upgrade/sell, walls paint in L-shapes and connect — everything builds instantly, no wait times; DONE exits) &nbsp; <b>Emergency barricade</b> <kbd>X</kbd> &nbsp; <b>Ping team</b> <kbd>Alt</kbd>+click &nbsp; <b>Pause</b> <kbd>P</kbd> &nbsp; <b>Mute</b> <kbd>M</kbd> &nbsp; <b>Bishop</b> <kbd>Shift</kbd>+<kbd>B</kbd> &nbsp; <b>Graphics</b> <kbd>G</kbd><br>
-    Every black piece fights the way it moves: knights leap in an <b>L</b>, bishops snipe on <b>diagonals</b>, rooks charge down <b>ranks and files</b>. Watch the telegraphs, dash through the gaps, and don't get surrounded. Towers shred heroes who dive without creeps — push with your wave. <b>Defense:</b> Marble/Timber/Tribute fund walls, chess-geometry towers and traps on claimed (gold) ground — to claim new land, plant a <b>Forward Banner</b> (Build → Support) in unclaimed ground — the claim is instant, build inside the gold ring right away — banners are unlimited (each extra costs more, and banners past the second draw Tribute upkeep), but Black hunts your banners and plants their own to reclaim land, so claimed ground is always contestable; captured districts claim their ground too — slash <b>trees</b> for Timber, <b>rocks and enemy structures</b> for Marble, raid <b>village buildings</b> for all three; captured districts and carts deliver income on top, and raiders hunt the carts. Black answers with a Siege Director — Probe at 5:30, Siege at 9:00, Night Assault at 13:00, forecast 75s ahead. Turtling starves. If you fall, you respawn at the White fountain; if the White Castle falls, the run is over. On touch: left thumb moves, buttons slash and dash. <b>The kingdom:</b> the 8×8 board sits inside a 4× outer ring — ring districts, keeps and elite dens wait beyond the gold rim. <b>King's Roads</b> (the cobbled grid) carry you 35% faster; <b>wayshrines</b> channel you around the ring with <kbd>T</kbd>. <kbd>N</kbd> flips the minimap between Kingdom and Board. The <b>river is bridge-only</b> — no wading, dashing or leaping across for anyone; bridges show as pale ticks on the minimap, and bishops shoot over the water. Your <b>name</b> and <b>world seed</b> are set on the menu — same seed, same kingdom, ready to share. <b>Quests:</b> the Bishop's chain plus side bounties ride the tracker (top-left); the <b>edge arrow</b> points to the current objective with distance, and hides when it is on screen. <b>Weapons</b> drop from enemies, elites, war chests and quest rewards — sword / axe / spear / bow, Common to Legendary with effects; walk up and press <kbd>E</kbd> to compare and swap (your old weapon drops at your feet).</p>
+    Every black piece fights the way it moves: knights leap in an <b>L</b>, bishops snipe on <b>diagonals</b>, rooks charge down <b>ranks and files</b>. Watch the telegraphs, dash through the gaps, and don't get surrounded. Towers shred heroes who dive without creeps — push with your wave. <b>Defense:</b> Marble/Timber/Tribute fund walls, chess-geometry towers and traps on claimed (gold) ground — to claim new land, plant a <b>Forward Banner</b> (Build → Support) in unclaimed ground — the claim is instant, build inside the gold ring right away — banners are unlimited (each extra costs more, and banners past the second draw Tribute upkeep), but Black hunts your banners and plants their own to reclaim land, so claimed ground is always contestable; captured districts claim their ground too — slash <b>trees</b> for Timber, <b>rocks and enemy structures</b> for Marble, raid <b>village buildings</b> for all three; captured districts and carts deliver income on top, and raiders hunt the carts. Black answers with a Siege Director — Probe at 5:30, Siege at 9:00, Night Assault at 13:00, forecast 75s ahead. Turtling starves. If you fall, you respawn at the White fountain; if the White Castle falls, the run is over. On touch: left thumb moves, buttons slash and dash. <b>The kingdom:</b> the 8×8 board sits inside a 4× outer ring — ring districts, keeps and elite dens wait beyond the gold rim. <b>King's Roads</b> (the cobbled grid) carry you 35% faster; <b>wayshrines</b> channel you around the ring with <kbd>T</kbd>. <kbd>N</kbd> flips the minimap between Kingdom and Board. The <b>river is bridge-only</b> — no wading, dashing or leaping across for anyone; bridges show as pale ticks on the minimap, and bishops shoot over the water. Your <b>name</b> and <b>world seed</b> are set on the menu — same seed, same kingdom, ready to share. <b>Quests:</b> the Bishop's chain plus side bounties ride the tracker (top-left); the <b>edge arrow</b> points to the current objective with distance, and hides when it is on screen. <b>Weapons</b> drop from enemies, elites, war chests and quest rewards — sword / axe / spear / bow, Common to Legendary with effects; walk up and press <kbd>E</kbd> to compare and swap (your old weapon drops at your feet). <b>Co-op:</b> Host Co-op on the menu makes a room code; your friend joins with it and plays a hero companion on your board — Enter opens chat, Bishop/Friend toggles the channel.</p>
   </div>
 </div>
 
@@ -772,6 +808,9 @@
       <button class="big" id="resumeBtn">Resume</button>
       <button class="ghost" id="quitBtn">Abandon Run</button>
     </div>
+    <div class="row" id="pauseCoop"><span id="pauseCoopLab">Solo</span>
+      <button class="ghost" id="pauseHostBtn" type="button">Host Co-op</button>
+      <button class="ghost hidden" id="pauseCoopOffBtn" type="button">Leave co-op</button></div>
     <div class="row fsPauseRow"><button class="fsBtn" id="pauseFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div class="qrow"><span>Graphics</span>
       <button class="qbtn qsel" data-q="high">High · shaders</button>
@@ -823,7 +862,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.20-buildcoc</p>
+    <p class="buildVer" id="pauseVer">v2026.12.20-coop</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -1588,7 +1627,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.20-buildcoc';
+var BUILD_VER='v2026.12.20-coop';
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -3496,7 +3535,9 @@ function floaterAgg(key,x,y,amount,color){ /* damage numbers aggregate per unit 
   if(floaters.length>=48)floaters.splice(0,1);
   floaters.push({x:x,y:y,text:Math.round(amount),color:color,t:0,big:false,key:key,amt:amount});
 }
-function showBanner(text,sub){banner={text:text,sub:sub||'',t:0};}
+function showBanner(text,sub){banner={text:text,sub:sub||'',t:0};
+  if(typeof NET!=='undefined'&&NET.role==='host'&&NET.connected&&!NET._mute)
+    coopSendRel({t:'banner',text:String(text).slice(0,90),sub:String(sub||'').slice(0,160)});}
 
 function predictedPos(lead,foe){
   foe=foe||P;
@@ -3730,6 +3771,7 @@ function gainXP(n){ /* GOLD earned only: kills, districts, defenses, objectives.
   }
 }
 function requestPromotion(){
+  if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected){coopSendAct('promo',{});return;}
   if(state!=='playing'||!P||P.dead||pendingDraft>0)return;
   if(xp<xpNeed){floater(P.x,P.y-80,Math.floor(xp)+' / '+xpNeed+' gold','#ffd76a',true);return;}
   if(runTime-lastDraftT<90){floater(P.x,P.y-80,'Promotion in '+Math.ceil(90-(runTime-lastDraftT))+'s','#ffd76a',true);return;}
@@ -4153,6 +4195,7 @@ function harvBar(x,y,w,frac){
 }
 
 function doSlash(fromBuffer){
+  if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected){coopGuestSlash();return;}
   if(P.dead||state!=='playing')return;
   if(P.recalling)cancelRecall('moved');
   if(P.slashWindup)return; /* windup already committed; holding attack re-fires on recovery */
@@ -4221,6 +4264,7 @@ function executeSlash(w){
     var _n=performance.now();if(_n-lastSlashHaptic>90){lastSlashHaptic=_n;buzz(finisher?22:10);}}
 }
 function doDash(fromBuffer){
+  if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected){coopGuestDash();return;}
   if(P.dead||state!=='playing')return;
   if(P.leap||P.dashT>0){if(!fromBuffer)bufferAction('dash');return;}
   if(P.hitStunT>.10){if(!fromBuffer)bufferAction('dash');return;} /* hit-stun cancels after 120ms */
@@ -4240,6 +4284,7 @@ function doDash(fromBuffer){
 }
 
 function useAbility(slot,fromBuffer){
+  if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected){coopGuestAbility(slot);return;}
   var ab=P.abilities[slot];
   if(!ab||P.dead||state!=='playing')return;
   if(ab.cd>0||P.leap){if(!fromBuffer)bufferAction('ability',slot);return;}
@@ -5099,6 +5144,11 @@ function envClock(){
   return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;
 }
 function setPing(x,y){
+  if(typeof NET!=='undefined'&&NET.connected&&!NET._mute){
+    if(NET.role==='guest'){coopSendAct('ping',{x:Math.round(x),y:Math.round(y)});
+      floater(x,y-50,'Ping sent to host','#9fe8a8',true);ping.arming=false;return;}
+    coopSendRel({t:'ping',x:Math.round(x),y:Math.round(y),who:playerDisplayName()});
+  }
   if(riverBlocked(x,y)){var _pb=nearestBridge(x,y);
     if(dist(x,y,_pb[0],_pb[1])<340){x=_pb[0];y=_pb[1];}
     else{var _pp2=riverSafePoint(x,y);x=_pp2.x;y=_pp2.y;}} /* pings land on a bridge or bank */
@@ -5788,13 +5838,16 @@ function updateWaves(dt){
   laneWaveT-=dt;
   if(laneWaveT<=0){laneWaveT=runTime<240?60:runTime<480?50:45;spawnWave();} /* waves 60->50->45s */
 }
-function setTeamStance(next){if(typeof TUT!=='undefined'&&TUT.active)TUT.stanceSeen=true;
+function setTeamStance(next){
+  if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected&&!NET._mute){coopSendAct('stance',{mode:next});return;}
+  if(typeof TUT!=='undefined'&&TUT.active)TUT.stanceSeen=true;
   teamStance=next;syncTeamBtn();
   var label={follow:'Follow — heroes stay with you',push:'Push — heroes take a lane',defend:'Defend — heroes guard our buildings'}[next];
   if(P)floater(P.x,P.y-78,'Team: '+label,'#9fe8a8',true);
   allies.forEach(function(a){if(a.role==='hero')a.think=0;});
 }
 function cycleTeamStance(){
+  if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected){coopSendAct('stance',{mode:'cycle'});return;}
   setTeamStance(teamStance==='follow'?'push':teamStance==='push'?'defend':'follow');
 }
 function syncTeamBtn(){
@@ -5865,7 +5918,7 @@ function damageFoeFrom(attacker,foe,amount,dirX,dirY,knock){
   else damageEnemy(foe,amount,dirX,dirY,knock,attacker);
 }
 function damageAlly(a,amount,dirX,dirY,knock,attacker){
-  if(a.dead)return;
+  if(a.dead||a._iframes>0)return;
   if(attacker&&(attacker.isPlayer||attacker.role==='hero')&&a.role==='hero')
     queryUnits(a.x,a.y,520).forEach(function(u){
       if(u.team==='white'&&u.role==='creep'&&!u.dead)u.foe=attacker;});
@@ -6620,6 +6673,8 @@ function drawTutMarker(vx,vy){
 /* ---------- command chat: type orders, the Bishop commands the whole team ---------- */
 var CHAT={open:false,mode:'bishop',log:[],unread:0};
 function chatLog(who,text,cls){
+  if(typeof NET!=='undefined'&&NET.role==='host'&&NET.connected&&!NET._mute&&who==='Bishop')
+    coopSendRel({t:'chat',who:'Bishop',text:String(text).slice(0,220),cls:''});
   CHAT.log.push({who:who,text:text,cls:cls||''});
   if(CHAT.log.length>60)CHAT.log.shift();
   var el=document.getElementById('chatLog');if(!el)return;
@@ -6651,7 +6706,7 @@ function chatOpen(open){
 function heroesOrder(x,y,foe){
   setPing(x,y);
   allies.forEach(function(a){
-    if(a.role!=='hero'||a.dead)return;
+    if(a.role!=='hero'||a.dead||a._remote)return;
     a.think=0;
     if(foe&&foeValid(foe))a.foe=foe;
   });
@@ -6797,10 +6852,12 @@ function chatSend(){
   audio();
   chatLog(playerDisplayName(),text,'me');
   if(CHAT.mode==='friend'){
-    chatLog('','Friend chat relays when co-op is connected (Phase 2b). Solo, the Bishop still takes orders — switch to Bishop mode.','sys');
+    if(typeof NET!=='undefined'&&NET.connected)coopSendRel({t:'chat',text:text.slice(0,140),cls:'friend'});
+    else chatLog('','No friend connected yet — Host Co-op or Join Friend on the menu, then this channel talks to them. Solo, the Bishop still takes orders.','sys');
     return;
   }
-  bishopExecute(text);
+  if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected)coopSendAct('order',{text:text.slice(0,140)});
+  else bishopExecute(text);
   if(PHONE)chatOpen(false); /* one order, back to the fight: telegraphs stay clear */
 }
 function chatInit(){
@@ -6813,7 +6870,7 @@ function chatInit(){
     CHAT.mode=CHAT.mode==='bishop'?'friend':'bishop';
     this.textContent=CHAT.mode==='bishop'?'Bishop':'Friend';
     chatLog('',CHAT.mode==='bishop'?'Bishop command channel. Type an order for the whole team.'
-      :'Friend channel — relays to your co-op partner when connected.','sys');
+      :(typeof NET!=='undefined'&&NET.connected?'Friend channel — talking to '+(NET.peerName||'your friend')+'.':'Friend channel — host or join a co-op game and this talks to your friend.'),'sys');
   };
   var inp=document.getElementById('chatInput');
   if(window.visualViewport&&!window._vvWired){window._vvWired=true;
@@ -6830,8 +6887,12 @@ function chatInit(){
   chips.forEach(function(c){
     var b=document.createElement('button');b.type='button';b.className='chatChip';b.textContent=c;
     b.onclick=function(){audio();chatLog(playerDisplayName(),c,'me');
-      if(CHAT.mode==='friend'){chatLog('','Friend chat relays when co-op is connected.','sys');return;}
-      bishopExecute(c);if(PHONE)chatOpen(false);};
+      if(CHAT.mode==='friend'){
+        if(typeof NET!=='undefined'&&NET.connected)coopSendRel({t:'chat',text:c,cls:'friend'});
+        else chatLog('','No friend connected yet — host or join from the menu first.','sys');
+        return;}
+      if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected)coopSendAct('order',{text:c});
+      else bishopExecute(c);if(PHONE)chatOpen(false);};
     chipBox.appendChild(b);
   });
   chatLog('Bishop','Command channel open. Type an order — push mid, defend castle, attack queen — and I will move the whole team.');
@@ -6900,6 +6961,8 @@ function gameOver(won,reason){
   if(DEF){DEF.buildMode=false;defCloseRadial();defHideOccupy();defSyncUI();}
 }
 function startGame(){
+  if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected){coopSendAct('again',{});return;}
+  if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connecting)coopDisconnect('solo');
   audio();
   var nameEl=document.getElementById('nameInput');
   if(nameEl){
@@ -6936,11 +6999,13 @@ function startGame(){
   advEl.onclick=function(){if(!PHONE)advEl.classList.remove('compact');};
   showBanner('a1 \u2192 h8',(charName?charName+' marches. ':'')+(wantTut?'Calm opening. Follow the gold ring — the Bishop teaches as you play.':'Three lanes, a 4\u00d7 kingdom. Queen, towers, King.')+' Seed '+worldSeedCode+'.');
   if(DEF){DEF.buildMode=false;defSyncUI();}
+  if(typeof NET!=='undefined'&&NET.role==='host'&&NET.connected)coopHostSendWelcome(true);
   setTimeout(function(){if(state==='playing'&&!TUT.active&&typeof sayAdvisor==='function')sayAdvisor('<b>Defense update:</b> '+(PHONE?'tap the hammer':'press <b>B</b>')+' to build on claimed (gold) ground — to claim new land, plant a <b>Forward Banner</b> (Support tab) in unclaimed ground. Need resources? Slash <b>trees</b> for Timber, <b>rocks and enemy structures</b> for Marble, raid <b>village buildings</b> for all three — districts and carts pay on top. The Probe comes at <b>5:30</b>.','info','def_intro',30,true);},6500);
 }
 
 var _audioTickAcc=0;
 function update(dt){
+  if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected){coopGuestTick(dt);return;}
   runTime+=dt;
   updateEnvironment(dt);
   pathBudget=PHONE?(quality==='high'?6:3):14;
@@ -6988,7 +7053,8 @@ function update(dt){
       }
       return;
     }
-    updateUnit(a,dt);
+    if(a._remote&&typeof NET!=='undefined'&&NET.connected)coopRemoteHero(a,dt);
+    else updateUnit(a,dt);
   });
   compactInPlace(allies,function(a){return !a.dead||a.role==='hero';});
   enemies.forEach(function(e){updateUnit(e,dt);});
@@ -11384,6 +11450,7 @@ function comebackTick(dt){
   }
 }
 function startRecall(){
+  if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected){coopGuestRecall();return;}
   if(!P||P.dead||P.recalling||state!=='playing')return;
   var wi=nearWayshrine();
   if(wi!==null){
@@ -11406,6 +11473,7 @@ function cancelRecall(why){
   floater(P.x,P.y-80,'Recall interrupted'+(why?' — '+why:''),'#ff8a8a');
 }
 function useUlt(fromBuffer){
+  if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected){coopGuestUlt();return;}
   if(!P||P.dead||state!=='playing')return;
   if(P.checkUlt<100){if(!fromBuffer)bufferAction('ult');return;}
   if(P.leap){if(!fromBuffer)bufferAction('ult');return;}
@@ -14582,6 +14650,8 @@ function defInitUI(){
   document.body.appendChild(pill);
 }
 function defToggleBuild(force){
+  if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected&&force!==false){
+    showBanner('THE HOST BUILDS','Ask in friend chat — walls rise on the host\u2019s board.');return;}
   if(!DEF)return;
   if(state!=='playing'&&force!==false)return;
   var was=DEF.buildMode;
@@ -16819,6 +16889,7 @@ document.getElementById('startBtn').onclick=startGame;
 document.getElementById('beginBar').onclick=startGame;
 document.getElementById('againBtn').onclick=startGame;
 document.getElementById('classBtn').onclick=function(){
+  if(typeof NET!=='undefined'&&NET.role)coopDisconnect('menu');
   document.getElementById('endOv').classList.add('hidden');
   document.getElementById('menu').classList.remove('hidden');
   state='menu';newRun(selClass);showAdvisor(false);
@@ -16829,6 +16900,7 @@ document.getElementById('resumeBtn').onclick=function(){
   showAdvisor(true);
 };
 document.getElementById('quitBtn').onclick=function(){
+  if(typeof NET!=='undefined'&&NET.role)coopDisconnect('menu');
   document.getElementById('pauseOv').classList.add('hidden');
   document.getElementById('menu').classList.remove('hidden');
   document.getElementById('touchUI').classList.add('hidden');
@@ -17839,6 +17911,1344 @@ function questSheetHtml(){
     '. Enemies, elites, chests and quests drop weapons — walk up and '+(PHONE?'tap Take':'press E')+' to swap.</div>';
 }
 
+/* ================= CO-OP (Phase 2b): host-authoritative 2P over WebRTC =================
+   Signaling: room codes via the site server (wss://scholars-mate.onrender.com/signal,
+   same-origin /signal when served from there).
+   Gameplay is peer-to-peer: guest inputs -> host, host snapshots -> guest.
+   The guest plays a companion hero slot (own name + class); the host sim is truth.
+   No signaling / no peer = graceful solo, exactly as before. */
+/*COOP-BEGIN*/
+var NET={role:null,connecting:false,connected:false,dcOpen:false,code:'',seed:'',ws:null,pc:null,
+  rel:null,fast:null,peerName:'',peerCls:'',slotId:-1,hostCls:'',hostName:'',guestName:'',guestCls:'',
+  seq:0,lastSeq:-1,snapT:0,metaT:0,keyT:0,inputT:0,rttT:0,rtt:0,lastSnapAt:0,lastInputAt:0,
+  input:{mx:0,my:0,aim:0,slash:0},lastSent:{},known:{},removedSinceKey:[],structSent:{},
+  fallenSent:{},interp:{},auth:null,iceQueue:[],remoteDesc:false,_mute:false,entered:false,
+  reconnectTries:0,reconnectTimer:null,intentional:false,chatTimes:[],hostState:'',_stBanner:'',
+  pendingSnap:null,signalUrl:'',_wsWait:null,_joinTimer:null,_sigRetries:0};
+var COOP_TYPES=['pawn','knight','bishop','rook','queen','king'];
+var COOP_ROLES=['hero','creep','camp','defender','boss','wave','siege','titan','decoy','cart'];
+function coopNow(){return performance.now()/1000;}
+function coopEl(id){return document.getElementById(id);}
+function coopStatus(msg,kind){
+  var el=coopEl('coopStatus');if(el){el.textContent=msg||'';el.className=kind||'';}
+  coopSyncUI();
+}
+function coopSyncUI(){
+  var box=coopEl('coopCodeBox'),big=coopEl('coopCodeBig'),seed=coopEl('coopSeedLine');
+  if(box)box.classList.toggle('show',!!(NET.role==='host'&&NET.code));
+  if(big&&NET.code)big.textContent=NET.code;
+  if(seed&&NET.code)seed.textContent='World seed '+(worldSeedCode||NET.seed||'')+' — your friend joins this exact kingdom.';
+  var chip=coopEl('coopChip');
+  if(chip){
+    var show=!!NET.role&&(NET.connected||NET.connecting||NET.code);
+    chip.classList.toggle('hidden',!show||state==='menu');
+    if(show){
+      var txt=NET.connected?('Co-op '+NET.code+' · '+(NET.peerName||'friend')+(NET.rtt?' · '+Math.round(NET.rtt)+'ms':''))
+        :NET.role==='host'?('Co-op '+NET.code+' · waiting for friend…')
+        :('Co-op '+NET.code+' · connecting…');
+      if(chip.textContent!==txt)chip.textContent=txt;
+    }
+  }
+  var lab=coopEl('pauseCoopLab'),off=coopEl('pauseCoopOffBtn'),host=coopEl('pauseHostBtn');
+  if(lab)lab.textContent=NET.connected?('Co-op '+NET.code+' with '+(NET.peerName||'friend'))
+    :NET.role==='host'&&NET.code?('Hosting '+NET.code+' — waiting for friend')
+    :NET.role==='guest'?'Joining co-op…':'Solo';
+  if(off)off.classList.toggle('hidden',!NET.role);
+  if(host)host.classList.toggle('hidden',!!NET.role);
+  var hb=coopEl('hostCoopBtn'),jb=coopEl('joinCoopBtn');
+  if(hb)hb.disabled=!!(NET.connecting||(NET.role==='host'&&NET.code));
+  if(jb)jb.disabled=!!NET.connecting;
+}
+function coopSignalUrl(){
+  if(NET.signalUrl)return NET.signalUrl; /* internal only — never from the URL */
+  var h=location.hostname;
+  if(h==='scholars-mate.onrender.com'||h==='localhost'||h==='127.0.0.1')
+    return (location.protocol==='https:'?'wss://':'ws://')+location.host+'/signal';
+  return 'wss://scholars-mate.onrender.com/signal';
+}
+function coopSendSignal(obj){
+  if(NET.ws&&NET.ws.readyState===1){try{NET.ws.send(JSON.stringify(obj));return true;}catch(e){}}
+  return false;
+}
+function coopConnectSignal(onReady,onFail){
+  if(NET.ws&&NET.ws.readyState===1){onReady();return;}
+  if(NET.ws&&NET.ws.readyState===0){NET._wsWait={ok:onReady,fail:onFail};return;}
+  var ws;
+  try{ws=new WebSocket(coopSignalUrl());}catch(e){onFail('Signaling unreachable — solo still works.');return;}
+  NET.ws=ws;NET._wsWait={ok:onReady,fail:onFail};
+  var to=setTimeout(function(){
+    if(NET._wsWait&&NET.ws===ws){NET._wsWait=null;try{ws.close();}catch(e){}
+      onFail('Signaling timed out — check connection, or Play Solo.');}
+  },9000);
+  ws.onopen=function(){clearTimeout(to);
+    if(NET._wsWait){var w=NET._wsWait;NET._wsWait=null;w.ok();}};
+  ws.onmessage=function(ev){
+    var m;try{m=JSON.parse(ev.data);}catch(e){return;}
+    coopOnSignal(m);
+  };
+  ws.onerror=function(){/* close handler reports */};
+  ws.onclose=function(){
+    clearTimeout(to);
+    if(NET.ws===ws)NET.ws=null;
+    if(NET._wsWait){var w=NET._wsWait;NET._wsWait=null;
+      w.fail('Signaling unreachable — solo still works.');return;}
+    coopOnSignalClosed();
+  };
+}
+function coopOnSignalClosed(){
+  if(!NET.role||NET.intentional)return;
+  if(NET.role==='host'){
+    /* room dies with the host socket: re-create and hand the guest the new code over the data channel */
+    coopStatus('Signaling dropped — refreshing room code…','bad');
+    setTimeout(function(){
+      if(NET.role!=='host'||NET.intentional)return;
+      coopConnectSignal(function(){
+        coopSendSignal({type:'create',seed:worldSeedCode||NET.seed,name:playerDisplayName()});
+      },function(){coopStatus('Signaling unreachable. '+(NET.connected?'Your co-op game continues peer-to-peer.':'Play Solo, or try Host again.'),'bad');});
+    },1500);
+  }else if(NET.role==='guest'&&NET.connecting&&!NET.connected){
+    coopGuestRetryOrFail('Connection to signaling lost.');
+  }
+  /* guest + connected: data channel lives on; signaling only matters for reconnect */
+}
+function coopOnSignal(m){
+  if(m.type==='created'){
+    var old=NET.code;NET.code=m.code;NET.seed=m.seed||NET.seed;NET.connecting=false;
+    coopStatus(NET.connected?('Room code refreshed: '+m.code)
+      :('Room '+m.code+' open — send the code to your friend. You can play now; they drop in as your hero companion.'),'good');
+    if(NET.connected&&old&&old!==m.code)coopSendRel({t:'newcode',code:m.code});
+    coopSyncUI();return;
+  }
+  if(m.type==='joined'){
+    NET.code=m.code;NET.seed=m.seed||NET.seed;NET.hostName=m.hostName||'';
+    coopStatus('Room found — connecting to '+(NET.hostName||'your friend')+'…','good');
+    coopSyncUI();return;
+  }
+  if(m.type==='guest-joined'){
+    NET.peerName=coopCleanPeerName(m.guestName)||NET.peerName;
+    coopStatus((NET.peerName||'Your friend')+' is joining — opening the peer connection…','good');
+    coopHostOffer();return;
+  }
+  if(m.type==='offer'&&NET.role==='guest'){coopGuestAnswer(m.data);return;}
+  if(m.type==='answer'&&NET.role==='host'&&NET.pc){
+    NET.pc.setRemoteDescription(new RTCSessionDescription(m.data)).then(function(){
+      NET.remoteDesc=true;coopFlushIce();
+    }).catch(function(){});return;
+  }
+  if(m.type==='ice'&&m.data){
+    if(NET.pc&&NET.remoteDesc)NET.pc.addIceCandidate(new RTCIceCandidate(m.data)).catch(function(){});
+    else NET.iceQueue.push(m.data);
+    return;
+  }
+  if(m.type==='peer-left'){
+    if(NET.role==='host'){
+      coopStatus('Friend left the room — their hero is AI-controlled again. Code '+NET.code+' still works for a rejoin.','bad');
+      if(!NET.dcOpen)coopResetPeer();
+    }
+    return;
+  }
+  if(m.type==='room-expired'){
+    coopStatus('Room expired — host again for a fresh code.','bad');
+    if(NET.role==='host'&&!NET.connected){NET.code='';coopSyncUI();}
+    return;
+  }
+  if(m.type==='error'){
+    var msgs={'room-not-found':'No room with that code — check the 6 letters and try again.',
+      'room-full':'That room already has a guest.','rate-limited':'Too many tries — wait a minute.',
+      'peer-not-connected':'Friend not in the room yet.','not-in-room':'Not in a room — host or join first.'};
+    var msg=msgs[m.error]||('Signaling error: '+m.error);
+    if(NET.role==='guest'&&NET.connecting&&!NET.connected){coopGuestRetryOrFail(msg);return;}
+    coopStatus(msg,'bad');
+  }
+}
+function coopCleanPeerName(n){
+  var c=cleanName(String(n||'').slice(0,24));
+  return c.ok&&c.name?c.name:'';
+}
+function coopFlushIce(){
+  if(!NET.pc)return;
+  NET.iceQueue.forEach(function(c){NET.pc.addIceCandidate(new RTCIceCandidate(c)).catch(function(){});});
+  NET.iceQueue=[];
+}
+function coopNewPeer(){
+  coopResetPeer(true);
+  var pc=new RTCPeerConnection({iceServers:[
+    {urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},
+    {urls:'stun:stun.cloudflare.com:3478'}]});
+  NET.pc=pc;NET.remoteDesc=false;NET.iceQueue=[];
+  pc.onicecandidate=function(ev){
+    if(ev.candidate)coopSendSignal({type:'ice',data:ev.candidate.toJSON?ev.candidate.toJSON():ev.candidate});
+  };
+  pc.onconnectionstatechange=function(){
+    if(NET.pc!==pc)return;
+    if(pc.connectionState==='failed'||pc.connectionState==='closed')coopPeerDown('peer connection '+pc.connectionState);
+    else if(pc.connectionState==='disconnected'){
+      setTimeout(function(){if(NET.pc===pc&&pc.connectionState==='disconnected')coopPeerDown('peer connection lost');},6000);
+    }
+  };
+  if(NET.role==='guest'){
+    pc.ondatachannel=function(ev){coopWireChannel(ev.channel);};
+  }
+  return pc;
+}
+function coopWireChannel(ch){
+  if(ch.label==='fast')NET.fast=ch;else NET.rel=ch;
+  ch.onopen=function(){
+    if(ch.label!=='rel')return;
+    NET.dcOpen=true;
+    if(NET.role==='guest'){
+      coopSendRel({t:'hello',name:NET.guestName,cls:NET.guestCls,ver:BUILD_VER});
+      coopStatus('Connected — stepping onto the host\u2019s board…','good');
+    }
+    coopSyncUI();
+  };
+  ch.onclose=function(){if(ch.label==='rel')coopPeerDown('data channel closed');};
+  ch.onmessage=function(ev){
+    var m;try{m=JSON.parse(ev.data);}catch(e){return;}
+    coopOnMessage(m,ch.label);
+  };
+}
+function coopResetPeer(keepRole){
+  if(NET.rel){try{NET.rel.onclose=null;NET.rel.close();}catch(e){}NET.rel=null;}
+  if(NET.fast){try{NET.fast.onclose=null;NET.fast.close();}catch(e){}NET.fast=null;}
+  if(NET.pc){try{NET.pc.onconnectionstatechange=null;NET.pc.close();}catch(e){}NET.pc=null;}
+  NET.dcOpen=false;NET.remoteDesc=false;NET.iceQueue=[];
+  if(!keepRole)NET.connected=false;
+}
+function coopHostOffer(){
+  var pc=coopNewPeer();
+  coopWireChannel(pc.createDataChannel('rel',{ordered:true}));
+  coopWireChannel(pc.createDataChannel('fast',{ordered:false,maxRetransmits:0}));
+  pc.createOffer().then(function(o){return pc.setLocalDescription(o);}).then(function(){
+    coopSendSignal({type:'offer',data:pc.localDescription});
+  }).catch(function(){coopStatus('Could not start peer connection — friend can rejoin with the code.','bad');});
+}
+function coopGuestAnswer(offer){
+  var pc=coopNewPeer();
+  pc.setRemoteDescription(new RTCSessionDescription(offer)).then(function(){
+    NET.remoteDesc=true;coopFlushIce();
+    return pc.createAnswer();
+  }).then(function(a){return pc.setLocalDescription(a);}).then(function(){
+    coopSendSignal({type:'answer',data:pc.localDescription});
+  }).catch(function(){coopGuestRetryOrFail('Peer connection failed (NAT?). Try the same Wi-Fi, a hotspot, or Play Solo.');});
+}
+function coopSendRel(obj){
+  if(NET.rel&&NET.rel.readyState==='open'){
+    try{NET.rel.send(JSON.stringify(obj));return true;}catch(e){}
+  }
+  return false;
+}
+function coopSendFast(obj){
+  var ch=(NET.fast&&NET.fast.readyState==='open')?NET.fast:NET.rel;
+  if(ch&&ch.readyState==='open'){
+    if(ch.bufferedAmount>262144)return false; /* never let snapshots pile up behind a slow link */
+    try{ch.send(JSON.stringify(obj));return true;}catch(e){}
+  }
+  return false;
+}
+function coopSendAct(a,extra){
+  var o={t:'act',a:a};if(extra)for(var k in extra)o[k]=extra[k];
+  return coopSendRel(o);
+}
+
+/* ---------- host / join / leave ---------- */
+function coopReadMenuIdentity(){
+  var nameEl=coopEl('nameInput'),seedEl=coopEl('seedInput');
+  var cn=cleanName(nameEl?nameEl.value:'');
+  return {name:cn.ok&&cn.name?cn.name:playerDisplayName(selClass),
+    seed:seedEl&&seedEl.value.trim()?seedEl.value.trim().toUpperCase():(worldSeedCode||rollSeedCode())};
+}
+function coopHostStart(){
+  audio();
+  if(NET.role==='host'&&NET.code){coopStatus('Already hosting — room code '+NET.code+'.','good');coopSyncUI();return;}
+  if(NET.role)coopDisconnect('switch');
+  var id=coopReadMenuIdentity();
+  NET.role='host';NET.intentional=false;NET.connecting=true;NET.seed=id.seed;NET.reconnectTries=0;
+  coopStatus('Opening room…');coopSyncUI();
+  coopConnectSignal(function(){
+    if(NET.role!=='host')return;
+    coopSendSignal({type:'create',seed:id.seed,name:id.name});
+    /* room code arrives in coopOnSignal('created'); start the campaign meanwhile */
+    setTimeout(function(){
+      if(NET.role!=='host')return;
+      if(state==='menu')startGame();
+      if(NET.code)showBanner('CO-OP ROOM '+NET.code,'Send the code to your friend — they join as your hero companion. Seed '+worldSeedCode+'.');
+      coopSyncUI();
+    },350);
+  },function(msg){
+    NET.connecting=false;NET.role=null;
+    coopStatus(msg+' Host needs the site signaling server; solo is unaffected.','bad');coopSyncUI();
+  });
+}
+function coopJoinStart(code){
+  audio();
+  code=String(code||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==6){coopStatus('Enter the 6-character room code your friend sent you.','bad');return;}
+  if(NET.role&&NET.role!=='guest')coopDisconnect('switch');
+  var id=coopReadMenuIdentity();
+  NET.role='guest';NET.intentional=false;NET.connecting=true;NET.code=code;
+  NET.guestName=id.name;NET.guestCls=selClass;NET.entered=false;
+  coopStatus('Joining room '+code+' as '+id.name+' the '+CLASSES[selClass].name+'…');coopSyncUI();
+  clearTimeout(NET._joinTimer);
+  NET._joinTimer=setTimeout(function(){
+    if(NET.role==='guest'&&NET.connecting&&!NET.connected)
+      coopGuestRetryOrFail('Join timed out — is your friend still hosting room '+code+'?');
+  },25000);
+  coopConnectSignal(function(){
+    if(NET.role!=='guest')return;
+    coopSendSignal({type:'join',code:code,name:id.name});
+  },function(msg){coopGuestRetryOrFail(msg);});
+}
+function coopGuestRetryOrFail(msg){
+  if(NET.role!=='guest'||NET.intentional)return;
+  clearTimeout(NET._joinTimer);
+  if(NET.entered&&NET.reconnectTries<10){
+    NET.reconnectTries++;NET.connecting=true;NET.connected=false;
+    coopStatus('Connection dropped — rejoining room '+NET.code+' (try '+NET.reconnectTries+')…','bad');
+    showBanner('CONNECTION LOST','Rejoining '+NET.code+' — your hero fights on under AI until you are back.');
+    coopResetPeer(true);
+    if(NET.ws){try{NET.ws.close();}catch(e){}NET.ws=null;}
+    clearTimeout(NET.reconnectTimer);
+    NET.reconnectTimer=setTimeout(function(){
+      if(NET.role!=='guest'||NET.intentional)return;
+      coopConnectSignal(function(){
+        coopSendSignal({type:'join',code:NET.code,name:NET.guestName});
+      },function(m2){coopGuestRetryOrFail(m2);});
+    },1600);
+    coopSyncUI();return;
+  }
+  NET.connecting=false;
+  var wasEntered=NET.entered;
+  coopDisconnect('failed');
+  coopStatus(msg+(wasEntered?'':' You can Play Solo instead.'),'bad');
+  if(wasEntered&&state!=='menu'){
+    document.getElementById('menu').classList.remove('hidden');
+    document.getElementById('touchUI').classList.add('hidden');
+    state='menu';newRun(selClass);showAdvisor(false);
+    showBanner('CO-OP ENDED',msg);
+  }
+  coopSyncUI();
+}
+function coopPeerDown(why){
+  if(!NET.role||NET.intentional)return;
+  if(NET.role==='host'){
+    var was=NET.connected;
+    NET.connected=false;coopResetPeer(true);
+    coopAiTakeover();
+    if(was){
+      showBanner('FRIEND DISCONNECTED',(NET.peerName||'Their hero')+' is AI-controlled now. Room '+NET.code+' stays open — they can rejoin with the same code.');
+      chatLog('','Friend disconnected — hero handed to AI. Room '+NET.code+' still open for rejoin.','sys');
+    }
+    coopStatus('Waiting for friend — room code '+NET.code+'.','bad');coopSyncUI();
+  }else{
+    if(NET.connected||NET.entered)coopGuestRetryOrFail('Peer connection lost ('+why+').');
+    else coopGuestRetryOrFail('Could not connect peer-to-peer (NAT?). Try the same Wi-Fi, a hotspot, or Play Solo.');
+  }
+}
+function coopDisconnect(reason){
+  var wasRole=NET.role,wasConnected=NET.connected;
+  NET.intentional=true;
+  if(wasConnected)coopSendRel({t:'bye',reason:reason||'left'});
+  if(wasRole==='host')coopAiTakeover();
+  clearTimeout(NET._joinTimer);clearTimeout(NET.reconnectTimer);
+  coopResetPeer(false);
+  if(NET.ws){try{NET.ws.onclose=null;NET.ws.close();}catch(e){}NET.ws=null;}
+  NET.role=null;NET.connecting=false;NET.connected=false;NET.entered=false;
+  NET.code='';NET.peerName='';NET.slotId=-1;NET.interp={};NET.auth=null;NET.rtt=0;
+  NET.intentional=false;
+  if(reason!=='switch')coopStatus(wasRole?'Co-op closed — solo from here.':'');
+  coopSyncUI();
+}
+function coopAiTakeover(){
+  allies.forEach(function(a){
+    if(a._remote){
+      a._remote=false;a.think=0;a.state='pursue';a.path=null;
+      var names={queen:'The White Queen',knight:'Ser Knight',bishop:'Brother Bishop',rook:'Old Rook'};
+      if(names[a.type])a.name=names[a.type];
+    }
+  });
+  NET.slotId=-1;
+}
+/* host: give the guest a companion hero slot with their name + class */
+function coopAssignSlot(name,cls){
+  var heroes=allies.filter(function(a){return a.role==='hero';});
+  if(!heroes.length)return null;
+  var slot=heroes.filter(function(a){return a.type===cls;})[0]||heroes[0];
+  var hs=HERO_STATS[cls]||HERO_STATS.queen,oldHs=HERO_STATS[slot.type]||HERO_STATS.queen;
+  var hpFrac=slot.maxHp?clamp(slot.hp/slot.maxHp,0,1):1;
+  var dmgScale=oldHs.dmg?slot.dmg/oldHs.dmg:1,maxScale=oldHs.hp?slot.maxHp/oldHs.hp:1;
+  slot.type=cls;slot.name=name;slot.r=hs.r;slot.speed=hs.speed;
+  slot.maxHp=Math.round(hs.hp*maxScale);slot.hp=Math.max(1,Math.round(slot.maxHp*hpFrac));
+  slot.dmg=hs.dmg*dmgScale;
+  slot._remote=true;slot._slashCd=0;slot._abilCd=0;slot._dashCharges=2;slot._dashRecharge=0;
+  slot._dashT=0;slot._iframes=0;slot._recallT=0;slot._chargeT=0;slot._chargeHit=null;slot._ultFx=null;
+  slot.tele=null;slot.foe=null;slot.path=null;slot.state='pursue';
+  NET.slotId=slot.id;NET.peerName=name;NET.peerCls=cls;
+  NET.input={mx:0,my:0,aim:slot.face,slash:0};NET.lastInputAt=coopNow();
+  return slot;
+}
+function coopHostSendWelcome(restart){
+  if(NET.role!=='host'||!NET.dcOpen)return;
+  var slot=coopAssignSlot(NET.peerName||'Friend',CLASSES[NET.peerCls]?NET.peerCls:'queen');
+  if(!slot)return;
+  NET.connected=true;NET.lastSent={};NET.known={};NET.removedSinceKey=[];NET.structSent={};NET.fallenSent={};
+  coopSendRel({t:'welcome',restart:!!restart,seed:worldSeedCode,hostCls:P.cls,
+    hostName:playerDisplayName(),slotId:slot.id,guestCls:slot.type,guestName:slot.name,
+    key:coopEncodeSnapshot(true)});
+  coopSyncUI();
+}
+/* guest: build the host's world (same seed) and step into the hero slot */
+function coopGuestEnter(w){
+  NET.hostCls=CLASSES[w.hostCls]?w.hostCls:'queen';
+  NET.hostName=w.hostName||'Host';NET.peerName=NET.hostName;NET.peerCls=NET.hostCls;
+  NET.slotId=w.slotId;NET.guestCls=CLASSES[w.guestCls]?w.guestCls:NET.guestCls;
+  NET.guestName=w.guestName||NET.guestName;
+  var seedEl=coopEl('seedInput');if(seedEl)seedEl.value=w.seed||NET.seed;
+  var nameEl=coopEl('nameInput');if(nameEl)nameEl.value=NET.guestName;
+  charName=coopCleanPeerName(NET.guestName);
+  applySeedInput(true);
+  newRun(NET.hostCls); /* identical kingdom + identical entity ids */
+  /* the slot hero becomes YOU (P); the host champion becomes a hero puppet */
+  var slot=null;
+  allies=allies.filter(function(a){if(a.id===NET.slotId){slot=a;return false;}return true;});
+  var champ=spawnAlly(NET.hostCls,P.x,P.y,'hero',-1,{name:NET.hostName});
+  champ.id=-1;champ._hostChamp=true;champ.formation=3;
+  var cls=CLASSES[NET.guestCls],hs=HERO_STATS[NET.guestCls];
+  var startX=slot?slot.x:WHITE.x+118,startY=slot?slot.y:WHITE.y+174;
+  P={cls:NET.guestCls,team:'white',isPlayer:true,type:NET.guestCls,x:startX,y:startY,vx:0,vy:0,
+    r:hs.r,hp:hs.hp,maxHp:hs.hp,speed:hs.speed,dmg:cls.dmg,range:cls.range,arc:cls.arc,rate:cls.rate,
+    face:-Math.PI/2,slashCd:0,slashAnim:0,slashDir:0,slashWindup:null,slashTotal:.18,
+    dashCd:0,dashT:0,dashDir:0,iframes:0,flash:0,squash:0,leap:null,chargeT:0,chargeDir:0,chargeHit:{},
+    abilities:[{id:cls.sig,cd:0}],dmgMul:1,cdMul:1,capBonus:0,regen:0,dead:false,respawnT:0,
+    towerAggroT:0,role:'hero',name:NET.guestName,severed:0,stain:0,arterialT:0,
+    dashCharges:2,dashMax:2,dashRecharge:0,comboStep:0,comboWindowT:0,checkUlt:0,aegis:false,
+    buffs:{haste:0,regen:0,double:0,invis:0},enPassantT:0,perfectCd:0,hitStunT:0,recallT:0,
+    recalling:false,shieldT:0,armor:0,siegeMul:1,tradeMul:1,ultGainMul:1,slowT:0,dashStrikeT:0,
+    chainCd:0,cauterCd:0,promo:{slots:{Strike:0,Dash:0,Ability:0,Call:0,Crown:0},
+    schools:{Diagonal:0,File:0,Leap:0,Crown:0},duos:[]}};
+  if(typeof equipWeapon==='function')equipWeapon(startingWeapon(NET.guestCls),true);
+  cam.x=P.x;cam.y=P.y;cam.shake=0;
+  NET.interp={};NET.auth=null;NET.lastSeq=-1;NET.entered=true;NET.connected=true;
+  NET.connecting=false;NET.reconnectTries=0;clearTimeout(NET._joinTimer);
+  document.getElementById('menu').classList.add('hidden');
+  document.getElementById('endOv').classList.add('hidden');
+  document.getElementById('pauseOv').classList.add('hidden');
+  if(touchMode||PHONE)document.getElementById('touchUI').classList.remove('hidden');
+  state='playing';
+  if(typeof TUT!=='undefined')TUT.active=false;
+  chatInit();
+  document.getElementById('chatBtn').classList.remove('hidden');
+  showAdvisor(true);
+  if(w.key)coopApplySnapshot(w.key);
+  if(NET.pendingSnap){coopApplySnapshot(NET.pendingSnap);NET.pendingSnap=null;}
+  showBanner('CO-OP — YOU ARE '+NET.guestName.toUpperCase(),
+    'Hero companion of '+NET.hostName+' on seed '+worldSeedCode+'. Chat (Enter) talks to your friend; Bishop mode orders the team.');
+  CHAT.mode='friend';var cmB=coopEl('chatMode');if(cmB)cmB.textContent='Friend';
+  chatLog('','Connected to '+NET.hostName+' (room '+NET.code+'). Friend chat is live — tap Friend/Bishop in chat to switch channels.','sys');
+  coopStatus('Connected to '+NET.hostName+'.','good');coopSyncUI();
+}
+/* ---------- message dispatch ---------- */
+function coopOnMessage(m,chan){
+  if(!m||!m.t)return;
+  if(m.t==='snap'){
+    if(NET.role!=='guest')return;
+    NET.lastSnapAt=coopNow();
+    if(!NET.entered){NET.pendingSnap=m;return;}
+    coopApplySnapshot(m);return;
+  }
+  if(m.t==='welcome'&&NET.role==='guest'){coopGuestEnter(m);return;}
+  if(m.t==='hello'&&NET.role==='host'){
+    NET.peerName=coopCleanPeerName(m.name)||'Friend';
+    NET.peerCls=CLASSES[m.cls]?m.cls:'queen';
+    var rejoined=NET.entered;
+    NET.entered=true;
+    coopHostSendWelcome(false);
+    showBanner((rejoined?'FRIEND IS BACK — ':'FRIEND JOINED — ')+NET.peerName.toUpperCase(),
+      'They play your '+CLASSES[NET.peerCls].name+' companion. Friend chat is live in Chat.');
+    CHAT.mode='friend';var cmB2=coopEl('chatMode');if(cmB2)cmB2.textContent='Friend';
+    chatLog('','Friend connected: '+NET.peerName+' the '+CLASSES[NET.peerCls].name+'. Friend chat is live.','sys');
+    coopStatus('Connected — '+NET.peerName+' is on the board.','good');coopSyncUI();
+    return;
+  }
+  if(m.t==='in'&&NET.role==='host'){
+    NET.input={mx:clamp(+m.mx||0,-1,1),my:clamp(+m.my||0,-1,1),
+      aim:+m.aim||0,slash:m.slash?1:0};
+    NET.lastInputAt=coopNow();return;
+  }
+  if(m.t==='act'&&NET.role==='host'){coopHostAct(m);return;}
+  if(m.t==='chat'){
+    var who=NET.role==='host'?(NET.peerName||'Friend'):(m.who||NET.peerName||'Friend');
+    var text=String(m.text||'').replace(/[<>&]/g,'').slice(0,220);
+    if(text){NET._mute=true;chatLog(who,text,m.cls==='friend'?'friend':'');NET._mute=false;
+      if(!CHAT.open)CHAT.unread++;}
+    return;
+  }
+  if(m.t==='banner'&&NET.role==='guest'){
+    NET._mute=true;showBanner(String(m.text||''),String(m.sub||''));NET._mute=false;return;
+  }
+  if(m.t==='ping'&&NET.role==='guest'){
+    NET._mute=true;setPing(+m.x||0,+m.y||0);NET._mute=false;return;
+  }
+  if(m.t==='newcode'&&NET.role==='guest'){
+    NET.code=String(m.code||NET.code);
+    chatLog('','Room code refreshed: '+NET.code+' (use it if you need to rejoin).','sys');
+    coopSyncUI();return;
+  }
+  if(m.t==='rtt'){coopSendRel({t:'rtt2',ts:m.ts});return;}
+  if(m.t==='rtt2'){NET.rtt=Math.max(1,performance.now()-(+m.ts||performance.now()));coopSyncUI();return;}
+  if(m.t==='bye'){
+    if(NET.role==='host'){
+      NET.connected=false;coopResetPeer(true);coopAiTakeover();
+      showBanner('FRIEND LEFT','Their hero is AI-controlled again. Room '+NET.code+' stays open.');
+      coopStatus('Waiting for friend — room code '+NET.code+'.');coopSyncUI();
+    }else{
+      coopDisconnect('host-left');
+      document.getElementById('menu').classList.remove('hidden');
+      document.getElementById('touchUI').classList.add('hidden');
+      state='menu';newRun(selClass);showAdvisor(false);
+      coopStatus('Host ended the co-op game. Play Solo, or host your own room.','bad');
+      showBanner('HOST LEFT','The co-op game ended. Solo board restored.');
+    }
+    return;
+  }
+}
+function coopHostAct(m){
+  var slot=null;
+  allies.forEach(function(a){if(a._remote)slot=a;});
+  var aim=+m.aim||0;
+  if(m.a==='dash'&&slot)coopHeroDash(slot,aim,+m.mx||0,+m.my||0);
+  else if(m.a==='ability'&&slot)coopHeroAbility(slot,aim,+m.ax||slot.x,+m.ay||slot.y);
+  else if(m.a==='ult'&&slot)coopHeroUlt(slot,aim,+m.ax||slot.x,+m.ay||slot.y);
+  else if(m.a==='recall'&&slot)coopHeroRecall(slot);
+  else if(m.a==='stance'){
+    if(m.mode==='cycle')cycleTeamStance();
+    else if(['follow','push','defend'].indexOf(m.mode)>=0)setTeamStance(m.mode);
+    chatLog('','Team stance: '+teamStance+' (set by '+(NET.peerName||'friend')+').','sys');
+  }
+  else if(m.a==='ping'){
+    NET._mute=true;setPing(clamp(+m.x||0,0,WORLD),clamp(+m.y||0,0,WORLD));NET._mute=false;
+    chatLog('',''+(NET.peerName||'Friend')+' pinged '+sectorName(+m.x||0,+m.y||0)+'.','sys');
+  }
+  else if(m.a==='order'){
+    var text=String(m.text||'').replace(/[<>&]/g,'').slice(0,140);
+    if(!text)return;
+    var now=coopNow();
+    NET.chatTimes=NET.chatTimes.filter(function(t){return now-t<3;});
+    if(NET.chatTimes.length>=5)return;
+    NET.chatTimes.push(now);
+    chatLog(NET.peerName||'Friend',text,'friend');
+    bishopExecute(text); /* Bishop reply relays back via chatLog hook */
+  }
+  else if(m.a==='promo'){
+    chatLog('',''+(NET.peerName||'Friend')+' asks for a promotion — '+
+      (xp>=xpNeed?'gold is ready, press G.':'needs '+xpNeed+' gold, have '+Math.floor(xp)+'.'),'sys');
+    if(P)floater(P.x,P.y-84,(NET.peerName||'Friend')+': promotion?','#9fe8a8',true);
+  }
+  else if(m.a==='again'){
+    if(state==='over'||state==='victory'||state==='menu')startGame();
+  }
+}
+
+/* ---------- snapshot encode (host) / apply (guest) ---------- */
+function coopUnitCode(u){
+  var ti=COOP_TYPES.indexOf(u.type);if(ti<0)ti=0;
+  var ri=COOP_ROLES.indexOf(u.role);if(ri<0)ri=2;
+  return (u.team==='white'?0:100)+ri*10+ti;
+}
+function coopUnitFlags(u){
+  return (u.dead?1:0)|(u.alert?2:0)|(u.flash>0?4:0)|(u.leap?8:0)|(u.retreating?16:0)|(u.tele?32:0);
+}
+function coopStructFull(s){
+  return [s.id,s.kind,s.defKind||'',s.team,Math.round(s.x),Math.round(s.y),
+    s.gx===undefined?-1:s.gx,s.gy===undefined?-1:s.gy,Math.round(s.hp),Math.round(s.maxHp),
+    s.tier||1,s.rot||0,s.alive?1:0,s.guard?1:0,s.lane===undefined?-1:s.lane,s.name||''];
+}
+function coopMeta(key){
+  var q=function(qq){return qq?[qq.kind,qq.title,questProgress(qq),qq.need,qq.desc||'']:null;};
+  var meta={xp:Math.floor(xp),xpNeed:xpNeed,level:level,score:score,captures:captures,
+    districtsCaptured:districtsCaptured,queenDead:queenDead?1:0,kingDead:kingDead?1:0,
+    gateOpen:gateOpen?1:0,stance:teamStance,checkUlt:Math.round(P?P.checkUlt||0:0),
+    res:DEF?[Math.floor(DEF.res.marble),Math.floor(DEF.res.timber),Math.floor(DEF.res.tribute),DEF.castleLvl||1]:[0,0,0,1],
+    dist:districts.map(function(d){return (d.captured?1:0)+':'+Math.round(d.prosperity||35);}),
+    ping:ping.t>0?[Math.round(ping.x),Math.round(ping.y),Math.round(ping.t)]:null,
+    env:[Math.round(ENV.timeOfDay*100)/100,ENV.weather||'clear'],
+    quest:QST?[q(QST.main),q(QST.side)]:null,
+    chests:lootChests.map(function(c){return c.opened?1:0;}),
+    loot:lootDrops.map(function(d){return [d.id,Math.round(d.x),Math.round(d.y),d.w.type,d.w.rarity,d.w.name];}),
+    heroes:allies.filter(function(a){return a.role==='hero';}).map(function(a){return [a.id,a.type,a.name||''];})};
+  /* structures: full on keyframe, hp/alive/new deltas otherwise */
+  meta.structs=[];
+  structures.forEach(function(s){
+    var prev=NET.structSent[s.id];
+    if(key||!prev||prev[2]!==s.kind||prev[3]!==(s.defKind||'')){
+      meta.structs.push(coopStructFull(s));
+    }else if(prev[0]!==Math.round(s.hp)||prev[1]!==(s.alive?1:0)){
+      meta.structs.push([s.id,Math.round(s.hp),s.alive?1:0]);
+    }
+    NET.structSent[s.id]=[Math.round(s.hp),s.alive?1:0,s.kind,s.defKind||''];
+  });
+  /* fallen trees/rocks + village buildings: index deltas, cumulative since keyframe */
+  meta.fallen=[];
+  function fallenScan(list,tag){
+    list.forEach(function(o,i){
+      var k=tag+i,now=o.fallen?1:0;
+      if(key){if(now)meta.fallen.push([tag,i,1]);NET.fallenSent[k]=now;}
+      else if((NET.fallenSent[k]||0)!==now){meta.fallen.push([tag,i,now]);NET.fallenSent[k]=now;}
+    });
+  }
+  fallenScan(decor,'d');fallenScan(buildings,'b');
+  return meta;
+}
+function coopEncodeSnapshot(key){
+  NET.seq++;
+  var units=[],teles=[],cur={};
+  function add(u){
+    if(u.id===NET.slotId)return; /* guest hero rides in .hero */
+    cur[u.id]=1;
+    var x=Math.round(u.x),y=Math.round(u.y),hp=Math.round(u.hp),code=coopUnitCode(u),fl=coopUnitFlags(u);
+    var prev=NET.lastSent[u.id];
+    var changed=key||!prev||Math.abs(prev[0]-x)>3||Math.abs(prev[1]-y)>3||prev[2]!==hp||prev[3]!==code||prev[4]!==fl||(fl&32);
+    if(changed){
+      units.push([u.id,code,x,y,hp,Math.round(u.maxHp),Math.round(u.face*100)/100,fl]);
+      NET.lastSent[u.id]=[x,y,hp,code,fl];
+    }
+    if(u.tele&&changed){
+      var t=u.tele,d=t.data||{};
+      teles.push([u.id,t.kind,Math.round(clamp(t.t/t.dur,0,1)*100)/100,
+        Math.round((d.dir||0)*100)/100,Math.round(d.tx||0),Math.round(d.ty||0),
+        Math.round(d.showX||0),Math.round(d.showY||0),Math.round(d.len||0)]);
+    }
+  }
+  enemies.forEach(add);allies.forEach(add);
+  var carts=[];
+  if(C4&&C4.carts)C4.carts.forEach(function(c){
+    if(c.dead)return;
+    var id=900000+c.id;cur[id]=1;
+    carts.push([id,c.team==='white'?0:1,Math.round(c.x),Math.round(c.y),Math.round(c.hp),Math.round(c.maxHp),Math.round((c.face||0)*100)/100]);
+  });
+  var removed=[];
+  Object.keys(NET.known).forEach(function(id){
+    if(!cur[id]&&NET.removedSinceKey.indexOf(+id)<0)NET.removedSinceKey.push(+id);
+  });
+  removed=NET.removedSinceKey.slice();
+  NET.known=cur;
+  if(key)NET.removedSinceKey=[];
+  var slot=null;
+  allies.forEach(function(a){if(a._remote)slot=a;});
+  var msg={t:'snap',seq:NET.seq,key:key?1:0,rt:Math.round(runTime*10)/10,st:state,
+    u:units,tele:teles,rm:removed,carts:carts,
+    host:P?[Math.round(P.x),Math.round(P.y),Math.round(P.hp),Math.round(P.maxHp),
+      Math.round(P.face*100)/100,P.dead?1:0,P.flash>0?1:0,Math.round((P.slashAnim||0)*100)/100,
+      Math.round(P.respawnT||0)]:null,
+    hero:slot?[Math.round(slot.x),Math.round(slot.y),Math.round(slot.hp),Math.round(slot.maxHp),
+      Math.round(slot.face*100)/100,slot.dead?1:0,slot.flash>0?1:0,
+      Math.round((slot._abilCd||0)*10)/10,Math.round(slot.respawnT||0),
+      slot._dashCharges===undefined?2:slot._dashCharges]:null,
+    pr:projectiles.slice(0,90).map(function(pr){
+      return [Math.round(pr.x),Math.round(pr.y),Math.round(pr.vx),Math.round(pr.vy),pr.friendly?1:0,Math.round(pr.r||8)];})};
+  if(key||coopNow()-NET.metaT>0.9){msg.meta=coopMeta(key);NET.metaT=coopNow();}
+  return msg;
+}
+function coopFindUnit(id){
+  var found=null;
+  allies.forEach(function(a){if(a.id===id)found=a;});
+  if(found)return found;
+  enemies.forEach(function(e){if(e.id===id)found=e;});
+  return found;
+}
+function coopSpawnPuppet(id,code,x,y){
+  var white=code<100,ri=Math.floor((code%100)/10),ti=code%10;
+  var type=COOP_TYPES[ti]||'pawn',role=COOP_ROLES[ri]||'camp';
+  var u;
+  if(white){u=spawnAlly(type,x,y,role,-1,{});}
+  else{u=spawnEnemy(type,x,y,-1,0,{role:role,alert:true});}
+  u.id=id;u.x=x;u.y=y;u.homeX=x;u.homeY=y;
+  if(role==='hero'&&!u.name)u.name=type;
+  return u;
+}
+function coopApplySnapshot(m){
+  if(!NET.entered||!P)return;
+  if(m.seq!==undefined&&m.seq<=NET.lastSeq&&!m.key)return;
+  if(m.seq!==undefined)NET.lastSeq=m.seq;
+  var now=coopNow();
+  if(typeof m.rt==='number')runTime=m.rt;
+  /* host state transitions */
+  if(m.st&&m.st!==NET.hostState){
+    var prevSt=NET.hostState;NET.hostState=m.st;
+    if((m.st==='over'||m.st==='victory')&&state==='playing'){
+      gameOver(m.st==='victory',queenDead?'':'castle');
+      var sub=coopEl('endSub');
+      if(sub)sub.textContent+=' (Co-op with '+NET.hostName+' — Play Again asks the host to restart.)';
+    }else if(m.st==='playing'&&(state==='over'||state==='victory')){
+      document.getElementById('endOv').classList.add('hidden');state='playing';
+    }else if(m.st==='draft'&&state==='playing'){
+      showBanner('HOST IS CHOOSING A PROMOTION','The board holds its breath — cover your friend.');
+    }else if(m.st==='paused'&&state==='playing'){
+      showBanner('HOST PAUSED','The kingdom waits with them.');
+    }else if(m.st==='menu'&&prevSt){
+      coopDisconnect('host-menu');
+      document.getElementById('menu').classList.remove('hidden');
+      document.getElementById('touchUI').classList.add('hidden');
+      state='menu';newRun(selClass);showAdvisor(false);
+      coopStatus('Host returned to the menu — co-op ended.','bad');
+      return;
+    }
+  }
+  /* units */
+  (m.u||[]).forEach(function(rec){
+    var id=rec[0],code=rec[1],x=rec[2],y=rec[3];
+    if(id===NET.slotId)return;
+    var u=coopFindUnit(id);
+    if(!u)u=coopSpawnPuppet(id,code,x,y);
+    var white=code<100,ri=Math.floor((code%100)/10),ti=code%10;
+    u.type=COOP_TYPES[ti]||u.type;u.role=COOP_ROLES[ri]||u.role;u.team=white?'white':'black';
+    u.hp=rec[4];u.maxHp=rec[5];u.face=rec[6];
+    var fl=rec[7];
+    u.dead=!!(fl&1);u.alert=!!(fl&2);
+    if(fl&4)u.flash=.14;
+    u.squash=(fl&8)?.55:u.squash;
+    u.retreating=!!(fl&16);
+    if(!(fl&32))u.tele=null;
+    var it=NET.interp[id];
+    if(!it||m.key){u.x=x;u.y=y;NET.interp[id]={u:u,x0:x,y0:y,x1:x,y1:y,t0:now,t1:now+.1};}
+    else{it.u=u;it.x0=u.x;it.y0=u.y;it.x1=x;it.y1=y;it.t0=now;it.t1=now+.11;}
+  });
+  (m.tele||[]).forEach(function(rec){
+    var u=coopFindUnit(rec[0]);if(!u)return;
+    u.tele={kind:rec[1],t:rec[2]*10,dur:10,data:{dir:rec[3],tx:rec[4],ty:rec[5],showX:rec[6],showY:rec[7],len:rec[8]}};
+    u.state='telegraph';
+  });
+  (m.rm||[]).forEach(function(id){
+    if(id>=900000){
+      if(C4)C4.carts=C4.carts.filter(function(c){return 900000+c.id!==id;});
+      return;
+    }
+    var u=coopFindUnit(id);
+    if(u){
+      if(!u.dead&&dist(u.x,u.y,cam.x,cam.y)<900)burst(u.x,u.y,14,u.team==='white'?'#f7ecd0':'#cbb98a',220,.55,4.5);
+      u.dead=true;delete NET.interp[id];
+    }
+  });
+  /* carts */
+  if(C4&&m.carts){
+    var seen={};
+    m.carts.forEach(function(rec){
+      seen[rec[0]]=1;
+      var c=null;
+      C4.carts.forEach(function(cc){if(900000+cc.id===rec[0])c=cc;});
+      if(!c){c={id:rec[0]-900000,isCart:true,role:'cart',team:rec[1]?'black':'white',
+        x:rec[2],y:rec[3],tx:rec[2],ty:rec[3],hp:rec[4],maxHp:rec[5],district:null,speed:96,t:0,r:34,
+        dead:false,face:rec[6],vx:0,vy:0,flash:0,raidT:9,raider:null,warned:true,stuckT:0,lastX:rec[2],lastY:rec[3],avoidT:0};
+        C4.carts.push(c);}
+      c.team=rec[1]?'black':'white';c.hp=rec[4];c.maxHp=rec[5];c.face=rec[6];
+      var it=NET.interp[rec[0]];
+      if(!it||m.key){c.x=rec[2];c.y=rec[3];NET.interp[rec[0]]={u:c,x0:c.x,y0:c.y,x1:c.x,y1:c.y,t0:now,t1:now+.1};}
+      else{it.u=c;it.x0=c.x;it.y0=c.y;it.x1=rec[2];it.y1=rec[3];it.t0=now;it.t1=now+.11;}
+    });
+    if(m.key)C4.carts=C4.carts.filter(function(c){return seen[900000+c.id];});
+  }
+  /* host champion puppet */
+  if(m.host){
+    var champ=null;
+    allies.forEach(function(a){if(a.id===-1)champ=a;});
+    if(champ){
+      champ.hp=m.host[2];champ.maxHp=m.host[3];champ.face=m.host[4];
+      champ.dead=!!m.host[5];if(m.host[6])champ.flash=.14;
+      champ.respawnT=m.host[8]||0;champ.name=NET.hostName;champ.type=NET.hostCls;
+      var hit=NET.interp[-1];
+      if(!hit||m.key){champ.x=m.host[0];champ.y=m.host[1];
+        NET.interp[-1]={u:champ,x0:champ.x,y0:champ.y,x1:champ.x,y1:champ.y,t0:now,t1:now+.1};}
+      else{hit.u=champ;hit.x0=champ.x;hit.y0=champ.y;hit.x1=m.host[0];hit.y1=m.host[1];hit.t0=now;hit.t1=now+.11;}
+    }
+  }
+  /* your hero: authoritative hp/death + soft position correction */
+  if(m.hero){
+    var wasDead=P.dead;
+    P.hp=m.hero[2];P.maxHp=m.hero[3];
+    P.dead=!!m.hero[5];P.respawnT=m.hero[8]||0;
+    if(m.hero[6]&&P.flash<=0)P.flash=.14;
+    if(P.abilities[0])P.abilities[0].cd=Math.max(P.abilities[0].cd,m.hero[7]||0);
+    P.dashCharges=m.hero[9]===undefined?P.dashCharges:m.hero[9];
+    NET.auth={x:m.hero[0],y:m.hero[1],t:now};
+    var err=dist(P.x,P.y,m.hero[0],m.hero[1]);
+    if(err>240||(wasDead&&!P.dead)){P.x=m.hero[0];P.y=m.hero[1];P.vx=0;P.vy=0;cam.x=P.x;cam.y=P.y;}
+    if(P.dead&&!wasDead){
+      showBanner('YOU ARE DOWN','Respawning at the White Castle in '+Math.ceil(P.respawnT)+'s. Your friend holds the lanes.');
+      buzz(60);
+    }
+    if(!P.dead&&wasDead){showBanner('BACK ON THE BOARD','The castle fountain returns you to the fight.');}
+  }
+  /* projectiles: replace + extrapolate locally between snapshots */
+  if(m.pr)projectiles=m.pr.map(function(pr){
+    return {x:pr[0],y:pr[1],vx:pr[2],vy:pr[3],friendly:!!pr[4],team:pr[4]?'white':'black',
+      attacker:null,dmg:0,r:pr[5]||8,life:.4,pierce:true,hit:{}};
+  });
+  if(m.meta)coopApplyMeta(m.meta,!!m.key);
+}
+function coopApplyMeta(meta,key){
+  xp=meta.xp;xpNeed=meta.xpNeed;level=meta.level;score=meta.score;captures=meta.captures;
+  districtsCaptured=meta.districtsCaptured;queenDead=!!meta.queenDead;kingDead=!!meta.kingDead;
+  gateOpen=!!meta.gateOpen;
+  if(meta.stance&&meta.stance!==teamStance){teamStance=meta.stance;syncTeamBtn();}
+  if(P)P.checkUlt=meta.checkUlt||0;
+  if(DEF&&meta.res){DEF.res.marble=meta.res[0];DEF.res.timber=meta.res[1];
+    DEF.res.tribute=meta.res[2];DEF.castleLvl=meta.res[3]||1;}
+  if(meta.dist)meta.dist.forEach(function(v,i){
+    if(!districts[i])return;
+    var parts=String(v).split(':');
+    districts[i].captured=parts[0]==='1';
+    districts[i].prosperity=+parts[1]||35;
+  });
+  capturedSectors={};
+  districts.forEach(function(d){if(d.captured)capturedSectors[d.sector]=true;});
+  if(meta.ping){ping.x=meta.ping[0];ping.y=meta.ping[1];ping.t=Math.max(ping.t,meta.ping[2]);}
+  if(meta.env){ENV.timeOfDay=meta.env[0];if(meta.env[1])ENV.weather=meta.env[1];}
+  if(meta.heroes)meta.heroes.forEach(function(h){
+    if(h[0]===NET.slotId)return;
+    var u=coopFindUnit(h[0]);
+    if(u){u.type=h[1];if(h[2])u.name=h[2];}
+  });
+  if(QST&&meta.quest){
+    var setQ=function(rec){
+      if(!rec)return null;
+      QST.counts[rec[0]]=rec[2];
+      return {kind:rec[0],title:rec[1],need:rec[3],desc:rec[4]||'',base:0,prog:rec[2],
+        reward:{gold:0},target:null};
+    };
+    QST.main=setQ(meta.quest[0]);QST.side=setQ(meta.quest[1]);
+    QST.targetCache.t=0;
+  }
+  if(meta.chests)meta.chests.forEach(function(v,i){if(lootChests[i])lootChests[i].opened=!!v;});
+  if(meta.loot){
+    lootDrops=meta.loot.map(function(d){
+      var rar=WEAPON_RARITIES[d[4]]||WEAPON_RARITIES[0];
+      return {id:d[0],x:d[1],y:d[2],t:0,ttl:95,seed:(d[0]%10),from:'loot',
+        w:{id:d[0],type:d[3],rarity:d[4],name:d[5],color:rar.color,rgb:rar.rgb,
+          dmgMul:1,rateMul:1,rangeAdd:0,arcMul:1,knockMul:1,fx:null,fxVal:0}};
+    });
+  }
+  if(meta.fallen)meta.fallen.forEach(function(f){
+    var list=f[0]==='d'?decor:buildings,o=list[f[1]];
+    if(o){o.fallen=!!f[2];if(o._obs)o._obs.disabled=!!f[2];}
+  });
+  if(meta.structs){
+    var changed=false;
+    meta.structs.forEach(function(rec){
+      var s=null;
+      structures.forEach(function(ss){if(ss.id===rec[0])s=ss;});
+      if(rec.length>3){
+        if(!s){
+          s={id:rec[0],kind:rec[1],defKind:rec[2]||null,team:rec[3],x:rec[4],y:rec[5],
+            gx:rec[6],gy:rec[7],hp:rec[8],maxHp:rec[9],tier:rec[10],rot:rec[11],
+            alive:!!rec[12],dead:!rec[12],isStructure:true,guard:!!rec[13],lane:rec[14],
+            name:rec[15]||'',range:0,dmg:0,cd:0,atkCd:1,acquireT:0,target:null,
+            underAttackT:0,lastAttacker:null,flash:0,seed:rec[0]*7%100,sectorName:sectorName(rec[4],rec[5]),
+            vx:0,vy:0,r:44,branch:null,targetMode:'First',building:false,buildProg:1,riseT:0,
+            invested:{},dmgTaken:0,fort:0,stain:0,dormant:false,overT:0,prodAcc:0,spawnT:4,
+            trapCd:0,repairing:false,leapAnim:0,aimA:-Math.PI/2};
+          var dd=s.defKind&&DEF_DEFS[s.defKind];
+          if(dd){s.r=dd.r;s.range=dd.range||0;s.dmg=dd.dmg||0;s.cd=dd.cd||0;s.fort=dd.fort||0;}
+          else if(STRUCT_STATS[s.kind]){s.r=STRUCT_STATS[s.kind].r;s.range=STRUCT_STATS[s.kind].range;}
+          structures.push(s);
+          if(dd&&(dd.block||dd.gate))defAddObstacle(s);
+          else if(!s.defKind&&s.kind!=='castle'&&s.kind!=='shrine')
+            obstacles.push({x:s.x,y:s.y+8,r:s.r*.82,struct:s});
+          changed=true;
+        }else{
+          s.kind=rec[1];s.defKind=rec[2]||null;s.team=rec[3];s.x=rec[4];s.y=rec[5];
+          s.gx=rec[6];s.gy=rec[7];s.hp=rec[8];s.maxHp=rec[9];s.tier=rec[10];s.rot=rec[11];
+          s.alive=!!rec[12];s.dead=!rec[12];s.guard=!!rec[13];s.lane=rec[14];
+          if(rec[15])s.name=rec[15];
+          if(s._obs)defSyncObstacle(s);
+        }
+      }else if(s){
+        s.hp=rec[1];s.alive=!!rec[2];s.dead=!rec[2];
+        if(!s.alive&&dist(s.x,s.y,cam.x,cam.y)<1000)burst(s.x,s.y-20,22,'#d8c690',260,.7,5);
+      }
+    });
+    if(changed){buildObstacleGrid();navDirty=true;
+      if(typeof refreshVisible==='function')refreshVisible(cam.x-VW/2,cam.y-VH/2);}
+  }
+}
+
+/* ---------- host: drive the friend's hero from their inputs ---------- */
+function coopHeroHitArea(a,cx,cy,radius,amount,knock,arcDir,arc){
+  var hit=false;
+  enemies.forEach(function(e){
+    if(e.dead)return;
+    var d=dist(e.x,e.y,cx,cy);
+    if(d<radius+e.r){
+      var ang=Math.atan2(e.y-cy,e.x-cx);
+      if(arcDir===undefined||Math.abs(angDiff(ang,arcDir))<arc/2||d<a.r+e.r){
+        damageEnemy(e,amount*(0.9+rng()*.25),Math.cos(ang),Math.sin(ang),knock,a,{kind:'slash'});
+        hit=true;
+      }
+    }
+  });
+  if(C4)C4.carts.slice().forEach(function(c){
+    if(c.team!=='black'||c.dead)return;
+    if(dist(c.x,c.y,cx,cy)<radius+44){damageCart(c,amount,a);hit=true;}});
+  structures.forEach(function(s){
+    if(!s.alive||s.team==='white')return;
+    var d=dist(s.x,s.y,cx,cy);
+    if(d<radius+s.r+20){
+      var ang=Math.atan2(s.y-cy,s.x-cx);
+      if(arcDir===undefined||Math.abs(angDiff(ang,arcDir))<arc/2||d<a.r+s.r){
+        damageStructure(s,amount,a);hit=true;
+      }
+    }
+  });
+  if(typeof harvestHitArea==='function'&&harvestHitArea(cx,cy,radius,arcDir,arc,amount))hit=true;
+  return hit;
+}
+function coopHeroSlash(a,aim){
+  var cls=CLASSES[a.type]||CLASSES.queen;
+  a._slashCd=cls.rate;a.face=aim;a.squash=.12;
+  slashTrail.push({x:a.x,y:a.y,dir:aim,range:cls.range,arc:cls.arc,t:0,colorRgb:'159,232,168'});
+  if(slashTrail.length>9)slashTrail.shift();
+  a.vx+=Math.cos(aim)*95;a.vy+=Math.sin(aim)*95;
+  if(dist(a.x,a.y,cam.x,cam.y)<1100)steelSlash(a.x,a.y,a.type==='knight');
+  coopHeroHitArea(a,a.x,a.y,cls.range,a.dmg*1.25,a.type==='knight'?340:190,aim,cls.arc);
+  if(a._recallT>0)a._recallT=0;
+}
+function coopHeroDash(a,aim,mx,my){
+  if(!a||a.dead||a.leap||a._dashT>0)return;
+  if(a._dashCharges<=0)return;
+  a._dashCharges--;
+  if(a._dashCharges<2&&a._dashRecharge<=0)a._dashRecharge=1.6;
+  var ang=(Math.abs(mx)+Math.abs(my)>.1)?Math.atan2(my,mx):aim;
+  a._dashDir=ang;a._dashT=.26;a._iframes=Math.max(a._iframes,.2);a._recallT=0;
+  if(dist(a.x,a.y,cam.x,cam.y)<1100)sfx.dash();
+  burst(a.x,a.y,8,'#9fe8a8',120,.35,4);
+}
+function coopHeroAbility(a,aim,ax,ay){
+  if(!a||a.dead||a.leap||a._abilCd>0)return;
+  var cls=CLASSES[a.type]||CLASSES.queen,id=cls.sig;
+  a._abilCd=ABIL[id].cd;a._recallT=0;a.face=aim;
+  if(id==='nova'){
+    if(dist(a.x,a.y,cam.x,cam.y)<1100)sfx.slam();
+    burst(a.x,a.y,32,'#9fe8a8',330,.55,5);
+    coopHeroHitArea(a,a.x,a.y,185,a.dmg*1.7,420);
+    particles.push({ring:true,x:a.x,y:a.y,r:20,maxR:190,t:0,life:.32,color:'#9fe8a8'});
+  }else if(id==='leap'){
+    var d=clamp(dist(ax,ay,a.x,a.y),90,330);
+    var tx=a.x+Math.cos(aim)*d,ty=a.y+Math.sin(aim)*d;
+    var cl=clampLeap(a.x,a.y,tx,ty);
+    a.leap={sx:a.x,sy:a.y,tx:cl.x,ty:cl.y,t:0,dur:.34,heroAbility:true};
+    a._iframes=Math.max(a._iframes,.45);
+    if(dist(a.x,a.y,cam.x,cam.y)<1100)sfx.dash();
+  }else if(id==='snipe'){
+    var diags=[Math.PI/4,3*Math.PI/4,-Math.PI/4,-3*Math.PI/4],dir=aim,bd=9;
+    diags.forEach(function(dg){var dd=Math.abs(angDiff(aim,dg));if(dd<bd){bd=dd;dir=dg;}});
+    a.face=dir;
+    projectiles.push({x:a.x+Math.cos(dir)*30,y:a.y+Math.sin(dir)*30,
+      vx:Math.cos(dir)*980,vy:Math.sin(dir)*980,friendly:true,team:'white',
+      attacker:a,dmg:a.dmg*2.2,r:9,life:1.1,pierce:true,hit:{}});
+    if(dist(a.x,a.y,cam.x,cam.y)<1100)sfx.shoot();
+  }else if(id==='charge'){
+    a._chargeT=.3;a._chargeDir=aim;a._chargeHit={};a._iframes=Math.max(a._iframes,.36);
+    if(dist(a.x,a.y,cam.x,cam.y)<1100)sfx.dash();
+  }
+}
+function coopHeroUlt(a,aim,ax,ay){
+  if(!a||a.dead||!P||P.checkUlt<100)return;
+  P.checkUlt=0;P.ultReadySaid=false;
+  showBanner('CHECK — '+(a.name||'FRIEND').toUpperCase(),CLASSES[a.type].name+' ultimate unleashed by your friend.');
+  if(dist(a.x,a.y,cam.x,cam.y)<1300)sfx.check();
+  if(a.type==='queen')a._ultFx={kind:'storm',t:0,waves:0};
+  else if(a.type==='knight'){
+    var d=clamp(dist(ax,ay,a.x,a.y),120,540);
+    var cl=clampLeap(a.x,a.y,a.x+Math.cos(aim)*d,a.y+Math.sin(aim)*d);
+    a.leap={sx:a.x,sy:a.y,tx:cl.x,ty:cl.y,t:0,dur:.5,meteor:true,heroAbility:true};
+    a._iframes=Math.max(a._iframes,.7);
+  }else if(a.type==='bishop')a._ultFx={kind:'beam',t:0,ang:aim,tick:0};
+  else if(a.type==='rook'){
+    coopHeroHitArea(a,a.x,a.y,265,a.dmg*3.4,520);
+    addScar(a.x,a.y,150);burst(a.x,a.y,50,'#d8c690',400,.8,6);
+    particles.push({ring:true,x:a.x,y:a.y,r:30,maxR:270,t:0,life:.55,color:'#9fe8a8'});
+    a._iframes=Math.max(a._iframes,4);
+    for(var i=0;i<8;i++){var ang=i/8*Math.PI*2;
+      addTempWall(a.x+Math.cos(ang)*150,a.y+Math.sin(ang)*150,34,6,'white');}
+  }
+}
+function coopHeroRecall(a){
+  if(!a||a.dead||a._recallT>0)return;
+  if(dist(a.x,a.y,WHITE.x,WHITE.y)<300)return;
+  a._recallT=4;a._recallFromHp=a.hp;
+  floater(a.x,a.y-80,(a.name||'Friend')+' recalling','#9fd8ff',true);
+}
+function coopRemoteHero(a,dt){
+  a.flash-=dt;a.squash=lerp(a.squash,0,1-Math.pow(.0001,dt));
+  a._slashCd=Math.max(0,(a._slashCd||0)-dt);
+  a._abilCd=Math.max(0,(a._abilCd||0)-dt);
+  a._iframes=Math.max(0,(a._iframes||0)-dt);
+  if(a._dashRecharge>0){a._dashRecharge-=dt;
+    if(a._dashRecharge<=0&&a._dashCharges<2){a._dashCharges++;
+      if(a._dashCharges<2)a._dashRecharge=1.6;}}
+  var inp=NET.input;
+  if(coopNow()-NET.lastInputAt>2.5)inp={mx:0,my:0,aim:a.face,slash:0}; /* stale input: stand still */
+  if(a.leap){
+    var L=a.leap;L.t+=dt;var k=clamp(L.t/L.dur,0,1);
+    a.x=lerp(L.sx,L.tx,k);a.y=lerp(L.sy,L.ty,k);a.squash=Math.sin(k*Math.PI);
+    if(k>=1){
+      var meteor=!!L.meteor;a.leap=null;a.squash=-.35;
+      if(dist(a.x,a.y,cam.x,cam.y)<1100)sfx.slam();
+      burst(a.x,a.y,meteor?48:24,meteor?'#ff9a4a':'#d8c690',meteor?400:260,.5,5);
+      particles.push({ring:true,x:a.x,y:a.y,r:16,maxR:meteor?185:125,t:0,life:.3,color:'#9fe8a8'});
+      addScar(a.x,a.y,meteor?140:58);
+      coopHeroHitArea(a,a.x,a.y,meteor?165:125,a.dmg*(meteor?4.6:1.9),meteor?560:380);
+    }
+    return;
+  }
+  if(a._ultFx){
+    var fx=a._ultFx;fx.t+=dt;
+    if(fx.kind==='storm'){
+      if(fx.t>fx.waves*.3&&fx.waves<3){fx.waves++;
+        coopHeroHitArea(a,a.x,a.y,245,a.dmg*2,460);
+        particles.push({ring:true,x:a.x,y:a.y,r:24,maxR:250,t:0,life:.4,color:'#9fe8a8'});
+        burst(a.x,a.y-20,30,'#9fe8a8',340,.55,5);}
+      if(fx.waves>=3)a._ultFx=null;
+    }else if(fx.kind==='beam'){
+      fx.ang+=dt*1.15;fx.tick-=dt;
+      if(fx.tick<=0){fx.tick=.15;
+        enemies.forEach(function(e){
+          if(e.dead)return;
+          var d=dist(e.x,e.y,a.x,a.y);if(d>650)return;
+          var ang=Math.atan2(e.y-a.y,e.x-a.x);
+          if(Math.abs(angDiff(ang,fx.ang))<.09||d<a.r+e.r)
+            damageEnemy(e,a.dmg*1.3,Math.cos(ang),Math.sin(ang),160,a,{kind:'tick'});
+        });}
+      if(fx.t>1.4)a._ultFx=null;
+    }
+  }
+  if(a._recallT>0){
+    if(Math.abs(inp.mx)+Math.abs(inp.my)>.25||a.hp<a._recallFromHp){
+      a._recallT=0;floater(a.x,a.y-80,'Recall interrupted','#ff8a8a');
+    }else{
+      a._recallT-=dt;a.vx*=Math.pow(.001,dt);a.vy*=Math.pow(.001,dt);
+      a.x+=a.vx*dt;a.y+=a.vy*dt;collide(a);
+      if(a._recallT<=0){
+        a.x=WHITE.x+118;a.y=WHITE.y+174;a.vx=0;a.vy=0;
+        burst(a.x,a.y,26,'#9fe8a8',240,.65,5);
+        floater(a.x,a.y-64,(a.name||'Friend')+' recalled','#9fe8a8',true);
+      }
+      return;
+    }
+  }
+  if(a._chargeT>0){
+    a._chargeT-=dt;
+    a.vx=Math.cos(a._chargeDir)*1050;a.vy=Math.sin(a._chargeDir)*1050;
+    a.x+=a.vx*dt;a.y+=a.vy*dt;
+    burst(a.x,a.y,2,'#d8c690',90,.42,4.6);
+    enemies.forEach(function(e){
+      if(e.dead||(a._chargeHit&&a._chargeHit[e.id]))return;
+      if(dist(e.x,e.y,a.x,a.y)<a.r+e.r+16){
+        if(!a._chargeHit)a._chargeHit={};
+        a._chargeHit[e.id]=1;
+        damageEnemy(e,a.dmg*1.8,Math.cos(a._chargeDir),Math.sin(a._chargeDir),460,a,{kind:'ability'});
+      }});
+    structures.forEach(function(s){
+      if(!s.alive||s.team==='white')return;
+      if(dist(s.x,s.y,a.x,a.y)<a.r+s.r+10)damageStructure(s,a.dmg*1.8,a);});
+    collide(a);return;
+  }
+  if(a._dashT>0){
+    a._dashT-=dt;
+    a.vx=Math.cos(a._dashDir)*1000;a.vy=Math.sin(a._dashDir)*1000;
+    a.x+=a.vx*dt;a.y+=a.vy*dt;
+    particles.push({x:a.x,y:a.y,vx:0,vy:0,t:0,life:.28,color:'rgba(159,232,168,.8)',size:a.r*.7,ghost:a.type});
+    collide(a);
+  }else{
+    var mx=inp.mx,my=inp.my,ml=Math.sqrt(mx*mx+my*my);
+    if(ml>1){mx/=ml;my/=ml;ml=1;}
+    a.vx+=mx*2400*dt;a.vy+=my*2400*dt;
+    if(ml<.1){var fr=Math.pow(.0001,dt);a.vx*=fr;a.vy*=fr;}
+    var sp=Math.sqrt(a.vx*a.vx+a.vy*a.vy);
+    var max=a.speed*roadMul(a.x,a.y);
+    if(sp>max&&ml>=.1){
+      var ns=lerp(sp,max,1-Math.pow(.001,dt));
+      a.vx=a.vx/sp*ns;a.vy=a.vy/sp*ns;
+    }
+    a.x+=a.vx*dt;a.y+=a.vy*dt;
+    separation(a,dt);
+    collide(a);
+    if(inp.slash)a.face=inp.aim;
+    else if(ml>.1)a.face=Math.atan2(my,mx);
+  }
+  if(dist(a.x,a.y,WHITE.x,WHITE.y)<280&&a.hp<a.maxHp)
+    a.hp=Math.min(a.maxHp,a.hp+12*dt);
+  if(inp.slash&&a._slashCd<=0)coopHeroSlash(a,inp.aim);
+}
+/* ---------- guest: local prediction + actions ---------- */
+function coopGuestInputVec(){
+  var mx=(keys.d?1:0)-(keys.a?1:0)+joy.dx,my=(keys.s?1:0)-(keys.w?1:0)+joy.dy;
+  var ml=Math.sqrt(mx*mx+my*my);
+  if(ml>1){mx/=ml;my/=ml;}
+  return {mx:mx,my:my};
+}
+function coopGuestSlash(){
+  if(!P||P.dead||state!=='playing')return;
+  if(P.slashCd>0||P.leap)return;
+  var aim=aimAngle();
+  P.slashCd=P.rate*curWeapon().rateMul;P.slashTotal=P.slashCd;
+  P.slashAnim=.18;P.slashDir=aim;P.face=aim;P.squash=.1;
+  P.vx+=Math.cos(aim)*95;P.vy+=Math.sin(aim)*95;
+  slashTrail.push({x:P.x,y:P.y,dir:aim,range:P.range+curWeapon().rangeAdd,
+    arc:P.arc*curWeapon().arcMul,t:0,colorRgb:curWeapon().rgb});
+  if(slashTrail.length>9)slashTrail.shift();
+  steelSlash(P.x,P.y,P.cls==='knight');
+  buzz(10);
+  /* damage is host-side: the held-slash input state drives coopHeroSlash */
+}
+function coopGuestDash(){
+  if(!P||P.dead||state!=='playing'||P.leap||P.dashT>0)return;
+  if(P.dashCharges<=0){floater(P.x,P.y-66,'Dash recharging','#8a8a7a');return;}
+  var v=coopGuestInputVec(),aim=aimAngle();
+  P.dashCharges--;
+  if(P.dashCharges<P.dashMax&&P.dashRecharge<=0)P.dashRecharge=1.6;
+  P.dashDir=(Math.abs(v.mx)+Math.abs(v.my)>.1)?Math.atan2(v.my,v.mx):aim;
+  P.dashT=.26;P.iframes=Math.max(P.iframes,.2);P.recalling=false;
+  buzz(15);sfx.dash();burst(P.x,P.y,8,'#9fe8a8',120,.35,4);
+  coopSendAct('dash',{aim:aim,mx:v.mx,my:v.my});
+}
+function coopGuestAbility(slot){
+  if(!P||P.dead||state!=='playing'||slot!==0)return;
+  var ab=P.abilities[0];if(!ab||ab.cd>0||P.leap)return;
+  ab.cd=ABIL[ab.id].cd;
+  var aim=aimAngle(),pt=aimPoint();
+  P.face=aim;P.recalling=false;
+  if(ab.id==='nova'){
+    sfx.slam();burst(P.x,P.y,32,'#9fe8a8',330,.55,5);
+    particles.push({ring:true,x:P.x,y:P.y,r:20,maxR:190,t:0,life:.32,color:'#9fe8a8'});
+  }else if(ab.id==='leap'){
+    var d=clamp(dist(pt.x,pt.y,P.x,P.y),90,330);
+    var cl=clampLeap(P.x,P.y,P.x+Math.cos(aim)*d,P.y+Math.sin(aim)*d);
+    P.leap={sx:P.x,sy:P.y,tx:cl.x,ty:cl.y,t:0,dur:.34};P.iframes=Math.max(P.iframes,.45);sfx.dash();
+  }else if(ab.id==='snipe'){sfx.shoot();}
+  else if(ab.id==='charge'){P.chargeT=.3;P.chargeDir=aim;P.iframes=Math.max(P.iframes,.36);sfx.dash();}
+  coopSendAct('ability',{aim:aim,ax:Math.round(pt.x),ay:Math.round(pt.y)});
+}
+function coopGuestUlt(){
+  if(!P||P.dead||state!=='playing')return;
+  if(P.checkUlt<100){floater(P.x,P.y-70,'CHECK '+Math.floor(P.checkUlt)+'% — shared with host','#ffd76a',true);return;}
+  var aim=aimAngle(),pt=aimPoint();
+  coopSendAct('ult',{aim:aim,ax:Math.round(pt.x),ay:Math.round(pt.y)});
+}
+function coopGuestRecall(){
+  if(!P||P.dead||state!=='playing'||P.recalling)return;
+  if(dist(P.x,P.y,WHITE.x,WHITE.y)<300){floater(P.x,P.y-70,'Already home','#9fe8a8');return;}
+  P.recalling=true;P.recallT=4;
+  floater(P.x,P.y-80,'Recalling — hold still','#9fd8ff',true);
+  coopSendAct('recall',{});
+}
+function coopGuestTick(dt){
+  /* puppet world: interpolate host snapshots, predict only your hero */
+  if(banner){banner.t+=dt;if(banner.t>3.4)banner=null;}
+  if(ping.t>0)ping.t-=dt;
+  updateEnvironment(dt);
+  if(typeof audioTick==='function'){
+    _audioTickAcc+=dt;
+    if(_audioTickAcc>=.1){audioTick(_audioTickAcc);_audioTickAcc=0;}
+  }
+  updateCitizens(dt);updateWaterfalls(dt);updateGore(dt);updateAmbientFx(dt);
+  bishopQueueTick(dt);if(typeof advisorTick==='function')advisorTick(dt);
+  var now=coopNow();
+  Object.keys(NET.interp).forEach(function(id){
+    var it=NET.interp[id];if(!it||!it.u)return;
+    var k=clamp((now-it.t0)/Math.max(.01,it.t1-it.t0),0,1.12);
+    it.u.x=lerp(it.x0,it.x1,k);it.u.y=lerp(it.y0,it.y1,k);
+    if(it.u.flash!==undefined)it.u.flash-=dt;
+    if(it.u.squash!==undefined)it.u.squash=lerp(it.u.squash,0,1-Math.pow(.0001,dt));
+    if(it.u.tele)it.u.tele.t+=dt;
+  });
+  compactInPlace(enemies,function(e){return !e.dead;});
+  compactInPlace(allies,function(a){return !a.dead||a.role==='hero';});
+  projectiles.forEach(function(pr){pr.x+=pr.vx*dt;pr.y+=pr.vy*dt;pr.life-=dt;});
+  compactInPlace(projectiles,function(pr){return pr.life>0;});
+  compactInPlace(particles,function(p){p.t+=dt;
+    if(p.shard){p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vz-=640*dt;p.rot+=p.vr*dt;
+      if(p.z<0){p.z=0;p.vz*=-.34;p.vx*=.6;p.vy*=.6;p.vr*=.5;}}
+    else if(!p.ring&&!p.pillar&&!p.runeRing&&p.vx!==undefined){
+      p.x+=p.vx*dt;p.y+=p.vy*dt;
+      if(!p.smoke&&!p.mist&&!p.mote){p.vx*=Math.pow(.01,dt);p.vy*=Math.pow(.01,dt);}}
+    return p.t<p.life;});
+  compactInPlace(floaters,function(f){f.t+=dt;f.y-=44*dt;return f.t<1.25;});
+  /* --- your hero prediction (mirrors updatePlayer movement) --- */
+  if(P&&!P.dead){
+    P.slashCd-=dt;P.iframes-=dt;P.flash-=dt;P.slashAnim-=dt;
+    P.abilities.forEach(function(a){a.cd-=dt;});
+    if(P.dashRecharge>0){P.dashRecharge-=dt;
+      if(P.dashRecharge<=0&&P.dashCharges<P.dashMax){P.dashCharges++;
+        if(P.dashCharges<P.dashMax)P.dashRecharge=1.6;}}
+    P.dashCd=Math.max(0,P.dashRecharge||0);
+    var v=coopGuestInputVec(),ml=Math.sqrt(v.mx*v.mx+v.my*v.my);
+    if(P.recalling){
+      if(ml>.25){P.recalling=false;P.recallT=0;floater(P.x,P.y-80,'Recall interrupted — moved','#ff8a8a');}
+      else{P.recallT-=dt;if(P.recallT<=0)P.recalling=false;}
+    }
+    if(P.leap){
+      var L=P.leap;L.t+=dt;var k2=clamp(L.t/L.dur,0,1);
+      P.x=lerp(L.sx,L.tx,k2);P.y=lerp(L.sy,L.ty,k2);P.squash=Math.sin(k2*Math.PI);
+      if(k2>=1){P.leap=null;P.squash=-.35;sfx.slam();cam.shake=Math.max(cam.shake,6);
+        burst(P.x,P.y,24,'#d8c690',260,.5,5);
+        particles.push({ring:true,x:P.x,y:P.y,r:16,maxR:125,t:0,life:.3,color:'#9fe8a8'});}
+    }else if(P.chargeT>0){
+      P.chargeT-=dt;
+      P.vx=Math.cos(P.chargeDir)*1050;P.vy=Math.sin(P.chargeDir)*1050;
+      P.x+=P.vx*dt;P.y+=P.vy*dt;burst(P.x,P.y,2,'#d8c690',90,.42,4.6);collide(P);
+    }else if(P.dashT>0){
+      P.dashT-=dt;
+      P.vx=Math.cos(P.dashDir)*1000;P.vy=Math.sin(P.dashDir)*1000;
+      P.x+=P.vx*dt;P.y+=P.vy*dt;
+      particles.push({x:P.x,y:P.y,vx:0,vy:0,t:0,life:.28,color:'rgba(159,232,168,.8)',size:P.r*.7,ghost:P.cls});
+      collide(P);
+    }else{
+      P.vx+=v.mx*2400*dt;P.vy+=v.my*2400*dt;
+      if(ml<.1){var fr=Math.pow(.0001,dt);P.vx*=fr;P.vy*=fr;}
+      var sp=Math.sqrt(P.vx*P.vx+P.vy*P.vy);
+      var max=P.speed*roadMul(P.x,P.y)*(P.slashAnim>0?.48:1)*(P.recalling?0:1);
+      if(sp>max&&ml>=.1){
+        var ns=lerp(sp,max,1-Math.pow(.001,dt));
+        P.vx=P.vx/sp*ns;P.vy=P.vy/sp*ns;
+      }
+      P.x+=P.vx*dt;P.y+=P.vy*dt;
+      if(ml>.1&&!mouse.down&&!touchAtk)P.face=Math.atan2(v.my,v.mx);
+      else if(mouse.down||touchAtk)P.face=aimAngle();
+      collide(P);
+    }
+    P.squash=lerp(P.squash,0,1-Math.pow(.0001,dt));
+    if((mouse.down||touchAtk)&&state==='playing')coopGuestSlash();
+    /* soft correction toward authoritative position */
+    if(NET.auth&&!P.leap&&P.dashT<=0){
+      var dx=NET.auth.x-P.x,dy=NET.auth.y-P.y,err=Math.sqrt(dx*dx+dy*dy);
+      if(err>26){var pull=Math.min(1,dt*5)*(err-26)/err;P.x+=dx*pull;P.y+=dy*pull;}
+    }
+  }else if(P&&P.dead){
+    P.respawnT=Math.max(0,P.respawnT-dt);P.flash-=dt;
+  }
+  rebuildSpatial();
+  /* camera follows your hero */
+  var camTx=P.dead?WHITE.x:P.x,camTy=P.dead?WHITE.y:P.y;
+  if(PHONE&&!P.dead){
+    if(!(typeof _pinch!=='undefined'&&_pinch.active))
+      viewZoom=lerp(viewZoom,fovBaseZoom(),1-Math.pow(.002,dt));
+    camTy+=(LANDSCAPE?-.02:.04)*VH/viewZoom;
+  }else{
+    if(!(typeof _pinch!=='undefined'&&_pinch.active))
+      viewZoom=lerp(viewZoom,fovBaseZoom(),1-Math.pow(.002,dt));
+    if(!P.dead&&state==='playing'){
+      camTx+=clamp((mouse.x-VW/2)*.055,-64,64);
+      camTy+=clamp((mouse.y-VH/2)*.045,-48,48);
+    }
+  }
+  if(!(typeof _pinch!=='undefined'&&_pinch.active)){
+    var pd=Math.pow(.02,dt);pinchOff.x*=pd;pinchOff.y*=pd;
+    if(Math.abs(pinchOff.x)<.5)pinchOff.x=0;if(Math.abs(pinchOff.y)<.5)pinchOff.y=0;
+  }
+  camTx+=pinchOff.x;camTy+=pinchOff.y;
+  cam.x=lerp(cam.x,camTx,1-Math.pow(.002,dt));
+  cam.y=lerp(cam.y,camTy,1-Math.pow(.002,dt));
+  cam.shake=Math.max(0,cam.shake-dt*26);
+}
+/* ---------- per-frame net timers ---------- */
+function coopFrameTick(dt){
+  if(NET.role==='host'&&NET.connected){
+    NET.snapT-=dt;NET.keyT-=dt;
+    var interval=state==='playing'?(PHONE?0.125:0.1):0.5;
+    if(NET.keyT<=0&&state==='playing'){
+      NET.keyT=5;
+      coopSendRel(coopEncodeSnapshot(true));
+      NET.snapT=interval;
+    }else if(NET.snapT<=0){
+      NET.snapT=interval;
+      coopSendFast(coopEncodeSnapshot(false));
+    }
+  }
+  if(NET.role==='guest'&&NET.connected){
+    NET.inputT-=dt;
+    if(NET.inputT<=0){
+      NET.inputT=0.05;
+      var v=coopGuestInputVec();
+      coopSendFast({t:'in',mx:Math.round(v.mx*100)/100,my:Math.round(v.my*100)/100,
+        aim:Math.round(aimAngle()*1000)/1000,slash:(mouse.down||touchAtk)?1:0});
+    }
+    if(NET.lastSnapAt&&coopNow()-NET.lastSnapAt>7&&NET.entered){
+      NET.lastSnapAt=coopNow();
+      coopGuestRetryOrFail('Host snapshots stopped.');
+      return;
+    }
+  }
+  if(NET.connected){
+    NET.rttT-=dt;
+    if(NET.rttT<=0){NET.rttT=2;coopSendRel({t:'rtt',ts:performance.now()});}
+  }
+  coopSyncUI();
+}
+/* ---------- UI wiring + landing-page params ---------- */
+(function coopInit(){
+  var hb=coopEl('hostCoopBtn'),jb=coopEl('joinCoopBtn'),inp=coopEl('joinCodeInput');
+  if(hb)hb.onclick=function(){coopHostStart();};
+  if(jb)jb.onclick=function(){coopJoinStart(inp?inp.value:'');};
+  if(inp){
+    inp.addEventListener('input',function(){
+      inp.value=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);});
+    inp.addEventListener('keydown',function(ev){
+      ev.stopPropagation();
+      if(ev.key==='Enter'){ev.preventDefault();coopJoinStart(inp.value);}
+    });
+  }
+  var copy=coopEl('coopCopyBtn');
+  if(copy)copy.onclick=function(){
+    var code=NET.code;if(!code)return;
+    var done=function(){copy.textContent='Copied '+code;setTimeout(function(){copy.textContent='Copy code';},1800);};
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(code).then(done).catch(function(){coopStatus('Room code: '+code,'good');});
+    else coopStatus('Room code: '+code+' — send it to your friend.','good');
+    buzz(10);
+  };
+  var ph=coopEl('pauseHostBtn');
+  if(ph)ph.onclick=function(){coopHostStart();};
+  var po=coopEl('pauseCoopOffBtn');
+  if(po)po.onclick=function(){
+    var wasGuest=NET.role==='guest';
+    coopDisconnect('menu');
+    document.getElementById('pauseOv').classList.add('hidden');
+    document.getElementById('menu').classList.remove('hidden');
+    document.getElementById('touchUI').classList.add('hidden');
+    state='menu';newRun(selClass);showAdvisor(false);
+    coopStatus(wasGuest?'Left co-op — solo board restored.':'Co-op closed.','bad');
+  };
+  /* landing page deep links: ?mode=host[&seed=] / ?mode=guest&code=XXXXXX / ?seed= / ?name= / ?cls= */
+  var q=new URLSearchParams(location.search);
+  var cls=q.get('cls');
+  if(cls&&CLASSES[cls]&&cls!==selClass){
+    selClass=cls;
+    document.querySelectorAll('#classRow .card').forEach(function(el){
+      el.classList.toggle('sel',el.dataset.cls===cls);});
+    if(typeof syncNamePreview==='function')syncNamePreview();
+    newRun(selClass);
+  }
+  var nm=q.get('name');
+  if(nm){var cn=cleanName(nm);if(cn.ok&&cn.name){charName=cn.name;
+    var ne=coopEl('nameInput');if(ne)ne.value=cn.name;
+    if(typeof syncNamePreview==='function')syncNamePreview();}}
+  var seed=q.get('seed');
+  if(seed){var se=coopEl('seedInput');if(se)se.value=seed.toUpperCase().slice(0,18);
+    applySeedInput(true);newRun(selClass);}
+  var mode=q.get('mode'),code=q.get('code');
+  if(mode==='host'){
+    if(code)coopStatus('Opening your room on this page — a fresh code will appear big below (the landing-page code expired when the page changed). Send the new code to your friend.','good');
+    setTimeout(coopHostStart,250);
+  }else if(mode==='guest'&&code){
+    if(inp)inp.value=code.toUpperCase().slice(0,6);
+    setTimeout(function(){coopJoinStart(code);},250);
+  }
+  coopSyncUI();
+})();
+window.__SM_COOP={NET:NET,host:coopHostStart,join:coopJoinStart,disconnect:coopDisconnect,
+  encode:coopEncodeSnapshot,apply:coopApplySnapshot,status:coopStatus};
+/*COOP-END*/
+
 function frame(now){
   requestAnimationFrame(frame);
   /* Desktop renders at display refresh (144Hz = 144fps). The old 15.2ms
@@ -17859,6 +19269,7 @@ function frame(now){
   else if(slowMoT>0&&state==='playing'){slowMoT-=dt;dt*=.35;}   /* death / king slow-mo */
   else if(state==='playing'&&typeof defCalm==='function'&&defCalm())dt*=.3; /* build stance: calm time 30% */
   var _t0=performance.now();
+  if(typeof NET!=='undefined'&&NET.role)coopFrameTick(Math.min(rawDt,.1));
   if(state==='playing')update(dt);
   else{
     // gentle menu camera drift over the board
