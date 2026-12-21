@@ -935,7 +935,7 @@ var goreMode='full',tiltShiftOn=true,reduceMotion=false;
 /* Phase 2a identity + world seed (persisted in settings; seed also shown in pause/end) */
 var charName='',plateMode='all',showMyName=true,mapMode='kingdom',savedSeed='',fovSet='wide',customZoom=1,_fovSaved=false;
 var tutorialOn=true,tutorialDone=false,tutorialStepSaved=0;
-var volSet={master:1,music:.45,sfx:1,amb:.9,ui:.8,bishop:.85}; /* audio2: loud defaults, phone-first */
+var volSet={master:1,music:.6,sfx:1,amb:.9,ui:.8,bishop:.85}; /* audio3: elevator bossa clearly audible by default */
 var voicesOn=true; /* Queen/King/companion voices (pause toggle) */
 var shakeAmt=1,advisorVerbosity='alerts',savedQuality=null,lastHitStopAt=-9,riverDeaths=0,promoZoomT=0,bossQueue=[];
 var SETTINGS_KEY='scholarsMate.settings.v1';
@@ -968,6 +968,7 @@ function loadSettings(){
     if(o.vol&&typeof o.vol==='object')Object.keys(volSet).forEach(function(k){if(typeof o.vol[k]==='number')volSet[k]=Math.max(0,Math.min(1,o.vol[k]));});
     /* audio2: a saved master/sfx/amb at ~0 is the silent-phone bug, not a choice — restore loud defaults */
     if(volSet.master<=.02)volSet.master=1;
+    if(volSet.music<=.02)volSet.music=.6; /* audio3: music was buried/dead — a saved ~0 is the bug, not a choice */
     if(volSet.sfx<=.02)volSet.sfx=1;
     if(volSet.amb<=.02)volSet.amb=.9;
     if(typeof o.seed==='string')savedSeed=o.seed.slice(0,18);
@@ -1627,11 +1628,11 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.20-coop';
+var BUILD_VER='v2026.12.20-audiofix';
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
-var AU_SCALE={master:1,music:.55,sfx:1.15,amb:.95,ui:.8,bishop:.85}; /* audio2: amb was .5 — birds were buried */
+var AU_SCALE={master:1,music:.95,sfx:1.0,amb:.9,ui:.7,bishop:.8}; /* audio3: bossa back up front, ping buses pulled down */
 function audio(){
   if(!AC){
     try{AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});}
@@ -1708,9 +1709,9 @@ function auInit(){
   limiter.attack.value=.0008;limiter.release.value=.085;
   /* phone speakers peak in the presence band: tame it before the limiter */
   var shelf=AC.createBiquadFilter();shelf.type='highshelf';shelf.frequency.value=6000;
-  shelf.gain.value=PHONE?-3:-1;
+  shelf.gain.value=PHONE?-6:-3; /* audio3: no piercing top end */
   var presence=AC.createBiquadFilter();presence.type='peaking';
-  presence.frequency.value=3200;presence.Q.value=.8;presence.gain.value=PHONE?-1.8:-.6;
+  presence.frequency.value=3200;presence.Q.value=.8;presence.gain.value=PHONE?-3.5:-2;
   comp.connect(presence);presence.connect(shelf);shelf.connect(clip);clip.connect(limiter);
   limiter.connect(AC.destination);
   var master=AC.createGain();master.connect(comp);
@@ -2092,19 +2093,19 @@ function auBankPlay(name,o){
 }
 /* ---- steel: inharmonic bar modes 1 / 2.76 / 5.40 / 8.93 / 13.34 ---- */
 auBankDef('clash',4,function(){
-  var base=860+Math.random()*540;
+  var base=520+Math.random()*300; /* audio3: was 860-1400Hz — that ring was the loud ping */
   var modes=auModes(base,[1,2.76,5.40,8.93,13.34],
-    [.5,.34,.2,.11,.055],[.34,.2,.11,.055,.028]);
+    [.42,.2,.09,.035,.012],[.22,.11,.05,.022,.01]);
   var scrapeF=base*3.1;
   return auRender(.65,function(t,ch,st,sr){
     var s=auModalSum(modes,t,ch,.0028);
-    s+=auTransient(t,st,.85,.0022);
+    s+=auTransient(t,st,.4,.0022);
     /* blade scrape: band noise sliding down as the edges part */
     var f=scrapeF*(1-.45*Math.min(1,t/.14));
     var pink=auPink(st);
     st.a+=(pink-st.a)*auLpCoef(f*1.7,sr);
     st.b+=(pink-st.b)*auLpCoef(f*.42,sr);
-    s+=(st.a-st.b)*1.5*Math.exp(-t/.075);
+    s+=(st.a-st.b)*.7*Math.exp(-t/.075);
     /* body knock under the ring */
     st.c+=(pink-st.c)*auLpCoef(620,sr);
     s+=st.c*.55*Math.exp(-t/.05);
@@ -2130,7 +2131,7 @@ function auGenSwing(heavy){
     /* faint edge whistle at peak speed */
     st.e+=(white-st.e)*auLpCoef(3400,sr);
     st.prev+=(white-st.prev)*auLpCoef(2100,sr);
-    s+=(st.e-st.prev)*.5*Math.pow(bell,2.4);
+    s+=(st.e-st.prev)*.16*Math.pow(bell,2.4); /* audio3: whistle nearly gone */
     /* baked pan sweep across the arc */
     var pan=dir*(-.62+1.24*p);
     var gl=Math.cos((pan+1)*Math.PI/4),gr=Math.sin((pan+1)*Math.PI/4);
@@ -2141,8 +2142,8 @@ function auGenSwing(heavy){
 function auGenShield(kind){
   var modes,leatherAmt,knockF;
   if(kind==='metal'){
-    modes=auModes(520+Math.random()*200,[1,2.76,5.40,8.93],
-      [.34,.22,.12,.05],[.3,.17,.08,.04])
+    modes=auModes(380+Math.random()*140,[1,2.76,5.40,8.93],
+      [.26,.12,.05,.018],[.2,.1,.045,.02]) /* audio3: metal face, not a bell */
       .concat(auModes(205+Math.random()*45,[1,2.31,3.87],[.42,.2,.09],[.15,.09,.05]));
     leatherAmt=.75;knockF=1750;
   }else if(kind==='leather'){
@@ -2170,14 +2171,14 @@ auBankDef('shieldMetal',4,function(){return auGenShield('metal');});
 auBankDef('shieldLeather',3,function(){return auGenShield('leather');});
 /* ---- stone and wood: crack transient + modes + falling debris ---- */
 auBankDef('stone',4,function(){
-  var modes=auModes(600+Math.random()*420,[1,1.87,3.12,4.61,6.3],
-    [.4,.3,.2,.11,.05],[.14,.1,.065,.04,.022]);
+  var modes=auModes(380+Math.random()*260,[1,1.87,3.12,4.61,6.3],
+    [.38,.22,.11,.05,.02],[.12,.08,.045,.028,.014]); /* audio3: stone thud, no ring */
   var grains=[],i;
   for(i=0;i<15;i++)grains.push({t:.03+Math.pow(Math.random(),1.6)*.42,
-    f:1500+Math.random()*2600,a:.16*Math.random()+.04,ph:Math.random()*6.28});
+    f:900+Math.random()*1200,a:.05*Math.random()+.015,ph:Math.random()*6.28});
   return auRender(.62,function(t,ch,st,sr){
     var s=auModalSum(modes,t,ch,.0016);
-    s+=auTransient(t,st,1,.0026); /* the crack itself */
+    s+=auTransient(t,st,.5,.0026); /* the crack itself */
     var pink=auPink(st);
     st.a+=(pink-st.a)*auLpCoef(950,sr);
     s+=st.a*.8*Math.exp(-t/.06);
@@ -2193,7 +2194,7 @@ auBankDef('woodCrack',4,function(){
     [.5,.28,.14,.06],[.2,.12,.07,.04]);
   var grains=[],i;
   for(i=0;i<9;i++)grains.push({t:Math.pow(Math.random(),1.4)*.3,
-    f:1900-i*130+Math.random()*300,a:.2*Math.random()+.07,ph:Math.random()*6.28});
+    f:1400-i*90+Math.random()*220,a:.07*Math.random()+.025,ph:Math.random()*6.28});
   return auRender(.58,function(t,ch,st,sr){
     var s=auModalSum(modes,t,ch,.0012);
     s+=auTransient(t,st,.65,.002);
@@ -2357,11 +2358,11 @@ auBankDef('droplet',4,function(){
     var f=f0*Math.exp(rise*Math.min(1,tt/.11)); /* droplet pitch climbs */
     st.phase+=6.28318*f/sr;
     var env=Math.min(1,tt*90)*Math.exp(-tt/.075);
-    var s=Math.sin(st.phase)*env*.75;
+    var s=Math.sin(st.phase)*env*.42; /* audio3: drip, not a plink */
     var pink=auPink(st);
     st.a+=(pink-st.a)*auLpCoef(3800,sr);
     st.b+=(pink-st.b)*auLpCoef(1500,sr);
-    s+=(st.a-st.b)*.7*Math.exp(-tt/.022); /* tiny splash crown */
+    s+=(st.a-st.b)*.32*Math.exp(-tt/.022); /* tiny splash crown */
     return s;
   });
 });
@@ -2378,7 +2379,7 @@ auBankDef('splash',3,function(){
       if(dt2>0&&dt2<.16){
         var f=dr.f*Math.exp(2.1*Math.min(1,dt2/.1));
         var side=ch?(dr.pan>0?1:.45):(dr.pan<0?1:.45);
-        s+=side*.34*Math.exp(-dt2/.06)*Math.sin(6.28318*f*dt2+dr.f);}
+        s+=side*.16*Math.exp(-dt2/.06)*Math.sin(6.28318*f*dt2+dr.f);}
     }
     return s;
   });
@@ -2408,23 +2409,23 @@ function auNoteBuf(kind,semi){
     if(peak>.001)for(var c3=0;c3<2;c3++){var d3=buf.getChannelData(c3);
       for(var j2=0;j2<len;j2++)d3[j2]*=.9/peak;}
   }else if(kind==='vibes'){ /* aluminium bar modes 1 : 4 : 10 + motor tremolo */
-    var vm=auModes(f,[1,4.0,9.96],[.62,.14,.04],[1.35,.45,.18]);
+    var vm=auModes(f,[1,4.0,9.96],[.62,.09,.018],[1.35,.4,.14]); /* audio3: vibes glow, no ping partial */
     buf=auRender(1.9,function(t,ch,st,sr){
       var trem=.82+.18*Math.sin(6.28318*4.8*t+ch*.9);
       var s=auModalSum(vm,t,ch,.0007)*trem;
       var pink=auPink(st);
       st.a+=(pink-st.a)*auLpCoef(2600,sr);
-      s+=st.a*.22*Math.exp(-t/.012); /* soft mallet */
+      s+=st.a*.13*Math.exp(-t/.012); /* soft mallet */
       return s;
     });
   }else{ /* epiano: struck tine, inharmonic partials, hammer transient */
-    var em=auModes(f,[1,3.98,9.2],[.6,.2,.06],[.95,.32,.13]);
+    var em=auModes(f,[1,3.98,9.2],[.6,.13,.03],[.95,.28,.1]); /* audio3: tine warmth, bite removed */
     buf=auRender(1.45,function(t,ch,st,sr){
       var s=auModalSum(em,t,ch,.0011);
       var pink=auPink(st);
       st.a+=(pink-st.a)*auLpCoef(3200,sr);
       st.b+=(pink-st.b)*auLpCoef(900,sr);
-      s+=(st.a-st.b)*.5*Math.exp(-t/.009); /* hammer bite */
+      s+=(st.a-st.b)*.26*Math.exp(-t/.009); /* hammer bite, softened */
       return s;
     });
   }
@@ -2443,15 +2444,16 @@ function auPlayNote(kind,semi,vol,delay,pan){
 function tone(f,dur,type,vol,slide){
   if(!AC||muted)return;
   var harsh=(type==='square'||type==='sawtooth');
-  auPartial(f>820?f*.75:f,dur,(vol||.08)*(harsh?.5:.8),
-    {type:'triangle',slideTo:slide?Math.max(30,f+slide):0,verb:.06,lp:1800});
+  var ff=f>620?620+(f-620)*.22:f; /* audio3: tower/en-passant tones capped — never a ping */
+  auPartial(ff,dur,(vol||.08)*(harsh?.32:.5),
+    {type:'triangle',slideTo:slide?Math.max(30,ff+slide*.6):0,verb:.06,lp:1200});
 }
 /* ---- combat Foley: noise-led, midrange body for phone speakers ---- */
 function marbleHit(intensity,x,y){
-  var g=auGate('hit',55,.85);if(!g)return;
+  var g=auGate('hit',80,.8);if(!g)return;
   var v=clamp(intensity||.6,.15,1.4)*g*auVar();
   /* stone crack bank: transient + inharmonic modes + debris ticks */
-  if(!auBankPlay('stone',{vol:.44*v,x:x,y:y,verb:.1,prio:1}))
+  if(!auBankPlay('stone',{vol:.3*v,x:x,y:y,verb:.1,prio:1}))
     auNoise({dur:.07,freq:1350,q:.8,vol:.27*v,x:x,y:y,verb:.08,prio:1});
   if(v>.8&&goreMode!=='off')
     auNoise({dur:.24,freq:420,ftype:'lowpass',vol:.09*v*(goreMode==='full'?1:.45),
@@ -2463,16 +2465,16 @@ function steelSlash(x,y,heavy){
   var v=(heavy?1.25:1)*g*auVar();
   /* swing bank: bell-curve brightness, cloth layer, baked pan sweep */
   if(!auBankPlay(heavy?'swingHeavy':'swing',
-      {vol:.4*v,x:x,y:y,verb:.05,prio:1,panSweep:.22}))
-    auNoise({dur:.2,freq:2300,slideTo:700,q:1.05,vol:.3*v,x:x,y:y,verb:.06,prio:1});
+      {vol:.32*v,x:x,y:y,verb:.05,prio:1,panSweep:.22}))
+    auNoise({dur:.2,freq:1500,slideTo:620,q:1.05,vol:.17*v,x:x,y:y,verb:.06,prio:1});
   if(AU)AU.combatT=Math.max(AU.combatT,1.2);
 }
 function steelClash(x,y,v){
-  var g=auGate('clash',55,.88);if(!g)return;
+  var g=auGate('clash',95,.82); /* audio3: clashes can't machine-gun */if(!g)return;
   v=(v||1)*g*auVar();
   /* modal steel bank: ratios 1/2.76/5.40/8.93/13.34 + transient + scrape */
-  if(!auBankPlay('clash',{vol:.42*v,x:x,y:y,verb:.11,prio:1}))
-    auNoise({dur:.06,freq:2500,q:2.6,vol:.2*v,x:x,y:y,verb:.1,prio:1});
+  if(!auBankPlay('clash',{vol:.28*v,x:x,y:y,verb:.11,prio:1}))
+    auNoise({dur:.06,freq:1500,q:1.4,vol:.11*v,x:x,y:y,verb:.1,prio:1});
   if(AU)AU.combatT=2.5;
 }
 function shieldBash(x,y,v,metal){
@@ -2481,21 +2483,21 @@ function shieldBash(x,y,v,metal){
   /* shield banks: metal face over wood+leather, or wood/leather alone;
      modal groups at constant pitch — no synth pitch slide */
   var bank=metal===false?(Math.random()<.5?'shieldWood':'shieldLeather'):'shieldMetal';
-  if(!auBankPlay(bank,{vol:.5*v,x:x,y:y,verb:.09,prio:1}))
+  if(!auBankPlay(bank,{vol:.36*v,x:x,y:y,verb:.09,prio:1}))
     auNoise({dur:.13,freq:460,ftype:'lowpass',vol:.26*v,x:x,y:y,brown:true,verb:.08,prio:1});
   if(AU)AU.combatT=2.5;
 }
 function woodHit(x,y,v){
   var g=auGate('wood',70,.88);if(!g)return;
   v=(v||1)*g*auVar();
-  if(!auBankPlay('woodCrack',{vol:.34*v,x:x,y:y,verb:.07}))
+  if(!auBankPlay('woodCrack',{vol:.26*v,x:x,y:y,verb:.07}))
     auNoise({dur:.1,freq:520,q:1.3,vol:.13*v,x:x,y:y,brown:true,verb:.06});
 }
 function warBell(x,y,big){
-  if(!auBankPlay('bell',{vol:big?.34:.26,x:x,y:y,verb:.3,prio:2,far:true,rate:.97+Math.random()*.05})){
+  if(!auBankPlay('bell',{vol:big?.2:.14, /* audio3: war bell distant, not piercing */x:x,y:y,verb:.3,prio:2,far:true,rate:.97+Math.random()*.05})){
     var base=(big?118:147)*auVar();
     [1,2.02,2.74,3.76].forEach(function(m,i){
-      auPartial(base*m,1.8-i*.32,[.085,.042,.026,.015][i],
+      auPartial(base*m,1.8-i*.32,[.045,.022,.013,.007][i],
         {x:x,y:y,verb:.3,prio:2,attack:.008,far:true});
     });
   }
@@ -2509,31 +2511,31 @@ var sfx={
     steelClash(P?P.x:undefined,P?P.y:undefined,.8);
     auPartial(110,.26,.11,{slideTo:64,prio:2,type:'triangle'});
     if(goreMode==='full')auNoise({dur:.22,freq:360,ftype:'lowpass',vol:.09,brown:true});},
-  dash:function(){auNoise({dur:.24,freq:650,slideTo:1900,q:1,vol:.065,
+  dash:function(){auNoise({dur:.24,freq:560,slideTo:1200,q:1,vol:.048,
     x:P?P.x:undefined,y:P?P.y:undefined,attack:.02});},
   tele:function(){var g=auGate('tele',400);if(!g)return;
-    auNoise({dur:.16,freq:1150,slideTo:800,q:1.2,vol:.02*g,
+    auNoise({dur:.16,freq:820,slideTo:600,q:1.2,vol:.013*g,
       x:P?P.x:undefined,y:P?P.y:undefined});},
   slam:function(){var g=auGate('slam',180);if(!g)return;
     auPartial(92,.4,.15*g,{slideTo:48,prio:2,type:'triangle',verb:.1});
     auNoise({dur:.3,freq:390,ftype:'lowpass',vol:.12*g,brown:true,prio:2});
-    auNoise({dur:.08,freq:1100,q:.9,vol:.06*g,x:P?P.x:undefined,y:P?P.y:undefined});},
+    auNoise({dur:.08,freq:780,q:.9,vol:.038*g,x:P?P.x:undefined,y:P?P.y:undefined});},
   shoot:function(){var g=auGate('shoot',120);if(!g)return;
-    auNoise({dur:.15,freq:1850,slideTo:580,q:1.2,vol:.06*g,
+    auNoise({dur:.15,freq:1200,slideTo:520,q:1.2,vol:.038*g,
       x:P?P.x:undefined,y:P?P.y:undefined});},
   promo:function(){woodHit(P?P.x:undefined,P?P.y:undefined,.8);
-    auPartial(523,.6,.03,{delay:.06,verb:.18,bus:'bishop',type:'triangle',prio:2});
-    auPartial(784,.7,.026,{delay:.18,verb:.18,bus:'bishop',type:'triangle'});},
-  objective:function(){auNoise({dur:.12,freq:900,q:.8,vol:.04,bus:'bishop'});
+    auPartial(392,.6,.02,{delay:.06,verb:.18,bus:'bishop',type:'triangle',prio:2});
+    auPartial(523,.7,.016,{delay:.18,verb:.18,bus:'bishop',type:'triangle'});}, /* audio3: warm lift, no chime ping */
+  objective:function(){auNoise({dur:.12,freq:600,q:.8,vol:.024,bus:'bishop'});
     auPartial(330,.4,.032,{type:'triangle',verb:.14,bus:'bishop'});},
   check:function(){warBell(BLACK.x,BLACK.y,true);
-    auPartial(392,.8,.05,{delay:.16,verb:.2,bus:'bishop',prio:2,type:'triangle'});},
-  heal:function(){auNoise({dur:.55,freq:800,slideTo:1350,q:.7,vol:.028,verb:.16,bus:'bishop',attack:.12});},
+    auPartial(330,.8,.03,{delay:.16,verb:.2,bus:'bishop',prio:2,type:'triangle'});},
+  heal:function(){auNoise({dur:.55,freq:500,slideTo:760,q:.7,vol:.019,verb:.16,bus:'bishop',attack:.12});},
   ui:function(){var g=auGate('ui',60);if(!g)return;
-    auNoise({dur:.04,freq:1550,q:1.1,vol:.032*g,bus:'ui'});},
+    auNoise({dur:.045,freq:700,q:.8,vol:.015*g,bus:'ui'});}, /* audio3: soft wooden UI tick */
   bell:function(){warBell(P?P.x:undefined,P?P.y:undefined,true);},
   hammer:function(x,y){var g=auGate('hammer',350);if(!g)return;
-    auNoise({dur:.05,freq:1250,q:1.2,vol:.05*g,x:x,y:y});
+    auNoise({dur:.05,freq:800,q:1.1,vol:.03*g,x:x,y:y});
     auPartial(215,.09,.04*g,{x:x,y:y,slideTo:145,type:'triangle'});}
 };
 /* ---- horses: knights are cavalry, you hear them before you see them ---- */
@@ -2555,7 +2557,7 @@ function horseGallop(x,y){
   for(var i=0;i<beats.length;i++)
     horseHoof(x,y,.1,beats[i]+Math.random()*.015,surf);
   auBankPlay('snort',{vol:.13,x:x,y:y,delay:.06,verb:.05});
-  for(var j=0;j<3;j++)auNoise({dur:.03,freq:3100+Math.random()*700,q:3,vol:.014,
+  for(var j=0;j<3;j++)auNoise({dur:.03,freq:1750+Math.random()*350,q:1.6,vol:.006,
     x:x,y:y,delay:.08+j*.16}); /* tack jingle */
 }
 function horseSound(x,y,moving){
@@ -2564,7 +2566,7 @@ function horseSound(x,y,moving){
     var surf=auHoofSurface(x,y);
     var n=3+Math.floor(Math.random()*3);
     for(var i=0;i<n;i++)horseHoof(x,y,.07,i*.24+Math.random()*.03,surf);
-    if(Math.random()<.6)auNoise({dur:.03,freq:3200,q:3,vol:.012,x:x,y:y,delay:.1});
+    if(Math.random()<.6)auNoise({dur:.03,freq:1800,q:1.6,vol:.005,x:x,y:y,delay:.1});
   }else if(r<.72){ /* snort / blow: nostril-flutter noise bank */
     auBankPlay('snort',{vol:.17,x:x,y:y,verb:.05});
   }else if(r<.88){ /* nicker: low pulsed formant voice */
@@ -2683,9 +2685,10 @@ function bishopCue(prio){
   if(!AC||muted||!AU)return;
   var g=auGate('bishop',900);if(!g)return;
   /* soft wooden tick + low note: a cue, never a ping */
-  auNoise({dur:.05,freq:1050,q:1.2,vol:.03*g,bus:'bishop'});
-  auPartial(prio===0?294:247,.34,.032*g,{type:'triangle',verb:.14,bus:'bishop',delay:.04});
-  auDuck(.7); /* Bishop cue: brief dip */
+  auNoise({dur:.05,freq:620,q:1,vol:.015*g,bus:'bishop'});
+  auPartial(prio===0?294:247,.34,.021*g,{type:'triangle',verb:.14,bus:'bishop',delay:.04});
+  /* audio3: no auDuck here — a text cue must not dip the elevator music;
+     only actual voices (Queen/King/companion speech) duck it */
 }
 /* ---- ambience: quiet water, living birds, wind/leaves, village life ---- */
 function auLoopNoise(brown,freq,ftype,q,stereo){
@@ -2716,13 +2719,13 @@ function auBird(x,y,dawn,volMul){
      rare crow — quieter and phrase-shaped, not chirp spam */
   var r=Math.random();
   var bank=r<.4?'birdRobin':r<.63?'birdWren':r<.9?'birdChickadee':'birdCrow';
-  var vol=(bank==='birdCrow'?.11:(dawn?.085:.068))*(volMul||1)*auVar();
+  var vol=(bank==='birdCrow'?.065:(dawn?.042:.033))*(volMul||1)*auVar(); /* audio3: birdsong in the distance */
   if(!auBankPlay(bank,{vol:vol,x:x,y:y,bus:'amb',verb:.1,rate:.98+Math.random()*.04}))
-    auPartial(2600,.12,vol,{x:x,y:y,bus:'amb',verb:.12,type:'triangle'});
+    auPartial(1750,.12,vol*.7,{x:x,y:y,bus:'amb',verb:.12,type:'triangle'});
 }
 function auScatterFlutter(x,y){
-  for(var i=0;i<5;i++)auNoise({dur:.05,freq:2100+Math.random()*600,q:1.2,
-    vol:.06,x:x,y:y,delay:i*.07,bus:'amb'});
+  for(var i=0;i<5;i++)auNoise({dur:.05,freq:1450+Math.random()*400,q:1.2,
+    vol:.028,x:x,y:y,delay:i*.07,bus:'amb'});
   auBird(x,y,false);
 }
 function auGrunt(x,y,white){
@@ -2778,28 +2781,28 @@ function auMusicBar(startDelay){
   [[0,1],[1.5,.62],[2.5,.8]].forEach(function(hit){
     var strum=.006+Math.random()*.013,hitT=d0+hit[0]*B+auHuman(.011);
     cur.chord.forEach(function(semi,i){
-      auEPiano(semi,hitT+i*strum,.017*hit[1]*auVel());
+      auEPiano(semi,hitT+i*strum,.022*hit[1]*auVel());
     });
   });
   /* walking bass: Karplus-Strong plucked string, laid back a hair */
   var walk=[cur.bass,cur.bass+cur.third,cur.bass+7,next.bass-1];
   walk.forEach(function(semi,i){
     if(semi>2)semi-=12;
-    auPlayNote('bass',semi,.052*auVel(),d0+i*B+.006+auHuman(.008),0);
+    auPlayNote('bass',semi,.062*auVel(),d0+i*B+.006+auHuman(.008),0);
   });
   /* brushed hats: soft 8ths, offbeat lift, brush swish on 2 & 4 */
   for(var e=0;e<8;e++){
-    auNoise({dur:.05,freq:7600,ftype:'highpass',
-      vol:(e%2?.0075:.0045)*auVel(),
+    auNoise({dur:.05,freq:5000,ftype:'highpass',
+      vol:(e%2?.0048:.0028)*auVel(), /* audio3: brush, not hiss */
       bus:'music',delay:d0+e*B/2+auHuman(.006),free:true});
   }
   [1,3].forEach(function(beat){
-    auNoise({dur:.24,freq:6200,q:.7,vol:.0055*auVel(),bus:'music',
+    auNoise({dur:.24,freq:4100,q:.7,vol:.004*auVel(),bus:'music',
       delay:d0+beat*B+auHuman(.009),attack:.09,free:true});
   });
   /* vibraphone melody, sparse and cute, phrased not quantized */
   cur.mel.forEach(function(n){
-    auVibes(n[1],d0+n[0]*B+auHuman(.015),.026*auVel());
+    auVibes(n[1],d0+n[0]*B+auHuman(.015),.031*auVel());
   });
 }
 function audioTick(dt){
@@ -2822,7 +2825,7 @@ function audioTick(dt){
   AU.duck=Math.max(0,AU.duck-dt);
   /* elevator music rides through combat; it dips only under voices
      (Queen/King/Bishop/companion lines) and eases back after */
-  var voiceDuck=AU.duck>0?.34:1;
+  var voiceDuck=AU.duck>0?.5:1; /* audio3: gentle dip under voices only, never combat */
   AU.bus.music.gain.setTargetAtTime(auBusGain('music')*voiceDuck,t,AU.duck>0?.12:.5);
   AU.bus.amb.gain.setTargetAtTime(auBusGain('amb')*(AU.combatT>0?.7:1),t,.25);
   if(P&&AU.ambNodes&&state==='playing'){
@@ -2855,10 +2858,10 @@ function audioTick(dt){
       if(wet>.06&&AU.combatT<=0){
         var nd2=2+Math.floor(Math.random()*3);
         for(var di=0;di<nd2;di++)
-          auBankPlay('droplet',{vol:.028*wet*auVar(),bus:'amb',verb:.06,
+          auBankPlay('droplet',{vol:.013*wet*auVar(),bus:'amb',verb:.06,
             pan:Math.random()*1.5-.75,delay:di*(.05+Math.random()*.16)});
         if(nearFallD<520&&Math.random()<.4)
-          auBankPlay('splash',{vol:.05*wet,bus:'amb',verb:.08,
+          auBankPlay('splash',{vol:.028*wet,bus:'amb',verb:.08,
             pan:clamp((nearFall.x-cam.x)/700,-.6,.6)});
       }
     }
@@ -2875,7 +2878,7 @@ function audioTick(dt){
     AU.birdT-=dt;
     if(AU.birdT<=0){
       var dawn=ENV.sunElev>.03&&ENV.sunElev<.5;
-      AU.birdT=dawn?1.7+Math.random()*2.4:2.6+Math.random()*3.8;
+      AU.birdT=dawn?2.8+Math.random()*3.6:4.5+Math.random()*5.5; /* audio3: sparser chorus */
       var stormy=ENV.weather==='storm'||(ENV.rain||0)>.55;
       if(ENV.sunElev>.03&&!stormy){
         if(AU.intensity>.72&&AU.combatT>2){
@@ -2891,7 +2894,7 @@ function audioTick(dt){
     }
     /* leaves rustling in gusts */
     if(Math.random()<dt*.14&&Math.abs(ENV.wind.x)>14)
-      auNoise({dur:.7,freq:2300,q:.6,vol:.016,bus:'amb',attack:.2,
+      auNoise({dur:.7,freq:1550,q:.6,vol:.009,bus:'amb',attack:.2,
         pan:clamp(ENV.wind.x/90,-.6,.6)});
     AU.thunderT-=dt;
     if(AU.thunderT<=0){AU.thunderT=10+Math.random()*16;
@@ -2905,8 +2908,8 @@ function audioTick(dt){
       if(AU.combatT<=0){
         AU.stepSide*=-1;
         var onRd=typeof onRoad==='function'&&onRoad(P.x,P.y);
-        if(rd<80)auNoise({dur:.14,freq:1050,q:.7,vol:.032,pan:AU.stepSide*.06});
-        else if(onRd)auNoise({dur:.06,freq:1150,q:1.2,vol:.028,pan:AU.stepSide*.06});
+        if(rd<80)auNoise({dur:.14,freq:700,q:.7,vol:.02,pan:AU.stepSide*.06});
+        else if(onRd)auNoise({dur:.06,freq:760,q:1.2,vol:.018,pan:AU.stepSide*.06});
         else auNoise({dur:.09,freq:470,q:.8,vol:.022,brown:true,pan:AU.stepSide*.06});
       }
     }
@@ -2967,8 +2970,8 @@ function audioTick(dt){
       AU.placeT=4+Math.random()*5;
       if(typeof districts!=='undefined')districts.forEach(function(d){
         if(dist(d.x,d.y,P.x,P.y)>620)return;
-        if(d.kind==='smithy')steelClash(d.x,d.y,.4);
-        else if(d.kind==='chapel')auPartial(392,1.4,.022,{x:d.x,y:d.y,type:'triangle',verb:.2,bus:'amb'});
+        if(d.kind==='smithy')steelClash(d.x,d.y,.22);
+        else if(d.kind==='chapel')auPartial(294,1,.01,{x:d.x,y:d.y,type:'triangle',verb:.2,bus:'amb'}); /* audio3: far chapel, barely there */
         else if(d.kind==='stables')horseSound(d.x,d.y,false);
         else if(d.kind==='market')auMurmur(d.x,d.y);
       });
@@ -2993,7 +2996,9 @@ function audioTick(dt){
     ['river','falls','fallsLow','wind','rain'].forEach(function(kk){
       AU.ambNodes[kk].g.gain.setTargetAtTime(state==='menu'?.006:0,t,.5);});
   }
-  if(state==='playing'||state==='menu'){
+  if(state==='playing'||state==='menu'||state==='draft'||state==='over'||state==='victory'){
+    /* audio3: elevator bossa in menu, gameplay, draft and end screens;
+       only Pause rests it */
     if(!AU.nextBarT||AU.nextBarT<t)AU.nextBarT=t+.06; /* resume clean after pause/mute */
     while(AU.nextBarT<t+.4){
       auMusicBar(AU.nextBarT-t);
@@ -3004,10 +3009,11 @@ function audioTick(dt){
 function auCoin(){
   if(!AC||muted||!AU)return;
   var now=AC.currentTime;
-  if(now-AU.coinT<.25)return; /* aggregated: one clink, not a slot machine */
+  if(now-AU.coinT<.5)return; /* aggregated: one soft clink, not a slot machine */
   AU.coinT=now;
-  auNoise({dur:.03,freq:3150,q:2.6,vol:.02,bus:'ui'});
-  auNoise({dur:.028,freq:4050,q:2.8,vol:.013,bus:'ui',delay:.045});
+  /* audio3: was 3150/4050Hz q2.6+ — the gold ping. Now a muted low clink. */
+  auNoise({dur:.035,freq:1150,q:1.2,vol:.0075,bus:'ui'});
+  auNoise({dur:.03,freq:1520,q:1.3,vol:.0045,bus:'ui',delay:.05});
 }
 function auDuck(sec){if(AU)AU.duck=Math.max(AU.duck,sec||1.4);}
 
@@ -7024,10 +7030,8 @@ function update(dt){
     }
   });
   phaseTick();tutTick(dt);bishopQueueTick(dt);
-  if(typeof audioTick==='function'){
-    _audioTickAcc+=dt;
-    if(_audioTickAcc>=.1){audioTick(_audioTickAcc);_audioTickAcc=0;}
-  }
+  /* audio3: audioTick moved to frame() — inside update() it never ran in
+     the menu (or for a co-op guest), which is why the bossa vanished */
   if(typeof advisorTick==='function')advisorTick(dt);
   if(ping.t>0)ping.t-=dt;
   updateGore(dt);updateWaterfalls(dt);updateAmbientFx(dt);
@@ -13487,7 +13491,7 @@ function defThink(e){
     if(goalStruct&&dist(e.x,e.y,goalStruct.x,goalStruct.y)<105&&e.plantCd<=0){
       e.plantT=2.5;e.plantTarget=goalStruct;e.c4script=true;
       floater(e.x,e.y-78,'Sapper planting — interrupt!','#ff8a8a',true);
-      if(typeof auNoise==='function')auNoise({dur:1.6,freq:5200,q:.8,vol:.045,x:e.x,y:e.y});buzz(20); /* sapper fuse hiss */
+      if(typeof auNoise==='function')auNoise({dur:1.6,freq:3200,q:.7,vol:.024,x:e.x,y:e.y});buzz(20); /* sapper fuse hiss, softened */
       e.foe=null;e.goal={x:e.x,y:e.y};return;
     }
     e.foe=null;
@@ -19282,6 +19286,10 @@ function frame(now){
       compactInPlace(particles,function(p){p.t+=dt;if(!p.ring&&!p.pillar&&!p.runeRing){p.x+=p.vx*dt;p.y+=p.vy*dt;}return p.t<p.life;});
     }
     if(banner){banner.t+=dt;if(banner.t>3.4)banner=null;}
+  }
+  if(typeof audioTick==='function'){ /* every state: menu bossa, gameplay, draft, end */
+    _audioTickAcc+=Math.min(rawDt,.1);
+    if(_audioTickAcc>=.1){audioTick(_audioTickAcc);_audioTickAcc=0;}
   }
   if(state!=='playing'&&DEF&&(DEF.buildMode||DEF.radial)){DEF.buildMode=false;defCloseRadial();defSyncUI();}
   var _pb=dom('promoBtn');
