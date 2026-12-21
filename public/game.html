@@ -10157,7 +10157,14 @@ function drawHUD(){
   bar(14,34,small?196:236,15,P.hp/P.maxHp,P.hp<P.maxHp*.3?'#e5484d':'#7fb069');
   ctx.fillStyle='#fff';ctx.font='bold 12px Manrope,system-ui,sans-serif';
   ctx.fillText(Math.ceil(P.hp)+' / '+P.maxHp,20,46);
-  bar(14,54,small?196:236,9,Math.min(1,xp/xpNeed),'#e8c15a');
+  /* XP lives at the BOTTOM of the screen now (owner): a wide centred
+     strip along the bottom edge. The level line stays in the panel. */
+  var _xpW=Math.min(560,Math.max(260,VW*.62)),_xpX=(VW-_xpW)/2,_xpY=VH-16-bottomPadPx;
+  ctx.fillStyle='rgba(8,12,7,.72)';ctx.beginPath();ctx.roundRect(_xpX-10,_xpY-19,_xpW+20,32,9);ctx.fill();
+  ctx.strokeStyle='rgba(232,193,90,.5)';ctx.lineWidth=1.2;ctx.stroke();
+  ctx.fillStyle='#d8c690';ctx.font='bold 10px Manrope,system-ui,sans-serif';ctx.textAlign='center';
+  ctx.fillText('XP · LV '+level+' · PROMOTION '+xpNeed+(xp>=xpNeed?' READY (G)':''),VW/2,_xpY-7);ctx.textAlign='left';
+  bar(_xpX,_xpY,_xpW,7,Math.min(1,xp/xpNeed),'#a78bfa','rgba(0,0,0,.6)');
   ctx.fillStyle='#f7ecd0';ctx.font='12px Manrope,system-ui,sans-serif';
   ctx.fillText('Lv '+level+' · '+Math.floor(xp)+' gold · promotion '+xpNeed+(xp>=xpNeed?' READY (G)':''),14,78);
   /* objective block: one source of truth, directly under HP/XP */
@@ -10541,7 +10548,11 @@ function drawHUDPhone(){
      readable; gold sits quietly at its right end. No second HP bar. */
   var hpW=Math.min(216,Math.max(130,VW*.44)),hpX=(VW-hpW)/2;
   bar(hpX,barY+4,hpW,11,P.hp/P.maxHp,P.hp<P.maxHp*.3?'#e5484d':'#7fb069','rgba(0,0,0,.6)');
-  bar(hpX,barY+17,hpW,4,Math.min(1,xp/xpNeed),'#e8c15a','rgba(0,0,0,.5)');
+  /* XP at the BOTTOM (owner): full-width violet strip on the bottom edge */
+  var _xpBY=VH-(window._safe?window._safe.b:0)-9;
+  bar(10,_xpBY,VW-20,6,Math.min(1,xp/xpNeed),'#a78bfa','rgba(0,0,0,.55)');
+  ctx.font='bold 10px Manrope,system-ui,sans-serif';ctx.fillStyle='#d6c6ff';ctx.textAlign='center';
+  ctx.fillText('XP · LV '+level,VW/2,_xpBY-4);ctx.textAlign='left';
   ctx.font='bold 12px Manrope,system-ui,sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';
   ctx.fillText(Math.ceil(P.hp)+'',VW/2,barY+13);ctx.textAlign='left';
   var goldTxt='\u265b'+Math.floor(xp)+'g';
@@ -21907,24 +21918,47 @@ requestAnimationFrame(frame);
   .rpgDashCd{position:absolute;inset:0;border-radius:50%;pointer-events:none;
     background:conic-gradient(rgba(165,205,255,.55) calc(var(--cd,0)*1turn),rgba(165,205,255,.04) 0)}
   #rpgDash.cooling .ico,#rpgDash.cooling small{opacity:.5}
+  /* XP BAR AT THE BOTTOM (owner): its own strip, centred on the bottom
+     edge, clear of the thumb buttons. HP stays top-centre alone. */
+  #rpgXpBar{left:50%;transform:translateX(-50%);bottom:calc(10px + var(--safeB,0px));top:auto;
+    width:min(460px,58vw);text-align:center;z-index:6}
+  #rpgXpBar #rpgXp{height:15px;margin-top:0}
+  #rpgXpLab{margin-top:3px;font-size:11px;font-weight:800;letter-spacing:.1em;color:#d6c6ff;
+    text-shadow:0 1px 4px #000}
+  @media (max-width:640px){#rpgXpBar{width:min(300px,52vw);bottom:calc(8px + var(--safeB,0px))}}
   #rpgRoot.hudOff-hp #rpgBars,#rpgRoot.hudOff-quest #rpgTracker,
   #rpgRoot.hudOff-map #rpgMapWrap,#rpgRoot.hudOff-top #rpgTopBtns,
-  #rpgRoot.hudOff-act #rpgBtns,#rpgRoot.hudOff-sky #rpgSky{display:none!important}
+  #rpgRoot.hudOff-act #rpgBtns,#rpgRoot.hudOff-sky #rpgSky,
+  #rpgRoot.hudOff-xp #rpgXpBar{display:none!important}
   #rpgRoot.hudMini-hp #rpgBars{width:min(228px,44vw)}
   #rpgRoot.hudMini-map #rpgMapWrap{width:74px;height:74px}
   #rpgRoot.hudMini-quest #rpgTracker{transform:translateX(-50%) scale(.86)}
   #rpgRoot.hudMini-top #rpgTopBtns{transform:scale(.84);transform-origin:top right}
   #rpgRoot.hudMini-act #rpgBtns{transform:scale(.9);transform-origin:bottom right}
-  #rpgRoot.hudPos-hp-tl #rpgBars{left:calc(12px + var(--safeL,0px));transform:none;text-align:left}
-  #rpgRoot.hudPos-hp-tl #rpgName{justify-content:flex-start}
-  #rpgRoot.hudPos-hp-tr #rpgBars{left:auto;right:calc(12px + var(--safeR,0px));transform:none;text-align:right}
-  #rpgRoot.hudPos-hp-tr #rpgName{justify-content:flex-end}
-  #rpgRoot.hudPos-map-tl #rpgMapWrap{left:calc(12px + var(--safeL,0px));right:auto}
-  #rpgRoot.hudPos-map-bl #rpgMapWrap{top:auto;bottom:calc(200px + var(--safeB,0px));right:auto;left:calc(12px + var(--safeL,0px))}
-  #rpgRoot.hudPos-map-br #rpgMapWrap{top:auto;bottom:calc(200px + var(--safeB,0px))}
-  #rpgRoot.hudPos-quest-tl #rpgTracker{left:calc(12px + var(--safeL,0px));transform:none;top:calc(10px + var(--safeT,0px))}
-  #rpgRoot.hudPos-quest-bl #rpgTracker{top:auto;bottom:calc(200px + var(--safeB,0px));left:calc(12px + var(--safeL,0px));transform:none}
-  #rpgRoot.hudPos-top-tl #rpgTopBtns{left:calc(12px + var(--safeL,0px));right:auto}
+  #rpgRoot.hudMini-xp #rpgXpBar{width:min(280px,40vw)}
+  #rpgRoot.hudMini-xp #rpgXp{height:10px}
+  /* FREE-ROAM HUD (owner): elements with a saved free position get
+     .hudFree — position comes from inline left/top (%) set by JS.
+     No preset corners any more. */
+  #rpgRoot .hudFree{right:auto!important;bottom:auto!important}
+  #rpgRoot.hudArrange .rpgHud{pointer-events:auto!important}
+  #rpgRoot.hudArrange #rpgBars,#rpgRoot.hudArrange #rpgXpBar,
+  #rpgRoot.hudArrange #rpgTracker,#rpgRoot.hudArrange #rpgMapWrap,
+  #rpgRoot.hudArrange #rpgTopBtns,#rpgRoot.hudArrange #rpgSky{
+    outline:2px dashed rgba(255,215,106,.95);outline-offset:4px;border-radius:10px;
+    cursor:grab;touch-action:none;background:rgba(8,8,10,.35)}
+  #rpgRoot.hudArrange #rpgBtns{pointer-events:none}
+  #rpgRoot.hudArrange .rpgBtn{outline:2px dashed rgba(255,215,106,.7);outline-offset:2px;cursor:grab}
+  #rpgRoot.hudArrange .hudDragging{cursor:grabbing!important;outline-color:#fff!important;z-index:30!important}
+  #rpgArrangeBar{position:absolute;left:50%;transform:translateX(-50%);top:calc(8px + var(--safeT,0px));
+    z-index:35;display:none;align-items:center;gap:10px;max-width:94vw;
+    background:rgba(10,9,8,.94);border:1.5px solid #ffd76a;border-radius:999px;
+    padding:8px 10px 8px 18px;box-shadow:0 14px 40px rgba(0,0,0,.7);pointer-events:auto}
+  #rpgRoot.hudArrange #rpgArrangeBar{display:flex}
+  #rpgArrangeBar span{font-size:13px;font-weight:800;color:#ffe9a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #rpgArrangeBar button{min-height:44px;padding:6px 18px;border-radius:999px;border:2px solid #ffd9a8;cursor:pointer;
+    background:linear-gradient(180deg,#f2a54e,#9a4d14);color:#2a1503;font:800 13.5px Manrope,system-ui,sans-serif;white-space:nowrap}
+  #rpgArrangeBar button.ghost2{background:rgba(30,26,20,.95);color:#ffe9a8;border-color:#8a6d2f}
   /* narrow screens: top buttons become a slim left rail so the centred
      HP bar never runs underneath them */
   @media (max-width:900px){
@@ -21951,7 +21985,6 @@ requestAnimationFrame(frame);
   <div class="rpgHud" id="rpgBars">
     <div id="rpgName">Emberfall Fields <span class="lvl" id="rpgLvl">Lv 1</span></div>
     <div class="rpgBar" id="rpgHp"><i></i><span></span></div>
-    <div class="rpgBar" id="rpgXp"><i></i><span></span></div>
     <div id="rpgPurse"><svg width="15" height="15" viewBox="0 0 24 24" style="vertical-align:-2px" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#f5c542" stroke="#a87b1e" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#a87b1e" stroke-width="1.6"/></svg> <span id="rpgGold">0</span><span class="hay"><svg width="15" height="15" viewBox="0 0 24 24" style="vertical-align:-2px" aria-hidden="true"><g stroke="#d9b84a" stroke-width="2.1" stroke-linecap="round" fill="none"><path d="M12 21v-9"/><path d="M12 12C9.2 10.2 7.6 7.2 7.1 3.6"/><path d="M12 12c2.8-1.8 4.4-4.8 4.9-8.4"/><path d="M12 10.5C10.4 8.9 9.6 6.8 9.4 4"/><path d="M12 10.5c1.6-1.6 2.4-3.7 2.6-6.5"/></g><path d="M8.6 21h6.8" stroke="#a87b1e" stroke-width="2.1" stroke-linecap="round"/></svg> Hay <span id="rpgHay">0</span></span><span class="hay" id="rpgAmmo" style="display:none;color:#ffd9a8">Ammo <span id="rpgAmmoN">30</span></span></div>
   </div>
   <div class="rpgHud" id="rpgTracker"><h4>QUESTS</h4><div id="rpgQuestList"></div></div>
@@ -21963,6 +21996,8 @@ requestAnimationFrame(frame);
     <button class="rpgMini" id="rpgStatsBtn" type="button">Stats<span class="dot" id="rpgPtsDot">0</span></button>
     <button class="rpgMini" id="rpgPauseBtn" type="button" aria-label="Pause"><span style="display:inline-flex;gap:5px;align-items:center"><i style="display:block;width:5px;height:16px;border-radius:2px;background:#ffe9a8"></i><i style="display:block;width:5px;height:16px;border-radius:2px;background:#ffe9a8"></i></span></button>
   </div>
+  <div class="rpgHud" id="rpgXpBar"><div class="rpgBar" id="rpgXp"><i></i><span></span></div><div id="rpgXpLab">XP</div></div>
+  <div id="rpgArrangeBar" role="toolbar" aria-label="Arrange HUD"><span>Drag any outlined piece anywhere — it stays there.</span><button type="button" id="rpgArrangeReset">Reset</button><button type="button" id="rpgArrangeDone">Done</button></div>
   <div class="rpgHud" id="rpgSky">Day</div>
   <div class="rpgHud" id="rpgFps"></div>
   <div class="rpgHud" id="rpgToast" aria-live="polite"></div>
@@ -26112,6 +26147,7 @@ function syncBars(){
     if(rg2)$('rpgAmmoN').textContent=P.reloadT>0?'—':P.ammo}
   bar('rpgHp',R.hp,maxHp(),'HP '+Math.ceil(R.hp)+' / '+maxHp());
   bar('rpgXp',R.xp,xpNeed(),'Lv '+R.level+' · '+R.xp+' / '+xpNeed()+' XP');
+  var _xl=$('rpgXpLab');if(_xl)_xl.textContent='EXPERIENCE';
 }
 function syncHud(){
   if(!R)return;syncBars();
@@ -26959,53 +26995,140 @@ function drawRpgMap(cvEl,mode){
 }
 
 /* ================= HUD CUSTOMIZATION (persisted) =================
-   Per-element On / Mini / Off + position presets for the movable
-   elements. One small block in Pause — no new screens. */
+   Per-element On / Mini / Off + FREE-ROAM placement (owner): no preset
+   corners — tap "Arrange HUD" in Pause, then drag any outlined piece
+   anywhere on screen. Positions persist as % of the screen (left/top
+   of the element) so they survive rotation and resize. XP has its own
+   piece now and lives at the bottom by default. */
+var HUDKEYS=['hp','xp','quest','map','top','act','sky'];
+var HUDELS={hp:'rpgBars',xp:'rpgXpBar',quest:'rpgTracker',map:'rpgMapWrap',top:'rpgTopBtns',sky:'rpgSky'};
 var HUDCFG=null;
 function hudCfg(){
   if(HUDCFG)return HUDCFG;
-  var d={hp:'on',quest:'on',map:'on',top:'on',act:'on',sky:'on',
-    pos:{hp:'tc',quest:'tc',map:'tr',top:'tr'}};
-  try{var raw=localStorage.getItem('scholarsMate.hud.v1');
+  var d={hp:'on',xp:'on',quest:'on',map:'on',top:'on',act:'on',sky:'on',free:{},actOff:{x:0,y:0}};
+  try{var raw=localStorage.getItem('scholarsMate.hud.v2');
+    if(!raw)raw=localStorage.getItem('scholarsMate.hud.v1');
     if(raw){var o=JSON.parse(raw);
-      if(o){['hp','quest','map','top','act','sky'].forEach(function(k){if(o[k])d[k]=o[k]});
-        if(o.pos)Object.keys(d.pos).forEach(function(k){if(o.pos[k])d.pos[k]=o.pos[k]});}}
+      if(o){HUDKEYS.forEach(function(k){if(o[k])d[k]=o[k]});
+        if(o.free)d.free=o.free;
+        if(o.actOff)d.actOff=o.actOff;}}
   }catch(e){}
   HUDCFG=d;return d;
 }
-function hudSave(){try{localStorage.setItem('scholarsMate.hud.v1',JSON.stringify(HUDCFG))}catch(e){}}
+function hudSave(){try{localStorage.setItem('scholarsMate.hud.v2',JSON.stringify(HUDCFG))}catch(e){}}
 function applyHudCfg(){
   var c=hudCfg(),root=$('rpgRoot');if(!root)return;
-  ['hp','quest','map','top','act','sky'].forEach(function(k){
+  HUDKEYS.forEach(function(k){
     root.classList.remove('hudOff-'+k,'hudMini-'+k);
     if(c[k]==='off')root.classList.add('hudOff-'+k);
     else if(c[k]==='mini')root.classList.add('hudMini-'+k);});
-  var posOpts={hp:['tc','tl','tr'],quest:['tc','tl','bl'],map:['tr','tl','bl','br'],top:['tr','tl']};
-  Object.keys(posOpts).forEach(function(k){
-    posOpts[k].forEach(function(p){root.classList.remove('hudPos-'+k+'-'+p)});
-    root.classList.add('hudPos-'+k+'-'+c.pos[k]);});
+  Object.keys(HUDELS).forEach(function(k){
+    var el=$(HUDELS[k]);if(!el)return;
+    var f=c.free&&c.free[k];
+    if(f&&typeof f.x==='number'&&typeof f.y==='number'){
+      el.classList.add('hudFree');
+      el.style.left=(f.x*100)+'%';el.style.top=(f.y*100)+'%';
+      el.style.transform=c[k]==='mini'&&k==='quest'?'scale(.86)':c[k]==='mini'&&k==='top'?'scale(.84)':'none';
+    }else{
+      el.classList.remove('hudFree');
+      el.style.left='';el.style.top='';el.style.transform='';
+    }});
+  var btns=$('rpgBtns');
+  if(btns){var ao=c.actOff||{x:0,y:0};
+    var mini=c.act==='mini'?.9:1;
+    btns.style.transform=(ao.x||ao.y)?'translate('+ao.x+'px,'+ao.y+'px) scale('+mini+')':'scale('+mini+')';
+    btns.style.transformOrigin='bottom right';}
 }
 function hudRowsHtml(){
   var c=hudCfg();
-  var names={hp:'HP bar',quest:'Quest chip',map:'Mini-map',top:'Top buttons',act:'Action buttons',sky:'Region / day chip'};
-  var posOpts={hp:['tc','tl','tr'],quest:['tc','tl','bl'],map:['tr','tl','bl','br'],top:['tr','tl']};
-  var posNames={tc:'Top centre',tl:'Top left',tr:'Top right',bl:'Bottom left',br:'Bottom right'};
+  var names={hp:'HP bar (top)',xp:'XP bar (bottom)',quest:'Quest chip',map:'Mini-map',top:'Top buttons',act:'Action buttons',sky:'Region / day chip'};
   var h='<h3>HUD — MAKE IT YOURS</h3><p style="text-align:left">Tap an element to cycle <b>On · Mini · Off</b>. '+
-    'Movable elements get a place button too. Saved automatically.</p>';
-  ['hp','quest','map','top','act','sky'].forEach(function(k){
+    'To move things, tap <b>Arrange HUD</b> — then drag any piece anywhere on the screen. No preset spots: '+
+    'free roam, exactly where you drop it. Saved automatically.</p>';
+  HUDKEYS.forEach(function(k){
     h+='<div class="hudRow"><span class="hn">'+names[k]+'</span>'+
-      '<button type="button" data-hud="'+k+'">'+(c[k]==='on'?'On':c[k]==='mini'?'Mini':'Off')+'</button>'+
-      (posOpts[k]?'<button type="button" data-hudpos="'+k+'">'+posNames[c.pos[k]]+'</button>':'')+'</div>';});
+      '<button type="button" data-hud="'+k+'">'+(c[k]==='on'?'On':c[k]==='mini'?'Mini':'Off')+'</button></div>';});
+  h+='<button class="rpgBig" id="rpgArrangeBtn" type="button">Arrange HUD — drag pieces anywhere</button>'+
+     '<button class="rpgGhost" id="rpgHudResetBtn" type="button">Reset HUD layout</button>';
   return h;
 }
 function wireHudRows(){
   $('rpgPauseSheet').querySelectorAll('[data-hud]').forEach(function(b){
     b.onclick=function(){var c=hudCfg(),k=b.getAttribute('data-hud');
       c[k]=c[k]==='on'?'mini':c[k]==='mini'?'off':'on';hudSave();applyHudCfg();openPause()}});
-  $('rpgPauseSheet').querySelectorAll('[data-hudpos]').forEach(function(b){
-    b.onclick=function(){var c=hudCfg(),k=b.getAttribute('data-hudpos');
-      var opts={hp:['tc','tl','tr'],quest:['tc','tl','bl'],map:['tr','tl','bl','br'],top:['tr','tl']}[k];
-      c.pos[k]=opts[(opts.indexOf(c.pos[k])+1)%opts.length];hudSave();applyHudCfg();openPause()}});
+  var ab=$('rpgArrangeBtn');
+  if(ab)ab.onclick=function(){$('rpgPauseWrap').classList.remove('open');enterHudArrange()};
+  var rb=$('rpgHudResetBtn');
+  if(rb)rb.onclick=function(){var c=hudCfg();c.free={};c.actOff={x:0,y:0};hudSave();applyHudCfg();openPause()};
+}
+/* ---- free-roam drag: pointer drag on outlined pieces in arrange mode ---- */
+var hudDrag=null;
+function enterHudArrange(){
+  var root=$('rpgRoot');if(!root)return;
+  root.classList.add('hudArrange');
+  toast('Arrange mode — drag any outlined piece anywhere. Tap <b>Done</b> when finished.');
+}
+function exitHudArrange(){
+  var root=$('rpgRoot');if(root)root.classList.remove('hudArrange');
+  hudDrag=null;hudSave();
+}
+function hudKeyForEl(el){
+  var keys=Object.keys(HUDELS);
+  for(var i=0;i<keys.length;i++)if($(HUDELS[keys[i]])===el)return keys[i];
+  return null;
+}
+function bindHudDrag(){
+  var root=$('rpgRoot');if(!root||root._hudDragBound)return;root._hudDragBound=true;
+  var done=$('rpgArrangeDone'),rst=$('rpgArrangeReset');
+  if(done)done.addEventListener('click',function(){exitHudArrange()});
+  if(rst)rst.addEventListener('click',function(){var c=hudCfg();c.free={};c.actOff={x:0,y:0};hudSave();applyHudCfg()});
+  function start(e){
+    if(!root.classList.contains('hudArrange'))return;
+    var t=e.target;
+    var actBtn=t.closest?t.closest('.rpgBtn'):null;
+    var el=actBtn?$('rpgBtns'):(t.closest?t.closest('.rpgHud'):null);
+    if(!el)return;
+    /* in arrange mode, taps on HUD pieces drag — never trigger their action */
+    e.preventDefault();e.stopPropagation();
+    var c=hudCfg();
+    if(actBtn){
+      var ao=c.actOff||{x:0,y:0};
+      hudDrag={kind:'act',id:e.pointerId,sx:e.clientX,sy:e.clientY,ox:ao.x,oy:ao.y,moved:false};
+    }else{
+      var k=hudKeyForEl(el);if(!k)return;
+      var r=el.getBoundingClientRect();
+      hudDrag={kind:'el',key:k,el:el,id:e.pointerId,sx:e.clientX,sy:e.clientY,
+        gx:e.clientX-r.left,gy:e.clientY-r.top,moved:false};
+      el.classList.add('hudDragging');
+    }
+    try{root.setPointerCapture(e.pointerId)}catch(err){}
+  }
+  function move(e){
+    if(!hudDrag||e.pointerId!==hudDrag.id)return;
+    var dx=e.clientX-hudDrag.sx,dy=e.clientY-hudDrag.sy;
+    if(Math.abs(dx)+Math.abs(dy)>4)hudDrag.moved=true;
+    var c=hudCfg();
+    if(hudDrag.kind==='act'){
+      c.actOff={x:Math.round(hudDrag.ox+dx),y:Math.round(hudDrag.oy+dy)};
+      applyHudCfg();return;
+    }
+    var el=hudDrag.el,W=innerWidth,H=innerHeight;
+    var r=el.getBoundingClientRect();
+    var nx=clamp(e.clientX-hudDrag.gx,0,Math.max(0,W-Math.min(r.width,W)));
+    var ny=clamp(e.clientY-hudDrag.gy,0,Math.max(0,H-Math.min(r.height,H)));
+    if(!c.free)c.free={};
+    c.free[hudDrag.key]={x:+(nx/W).toFixed(4),y:+(ny/H).toFixed(4)};
+    applyHudCfg();
+  }
+  function end(e){
+    if(!hudDrag||e.pointerId!==hudDrag.id)return;
+    if(hudDrag.el)hudDrag.el.classList.remove('hudDragging');
+    hudDrag=null;hudSave();
+  }
+  root.addEventListener('pointerdown',start,true);
+  root.addEventListener('pointermove',move,true);
+  root.addEventListener('pointerup',end,true);
+  root.addEventListener('pointercancel',end,true);
 }
 
 /* ---------------- loop / open / close ---------------- */
@@ -27084,6 +27207,7 @@ function openRpg(){
   rafId=requestAnimationFrame(frame);
 }
 function closeRpg(skipSave){
+  exitHudArrange();
   musicStop();
   if(loadTimer){clearInterval(loadTimer);loadTimer=null;loadReady=true}
   if(!skipSave&&R&&!$('rpgStartWrap').classList.contains('open'))saveGame(true);
@@ -27153,10 +27277,12 @@ function init(){
   $('rpgPauseBtn').addEventListener('click',function(){audioInit();if(R)openPause()});
   var gearBtn=$('rpgGearBtn');if(gearBtn)gearBtn.addEventListener('click',function(){audioInit();if(R)openGear()});
   var buildBtn=$('rpgBuildBtn');if(buildBtn)buildBtn.addEventListener('click',function(){audioInit();if(R)openBuild()});
-  var mapWrapEl=$('rpgMapWrap');if(mapWrapEl)mapWrapEl.addEventListener('click',function(){audioInit();if(R){$('rpgMapWrapBig').classList.add('open');drawRpgMap($('rpgMapBigCv'),'big')}});
+  var mapWrapEl=$('rpgMapWrap');if(mapWrapEl)mapWrapEl.addEventListener('click',function(){if($('rpgRoot').classList.contains('hudArrange'))return;audioInit();if(R){$('rpgMapWrapBig').classList.add('open');drawRpgMap($('rpgMapBigCv'),'big')}});
   var mapCloseEl=$('rpgMapClose');if(mapCloseEl)mapCloseEl.addEventListener('click',function(){$('rpgMapWrapBig').classList.remove('open')});
-  var trackerEl=$('rpgTracker');if(trackerEl)trackerEl.addEventListener('click',function(){audioInit();if(R)openPause()});
-  applyHudCfg();
+  var trackerEl=$('rpgTracker');if(trackerEl)trackerEl.addEventListener('click',function(){if($('rpgRoot').classList.contains('hudArrange'))return;audioInit();if(R)openPause()});
+  var mapWrapGuard=$('rpgMapWrap');
+  applyHudCfg();bindHudDrag();
+  window.addEventListener('resize',function(){if(open)applyHudCfg()});
   /* joystick: touch/pointer on left ~58% of the canvas */
   cv.addEventListener('pointerdown',function(e){
     audioInit();
