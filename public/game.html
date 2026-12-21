@@ -19460,11 +19460,12 @@ function takeDrop(d,equip,actor,bag){
   var i=lootDrops.indexOf(d);if(i<0)return false;
   lootDrops.splice(i,1);
   actor=actor||P;bag=bag||(INV&&INV.bag);
-  if(typeof invAddWeapon==='function'&&bag)invAddWeapon(bag,d.w,equip!==false,actor);
+  var outcome=true;
+  if(typeof invAddWeapon==='function'&&bag)outcome=invAddWeapon(bag,d.w,equip!==false,actor)||true;
   else equipWeapon(d.w,false);
   burst(d.x,d.y-16,18,d.w.color,220,.55,4);
   _lootCardKey='';if(QST)QST.prompt=null;
-  return true;
+  return outcome;
 }
 function openChest(c,actor,bag){
   if(c.opened)return false;
@@ -19888,7 +19889,25 @@ function invQuestItems(isMain){
 function invAddWeapon(bag,w,equip,actor){
   if(!bag||!w)return;
   var exists=bag.weapons.some(function(o){return o.id===w.id;});
-  if(!exists)bag.weapons.push(w);
+  /* OWNER RULE: never auto-sell a first copy — it goes in the bag.
+     Auto-sell ONLY an identical duplicate already in the bag (same
+     name/type/rarity/effect, and no better than the copy owned). */
+  if(!exists){
+    var dup=null;
+    for(var di=0;di<bag.weapons.length;di++){var o=bag.weapons[di];
+      if(o.name===w.name&&o.type===w.type&&o.rarity===w.rarity&&(o.fx||null)===(w.fx||null)){dup=o;break;}}
+    if(dup&&weaponStats(w).dps<=weaponStats(dup).dps){
+      var val=invWeaponValue(w);
+      /* gold is authoritative on solo/host; a guest mirror only shows it */
+      if(!(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected&&INV&&bag===INV.bag))
+        gainXP(val);
+      if(actor)floater(actor.x,actor.y-84,'Duplicate '+w.name+' auto-sold +'+val+' gold','#ffd76a',true);
+      if(typeof auCoin==='function')auCoin();
+      if(INV&&bag===INV.bag){invSyncUI(true);if(INV.open)invRender();}
+      return 'sold';
+    }
+    bag.weapons.push(w);
+  }
   if(equip||!invEquipped(bag))invEquipWeapon(bag,w,actor,equip);
   else if(actor)floater(actor.x,actor.y-84,'Bagged: '+w.name,w.color,w.rarity>=2);
   if(INV&&bag===INV.bag){INV.selWeapon=w.id;invSyncUI(true);if(INV.open)invRender();}
@@ -21210,8 +21229,13 @@ function coopOnMessage(m,chan){
   }
   if(m.t==='invWeapon'&&NET.role==='guest'){
     if(INV&&m.w&&WEAPON_TYPES[m.w.type]){
-      invAddWeapon(INV.bag,m.w,!!m.equip,P);
-      if(m.equip)equipWeapon(m.w,true);
+      if(m.sold){ /* duplicate auto-sold by the host — gold already granted there */
+        floater(P.x,P.y-84,'Duplicate '+m.w.name+' auto-sold +'+invWeaponValue(m.w)+' gold','#ffd76a',true);
+        if(typeof auCoin==='function')auCoin();
+      }else{
+        var res=invAddWeapon(INV.bag,m.w,!!m.equip,P);
+        if(m.equip&&res!=='sold')equipWeapon(m.w,true);
+      }
     }
     return;
   }
@@ -21304,8 +21328,10 @@ function coopHostAct(m){
     lootDrops.forEach(function(d){if(d.id===+m.id)drop=d;});
     if(drop&&dist(drop.x,drop.y,slot.x,slot.y)<380&&GINV){
       var w=drop.w;
-      if(takeDrop(drop,m.equip!==0&&m.equip!=='0',slot,GINV))
-        coopSendRel({t:'invWeapon',w:w,equip:m.equip!==0&&m.equip!=='0'?1:0});
+      var lootRes=takeDrop(drop,m.equip!==0&&m.equip!=='0',slot,GINV);
+      if(lootRes)
+        coopSendRel({t:'invWeapon',w:w,equip:m.equip!==0&&m.equip!=='0'?1:0,
+          sold:lootRes==='sold'?1:0});
     }
   }
   else if(m.a==='chest'&&slot){
@@ -23613,7 +23639,8 @@ function openGear(){
   html+='<div class="gearSlots">'+GEAR_SLOTS.map(function(sl){
     var g=GEAR[R.gear[sl[0]]];
     return '<div class="gearSlot"><div class="sl">'+sl[1].toUpperCase()+'</div><div class="nm">'+(g?g.name:'— bare —')+'</div><div class="df">'+(g?'DEF +'+g.def:'DEF +0')+'</div></div>'}).join('')+'</div>';
-  html+='<div class="rpgItemRow"><div><b>'+R.weapon.name+'</b> (weapon)<br><span style="color:#cbbd8f;font-size:12.5px">+'+R.weapon.dmg+' damage · '+RARITY[R.weapon.rarity].n+' — from loot &amp; shops</span></div></div>';
+  ensureKeys();
+  html+='<div class="rpgItemRow"><div><b>'+R.weapon.name+'</b> (weapon)<br><span style="color:#cbbd8f;font-size:12.5px">+'+R.weapon.dmg+' damage · '+RARITY[R.weapon.rarity].n+' — from loot &amp; shops'+(R.weaponBag.length?' · '+R.weaponBag.length+' spare weapon'+(R.weaponBag.length>1?'s':'')+' kept in your Bag':'')+'</span></div></div>';
   html+='<div class="rpgItemRow"><div><b>'+(R.shield?R.shield.name:'Oak Heater Shield')+'</b> (shield)<br><span style="color:#cbbd8f;font-size:12.5px">'+(R.shield?R.shield.mat:'wood')+' — from the smithy</span></div></div>';
   GEAR_SLOTS.forEach(function(sl){
     html+='<h3>'+sl[1].toUpperCase()+'</h3>';
@@ -23657,7 +23684,7 @@ function freshState(){
     wardrobe:['wayfarer_helm','wayfarer_chest','wayfarer_legs','wayfarer_boots'],
     shield:{name:'Oak Heater Shield',mat:'wood',rarity:'common'},
     charm:null,
-    bag:[],laurels:0,
+    bag:[],weaponBag:[],laurels:0,
     worldTime:0.30,day:1,weather:'clear',wetness:0,
     fishCaught:{},bestFish:{},fishTotal:0,
     npcMem:{},kills:0,grassCut:0,
@@ -24504,6 +24531,7 @@ function ensureKeys(){
   if(R.gateGuide===undefined)R.gateGuide=null;
   if(!R.weapon)R.weapon={name:'Worn Longsword',dmg:0,rarity:'common',cls:'sword',elem:null};
   if(!R.weapon.cls){R.weapon.cls='sword';if(R.weapon.elem===undefined)R.weapon.elem=null}
+  if(!Array.isArray(R.weaponBag))R.weaponBag=[]; /* spare weapons, old saves included */
 }
 var prizeTimer=null;
 function showPrize(kick,ttl,sub,color){
@@ -26463,6 +26491,55 @@ function rollPropLoot(p){
 var WEAPON_NAMES={magic:['Ember-Touched Blade','Wolfbite','Millstone Edge','Thornbrand'],
   rare:['Emberbrand','Kingsfall Edge','Warden\'s Bane','Dawnreaver'],
   epic:['Scholar\'s Verdict','Checkmate','The Last Move','Emberfall Crownblade']};
+/* OWNER RULE: weapons are NEVER auto-sold on pickup/loot when it is the
+   first copy — a weaker first copy goes in the Bag, a stronger one equips
+   and the old weapon is kept in the Bag. Auto-sell happens ONLY for an
+   identical duplicate already owned (equipped or in the Bag), with a
+   short toast showing the gold gained. Manual selling from the Bag
+   stays the player's choice. */
+function wpnKey(w){return [w.name,w.cls||'sword',w.elem||'',w.dmg,w.rarity].join('|')}
+function weaponSellValue(w){return 18+(w.dmg||0)*9}
+function ownsWeaponCopy(w){
+  ensureKeys();
+  if(R.weapon&&wpnKey(R.weapon)===wpnKey(w))return true;
+  return R.weaponBag.some(function(o){return wpnKey(o)===wpnKey(w)});
+}
+function stashWeapon(old){
+  /* keep a replaced weapon in the Bag; sell it only if an identical
+     copy is already bagged (the duplicate rule) */
+  if(!old)return;
+  ensureKeys();
+  if(R.weaponBag.some(function(o){return wpnKey(o)===wpnKey(old)})){
+    var val=weaponSellValue(old);R.gold+=val;sfx.coin();
+    toast('Duplicate <b>'+old.name+'</b> auto-sold · +'+val+' gold','rare');
+  }else{
+    R.weaponBag.push({name:old.name,dmg:old.dmg,rarity:old.rarity,
+      cls:old.cls||'sword',elem:old.elem||null,rate:old.rate,dmgMul:old.dmgMul});
+    toast('<b>'+old.name+'</b> kept in your Bag');
+  }
+}
+function receiveWeapon(w){
+  ensureKeys();
+  var nw={name:w.name,dmg:w.dmg,rarity:w.rarity,cls:w.cls||'sword',
+    elem:w.elem||null,rate:w.rate,dmgMul:w.dmgMul};
+  if(ownsWeaponCopy(nw)){
+    var sell=weaponSellValue(nw);R.gold+=sell;sfx.coin();
+    floater(R.px,R.py-58,'+'+sell+' gold','#ffd76a');
+    toast('Duplicate <b>'+nw.name+'</b> — auto-sold for <b>'+sell+' gold</b>',nw.rarity);
+    syncHud();saveGame(true);
+    return 'sold';
+  }
+  if(nw.dmg>R.weapon.dmg){
+    var old=R.weapon;
+    R.weapon=nw;P.reloadT=0;
+    stashWeapon(old);
+    return 'equipped';
+  }
+  R.weaponBag.push(nw);sfx.pickup(nw.rarity);
+  toast('<b>'+nw.name+'</b> (+'+nw.dmg+') added to your Bag — first copy kept, not sold',nw.rarity);
+  syncHud();saveGame(true);
+  return 'bagged';
+}
 function pickupDrop(d){
   if(d.kind==='item'){bagAdd(d.item,1);sfx.pickup('common');
     floater(R.px,R.py-58,'+1 '+(ITEMS[d.item]?ITEMS[d.item].name:d.item),'#e8dcc0')}
@@ -26483,16 +26560,12 @@ function pickupDrop(d){
   }
   else if(d.kind==='weapon'){
     var w=d.wpn||rollWeaponFor(d.x,d.y,d.rarity,d.extra);
-    if(w.dmg>R.weapon.dmg){
-      R.weapon={name:w.name,dmg:w.dmg,rarity:w.rarity,cls:w.cls,elem:w.elem,rate:w.rate,dmgMul:w.dmgMul};
-      P.reloadT=0;sfx.pickup(w.rarity);
+    if(receiveWeapon(w)==='equipped'){
+      sfx.pickup(w.rarity);
       showPrize(w.rarity==='epic'?'A PRIZE AMONG PRIZES':w.rarity==='rare'?'RARE PRIZE CLAIMED':'NEW WEAPON',
         w.name,wpnLabel(w)+' — it is yours now. Hold it like you mean it.',RARITY[w.rarity].c);
       burst(R.px,R.py-30,34,[RARITY[w.rarity].c,'#fff3c4','#ffffff'],240,.8,4,-60);
       toast('<b>'+w.name+'</b> equipped · '+wpnLabel(w),w.rarity);
-    }else{
-      var sell=18+w.dmg*9;R.gold+=sell;sfx.coin();
-      toast(''+w.name+' (+'+w.dmg+') — weaker than yours, sold for '+sell+' gold',w.rarity);
     }
   }else if(d.kind==='charm'){
     var st=['STR','DEX','VIT','INT'][(Math.random()*4)|0];
@@ -26753,10 +26826,12 @@ function turnInQuest(id){
   R.gold+=q.reward.gold||0;
   if(q.reward.potions)R.potions+=q.reward.potions;
   if(id==='hay')R.hay=Math.max(0,R.hay-12);
-  if(id==='ruin'&&R.weapon.dmg<7){
-    R.weapon={name:'Emberbrand',dmg:7,rarity:'rare',cls:'sword',elem:'fire'};
-    showPrize('QUEST REWARD','Emberbrand','Fire Sword · +7 damage — the ruin gives up its prize.','#ffd76a');
-    setTimeout(function(){toast('Bram gives you <b>Emberbrand</b> · +7 damage (Rare)','rare')},600);
+  if(id==='ruin'){
+    var emberRes=receiveWeapon({name:'Emberbrand',dmg:7,rarity:'rare',cls:'sword',elem:'fire'});
+    if(emberRes==='equipped'){
+      showPrize('QUEST REWARD','Emberbrand','Fire Sword · +7 damage — the ruin gives up its prize.','#ffd76a');
+      setTimeout(function(){toast('Bram gives you <b>Emberbrand</b> · +7 damage (Rare)','rare')},600);
+    }
   }
   if(id==='pack')dropLoot(R.px,R.py-10,'charm','rare',2);
   gainXp(q.reward.xp);ensureChain();syncTracker();syncHud();saveGame(true);
@@ -31456,7 +31531,8 @@ function openShop(shopId){
   html+='<h3>BUY</h3>';
   sh.stock.forEach(function(it,ix){
     var pr=Math.max(1,Math.round(it.price*mod));
-    var own=it.kind==='weapon'?(R.weapon.dmg>=(it.dmg||0)?' · owned better':''):
+    var own=it.kind==='weapon'?(ownsWeaponCopy({name:it.name,dmg:it.dmg,rarity:it.rarity||'magic',cls:it.cls||'sword',elem:it.elem||null})?' · already owned — duplicate auto-sells':
+      R.weapon.dmg>=(it.dmg||0)?' · weaker — goes to your Bag':''):
       it.kind==='shield'?' · shield':'';
     html+='<div class="rpgItemRow"><div><b>'+it.name+'</b>'+own+'<br><span style="color:#cbbd8f;font-size:12.5px">'+
       (it.kind==='weapon'?'Weapon +'+it.dmg+' damage':it.kind==='shield'?'Shield ('+it.mat+')':it.kind==='potion'?'Restores health':'Supply')+
@@ -31500,11 +31576,10 @@ function buyItem(shopId,ix){
   var mem=npcMem(sh.owner);mem.sent=clamp(mem.sent+1,-100,100);
   if(it.kind==='potion'){R.potions++;toast('Bought a Healing Potion')}
   else if(it.kind==='weapon'){
-    if(it.dmg>R.weapon.dmg){R.weapon={name:it.name,dmg:it.dmg,rarity:it.rarity||'magic',cls:it.cls||'sword',elem:it.elem||null};
-      P.ammo=magSize();P.reloadT=0;
+    var buyRes=receiveWeapon({name:it.name,dmg:it.dmg,rarity:it.rarity||'magic',cls:it.cls||'sword',elem:it.elem||null});
+    if(buyRes==='equipped'){P.ammo=magSize();P.reloadT=0;
       showPrize('NEW WEAPON',it.name,wpnLabel(R.weapon)+' — bought and paid for. It is yours.',RARITY[R.weapon.rarity].c);
       toast('<b>'+it.name+'</b> equipped · '+wpnLabel(R.weapon),'rare')}
-    else{R.gold+=Math.round(pr*.5);toast('Weaker than your weapon — traded back at half price')}
   }
   else if(it.kind==='shield'){R.shield={name:it.name,mat:it.mat,rarity:it.rarity||'magic'};
     toast('<b>'+it.name+'</b> equipped — metal rings true on blocks','rare')}
@@ -31524,6 +31599,7 @@ function sellItem(shopId,itemId,n){
 /* ---- Bag sheet: unlimited carry, tabs, search ---- */
 var bagTab='All';
 function openBag(){
+  ensureKeys();
   var tabs=['All','Weapons','Materials','Fish','Food','Quest'];
   var html='<h2>Backpack</h2><div class="sub">UNLIMITED CARRY · '+R.gold+' gold · '+R.laurels+' Laurels · '+
     R.fishTotal+' fish caught · '+R.grassCut+' grass trimmed</div>';
@@ -31534,6 +31610,14 @@ function openBag(){
   html+='<div class="rpgTabs">'+tabs.map(function(tb){
     return '<button class="rpgTab'+(bagTab===tb?' on':'')+'" data-tab="'+tb+'" type="button">'+tb+'</button>'}).join('')+'</div>';
   var shown=0;
+  if(bagTab==='All'||bagTab==='Weapons'){
+    R.weaponBag.forEach(function(w,ix){shown++;
+      html+='<div class="rpgItemRow"><div><b>'+w.name+'</b><br><span style="color:#cbbd8f;font-size:12.5px">'+
+        wpnLabel(w)+' · '+RARITY[w.rarity].n+' · kept in Bag</span></div>'+
+        '<button class="rpgTradeBtn" data-wequip="'+ix+'" type="button">Equip</button>'+
+        '<button class="rpgTradeBtn sell" data-wsell="'+ix+'" type="button">Sell +'+weaponSellValue(w)+'g</button></div>';
+    });
+  }
   R.bag.forEach(function(b){
     var it=ITEMS[b.id];if(!it)return;
     if(bagTab!=='All'&&it.tab!==bagTab)return;shown++;
@@ -31549,6 +31633,24 @@ function openBag(){
   $('rpgBagWrap').classList.add('open');
   $('rpgBag').querySelectorAll('[data-tab]').forEach(function(b){
     b.onclick=function(){bagTab=b.getAttribute('data-tab');openBag()}});
+  $('rpgBag').querySelectorAll('[data-wequip]').forEach(function(b){
+    b.onclick=function(){
+      var ix=parseInt(b.getAttribute('data-wequip'),10),w=R.weaponBag[ix];if(!w)return;
+      R.weaponBag.splice(ix,1);
+      var old=R.weapon;R.weapon=w;P.reloadT=0;P.ammo=magSize();
+      stashWeapon(old);
+      sfx.pickup(w.rarity);buzz(14);
+      toast('<b>'+w.name+'</b> equipped · '+wpnLabel(w),w.rarity);
+      syncHud();saveGame(true);openBag();
+    }});
+  $('rpgBag').querySelectorAll('[data-wsell]').forEach(function(b){
+    b.onclick=function(){
+      var ix=parseInt(b.getAttribute('data-wsell'),10),w=R.weaponBag[ix];if(!w)return;
+      R.weaponBag.splice(ix,1);
+      var val=weaponSellValue(w);R.gold+=val;sfx.coin();
+      toast('Sold <b>'+w.name+'</b> · +'+val+' gold','rare');
+      syncHud();saveGame(true);openBag();
+    }});
   $('rpgBagClose').onclick=function(){$('rpgBagWrap').classList.remove('open')};
   var bgBtn=$('rpgBagGear');if(bgBtn)bgBtn.onclick=function(){$('rpgBagWrap').classList.remove('open');openGear()};
 }
