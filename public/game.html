@@ -80,7 +80,7 @@
     .ask{font-size:10px;min-height:27px;padding:2px 3px;flex-basis:29%;min-width:64px}
     #advRole{display:none}
   }
-  button{font-family:inherit;min-height:44px;cursor:pointer}
+  button{font-family:inherit;min-height:44px;cursor:pointer;touch-action:manipulation}
   .overlay{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:16px;background:radial-gradient(ellipse at 72% 16%,rgba(255,196,118,.20),rgba(20,28,18,.42) 46%,rgba(8,12,8,.80));z-index:20;overflow-y:auto}
   .hidden{display:none!important}
   .panel{max-width:880px;width:100%;text-align:center;padding:10px 6px;margin:auto}
@@ -439,7 +439,7 @@
   body.phone #startBtn{display:none}
   #beginBar{display:none}
   body.phone #beginBar{display:block;position:fixed;left:calc(12px + var(--safeL));right:calc(12px + var(--safeR));
-    bottom:calc(10px + var(--safeB));z-index:30;min-height:56px;width:auto;
+    bottom:calc(10px + var(--safeB));z-index:65;min-height:56px;width:auto;pointer-events:auto;touch-action:manipulation;
     box-shadow:0 -6px 24px rgba(0,0,0,.65),0 8px 24px rgba(0,0,0,.55)}
   body.phone #beginBar.hidden{display:none!important}
   body.phone #menu .panel{padding-bottom:88px}
@@ -890,7 +890,7 @@
     </div>
     </details>
     <button class="big" id="startBtn">Begin the Campaign</button>
-    <button id="rpgBtn" type="button"><svg width="22" height="22" viewBox="0 0 24 24" style="vertical-align:-5px" aria-hidden="true"><path d="M5.4 15.2 15.4 5.2c1.4-1.4 3.2-2.2 4.9-2.3-.1 1.7-.9 3.5-2.3 4.9L8 17.8z" fill="#e8eef5" stroke="#9fb2c8" stroke-width=".7"/><path d="M3.2 13.8l6.5 6.5" stroke="#d8a84e" stroke-width="2.2" stroke-linecap="round"/><path d="M13.4 17.2l3 3" stroke="#8a5a2a" stroke-width="2.2" stroke-linecap="round"/><circle cx="3.6" cy="20.4" r="1.5" fill="#d8a84e"/></svg> RPG Mode — Emberfall Fields<small>Single-player RPG · own world · quests, stats, shield &amp; tall grass you can cut</small></button>
+    <button id="rpgBtn" type="button"><svg width="22" height="22" viewBox="0 0 24 24" style="vertical-align:-5px" aria-hidden="true"><path d="M5.4 15.2 15.4 5.2c1.4-1.4 3.2-2.2 4.9-2.3-.1 1.7-.9 3.5-2.3 4.9L8 17.8z" fill="#e8eef5" stroke="#9fb2c8" stroke-width=".7"/><path d="M3.2 13.8l6.5 6.5" stroke="#d8a84e" stroke-width="2.2" stroke-linecap="round"/><path d="M13.4 17.2l3 3" stroke="#8a5a2a" stroke-width="2.2" stroke-linecap="round"/><circle cx="3.6" cy="20.4" r="1.5" fill="#d8a84e"/></svg> RPG Mode — Emberfall Fields<small>Single-player RPG · a 10× frontier, 8 bosses, and an enemy faction that builds, plans &amp; raids</small></button>
     <div id="coopPanel">
       <h3>Co-op — two champions, one kingdom</h3>
       <p><b>Host</b> and send your friend the room code, or enter their code to <b>join</b> as a hero companion with your name and piece above. Same seed, same kingdom — the host's board is the real one.</p>
@@ -4806,6 +4806,15 @@ function thinkUnit(e){
   e.foe=nearestOpposingUnit(e,sight);
   if(e.type==='king'&&!gateOpen&&e.foe&&dist(e.foe.x,e.foe.y,BLACK.x,BLACK.y)>470)e.foe=null;
   if(e.role==='boss'&&dist(e.x,e.y,e.homeX,e.homeY)>920&&(!e.foe||!e.foe.isPlayer))e.foe=null;
+  /* TERRITORY LEASH (owner fix): camp, summon and defender units hold
+     their ground. Past the leash radius they break off and go home —
+     only a foe right on top of them (or the player, close) keeps them
+     fighting. Lane creeps and siege/wave assaults are exempt: marching
+     the lane IS their territory. */
+  var LEASH=e.role==='boss'?980:e.role==='camp'?640:e.role==='summon'?880:1250;
+  if(e.role!=='wave'&&dist(e.x,e.y,e.homeX,e.homeY)>LEASH){
+    if(!e.foe||dist(e.x,e.y,e.foe.x,e.foe.y)>(e.foe.isPlayer?330:250))e.foe=null;
+  }
   if(e.foe){e.alert=true;if(e.role==='camp')alertCamp(e);}
   e.goal={x:e.homeX,y:e.homeY};
 }
@@ -4981,6 +4990,18 @@ function updateUnit(e,dt){
     return;
   }
 
+  /* ---- territory leash, enforced every frame (not just on think):
+     a territorial unit dragged past its leash drops the chase and
+     falls back home, even mid-fight ---- */
+  if(foe&&(e.role==='camp'||e.role==='defender'||e.role==='summon')&&!e.siegeKind){
+    var _leash=e.role==='camp'?680:e.role==='defender'?820:940;
+    if(dist(e.x,e.y,e.homeX,e.homeY)>_leash&&dist(e.x,e.y,foe.x,foe.y)>(foe.isPlayer?330:250)){
+      e.foe=null;e.alert=false;foe=null;
+    }
+  }
+  if(!foe){
+    /* (fall through to the march/home block below) */
+  }else{
   /* ---- foe in sight: piece-pattern brain, same for both teams ---- */
   e.alert=true;
   var dP=dist(e.x,e.y,foe.x,foe.y),effD=dP-(foe.r||22);
@@ -5132,6 +5153,7 @@ function updateUnit(e,dt){
   }
   separation(e,dt);
   finishMove(e,dt,e.role==='boss'?1.05:1.14);
+  } /* end foe-in-sight (territory leash else) */
 }
 var updateEnemy=updateUnit;
 function finishMove(e,dt,capMul){
@@ -5739,6 +5761,47 @@ function guardTowersAlive(){
   return structures.filter(function(s){return s.alive&&s.guard;}).length;
 }
 function whiteCastle(){return structures.filter(function(s){return s.kind==='castle'&&s.team==='white';})[0]||null;}
+/* ---------- REBUILD & CHASE (owner ask): the RPG faction idea, ported ----------
+   When you raze a Black lane building, their engineers REBUILD it —
+   deeper in Black territory, tougher each time. You chase the new
+   site down while they raise the next: a living loop, not a checklist.
+   Guard towers and castles never rebuild (the King's shield stays an
+   honest objective). Rebuilt buildings count for objectives again. */
+var REBUILDS=[],rebuildCount=0;
+function scheduleRebuild(s){
+  rebuildCount++;
+  var delay=50+rebuildCount*7;
+  REBUILDS.push({kind:s.kind,lane:s.lane,at:runTime+delay,level:rebuildCount,name:s.name});
+  if(typeof sayAdvisor==='function')
+    sayAdvisor('<b>'+s.name+' is rubble.</b> But Black engineers are already surveying a fallback site — '+
+      'they will <b>rebuild it deeper in their territory</b> in about '+Math.round(delay)+'s, tougher than before. '+
+      'Push the lane, then hunt the new building down.','info','rebuild_sched_'+rebuildCount,24);
+}
+function rebuildTick(){
+  for(var i=REBUILDS.length-1;i>=0;i--){
+    var rb=REBUILDS[i];
+    if(runTime<rb.at)continue;
+    var cand={tower:[.74,.81,.6],barracks:[.92,.95,.79],gate:[.62,.68,.58],shrine:[.84,.9,.72]}[rb.kind]||[.8];
+    var placed=null;
+    for(var ci=0;ci<cand.length&&!placed;ci++){
+      var pt=lanePoint(Math.max(0,rb.lane),cand[ci],((rb.level*67+ci*89)%260)-130);
+      if(dist(pt.x,pt.y,P.x,P.y)<520)continue; /* never rises on top of the player */
+      var blocked=structures.some(function(o){return o.alive&&dist(o.x,o.y,pt.x,pt.y)<280;});
+      if(!blocked)placed=pt;
+    }
+    if(!placed){rb.at=runTime+18;continue} /* site contested: they wait, then try again */
+    REBUILDS.splice(i,1);
+    var ns=addStructure(rb.kind,'black',placed.x,placed.y,rb.lane,{hpMul:1+rb.level*.16});
+    ns.name=rb.name.replace(' (Rebuilt)','')+' (Rebuilt)';
+    spawnGuardsFor(ns);
+    navDirty=true;
+    burst(ns.x,ns.y-30,30,'#55555f',240,.7,5);
+    showBanner('THE BLACK COURT REBUILDS',ns.name+' rises at '+ns.sectorName+' — hunt it down.');
+    if(typeof sayAdvisor==='function')
+      sayAdvisor('<b>'+ns.name+'</b> stands again at <b>'+ns.sectorName+'</b>, deeper in their ground and tougher. '+
+        'That is the war now: raze, chase, raze again.','alert','rebuild_up_'+rb.level,22);
+  }
+}
 function checkGate(){
   if(gateOpen||!queenDead||guardTowersAlive()>0)return;
   gateOpen=true;navDirty=true;
@@ -5773,7 +5836,7 @@ function spawnGuardsFor(s){
   }
 }
 function buildObjectives(cls){
-  allies=[];structures=[];structId=0;
+  allies=[];structures=[];structId=0;REBUILDS=[];rebuildCount=0;
   /* lane structures: barracks deep, tower mid-lane, for both teams on all 3 lanes */
   for(var lane=0;lane<3;lane++){
     var wb=lanePoint(lane,.15,150),wt=lanePoint(lane,.34,lane===1?-40:-130); /* mid tower on the SE bank, not in the river */
@@ -5890,6 +5953,9 @@ function destroyStructure(s,attacker){
   }
   var byPlayerTeam=attacker===P||(attacker&&attacker.team==='white');
   if(s.team==='black'&&byPlayerTeam)score+=s.kind==='barracks'?900:s.kind==='guard'?800:650;
+  /* rebuild & chase: Black engineers raise lane buildings again, deeper in */
+  if(s.team==='black'&&byPlayerTeam&&(s.kind==='tower'||s.kind==='barracks'||s.kind==='gate'||s.kind==='shrine'))
+    scheduleRebuild(s);
   if(s.team==='white'&&s.kind!=='castle')spawnCrew(s.x-260,s.y+220,s,null);
   if(s.kind==='castle'&&s.team==='white'){
     showBanner('THE WHITE CASTLE FALLS','');
@@ -5909,6 +5975,7 @@ function destroyStructure(s,attacker){
   checkGate();
 }
 function updateStructures(dt){
+  rebuildTick();
   if(navDirty)buildNavGrid();
   structures.forEach(function(s){
     if(!s.alive||s.defKind)return; /* defense structures tick in defStructuresTick */
@@ -6677,6 +6744,10 @@ function computeObjective(){
   }
   if(!o.secondary&&typeof C4!=='undefined'&&C4&&C4.titan&&C4.titan.state==='alive')
     o.secondary={id:'titan',title:'Marble Titan alive — Second Crown for the killer',target:{x:TITAN_PIT.x,y:TITAN_PIT.y,label:'Titan pit'}};
+  if(!o.secondary&&typeof REBUILDS!=='undefined'&&REBUILDS.length){
+    var rb0=REBUILDS.slice().sort(function(a,b){return a.at-b.at;})[0];
+    o.secondary={id:'rebuild',title:'Black is rebuilding: '+rb0.name+' rises in '+Math.max(0,Math.ceil(rb0.at-runTime))+'s, deeper in their ground — chase it down',target:null};
+  }
   if(endless){o.id='endless';o.title='Survive wave '+wave;o.detail='Hold open ground with your heroes.';o.target=null;return o;}
   if(kingDead){o.id='done';o.title='CHECKMATE';o.detail='The King has fallen.';o.target=null;return o;}
   var wc=whiteCastle();
@@ -21489,7 +21560,8 @@ requestAnimationFrame(frame);
     font-size:11.5px;font-weight:700;letter-spacing:.05em;color:#d8a86a;text-transform:none;font-variant:normal;margin-top:2px}
   #rpgBar{display:none}
   body.phone #rpgBar{display:block;position:fixed;left:calc(12px + var(--safeL,0px));right:calc(12px + var(--safeR,0px));
-    bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:30;min-height:54px;width:auto;
+    bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:70;min-height:54px;width:auto;
+    pointer-events:auto;touch-action:manipulation;-webkit-user-select:none;user-select:none;
     border-radius:12px;cursor:pointer;background:linear-gradient(180deg,#3a2413,#160d06);border:2px solid #e07b39;color:#ffd9a8;
     font-family:Cinzel,Georgia,serif;font-size:17px;font-weight:800;letter-spacing:.06em;font-variant:small-caps;
     box-shadow:0 -6px 24px rgba(0,0,0,.65),0 8px 24px rgba(0,0,0,.55),inset 0 0 20px rgba(224,123,57,.3)}
@@ -21805,8 +21877,36 @@ function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=M
   t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 var rng=mulberry(20261221);
 var SAVE_KEY='sm-rpg-emberfall-v1';
-var WORLD={w:2800,h:2100};
+var WORLD={w:8850,h:6640}; /* EXPANSION: ~10x the original 2800x2100 area.
+   The original Emberfall (village, Millfort, lake, ruin) survives intact in
+   the north-west as CORE; everything east and south is new frontier. */
+var CORE={w:2800,h:2100};
 var RIVER={x0:1980,x1:2110,bridgeY0:965,bridgeY1:1095};
+var BRIDGES=[[965,1095],[3180,3310],[5380,5510]]; /* every river crossing, north to south */
+var REGIONS=[
+ {id:'core',name:'Emberfall Fields',x0:0,y0:0,x1:2800,y1:2100,flavor:'Village, Millfort and the old ruin. Home ground.'},
+ {id:'ashen',name:'The Ashen Expanse',x0:2800,y0:0,x1:5600,y1:2100,flavor:'Burnt steppe east of the river. Something huge walks the cinders.'},
+ {id:'drowned',name:'The Drowned Coast',x0:5600,y0:0,x1:8850,y1:2100,flavor:'A sunken shore of black pools. The tide keeps what it takes.'},
+ {id:'fens',name:'The Mire Fens',x0:0,y0:2100,x1:2800,y1:4400,flavor:'Reed water and vermin nests. The Mire Mother breeds below.'},
+ {id:'steppes',name:'The Howling Steppes',x0:2800,y0:2100,x1:5600,y1:4400,flavor:'Open grass sea. The Pack Alpha runs it, and it runs toward you.'},
+ {id:'thorn',name:'The Thornwild',x0:5600,y0:2100,x1:8850,y1:4400,flavor:'Living thorn thickets. Her webs are the least of it.'},
+ {id:'emberwaste',name:'The Ember Wastes',x0:0,y0:4400,x1:2800,y1:6640,flavor:'Glassed earth and scarab swarms at the world\'s hot edge.'},
+ {id:'boneyards',name:'The Boneyards',x0:2800,y0:4400,x1:5600,y1:6640,flavor:'Armies died here standing up. Some never lay down.'},
+ {id:'hollow',name:'The Hollow Deep',x0:5600,y0:4400,x1:8850,y1:6640,flavor:'The far dark. The Hollow King has been expecting you.'}
+];
+function regionAt(x,y){
+  for(var i=0;i<REGIONS.length;i++){var r=REGIONS[i];
+    if(x>=r.x0&&x<r.x1&&y>=r.y0&&y<r.y1)return r}
+  return REGIONS[0];
+}
+var HUNTS={
+  mire:{name:'The Mire Mother',kind:'mire',x:1400,y:3300,reward:{xp:220,gold:160},gear:'warden_legs',desc:'A broodmother the size of a cart, breeding vermin in the Fens.'},
+  cinder:{name:'The Cinder Colossus',kind:'cinder',x:4300,y:950,reward:{xp:260,gold:200},gear:'gild_chest',desc:'A walking furnace in the Ashen Expanse. Its cracks burn brighter as it weakens.'},
+  drowned:{name:'The Drowned King',kind:'drowned',x:7300,y:1000,reward:{xp:300,gold:240},gear:'warden_helm',desc:'He drowned with his court and never noticed. The Coast still obeys him.'},
+  alpha:{name:'The Pack Alpha',kind:'alpha',x:4200,y:3300,reward:{xp:240,gold:170},gear:'ember_legs',desc:'Twice the size of any wolf in the Steppes, and three times as patient.'},
+  thorn:{name:'The Thorn Matriarch',kind:'thorn',x:7300,y:3300,reward:{xp:320,gold:260},gear:'ember_helm',desc:'She wears the Thornwild. Cut the thickets and she will come to see why.'},
+  hollowking:{name:'The Hollow King',kind:'hollowking',x:7300,y:5600,reward:{xp:450,gold:400},gear:'gild_helm',desc:'The final dark of the Hollow Deep. Every road in Emberfall ends at his throne.'}
+};
 var RARITY={common:{c:'#c9c9c9',n:'Common'},magic:{c:'#6ab4ff',n:'Magic'},rare:{c:'#ffd76a',n:'Rare'},epic:{c:'#c084fc',n:'Epic'}};
 
 /* ---------------- state ---------------- */
@@ -21965,6 +22065,10 @@ function freshState(){
     fishCaught:{},bestFish:{},fishTotal:0,
     npcMem:{},kills:0,grassCut:0,
     targets:{millfort:false,captainDead:false},
+    faction:{threat:10,level:1,buildT:170,raidT:330,raidWarned:false,raidsBeaten:0,sheltersBuilt:2,
+      shelters:[{x:3450,y:1420},{x:1560,y:2760}]},
+    hunts:{mire:'available',cinder:'available',drowned:'available',alpha:'available',thorn:'available',hollowking:'available'},
+    bossDead:{},regionsFound:{core:true},
     quests:{ruin:'available',hay:'available',pack:'available',mill:'available',fish:'available'},
     questProg:{hay:0,pack:0,ruin:0,mill:0,fish:0},
     destroyed:{},eliteDead:false,chestOpened:false,started:Date.now()
@@ -22157,10 +22261,284 @@ var QUESTS={
 };
 var propSeq=0;
 function addProp(kind,x,y,o){
-  o=o||{};var p={id:kind+'-'+(propSeq++),kind:kind,x:x,y:y,
+  o=o||{};var p={id:o.id||(kind+'-'+(propSeq++)),kind:kind,x:x,y:y,
     hp:o.hp||1,maxHp:o.hp||1,r:o.r||26,solid:o.solid!==false,dead:false,
     rot:o.rot||0,seed:rng()*10,ambush:!!o.ambush,shake:0};
   props.push(p);return p;
+}
+/* ================= EXPANSION: the 10x frontier =================
+   Nine regions, six new bosses, vermin and new creature kinds, and a
+   living enemy faction (below) that fortifies, breeds and raids. All
+   expansion generation uses its OWN seeded rng so the original
+   Emberfall layout, prop ids and tree ids are byte-identical to
+   before — old saves keep their world. */
+var POOLS=[ /* fen / coast water: ellipse obstacles, like the lake */
+  {x:1200,y:3050,rx:330,ry:170},{x:2050,y:3900,rx:260,ry:140},
+  {x:6900,y:1250,rx:380,ry:200},{x:7900,y:560,rx:300,ry:150},
+  {x:7050,y:5050,rx:300,ry:160}];
+var SHELTER_SITES=[[3450,1420],[1560,2760],[4750,760],[6400,1750],[3550,3050],
+  [5050,3950],[6600,2900],[900,5050],[3900,5200],[6900,6100],[2400,1250],[5450,2050]];
+var eShots=[]; /* enemy projectiles (spitters) */
+function hash2i(x,y){var v=Math.sin(x*127.1+y*311.7)*43758.5453;return v-Math.floor(v)}
+function buildExpansion(){
+  var er=mulberry(99173),i,x,y,reg;
+  /* outer trees: broken woods thinning toward the wastes */
+  var treeWant={ashen:44,drowned:52,fens:58,steppes:30,thorn:74,emberwaste:16,boneyards:38,hollow:56};
+  REGIONS.forEach(function(rg){
+    if(rg.id==='core')return;
+    var want=treeWant[rg.id]||36,tries=0,placed=0;
+    while(placed<want&&tries<want*14){tries++;
+      x=rg.x0+70+er()*(rg.x1-rg.x0-140);y=rg.y0+70+er()*(rg.y1-rg.y0-140);
+      if(x>RIVER.x0-80&&x<RIVER.x1+80)continue;
+      var bad=false;
+      for(var pi=0;pi<POOLS.length;pi++){var pdx=(x-POOLS[pi].x)/POOLS[pi].rx,pdy=(y-POOLS[pi].y)/POOLS[pi].ry;
+        if(pdx*pdx+pdy*pdy<1.3){bad=true;break}}
+      if(bad)continue;
+      for(var hk in HUNTS){if(dist2(x,y,HUNTS[hk].x,HUNTS[hk].y)<300*300){bad=true;break}}
+      if(bad)continue;
+      trees.push({x:x,y:y,r:24+er()*22,seed:er()*10,hp:4,dead:false,id:'tree-'+trees.length});
+      placed++;
+    }
+  });
+  /* outer grass: steppe sea, fen reeds, thorn scrub, waste tufts */
+  function tufts(cx,cy,rx,ry,n,hBase){
+    for(var gi=0;gi<n;gi++){
+      var a=er()*Math.PI*2,rr=Math.sqrt(er());
+      var gx=cx+Math.cos(a)*rr*rx,gy=cy+Math.sin(a)*rr*ry;
+      if(gx>RIVER.x0-30&&gx<RIVER.x1+30)continue;
+      grass.push({x:gx,y:gy,h:hBase+er()*26,ph:er()*6.28,cut:0,regrow:0,shade:er()});
+    }
+  }
+  tufts(4200,3300,1250,950,2300,30);   /* Howling Steppes */
+  tufts(1400,3300,1150,950,1300,36);   /* Mire Fens reeds */
+  tufts(7250,3300,1350,950,750,24);    /* Thornwild scrub */
+  tufts(4200,1000,1200,850,650,26);    /* Ashen meadow fringe */
+  tufts(1400,5550,1150,900,420,22);    /* Ember Wastes, sparse */
+  tufts(4200,5550,1200,900,600,26);    /* Boneyards */
+  tufts(7250,5550,1350,900,700,26);    /* Hollow Deep */
+  tufts(7250,1050,1350,850,650,26);    /* Drowned Coast */
+  /* thorn thickets: living walls of the Thornwild (cuttable, solid) */
+  for(i=0;i<95;i++){
+    x=5750+er()*2950;y=2250+er()*2000;
+    if(dist2(x,y,HUNTS.thorn.x,HUNTS.thorn.y)<260*260)continue;
+    addProp('thorn',x,y,{hp:4,r:30,rot:er()*3});
+  }
+  /* vermin nests: destroy them or they keep breeding */
+  [[1150,2950],[1750,3650],[3900,2900],[4800,3750],[800,5300],[3650,4950],
+   [6450,2650],[7600,3950],[3050,900],[6850,900]].forEach(function(np){
+    addProp('nest',np[0],np[1],{hp:6,r:30})});
+  /* boneyard & coast ruins: broken walls and pillars */
+  for(i=0;i<26;i++){
+    x=3000+er()*2400;y=4600+er()*1850;
+    addProp(er()<.5?'wall':'pillar',x,y,{hp:999,r:32,rot:er()*3});
+  }
+  for(i=0;i<16;i++){
+    x=5800+er()*2850;y=250+er()*1700;
+    addProp(er()<.5?'wall':'pillar',x,y,{hp:999,r:32,rot:er()*3});
+  }
+  /* bone piles: the frontier's small change (smash for loot) */
+  for(i=0;i<44;i++){
+    reg=REGIONS[1+((er()*(REGIONS.length-1))|0)];
+    x=reg.x0+90+er()*(reg.x1-reg.x0-180);y=reg.y0+90+er()*(reg.y1-reg.y0-180);
+    if(x>RIVER.x0-60&&x<RIVER.x1+60)continue;
+    addProp('bones',x,y,{hp:1,r:18,solid:false});
+  }
+  /* loot clutter near every boss lair */
+  Object.keys(HUNTS).forEach(function(k){
+    var h=HUNTS[k];
+    for(var bi=0;bi<4;bi++)addProp(bi%2?'barrel':'crate',
+      h.x+(er()*260-130),h.y+(er()*200-100),{hp:bi%2?1:2,r:bi%2?22:26});
+    lights.push({x:h.x-70,y:h.y-50,r:250,c:'255,130,60',flick:1.5});
+    lights.push({x:h.x+70,y:h.y-50,r:250,c:'255,130,60',flick:1.5});
+  });
+  /* the faction's standing shelters (persisted in the save) */
+  if(R&&R.faction&&R.faction.shelters){
+    R.faction.shelters.forEach(function(sh,ix){
+      addProp('shelter',sh.x,sh.y,{hp:14,r:42,id:'shelter-'+ix});
+      lights.push({x:sh.x,y:sh.y-20,r:200,c:'255,120,70',flick:1.4});
+    });
+  }
+}
+/* ---- expansion creatures & bosses ---- */
+var EXP_TYPES={
+  wolf:{hp:36,spd:158,dmg:9,r:22,xp:18,name:'Field Wolf',behavior:'melee'},
+  pawn:{hp:58,spd:98,dmg:13,r:24,xp:26,name:'Black Pawn',behavior:'melee'},
+  rat:{hp:16,spd:176,dmg:5,r:14,xp:8,name:'Mire Rat',behavior:'swarm'},
+  beetle:{hp:54,spd:74,dmg:11,r:20,xp:16,name:'Scarab Husk',behavior:'melee'},
+  spider:{hp:30,spd:152,dmg:10,r:18,xp:20,name:'Thorn Spider',behavior:'ambush'},
+  boar:{hp:66,spd:122,dmg:14,r:24,xp:22,name:'Razorback Boar',behavior:'charger'},
+  bat:{hp:20,spd:170,dmg:7,r:15,xp:14,name:'Grave Bat',behavior:'flyer'},
+  spitter:{hp:42,spd:96,dmg:11,r:22,xp:24,name:'Hollow Spitter',behavior:'ranged'},
+  shieldpawn:{hp:90,spd:82,dmg:13,r:25,xp:30,name:'Shield Pawn',behavior:'melee'}
+};
+var BOSS_STATS={
+  mire:{hp:640,spd:88,dmg:22,r:52},cinder:{hp:840,spd:84,dmg:27,r:56},
+  drowned:{hp:920,spd:90,dmg:28,r:54},alpha:{hp:720,spd:152,dmg:24,r:48},
+  thorn:{hp:900,spd:96,dmg:26,r:54},hollowking:{hp:1280,spd:98,dmg:32,r:58}
+};
+function factionLevel(){
+  if(!R||!R.faction)return 1;
+  var lv=1+Math.floor((R.faction.threat||0)/22);
+  R.faction.level=Math.max(1,Math.min(5,lv));
+  return R.faction.level;
+}
+function factionScale(){return 1+(factionLevel()-1)*.12+Math.max(0,((R&&R.day)||1)-1)*.015}
+function addExpEnemy(type,x,y,opts){
+  opts=opts||{};
+  var b=EXP_TYPES[type];if(!b)return null;
+  var sc=opts.boss?1:factionScale();
+  var e={type:type,x:x,y:y,homeX:x,homeY:y,hp:Math.round(b.hp*sc),maxHp:Math.round(b.hp*sc),
+    spd:b.spd,dmg:Math.round(b.dmg*(1+(factionLevel()-1)*.09)),r:b.r,xp:b.xp,name:b.name,
+    behavior:b.behavior,pack:!!opts.pack,boss:false,raid:!!opts.raid,face:0,state:'idle',
+    atkCd:Math.random()*.6,tele:0,teleKind:'',stagger:0,flash:0,vx:0,vy:0,
+    walkPh:Math.random()*6,dead:false,slamCd:3,shootCd:1+Math.random()*2,summonCd:14,slot:Math.random()*6.28};
+  enemies.push(e);return e;
+}
+function spawnExpansionEnemies(){
+  var er=mulberry(5150);
+  function pack(type,cx,cy,n,spread){
+    for(var i=0;i<n;i++)addExpEnemy(type,cx+(er()*2-1)*spread,cy+(er()*2-1)*spread*.75,{pack:n>2});
+  }
+  /* core vermin: rats have moved into the hay country */
+  pack('rat',1000,1050,5,150);pack('rat',560,1580,3,120);pack('beetle',2050,1750,3,140);
+  /* Ashen Expanse */
+  pack('beetle',3900,800,6,320);pack('beetle',4900,1500,5,300);pack('spitter',4400,1100,3,200);
+  pack('boar',3400,1700,4,260);pack('pawn',5200,600,4,240);
+  /* Drowned Coast */
+  pack('bat',6600,700,5,300);pack('shieldpawn',7100,1350,4,260);pack('spitter',7700,900,4,260);
+  pack('bat',8100,1600,4,260);pack('pawn',6200,1800,4,240);
+  /* Mire Fens */
+  pack('rat',1200,2600,7,320);pack('rat',1900,3500,6,300);pack('spider',900,3950,4,240);
+  pack('boar',2300,2900,4,260);pack('rat',600,2500,5,220);
+  /* Howling Steppes */
+  pack('wolf',3700,2800,5,320);pack('wolf',4800,3600,5,320);pack('boar',4200,2500,5,280);
+  pack('rat',3200,3900,5,240);pack('pawn',5200,2900,4,240);
+  /* Thornwild */
+  pack('spider',6500,2800,6,340);pack('spider',7900,3700,5,300);pack('bat',7000,2400,4,260);
+  pack('shieldpawn',6100,3500,4,260);pack('spitter',8300,2600,3,220);
+  /* Ember Wastes */
+  pack('beetle',1100,5000,7,360);pack('beetle',2100,5900,6,320);pack('spitter',1500,4700,3,220);
+  pack('boar',700,6200,4,240);
+  /* Boneyards */
+  pack('shieldpawn',3700,5100,5,300);pack('pawn',4600,5700,6,320);pack('bat',3300,6100,5,280);
+  pack('spitter',5100,4900,4,260);
+  /* Hollow Deep */
+  pack('shieldpawn',6500,5000,5,300);pack('spitter',7900,6100,5,280);pack('spider',6100,5900,4,260);
+  pack('pawn',8300,4800,5,260);pack('bat',7200,4700,4,240);
+  /* shelter garrisons */
+  if(R&&R.faction&&R.faction.shelters)R.faction.shelters.forEach(function(sh){
+    pack('pawn',sh.x,sh.y,2,120);pack('wolf',sh.x+90,sh.y+60,2,90);
+  });
+  /* the six frontier bosses */
+  Object.keys(HUNTS).forEach(function(k){
+    if(R&&R.bossDead&&R.bossDead[k])return;
+    var h=HUNTS[k],bs=BOSS_STATS[k];
+    enemies.push({type:'boss',bossKind:k,x:h.x,y:h.y,homeX:h.x,homeY:h.y,
+      hp:bs.hp,maxHp:bs.hp,spd:bs.spd,dmg:bs.dmg,r:bs.r,xp:0,name:h.name,
+      behavior:'boss',pack:false,boss:true,raid:false,face:0,state:'idle',
+      atkCd:.6,tele:0,teleKind:'',stagger:0,flash:0,vx:0,vy:0,walkPh:2,dead:false,
+      slamCd:3,shootCd:2,summonCd:12,slot:0,enraged:false});
+  });
+}
+/* ================= the enemy faction: it learns, builds, plans =================
+   Threat rises with time, your kills and your victories. Every ~22 threat
+   the faction levels up: tougher, bolder, better organised. At Lv2+ it
+   plans raids on you; at Lv3+ its wounded retreat to shelters and heal;
+   shelters breed garrisons and nests breed vermin until you burn them.
+   Destroying shelters and beating raids is how you push it back. */
+function sheltersAlive(){
+  if(!R||!R.faction)return 0;
+  var n=0;R.faction.shelters.forEach(function(sh,ix){if(!(R.destroyed&&R.destroyed['shelter-'+ix]))n++});
+  return n;
+}
+function nearestShelter(x,y){
+  var best=null,bd=1e12;
+  props.forEach(function(p){if(p.kind==='shelter'&&!p.dead){
+    var d=dist2(x,y,p.x,p.y);if(d<bd){bd=d;best=p}}});
+  return best;
+}
+function addShelterAt(x,y,announce){
+  if(!R||!R.faction)return;
+  var ix=R.faction.shelters.length;
+  R.faction.shelters.push({x:x,y:y});R.faction.sheltersBuilt++;
+  var p=addProp('shelter',x,y,{hp:14,r:42,id:'shelter-'+ix});
+  lights.push({x:x,y:y-20,r:200,c:'255,120,70',flick:1.4});
+  addExpEnemy('pawn',x-70,y+50,{pack:true});addExpEnemy('pawn',x+70,y+50,{pack:true});
+  addExpEnemy('wolf',x,y+110,{pack:true});
+  if(announce){sfx.growl();
+    toast('<b>Enemy shelter raised</b> in '+regionAt(x,y).name+' — burn it before it breeds a garrison','bad')}
+  saveGame(true);
+}
+function launchRaid(){
+  var lv=factionLevel();
+  var n=3+lv*2,spawned=0;
+  var kinds=['wolf','pawn','wolf','shieldpawn','spitter','boar'];
+  for(var i=0;i<n;i++){
+    var a=i/n*Math.PI*2+.4,d=740+((i*137)%160);
+    var hx=clamp(R.px+Math.cos(a)*d,80,WORLD.w-80),hy=clamp(R.py+Math.sin(a)*d,80,WORLD.h-80);
+    var hold={x:hx,y:hy};collideWorld(hold,22);
+    var e=addExpEnemy(kinds[i%kinds.length],hold.x,hold.y,{raid:true,pack:true});
+    if(e){e.state='pursue';spawned++}
+  }
+  R.faction.raidActive=spawned;
+  sfx.growl();buzz(70);
+  toast('<b>RAID!</b> The faction has planned this — '+spawned+' attackers converging on you. Break them all.','bad');
+}
+function factionTick(dt){
+  if(!R||!R.faction||P.dead>0)return;
+  var F=R.faction,lvBefore=factionLevel();
+  F.threat=clamp(F.threat+dt*(.16+lvBefore*.045),0,100);
+  var lv=factionLevel();
+  if(lv>lvBefore){
+    sfx.growl();
+    toast('<b>The enemy grows bolder — Threat Level '+lv+'</b>. '+
+      (lv===2?'They are organising. Expect planned raids.':lv===3?'Their wounded now retreat to shelters to heal.':lv===4?'Warbands move in formation and strike at night.':'They hold every edge they can take. Shelters must burn.'),'bad');
+  }
+  /* building: raise shelters on a slow clock, away from your sword */
+  F.buildT-=dt;
+  if(F.buildT<=0){
+    F.buildT=Math.max(95,210-lv*22);
+    if(sheltersAlive()<2+lv&&F.shelters.length<SHELTER_SITES.length){
+      for(var si=0;si<SHELTER_SITES.length;si++){
+        var st=SHELTER_SITES[(F.sheltersBuilt+si)%SHELTER_SITES.length];
+        var used=F.shelters.some(function(sh){return dist2(sh.x,sh.y,st[0],st[1])<200*200});
+        if(used)continue;
+        if(dist2(R.px,R.py,st[0],st[1])<620*620)continue; /* never on top of the player */
+        addShelterAt(st[0],st[1],true);break;
+      }
+    }
+  }
+  /* raid planning: a warning first — they plan, you prepare */
+  if(lv>=2){
+    F.raidT-=dt;
+    if(F.raidT<45&&!F.raidWarned&&F.raidT>0){
+      F.raidWarned=true;sfx.growl();
+      toast('<b>War horns in the distance.</b> Scouts say a raid is being planned against you — soon.','bad');
+    }
+    if(F.raidT<=0){
+      F.raidT=Math.max(170,430-lv*48);F.raidWarned=false;
+      if(!sheetOpen())launchRaid();else F.raidT=30;
+    }
+  }
+  /* nests breed vermin while they stand */
+  if(Math.random()<dt*.5){
+    var rats=0;enemies.forEach(function(e){if(!e.dead&&e.type==='rat')rats++});
+    if(rats<16)for(var ni=0;ni<props.length;ni++){var np=props[ni];
+      if(np.kind==='nest'&&!np.dead&&dist2(R.px,R.py,np.x,np.y)<1500*1500&&Math.random()<.3){
+        addExpEnemy('rat',np.x+(Math.random()*70-35),np.y+(Math.random()*70-35),{pack:true});
+        burst(np.x,np.y-14,10,['#4a3a26','#6b5836'],140,.5,3);
+        break}}
+  }
+  /* raid resolution */
+  if(F.raidActive>0){
+    var left=0;enemies.forEach(function(e){if(!e.dead&&e.raid)left++});
+    if(left===0){
+      F.raidActive=0;F.raidsBeaten++;F.threat=clamp(F.threat-16,0,100);
+      R.gold+=40+factionLevel()*15;sfx.quest();
+      toast('<b>Raid broken!</b> The faction falls back to re-plan. Spoils claimed.','rare');
+      syncHud();saveGame(true);
+    }
+  }
 }
 function buildWorld(){
   rng=mulberry(20261221);propSeq=0;
@@ -22191,8 +22569,8 @@ function buildWorld(){
   /* lanterns / torches = point lights */
   [[500,1560],[680,1600],[1150,1180],[1930,1030],[2160,1030],[2320,470],[2480,470]].forEach(function(l){
     addProp('lantern',l[0],l[1],{hp:1,r:13});
-    lights.push({x:l[0],y:l[1]-34,r:210,c:'255,176,92',flick:1})});
-  lights.push({x:CAMPFIRE.x,y:CAMPFIRE.y,r:300,c:'255,150,70',flick:1.6});
+    lights.push({x:l[0],y:l[1]-34,r:235,c:'255,176,92',flick:1})});
+  lights.push({x:CAMPFIRE.x,y:CAMPFIRE.y,r:330,c:'255,150,70',flick:1.2});
   lights.push({x:2320,y:440,r:250,c:'255,130,60',flick:1.4});
   lights.push({x:2480,y:440,r:250,c:'255,130,60',flick:1.4});
   /* Mirror Lake fish schools (shadows, not actors) */
@@ -22217,7 +22595,7 @@ function buildWorld(){
   /* trees (seeded scatter, kept off path/village/river/ruin) */
   var tries=0;
   while(trees.length<130&&tries<900){tries++;
-    var tx=90+rng()*(WORLD.w-180),ty=90+rng()*(WORLD.h-180);
+    var tx=90+rng()*(CORE.w-180),ty=90+rng()*(CORE.h-180);
     if(tx>RIVER.x0-90&&tx<RIVER.x1+90)continue;
     var ldx=(tx-LAKE.x)/LAKE.rx,ldy=(ty-LAKE.y)/LAKE.ry;
     if(ldx*ldx+ldy*ldy<1.25)continue;
@@ -22239,11 +22617,12 @@ function buildWorld(){
     grass.push({x:gx,y:gy,h:34+rng()*30,ph:rng()*6.28,cut:0,regrow:0,shade:rng()});
   }
   for(i=0;i<900;i++){
-    gx=80+rng()*(WORLD.w-160);gy=80+rng()*(WORLD.h-160);
+    gx=80+rng()*(CORE.w-160);gy=80+rng()*(CORE.h-160);
     if(gx>RIVER.x0-30&&gx<RIVER.x1+30)continue;
     if(dist2(gx,gy,480,1620)<300*300)continue;
     grass.push({x:gx,y:gy,h:26+rng()*24,ph:rng()*6.28,cut:0,regrow:0,shade:rng()});
   }
+  buildExpansion();
   grass.sort(function(p,q){return p.y-q.y});
   buildGrassGrid();
   spawnEnemies();
@@ -22260,8 +22639,9 @@ function spawnEnemies(){
     var base={wolf:{hp:36,spd:158,dmg:9,r:22,xp:18,name:'Field Wolf'},
       pawn:{hp:58,spd:98,dmg:13,r:24,xp:26,name:'Black Pawn'},
       elite:{hp:460,spd:92,dmg:24,r:40,xp:170,name:'The Ruin Warden'}}[type];
-    enemies.push({type:type,x:x,y:y,homeX:x,homeY:y,hp:base.hp,maxHp:base.hp,spd:base.spd,
-      dmg:base.dmg,r:base.r,xp:base.xp,name:base.name,pack:!!pack,face:0,state:'idle',
+    var fsc=factionScale();
+    enemies.push({type:type,x:x,y:y,homeX:x,homeY:y,hp:Math.round(base.hp*fsc),maxHp:Math.round(base.hp*fsc),spd:base.spd,
+      dmg:Math.round(base.dmg*(1+(factionLevel()-1)*.09)),r:base.r,xp:base.xp,name:base.name,pack:!!pack,face:0,state:'idle',
       atkCd:rng()*.6,tele:0,teleKind:'',stagger:0,flash:0,vx:0,vy:0,walkPh:rng()*6,dead:false,slamCd:3});
   }
   /* the pack (side quest) */
@@ -22276,8 +22656,14 @@ function spawnEnemies(){
       dmg:20,r:34,xp:130,name:'Captain Vex',pack:false,face:0,state:'idle',
       atkCd:.5,tele:0,teleKind:'',stagger:0,flash:0,vx:0,vy:0,walkPh:1,dead:false,slamCd:3});
   }
+  spawnExpansionEnemies();
 }
 function renderGround(){
+  /* the baked ground canvas covers CORE only (2800x2100 at 1:1 would
+     already be large; a 8850x6640 canvas is not viable) — the frontier
+     beyond it is painted procedurally per-frame in drawOuterGround.
+     Swap WORLD to CORE for the duration of this bake. */
+  var _bakedWORLD=WORLD;WORLD=CORE;
   groundCanvas=document.createElement('canvas');
   groundCanvas.width=WORLD.w;groundCanvas.height=WORLD.h;
   var g=groundCanvas.getContext('2d'),r2=mulberry(777),i;
@@ -22386,6 +22772,72 @@ function renderGround(){
   var eg=g.createRadialGradient(WORLD.w/2,WORLD.h/2,WORLD.h*.42,WORLD.w/2,WORLD.h/2,WORLD.w*.72);
   eg.addColorStop(0,'rgba(0,0,0,0)');eg.addColorStop(1,'rgba(2,6,4,.88)');
   g.fillStyle=eg;g.fillRect(0,0,WORLD.w,WORLD.h);
+  WORLD=_bakedWORLD;
+}
+/* Procedural frontier ground: painted only for the visible rect, in
+   440px biome cells with seeded detail — zero memory, no giant canvas.
+   Also paints the river's full southern run, its extra bridges, and
+   the fen/coast pools. */
+function drawOuterGround(vx,vy,vx2,vy2){
+  var BIOME={core:['#2c3a22','#26331f'],ashen:['#3a3128','#33291f'],drowned:['#22352e','#1d2f2a'],
+    fens:['#27391f','#22331d'],steppes:['#31401f','#2b381e'],thorn:['#2a3320','#232d1c'],
+    emberwaste:['#3d2f22','#352818'],boneyards:['#33322a','#2c2b24'],hollow:['#20262a','#1b2126']};
+  var cell=440,cx0=Math.max(0,Math.floor(vx/cell)),cy0=Math.max(0,Math.floor(vy/cell));
+  var cx1=Math.min(Math.ceil(WORLD.w/cell),Math.ceil(vx2/cell)),cy1=Math.min(Math.ceil(WORLD.h/cell),Math.ceil(vy2/cell));
+  for(var cx=cx0;cx<cx1;cx++)for(var cy=cy0;cy<cy1;cy++){
+    var wx=cx*cell,wy=cy*cell;
+    if(wx<CORE.w&&wy<CORE.h)continue; /* core is baked */
+    var reg=regionAt(wx+cell/2,wy+cell/2),cols=BIOME[reg.id]||BIOME.core;
+    ctx.fillStyle=hash2i(cx,cy)>.5?cols[0]:cols[1];
+    ctx.fillRect(w2sX(wx),w2sY(wy),cell*cam.scale+1,cell*cam.scale+1);
+    /* seeded speckle: pebbles, ash, reed shadow, bone flecks by biome */
+    var n=7;
+    for(var si=0;si<n;si++){
+      var hx=hash2i(cx*31+si*7,cy*17+si*3),hy=hash2i(cx*13+si*5,cy*29+si*11);
+      var px=wx+hx*cell,py=wy+hy*cell;
+      ctx.fillStyle=reg.id==='ashen'||reg.id==='emberwaste'?'rgba(255,150,80,.13)':
+        reg.id==='boneyards'?'rgba(226,222,210,.16)':reg.id==='hollow'?'rgba(140,170,200,.10)':'rgba(0,0,0,.16)';
+      ctx.beginPath();ctx.ellipse(w2sX(px),w2sY(py),(3+hx*13)*cam.scale,(2+hy*7)*cam.scale,hx*3,0,6.29);ctx.fill();
+    }
+  }
+  /* the river runs the whole height of the world now */
+  if(vx2>RIVER.x0-20&&vx<RIVER.x1+20){
+    var rg2=ctx.createLinearGradient(w2sX(RIVER.x0),0,w2sX(RIVER.x1),0);
+    rg2.addColorStop(0,'#16283a');rg2.addColorStop(.5,'#1e3a52');rg2.addColorStop(1,'#142636');
+    ctx.fillStyle=rg2;
+    var ry0=Math.max(vy,CORE.h),ry1=Math.min(vy2,WORLD.h);
+    if(ry1>ry0)ctx.fillRect(w2sX(RIVER.x0),w2sY(ry0),(RIVER.x1-RIVER.x0)*cam.scale,(ry1-ry0)*cam.scale);
+    ctx.fillStyle='rgba(120,90,55,.5)';
+    if(ry1>ry0){ctx.fillRect(w2sX(RIVER.x0-14),w2sY(ry0),14*cam.scale,(ry1-ry0)*cam.scale);
+      ctx.fillRect(w2sX(RIVER.x1),w2sY(ry0),14*cam.scale,(ry1-ry0)*cam.scale)}
+    /* southern bridges */
+    BRIDGES.forEach(function(br){
+      if(br[1]<vy||br[0]>vy2)return;
+      if(br[0]<CORE.h)return; /* the first bridge is baked into the core canvas */
+      for(var bi=0;bi<9;bi++){
+        ctx.fillStyle=bi%2?'#6b4e2e':'#7a5a36';
+        ctx.fillRect(w2sX(RIVER.x0-26),w2sY(br[0]+bi*((br[1]-br[0])/9)),
+          (RIVER.x1-RIVER.x0+52)*cam.scale,((br[1]-br[0])/9-3)*cam.scale);
+      }
+    });
+  }
+  /* fen & coast pools */
+  POOLS.forEach(function(pl){
+    if(pl.x+pl.rx<vx||pl.x-pl.rx>vx2||pl.y+pl.ry<vy||pl.y-pl.ry>vy2)return;
+    var pg=ctx.createRadialGradient(w2sX(pl.x),w2sY(pl.y),10,w2sX(pl.x),w2sY(pl.y),pl.rx*cam.scale);
+    pg.addColorStop(0,'#274b63');pg.addColorStop(.8,'#1d3a4f');pg.addColorStop(1,'rgba(29,58,79,0)');
+    ctx.fillStyle=pg;ctx.beginPath();
+    ctx.ellipse(w2sX(pl.x),w2sY(pl.y),pl.rx*cam.scale,pl.ry*cam.scale,0,0,6.29);ctx.fill();
+    ctx.strokeStyle='rgba(190,215,235,.28)';ctx.lineWidth=2;
+    for(var wi=0;wi<7;wi++){var wxp=pl.x+(hash2i(pl.x,wi)-.5)*pl.rx*1.5,wyp=pl.y+(hash2i(wi,pl.y)-.5)*pl.ry*1.4;
+      ctx.beginPath();ctx.moveTo(w2sX(wxp),w2sY(wyp));ctx.lineTo(w2sX(wxp+16),w2sY(wyp+2));ctx.stroke()}
+  });
+  /* world edge treeline */
+  ctx.fillStyle='rgba(2,6,4,.55)';
+  if(vx<0)ctx.fillRect(0,0,w2sX(0),VH);
+  if(vy<0)ctx.fillRect(0,0,VW,w2sY(0));
+  if(vx2>WORLD.w)ctx.fillRect(w2sX(WORLD.w),0,VW,VH);
+  if(vy2>WORLD.h)ctx.fillRect(0,w2sY(WORLD.h),VW,VH);
 }
 
 /* ---------------- fx helpers ---------------- */
@@ -22436,6 +22888,18 @@ function rollPropLoot(p){
     else if(r<.58)dropLoot(p.x,p.y,'potion','magic');
     else if(r<.66)dropLoot(p.x,p.y,'weapon','magic',2+((Math.random()*3)|0));
     else if(r<.70)dropLoot(p.x,p.y,'weapon','rare',5+((Math.random()*4)|0));
+  }else if(p.kind==='bones'){
+    if(r<.6)dropLoot(p.x,p.y,'gold','common',8+((Math.random()*22)|0));
+    if(r>.7)dropLoot(p.x,p.y,'item','common',0,'ore');
+    if(r>.9)dropLoot(p.x,p.y,'item','rare',0,'ruinsteel');
+  }else if(p.kind==='nest'){
+    dropLoot(p.x,p.y,'gold','common',15+((Math.random()*20)|0));
+    dropLoot(p.x,p.y,'item','common',0,'pelt');
+    if(r<.3)dropLoot(p.x,p.y,'potion','magic');
+  }else if(p.kind==='shelter'){
+    dropLoot(p.x,p.y,'gold','rare',45+((Math.random()*40)|0));
+    dropLoot(p.x,p.y,'potion','magic');
+    dropLoot(p.x,p.y,'item','common',0,'timber');
   }
 }
 var WEAPON_NAMES={magic:['Ember-Touched Blade','Wolfbite','Millstone Edge','Thornbrand'],
@@ -22507,6 +22971,13 @@ function objectiveTarget(){
       return{x:t.x,y:t.y,label:QUESTS[id].title}}}
   if(ids.some(function(k){return R.quests[k]==='available'}))
     return{x:NPC.x,y:NPC.y,label:'Talk to Miller Bram'};
+  /* frontier hunts: point at the nearest living boss */
+  var bestH=null,bhd=1e12;
+  Object.keys(HUNTS).forEach(function(k){
+    if(R.bossDead&&R.bossDead[k])return;
+    var h=HUNTS[k],d=dist2(R.px,R.py,h.x,h.y);
+    if(d<bhd){bhd=d;bestH=h}});
+  if(bestH)return{x:bestH.x,y:bestH.y,label:'Hunt: '+bestH.name};
   return null;
 }
 
@@ -22580,9 +23051,17 @@ function playerSlash(){
   if(hitAny){hitstop=Math.max(hitstop,wasRiposte?.09:.045);shake=Math.max(shake,wasRiposte?5:2.5)}
 }
 function damageEnemy(e,dmg,crit,riposte){
+  /* Shield Pawns block frontal slashes: flank them or parry first */
+  if(e.type==='shieldpawn'&&!riposte){
+    var atkAng=Math.atan2(R.py-e.y,R.px-e.x);
+    if(Math.abs(angDiff(atkAng,e.face))<1.0){
+      dmg*=.25;sfx.clang(false);
+      floater(e.x,e.y-e.r-24,'Blocked','#cfe4ff');
+    }
+  }
   e.hp-=dmg;e.flash=.14;e.state='pursue';
-  e.vx+=Math.cos(P.slashDir)*(e.type==='elite'?60:230);
-  e.vy+=Math.sin(P.slashDir)*(e.type==='elite'?60:230);
+  e.vx+=Math.cos(P.slashDir)*((e.type==='elite'||e.boss)?60:230);
+  e.vy+=Math.sin(P.slashDir)*((e.type==='elite'||e.boss)?60:230);
   sfx.fleshHit(crit);buzz(crit?26:12);
   burst(e.x,e.y-24,crit?20:12,['#a31616','#d42a22','#6d0d0d'],250,.6,4);
   floater(e.x,e.y-e.r-26,Math.round(dmg)+(crit?' CRIT!':''),crit?'#ffd76a':'#fff',crit||riposte);
@@ -22593,6 +23072,18 @@ function damageEnemy(e,dmg,crit,riposte){
     var gold=e.type==='elite'?140+((Math.random()*80)|0):8+((Math.random()*20)|0);
     dropLoot(e.x,e.y,'gold',e.type==='elite'?'rare':'common',gold);
     R.kills++;
+    if(R.faction)R.faction.threat=clamp(R.faction.threat+(e.boss?2.5:e.pack?.5:.25),0,100); /* every kill teaches them — and emboldens them */
+    if(e.boss){
+      var hunt=HUNTS[e.bossKind];
+      R.bossDead[e.bossKind]=true;R.hunts[e.bossKind]='done';R.laurels+=4;
+      dropLoot(e.x,e.y,'gold','epic',hunt.reward.gold);
+      dropLoot(e.x,e.y-16,'weapon','epic',9+((Math.random()*4)|0));
+      dropLoot(e.x,e.y+16,'potion','rare');
+      toast('<b>'+hunt.name+' has fallen!</b> +4 Laurels — the frontier breathes easier.','epic');sfx.quest();
+      if(hunt.gear)grantGear(hunt.gear);
+      gainXp(hunt.reward.xp);
+      if(R.faction)R.faction.threat=clamp(R.faction.threat-8,0,100);
+    }
     if(e.type==='captain'){
       R.targets.captainDead=true;R.targets.millfort=true;R.laurels+=3;
       dropLoot(e.x,e.y,'gold','epic',120);
@@ -22641,6 +23132,19 @@ function damageProp(p){
       }
     }else if(p.kind==='fence'){
       burst(p.x,p.y-18,22,['#8a6238','#6b4a28'],280,.8,4);
+    }else if(p.kind==='shelter'){
+      burst(p.x,p.y-24,70,['#ff8a3d','#ffb36b','#4c3a24','#2a2a32'],380,1.1,5);
+      shake=Math.max(shake,6);sfx.slam();
+      if(R.faction){R.faction.threat=clamp(R.faction.threat-14,0,100);
+        toast('<b>Shelter burned!</b> The faction loses ground — Threat falls. '+sheltersAlive()+' shelter(s) remain.','rare')}
+      rollPropLoot(p);
+    }else if(p.kind==='nest'){
+      burst(p.x,p.y-14,44,['#4c3d28','#6b5836','#d8d2c2'],320,.9,4);
+      toast('<b>Nest destroyed</b> — the vermin breeding stops here.','rare');
+      rollPropLoot(p);
+    }else if(p.kind==='thorn'){
+      burst(p.x,p.y-22,34,['#2c2418','#5a2440','#3d5a2a'],300,.9,4);
+      rollPropLoot(p);
     }else{
       burst(p.x,p.y-18,30,['#8a6238','#c9a24a','#6b4a28'],300,.9,4);
       rollPropLoot(p);
@@ -22726,10 +23230,19 @@ function moveVec(){
 }
 function collideWorld(o,r){
   o.x=clamp(o.x,50,WORLD.w-50);o.y=clamp(o.y,60,WORLD.h-40);
-  /* river: bridge only */
-  var inBridgeY=o.y>RIVER.bridgeY0+6&&o.y<RIVER.bridgeY1-6;
+  /* river: bridges only (three crossings now, the river runs full height) */
+  var inBridgeY=false;
+  for(var bi2=0;bi2<BRIDGES.length;bi2++)
+    if(o.y>BRIDGES[bi2][0]+6&&o.y<BRIDGES[bi2][1]-6)inBridgeY=true;
   if(!inBridgeY&&o.x>RIVER.x0-r&&o.x<RIVER.x1+r){
     if(o.x<(RIVER.x0+RIVER.x1)/2)o.x=RIVER.x0-r;else o.x=RIVER.x1+r;
+  }
+  /* fen / coast pools: ellipse obstacles like the lake */
+  for(var pi2=0;pi2<POOLS.length;pi2++){var pl2=POOLS[pi2];
+    if(Math.abs(o.x-pl2.x)>pl2.rx+70||Math.abs(o.y-pl2.y)>pl2.ry+70)continue;
+    var pex=(o.x-pl2.x)/(pl2.rx+12),pey=(o.y-pl2.y)/(pl2.ry+12),pee=pex*pex+pey*pey;
+    if(pee<1){var pea=Math.atan2(pey,pex);
+      o.x=pl2.x+Math.cos(pea)*(pl2.rx+12);o.y=pl2.y+Math.sin(pea)*(pl2.ry+12)}
   }
   /* lake: ellipse obstacle, dock strip walkable */
   var onDock=o.x>LAKE.dockX-24&&o.x<LAKE.dockX+86&&o.y>LAKE.dockY-22&&o.y<LAKE.dockY+66;
@@ -22745,14 +23258,16 @@ function collideWorld(o,r){
     if(d<r&&d>0){o.x=nx+dx/d*r;o.y=ny+dy/d*r}
     else if(d===0)o.y=h.y+h.h+r;
   }
-  /* solid props + trees + NPC */
+  /* solid props + trees + NPC (quick rejects: the frontier has ~10x the props) */
   for(i=0;i<props.length;i++){var p=props[i];
     if(p.dead||!p.solid)continue;
+    if(Math.abs(o.x-p.x)>110||Math.abs(o.y-p.y)>110)continue;
     var pr=p.kind==='fence'?20:p.r*.72;
     var ddx=o.x-p.x,ddy=o.y-p.y,dd=Math.hypot(ddx,ddy),min=r+pr;
     if(dd<min&&dd>0){o.x=p.x+ddx/dd*min;o.y=p.y+ddy/dd*min}
   }
   for(i=0;i<trees.length;i++){var t=trees[i];if(t.dead)continue;
+    if(Math.abs(o.x-t.x)>110||Math.abs(o.y-t.y)>110)continue;
     var tx=o.x-t.x,ty=o.y-t.y,td=Math.hypot(tx,ty),tm=r+13;
     if(td<tm&&td>0){o.x=t.x+tx/td*tm;o.y=t.y+ty/td*tm}
   }
@@ -22819,6 +23334,18 @@ function update(dt){
   /* props shake decay */
   for(i=0;i<props.length;i++)if(props[i].shake>0)props[i].shake-=dt;
   updateEnemies(dt);
+  updateShots(dt);
+  factionTick(dt);
+  /* region discovery: the frontier names itself as you enter it */
+  update._regT=(update._regT||0)-dt;
+  if(update._regT<=0){update._regT=1;
+    var reg=regionAt(R.px,R.py);
+    if(reg&&!R.regionsFound[reg.id]){
+      R.regionsFound[reg.id]=true;sfx.quest();
+      toast('<b>'+reg.name+'</b> — '+reg.flavor,'rare');
+      gainXp(15);saveGame(true);
+    }
+  }
   /* drops magnet + pickup */
   for(i=drops.length-1;i>=0;i--){var d=drops[i];d.t+=dt;
     var dd=Math.sqrt(dist2(R.px,R.py,d.x,d.y));
@@ -22863,40 +23390,105 @@ function updateFx(dt){
   if(Math.random()<dt*10)burst(2480,438,1,['#ffb36b'],30,.8,3,-120);
 }
 function updateEnemies(dt){
+  var night=factionLevel()>=2&&dayPhase().dark>.5; /* Lv2+: they hunt better after dark — an edge you can feel */
   for(var i=0;i<enemies.length;i++){var e=enemies[i];if(e.dead)continue;
-    e.flash-=dt;e.atkCd-=dt;
+    e.flash-=dt;e.atkCd-=dt;if(e.shootCd>0)e.shootCd-=dt;
     var dx=R.px-e.x,dy=R.py-e.y,dist=Math.hypot(dx,dy);
-    var aggro=(e.type==='elite'||e.type==='captain')?560:430;
+    /* dormancy: the frontier holds ~10x the creatures — only the ones
+       near you think every frame; the rest hold position */
+    if(dist>1650&&!e.raid)continue;
+    var big=(e.type==='elite'||e.type==='captain'||e.boss);
+    var aggro=(big?600:430)*(night?1.22:1)*(e.behavior==='ambush'?.36:1);
+    /* pack alert: the first to spot you calls the pack (Lv1+ behaviour,
+       wider and faster as the faction learns) */
+    if(dist<aggro&&P.dead<=0&&!e.alerted){
+      e.alerted=true;
+      var alertR=200+factionLevel()*45;
+      for(var aj=0;aj<enemies.length;aj++){var al=enemies[aj];
+        if(!al.dead&&al!==e&&dist2(e.x,e.y,al.x,al.y)<alertR*alertR)al.alerted=true}
+    }
     if(e.stagger>0){e.stagger-=dt;e.state='stagger'}
     else if(e.tele>0){
       e.tele-=dt;e.face=Math.atan2(dy,dx);
       if(e.tele<=0)enemyStrike(e,dist);
     }else if(dist<aggro&&P.dead<=0){
       e.state='pursue';e.face=Math.atan2(dy,dx);
-      var reach=(e.type==='elite'||e.type==='captain')?92:e.type==='pawn'?74:58;
-      if(dist>reach){
-        var sp=e.spd*(e.type==='wolf'&&dist>200?1.18:1);
-        e.vx=lerp(e.vx,dx/dist*sp,1-Math.pow(.001,dt));
-        e.vy=lerp(e.vy,dy/dist*sp,1-Math.pow(.001,dt));
-        e.walkPh+=dt*(e.type==='wolf'?15:9);
-      }else{
-        e.vx=lerp(e.vx,0,1-Math.pow(.0001,dt));
-        e.vy=lerp(e.vy,0,1-Math.pow(.0001,dt));
-        if(e.atkCd<=0){
-          e.tele=(e.type==='elite'||e.type==='captain')?.6:e.type==='pawn'?.48:.4;
-          e.teleKind=(e.type==='elite'||e.type==='captain')&&dist<130?'slam':e.type;
-          if(e.type==='wolf')sfx.growl();
+      /* bosses: enrage at half health, and call the wild to them */
+      if(e.boss){
+        if(!e.enraged&&e.hp<e.maxHp*.5){e.enraged=true;e.spd*=1.28;e.dmg=Math.round(e.dmg*1.2);
+          sfx.growl();toast('<b>'+e.name+' is enraged!</b>','bad');
+          burst(e.x,e.y-40,40,['#ff8a3d','#a31616'],300,.8,5)}
+        e.summonCd-=dt;
+        if(e.summonCd<=0){e.summonCd=17;
+          var adds=0;enemies.forEach(function(o){if(!o.dead&&o.summonedBy===e)adds++});
+          if(adds<5){var minion=e.bossKind==='alpha'?'wolf':e.bossKind==='mire'?'rat':
+            e.bossKind==='thorn'?'spider':e.bossKind==='cinder'?'beetle':'pawn';
+            for(var sm=0;sm<2;sm++){var ne=addExpEnemy(minion,e.x+(Math.random()*140-70),e.y+(Math.random()*140-70),{pack:true});
+              if(ne){ne.summonedBy=e;ne.alerted=true}}
+            sfx.growl()}
+        }
+      }
+      /* Lv3+: the wounded break off and heal at a shelter — kill them
+         on the way, or burn the shelter */
+      var fleeing=false;
+      if(factionLevel()>=3&&!e.boss&&!e.raid&&e.hp<e.maxHp*.25){
+        var sh=nearestShelter(e.x,e.y);
+        if(sh&&dist2(e.x,e.y,sh.x,sh.y)>130*130){
+          fleeing=true;e.state='flee';
+          var fx2=sh.x-e.x,fy2=sh.y-e.y,fd=Math.hypot(fx2,fy2)||1;
+          e.vx=lerp(e.vx,fx2/fd*e.spd*1.12,1-Math.pow(.001,dt));
+          e.vy=lerp(e.vy,fy2/fd*e.spd*1.12,1-Math.pow(.001,dt));
+          e.walkPh+=dt*13;
+        }else if(sh){e.hp=Math.min(e.maxHp,e.hp+dt*e.maxHp*.06)}
+      }
+      if(!fleeing&&e.behavior==='ranged'){
+        /* spitters keep their distance and spit ruin — block or close in */
+        var want=265;
+        if(dist>want+50||dist<want-70){
+          var dirS=dist>want?1:-1;
+          e.vx=lerp(e.vx,dx/dist*e.spd*dirS,1-Math.pow(.001,dt));
+          e.vy=lerp(e.vy,dy/dist*e.spd*dirS,1-Math.pow(.001,dt));
+          e.walkPh+=dt*8;
+        }else{
+          e.vx=lerp(e.vx,Math.cos(e.face+Math.PI/2)*44,dt*2); /* slow strafe */
+          e.vy=lerp(e.vy,Math.sin(e.face+Math.PI/2)*44,dt*2);
+          if(e.shootCd<=0&&dist<430){e.shootCd=2.3+Math.random()*.7;enemyShoot(e)}
+        }
+      }else if(!fleeing){
+        var reach=big?96:e.type==='pawn'||e.type==='shieldpawn'?76:e.type==='rat'?46:58;
+        /* surround slots: packs spread around you instead of queueing */
+        var txp2=R.px,typ2=R.py;
+        if(e.pack&&dist<300){e.slot=(e.slot||0)+dt*.15;
+          txp2=R.px+Math.cos(e.slot+(i%6))*reach*.9;
+          typ2=R.py+Math.sin(e.slot+(i%6))*reach*.9}
+        var tdx=txp2-e.x,tdy=typ2-e.y,td=Math.hypot(tdx,tdy);
+        var chargerBoost=e.behavior==='charger'&&dist<330&&dist>150?1.5:1;
+        if(td>reach*.8||dist>reach){
+          var sp=e.spd*(e.type==='wolf'&&dist>200?1.18:1)*chargerBoost*(e.behavior==='flyer'?1+Math.sin(time*3+e.walkPh)*.18:1);
+          var mx2=dist>reach?dx/dist:tdx/(td||1),my2=dist>reach?dy/dist:tdy/(td||1);
+          e.vx=lerp(e.vx,mx2*sp,1-Math.pow(.001,dt));
+          e.vy=lerp(e.vy,my2*sp,1-Math.pow(.001,dt));
+          e.walkPh+=dt*(e.type==='wolf'?15:9);
+        }else{
+          e.vx=lerp(e.vx,0,1-Math.pow(.0001,dt));
+          e.vy=lerp(e.vy,0,1-Math.pow(.0001,dt));
+          if(e.atkCd<=0){
+            e.tele=big?.6:e.type==='pawn'||e.type==='shieldpawn'?.48:.4;
+            e.teleKind=big&&dist<150?'slam':e.type;
+            if(e.type==='wolf'||e.boss)sfx.growl();
+          }
         }
       }
     }else{
-      e.state='idle';
+      e.state='idle';if(dist>aggro*1.6)e.alerted=false;
       var hx=e.homeX-e.x,hy=e.homeY-e.y,hd=Math.hypot(hx,hy);
       if(hd>30){e.vx=lerp(e.vx,hx/hd*e.spd*.4,dt*2);e.vy=lerp(e.vy,hy/hd*e.spd*.4,dt*2);
         e.face=Math.atan2(hy,hx);e.walkPh+=dt*6}
       else{e.vx*=Math.pow(.01,dt);e.vy*=Math.pow(.01,dt)}
     }
-    /* separation */
+    /* separation (neighbours only — the frontier is crowded) */
     for(var j=0;j<enemies.length;j++){if(j===i)continue;var o=enemies[j];if(o.dead)continue;
+      if(Math.abs(e.x-o.x)>90||Math.abs(e.y-o.y)>90)continue;
       var sx=e.x-o.x,sy=e.y-o.y,sd=Math.hypot(sx,sy),min=e.r+o.r;
       if(sd<min&&sd>0){e.vx+=sx/sd*160*dt;e.vy+=sy/sd*160*dt}}
     var hold={x:e.x+e.vx*dt,y:e.y+e.vy*dt};
@@ -22904,16 +23496,37 @@ function updateEnemies(dt){
     e.vx*=Math.pow(.02,dt);e.vy*=Math.pow(.02,dt);
   }
 }
+function enemyShoot(e){
+  sfx.bite();
+  var a=Math.atan2(R.py-20-e.y,R.px-e.x);
+  eShots.push({x:e.x+Math.cos(a)*e.r,y:e.y-24+Math.sin(a)*e.r,
+    vx:Math.cos(a)*430,vy:Math.sin(a)*430,dmg:e.dmg,t:0,life:1.6});
+  burst(e.x+Math.cos(a)*e.r,e.y-24,6,['#b8e986','#7fb069'],120,.3,3,0);
+}
+function updateShots(dt){
+  for(var i=eShots.length-1;i>=0;i--){var s=eShots[i];s.t+=dt;
+    s.x+=s.vx*dt;s.y+=s.vy*dt;
+    if(s.t>s.life){eShots.splice(i,1);continue}
+    if(dist2(s.x,s.y,R.px,R.py-26)<30*30){
+      hurtPlayer(s.dmg,s.x-s.vx*.1,s.y-s.vy*.1);
+      eShots.splice(i,1);
+    }
+  }
+}
 function enemyStrike(e,dist){
-  e.atkCd=(e.type==='elite'||e.type==='captain')?1.7:e.type==='pawn'?1.45:1.15;
+  e.atkCd=(e.type==='elite'||e.type==='captain'||e.boss)?1.7:(e.type==='pawn'||e.type==='shieldpawn')?1.45:1.15;
   if(e.teleKind==='slam'){
     sfx.slam();shake=Math.max(shake,7);buzz(50);
     burst(e.x+Math.cos(e.face)*70,e.y+Math.sin(e.face)*70,40,
       ['#8a8f96','#5a5f66','#ffb36b'],330,.8,5);
-    if(dist<150)hurtPlayer(e.dmg,e.x,e.y);
+    if(dist<(e.boss?175:150))hurtPlayer(e.dmg,e.x,e.y);
   }else if(e.type==='wolf'){
     e.vx+=Math.cos(e.face)*520;e.vy+=Math.sin(e.face)*520;
     if(dist<96)hurtPlayer(e.dmg,e.x,e.y);
+  }else if(e.type==='rat'||e.type==='bat'||e.type==='spider'){
+    sfx.bite();
+    e.vx+=Math.cos(e.face)*380;e.vy+=Math.sin(e.face)*380;
+    if(dist<84)hurtPlayer(e.dmg,e.x,e.y);
   }else{ /* pawn spear thrust */
     sfx.slash(false);
     if(dist<104)hurtPlayer(e.dmg,e.x,e.y);
@@ -22984,11 +23597,12 @@ function render(){
   ctx.save();ctx.translate(shx,shy);
   var viewW=VW/cam.scale,viewH=VH/cam.scale;
   var vx=cam.x-viewW/2-80,vy=cam.y-viewH/2-80,vx2=cam.x+viewW/2+80,vy2=cam.y+viewH/2+80;
-  /* ground crop */
+  /* ground: procedural frontier first, baked core canvas on top */
+  drawOuterGround(vx,vy,vx2,vy2);
   if(groundCanvas){
-    var sx=clamp(vx,0,WORLD.w),sy=clamp(vy,0,WORLD.h);
-    var sw=Math.min(viewW+160,WORLD.w-sx),sh=Math.min(viewH+160,WORLD.h-sy);
-    if(sw>0&&sh>0)ctx.drawImage(groundCanvas,sx,sy,sw,sh,w2sX(sx),w2sY(sy),sw*cam.scale,sh*cam.scale);
+    var sx=clamp(vx,0,CORE.w),sy=clamp(vy,0,CORE.h);
+    var sw=Math.min(viewW+160,CORE.w-sx),sh=Math.min(viewH+160,CORE.h-sy);
+    if(sw>0&&sh>0&&vx<CORE.w&&vy<CORE.h)ctx.drawImage(groundCanvas,sx,sy,sw,sh,w2sX(sx),w2sY(sy),sw*cam.scale,sh*cam.scale);
   }
   /* river shimmer */
   if(vx2>RIVER.x0&&vx<RIVER.x1){
@@ -23013,7 +23627,8 @@ function render(){
     list.push({y:p.y-4,k:'ruin-prop',o:p})});
   trees.forEach(function(t){if(!t.dead&&t.x>vx-110&&t.x<vx2+110&&t.y>vy-140&&t.y<vy2+110)
     list.push({y:t.y,k:'tree',o:t})});
-  enemies.forEach(function(e){if(!e.dead)list.push({y:e.y,k:'enemy',o:e})});
+  enemies.forEach(function(e){if(!e.dead&&e.x>vx-220&&e.x<vx2+220&&e.y>vy-260&&e.y<vy2+220)
+    list.push({y:e.y,k:'enemy',o:e})});
   list.push({y:NPC.y,k:'npc',o:NPC});
   list.push({y:R.py,k:'player',o:null});
   list.sort(function(a,b){return a.y-b.y});
@@ -23040,6 +23655,14 @@ function render(){
     ctx.fillRect(-ps/2,-ps/4,ps,ps/2);ctx.restore();
   }
   ctx.globalAlpha=1;
+  /* enemy shots: globs of ruin-spit */
+  for(i2=0;i2<eShots.length;i2++){var es=eShots[i2];
+    var esx=w2sX(es.x),esy=w2sY(es.y);
+    ctx.fillStyle='rgba(140,220,110,.35)';
+    ctx.beginPath();ctx.arc(esx,esy,10*cam.scale,0,6.29);ctx.fill();
+    ctx.fillStyle='#b8e986';
+    ctx.beginPath();ctx.arc(esx,esy,4.6*cam.scale,0,6.29);ctx.fill();
+  }
   /* floaters */
   ctx.textAlign='center';
   for(i2=0;i2<floaters.length;i2++){var f=floaters[i2];
@@ -23052,7 +23675,7 @@ function render(){
   ctx.globalAlpha=1;
   ctx.restore();
   drawWeatherFx(vx,vy,vx2,vy2);
-  if(autoDegrade<2||((time*60)|0)%2===0)drawLighting(vx,vy,vx2,vy2); /* half-rate lighting when auto-tuned down */
+  drawLighting(vx,vy,vx2,vy2); /* LIGHTING FIX: never half-rate — skipping frames strobed the whole light field */
   if(autoDegrade<2)drawFog();
   if(vigCanvas)ctx.drawImage(vigCanvas,0,0,VW,VH);
   drawObjectiveArrow();
@@ -23185,7 +23808,7 @@ function drawCampfire(){
   ctx.strokeStyle='#4c3620';ctx.lineWidth=7*s;ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(x-20*s,y+6*s);ctx.lineTo(x+18*s,y-4*s);
   ctx.moveTo(x+20*s,y+7*s);ctx.lineTo(x-16*s,y-5*s);ctx.stroke();
-  var fl=1+Math.sin(time*11)*.14+Math.sin(time*23)*.08;
+  var fl=1+Math.sin(time*7)*.09+Math.sin(time*13.7)*.05; /* flame sway, slowed: the 23Hz term strobed */
   [['rgba(255,110,40,.85)',26,52],['rgba(255,170,60,.9)',18,40],['rgba(255,225,150,.95)',10,26]]
   .forEach(function(L){
     ctx.fillStyle=L[0];ctx.beginPath();
@@ -23435,6 +24058,77 @@ function drawProp(p){
     var fortLab=claimed?'MILLFORT — CLAIMED':'MILLFORT';
     ctx.strokeText(fortLab,x,y-126*s);ctx.fillStyle=claimed?'#ffd76a':'#e8dfc4';
     ctx.fillText(fortLab,x,y-126*s);
+  }else if(p.kind==='thorn'){
+    /* living thorn thicket: gnarled dark stems, hooked barbs, bruise-fruit */
+    shadow(x,y+8*s,36*s,10*s);
+    ctx.strokeStyle='#2c2418';ctx.lineCap='round';
+    for(var ti2=0;ti2<7;ti2++){
+      var ta=(ti2/7)*6.28+p.seed,tx5=x+Math.cos(ta)*10*s,ty5=y+2*s;
+      ctx.lineWidth=(5-ti2*.4)*s;
+      ctx.beginPath();ctx.moveTo(tx5,ty5);
+      ctx.quadraticCurveTo(tx5+Math.cos(ta)*16*s,ty5-26*s,tx5+Math.cos(ta)*24*s,ty5-44*s+Math.sin(ti2*3)*6*s);ctx.stroke();
+      ctx.strokeStyle='#3d3222';ctx.lineWidth=2*s;
+      ctx.beginPath();ctx.moveTo(tx5+Math.cos(ta)*14*s,ty5-20*s);
+      ctx.lineTo(tx5+Math.cos(ta)*20*s,ty5-24*s);ctx.stroke();ctx.strokeStyle='#2c2418';
+    }
+    ctx.fillStyle='#5a2440';
+    [[-14,-30],[10,-40],[18,-18],[-4,-48]].forEach(function(fr){
+      ctx.beginPath();ctx.arc(x+fr[0]*s,y+fr[1]*s,3.4*s,0,6.29);ctx.fill()});
+    if(p.hp<p.maxHp)hpPips(x,y-62*s,p.hp,p.maxHp,'#c9a24a');
+  }else if(p.kind==='nest'){
+    /* vermin nest: burrow mound, bones, flies — it BREEDS until destroyed */
+    shadow(x,y+8*s,38*s,11*s);
+    ctx.fillStyle='#4c3d28';
+    ctx.beginPath();ctx.ellipse(x,y,36*s,15*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='#171008';
+    ctx.beginPath();ctx.ellipse(x,y-3*s,17*s,9*s,0,0,6.29);ctx.fill();
+    ctx.strokeStyle='#d8d2c2';ctx.lineWidth=3*s;ctx.lineCap='round';
+    [[-26,4,.5],[24,6,-.4],[6,10,.2]].forEach(function(bn){
+      ctx.beginPath();ctx.moveTo(x+bn[0]*s,y+bn[1]*s);
+      ctx.lineTo(x+(bn[0]+10)*s,y+(bn[1]-4)*s);ctx.stroke()});
+    ctx.fillStyle='rgba(20,16,8,.9)';
+    for(var fi2=0;fi2<3;fi2++){var fa2=time*3+p.seed+fi2*2.1;
+      ctx.fillRect(x+Math.cos(fa2)*20*s,y-24*s+Math.sin(fa2*1.7)*6*s,2.2*s,2.2*s)}
+    if(p.hp<p.maxHp)hpPips(x,y-34*s,p.hp,p.maxHp,'#c9a24a');
+  }else if(p.kind==='bones'){
+    shadow(x,y+5*s,22*s,6*s);
+    ctx.strokeStyle='#ddd6c4';ctx.lineWidth=3.4*s;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(x-13*s,y+2*s);ctx.lineTo(x+11*s,y-3*s);
+    ctx.moveTo(x-8*s,y-7*s);ctx.lineTo(x+13*s,y+4*s);ctx.stroke();
+    ctx.fillStyle='#e6e0d0';
+    ctx.beginPath();ctx.arc(x+14*s,y-8*s,6*s,0,6.29);ctx.fill();
+    ctx.fillStyle='#17140f';
+    ctx.beginPath();ctx.arc(x+12.4*s,y-9*s,1.7*s,0,6.29);ctx.arc(x+16*s,y-9*s,1.7*s,0,6.29);ctx.fill();
+  }else if(p.kind==='shelter'){
+    /* FACTION SHELTER: crude palisade, hide tent, black banner, fire pit.
+       Built by the enemy over time — burn it to push the faction back. */
+    shadow(x,y+12*s,52*s,14*s);
+    ctx.fillStyle='#4c3a24';
+    [-44,-30,-16,16,30,44].forEach(function(off){
+      ctx.fillRect(x+(off-3.4)*s,y-38*s,6.8*s,44*s)});
+    ctx.fillStyle='#5d4a32';ctx.fillRect(x-50*s,y-40*s,100*s,7*s);
+    ctx.fillStyle='#3e3226'; /* hide tent */
+    ctx.beginPath();ctx.moveTo(x-26*s,y+4*s);ctx.lineTo(x,y-52*s);ctx.lineTo(x+26*s,y+4*s);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#54432c';
+    ctx.beginPath();ctx.moveTo(x-26*s,y+4*s);ctx.lineTo(x,y-52*s);ctx.lineTo(x+4*s,y+4*s);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#0c0a08';
+    ctx.beginPath();ctx.moveTo(x-5*s,y+4*s);ctx.lineTo(x,y-26*s);ctx.lineTo(x+5*s,y+4*s);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#2c2620';ctx.lineWidth=3.6*s;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(x+34*s,y+4*s);ctx.lineTo(x+34*s,y-58*s);ctx.stroke();
+    var bsway=Math.sin(time*2.4+p.seed)*4*s;
+    ctx.fillStyle='#1c1e24';
+    ctx.beginPath();ctx.moveTo(x+34*s,y-58*s);ctx.lineTo(x+58*s,y-53*s+bsway);
+    ctx.lineTo(x+58*s,y-32*s+bsway);ctx.lineTo(x+34*s,y-37*s);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#c9c2b2';
+    ctx.beginPath();ctx.moveTo(x+42*s,y-52*s+bsway*.6);ctx.lineTo(x+50*s,y-45*s+bsway*.6);
+    ctx.lineTo(x+42*s,y-38*s+bsway*.6);ctx.closePath();ctx.fill();
+    var fl2=1+Math.sin(time*11+p.seed)*.15;
+    ctx.fillStyle='rgba(255,140,50,.9)';
+    ctx.beginPath();ctx.ellipse(x-32*s,y+2*s,6*s,8*fl2*s,0,0,6.29);ctx.fill();
+    ctx.font='800 '+Math.max(11,12*s)+'px Manrope,sans-serif';ctx.textAlign='center';
+    ctx.strokeStyle='rgba(0,0,0,.88)';ctx.lineWidth=4;
+    ctx.strokeText('ENEMY SHELTER',x,y-70*s);ctx.fillStyle='#ffb8a8';ctx.fillText('ENEMY SHELTER',x,y-70*s);
+    if(p.hp<p.maxHp)hpPips(x,y-84*s,p.hp,p.maxHp,'#e07b39');
   }else if(p.kind==='sign'){
     shadow(x,y+5*s,16*s,5*s);
     ctx.fillStyle='#4c3620';ctx.fillRect(x-4*s,y-52*s,8*s,54*s);
@@ -23812,6 +24506,228 @@ function drawPlayer(){
     ctx.moveTo(x+10*s,y-96*s);ctx.lineTo(x-10*s,y-76*s);ctx.stroke();
   }
 }
+function drawCritter(e){
+  var x=w2sX(e.x),y=w2sY(e.y),s=cam.scale,flash=e.flash>0;
+  var bob=Math.abs(Math.sin(e.walkPh))*2*s;
+  if(e.type==='rat'){
+    ctx.save();ctx.translate(x,y);ctx.rotate(e.face);
+    ctx.strokeStyle=flash?'#fff':'#6b5a48';ctx.lineWidth=2.6*s;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(-16*s,-8*s);
+    ctx.quadraticCurveTo(-30*s,-4*s+Math.sin(time*7+e.walkPh)*3*s,-40*s,2*s);ctx.stroke();
+    ctx.fillStyle=flash?'#fff':'#4e4238';
+    ctx.beginPath();ctx.ellipse(0,-9*s-bob*.3,19*s,9*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle=flash?'#fff':'#5d4f42';
+    ctx.beginPath();ctx.ellipse(15*s,-11*s-bob*.3,9*s,6*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='#2c231a';
+    ctx.beginPath();ctx.moveTo(10*s,-16*s);ctx.lineTo(8*s,-21*s);ctx.lineTo(14*s,-17*s);ctx.fill();
+    ctx.fillStyle='#ffb347';ctx.beginPath();ctx.arc(18*s,-12*s,1.8*s,0,6.29);ctx.fill();
+    ctx.strokeStyle=flash?'#fff':'#3a3129';ctx.lineWidth=2.4*s;
+    [[-8,-4],[6,-4],[-8,5],[6,5]].forEach(function(L){
+      ctx.beginPath();ctx.moveTo(L[0]*s,L[1]*s);ctx.lineTo((L[0]+3)*s,(L[1]+(L[1]<0?-5:5))*s);ctx.stroke()});
+    ctx.restore();
+  }else if(e.type==='beetle'){
+    ctx.fillStyle=flash?'#fff':'#241d16';
+    ctx.beginPath();ctx.ellipse(x,y-10*s,20*s,15*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle=flash?'#fff':'#3a2c1e';
+    ctx.beginPath();ctx.ellipse(x,y-13*s,16*s,11*s,0,0,6.29);ctx.fill();
+    ctx.strokeStyle='rgba(224,123,57,.75)';ctx.lineWidth=1.8*s;
+    ctx.beginPath();ctx.moveTo(x,y-23*s);ctx.lineTo(x,y-3*s);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(x,y-13*s,9*s,6*s,0,0,6.29);ctx.stroke();
+    ctx.strokeStyle=flash?'#fff':'#171208';ctx.lineWidth=3*s;ctx.lineCap='round';
+    for(var li3=0;li3<3;li3++){var lx6=x-14*s+li3*13*s;
+      ctx.beginPath();ctx.moveTo(lx6-6*s,y-6*s);ctx.lineTo(lx6-11*s,y+2*s);
+      ctx.moveTo(lx6+6*s,y-6*s);ctx.lineTo(lx6+11*s,y+2*s);ctx.stroke()}
+    ctx.fillStyle='#ffb347';ctx.beginPath();ctx.arc(x-5*s,y-20*s,1.7*s,0,6.29);ctx.arc(x+5*s,y-20*s,1.7*s,0,6.29);ctx.fill();
+  }else if(e.type==='spider'){
+    var lurking=e.behavior==='ambush'&&e.state!=='pursue';
+    ctx.strokeStyle=flash?'#fff':'#241f1c';ctx.lineWidth=3*s;ctx.lineCap='round';
+    for(var si3=0;si3<4;si3++){var sa3=(si3/3-.5)*1.6+e.face;
+      var jx=x+Math.cos(sa3)*14*s,jy=y-8*s+Math.sin(sa3)*10*s;
+      var fx6=jx+Math.cos(sa3)*20*s,fy6=jy+8*s+Math.sin(sa3)*12*s;
+      ctx.beginPath();ctx.moveTo(x,y-10*s);ctx.lineTo(jx,jy-8*s);ctx.lineTo(fx6,fy6);ctx.stroke();
+      var sa4=sa3+Math.PI*.92,jx2=x+Math.cos(sa4)*14*s,jy2=y-8*s+Math.sin(sa4)*10*s;
+      ctx.beginPath();ctx.moveTo(x,y-10*s);ctx.lineTo(jx2,jy2-8*s);
+      ctx.lineTo(jx2+Math.cos(sa4)*20*s,jy2+8*s+Math.sin(sa4)*12*s);ctx.stroke()}
+    ctx.fillStyle=flash?'#fff':'#33261f';
+    ctx.beginPath();ctx.ellipse(x,y-(lurking?6:13)*s,17*s,13*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle=flash?'#fff':'#453228';
+    ctx.beginPath();ctx.ellipse(x+Math.cos(e.face)*13*s,y-13*s+Math.sin(e.face)*6*s,9*s,7*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='#e8543f';
+    ctx.beginPath();ctx.arc(x+Math.cos(e.face)*16*s-3*s,y-15*s,1.8*s,0,6.29);
+    ctx.arc(x+Math.cos(e.face)*16*s+3*s,y-15*s,1.8*s,0,6.29);ctx.fill();
+    ctx.fillStyle='rgba(200,132,252,.5)';
+    ctx.beginPath();ctx.ellipse(x-Math.cos(e.face)*8*s,y-16*s,6*s,4*s,0,0,6.29);ctx.fill();
+  }else if(e.type==='boar'){
+    ctx.save();ctx.translate(x,y);ctx.rotate(e.face);
+    ctx.fillStyle=flash?'#fff':'#4a3626';
+    ctx.beginPath();ctx.ellipse(0,-14*s-bob*.3,26*s,14*s,0,0,6.29);ctx.fill();
+    ctx.strokeStyle=flash?'#fff':'#2e2015';ctx.lineWidth=3*s;
+    for(var bi3=0;bi3<6;bi3++){var bx6=-18*s+bi3*7*s;
+      ctx.beginPath();ctx.moveTo(bx6,-24*s);ctx.lineTo(bx6+2*s,-31*s);ctx.stroke()}
+    ctx.fillStyle=flash?'#fff':'#5d4630';
+    ctx.beginPath();ctx.ellipse(24*s,-13*s-bob*.3,12*s,9*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='#e8e0cc'; /* tusks */
+    ctx.beginPath();ctx.moveTo(32*s,-8*s);ctx.lineTo(38*s,-13*s);ctx.lineTo(31*s,-13*s);ctx.fill();
+    ctx.beginPath();ctx.moveTo(32*s,-17*s);ctx.lineTo(38*s,-20*s);ctx.lineTo(30*s,-19*s);ctx.fill();
+    ctx.fillStyle='#ffb347';ctx.beginPath();ctx.arc(26*s,-16*s,2*s,0,6.29);ctx.fill();
+    ctx.strokeStyle=flash?'#fff':'#33241a';ctx.lineWidth=4.6*s;ctx.lineCap='round';
+    [[-14,-6],[10,-6],[-14,6],[10,6]].forEach(function(L){
+      ctx.beginPath();ctx.moveTo(L[0]*s,L[1]*s);ctx.lineTo(L[0]*s,(L[1]+8)*s);ctx.stroke()});
+    ctx.restore();
+  }else if(e.type==='bat'){
+    var flap=Math.sin(time*16+e.walkPh)*10*s,flyY=y-44*s+Math.sin(time*3+e.walkPh)*5*s;
+    ctx.fillStyle='rgba(0,0,0,.3)';
+    ctx.beginPath();ctx.ellipse(x,y+6*s,16*s,5*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle=flash?'#fff':'#2c2434';
+    ctx.beginPath();
+    ctx.moveTo(x-6*s,flyY);
+    ctx.quadraticCurveTo(x-22*s,flyY-12*s-flap,x-34*s,flyY-2*s-flap);
+    ctx.quadraticCurveTo(x-22*s,flyY+2*s,x-8*s,flyY+5*s);ctx.closePath();ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x+6*s,flyY);
+    ctx.quadraticCurveTo(x+22*s,flyY-12*s-flap,x+34*s,flyY-2*s-flap);
+    ctx.quadraticCurveTo(x+22*s,flyY+2*s,x+8*s,flyY+5*s);ctx.closePath();ctx.fill();
+    ctx.fillStyle=flash?'#fff':'#3d3247';
+    ctx.beginPath();ctx.ellipse(x,flyY,9*s,11*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='#e8543f';ctx.beginPath();ctx.arc(x-3*s,flyY-4*s,1.7*s,0,6.29);ctx.arc(x+3*s,flyY-4*s,1.7*s,0,6.29);ctx.fill();
+    ctx.fillStyle='#e8e4d0';
+    ctx.beginPath();ctx.moveTo(x-2.6*s,flyY+4*s);ctx.lineTo(x-1.4*s,flyY+8*s);ctx.lineTo(x-.4*s,flyY+4*s);ctx.fill();
+  }else if(e.type==='spitter'){
+    /* hooded hollow: robe, void face, gourd of ruin-spit */
+    ctx.fillStyle=flash?'#fff':'#37402c';
+    ctx.beginPath();ctx.ellipse(x,y-22*s-bob,14*s,24*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle=flash?'#fff':'#232a1c';
+    ctx.beginPath();ctx.arc(x,y-52*s-bob,10.5*s,0,6.29);ctx.fill();
+    ctx.fillStyle='#05060a';
+    ctx.beginPath();ctx.ellipse(x,y-50*s-bob,6.4*s,7.4*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='#b8e986';
+    ctx.beginPath();ctx.arc(x-2.2*s,y-51*s-bob,1.5*s,0,6.29);ctx.arc(x+2.2*s,y-51*s-bob,1.5*s,0,6.29);ctx.fill();
+    ctx.fillStyle='#7a5a36';
+    ctx.beginPath();ctx.ellipse(x+15*s,y-26*s-bob,6*s,8*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='rgba(184,233,134,.8)';
+    ctx.beginPath();ctx.ellipse(x+15*s,y-29*s-bob,3.4*s,3.6*s,0,0,6.29);ctx.fill();
+  }else if(e.type==='shieldpawn'){
+    /* pawn frame behind a tower shield: only the carried head peeks out */
+    ctx.fillStyle=flash?'#fff':'#4c4438';
+    ctx.beginPath();ctx.ellipse(x,y-24*s-bob,15*s,22*s,0,0,6.29);ctx.fill();
+    var shx2=x+Math.cos(e.face)*15*s,shy2=y-30*s-bob+Math.sin(e.face)*10*s;
+    ctx.save();ctx.translate(shx2,shy2);ctx.rotate(e.face+Math.PI/2);
+    ctx.fillStyle=flash?'#fff':'#33373c';
+    ctx.beginPath();ctx.moveTo(-17*s,-22*s);ctx.lineTo(17*s,-22*s);ctx.lineTo(14*s,10*s);
+    ctx.quadraticCurveTo(0,26*s,-14*s,10*s);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#8f9291';ctx.lineWidth=2.6*s;
+    ctx.beginPath();ctx.moveTo(-17*s,-22*s);ctx.lineTo(17*s,-22*s);ctx.stroke();
+    ctx.fillStyle='#c9ccca';ctx.beginPath();ctx.arc(0,-4*s,5*s,0,6.29);ctx.fill();
+    ctx.fillStyle='#1c1e24';
+    ctx.beginPath();ctx.moveTo(-8*s,-14*s);ctx.lineTo(0,-20*s);ctx.lineTo(8*s,-14*s);
+    ctx.lineTo(0,-8*s);ctx.closePath();ctx.fill();
+    ctx.restore();
+    ctx.fillStyle=flash?'#fff':'#8f8a74'; /* carried head above the shield rim */
+    ctx.beginPath();ctx.arc(x-Math.cos(e.face)*10*s,y-52*s-bob,8*s,0,6.29);ctx.fill();
+    ctx.fillStyle='#e8e4d0';
+    ctx.beginPath();ctx.arc(x-Math.cos(e.face)*10*s-2.4*s,y-53*s-bob,1.6*s,0,6.29);
+    ctx.arc(x-Math.cos(e.face)*10*s+3.4*s,y-52.4*s-bob,1.6*s,0,6.29);ctx.fill();
+  }
+}
+function drawBoss(e){
+  var x=w2sX(e.x),y=w2sY(e.y),s=cam.scale,flash=e.flash>0;
+  var bob=Math.abs(Math.sin(e.walkPh))*2.6*s;
+  var kind=e.bossKind;
+  if(kind==='alpha'||kind==='mire'){
+    /* giant quadrupeds: Alpha wolf / bloated Mire Mother */
+    ctx.save();ctx.translate(x,y);ctx.rotate(e.face);
+    var W=kind==='alpha'?1.9:2.3;
+    ctx.strokeStyle=flash?'#fff':'#2e2c30';ctx.lineWidth=7*s;ctx.lineCap='round';
+    [[-26,-13],[22,-13],[-26,13],[22,13]].forEach(function(L){
+      ctx.beginPath();ctx.moveTo(L[0]*s*W*.8,L[1]*s);
+      ctx.lineTo(L[0]*s*W*.8,(L[1]+(L[1]<0?-11:11))*s);ctx.stroke()});
+    ctx.fillStyle=flash?'#fff':kind==='alpha'?'#3d3d44':'#4c4438';
+    ctx.beginPath();ctx.ellipse(0,-20*s,34*s*W*.62,(kind==='mire'?24:16)*s,0,0,6.29);ctx.fill();
+    if(kind==='mire'){ /* egg sacs: translucent, things move inside */
+      ctx.fillStyle='rgba(184,233,134,.4)';
+      [[-18,-30],[2,-36],[20,-28]].forEach(function(egg){
+        ctx.beginPath();ctx.ellipse(egg[0]*s,egg[1]*s,10*s,8*s,0,0,6.29);ctx.fill()});
+      ctx.fillStyle='rgba(40,50,20,.7)';
+      [[-18,-30],[2,-36],[20,-28]].forEach(function(egg){
+        ctx.beginPath();ctx.ellipse(egg[0]*s+Math.sin(time*2+egg[0])*2*s,egg[1]*s,4*s,3*s,0,0,6.29);ctx.fill()});
+    }else{
+      ctx.strokeStyle=flash?'#fff':'#26262a';ctx.lineWidth=3*s;
+      for(var hi2=0;hi2<8;hi2++){var hx6=-26*s+hi2*7*s;
+        ctx.beginPath();ctx.moveTo(hx6,-32*s);ctx.lineTo(hx6+2*s,-41*s);ctx.stroke()}
+    }
+    ctx.fillStyle=flash?'#fff':kind==='alpha'?'#4c4c52':'#5d5044';
+    ctx.beginPath();ctx.ellipse(38*s*W*.62,-24*s,19*s,12*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='#e8e4d0';
+    ctx.beginPath();ctx.moveTo(50*s*W*.62,-16*s);ctx.lineTo(54*s*W*.62,-8*s);ctx.lineTo(45*s*W*.62,-13*s);ctx.fill();
+    ctx.fillStyle=e.enraged?'#ff5a3d':'#ffb347';
+    ctx.beginPath();ctx.arc(42*s*W*.62,-27*s,3.4*s,0,6.29);ctx.fill();
+    ctx.restore();
+  }else if(kind==='thorn'){
+    ctx.strokeStyle=flash?'#fff':'#1e1a17';ctx.lineWidth=5*s;ctx.lineCap='round';
+    for(var li4=0;li4<4;li4++){var a4=(li4/3-.5)*1.8+e.face;
+      var jx3=x+Math.cos(a4)*24*s,jy3=y-12*s+Math.sin(a4)*16*s;
+      ctx.beginPath();ctx.moveTo(x,y-16*s);ctx.lineTo(jx3,jy3-14*s);
+      ctx.lineTo(jx3+Math.cos(a4)*34*s,jy3+12*s+Math.sin(a4)*18*s);ctx.stroke();
+      var a5=a4+Math.PI*.9,jx4=x+Math.cos(a5)*24*s,jy4=y-12*s+Math.sin(a5)*16*s;
+      ctx.beginPath();ctx.moveTo(x,y-16*s);ctx.lineTo(jx4,jy4-14*s);
+      ctx.lineTo(jx4+Math.cos(a5)*34*s,jy4+12*s+Math.sin(a5)*18*s);ctx.stroke()}
+    ctx.fillStyle=flash?'#fff':'#2c211b';
+    ctx.beginPath();ctx.ellipse(x,y-24*s,32*s,24*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='rgba(200,132,252,.45)';
+    ctx.beginPath();ctx.ellipse(x-Math.cos(e.face)*10*s,y-30*s,13*s,9*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle=flash?'#fff':'#3d2c22';
+    ctx.beginPath();ctx.ellipse(x+Math.cos(e.face)*24*s,y-22*s,15*s,11*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle=e.enraged?'#ff5a3d':'#e8543f';
+    [[-4,0],[4,0],[0,-4],[8,-3]].forEach(function(eye){
+      ctx.beginPath();ctx.arc(x+Math.cos(e.face)*28*s+eye[0]*s,y-26*s+eye[1]*s,2.2*s,0,6.29);ctx.fill()});
+    ctx.fillStyle='#e8e4d0';
+    ctx.beginPath();ctx.moveTo(x+Math.cos(e.face)*34*s,y-14*s);
+    ctx.lineTo(x+Math.cos(e.face)*38*s,y-6*s);ctx.lineTo(x+Math.cos(e.face)*30*s,y-11*s);ctx.fill();
+  }else{
+    /* humanoid terrors: Cinder Colossus / Drowned King / Hollow King */
+    var pal=kind==='cinder'?['#1e2126','#2c3038','#ff7a30'] :
+      kind==='drowned'?['#1c2a2e','#2e4442','#7fd4c9'] : ['#121216','#1e1e26','#c084fc'];
+    ctx.fillStyle=flash?'#fff':pal[0];
+    ctx.beginPath();ctx.ellipse(x-Math.cos(e.face)*16*s,y-34*s,30*s,46*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle=flash?'#fff':pal[1];
+    ctx.beginPath();ctx.ellipse(x,y-52*s-bob*.3,32*s,42*s,0,0,6.29);ctx.fill();
+    ctx.strokeStyle=pal[2];ctx.lineWidth=2.4*s; /* glowing cracks, brighter when enraged */
+    ctx.globalAlpha=e.enraged?.95:.55;
+    ctx.beginPath();ctx.moveTo(x-9*s,y-80*s);ctx.lineTo(x-3*s,y-58*s);ctx.lineTo(x-11*s,y-40*s);
+    ctx.moveTo(x+11*s,y-70*s);ctx.lineTo(x+5*s,y-50*s);ctx.stroke();ctx.globalAlpha=1;
+    ctx.fillStyle=flash?'#fff':'#0d0f13';
+    ctx.beginPath();ctx.arc(x,y-108*s-bob*.3,21*s,0,6.29);ctx.fill();
+    if(kind==='hollowking'){ /* broken crown */
+      ctx.fillStyle='#8a6d2f';
+      [[-14,-126],[-5,-132],[5,-130],[14,-125]].forEach(function(sp){
+        ctx.fillRect(x+sp[0]*s,y+sp[1]*s-bob*.3,5*s,10*s)});
+    }else if(kind==='drowned'){ /* weed + barnacle beard */
+      ctx.fillStyle='#2e4a3a';
+      for(var wi3=0;wi3<5;wi3++)ctx.fillRect(x+(-12+wi3*6)*s,y-96*s-bob*.3,3.4*s,(14+wi3*3)*s);
+    }else{ /* cinder plume of real flame */
+      var fl3=1+Math.sin(time*12)*.2;
+      ctx.fillStyle='rgba(255,122,48,.9)';
+      ctx.beginPath();ctx.ellipse(x,y-132*s*fl3-bob*.3,6*s,13*fl3*s,0,0,6.29);ctx.fill();
+    }
+    ctx.fillStyle='#05060a';ctx.fillRect(x-14*s,y-110*s-bob*.3,28*s,4.6*s);
+    ctx.fillStyle=e.enraged?'#ff5a3d':'#ffffff';
+    var lk=Math.cos(Math.atan2(R.py-e.y,R.px-e.x))*3*s;
+    ctx.beginPath();ctx.arc(x-5.4*s+lk,y-107.6*s-bob*.3,2.1*s,0,6.29);
+    ctx.arc(x+5.4*s+lk,y-107.6*s-bob*.3,2.1*s,0,6.29);ctx.fill();
+    /* great weapon */
+    var raised=e.tele>0,ga=raised?-2.2:e.face+.8;
+    var ghx=x+Math.cos(e.face+.8)*32*s,ghy=y-66*s+Math.sin(e.face+.8)*18*s;
+    ctx.strokeStyle=pal[1];ctx.lineWidth=11*s;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(x,y-68*s);ctx.lineTo(ghx,ghy);ctx.stroke();
+    ctx.strokeStyle='#8b95a1';ctx.lineWidth=9*s;
+    ctx.beginPath();ctx.moveTo(ghx,ghy);
+    ctx.lineTo(ghx+Math.cos(ga)*92*s,ghy+Math.sin(ga)*86*s-(raised?30*s:0));ctx.stroke();
+  }
+  if(e.enraged){
+    ctx.fillStyle='rgba(255,90,50,.16)';
+    ctx.beginPath();ctx.arc(x,y-30*s,(e.r+26)*s,0,6.29);ctx.fill();
+  }
+}
 function drawEnemy(e){
   var x=w2sX(e.x),y=w2sY(e.y),s=cam.scale;
   var flash=e.flash>0;
@@ -23825,7 +24741,10 @@ function drawEnemy(e){
     ctx.fill();ctx.stroke();
   }
   shadow(x,y+8*s,e.r*1.15*s,e.r*.38*s);
-  if(e.type==='wolf'){
+  if(e.boss){drawBoss(e)}
+  else if(e.type==='rat'||e.type==='beetle'||e.type==='spider'||e.type==='boar'||
+    e.type==='bat'||e.type==='spitter'||e.type==='shieldpawn'){drawCritter(e)}
+  else if(e.type==='wolf'){
     /* long, low, too-long body; tufted fur chevrons; hackles before the lunge */
     var trot=Math.sin(e.walkPh)*4*s;
     var stalk=e.state==='pursue'?4*s:0;
@@ -24032,17 +24951,17 @@ function drawEnemy(e){
     }
   }
   if(e.hp<e.maxHp){
-    var bw=((e.type==='elite'||e.type==='captain')?96:52)*s,bx=x-bw/2,
-      by=y-((e.type==='elite')?176:(e.type==='captain')?118:e.type==='pawn'?84:62)*s;
+    var bw=((e.type==='elite'||e.type==='captain'||e.boss)?96:52)*s,bx=x-bw/2,
+      by=y-((e.type==='elite')?176:(e.type==='captain')?118:e.boss?150:(e.type==='pawn'||e.type==='shieldpawn')?84:62)*s;
     ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(bx-1.5,by-1.5,bw+3,8*s+3);
-    ctx.fillStyle=(e.type==='elite'||e.type==='captain')?'#c084fc':'#d42a22';
+    ctx.fillStyle=(e.type==='elite'||e.type==='captain'||e.boss)?'#c084fc':'#d42a22';
     ctx.fillRect(bx,by,bw*clamp(e.hp/e.maxHp,0,1),8*s);
   }
-  if(e.type==='elite'||e.type==='captain'){
+  if(e.type==='elite'||e.type==='captain'||e.boss){
     ctx.font='800 '+Math.max(12,14*s)+'px Cinzel,Georgia,serif';ctx.textAlign='center';
     ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=4;
-    var nm=e.type==='elite'?'THE RUIN WARDEN':'CAPTAIN VEX OF MILLFORT';
-    var ny=y-(e.type==='elite'?190:132)*s;
+    var nm=e.boss?e.name.toUpperCase():e.type==='elite'?'THE RUIN WARDEN':'CAPTAIN VEX OF MILLFORT';
+    var ny=y-(e.type==='elite'?190:e.boss?164:132)*s;
     ctx.strokeText(nm,x,ny);ctx.fillStyle='#e9d5ff';ctx.fillText(nm,x,ny);
   }
 }
@@ -24054,6 +24973,9 @@ function drawLighting(vx,vy,vx2,vy2){
   lc.globalCompositeOperation='source-over';
   lc.clearRect(0,0,lw,lh);
   var ph=dayPhase();
+  /* perf: in full day (dark ~0.1, no grade) the darkness layer is nearly
+     invisible — skip the whole pass and save the frame time */
+  if(ph.dark<.13&&ph.grade<=0)return;
   lc.fillStyle='rgba(5,8,22,'+ph.dark+')';
   lc.fillRect(0,0,lw,lh);
   /* stars live IN the darkness layer: light holes cut them away (SKY-01) */
@@ -24082,15 +25004,19 @@ function drawLighting(vx,vy,vx2,vy2){
     g.addColorStop(1,'rgba(0,0,0,0)');
     lc.fillStyle=g;lc.beginPath();lc.arc(x,y,r,0,6.29);lc.fill();
   }
-  var flick=1+Math.sin(time*9)*.035+Math.sin(time*23)*.02;
-  cut(w2sX(R.px)*half,w2sY(R.py-20)*half,355*cam.scale*half*flick,.96);
+  /* LIGHTING FIX: flicker is now a slow, small breathing (±2-3% at
+     ~0.5Hz) instead of a 7-23Hz radius pulse that read as strobing.
+     Radii retuned up a step: player aura 355->390, lanterns 210->235
+     (in buildWorld), campfire 300->330, Bram's lantern 150->175. */
+  var flick=1+Math.sin(time*2.6)*.018+Math.sin(time*6.1)*.008;
+  cut(w2sX(R.px)*half,w2sY(R.py-20)*half,390*cam.scale*half*flick,.96);
   for(var i=0;i<lights.length;i++){var L=lights[i];
-    if(L.x<vx-320||L.x>vx2+320||L.y<vy-320||L.y>vy2+320)continue;
-    var lf=1+Math.sin(time*7+L.x)*.05*L.flick;
+    if(L.x<vx-360||L.x>vx2+360||L.y<vy-360||L.y>vy2+360)continue;
+    var lf=1+Math.sin(time*3.1+L.x*.7)*.02*(L.flick||1);
     cut(w2sX(L.x)*half,w2sY(L.y)*half,L.r*cam.scale*half*lf,.9);
   }
   /* NPC lantern */
-  cut(w2sX(NPC.x+26)*half,w2sY(NPC.y-30)*half,150*cam.scale*half,.85);
+  cut(w2sX(NPC.x+26)*half,w2sY(NPC.y-30)*half,175*cam.scale*half,.85);
   ctx.drawImage(lightCanvas,0,0,VW,VH);
   if(ph.grade>0){ctx.fillStyle=ph.tint+ph.grade*.35+')';ctx.fillRect(0,0,VW,VH)}
   /* warm glow pass */
@@ -24100,7 +25026,7 @@ function drawLighting(vx,vy,vx2,vy2){
     g.addColorStop(0,'rgba('+c+','+a+')');g.addColorStop(1,'rgba('+c+',0)');
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.29);ctx.fill();
   }
-  glow(w2sX(R.px),w2sY(R.py-20),240*cam.scale,'255,176,92',.10*flick);
+  glow(w2sX(R.px),w2sY(R.py-20),265*cam.scale,'255,176,92',.10*flick);
   for(i=0;i<lights.length;i++){var L2=lights[i];
     if(L2.x<vx-320||L2.x>vx2+320||L2.y<vy-320||L2.y>vy2+320)continue;
     glow(w2sX(L2.x),w2sY(L2.y),L2.r*.72*cam.scale,L2.c,.16);
@@ -24149,15 +25075,16 @@ function drawObjectiveArrow(){
   ctx.restore();
 }
 function drawEliteBar(){
-  var elite=null;
-  enemies.forEach(function(e){if(e.type==='elite'&&!e.dead)elite=e});
+  var elite=null,bd=640*640;
+  enemies.forEach(function(e){if((e.type==='elite'||e.boss)&&!e.dead){
+    var d=dist2(R.px,R.py,e.x,e.y);if(d<bd){bd=d;elite=e}}});
   if(!elite)return;
-  if(dist2(R.px,R.py,elite.x,elite.y)>640*640)return;
   var w=Math.min(520,VW-90),x=(VW-w)/2,y=104;
   ctx.font='800 14px Cinzel,Georgia,serif';ctx.textAlign='center';
   ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=4;
-  ctx.strokeText('THE RUIN WARDEN',VW/2,y-8);
-  ctx.fillStyle='#e9d5ff';ctx.fillText('THE RUIN WARDEN',VW/2,y-8);
+  var bnm=elite.boss?elite.name.toUpperCase():'THE RUIN WARDEN';
+  ctx.strokeText(bnm,VW/2,y-8);
+  ctx.fillStyle='#e9d5ff';ctx.fillText(bnm,VW/2,y-8);
   ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(x-2,y-2,w+4,16);
   var g=ctx.createLinearGradient(x,0,x+w,0);
   g.addColorStop(0,'#7c3aed');g.addColorStop(1,'#e8543f');
@@ -24350,6 +25277,13 @@ function syncTracker(){
     var allDone=ids.every(function(id){return R.quests[id]==='done'});
     html=allDone?'<div class="q ready">Emberfall is safe — free roam, hero.</div>'
       :'<div class="q">Talk to <b>Miller Bram</b> at the village edge.</div>';
+  }
+  if(R.faction){
+    var flv=factionLevel(),alive=sheltersAlive();
+    html+='<div class="q" style="border-top:1px solid rgba(255,179,107,.35);margin-top:5px;padding-top:5px">'+
+      'Enemy faction · <b style="color:#ff9a8a">Threat Lv '+flv+'</b> ('+Math.round(R.faction.threat)+'%)'+
+      (alive?' · '+alive+' shelter'+(alive>1?'s':'')+' standing — burn them':' · no shelters standing')+
+      (flv>=2&&R.faction.raidT<45?' · <b style="color:#ff9a8a">RAID INCOMING</b>':'')+'</div>';
   }
   $('rpgQuestList').innerHTML=html;
 }
@@ -24852,6 +25786,20 @@ function openPause(){
       '<b>'+(q.main?'Main · ':'Side · ')+q.title+'</b><br>'+q.desc+
       '<br><span class="rw">Reward: '+q.rewardText+'</span></div>';
   });
+  if(R.faction){
+    html+='<h3>THE ENEMY FACTION</h3><p style="text-align:left">Threat Level <b>'+factionLevel()+'</b> ('+Math.round(R.faction.threat)+'%) · '+
+      sheltersAlive()+' shelter(s) standing · Raids beaten: '+R.faction.raidsBeaten+'<br>'+
+      'The enemy <b>learns</b>: threat rises with time and your kills. It <b>builds shelters</b> that breed garrisons, '+
+      '<b>plans raids</b> on you (Lv2+), hunts better <b>at night</b> (Lv2+), and its wounded <b>retreat to shelters to heal</b> (Lv3+). '+
+      'Burn shelters and break raids to push the threat back down.</p>';
+  }
+  html+='<h3>FRONTIER HUNTS</h3>';
+  Object.keys(HUNTS).forEach(function(k){
+    var h=HUNTS[k],done=R.bossDead&&R.bossDead[k];
+    html+='<div class="rpgQuestRow"><span class="st'+(done?' done':'')+'">'+(done?'SLAIN':'LAIR: '+regionAt(h.x,h.y).name.toUpperCase())+'</span>'+
+      '<b>Boss · '+h.name+'</b><br>'+h.desc+
+      '<br><span class="rw">Reward: '+h.reward.xp+' XP · '+h.reward.gold+' gold · armour piece</span></div>';
+  });
   html+='<h3>HOW TO FIGHT</h3><p><b>Left thumb</b> joystick moves · <b>Slash</b> trims grass, bursts hay, smashes barrels, crates &amp; fences · hold <b>Block</b> to guard (stamina), tap it the instant a blow lands to <b>parry</b> — next slash ×2 · <b>Dash</b> through danger · <b>Potion</b> heals · <b>Talk</b> appears near Bram.<br>'+
     'PC: WASD move · mouse aim, click slash · Shift / right-click block · Space dash · Q potion · E talk · C stats.</p>';
   html+='<p style="text-align:center;color:#b9ac84">Graphics: <b>'+quality+'</b> · '+Math.round(fpsEMA)+' fps'+
@@ -24896,6 +25844,9 @@ function openStart(){
     '<p>Dusk never quite lifts over Emberfall. You arrive at the village edge with a <b>sword and shield</b>, '+
     'tall grass whispering to the north, haystacks in the field, a river bridge east — and something armored '+
     'waiting in the ruin beyond it.</p>'+
+    '<p>The fields are only the start: the frontier runs <b>ten times wider</b> now — nine regions, vermin nests, '+
+    'six more bosses in their lairs, and an <b>enemy faction with a mind of its own</b>. It grows bolder over time, '+
+    'raises <b>shelters</b>, breeds garrisons, and <b>plans raids</b> on you. Burn its shelters and break its raids, or it will take every edge it can.</p>'+
     '<p><b>Your first steps:</b> follow the gold arrow to <b>Miller Bram</b> and take his work. '+
     '<b>Slash</b> the tall grass, haystacks, barrels and fences for loot. <b>Block</b> with your shield — '+
     'block at the last instant to <b>parry</b>. Level up, spend points on <b>STR / DEX / VIT / INT</b>, '+
@@ -24933,10 +25884,11 @@ function startRun(state){
   R=state;
   /* RPG2 migration: fill new fields on older saves, never wipe progress */
   var d=freshState();
-  ['bag','laurels','worldTime','day','weather','wetness','fishCaught','bestFish','fishTotal','npcMem','kills','grassCut','targets','shield','gear','wardrobe'].forEach(function(k){
+  ['bag','laurels','worldTime','day','weather','wetness','fishCaught','bestFish','fishTotal','npcMem','kills','grassCut','targets','shield','gear','wardrobe','faction','hunts','bossDead','regionsFound'].forEach(function(k){
     if(R[k]===undefined)R[k]=d[k]});
   ['mill','fish'].forEach(function(k){if(R.quests[k]===undefined)R.quests[k]='available';
     if(R.questProg[k]===undefined)R.questProg[k]=0});
+  Object.keys(HUNTS).forEach(function(k){if(R.hunts[k]===undefined)R.hunts[k]=R.bossDead[k]?'done':'available'});
   R.hp=clamp(R.hp,1,maxHp());R.stam=maxStam();
   P={vx:0,vy:0,slashCd:0,slashAnim:0,slashDir:0,combo:0,dashT:0,dashCd:0,
     iframes:0,flash:0,walkPh:0,blocking:false,riposte:0,dead:0,stamDelay:0};
@@ -24974,7 +25926,8 @@ function frame(ts){
     fpsEl.textContent=Math.round(fpsEMA)+' fps · '+quality;
     var skyEl=$('rpgSky');
     if(skyEl&&R)skyEl.textContent='Day '+R.day+' · '+dayPhase().name+' · '+
-      (wxState==='clear'?'Clear sky':wxState.charAt(0).toUpperCase()+wxState.slice(1));
+      (wxState==='clear'?'Clear sky':wxState.charAt(0).toUpperCase()+wxState.slice(1))+
+      (R.faction?' · '+regionAt(R.px,R.py).name+' · Threat Lv '+factionLevel():'');
   }
 }
 var loadTimer=null,loadReady=true;
@@ -25030,9 +25983,15 @@ function closeRpg(skipSave){
   syncMenuBar();
 }
 function syncMenuBar(){
-  var barEl=$('rpgBar'),begin=$('beginBar');
-  if(!barEl||!begin)return;
-  barEl.classList.toggle('hidden',open||begin.classList.contains('hidden'));
+  /* MOBILE FIX: the RPG bar's visibility is decided by the MENU's own
+     state, never by the Begin bar's class — a missed class toggle on
+     the Begin bar used to hide the RPG bar with it, leaving Campaign
+     as the only working button on phones. */
+  var barEl=$('rpgBar'),begin=$('beginBar'),menuEl=$('menu');
+  if(!barEl)return;
+  var menuOpen=menuEl?!menuEl.classList.contains('hidden'):false;
+  if(!menuOpen&&begin)menuOpen=!begin.classList.contains('hidden');
+  barEl.classList.toggle('hidden',open||!menuOpen);
 }
 
 /* ---------------- input ---------------- */
@@ -25048,13 +26007,24 @@ function bindHold(el,on,off){
 function init(){
   cv=$('rpgCanvas');ctx=cv.getContext('2d');makeStarTile();
   var menuBtn=$('rpgBtn'),barBtn=$('rpgBar');
-  if(menuBtn)menuBtn.addEventListener('click',openRpg);
-  if(barBtn)barBtn.addEventListener('click',openRpg);
+  /* bind BOTH click and pointerup: on some phone webviews a click on a
+     fixed bar over a scrolling overlay is swallowed; pointerup is not.
+     openRpg() self-guards, so the second event is a no-op. */
+  [menuBtn,barBtn].forEach(function(b){
+    if(!b)return;
+    b.addEventListener('click',openRpg);
+    b.addEventListener('pointerup',function(e){e.preventDefault();openRpg()});
+  });
   /* mirror Campaign begin-bar visibility so the phone RPG bar only shows on the menu */
   var begin=$('beginBar');
   if(begin&&window.MutationObserver){
     new MutationObserver(syncMenuBar).observe(begin,{attributes:true,attributeFilter:['class']});
   }
+  var menuEl2=$('menu');
+  if(menuEl2&&window.MutationObserver){
+    new MutationObserver(syncMenuBar).observe(menuEl2,{attributes:true,attributeFilter:['class']});
+  }
+  setInterval(syncMenuBar,900); /* belt & braces: visibility can never stick wrong */
   syncMenuBar();
   bindHold($('rpgSlash'),function(){btnHeld.slash=true;playerSlash()},
     function(){btnHeld.slash=false});
