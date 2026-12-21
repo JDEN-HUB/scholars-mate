@@ -455,13 +455,10 @@
   body.phone .card .sig{font-size:12px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
   body.phone .classes .card .companions{display:none!important}
   body.phone .statbar{font-size:12px;margin-top:3px}
-  body.phone #startBtn{display:none}
-  #beginBar{display:none}
-  body.phone #beginBar{display:block;position:fixed;left:calc(12px + var(--safeL));right:calc(12px + var(--safeR));
-    bottom:calc(10px + var(--safeB));z-index:65;min-height:56px;width:auto;pointer-events:auto;touch-action:manipulation;
-    box-shadow:0 -6px 24px rgba(0,0,0,.65),0 8px 24px rgba(0,0,0,.55)}
-  body.phone #beginBar.hidden{display:none!important}
-  body.phone #menu .panel{padding-bottom:88px}
+  /* OWNER: the fixed bottom duplicate launch bars (Begin The Siege /
+     Emberfall Fields — RPG) are removed — the Play button in each mode
+     card launches its mode. #startBtn therefore stays visible on phones
+     inside The Siege setup as that mode's launch button. */
   body.phone .qbtn{min-height:48px;font-size:13px;padding:8px 14px}
   body.phone .idfield input{font-size:16px;min-height:48px}
   body.phone .diceBtn{min-height:48px;font-size:13px}
@@ -1169,8 +1166,6 @@
   </div>
 </div>
 
-<button class="big" id="beginBar">Begin The Siege</button>
-<button id="rpgBar" type="button"><svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-4px" aria-hidden="true"><path d="M5.4 15.2 15.4 5.2c1.4-1.4 3.2-2.2 4.9-2.3-.1 1.7-.9 3.5-2.3 4.9L8 17.8z" fill="#e8eef5" stroke="#9fb2c8" stroke-width=".7"/><path d="M3.2 13.8l6.5 6.5" stroke="#d8a84e" stroke-width="2.2" stroke-linecap="round"/><path d="M13.4 17.2l3 3" stroke="#8a5a2a" stroke-width="2.2" stroke-linecap="round"/><circle cx="3.6" cy="20.4" r="1.5" fill="#d8a84e"/></svg> Emberfall Fields — RPG</button>
 
 <div id="perfHud" class="hidden" aria-hidden="true"></div>
 <div class="overlay hidden" id="draft">
@@ -18634,7 +18629,6 @@ Object.keys(CLASSES).forEach(function(id){
   classRow.appendChild(b);
 });
 document.getElementById('startBtn').onclick=startGame;
-document.getElementById('beginBar').onclick=startGame;
 document.getElementById('againBtn').onclick=startGame;
 document.getElementById('classBtn').onclick=function(){
   if(typeof NET!=='undefined'&&NET.role)coopDisconnect('menu');
@@ -22854,24 +22848,7 @@ requestAnimationFrame(frame);
     box-shadow:0 10px 28px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.5)}
   #rpgBtn:hover{filter:brightness(1.1)} #rpgBtn small{display:block;font-family:Manrope,system-ui,sans-serif;
     font-size:12px;font-weight:700;letter-spacing:.03em;color:#4a2408;text-transform:none;font-variant:normal;margin-top:3px}
-  #rpgBar{display:none}
-  body.phone #rpgBar{display:block;position:fixed;left:calc(12px + var(--safeL,0px));right:calc(12px + var(--safeR,0px));
-    bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:70;min-height:54px;width:auto;
-    pointer-events:auto;touch-action:manipulation;-webkit-user-select:none;user-select:none;
-    border-radius:12px;cursor:pointer;background:linear-gradient(180deg,#3a2413,#160d06);border:2px solid #e07b39;color:#ffd9a8;
-    font-family:Cinzel,Georgia,serif;font-size:17px;font-weight:800;letter-spacing:.06em;font-variant:small-caps;
-    box-shadow:0 -6px 24px rgba(0,0,0,.65),0 8px 24px rgba(0,0,0,.55),inset 0 0 20px rgba(224,123,57,.3)}
-  body.phone #rpgBar.hidden{display:none!important}
-  /* phone: the menu scroll region ends ABOVE the sticky RPG/Begin dock.
-     --dockH is MEASURED in JS (syncDockInset): innerHeight minus the top
-     edge of the highest visible dock bar (RPG bar above Begin bar), so it
-     already contains both bars' heights, the gap between them, their
-     bottom offsets and the safe-area / shell bottom padding, plus an 8px
-     buffer. It is the actual bottom inset (and therefore the clip edge)
-     of #menu: nothing in the menu can render or scroll under the dock.
-     The calc() fallback is the same sum with the bars' CSS sizes:
-     10 offset + 56 Begin + 10 gap + 54 RPG + 8 buffer + safeB. */
-  body.phone #menu{bottom:var(--dockH,calc(138px + var(--safeB,0px)))}
+  /* OWNER: bottom duplicate launch bars removed — no dock inset; the menu runs full height and each card's Play button launches its mode. */
   body.phone #menu .panel{padding-bottom:26px}
   /* RPG2 CYCLE 3: short phone portrait (<=820px tall, e.g. 390x758) —
      compact header + class cards so the whole 2x2 class grid, Bishop and
