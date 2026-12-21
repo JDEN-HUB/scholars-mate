@@ -921,6 +921,11 @@
       <button class="qbtn gsel sel" data-g="full">Full · war zone</button>
       <button class="qbtn" id="tutMenuBtn">Training: On</button>
     </div>
+    <div class="qrow"><span>Orientation</span>
+      <button class="qbtn orientSel sel" data-o="auto">Auto</button>
+      <button class="qbtn orientSel" data-o="portrait">Portrait</button>
+      <button class="qbtn orientSel" data-o="landscape">Landscape</button>
+    </div>
     </details>
     <button class="big" id="startBtn">Begin the Campaign</button>
     </div>
@@ -992,6 +997,11 @@
       <button class="qbtn qsel" data-q="high">High · shaders</button>
       <button class="qbtn qsel" data-q="medium">Medium</button>
       <button class="qbtn qsel" data-q="low">Low</button>
+    </div>
+    <div class="qrow"><span>Orientation</span>
+      <button class="qbtn orientSel sel" data-o="auto">Auto</button>
+      <button class="qbtn orientSel" data-o="portrait">Portrait</button>
+      <button class="qbtn orientSel" data-o="landscape">Landscape</button>
     </div>
     <p class="how" id="pauseStats" style="display:block"></p>
     <div class="row"><button class="ghost" id="pauseAdvBtn">Bishop advisor: on</button>
@@ -1110,6 +1120,7 @@ var hapticsOn=true,hiContrast=false,fps30Lock=false,perfHudOn=false,lastDamageT=
 var goreMode='full',tiltShiftOn=true,reduceMotion=false;
 /* Phase 2a identity + world seed (persisted in settings; seed also shown in pause/end) */
 var charName='',plateMode='all',showMyName=true,mapMode='kingdom',savedSeed='',fovSet='wide',customZoom=1,_fovSaved=false;
+var orientSet='auto'; /* Orientation setting: 'auto' | 'portrait' | 'landscape' (persisted) */
 var tutorialOn=true,tutorialDone=false,tutorialStepSaved=0;
 var volSet={master:1,music:.6,sfx:1,amb:.9,ui:.8,bishop:.85}; /* audio3: elevator bossa clearly audible by default */
 var voicesOn=true; /* Queen/King/companion voices (pause toggle) */
@@ -1134,6 +1145,7 @@ function loadSettings(){
     if(typeof o.charName==='string')charName=o.charName.slice(0,16);
     if(o.plateMode==='all'||o.plateMode==='players'||o.plateMode==='off')plateMode=o.plateMode;
     if(typeof o.showMyName==='boolean')showMyName=o.showMyName;
+    if(o.orientation==='auto'||o.orientation==='portrait'||o.orientation==='landscape')orientSet=o.orientation;
     if(o.mapMode==='kingdom'||o.mapMode==='board')mapMode=o.mapMode;
     if(o.fov==='close'||o.fov==='standard'||o.fov==='wide'||o.fov==='max'){fovSet=o.fov;_fovSaved=true;}
     if(typeof o.customZoom==='number'&&o.customZoom>=.5&&o.customZoom<=2)customZoom=o.customZoom;
@@ -1164,7 +1176,7 @@ function saveSettings(){
       haptics:hapticsOn,contrast:hiContrast,reduceMotion:reduceMotion,tilt:tiltShiftOn,
       fps30:fps30Lock,perfHud:perfHudOn,shake:shakeAmt,verbosity:advisorVerbosity,
       advisorMuted:(typeof advisor!=='undefined'?advisor.muted:!!window._savedAdvisorMuted),
-      charName:charName,plateMode:plateMode,showMyName:showMyName,mapMode:mapMode,fov:fovSet,customZoom:customZoom,
+      charName:charName,plateMode:plateMode,showMyName:showMyName,orientation:orientSet,mapMode:mapMode,fov:fovSet,customZoom:customZoom,
       tutorialOn:tutorialOn,tutorialDone:tutorialDone,tutVer:2,tutorialStep:(typeof TUT!=='undefined'&&TUT.active?TUT.step:tutorialStepSaved),vol:volSet,voices:voicesOn,
       seed:(typeof worldSeedCode!=='undefined'?worldSeedCode:savedSeed)}));
   }catch(e){/* private mode etc: play on without persistence */}
@@ -16829,10 +16841,10 @@ window.addEventListener('blur',function(){pinchReset(true);});
 
 /* ================= FULLSCREEN =================
    Menu + pause carry a prominent button, the phone HUD a small toggle
-   beside Pause. Entering requests fullscreen on the document element
-   ONLY — it never locks orientation: portrait and landscape both work,
-   in the browser and in the installed app. Leaving fullscreen also
-   releases any orientation lock an older version may have left behind.
+   beside Pause. Entering requests fullscreen on the document element,
+   then applies the player's Orientation setting (see applyOrientation
+   below): Auto leaves rotation free, Portrait / Landscape lock via
+   screen.orientation.lock. Leaving fullscreen releases any lock.
    Where the browser has no element fullscreen (iPhone Safari) or
    blocks it (embedded frame), a toast explains the Add to Home
    Screen route instead. */
@@ -16869,14 +16881,58 @@ function syncFsUI(){
 }
 function fsUnlockOrientation(){
   /* Release any orientation lock a previous build may have applied, so
-     the installed app rotates freely. This only ever UNLOCKS — nothing
-     in the game locks orientation. */
+     the installed app rotates freely. */
   try{
     if(screen.orientation&&screen.orientation.unlock){
       var p=screen.orientation.unlock();
       if(p&&p.catch)p.catch(function(){});
     }
   }catch(e){}
+}
+/* ---- Orientation setting (Pause / Menu > Display): Auto / Portrait /
+   Landscape, persisted as `orientation` in the settings store. Auto
+   unlocks and the phone rotates freely. Portrait / Landscape call
+   screen.orientation.lock, which browsers only honour in fullscreen
+   (or an installed fullscreen app) — so picking one enters fullscreen
+   first when needed, and the lock is re-applied whenever fullscreen
+   is (re-)entered. Failures fall back to a plain-language toast. ---- */
+function applyOrientation(quiet){
+  var so=window.screen?screen.orientation:null;
+  if(orientSet==='auto'||!so||!so.lock){fsUnlockOrientation();return;}
+  var target=orientSet;
+  function doLock(){
+    try{
+      var p=so.lock(target);
+      if(p&&p.catch)p.catch(function(){
+        if(!quiet)fsToast('This browser would not hold '+target+' — it only locks orientation in fullscreen or the installed app.');
+      });
+    }catch(e){
+      if(!quiet)fsToast('This browser would not hold '+target+' — it only locks orientation in fullscreen or the installed app.');
+    }
+  }
+  if(fsElement()||fsStandalone()){doLock();return;}
+  if(fsSupported()){
+    try{
+      var el=document.documentElement;
+      var req=el.requestFullscreen||el.webkitRequestFullscreen;
+      var pr=req.call(el);
+      if(pr&&pr.then)pr.then(function(){doLock();}).catch(function(){
+        if(!quiet)fsToast('Fullscreen was blocked, so orientation cannot be held. Rotate the phone to play '+target+', or use the Fullscreen button first.');
+      });
+      else setTimeout(doLock,350);
+    }catch(e){
+      if(!quiet)fsToast('Rotate the phone to play '+target+' — orientation lock is unavailable here.');
+    }
+    return;
+  }
+  if(!quiet)fsToast('Rotate the phone to play '+target+' — orientation lock is unavailable in this browser.');
+}
+function setOrientation(v){
+  if(v!=='portrait'&&v!=='landscape')v='auto';
+  orientSet=v;saveSettings();
+  document.querySelectorAll('.orientSel').forEach(function(b){
+    b.classList.toggle('sel',b.dataset.o===orientSet);});
+  applyOrientation(false);
 }
 function toggleFullscreen(){
   audio();buzz(10);
@@ -16904,11 +16960,10 @@ function toggleFullscreen(){
     var el=document.documentElement;
     var req=el.requestFullscreen||el.webkitRequestFullscreen;
     var pr2=req.call(el);
-    /* No orientation lock on entry — the player keeps whatever way
-       they are holding the phone. Also clear any stale lock. */
-    fsUnlockOrientation();
+    /* On entry, apply the player's Orientation setting: Auto unlocks,
+       Portrait / Landscape lock once fullscreen has engaged. */
     if(pr2&&pr2.then){
-      pr2.then(function(){fsUnlockOrientation();})
+      pr2.then(function(){applyOrientation(true);})
          .catch(function(){
            fsToast('Fullscreen was blocked here. Open the game in its own browser tab, or Add to Home Screen, to take the whole display.');
          });
@@ -16924,7 +16979,7 @@ function toggleFullscreen(){
 });
 function onFullscreenChange(){
   var on=!!fsElement();
-  if(!on)fsUnlockOrientation();
+  if(on)applyOrientation(true);else fsUnlockOrientation();
   syncFsUI();
   /* geometry + zoom recalc for the new viewport (chrome animates, so
      re-measure a few times); stale fingers never jump the camera */
@@ -16939,6 +16994,7 @@ function onFullscreenChange(){
 document.addEventListener('fullscreenchange',onFullscreenChange);
 document.addEventListener('webkitfullscreenchange',onFullscreenChange);
 syncFsUI();
+applyOrientation(true); /* restore a saved Portrait/Landscape lock if already fullscreen / installed */
 /* gesture kill: no browser pinch-zoom, pull-refresh or scroll fighting the game */
 document.addEventListener('gesturestart',function(ev){ev.preventDefault();});
 document.addEventListener('touchmove',function(ev){
@@ -17514,6 +17570,9 @@ document.querySelectorAll('.hudSel').forEach(function(b){
     document.querySelectorAll('.hudSel').forEach(function(x){x.classList.toggle('sel',x===b);});
     resize();};
 });
+document.querySelectorAll('.orientSel').forEach(function(b){
+  b.onclick=function(){audio();setOrientation(b.dataset.o);buzz(10);};
+});
 document.getElementById('hapticBtn').onclick=function(){hapticsOn=!hapticsOn;saveSettings();
   this.textContent='Haptics: '+(hapticsOn?'on':'off');if(hapticsOn)buzz(15);};
 document.getElementById('contrastBtn').onclick=function(){hiContrast=!hiContrast;saveSettings();
@@ -17555,6 +17614,7 @@ function syncSettingsUI(){
   set('voicesBtn','Voices: '+(voicesOn?'on':'off'));
   set('advVerbBtn','Bishop voice: '+({full:'Full',alerts:'Alerts (recommended)',quiet:'Quiet'})[advisorVerbosity]);
   document.querySelectorAll('.plateSel').forEach(function(b){b.classList.toggle('sel',b.dataset.p===plateMode);});
+  document.querySelectorAll('.orientSel').forEach(function(b){b.classList.toggle('sel',b.dataset.o===orientSet);});
   document.querySelectorAll('.mapSel').forEach(function(b){b.classList.toggle('sel',b.dataset.m===mapMode);});
   document.querySelectorAll('.fovSel').forEach(function(b){b.classList.toggle('sel',b.dataset.f===fovSet);});
   set('myNameBtn','My name: '+(showMyName?'on':'off'));
@@ -17748,7 +17808,7 @@ function syncAccordions(){
   var groups=[
     ['Run',[document.getElementById('pauseStats'),blockOf('#seedLab'),
       document.getElementById('pauseVer')]],
-    ['Display',[blockOf('.qsel'),blockOf('.hudSel'),blockOf('.plateSel'),blockOf('.fovSel'),
+    ['Display',[blockOf('.qsel'),blockOf('.orientSel'),blockOf('.hudSel'),blockOf('.plateSel'),blockOf('.fovSel'),
       blockOf('#zoomRange'),blockOf('#shakeRange'),
       btnRow(['tiltBtn','motionBtn','contrastBtn','fps30Btn','perfBtn'])]],
     ['Audio',[blockOf('#pauseAdvBtn'),document.getElementById('volRow'),blockOf('#soundBtn'),
@@ -26721,6 +26781,11 @@ function openPause(){
       return '<button class="rpgGhost" data-quality="'+q+'" type="button" style="flex:1'+
         (quality===q?';border-color:#ffb36b;color:#ffd9a8':'')+'">'+
         q.charAt(0).toUpperCase()+q.slice(1)+'</button>'}).join('')+'</div>';
+  html+='<p style="text-align:center;color:#b9ac84;margin:10px 0 6px">Orientation</p>';
+  html+='<div style="display:flex;gap:8px">'+
+    [['auto','Auto'],['portrait','Portrait'],['landscape','Landscape']].map(function(o){
+      return '<button class="rpgGhost" data-orient="'+o[0]+'" type="button" style="flex:1'+
+        (orientSet===o[0]?';border-color:#ffb36b;color:#ffd9a8':'')+'">'+o[1]+'</button>'}).join('')+'</div>';
   html+='<button class="rpgGhost" id="rpgWardBtn" type="button">Wardrobe \u2014 swap armour</button>';
   html+='<button class="rpgBig" id="rpgResume" type="button">Resume</button>';
   html+='<button class="rpgGhost" id="rpgSaveBtn" type="button">Save now</button>';
@@ -26738,6 +26803,8 @@ function openPause(){
   wireHudRows();
   $('rpgPauseSheet').querySelectorAll('[data-quality]').forEach(function(b){
     b.onclick=function(){quality=b.getAttribute('data-quality');autoDegrade=0;resize();openPause()}});
+  $('rpgPauseSheet').querySelectorAll('[data-orient]').forEach(function(b){
+    b.onclick=function(){setOrientation(b.getAttribute('data-orient'));openPause()}});
   $('rpgResume').onclick=function(){$('rpgPauseWrap').classList.remove('open')};
   var wardBtn=$('rpgWardBtn');if(wardBtn)wardBtn.onclick=function(){$('rpgPauseWrap').classList.remove('open');openGear()};
   $('rpgSaveBtn').onclick=function(){saveGame(false)};
