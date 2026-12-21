@@ -366,7 +366,7 @@
     min-height:48px;border-radius:50%;font-size:12px;padding:0}
   body.phone #promoBtn{left:calc(8px + var(--safeL));top:calc(256px + var(--safeT));width:48px;height:48px;
     min-height:48px;border-radius:50%;font-size:12px;padding:0;line-height:1.1}
-  body.phone #advisor{left:calc(8px + var(--safeL));top:calc(92px + var(--safeT));bottom:auto;
+  body.phone #advisor{left:calc(8px + var(--safeL));top:calc(112px + var(--safeT));bottom:auto;
     width:min(248px,calc(100vw - 132px));max-width:min(248px,calc(100vw - 132px));padding:7px 10px}
   body.phone #advisor #advText{font-size:12px;-webkit-line-clamp:2}
   body.phone #advisor.sheet{left:calc(8px + var(--safeL));right:calc(8px + var(--safeR));top:auto;
@@ -523,13 +523,13 @@
   :root{--trayW:208px}
   /* duplicate Bishop rail removed: tracker bishop segment is the one entry (<=10 persistent) */
   body.phone #advShow{display:none!important}
-  body.phone #chatBtn{top:calc(148px + var(--safeT));background:rgba(12,17,10,.55)}
-  body.phone #promoBtn{top:calc(204px + var(--safeT));background:rgba(74,56,8,.8)}
-  body.phone #advisor{top:calc(82px + var(--safeT));width:min(232px,calc(100vw - 132px));
+  body.phone #chatBtn{top:calc(178px + var(--safeT));background:rgba(12,17,10,.55)}
+  body.phone #promoBtn{top:calc(234px + var(--safeT));background:rgba(74,56,8,.8)}
+  body.phone #advisor{top:calc(112px + var(--safeT));width:min(232px,calc(100vw - 132px));
     max-width:min(232px,calc(100vw - 132px));background:rgba(8,12,7,.45)}
-  body.phone.landscape #chatBtn{top:calc(136px + var(--safeT))}
-  body.phone.landscape #promoBtn{top:calc(192px + var(--safeT))}
-  body.phone.landscape #advisor{top:calc(82px + var(--safeT));width:min(272px,calc(100vw - 200px));
+  body.phone.landscape #chatBtn{top:calc(166px + var(--safeT))}
+  body.phone.landscape #promoBtn{top:calc(222px + var(--safeT))}
+  body.phone.landscape #advisor{top:calc(112px + var(--safeT));width:min(272px,calc(100vw - 200px));
     max-width:min(272px,calc(100vw - 200px))}
   body.phone.landscape #stickGhost{bottom:calc(24px + var(--safeB))}
   /* HUD budget: translucent chrome, combat fades DOM chrome (no reflow) */
@@ -615,6 +615,19 @@
     box-shadow:0 18px 50px rgba(0,0,0,.7)}
   #fsToast.hidden{display:none!important}
 
+  #lootCard{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:17;width:min(360px,92vw);background:linear-gradient(165deg,rgba(22,28,18,.96),rgba(9,12,8,.97));border:2px solid #e8c15a;border-radius:14px;padding:10px 12px;color:#f3ead2;box-shadow:0 16px 44px rgba(0,0,0,.7);text-align:center}
+  #lootCard.hidden{display:none}
+  body.phone #lootCard{bottom:calc(154px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .lootName{font-family:Cinzel,Georgia,serif;font-weight:800;font-size:18px;line-height:1.15}
+  .lootSub{font-size:12px;color:#cbbd8f;margin:2px 0 7px}
+  .lootStats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .lootStat{background:rgba(247,236,208,.07);border:1px solid rgba(232,193,90,.28);border-radius:8px;padding:4px 2px}
+  .lootStat span{display:block;font-size:10px;letter-spacing:.08em;color:#b9ac84}
+  .lootStat b{display:block;font-size:15px;color:#f7ecd0}
+  .lootStat i{display:block;font-style:normal;font-size:11px;font-weight:800}
+  .lootStat i.up{color:#9fe8a8}.lootStat i.down{color:#ff9a8a}.lootStat i.same{color:#8a8a7a}
+  .lootFx{font-size:12px;color:#ffe9a8;margin:7px 0}
+  #lootTake{width:100%;min-height:44px;border-radius:9px;border:2px solid #f7df9a;background:linear-gradient(180deg,#e8c15a,#b98a2e);color:#2a1e05;font-weight:800;font-size:14px}
 </style>
 </head>
 <body>
@@ -658,6 +671,7 @@
   </div>
 </div>
 <div id="objSheet" class="hidden"></div>
+<div id="lootCard" class="hidden" aria-live="polite"></div>
 <div id="touchUI" class="hidden">
   <div id="stickGhost"></div>
   <div id="stick"><div id="nub"></div></div>
@@ -688,7 +702,7 @@
   <div class="panel">
     <h1>Scholar's Mate</h1>
     <p class="sub">A chess kingdom hack-and-slash</p>
-    <p class="buildVer"><span id="buildVer">v2026.12.20-audioreal</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.20-quests</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <p class="story">You are White's champion — but not alone. Your <b>three hero companions</b> fight beside you with the same piece-pattern brains as the enemy, and <b>creep waves march three lanes</b> between the castles, clashing under <b>towers, barracks, shrines and gates</b> that both teams attack and defend. Black fields far more pieces than you; your team holds the lanes, <i>you</i> tip them. Capture districts for buffs, destroy his barracks, and bring down <b>both guard towers and the Black Queen</b> to break the King's shield and gate — then checkmate the King — and don't let your own castle fall.</p>
     <details class="acc" id="idAcc"><summary>Name &amp; world seed</summary>
@@ -732,10 +746,10 @@
     </details>
     <p id="rotateHint">↻ Landscape gives you the widest view of the board.<button id="rotateOk">Got it</button></p>
     <details class="acc" id="howAcc"><summary>How to play</summary>
-    <p id="touchHow"><b>Left thumb</b> moves (joystick appears where it lands) · <b>Slash</b> hold to attack — you auto-face the nearest enemy · <b>Dash</b> has 2 charges — the middle of the dash is invincible (En Passant), the tail can be hit; <b>CHECK</b> docks above Slash when the ultimate is ready · <b>Orders</b> opens Team stance (Follow / Push / Defend), Ping (then tap the board), Build, and Recall (channels home) · tap the <b>minimap</b>, the <b>Bishop</b>, or <b>Chat</b> (type orders like “push mid”) for more. In <b>Build</b>, drag anywhere on the board — the ghost floats above your thumb — then Confirm. Gold ground is claimed and buildable; on unclaimed land plant a <b>Forward Banner</b> (Support tab) to claim it first. Resources ride the objective tracker — slash <b>trees</b> for Timber, <b>rocks and enemy structures</b> for Marble, raid <b>village buildings</b> for all three (districts and carts pay on top); the objective tracker (top-left) always shows what to do next, the King-shield checklist, and an arrow to the target — tap it for detail. Tap <b>Chat</b> to type orders to the Bishop and he commands your heroes. The board sits in a <b>4× outer kingdom</b>: cobbled <b>King's Roads</b> run 35% faster, <b>wayshrines</b> carry you around the ring (stand at one, Orders → <b>Recall</b>), and tapping the expanded <b>minimap</b> flips Kingdom/Board views. <b>Pinch</b> two fingers on the empty board to zoom — your joystick, Slash and build ghost keep working through it · tap <b>Fullscreen</b> (menu, pause, or the corners button beside Pause) to take the whole screen. The <b>river is bridge-only</b> — no wading, dashing or leaping across; bridges show as pale ticks on the minimap, and bishops shoot over the water. Name + world seed live on the menu.</p>
+    <p id="touchHow"><b>Left thumb</b> moves (joystick appears where it lands) · <b>Slash</b> hold to attack — you auto-face the nearest enemy · <b>Dash</b> has 2 charges — the middle of the dash is invincible (En Passant), the tail can be hit; <b>CHECK</b> docks above Slash when the ultimate is ready · <b>Orders</b> opens Team stance (Follow / Push / Defend), Ping (then tap the board), Build, and Recall (channels home) · tap the <b>minimap</b>, the <b>Bishop</b>, or <b>Chat</b> (type orders like “push mid”) for more. In <b>Build</b>, drag anywhere on the board — the ghost floats above your thumb — then Confirm. Gold ground is claimed and buildable; on unclaimed land plant a <b>Forward Banner</b> (Support tab) to claim it first. Resources ride the objective tracker — slash <b>trees</b> for Timber, <b>rocks and enemy structures</b> for Marble, raid <b>village buildings</b> for all three (districts and carts pay on top); the objective tracker (top-left) always shows what to do next, the King-shield checklist, and an arrow to the target — tap it for detail. Tap <b>Chat</b> to type orders to the Bishop and he commands your heroes. The board sits in a <b>4× outer kingdom</b>: cobbled <b>King's Roads</b> run 35% faster, <b>wayshrines</b> carry you around the ring (stand at one, Orders → <b>Recall</b>), and tapping the expanded <b>minimap</b> flips Kingdom/Board views. <b>Pinch</b> two fingers on the empty board to zoom — your joystick, Slash and build ghost keep working through it · tap <b>Fullscreen</b> (menu, pause, or the corners button beside Pause) to take the whole screen. The <b>river is bridge-only</b> — no wading, dashing or leaping across; bridges show as pale ticks on the minimap, and bishops shoot over the water. The <b>Bishop gives quests</b> (gold tracker under NOW) plus side bounties — the <b>edge arrow</b> points to your current objective with distance in squares. Enemies, elites, war chests and quest rewards drop <b>weapons</b> (sword / axe / spear / bow, Common to Legendary): walk up, compare stats, tap <b>Take</b> to swap — your old weapon drops at your feet. Name + world seed live on the menu.</p>
     </details>
     <p class="how"><b>Move</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> &nbsp; <b>Aim</b> mouse &nbsp; <b>Slash</b> hold left mouse &nbsp; <b>Dash</b> <kbd>Space</kbd> (2 charges, i-frames mid-dash) &nbsp; <b>CHECK ult</b> <kbd>V</kbd> &nbsp; <b>Recall</b> <kbd>T</kbd> &nbsp; <b>Abilities</b> <kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd><kbd>F</kbd> &nbsp; <b>Team stance</b> <kbd>C</kbd> (Follow / Push / Defend) &nbsp; <b>Build</b> <kbd>B</kbd> (walls drag in a line, right-click structures for orders) &nbsp; <b>Emergency barricade</b> <kbd>X</kbd> &nbsp; <b>Ping team</b> <kbd>Alt</kbd>+click &nbsp; <b>Pause</b> <kbd>P</kbd> &nbsp; <b>Mute</b> <kbd>M</kbd> &nbsp; <b>Bishop</b> <kbd>Shift</kbd>+<kbd>B</kbd> &nbsp; <b>Graphics</b> <kbd>G</kbd><br>
-    Every black piece fights the way it moves: knights leap in an <b>L</b>, bishops snipe on <b>diagonals</b>, rooks charge down <b>ranks and files</b>. Watch the telegraphs, dash through the gaps, and don't get surrounded. Towers shred heroes who dive without creeps — push with your wave. <b>Defense:</b> Marble/Timber/Tribute fund walls, chess-geometry towers and traps on claimed (gold) ground — to claim new land, plant a <b>Forward Banner</b> (Build → Support) in unclaimed ground and defend it while the gold ring spreads, then build inside it — banners are unlimited (each extra costs more, and banners past the second draw Tribute upkeep), but Black hunts your banners and plants their own to reclaim land, so claimed ground is always contestable; captured districts claim their ground too — slash <b>trees</b> for Timber, <b>rocks and enemy structures</b> for Marble, raid <b>village buildings</b> for all three; captured districts and carts deliver income on top, and raiders hunt the carts. Black answers with a Siege Director — Probe at 5:30, Siege at 9:00, Night Assault at 13:00, forecast 75s ahead. Turtling starves. If you fall, you respawn at the White fountain; if the White Castle falls, the run is over. On touch: left thumb moves, buttons slash and dash. <b>The kingdom:</b> the 8×8 board sits inside a 4× outer ring — ring districts, keeps and elite dens wait beyond the gold rim. <b>King's Roads</b> (the cobbled grid) carry you 35% faster; <b>wayshrines</b> channel you around the ring with <kbd>T</kbd>. <kbd>N</kbd> flips the minimap between Kingdom and Board. The <b>river is bridge-only</b> — no wading, dashing or leaping across for anyone; bridges show as pale ticks on the minimap, and bishops shoot over the water. Your <b>name</b> and <b>world seed</b> are set on the menu — same seed, same kingdom, ready to share.</p>
+    Every black piece fights the way it moves: knights leap in an <b>L</b>, bishops snipe on <b>diagonals</b>, rooks charge down <b>ranks and files</b>. Watch the telegraphs, dash through the gaps, and don't get surrounded. Towers shred heroes who dive without creeps — push with your wave. <b>Defense:</b> Marble/Timber/Tribute fund walls, chess-geometry towers and traps on claimed (gold) ground — to claim new land, plant a <b>Forward Banner</b> (Build → Support) in unclaimed ground and defend it while the gold ring spreads, then build inside it — banners are unlimited (each extra costs more, and banners past the second draw Tribute upkeep), but Black hunts your banners and plants their own to reclaim land, so claimed ground is always contestable; captured districts claim their ground too — slash <b>trees</b> for Timber, <b>rocks and enemy structures</b> for Marble, raid <b>village buildings</b> for all three; captured districts and carts deliver income on top, and raiders hunt the carts. Black answers with a Siege Director — Probe at 5:30, Siege at 9:00, Night Assault at 13:00, forecast 75s ahead. Turtling starves. If you fall, you respawn at the White fountain; if the White Castle falls, the run is over. On touch: left thumb moves, buttons slash and dash. <b>The kingdom:</b> the 8×8 board sits inside a 4× outer ring — ring districts, keeps and elite dens wait beyond the gold rim. <b>King's Roads</b> (the cobbled grid) carry you 35% faster; <b>wayshrines</b> channel you around the ring with <kbd>T</kbd>. <kbd>N</kbd> flips the minimap between Kingdom and Board. The <b>river is bridge-only</b> — no wading, dashing or leaping across for anyone; bridges show as pale ticks on the minimap, and bishops shoot over the water. Your <b>name</b> and <b>world seed</b> are set on the menu — same seed, same kingdom, ready to share. <b>Quests:</b> the Bishop's chain plus side bounties ride the tracker (top-left); the <b>edge arrow</b> points to the current objective with distance, and hides when it is on screen. <b>Weapons</b> drop from enemies, elites, war chests and quest rewards — sword / axe / spear / bow, Common to Legendary with effects; walk up and press <kbd>E</kbd> to compare and swap (your old weapon drops at your feet).</p>
   </div>
 </div>
 
@@ -809,7 +823,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.20-audioreal</p>
+    <p class="buildVer" id="pauseVer">v2026.12.20-quests</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -1574,7 +1588,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.20-audioreal';
+var BUILD_VER='v2026.12.20-quests';
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -3443,6 +3457,7 @@ function newRun(cls){
   buildObjectives(cls);
   buildNavGrid();
   defReset();
+  questReset(cls);
   citizens=[];birds=[];spawnCitizens(WHITE.x,WHITE.y+330,10,true);spawnCitizens(3300,6300,5,true);spawnCitizens(1500,7500,4,true);spawnCitizens(4800,1500,4,false); /* clutter -40% */
   projectiles=[];particles=[];floaters=[];pickups=[];
   if(typeof AU!=='undefined'&&AU){AU.queenStage=0;AU.kingStage=0;AU.voiceCd=0;AU.companionCd=0;}
@@ -3648,6 +3663,8 @@ function capture(e,attacker){
   if(rng()<.13&&e.type!=='king'&&e.role!=='creep')pickups.push({x:e.x,y:e.y,kind:'heal',t:0});
   checkDistrictCapture(e);
   defOnCapture(e,attacker,byPlayer);
+  questOnKill(e,attacker,byPlayer);
+  lootOnKill(e,byPlayer,byHero);
   if(e.type==='queen'&&e.role==='boss'){
     queenDead=true;
     if(guardTowersAlive()>0){
@@ -3693,6 +3710,7 @@ function checkDistrictCapture(e){
     d.sectorName+' secured. That is how a kingdom is retaken — one district at a time. '+msg+'.'
   ]),'good','district'+d.id,30);
   defOnDistrict(d);
+  questEvent('district',1);
 }
 function pickLine(arr){return arr[Math.floor(Math.random()*arr.length)];}
 
@@ -3875,6 +3893,7 @@ function playerHitArea(cx,cy,radius,amount,knock,arcDir,arc,kind){
       var a=Math.atan2(e.y-cy,e.x-cx);
       if(arcDir===undefined||Math.abs(angDiff(a,arcDir))<arc/2||d<P.r+e.r){
         damageEnemy(e,amount*(0.9+rng()*.25),Math.cos(a),Math.sin(a),knock,P,{kind:kind||'ability'});
+        if(kind==='slash'){var _cw=curWeapon();applyWeaponFx(e,amount,_cw.fx,_cw.fxVal);}
         hitAny=true;
       }
     }
@@ -3940,6 +3959,7 @@ function harvestGain(res,amt,x,y,key){
       floater(x,y-84,res.charAt(0).toUpperCase()+res.slice(1)+' full — spend it building','#ffd9d9',true);}
     return 0;
   }
+  questBump('harvest',gained);questBump('harvest_'+res,gained);checkQuests();
   harvHintOnce();
   var label='+'+gained+' '+res.charAt(0).toUpperCase()+res.slice(1);
   var col=res==='marble'?'#e8dfc4':res==='timber'?'#d8b36a':'#ffd76a';
@@ -4138,7 +4158,7 @@ function doSlash(fromBuffer){
      Dash, ability, CHECK, or taking a hit cancels the windup (not recovery).
      Enemy telegraphs are untouched and still drawn sharp post-HUD. */
   var startup=fr.startup*(step===2?1.25:1)*(dashStrike?.6:1);
-  var recovery=Math.max(.16,fr.recovery[step]*(P.rate/CLASSES[P.cls].rate));
+  var recovery=Math.max(.16,fr.recovery[step]*(P.rate/CLASSES[P.cls].rate)*curWeapon().rateMul);
   P.slashCd=startup+recovery;P.slashTotal=startup+recovery;
   P.slashWindup={t:startup,total:startup,step:step,dashStrike:dashStrike,dir:aimAngle()};
   P.slashDir=P.slashWindup.dir;P.face=P.slashDir;
@@ -4146,6 +4166,7 @@ function doSlash(fromBuffer){
 }
 function executeSlash(w){
   var fr=FRAME[P.cls],step=w.step,dashStrike=w.dashStrike;
+  var wpn=curWeapon();
   if(dashStrike){P.dashStrikeT=0;gainCheck(3);
     if(P.promo.duos.indexOf('shatter')>=0)
       enemies.forEach(function(e){if(!e.dead&&e.frozenT>0&&dist(e.x,e.y,P.x,P.y)<P.range+e.r+30){
@@ -4153,8 +4174,9 @@ function executeSlash(w){
         damageEnemy(e,60*playerDmgMul(),Math.sign(e.x-P.x)||1,0,300,P,{proc:false});}});}
   P.slashAnim=.18;P.slashDir=w.dir;P.face=P.slashDir;
   steelSlash(P.x,P.y,step===2||P.cls==='knight'); /* swing on EVERY slash */
-  var range=P.range,arc=P.arc,knock=P.cls==='knight'?340:190;
-  var dmg=P.dmg*playerDmgMul()*fr.mul[step]*(dashStrike?1.4:1);
+  var range=P.range+wpn.rangeAdd,arc=P.arc*wpn.arcMul,knock=(P.cls==='knight'?340:190)*wpn.knockMul;
+  var dmg=P.dmg*playerDmgMul()*fr.mul[step]*(dashStrike?1.4:1)*wpn.dmgMul;
+  if(wpn.fx==='crit'&&rng()*100<wpn.fxVal){dmg*=1.8;floater(P.x,P.y-84,'CRIT','#ffd76a',true);}
   if(dashStrike){
     if(P.cls==='queen')arc+=.7;
     else if(P.cls==='knight')knock+=220;
@@ -4176,11 +4198,18 @@ function executeSlash(w){
       particles.push({ring:true,x:P.x,y:P.y,r:18,maxR:165,t:0,life:.4,color:'#d8c690'});
       floater(P.x,P.y-76,'Ground slam','#ffd76a');}
   }
-  slashTrail.push({x:P.x,y:P.y,dir:P.slashDir,range:range,arc:arc,t:0});
+  slashTrail.push({x:P.x,y:P.y,dir:P.slashDir,range:range,arc:arc,t:0,colorRgb:wpn.rgb});
   if(slashTrail.length>9)slashTrail.shift();
   /* commitment curve: brief lunge into the swing */
   P.vx+=Math.cos(P.slashDir)*(finisher?150:95);P.vy+=Math.sin(P.slashDir)*(finisher?150:95);
-  var hitAny=playerHitArea(P.x,P.y,range,dmg,knock,P.slashDir,arc,'slash');
+  var hitAny;
+  if(wpn.type==='bow'){
+    projectiles.push({x:P.x+Math.cos(P.slashDir)*34,y:P.y+Math.sin(P.slashDir)*34,
+      vx:Math.cos(P.slashDir)*860,vy:Math.sin(P.slashDir)*860,friendly:true,team:'white',
+      attacker:P,dmg:dmg*1.15,r:9,life:.72,pierce:wpn.rarity>=3,hit:{},fx:wpn.fx,fxVal:wpn.fxVal});
+    if(typeof sfx!=='undefined'&&sfx.shoot)sfx.shoot();
+    hitAny=playerHitArea(P.x,P.y,72,dmg*.35,knock,P.slashDir,arc,'slash');
+  }else hitAny=playerHitArea(P.x,P.y,range,dmg,knock,P.slashDir,arc,'slash');
   if(hitAny)steelClash(P.x,P.y,finisher?1.3:1.05); /* clash on EVERY connect */
   if(hitAny){hitTickT=.12;cam.shake=Math.max(cam.shake,finisher?4.5:2.5);
     var _n=performance.now();if(_n-lastSlashHaptic>90){lastSlashHaptic=_n;buzz(finisher?22:10);}}
@@ -4947,6 +4976,7 @@ function updateProjectiles(dt){
       if(dist(pr.x,pr.y,t.x,t.y-10)<pr.r+(t.r||22)*.85){
         pr.hit[t.id!==undefined?t.id:'player']=1;
         damageFoeFrom(pr.attacker||{x:pr.x-pr.vx*.05,y:pr.y-pr.vy*.05,team:pr.team},t,pr.dmg,Math.cos(a),Math.sin(a),210);
+        if(pr.fx)applyWeaponFx(t,pr.dmg,pr.fx,pr.fxVal);
         if(!pr.pierce)return false;
       }}
     return true;
@@ -5503,6 +5533,7 @@ function damageStructure(s,amount,attacker){
 }
 function destroyStructure(s,attacker){
   s.alive=false;s.dead=true;s.hp=0;navDirty=true;
+  questOnStructDown(s,attacker);
   burst(s.x,s.y-20,52,s.team==='white'?'#e8dfc4':'#3a3a44',330,.95,7);
   shatterShards({x:s.x,y:s.y-30,team:s.team,type:'rook',r:s.r},true);
   for(var dsi=0;dsi<7;dsi++)particles.push({smoke:true,x:s.x+(rng()*70-35),y:s.y-26-rng()*36,
@@ -6094,7 +6125,7 @@ function drawStructure(s,vx,vy){
 }
 function drawTeamPanel(small){
   var heroes=allies.filter(function(a){return a.role==='hero';});
-  var x=14,y=182;
+  var x=14,y=240;
   ctx.font='bold 11px Manrope,system-ui,sans-serif';ctx.fillStyle='#d8c690';ctx.textAlign='left';
   if(small){
     heroes.forEach(function(h,i){
@@ -6385,6 +6416,7 @@ function openObjectiveSheet(){
     '<div class="osRow"><b>King shield:</b> '+escHtml(shieldLine())+'</div>'+
     '<div class="osRow"><b>Next:</b> '+escHtml(next)+'</div>'+
     (o.secondary?'<div class="osRow"><b>Also:</b> '+escHtml(o.secondary.title)+'</div>':'')+
+    questSheetHtml()+
     '<div class="osRow">Districts '+districtsCaptured+'/'+districts.length+
     (typeof DEF!=='undefined'&&DEF?' · Marble '+Math.floor(DEF.res.marble)+' · Timber '+Math.floor(DEF.res.timber)+' · Tribute '+Math.floor(DEF.res.tribute):'')+
     ' · '+Math.floor(xp)+' gold (promotion '+xpNeed+') · '+fmtTime(runTime)+' · Seed '+worldSeedCode+'</div>'+
@@ -6876,6 +6908,7 @@ function update(dt){
   c4Update(dt);
   defUpdate(dt);
   if(typeof harvestTick==='function')harvestTick(dt);
+  questTick(dt);
   rebuildSpatial();
   updateStructures(dt);
   allies.forEach(function(a){
@@ -7315,7 +7348,7 @@ function drawSlashTrail(vx,vy){
     ctx.save();ctx.translate(t.x-vx,t.y-vy-16);ctx.rotate(t.dir);
     for(var gi=0;gi<3;gi++){ /* three ghost arcs trailing the swing */
       var ga=base*(1-gi*.32),gr=t.range*(.92-gi*.13),goff=-gi*.16;
-      ctx.strokeStyle=gi===0?'rgba(255,240,200,'+ga+')':'rgba(232,193,90,'+(ga*.75)+')';
+      ctx.strokeStyle='rgba('+(t.colorRgb||'255,240,200')+','+(gi===0?ga:ga*.75)+')';
       ctx.lineWidth=gi===0?5:9-gi*2;
       ctx.beginPath();ctx.arc(0,0,gr,-t.arc/2+goff,t.arc/2+goff);ctx.stroke();
     }
@@ -9340,33 +9373,34 @@ function drawTelegraph(e,vx,vy){
   ctx.restore();
 }
 function drawSlash(vx,vy){
+  var _wpn=curWeapon(),_wr=P.range+_wpn.rangeAdd,_wa=P.arc*_wpn.arcMul,_wc=_wpn.rgb;
   if(P.slashWindup){ /* intended arc fills during the startup windup */
     var wk=1-clamp(P.slashWindup.t/P.slashWindup.total,0,1);
     ctx.save();ctx.translate(P.x-vx,P.y-vy-16);ctx.rotate(P.slashWindup.dir);
-    ctx.fillStyle='rgba(255,240,200,'+(.05+.13*wk)+')';
-    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,P.range,-P.arc/2,P.arc/2);ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba('+_wc+','+(.05+.13*wk)+')';
+    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,_wr,-_wa/2,_wa/2);ctx.closePath();ctx.fill();
     ctx.strokeStyle='rgba(255,243,196,'+(.25+.55*wk)+')';ctx.lineWidth=2.4;
-    ctx.beginPath();ctx.arc(0,0,P.range*.94,-P.arc/2,-P.arc/2+P.arc*wk);ctx.stroke();
+    ctx.beginPath();ctx.arc(0,0,_wr*.94,-_wa/2,-_wa/2+_wa*wk);ctx.stroke();
     ctx.restore();
   }
   if(P.slashAnim<=0)return;
   var k=1-P.slashAnim/.18;
   var x=P.x-vx,y=P.y-vy-16;
   ctx.save();ctx.translate(x,y);ctx.rotate(P.slashDir);
-  var sweep=P.arc;
+  var sweep=_wa;
   var a0=-sweep/2+sweep*k,a1=a0+sweep*.55;
-  var g=ctx.createRadialGradient(0,0,P.range*.25,0,0,P.range);
+  var g=ctx.createRadialGradient(0,0,_wr*.25,0,0,_wr);
   g.addColorStop(0,'rgba(255,250,230,0)');
-  g.addColorStop(.7,'rgba(255,240,200,'+(.75*(1-k))+')');
-  g.addColorStop(1,'rgba(232,193,90,0)');
+  g.addColorStop(.7,'rgba('+_wc+','+(.75*(1-k))+')');
+  g.addColorStop(1,'rgba('+_wc+',0)');
   ctx.fillStyle=g;
-  ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,P.range,a0,a1);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,_wr,a0,a1);ctx.closePath();ctx.fill();
   ctx.strokeStyle='rgba(255,252,240,'+(.9*(1-k))+')';ctx.lineWidth=3.5;
-  ctx.beginPath();ctx.arc(0,0,P.range*.92,a0,a1);ctx.stroke();
+  ctx.beginPath();ctx.arc(0,0,_wr*.92,a0,a1);ctx.stroke();
   /* blade glint flash at slash apex */
   var apex=Math.sin(clamp(k,0,1)*Math.PI);
   if(apex>.55){
-    var am=(a0+a1)/2,ax2=Math.cos(am)*P.range*.92,ay2=Math.sin(am)*P.range*.92,gs2=16*apex;
+    var am=(a0+a1)/2,ax2=Math.cos(am)*_wr*.92,ay2=Math.sin(am)*_wr*.92,gs2=16*apex;
     ctx.save();ctx.globalAlpha=apex;ctx.strokeStyle='#fff3c4';ctx.lineWidth=2.6;ctx.lineCap='round';
     ctx.beginPath();ctx.moveTo(ax2-gs2,ay2);ctx.lineTo(ax2+gs2,ay2);
     ctx.moveTo(ax2,ay2-gs2);ctx.lineTo(ax2,ay2+gs2);ctx.stroke();
@@ -9457,7 +9491,7 @@ function drawHUD(){
   var small=VW<640;
   var chipRows=ownedBuildChips().length?Math.ceil(ownedBuildChips().length/(small?2:3)):0;
   ctx.fillStyle='rgba(8,12,7,.84)'; /* high-contrast panel over checkerboard */
-  ctx.beginPath();ctx.roundRect(6,6,small?222:264,(small?252:262)+chipRows*24,10);ctx.fill();
+  ctx.beginPath();ctx.roundRect(6,6,small?222:264,(small?252:262)+92+chipRows*24,10);ctx.fill();
   ctx.strokeStyle='rgba(232,193,90,.55)';ctx.lineWidth=1.6;ctx.stroke();
   // health + promotion
   var hudTitle=CLASSES[P.cls].glyph+' '+playerDisplayName()+' · '+sectorName(P.x,P.y);
@@ -9493,8 +9527,17 @@ function drawHUD(){
     ctx.fillStyle='#d8c690';
     ctx.fillText('\u2192 '+(_o.target.label||'target')+' · '+Math.max(1,_d)+' squares',14,132+Math.min(2,_lines.length)*17);
   }
+  if(typeof QST!=='undefined'&&QST){
+    ctx.font='800 12.5px Manrope,system-ui,sans-serif';ctx.fillStyle='#ffe9a8';
+    ctx.fillText(fitText(questLineText(QST.main,'♗ QUEST'),small?196:236),14,188);
+    ctx.font='600 12px Manrope,system-ui,sans-serif';ctx.fillStyle='#d8c690';
+    ctx.fillText(fitText(questLineText(QST.side,'Side'),small?196:236),14,206);
+    var _w=curWeapon(),_ws=weaponStats(_w);
+    ctx.fillStyle=_w.color;
+    ctx.fillText(fitText('⚔ '+_w.name+' · DMG '+_ws.dmg+' · DPS '+_ws.dps,small?196:236),14,224);
+  }
   drawTeamPanel(small);
-  drawBuildChips(14,(small?252:262)+8,small?200:244); /* owned schools + duos */
+  drawBuildChips(14,(small?252:262)+100,small?200:244); /* owned schools + duos */
   var hudStackY=28; /* boss/castle bars stack at top-centre; objective lives in the panel */
   // boss bar
   var boss=null;
@@ -9881,7 +9924,7 @@ function drawHUDPhone(){
   var obj=objectiveNow();
   var trH=land?40:42,trX=sf.l+8,trY=barY+barH+4;
   var trW=land?Math.min(312,VW-160):VW-trX-104-sf.r; /* portrait: clear of fullscreen toggle + minimap */
-  hudHits.pill={x:trX,y:trY-3,w:trW,h:48}; /* 48px tap floor, 42px visual */
+  hudHits.pill={x:trX,y:trY-3,w:trW,h:trH+36}; /* tracker + quest pill tap opens the sheet */
   hudHits.bishop={x:trX,y:trY-3,w:48,h:48};
   var urgent=obj.urgency==='urgent';
   var pulse=performance.now()-_objPulseT<600;
@@ -9926,6 +9969,17 @@ function drawHUDPhone(){
     ctx.restore();
     ctx.font='800 12px Manrope,system-ui,sans-serif';ctx.fillStyle='#f7ecd0';ctx.textAlign='center';
     ctx.fillText(squares+'',ax2,ay2+20);ctx.textAlign='left';
+  }
+  if(typeof QST!=='undefined'&&QST){
+    var qy=trY+trH+4,qh=25;
+    ctx.fillStyle='rgba(8,12,7,'+(combat?.26:.34)+')';
+    ctx.beginPath();ctx.roundRect(trX,qy,trW,qh,9);ctx.fill();
+    ctx.strokeStyle='rgba(232,193,90,.55)';ctx.lineWidth=1.1;ctx.stroke();
+    ctx.font='700 12px Manrope,system-ui,sans-serif';ctx.fillStyle='#ffe9a8';ctx.textAlign='left';
+    var qtxt=questLineText(QST.main,'♗')+(QST.side?' · Side '+questProgress(QST.side)+'/'+QST.side.need:'');
+    ctx.fillText(fitText(qtxt,trW-34),trX+10,qy+17);
+    ctx.fillStyle=curWeapon().color;
+    ctx.beginPath();ctx.arc(trX+trW-14,qy+qh/2,5,0,Math.PI*2);ctx.fill();
   }
   /* --- minimap: below the 48px pause button, clear of tracker + landscape rail --- */
   var ms=56,mx=VW-ms-8-sf.r-((land&&typeof DEF!=='undefined'&&DEF&&DEF.buildMode)?208:0),my=sf.t+52;
@@ -10210,6 +10264,7 @@ function draw(){
     ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+14,14,6,0,0,Math.PI*2);ctx.fill();
     drawHeartIcon(x,y,13,'#e5484d');
   });
+  questDrawWorld(vx,vy);
   drawSlashTrail(vx,vy); /* telegraphs drawn once, sharp, in the post-HUD pass */
   // entities sorted by y (pooled entries, squared-distance culling)
   var ents=_entsScratch;ents.length=0;
@@ -10522,7 +10577,7 @@ function draw(){
       drawTutMarker(vx,vy);
       drawNameplates(vx,vy); /* sharp, above world, below HUD chrome */
       ctx.setTransform(HUDDPR,0,0,HUDDPR,0,0);
-      drawScreenFx();drawHUD();drawBossCard();
+      drawScreenFx();drawHUD();questDrawHUD();drawBossCard();
     }
     ctx=worldCtx;
   }
@@ -12526,6 +12581,7 @@ function defPlace(kind,gx,gy,opts){
   structures.push(s);
   if(d.block)obstacles.push({x:s.x,y:s.y+8,r:d.r*.82,struct:s});
   navDirty=true;DEF.built++;
+  if(s.team==='white'){questBump('build',1);if(kind==='banner')questBump('bannerPlant',1);checkQuests();}
   burst(s.x,s.y-10,18,'#d8c690',190,.5,4);
   if(s.team==='white'&&!opts.quiet){
     floater(s.x,s.y-78,kind==='banner'?'Forward Banner planted — claiming land… stand by it to channel faster':d.name+(s.building?' — foundation laid':' raised'),'#ffe9a8',true);
@@ -12835,6 +12891,7 @@ function defConstruction(dt){
         burst(s.x,s.y-30,30,'#ffe9a8',260,.7,5);
         if(s.defKind==='banner'){
           floater(s.x,s.y-88,'LAND CLAIMED — build inside the gold ring','#9fe8a8',true);
+          questEvent('bannerClaim',1);
           particles.push({ring:true,x:s.x,y:s.y,r:60,maxR:480,t:0,life:1,color:'#9fe8a8'});
           if(typeof sayAdvisor==='function')sayAdvisor('<b>Land claimed.</b> '+(PHONE?'Tap the hammer':'Press <b>B</b>')+' and build inside the gold ring — walls first, then a tower. Guard the banner: if it falls, the claim falls with it.','good','banner_claimed',25,true);
         }else floater(s.x,s.y-88,s.name+' complete','#9fe8a8',true);
@@ -13230,7 +13287,7 @@ function defAssaultTick(dt){
   if(navDirty&&DEF.flowT<=0){DEF.flowT=2;defFlowField(a.target.x,a.target.y);}
 }
 function defAssaultRepelled(a){
-  DEF.repelled++;DEF.adapt.walls++;gainXP(40);floater(P.x,P.y-90,'+40 gold assault repelled','#ffd76a',true);
+  DEF.repelled++;questEvent('assault',1);DEF.adapt.walls++;gainXP(40);floater(P.x,P.y-90,'+40 gold assault repelled','#ffd76a',true);
   DEF.counterpushT=45;
   defGain('tribute',35+15*a.idx,P.x,P.y);defGain('marble',20+8*a.idx);defGain('timber',20);
   showBanner(a.name.toUpperCase()+' REPELLED','Salvage banked · counterpush window 45s · their creeps weakened');
@@ -14558,6 +14615,7 @@ window.addEventListener('keydown',function(ev){
   if(k==='enter'&&state==='playing'){chatInit();chatOpen(true);return;}
   if(k==='g'&&state==='playing'){requestPromotion();return;}
   if(k==='o'&&state==='playing'){openObjectiveSheet();return;}
+  if(k==='e'&&state==='playing'&&typeof questInteract==='function'&&questInteract())return;
   if((k==='+'||k==='=')&&state==='playing'){customZoom=clamp(customZoom*1.06,.82,1.22);saveSettings();syncSettingsUI();return;}
   if(k==='-'&&state==='playing'){customZoom=clamp(customZoom/1.06,.82,1.22);saveSettings();syncSettingsUI();return;}
   if(k==='0'&&state==='playing'){customZoom=1;saveSettings();syncSettingsUI();return;}
@@ -15847,6 +15905,705 @@ function syncAccordions(){
 })();
 newRun(selClass); // living board behind the menu
 var last=performance.now(),lastRender=0,nextDue=0,_idleChrome=false;
+/* ================= QUESTS + WEAPON LOOT + OBJECTIVE ARROW =================
+   Bishop quest chain (harvest -> claim -> district -> build -> bridge ->
+   defend -> elite -> Queen -> towers -> King) plus a rotating side quest.
+   Weapons drop from enemies / elites / chests / quest rewards, equip by
+   pickup card (E or tap Take), swap drops the old weapon, and the equipped
+   weapon changes slash damage / speed / range / arc / knockback / trail
+   colour / effects for the whole run. The edge arrow always points at
+   the current objective: tutorial > urgent defence > quest > campaign. */
+var QST=null,lootDrops=[],lootChests=[],_lootCardKey='',_weaponSeq=1;
+var WEAPON_TYPES={
+  sword:{label:'Sword',dmg:1.0,rate:1.0,range:0,arc:1.0,knock:1.0,
+    names:['Pawnsword','Knightblade','Rankblade','Filecutter','Decoy Edge','Crownsword','First Move']},
+  axe:{label:'Axe',dmg:1.5,rate:1.38,range:8,arc:1.18,knock:1.7,
+    names:['Rooksplitter','Castle Axe','Gatebreaker','Bastion Axe','Wallender','Siegebreaker']},
+  spear:{label:'Spear',dmg:.92,rate:.84,range:78,arc:.6,knock:.65,
+    names:['Bishop Lance','Diagonal Pike','Sniper Spear','Check Lance','Long Diagonal','Hill Pike']},
+  bow:{label:'Bow',dmg:1.05,rate:1.18,range:-26,arc:.8,knock:.5,ranged:true,
+    names:['Queenbow','Diagonal Bow','Hillshot','Long Check','Decoy Bow','Rankbow']}
+};
+var WEAPON_RARITIES=[
+  {id:'common',label:'Common',color:'#d8d2c0',rgb:'216,210,192',mul:1.0,prefix:''},
+  {id:'fine',label:'Fine',color:'#9fe8a8',rgb:'159,232,168',mul:1.14,prefix:'Keen '},
+  {id:'rare',label:'Rare',color:'#7fc4ff',rgb:'127,196,255',mul:1.30,prefix:'Gilded '},
+  {id:'epic',label:'Epic',color:'#c99aff',rgb:'201,154,255',mul:1.52,prefix:'Violet '},
+  {id:'legendary',label:'Legendary',color:'#ffd76a',rgb:'255,215,106',mul:1.85,prefix:'Checkmate '}
+];
+var WEAPON_FX={
+  burn:{label:'Burning',desc:'slashes ignite (burn stacks)'},
+  freeze:{label:'Frost',desc:'slashes chill (freeze stacks)'},
+  poison:{label:'Venom',desc:'slashes envenom (poison + slow)'},
+  bleed:{label:'Cruel',desc:'slashes open wounds (bleed)'},
+  lifesteal:{label:'Leeching',desc:'heals you for part of slash damage'},
+  crit:{label:'Deadly',desc:'chance to crit for 180% damage'}
+};
+function curWeapon(){
+  if(P&&P.weapon)return P.weapon;
+  return {id:0,type:'sword',name:'Training Sword',rarity:0,color:'#d8d2c0',rgb:'216,210,192',
+    dmgMul:1,rateMul:1,rangeAdd:0,arcMul:1,knockMul:1,fx:null,fxVal:0};
+}
+function rollWeapon(tier,forceType){
+  tier=clamp(tier||0,0,4);
+  var types=Object.keys(WEAPON_TYPES);
+  var type=forceType&&WEAPON_TYPES[forceType]?forceType:types[Math.floor(rng()*types.length)];
+  var t=WEAPON_TYPES[type],roll=rng();
+  var ri=clamp(tier+(roll<.55?0:roll<.82?1:roll<.95?2:3),0,4);
+  if(tier>=4)ri=4;
+  var rar=WEAPON_RARITIES[ri];
+  var prog=1+Math.min(.35,(typeof runTime==='number'?runTime:0)/2400);
+  var w={id:_weaponSeq++,type:type,rarity:ri,color:rar.color,rgb:rar.rgb,
+    name:rar.prefix+t.names[Math.floor(rng()*t.names.length)],
+    dmgMul:Math.round(t.dmg*rar.mul*(0.94+rng()*.12)*prog*100)/100,
+    rateMul:Math.round(t.rate*(1-ri*.02)*(0.97+rng()*.06)*100)/100,
+    rangeAdd:t.range+ri*4,arcMul:Math.round(t.arc*(1+ri*.03)*100)/100,
+    knockMul:Math.round(t.knock*(1+ri*.08)*100)/100,fx:null,fxVal:0};
+  if(ri===4&&rng()<.5)w.name+=' of the Second Crown';
+  if(ri>=1){
+    var fxs=Object.keys(WEAPON_FX);
+    w.fx=fxs[Math.floor(rng()*fxs.length)];
+    w.fxVal=w.fx==='lifesteal'?4+ri*2:w.fx==='crit'?10+ri*5:(ri>=3&&rng()<.5?2:1);
+  }
+  return w;
+}
+function startingWeapon(cls){
+  var byClass={queen:['sword',"Decoy's Edge"],knight:['axe','Knight Axe'],
+    bishop:['spear','Bishop Lance'],rook:['axe','Rook Axe']};
+  var pick=byClass[cls]||byClass.queen,t=WEAPON_TYPES[pick[0]];
+  return {id:_weaponSeq++,type:pick[0],name:pick[1],rarity:0,color:'#d8d2c0',rgb:'216,210,192',
+    dmgMul:t.dmg,rateMul:t.rate,rangeAdd:t.range,arcMul:t.arc,knockMul:t.knock,fx:null,fxVal:0};
+}
+function weaponStats(w){
+  var baseDmg=P?P.dmg:24,baseRate=P?P.rate:.345,baseRange=P?P.range:118;
+  var dmg=Math.round(baseDmg*w.dmgMul);
+  return {dmg:dmg,spd:Math.round(100/w.rateMul),rng:Math.round(baseRange+w.rangeAdd),
+    dps:Math.round(dmg/(baseRate*w.rateMul))};
+}
+function weaponFxText(w){
+  if(!w.fx)return 'No effect';
+  var f=WEAPON_FX[w.fx];
+  if(w.fx==='lifesteal')return f.label+': heal '+w.fxVal+'% of slash damage';
+  if(w.fx==='crit')return f.label+': '+w.fxVal+'% crit chance (180%)';
+  return f.label+': '+f.desc+(w.fxVal>1?' x'+w.fxVal+' stacks':'');
+}
+function equipWeapon(w,quiet){
+  if(!P||!w)return;
+  P.weapon=w;if(QST)QST.equipped=w;
+  var btn=dom('btnAtk');if(btn)btn.style.borderColor=w.color;
+  _lootCardKey='';
+  if(!quiet){
+    floater(P.x,P.y-92,'Equipped: '+w.name,w.color,true);
+    burst(P.x,P.y-24,20,w.color,220,.6,4);
+    particles.push({ring:true,x:P.x,y:P.y,r:14,maxR:110,t:0,life:.45,color:w.color});
+    if(typeof sfx!=='undefined'&&sfx.promo)sfx.promo();
+    buzz(18);
+  }
+}
+function dropWeapon(x,y,w,from){
+  if(!w)return null;
+  if(lootDrops.length>28){
+    var idx=lootDrops.findIndex(function(d){return d.from!=='quest';});
+    lootDrops.splice(idx>=0?idx:0,1);
+  }
+  var d={id:_weaponSeq++,x:clamp(x,70,WORLD-70),y:clamp(y,70,WORLD-70),w:w,t:0,
+    ttl:from==='quest'?240:from==='swap'?60:95,seed:rng()*10,from:from||'loot'};
+  lootDrops.push(d);
+  burst(d.x,d.y-16,16,w.color,200,.55,4);
+  if(P&&dist(d.x,d.y,P.x,P.y)<1050)
+    floater(d.x,d.y-64,WEAPON_RARITIES[w.rarity].label+' '+WEAPON_TYPES[w.type].label+': '+w.name,w.color,w.rarity>=2);
+  return d;
+}
+function lootOnKill(e,byPlayer,byHero){
+  if(!QST||!P||e.camp===777||e.camp===778)return;
+  if(e.type==='king'){dropWeapon(e.x,e.y,rollWeapon(4),'boss');return;}
+  if(e.type==='queen'&&e.role==='boss'){dropWeapon(e.x,e.y,rollWeapon(3),'boss');return;}
+  if(e.role==='titan'){dropWeapon(e.x,e.y,rollWeapon(3),'boss');return;}
+  var chance=0,tier=0;
+  if(e.affix){chance=1;tier=2;}
+  else if(e.role==='creep'){chance=.015;tier=0;}
+  else if(e.type==='pawn'){chance=.06;tier=0;}
+  else if(e.type==='knight'||e.type==='bishop'||e.type==='rook'){chance=.22;tier=1;}
+  if(chance&&rng()<chance)dropWeapon(e.x+(rng()*50-25),e.y+(rng()*36-18),rollWeapon(tier),'loot');
+}
+function applyWeaponFx(e,amount,fx,fxVal){
+  if(!e||e.dead||!fx)return;
+  if(fx==='burn'||fx==='freeze'||fx==='poison'||fx==='bleed'){
+    if(typeof applyStatus==='function')applyStatus(e,fx,fxVal||1);
+  }else if(fx==='lifesteal'&&P&&!P.dead&&amount>0){
+    var heal=Math.min(P.maxHp-P.hp,amount*(fxVal||6)/100);
+    if(heal>.2){P.hp+=heal;
+      if(rng()<.35)particles.push({x:P.x+(rng()*36-18),y:P.y-30,vx:0,vy:-46,t:0,life:.6,color:'#9fe8a8',size:3.6});}
+  }
+}
+/* ---------- quest definitions ---------- */
+function questChainDefs(){return [
+  {id:'q_harvest',kind:'harvest',need:60,title:'Stock the castle',
+   desc:'Slash trees for Timber, rocks for Marble, village buildings for all three — gather 60 resources.',
+   reward:{gold:40,timber:30,weapon:0}},
+  {id:'q_banner',kind:'bannerClaim',need:1,title:'Claim new ground',
+   desc:'Plant a Forward Banner in unclaimed land (Build, Support tab) and defend it until the gold ring spreads.',
+   reward:{gold:50,tribute:25}},
+  {id:'q_district',kind:'district',need:1,title:'Take a district',
+   desc:'Clear a camp with your heroes and capture a district for its buff, income and claimed ground.',
+   reward:{gold:70,weapon:1}},
+  {id:'q_build',kind:'build',need:3,title:'Raise the defenses',
+   desc:'Build 3 structures on claimed (gold) ground — walls, towers or traps.',
+   reward:{gold:60,marble:40,timber:40}},
+  {id:'q_bridge',kind:'bridgeKill',need:5,title:'Hold a bridge',
+   desc:'The river is bridge-only. Kill 5 black pieces near a bridge crossing.',
+   reward:{gold:80,weapon:1}},
+  {id:'q_defend',kind:'defendKill',need:8,title:'Hold the banner',
+   desc:'Kill 8 attackers near your banner or castle — or repel a full assault.',
+   reward:{gold:100,tribute:40}},
+  {id:'q_elite',kind:'elite',need:1,title:'Break an elite',
+   desc:'Hunt a named elite — the ones with the coloured affix aura — and bring it down.',
+   reward:{gold:120,weapon:2}},
+  {id:'q_queen',kind:'queen',need:1,title:'Kill the Black Queen',
+   desc:'She holds the sniper hill. Break her guard and watch the diagonals.',
+   reward:{gold:160,weapon:3}},
+  {id:'q_towers',kind:'guardTower',need:2,title:'Drop the guard towers',
+   desc:'Both castle guard towers shield the King. Push with a wave and bring them down.',
+   reward:{gold:160,marble:60,weapon:2}},
+  {id:'q_king',kind:'king',need:1,title:'Checkmate',
+   desc:'The shield is broken. Corner the Black King at h8 and finish the story.',
+   reward:{gold:300,weapon:4}}
+];}
+function sideQuestPool(){
+  var scale=1+(QST?QST.sideDone:0)*.15;
+  function n(v){return Math.max(1,Math.round(v*scale));}
+  var pool=[
+    {id:'s_timber',kind:'harvest_timber',need:n(50),title:'Timber for the walls',desc:'Slash trees and gather Timber.',reward:{gold:55,marble:25}},
+    {id:'s_marble',kind:'harvest_marble',need:n(50),title:'Marble for the towers',desc:'Slash rocks and enemy stonework for Marble.',reward:{gold:55,timber:25}},
+    {id:'s_tribute',kind:'harvest_tribute',need:n(40),title:'Collect tribute',desc:'Raid village buildings and captures for Tribute.',reward:{gold:65}},
+    {id:'s_majors',kind:'major',need:n(6),title:'Break their majors',desc:'Capture knights, bishops and rooks.',reward:{gold:80,tribute:20}},
+    {id:'s_pawns',kind:'pawnKill',need:n(15),title:'Thin the pawn wave',desc:'Capture pawns and lane creeps.',reward:{gold:60}},
+    {id:'s_build',kind:'build',need:n(4),title:'Fortify the claim',desc:'Build structures on claimed ground.',reward:{gold:60,marble:30,timber:30}},
+    {id:'s_bridge',kind:'bridgeKill',need:n(6),title:'Bridge toll',desc:'Kill black pieces near a bridge.',reward:{gold:85}},
+    {id:'s_defend',kind:'defendKill',need:n(8),title:'Guard the ground',desc:'Kill attackers near your banner or castle.',reward:{gold:90,tribute:25}},
+    {id:'s_struct',kind:'struct',need:1,title:'Raze their stonework',desc:'Destroy a black tower, barracks or banner.',reward:{gold:90,marble:35}},
+    {id:'s_banner',kind:'bannerClaim',need:1,title:'Claim more land',desc:'Plant another Forward Banner and let the ring spread.',reward:{gold:70,tribute:20}}
+  ];
+  if(districts.some(function(d){return !d.captured;}))
+    pool.push({id:'s_district',kind:'district',need:1,title:'Another district',desc:'Capture another district camp.',reward:{gold:90,weapon:1}});
+  if(lootChests.some(function(c){return !c.opened;}))
+    pool.push({id:'s_chest',kind:'chest',need:1,title:'Open a war chest',desc:'Find a chest in the kingdom and open it.',reward:{gold:70}});
+  if(enemies.some(function(e){return e.affix&&!e.dead;}))
+    pool.push({id:'s_elite',kind:'elite',need:1,title:'Elite bounty',desc:'Bring down a named elite.',reward:{gold:110,weapon:2}});
+  return pool;
+}
+function questReset(cls){
+  if(typeof WEAPON_TYPES==='undefined'||!WEAPON_TYPES){QST=null;return;}
+  lootDrops=[];lootChests=[];_lootCardKey='';
+  QST={chain:questChainDefs(),chainIdx:0,main:null,side:null,sideDone:0,sideTimer:22,
+    counts:{},fanfare:[],prompt:null,announcedMain:false,checking:false,
+    targetCache:{t:0,main:null,side:null},equipped:null,completed:0};
+  ['harvest','harvest_timber','harvest_marble','harvest_tribute','bannerClaim','district',
+   'build','bridgeKill','defendKill','elite','queen','guardTower','king','major','pawnKill',
+   'struct','blackBanner','chest','assault'].forEach(function(k){QST.counts[k]=0;});
+  if(P)equipWeapon(startingWeapon(cls||P.cls),true);
+  /* war chests: districts, bridges, the Queen's hill */
+  var sorted=districts.slice().sort(function(a,b){
+    return dist(a.x,a.y,WHITE.x,WHITE.y)-dist(b.x,b.y,WHITE.x,WHITE.y);});
+  for(var i=0;i<sorted.length&&lootChests.length<6;i+=3){
+    var d=sorted[i],cx=d.x+190,cy=d.y+150;
+    if(typeof riverDist==='function'&&riverDist(cx,cy)<130){cx=d.x-190;cy=d.y-150;}
+    lootChests.push({x:cx,y:cy,opened:false,seed:rng()*10,
+      tier:1+(dist(cx,cy,WHITE.x,WHITE.y)>4200?1:0)});
+  }
+  [3,7,11].forEach(function(bi){
+    var b=BRIDGES[bi];
+    lootChests.push({x:b[0]+150,y:b[1]+150,opened:false,seed:rng()*10,tier:2});
+  });
+  lootChests.push({x:QUEEN_HOME.x+260,y:QUEEN_HOME.y+210,opened:false,seed:rng()*10,tier:3});
+  activateQuest(QST.chain[0],true);
+  hideLootCard();
+}
+function claimedBannerCount(){
+  var n=0;structures.forEach(function(s){
+    if(s.alive&&s.defKind==='banner'&&s.team==='white'&&!s.building)n++;});
+  return n;
+}
+function activateQuest(q,isMain){
+  if(!QST||!q)return;
+  q.prog=0;q.base=QST.counts[q.kind]||0;
+  /* credit work already done toward campaign milestones */
+  if(q.kind==='bannerClaim'&&claimedBannerCount()>0)q.base-=1;
+  if(q.kind==='queen'&&queenDead)q.base-=1;
+  if(q.kind==='king'&&kingDead)q.base-=1;
+  if(q.kind==='guardTower')q.base-=(2-guardTowersAlive());
+  if(q.kind==='district'&&districts.length&&districts.every(function(d){return d.captured;}))q.base-=1;
+  if(isMain){QST.main=q;QST.announcedMain=false;}
+  else QST.side=q;
+  QST.targetCache.t=0;
+}
+function questProgress(q){
+  if(!q||!QST)return 0;
+  return clamp((QST.counts[q.kind]||0)-q.base,0,q.need);
+}
+function rewardText(r){
+  var p=[];
+  if(r.gold)p.push('+'+r.gold+' gold');
+  if(r.marble)p.push('+'+r.marble+' Marble');
+  if(r.timber)p.push('+'+r.timber+' Timber');
+  if(r.tribute)p.push('+'+r.tribute+' Tribute');
+  if(r.weapon!==undefined)p.push(WEAPON_RARITIES[clamp(r.weapon,0,4)].label+' weapon');
+  return p.join(' · ');
+}
+function announceQuest(q,isMain){
+  if(!q||state!=='playing')return;
+  floater(P.x,P.y-110,(isMain?'New quest: ':'Side quest: ')+q.title,'#ffe9a8',true);
+  if(typeof sayAdvisor==='function')
+    sayAdvisor('<b>'+(isMain?'Quest':'Side quest')+': '+escHtml(q.title)+'.</b> '+escHtml(q.desc)+
+      ' Reward: <b>'+escHtml(rewardText(q.reward))+'</b>. Follow the gold arrow.',
+      'info','quest_'+q.id+'_'+QST.completed,4,isMain);
+  if(typeof sfx!=='undefined'&&sfx.objective)sfx.objective();
+}
+function completeQuest(q,isMain){
+  QST.completed++;
+  var r=q.reward||{};
+  if(r.gold)gainXP(r.gold);
+  if(typeof DEF!=='undefined'&&DEF){
+    if(r.marble)defGain('marble',r.marble);
+    if(r.timber)defGain('timber',r.timber);
+    if(r.tribute)defGain('tribute',r.tribute);
+  }
+  score+=isMain?250:100;
+  QST.fanfare.push({title:q.title,sub:rewardText(r),t:0,main:isMain});
+  burst(P.x,P.y-26,42,'#ffd76a',320,.9,5);
+  particles.push({ring:true,x:P.x,y:P.y,r:18,maxR:190,t:0,life:.7,color:'#ffd76a'});
+  floater(P.x,P.y-118,'QUEST COMPLETE — '+q.title,'#ffd76a',true);
+  if(r.weapon!==undefined)
+    dropWeapon(P.x+78,P.y+44,rollWeapon(r.weapon),'quest');
+  if(typeof sfx!=='undefined'&&sfx.promo)sfx.promo();
+  buzz([25,45,25]);
+  if(typeof sayAdvisor==='function')
+    sayAdvisor('<b>Quest complete: '+escHtml(q.title)+'.</b> '+escHtml(rewardText(r))+
+      (r.weapon!==undefined?' — the weapon is at your feet, compare it and take it if it beats yours.':'.'),
+      'good','quest_done_'+q.id+'_'+QST.completed,4,true);
+  if(isMain){
+    QST.chainIdx++;
+    QST.main=null;
+    if(QST.chainIdx<QST.chain.length){
+      activateQuest(QST.chain[QST.chainIdx],true);
+      announceQuest(QST.main,true);
+    }else if(typeof sayAdvisor==='function')
+      sayAdvisor('<b>Every quest on my list is done, sire.</b> Side bounties will keep coming — the board is yours.',
+        'good','quest_chain_done',10,true);
+  }else{
+    QST.sideDone++;QST.side=null;QST.sideTimer=25;
+  }
+  QST.targetCache.t=0;
+}
+function checkQuests(){
+  if(!QST||!P||QST.checking||state!=='playing')return;
+  QST.checking=true;
+  for(var guard=0;guard<12;guard++){
+    var did=false;
+    if(QST.main&&questProgress(QST.main)>=QST.main.need){completeQuest(QST.main,true);did=true;}
+    if(QST.side&&questProgress(QST.side)>=QST.side.need){completeQuest(QST.side,false);did=true;}
+    if(!did)break;
+  }
+  QST.checking=false;
+}
+function questBump(kind,amt){
+  if(!QST)return;
+  QST.counts[kind]=(QST.counts[kind]||0)+(amt===undefined?1:amt);
+}
+function questEvent(kind,amt){
+  if(!QST)return;
+  if(kind==='assault'){questBump('assault',1);questBump('defendKill',8);}
+  else questBump(kind,amt);
+  checkQuests();
+}
+function questOnKill(e,attacker,byPlayer){
+  if(!QST||!P||e.camp===777||e.camp===778)return;
+  var near=byPlayer||dist(e.x,e.y,P.x,P.y)<1600;
+  if(e.type==='queen'&&e.role==='boss')questBump('queen',1);
+  if(e.type==='king')questBump('king',1);
+  if(near){
+    if(e.type==='pawn'||e.role==='creep')questBump('pawnKill',1);
+    if(e.type==='knight'||e.type==='bishop'||e.type==='rook')questBump('major',1);
+    if(e.affix)questBump('elite',1);
+    var b=nearestBridge(e.x,e.y);
+    if(dist(e.x,e.y,b[0],b[1])<500)questBump('bridgeKill',1);
+    var nearHome=dist(e.x,e.y,WHITE.x,WHITE.y)<720;
+    if(!nearHome)structures.forEach(function(s){
+      if(s.alive&&s.defKind==='banner'&&s.team==='white'&&dist(e.x,e.y,s.x,s.y)<560)nearHome=true;});
+    if(nearHome)questBump('defendKill',1);
+  }
+  checkQuests();
+}
+function questOnStructDown(s,attacker){
+  if(!QST||s.team!=='black')return;
+  if(!(attacker===P||(attacker&&attacker.team==='white')))return;
+  questBump('struct',1);
+  if(s.defKind==='banner')questBump('blackBanner',1);
+  if(s.guard||s.kind==='guard')questBump('guardTower',1);
+  checkQuests();
+}
+function assignSideQuest(){
+  if(!QST||QST.side||state!=='playing')return;
+  var pool=sideQuestPool().filter(function(q){
+    return !QST.main||q.kind!==QST.main.kind;});
+  if(!pool.length){QST.sideTimer=30;return;}
+  var q=pool[Math.floor(rng()*pool.length)];
+  if((QST.sideDone+1)%3===0&&q.reward.weapon===undefined)q.reward.weapon=1+(QST.sideDone>5?1:0);
+  activateQuest(q,false);
+  announceQuest(q,false);
+}
+/* ---------- quest targets + arrow ---------- */
+function nearestOf(list,filter){
+  var best=null,bd=1e18;
+  list.forEach(function(o){
+    if(filter&&!filter(o))return;
+    var d=dist(o.x,o.y,P.x,P.y);if(d<bd){bd=d;best=o;}
+  });
+  return best;
+}
+function questTargetFor(q){
+  if(!q||!P)return null;
+  var o=null;
+  switch(q.kind){
+    case 'harvest':case 'harvest_timber':
+      o=nearestOf(decor,function(d){return d.kind==='tree'&&!d.fallen;});
+      return o?{x:o.x,y:o.y,label:'Trees — Timber'}:null;
+    case 'harvest_marble':
+      o=nearestOf(decor,function(d){return d.kind==='rock'&&!d.fallen;});
+      return o?{x:o.x,y:o.y,label:'Rocks — Marble'}:null;
+    case 'harvest_tribute':
+      o=nearestOf(buildings,function(b){return !b.fallen&&HARV_BUILDING_LOOT[b.kind];});
+      return o?{x:o.x,y:o.y,label:'Village — Tribute'}:null;
+    case 'bannerClaim':{
+      o=nearestOf(districts,function(d){return !d.captured;});
+      if(o)return{x:o.x,y:o.y,label:'Unclaimed ground'};
+      var mp=lanePoint(1,.35,0);return{x:mp.x,y:mp.y,label:'Unclaimed ground'};}
+    case 'district':
+      o=nearestOf(districts,function(d){return !d.captured;});
+      return o?{x:o.x,y:o.y,label:o.name+' '+o.sectorName}:null;
+    case 'build':{
+      o=nearestOf(structures,function(s){return s.alive&&s.defKind==='banner'&&s.team==='white';});
+      if(o)return{x:o.x,y:o.y,label:'Your banner'};
+      o=nearestOf(districts,function(d){return d.captured;});
+      return o?{x:o.x,y:o.y,label:o.name+' (claimed)'}:{x:WHITE.x,y:WHITE.y,label:'White Castle'};}
+    case 'bridgeKill':{
+      var b=nearestBridge(P.x,P.y);return{x:b[0],y:b[1],label:'Bridge'};}
+    case 'defendKill':{
+      o=nearestOf(structures,function(s){return s.alive&&s.defKind==='banner'&&s.team==='white';});
+      return o?{x:o.x,y:o.y,label:'Your banner'}:{x:WHITE.x,y:WHITE.y,label:'White Castle'};}
+    case 'elite':
+      o=nearestOf(enemies,function(e){return e.affix&&!e.dead;});
+      if(o)return{x:o.x,y:o.y,label:'Elite '+o.type};
+      o=nearestOf(districts,function(d){return !d.captured;});
+      return o?{x:o.x,y:o.y,label:'Elite dens — '+o.sectorName}:null;
+    case 'queen':
+      o=nearestOf(enemies,function(e){return e.type==='queen'&&e.role==='boss'&&!e.dead;});
+      return o?{x:o.x,y:o.y,label:'Black Queen'}:{x:QUEEN_HOME.x,y:QUEEN_HOME.y,label:'Black Queen'};
+    case 'guardTower':
+      o=nearestOf(structures,function(s){return s.alive&&s.team==='black'&&(s.guard||s.kind==='guard');});
+      return o?{x:o.x,y:o.y,label:o.name}:null;
+    case 'king':
+      o=nearestOf(enemies,function(e){return e.type==='king'&&!e.dead;});
+      return o?{x:o.x,y:o.y,label:'Black King'}:{x:BLACK.x,y:BLACK.y,label:'Black King'};
+    case 'struct':case 'blackBanner':
+      o=nearestOf(structures,function(s){return s.alive&&s.team==='black'&&s.kind!=='castle';});
+      return o?{x:o.x,y:o.y,label:o.name}:null;
+    case 'chest':
+      o=nearestOf(lootChests,function(c){return !c.opened;});
+      return o?{x:o.x,y:o.y,label:'War chest'}:null;
+    case 'major':
+      o=nearestOf(enemies,function(e){return !e.dead&&(e.type==='knight'||e.type==='bishop'||e.type==='rook');});
+      return o?{x:o.x,y:o.y,label:'Black '+o.type}:null;
+    case 'pawnKill':
+      o=nearestOf(enemies,function(e){return !e.dead&&(e.type==='pawn'||e.role==='creep');});
+      return o?{x:o.x,y:o.y,label:'Black pawns'}:null;
+    default:return null;
+  }
+}
+function questTargets(){
+  if(!QST)return{main:null,side:null};
+  var now=performance.now();
+  if(now-QST.targetCache.t>700){
+    QST.targetCache.t=now;
+    QST.targetCache.main=questTargetFor(QST.main);
+    QST.targetCache.side=questTargetFor(QST.side);
+  }
+  return QST.targetCache;
+}
+function arrowTarget(){
+  if(!P||P.dead||state!=='playing')return null;
+  var o=objectiveNow();
+  if(typeof TUT!=='undefined'&&TUT.active&&o.target)
+    return{x:o.target.x,y:o.target.y,label:o.target.label||o.title,urgent:false};
+  if(o.urgency==='urgent'&&o.target)
+    return{x:o.target.x,y:o.target.y,label:o.target.label||o.title,urgent:true};
+  var qt=questTargets();
+  if(qt.main)return{x:qt.main.x,y:qt.main.y,label:qt.main.label,urgent:false,quest:true};
+  if(qt.side)return{x:qt.side.x,y:qt.side.y,label:qt.side.label,urgent:false,quest:true};
+  if(o.target)return{x:o.target.x,y:o.target.y,label:o.target.label||o.title,urgent:false};
+  return null;
+}
+/* ---------- loot prompt / interact ---------- */
+function nearestLoot(){
+  if(!P||P.dead)return null;
+  var best=null,bd=155;
+  lootDrops.forEach(function(d){
+    var dd=dist(d.x,d.y,P.x,P.y);if(dd<bd){bd=dd;best={kind:'weapon',drop:d,d:dd};}});
+  lootChests.forEach(function(c){
+    if(c.opened)return;
+    var dd=dist(c.x,c.y,P.x,P.y);if(dd<Math.min(bd,135)){bd=dd;best={kind:'chest',chest:c,d:dd};}});
+  return best;
+}
+function takeDrop(d){
+  var i=lootDrops.indexOf(d);if(i<0)return;
+  lootDrops.splice(i,1);
+  var old=P.weapon;
+  equipWeapon(d.w,false);
+  if(old&&old.id!==d.w.id)dropWeapon(P.x-56,P.y+36,old,'swap');
+  _lootCardKey='';QST.prompt=null;
+}
+function openChest(c){
+  if(c.opened)return;
+  c.opened=true;
+  var gold=40+c.tier*35;
+  gainXP(gold);
+  if(typeof DEF!=='undefined'&&DEF){defGain('marble',15+c.tier*10);defGain('tribute',15+c.tier*10);}
+  floater(c.x,c.y-84,'War chest: +'+gold+' gold','#ffd76a',true);
+  burst(c.x,c.y-24,38,'#ffd76a',300,.8,5);
+  particles.push({ring:true,x:c.x,y:c.y,r:16,maxR:150,t:0,life:.55,color:'#ffd76a'});
+  dropWeapon(c.x+64,c.y+30,rollWeapon(c.tier),'chest');
+  if(typeof sfx!=='undefined'&&sfx.promo)sfx.promo();
+  buzz([20,40,20]);
+  questEvent('chest',1);
+  _lootCardKey='';if(QST)QST.prompt=null;
+}
+function questInteract(){
+  if(!QST||state!=='playing'||!P||P.dead)return false;
+  var n=QST.prompt||nearestLoot();
+  if(!n)return false;
+  if(n.kind==='weapon')takeDrop(n.drop);else openChest(n.chest);
+  return true;
+}
+function hideLootCard(){
+  var el=dom('lootCard');
+  if(el&&!el.classList.contains('hidden'))el.classList.add('hidden');
+  _lootCardKey='';
+}
+function deltaHtml(label,val,cur,unit){
+  var d=val-cur,cls=d>0?'up':d<0?'down':'same';
+  var arrow=d>0?'▲ +'+d:d<0?'▼ '+d:'—';
+  return '<div class="lootStat"><span>'+label+'</span><b>'+val+(unit||'')+'</b>'+
+    '<i class="'+cls+'">'+arrow+'</i></div>';
+}
+function updateLootCard(){
+  var el=dom('lootCard');if(!el)return;
+  var n=(state==='playing'&&QST&&!(typeof DEF!=='undefined'&&DEF&&DEF.buildMode))?QST.prompt:null;
+  if(!n){hideLootCard();return;}
+  var key=n.kind==='weapon'?('w'+n.drop.id+'_'+(P.weapon?P.weapon.id:0)):('c'+n.chest.x+'_'+n.chest.y);
+  if(key===_lootCardKey&&!el.classList.contains('hidden'))return;
+  _lootCardKey=key;
+  if(n.kind==='chest'){
+    el.style.borderColor='#e8c15a';
+    el.innerHTML='<div class="lootName" style="color:#ffd76a">War Chest</div>'+
+      '<div class="lootSub">Gold, resources and a weapon inside</div>'+
+      '<button type="button" id="lootTake">Open chest'+(PHONE?'':' (E)')+'</button>';
+  }else{
+    var w=n.drop.w,rar=WEAPON_RARITIES[w.rarity],st=weaponStats(w),cur=weaponStats(curWeapon());
+    el.style.borderColor=w.color;
+    el.innerHTML='<div class="lootName" style="color:'+w.color+'">'+escHtml(w.name)+'</div>'+
+      '<div class="lootSub">'+rar.label+' '+WEAPON_TYPES[w.type].label+
+      (WEAPON_TYPES[w.type].ranged?' · ranged shot':'')+' · equipped: '+escHtml(curWeapon().name)+'</div>'+
+      '<div class="lootStats">'+
+      deltaHtml('DMG',st.dmg,cur.dmg)+deltaHtml('SPD',st.spd,cur.spd,'%')+
+      deltaHtml('RNG',st.rng,cur.rng)+deltaHtml('DPS',st.dps,cur.dps)+'</div>'+
+      '<div class="lootFx">'+escHtml(weaponFxText(w))+'</div>'+
+      '<button type="button" id="lootTake">Take weapon'+(PHONE?'':' (E)')+' · swap drops yours</button>';
+  }
+  el.classList.remove('hidden');
+  var btn=document.getElementById('lootTake');
+  if(btn)btn.addEventListener('pointerdown',function(ev){
+    ev.preventDefault();ev.stopPropagation();audio();questInteract();});
+}
+function questTick(dt){
+  if(!QST||!P)return;
+  if(QST.main&&!QST.announcedMain&&state==='playing'&&runTime>2.5&&
+     !(typeof TUT!=='undefined'&&TUT.active)){
+    QST.announcedMain=true;announceQuest(QST.main,true);
+  }
+  if(!QST.side&&state==='playing'){
+    QST.sideTimer-=dt;
+    if(QST.sideTimer<=0&&runTime>25&&!(typeof TUT!=='undefined'&&TUT.active))assignSideQuest();
+  }
+  lootDrops=lootDrops.filter(function(d){d.t+=dt;d.ttl-=dt;return d.ttl>0;});
+  if(QST.fanfare.length){
+    QST.fanfare[0].t+=dt;
+    if(QST.fanfare[0].t>3.4)QST.fanfare.shift();
+  }
+  QST.prompt=nearestLoot();
+  updateLootCard();
+  checkQuests();
+}
+/* ---------- drawing ---------- */
+function drawWeaponIcon(x,y,type,color,scale,rot){
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot===undefined?-.7:rot);ctx.scale(scale,scale);
+  ctx.lineJoin='round';ctx.lineCap='round';
+  if(type==='axe'){
+    ctx.strokeStyle='#6d4a2a';ctx.lineWidth=5;
+    ctx.beginPath();ctx.moveTo(0,24);ctx.lineTo(0,-20);ctx.stroke();
+    ctx.fillStyle=color;ctx.strokeStyle='rgba(20,14,4,.85)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(0,-22);ctx.quadraticCurveTo(24,-20,22,-2);
+    ctx.quadraticCurveTo(12,4,0,2);ctx.closePath();ctx.fill();ctx.stroke();
+  }else if(type==='spear'){
+    ctx.strokeStyle='#6d4a2a';ctx.lineWidth=4;
+    ctx.beginPath();ctx.moveTo(0,28);ctx.lineTo(0,-16);ctx.stroke();
+    ctx.fillStyle=color;ctx.strokeStyle='rgba(20,14,4,.85)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(0,-34);ctx.lineTo(6,-14);ctx.lineTo(-6,-14);ctx.closePath();ctx.fill();ctx.stroke();
+  }else if(type==='bow'){
+    ctx.strokeStyle=color;ctx.lineWidth=4.5;
+    ctx.beginPath();ctx.moveTo(-8,-26);ctx.quadraticCurveTo(16,0,-8,26);ctx.stroke();
+    ctx.strokeStyle='rgba(247,236,208,.85)';ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.moveTo(-8,-26);ctx.lineTo(-8,26);ctx.stroke();
+    ctx.strokeStyle='#f7ecd0';ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(-14,0);ctx.lineTo(14,0);ctx.stroke();
+    ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(20,0);ctx.lineTo(11,-4);ctx.lineTo(11,4);ctx.closePath();ctx.fill();
+  }else{ /* sword */
+    ctx.fillStyle=color;ctx.strokeStyle='rgba(20,14,4,.85)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(0,-30);ctx.lineTo(5,8);ctx.lineTo(-5,8);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#8a6d2f';ctx.fillRect(-11,8,22,5);
+    ctx.fillStyle='#4a3520';ctx.fillRect(-2.5,13,5,11);
+    ctx.fillStyle='#e8c15a';ctx.beginPath();ctx.arc(0,27,4,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+}
+function questDrawWorld(vx,vy){
+  if(!QST)return;
+  lootChests.forEach(function(c){
+    var x=c.x-vx,y=c.y-vy;
+    if(x<-90||y<-110||x>VW+90||y>VH+90)return;
+    ctx.fillStyle='rgba(0,0,0,.38)';
+    ctx.beginPath();ctx.ellipse(x,y+16,30,10,0,0,Math.PI*2);ctx.fill();
+    if(!c.opened){
+      var pulse=.55+.3*Math.sin(runTime*3.4+c.seed);
+      drawGlow(x,y-8,52,'255,215,106',pulse*.55);
+    }
+    ctx.fillStyle=c.opened?'#4a3520':'#6d4a2a';
+    ctx.strokeStyle='rgba(20,12,4,.9)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.roundRect(x-24,y-6,48,26,4);ctx.fill();ctx.stroke();
+    ctx.save();ctx.translate(x-24,y-6);ctx.rotate(c.opened?-.85:0);
+    ctx.fillStyle=c.opened?'#5d4026':'#7d5636';
+    ctx.beginPath();ctx.roundRect(0,-15,48,16,7);ctx.fill();ctx.stroke();ctx.restore();
+    ctx.fillStyle='#c9a227';ctx.fillRect(x-3,y-14,6,32);
+    if(!c.opened){
+      ctx.fillStyle='#ffd76a';ctx.beginPath();ctx.arc(x,y+2,6,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#4a3208';ctx.beginPath();ctx.arc(x,y+2,2.6,0,Math.PI*2);ctx.fill();
+      if(P&&dist(c.x,c.y,P.x,P.y)<300){
+        ctx.font='bold 13px Manrope,system-ui,sans-serif';ctx.textAlign='center';
+        ctx.lineWidth=3.4;ctx.strokeStyle='rgba(0,0,0,.88)';
+        ctx.strokeText('War Chest',x,y-34);ctx.fillStyle='#ffd76a';ctx.fillText('War Chest',x,y-34);
+        ctx.textAlign='left';
+      }
+    }
+  });
+  lootDrops.forEach(function(d){
+    var x=d.x-vx,y=d.y-vy;
+    if(x<-90||y<-150||x>VW+90||y>VH+90)return;
+    var w=d.w,bob=Math.sin(runTime*3.6+d.seed)*4;
+    var alpha=d.ttl<10?(Math.floor(runTime*6)%2===0?.35:1):1;
+    ctx.save();ctx.globalAlpha=alpha;
+    var beam=ctx.createLinearGradient(0,y-104,0,y+8);
+    beam.addColorStop(0,'rgba('+w.rgb+',0)');
+    beam.addColorStop(1,'rgba('+w.rgb+','+(.16+.2*w.rarity/4)+')');
+    ctx.fillStyle=beam;ctx.fillRect(x-13,y-104,26,112);
+    drawGlow(x,y-6,40+w.rarity*7,w.rgb,.5+.12*w.rarity);
+    ctx.fillStyle='rgba(0,0,0,.35)';
+    ctx.beginPath();ctx.ellipse(x,y+15,22,7,0,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba('+w.rgb+',.8)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.ellipse(x,y+13,24+3*Math.sin(runTime*4+d.seed),8,0,0,Math.PI*2);ctx.stroke();
+    drawWeaponIcon(x,y-14+bob,w.type,w.color,1.05);
+    if(w.rarity>=2||(P&&dist(d.x,d.y,P.x,P.y)<300)){
+      ctx.font='bold 13px Manrope,system-ui,sans-serif';ctx.textAlign='center';
+      ctx.lineWidth=3.4;ctx.strokeStyle='rgba(0,0,0,.88)';
+      ctx.strokeText(w.name,x,y-58+bob);ctx.fillStyle=w.color;ctx.fillText(w.name,x,y-58+bob);
+      ctx.textAlign='left';
+    }
+    ctx.restore();
+  });
+}
+function fitText(text,maxW){
+  if(ctx.measureText(text).width<=maxW)return text;
+  while(text.length>6&&ctx.measureText(text+'…').width>maxW)text=text.slice(0,-1);
+  return text+'…';
+}
+function questLineText(q,prefix){
+  if(!q)return prefix+': —';
+  return prefix+': '+q.title+' '+questProgress(q)+'/'+q.need;
+}
+function questDrawHUD(){
+  if(!QST||!P||state!=='playing')return;
+  /* completion fanfare */
+  if(QST.fanfare.length){
+    var f=QST.fanfare[0];
+    var a=f.t<.25?f.t/.25:(f.t>2.7?clamp((3.4-f.t)/.7,0,1):1);
+    var fw=Math.min(VW-28,430),fx=(VW-fw)/2,fy=PHONE?122:104;
+    ctx.save();ctx.globalAlpha=a;
+    ctx.fillStyle='rgba(16,20,10,.92)';
+    ctx.beginPath();ctx.roundRect(fx,fy,fw,64,12);ctx.fill();
+    ctx.strokeStyle='#ffd76a';ctx.lineWidth=2;ctx.stroke();
+    ctx.textAlign='center';
+    ctx.font='800 11px Manrope,system-ui,sans-serif';ctx.fillStyle='#cbbd8f';
+    ctx.fillText(f.main?'♗ QUEST COMPLETE':'SIDE QUEST COMPLETE',VW/2,fy+19);
+    ctx.font='800 17px Cinzel,Georgia,serif';ctx.fillStyle='#ffe9a8';
+    ctx.fillText(fitText(f.title,fw-24),VW/2,fy+40);
+    ctx.font='600 12.5px Manrope,system-ui,sans-serif';ctx.fillStyle='#f3ead2';
+    ctx.fillText(fitText(f.sub,fw-24),VW/2,fy+57);
+    ctx.restore();ctx.textAlign='left';
+  }
+  /* edge-of-screen objective arrow (hides on-screen, diamond marks it) */
+  var tg=arrowTarget();
+  if(!tg||P.dead)return;
+  var sx=(tg.x-cam.x)*viewZoom+VW/2,sy=(tg.y-cam.y)*viewZoom+VH/2;
+  var top=PHONE?126:46,bottom=VH-(PHONE?190:96),left=PHONE?64:42,right=VW-(PHONE?64:42);
+  var distSq=Math.max(1,Math.round(dist(P.x,P.y,tg.x,tg.y)/600));
+  var col=tg.urgent?'#ff8a8a':'#ffd76a';
+  if(sx>=left&&sx<=right&&sy>=top&&sy<=bottom){
+    var pulse=1+.18*Math.sin(runTime*5);
+    ctx.save();ctx.translate(sx,sy-44);ctx.scale(pulse,pulse);ctx.rotate(Math.PI/4);
+    ctx.fillStyle=col;ctx.strokeStyle='rgba(20,14,4,.9)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.rect(-7,-7,14,14);ctx.fill();ctx.stroke();
+    ctx.restore();
+    return;
+  }
+  var ex=clamp(sx,left,right),ey=clamp(sy,top,bottom);
+  var ang=Math.atan2(sy-VH/2,sx-VW/2);
+  ctx.save();
+  ctx.fillStyle='rgba(12,16,9,.82)';
+  ctx.beginPath();ctx.arc(ex,ey,21,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle=col;ctx.lineWidth=1.8;ctx.stroke();
+  ctx.translate(ex,ey);ctx.rotate(ang);
+  ctx.fillStyle=col;
+  ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-8,-9);ctx.lineTo(-3,0);ctx.lineTo(-8,9);ctx.closePath();ctx.fill();
+  ctx.restore();
+  ctx.font='800 12px Manrope,system-ui,sans-serif';ctx.textAlign='center';
+  ctx.lineWidth=3.2;ctx.strokeStyle='rgba(0,0,0,.88)';
+  var label=distSq+' sq';
+  ctx.strokeText(label,ex,ey+34);ctx.fillStyle='#f7ecd0';ctx.fillText(label,ex,ey+34);
+  ctx.textAlign='left';
+}
+function questSheetHtml(){
+  if(!QST)return'';
+  function row(q,label){
+    if(!q)return '<div class="osRow"><b>'+label+':</b> —</div>';
+    return '<div class="osRow"><b>'+label+': '+escHtml(q.title)+' '+questProgress(q)+'/'+q.need+'</b><br>'+
+      escHtml(q.desc)+'<br>Reward: '+escHtml(rewardText(q.reward))+'</div>';
+  }
+  var w=curWeapon(),st=weaponStats(w);
+  return row(QST.main,'♗ Quest')+row(QST.side,'Side quest')+
+    '<div class="osRow"><b>Weapon:</b> <span style="color:'+w.color+'">'+escHtml(w.name)+'</span> ('+
+    WEAPON_RARITIES[w.rarity].label+' '+WEAPON_TYPES[w.type].label+') · DMG '+st.dmg+
+    ' · SPD '+st.spd+'% · RNG '+st.rng+' · DPS '+st.dps+'<br>'+escHtml(weaponFxText(w))+
+    '. Enemies, elites, chests and quests drop weapons — walk up and '+(PHONE?'tap Take':'press E')+' to swap.</div>';
+}
+
 function frame(now){
   requestAnimationFrame(frame);
   /* Desktop renders at display refresh (144Hz = 144fps). The old 15.2ms
@@ -15889,6 +16646,7 @@ function frame(now){
         'display:block;position:fixed;z-index:16;left:12px;top:auto;bottom:300px;min-height:42px;padding:5px 13px;border-radius:999px;border:1.5px solid #ffd76a;background:rgba(74,56,8,.94);color:#ffe9a8;font-weight:800;font-size:13px');}}
   if(state!=='playing'&&typeof _pinch!=='undefined'&&(_pinch.pair||Object.keys(_pinch.pts).length))pinchReset(true);
   if(state!=='playing'){ /* chrome never bleeds through menu/pause/draft/end */
+    if(typeof hideLootCard==='function')hideLootCard();
     setHidden(dom('chatBtn'),true);
     if(typeof chatOpen==='function'&&CHAT.open)chatOpen(false);
     setHidden(dom('touchUI'),true);
