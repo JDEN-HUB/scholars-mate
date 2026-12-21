@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scholar's Mate — A Chess Kingdom Hack-and-Slash</title>
+<link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#14100c"><link rel="apple-touch-icon" href="/icons/icon.svg"><title>Scholar's Mate — A Chess Kingdom Hack-and-Slash</title>
 <style>
   body{margin:0;background:#14100c;color:#f3e9d2;font-family:Georgia,serif;
     display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px;box-sizing:border-box}
@@ -28,4 +28,4 @@
     const code = document.getElementById('joinCode').value.trim().toUpperCase();
     if (code) location.href = '/game.html?mode=guest&code=' + encodeURIComponent(code);
   };
-</script></body></html>
+</script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js");let dp;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;const b=document.createElement("button");b.textContent="Install App";b.onclick=async()=>{dp.prompt()};document.querySelector(".row").appendChild(b)});</script></body></html>

@@ -1,0 +1,1 @@
+{"name": "Scholar's Mate", "short_name": "Scholar's Mate", "description": "A chess kingdom hack-and-slash", "start_url": "/game.html", "scope": "/", "display": "fullscreen", "orientation": "landscape", "background_color": "#14100c", "theme_color": "#14100c", "icons": [{"src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]}

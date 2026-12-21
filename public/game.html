@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#10160f">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Scholar's Mate">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -845,6 +852,7 @@
     <p class="sub">A chess kingdom hack-and-slash</p>
     <p class="buildVer"><span id="buildVer">v2026.12.21-inventory</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
+    <div class="fsRow hidden" id="installRow"><button class="fsBtn" id="installBtn" type="button"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg><span>Install app — add Scholar's Mate to your home screen</span></button></div>
     <p class="story">You are White's champion — but not alone. Your <b>three hero companions</b> fight beside you with the same piece-pattern brains as the enemy, and <b>creep waves march three lanes</b> between the castles, clashing under <b>towers, barracks, shrines and gates</b> that both teams attack and defend. Black fields far more pieces than you; your team holds the lanes, <i>you</i> tip them. Capture districts for buffs, destroy his barracks, and bring down <b>both guard towers and the Black Queen</b> to break the King's shield and gate — then checkmate the King — and don't let your own castle fall.</p>
     <details class="acc" id="idAcc"><summary>Name &amp; world seed</summary>
     <div class="idrow">
@@ -21375,6 +21383,48 @@ function frame(now){
       }else hideLd();}}
 }
 requestAnimationFrame(frame);
+</script>
+<script>
+/* PWA: install prompt + service worker. No gameplay effect; everything
+   degrades silently where /manifest.json, /sw.js or the icons are absent
+   (e.g. previews) and lights up on the real site root. */
+(function(){
+  var deferredPrompt=null;
+  var row=document.getElementById('installRow');
+  var btn=document.getElementById('installBtn');
+  function isStandalone(){
+    return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)
+      ||window.navigator.standalone===true;
+  }
+  function hideInstall(){if(row)row.classList.add('hidden');}
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();
+    if(isStandalone())return;
+    deferredPrompt=e;
+    if(row)row.classList.remove('hidden');
+  });
+  if(btn)btn.addEventListener('click',function(){
+    if(!deferredPrompt)return;
+    var promptEvent=deferredPrompt;
+    deferredPrompt=null;
+    btn.disabled=true;
+    promptEvent.prompt();
+    var done=function(){btn.disabled=false;hideInstall();};
+    if(promptEvent.userChoice)promptEvent.userChoice.then(done).catch(done);
+    else done();
+  });
+  window.addEventListener('appinstalled',function(){
+    deferredPrompt=null;
+    hideInstall();
+  });
+  if('serviceWorker' in navigator){
+    var registerSW=function(){
+      navigator.serviceWorker.register('/sw.js').catch(function(){});
+    };
+    if(document.readyState==='complete')registerSW();
+    else window.addEventListener('load',registerSW);
+  }
+})();
 </script>
 </body>
 </html>
