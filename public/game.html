@@ -1184,8 +1184,11 @@ function buzz(pat){if(hapticsOn&&navigator.vibrate){try{navigator.vibrate(pat);}
    the shader canvas itself renders below full res on phones (bloom is low-freq anyway). */
 var quality='high',qualityManual=qualityManual||false,fpsEMA=60,lowFpsT=0,hiFpsT=0,dynScale=1,lastQualityChange=0;
 function qualityDPR(){var d=window.devicePixelRatio||1;
-  if(PHONE)return (quality==='high'?Math.min(d,2):quality==='medium'?Math.min(d,1.5):Math.min(d,1.25))*dynScale;
-  return (quality==='high'?Math.min(d,1.75):quality==='medium'?Math.min(d,1.3):1)*dynScale;
+  if(PHONE)return (quality==='high'?Math.min(d,2):quality==='medium'?Math.min(d,1.7):Math.min(d,1.25))*dynScale;
+  return (quality==='high'?Math.min(d,2):quality==='medium'?Math.min(d,1.5):Math.min(d,1.15))*dynScale;
+  /* UPSCALE P1: render-resolution step up on every tier (phone Medium
+     1.5->1.7, desktop High 1.75->2.0); dynamic resolution still steps
+     back down first if the frame rate ever dips */
   /* desktop world canvas supersampled per tier (was a flat 1.0x — soft on
      retina); the HUD canvas stays at native DPR so text remains crisp */}
 function resize(){
@@ -1213,8 +1216,11 @@ function resize(){
   bottomPadPx=Math.max(0,parseInt(getComputedStyle(document.body).getPropertyValue('--bottom-padding'))||0);
   cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);
   if(hudCv){hudCv.width=Math.round(VW*HUDDPR);hudCv.height=Math.round(VH*HUDDPR);}
+  /* UPSCALE P1: high-quality resampling for every sprite/sector blit
+     (canvas resize resets context state, so set it here, after sizing) */
+  try{worldCtx.imageSmoothingQuality='high';if(hudCtx)hudCtx.imageSmoothingQuality='high';}catch(e){}
   if(typeof deskMiniCache!=='undefined')deskMiniCache.key='';
-  var glScale=PHONE?(quality==='high'?.9:.8):.75; /* post pass at 0.75x on desktop: bloom/DOF are low-frequency */
+  var glScale=PHONE?(quality==='high'?1:.88):.85; /* UPSCALE P1: post pass nearer native res (was .9/.8 phone, .75 desktop) — the grade no longer softens the frame it polishes */
   glCv.width=Math.max(2,Math.round(cv.width*glScale));glCv.height=Math.max(2,Math.round(cv.height*glScale));
   if(GL)GL.viewport(0,0,glCv.width,glCv.height);
   syncDockInset();
@@ -1270,14 +1276,21 @@ function setCss(el,css){if(el&&el._cssCache!==css){el._cssCache=css;el.style.css
 function compactInPlace(arr,keep){var w=0;for(var r=0;r<arr.length;r++){var v=arr[r];if(keep(v))arr[w++]=v;}arr.length=w;return arr;}
 var spriteCache=new Map();
 function getSprite(key,w,h,paint){
+  /* UPSCALE P1: sprites paint supersampled (1.6x High / 1.35x Medium)
+     and blit down to the same world size — piece/building/decor edges
+     stay crisp at DPR 2 and pinch zoom instead of upscaling a 1x bake.
+     SS is in the cache key so a tier change never serves a stale bake. */
+  var SS=quality==='high'?1.6:quality==='medium'?1.35:1;
+  key=SS+'|'+key;
   var hit=spriteCache.get(key);
   if(hit){spriteCache.delete(key);spriteCache.set(key,hit);return hit;}
   var c=document.createElement('canvas');
-  c.width=Math.max(2,Math.ceil(w));c.height=Math.max(2,Math.ceil(h));
-  paint(c.getContext('2d'),c);
+  c.width=Math.max(2,Math.ceil(w*SS));c.height=Math.max(2,Math.ceil(h*SS));
+  var g=c.getContext('2d');g.scale(SS,SS);
+  paint(g,c);
   var spr={cv:c,w:w,h:h};
   spriteCache.set(key,spr);
-  if(spriteCache.size>300){var k0=spriteCache.keys().next().value;spriteCache.delete(k0);}
+  if(spriteCache.size>220){var k0=spriteCache.keys().next().value;spriteCache.delete(k0);}
   return spr;
 }
 /* paint with the global ctx swapped to a sprite context (existing painters
@@ -1396,11 +1409,14 @@ function initGL(){
    'void main(){',
    ' vec2 c=uv-0.5;float r2=dot(c,c);',
    ' vec2 px=1.0/res;',
-   ' vec2 ca=c*(0.0016+caAmt*0.012);', /* gentle CA, spikes on damage / CHECK */
+   ' vec2 ca=c*(0.0008+caAmt*0.012);', /* gentle CA, spikes on damage / CHECK */
    ' vec3 col;',
    ' col.r=texture2D(tex,uv+ca).r;',
    ' col.g=texture2D(tex,uv).g;',
    ' col.b=texture2D(tex,uv-ca).b;',
+   ' vec3 nb=(texture2D(tex,uv+vec2(px.x,0.0)).rgb+texture2D(tex,uv-vec2(px.x,0.0)).rgb',
+   '        +texture2D(tex,uv+vec2(0.0,px.y)).rgb+texture2D(tex,uv-vec2(0.0,px.y)).rgb)*0.25;',
+   ' col+=clamp(col-nb,-0.09,0.09)*0.42;', /* UPSCALE P1: unsharp mask — edge detail back after the post resample, delta clamped so emissives never halo */
    ' float edge=smoothstep(0.30,0.52,abs(uv.y-0.5));', /* tilt-shift focus band ~55% height */
    ' if(dofAmt>0.01&&edge>0.01){',
    '   vec3 blur=col;',
@@ -1425,18 +1441,21 @@ function initGL(){
    '   col+=rays/10.0*godAmt*vec3(1.0,0.78,0.5);',
    ' }',
    ' float lum=dot(col,vec3(0.299,0.587,0.114));',
-   ' col=mix(vec3(lum),col,1.06);',                       /* saturation */
+   ' float mxc=max(col.r,max(col.g,col.b));float mnc=min(col.r,min(col.g,col.b));',
+   ' float satc=mxc>0.001?(mxc-mnc)/mxc:0.0;',
+   ' col=mix(vec3(lum),col,1.20-0.34*satc);',             /* UPSCALE P1: vibrance — muted colours lift most, already-rich colours never clip */
    ' col*=tint;',                                         /* per-phase LUT-style grade */
-   ' col+=vec3(0.10,0.13,0.20)*(1.0-smoothstep(0.0,0.45,lum))*0.30;', /* cool shadows */
+   ' col+=vec3(0.10,0.13,0.20)*(1.0-smoothstep(0.0,0.45,lum))*0.20;', /* cool shadows, lighter wash */
    ' col+=vec3(1.0,0.72,0.38)*pow(max(lum-0.62,0.0),1.6)*0.10;',      /* warm highlights */
    ' float sun=pow(max(1.0-distance(uv,sunUV)*1.7,0.0),3.0);',
    ' col+=vec3(1.0,0.66,0.32)*sun*sunAmt;',               /* dawn/dusk sun glow */
-   ' col=mix(col,vec3(0.60,0.66,0.62),r2*0.07);',         /* aerial haze at edges */
+   ' col=mix(col,vec3(0.60,0.66,0.62),r2*0.035);',        /* aerial haze at edges, halved: clear to the corners */
    ' col=aces(col*exposure);',                            /* filmic tonemap: ivory never clips */
    ' float lum2=dot(col,vec3(0.299,0.587,0.114));',
    ' col=mix(col,vec3(lum2),desat*0.55);',                 /* CHECK desaturation pulse */
-   ' col*=1.0-r2*0.40;',                                  /* vignette */
-   ' col+=(hash(uv*res+time)-0.5)*0.026*(1.0-lum2*0.6);', /* luminance film grain */
+   ' col=col*col*(3.0-2.0*col)*0.16+col*0.84;',           /* UPSCALE P1: gentle S-curve — full-contrast punch after ACES */
+   ' col*=1.0-r2*0.30;',                                  /* vignette, eased */
+   ' col+=(hash(uv*res+time)-0.5)*0.012*(1.0-lum2*0.6);', /* luminance film grain */
    ' gl_FragColor=vec4(col,1.0);',
    ].join('\n');
   function sh(type,src){var o=GL.createShader(type);GL.shaderSource(o,src);GL.compileShader(o);
@@ -1523,9 +1542,12 @@ function initHDR(){
    'vec3 aces(vec3 x){return clamp(x*(2.51*x+0.03)/(x*(2.43*x+0.59)+0.14),0.0,1.0);}',
    'void main(){',
    ' vec2 c=uv-0.5;float r2=dot(c,c);vec2 px=1.0/res;',
-   ' vec2 ca=c*(0.0016+caAmt*0.012);',
+   ' vec2 ca=c*(0.0008+caAmt*0.012);',
    ' vec3 col;',
    ' col.r=texture2D(tex,uv+ca).r;col.g=texture2D(tex,uv).g;col.b=texture2D(tex,uv-ca).b;',
+   ' vec3 nb=(texture2D(tex,uv+vec2(px.x,0.0)).rgb+texture2D(tex,uv-vec2(px.x,0.0)).rgb',
+   '        +texture2D(tex,uv+vec2(0.0,px.y)).rgb+texture2D(tex,uv-vec2(0.0,px.y)).rgb)*0.25;',
+   ' col+=clamp(col-nb,-0.09,0.09)*0.42;', /* UPSCALE P1: unsharp mask (HDR path) */
    ' float edge=smoothstep(0.30,0.52,abs(uv.y-0.5));',
    ' if(dofAmt>0.01&&edge>0.01){vec3 blur=col;',
    '   for(int i=0;i<8;i++){float a=float(i)*0.7854;',
@@ -1536,17 +1558,20 @@ function initHDR(){
    '   for(int i=0;i<10;i++){p+=d;rays+=max(texture2D(tex,p).rgb-1.0,0.0)*w;w*=0.82;}',
    '   col+=rays/10.0*godAmt*vec3(1.0,0.78,0.5);}',
    ' float lum=dot(col,vec3(0.299,0.587,0.114));',
-   ' col=mix(vec3(lum),col,1.06);col*=tint;',
-   ' col+=vec3(0.10,0.13,0.20)*(1.0-smoothstep(0.0,0.45,lum))*0.30;',
+   ' float mxc=max(col.r,max(col.g,col.b));float mnc=min(col.r,min(col.g,col.b));',
+   ' float satc=mxc>0.001?(mxc-mnc)/mxc:0.0;',
+   ' col=mix(vec3(lum),col,1.20-0.34*satc);col*=tint;', /* UPSCALE P1: vibrance (HDR path) */
+   ' col+=vec3(0.10,0.13,0.20)*(1.0-smoothstep(0.0,0.45,lum))*0.20;',
    ' col+=vec3(1.0,0.72,0.38)*pow(max(lum-0.62,0.0),1.6)*0.10;',
    ' float sun=pow(max(1.0-distance(uv,sunUV)*1.7,0.0),3.0);',
    ' col+=vec3(1.0,0.66,0.32)*sun*sunAmt;',
-   ' col=mix(col,vec3(0.60,0.66,0.62),r2*0.07);',
+   ' col=mix(col,vec3(0.60,0.66,0.62),r2*0.035);',
    ' col=aces(col*exposure);',
    ' float lum2=dot(col,vec3(0.299,0.587,0.114));',
    ' col=mix(col,vec3(lum2),desat*0.55);',
-   ' col*=1.0-r2*0.40;',
-   ' col+=(hash(uv*res+time)-0.5)*0.026*(1.0-lum2*0.6);',
+   ' col=col*col*(3.0-2.0*col)*0.16+col*0.84;', /* UPSCALE P1: S-curve (HDR path) */
+   ' col*=1.0-r2*0.30;',
+   ' col+=(hash(uv*res+time)-0.5)*0.012*(1.0-lum2*0.6);',
    ' gl_FragColor=vec4(col,1.0);}'].join('\n'));
   if(!hdrProgExpand||!hdrProgBlur||!hdrProgComp){hdrOK=false;return;}
   hdrUni.expand=hdrUniforms(hdrProgExpand,['tex']);
@@ -1661,12 +1686,12 @@ function renderShader(now){
     if(ee.tele&&Math.abs(ee.x-P.x)<700&&Math.abs(ee.y-P.y)<700){combat=1;break;}}
   caSpike=Math.max(0,caSpike-0.035*frameDt*60);desatPulse=Math.max(0,desatPulse-0.02*frameDt*60);
   var v={
-    bloomAmt:(quality==='high'?0.62:0.44)*(ENV?0.75+ENV.torch*0.45:1)*(hiContrast?.7:1),
+    bloomAmt:(quality==='high'?0.54:0.40)*(ENV?0.75+ENV.torch*0.45:1)*(hiContrast?.7:1),
     tint:[(1.01+0.02*(1-day))*(0.96+0.10*amb),(1.0)*(0.96+0.09*amb),
           (0.98+0.04*day)*(0.97+0.09*amb)+wet*0.03],
     sunAmt:0.024*(1-day)+0.006*day, /* softened further: no stacked dawn wash, no screen-space glow blob */
     exposure:exposureSmooth,
-    dofAmt:(tiltShiftOn&&!reduceMotion)?(quality==='high'?0.85:0.5)*(PHONE?0.55:1)*(combat?0.35:1):0,
+    dofAmt:(tiltShiftOn&&!reduceMotion)?(quality==='high'?0.62:0.38)*(PHONE?0.45:1)*(combat?0.35:1):0, /* UPSCALE P1: tilt-shift eased — top/bottom of frame stay readable */
     caAmt:reduceMotion?0:caSpike,
     desat:desatPulse,
     godAmt:quality==='high'?Math.min(0.11,(1-day)*0.10+(ENV?ENV.fog*0.05:0)):0,
@@ -1700,6 +1725,7 @@ function renderShader(now){
 }
 function setQuality(q,manual){
   quality=q;if(manual){qualityManual=true;savedQuality=q;saveSettings();}hdrW=0; /* rebuild bloom chain at new tier */
+  if(typeof spriteCache!=='undefined')spriteCache.clear(); /* UPSCALE P1: drop old-tier sprite/sector bakes, free the memory */
   document.querySelectorAll('.qsel').forEach(function(b){b.classList.toggle('sel',b.dataset.q===q);});
   resize();
 }
@@ -8464,10 +8490,11 @@ function hash2(x,y){var h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.flo
    256 sectors. Dynamic layers (puddles, river, tint) draw live above. */
 var sectorBake={map:{},order:[],clock:0};
 function bakeSector(f,r){
-  var key=f+','+r+'|'+quality;
+  var BS=quality==='high'?1.5:quality==='medium'?1.3:1; /* UPSCALE P1: ground bakes supersampled on every platform (desktop was 1x under a 2x canvas — the main softness source) */
+  var key=f+','+r+'|'+quality+'|'+BS;
   var hit=sectorBake.map[key];
   if(hit){hit._t=++sectorBake.clock;return hit;}
-  var BS=PHONE?1.25:1,c=document.createElement('canvas');
+  var c=document.createElement('canvas');
   c.width=SECTOR*BS;c.height=SECTOR*BS;
   var g=c.getContext('2d');g.scale(BS,BS);g.translate(-f*SECTOR,-r*SECTOR);
   g.beginPath();g.rect(f*SECTOR,r*SECTOR,SECTOR,SECTOR);g.clip();
@@ -8493,13 +8520,13 @@ function bakeSector(f,r){
       g.fillStyle='rgba(140,110,66,.30)';
       g.beginPath();g.ellipse(x+hash2(ix,iy*3)*tile,y+hash2(ix*5,iy)*tile,44+hash2(iy,ix)*50,26+hash2(ix*2,iy*2)*30,hash2(ix,iy)*3,0,Math.PI*2);g.fill();
     }
-    var speck=quality==='high'?19:quality==='medium'?11:5; /* high-frequency noise halved */
+    var speck=quality==='high'?34:quality==='medium'?20:8; /* UPSCALE P1: denser baked ground texture (bake-time only, zero per-frame cost) */
     if(!core)speck=Math.round(speck*.75);
     for(var sp2=0;sp2<speck;sp2++){
       var hx=x+hash2(ix*31+sp2,iy*17)*tile,hy=y+hash2(ix*13,iy*41+sp2)*tile;
-      g.fillStyle=sp2%7===0?'rgba(240,220,150,.85)':sp2%3?'rgba(104,148,64,.68)':'rgba(40,58,28,.5)';
-      g.fillRect(hx,hy,3,sp2%4===0?8:5);
-      if(sp2%9===0){g.strokeStyle='rgba(90,130,58,.65)';g.lineWidth=1.6;
+      g.fillStyle=sp2%11===0?'rgba(240,220,150,.8)':sp2%7===0?'rgba(150,124,78,.55)':sp2%3?'rgba(110,156,66,.66)':'rgba(38,56,26,.52)';
+      g.fillRect(hx,hy,2.6,sp2%4===0?8:5);
+      if(sp2%6===0){g.strokeStyle='rgba(96,138,60,.7)';g.lineWidth=1.5;
         g.beginPath();g.moveTo(hx,hy+6);g.lineTo(hx-4,hy-4);
         g.moveTo(hx+3,hy+6);g.lineTo(hx+6,hy-5);g.stroke();}
     }
@@ -8512,19 +8539,23 @@ function bakeSector(f,r){
   g.fillRect(rcx-27,r*SECTOR,3,SECTOR);g.fillRect(rcx+24,r*SECTOR,3,SECTOR);
   g.fillRect(f*SECTOR,rcy-27,SECTOR,3);g.fillRect(f*SECTOR,rcy+24,SECTOR,3);
   if(quality!=='low'){
-    var step=quality==='high'?30:44;
+    var step=quality==='high'?24:36; /* UPSCALE P1: tighter cobble courses on the King's Roads */
     for(var dy2=r*SECTOR;dy2<(r+1)*SECTOR;dy2+=step)
       for(var dc=0;dc<3;dc++){var dh=hash2(f*7+dc,dy2);
         g.fillStyle='rgba('+(150+dh*60|0)+','+(132+dh*48|0)+','+(96+dh*36|0)+',.75)';
-        g.beginPath();g.ellipse(rcx-17+dc*17+(dh-.5)*5,dy2+15,7.6,11,dh*.6,0,Math.PI*2);g.fill();}
+        g.beginPath();g.ellipse(rcx-17+dc*17+(dh-.5)*5,dy2+15,7.6,11,dh*.6,0,Math.PI*2);g.fill();
+        g.fillStyle='rgba(255,244,214,.28)';
+        g.beginPath();g.ellipse(rcx-19+dc*17+(dh-.5)*5,dy2+11,3.4,5,dh*.6,0,Math.PI*2);g.fill();}
     for(var dx2=f*SECTOR;dx2<(f+1)*SECTOR;dx2+=step)
       for(var dc2=0;dc2<3;dc2++){var dh2=hash2(dx2,r*7+dc2);
         g.fillStyle='rgba('+(150+dh2*60|0)+','+(132+dh2*48|0)+','+(96+dh2*36|0)+',.75)';
-        g.beginPath();g.ellipse(dx2+15,rcy-17+dc2*17+(dh2-.5)*5,11,7.6,dh2*.6,0,Math.PI*2);g.fill();}
+        g.beginPath();g.ellipse(dx2+15,rcy-17+dc2*17+(dh2-.5)*5,11,7.6,dh2*.6,0,Math.PI*2);g.fill();
+        g.fillStyle='rgba(255,244,214,.28)';
+        g.beginPath();g.ellipse(dx2+11,rcy-19+dc2*17+(dh2-.5)*5,5,3.4,dh2*.6,0,Math.PI*2);g.fill();}
   }
   c._t=++sectorBake.clock;
   sectorBake.map[key]=c;sectorBake.order.push(key);
-  var cap=quality==='low'?8:(typeof PHONE!=='undefined'&&PHONE)?12:18;
+  var cap=quality==='low'?8:(typeof PHONE!=='undefined'&&PHONE)?10:12; /* UPSCALE P1: fewer, sharper sector bakes — same memory envelope */
   while(sectorBake.order.length>cap){
     var oldI=0,oldT=1e18;
     for(var oi2=0;oi2<sectorBake.order.length;oi2++){
@@ -23640,9 +23671,9 @@ function renderGround(){
   g.fillStyle=grad;g.fillRect(0,0,WORLD.w,WORLD.h);
   /* mottled earth / moss patches */
   var cols=['rgba(88,104,56,.5)','rgba(60,76,46,.55)','rgba(106,94,60,.35)','rgba(50,66,52,.5)','rgba(122,130,74,.28)'];
-  for(i=0;i<900;i++){
+  for(i=0;i<1250;i++){
     g.fillStyle=cols[(r2()*cols.length)|0];
-    g.beginPath();g.ellipse(r2()*WORLD.w,r2()*WORLD.h,30+r2()*150,18+r2()*80,r2()*3,0,6.29);g.fill();
+    g.beginPath();g.ellipse(r2()*WORLD.w,r2()*WORLD.h,22+r2()*120,14+r2()*64,r2()*3,0,6.29);g.fill();
   }
   /* golden tall-grass field bed */
   var fg=g.createRadialGradient(1300,1150,80,1300,1150,820);
@@ -23709,24 +23740,24 @@ function renderGround(){
     g.fillStyle='rgba(90,96,104,.5)';
     g.fillRect(2400+Math.cos(a2)*d2,520+Math.sin(a2)*d2*.8,8+r2()*26,6+r2()*16)}
   /* scattered stones / tuft shadows */
-  for(i=0;i<500;i++){g.fillStyle='rgba(0,0,0,.18)';
+  for(i=0;i<800;i++){g.fillStyle='rgba(0,0,0,.18)';
     g.beginPath();g.ellipse(r2()*WORLD.w,r2()*WORLD.h,4+r2()*14,3+r2()*7,0,0,6.29);g.fill()}
   /* RPG3 micro-detail pass (baked once into the ground, zero per-frame
      cost): pebbles, cracked earth, path-edge stones, ruin floor cracks */
   var mcols=['rgba(0,0,0,.20)','rgba(255,240,200,.07)','rgba(70,58,36,.35)','rgba(24,30,18,.4)','rgba(120,110,80,.25)'];
-  for(i=0;i<2600;i++){
+  for(i=0;i<5400;i++){ /* UPSCALE P1: micro-detail doubled in the bake */
     g.fillStyle=mcols[(r2()*mcols.length)|0];
     g.beginPath();g.ellipse(r2()*WORLD.w,r2()*WORLD.h,1.5+r2()*4.5,1+r2()*2.6,r2()*3,0,6.29);g.fill();
   }
   g.strokeStyle='rgba(16,14,10,.35)';g.lineWidth=1.4;
-  for(i=0;i<130;i++){
+  for(i=0;i<210;i++){
     var cx2=r2()*WORLD.w,cy2=r2()*WORLD.h,a3=r2()*6.28;
     g.beginPath();g.moveTo(cx2,cy2);
     g.lineTo(cx2+Math.cos(a3)*(8+r2()*16),cy2+Math.sin(a3)*(6+r2()*10));
     g.lineTo(cx2+Math.cos(a3+.7)*(14+r2()*20),cy2+Math.sin(a3+.7)*(10+r2()*12));g.stroke();
   }
   for(i=0;i<path.length-1;i++){
-    for(var ps2=0;ps2<9;ps2++){var ft2=ps2/9;
+    for(var ps2=0;ps2<14;ps2++){var ft2=ps2/14;
       g.fillStyle=r2()<.5?'rgba(96,92,84,.5)':'rgba(60,54,44,.5)';
       g.beginPath();g.ellipse(lerp(path[i][0],path[i+1][0],ft2)+(r2()-.5)*74,
         lerp(path[i][1],path[i+1][1],ft2)+(r2()-.5)*54,3+r2()*7,2+r2()*4,r2()*3,0,6.29);g.fill();}
@@ -23736,6 +23767,19 @@ function renderGround(){
     var rx3=2400+Math.cos(ra3)*rd3,ry3=520+Math.sin(ra3)*rd3*.8;
     g.beginPath();g.moveTo(rx3,ry3);
     g.lineTo(rx3+(r2()-.5)*44,ry3+(r2()-.5)*30);g.stroke();}
+  /* UPSCALE P1: baked grass flecks — thousands of tiny two-tone blade
+     pairs + warm seed heads across the core, so the ground itself has
+     texture under the live tall grass (zero per-frame cost) */
+  g.lineCap='round';
+  for(i=0;i<4200;i++){
+    var gx3=r2()*WORLD.w,gy3=r2()*WORLD.h,gh=5+r2()*8;
+    g.strokeStyle=r2()<.55?'rgba(96,124,54,.5)':'rgba(140,152,74,.45)';
+    g.lineWidth=1.5;
+    g.beginPath();g.moveTo(gx3,gy3);g.lineTo(gx3-2.5,gy3-gh);
+    g.moveTo(gx3+2.5,gy3);g.lineTo(gx3+4.5,gy3-gh*.8);g.stroke();
+  }
+  g.fillStyle='rgba(232,206,140,.5)';
+  for(i=0;i<750;i++){g.beginPath();g.ellipse(r2()*WORLD.w,r2()*WORLD.h,1.6,2.6,r2()*.8-.4,0,6.29);g.fill();}
   /* world edge: dark treeline vignette */
   var eg=g.createRadialGradient(WORLD.w/2,WORLD.h/2,WORLD.h*.42,WORLD.w/2,WORLD.h/2,WORLD.w*.72);
   eg.addColorStop(0,'rgba(0,0,0,0)');eg.addColorStop(1,'rgba(2,6,4,.88)');
@@ -23758,14 +23802,27 @@ function drawOuterGround(vx,vy,vx2,vy2){
     var reg=regionAt(wx+cell/2,wy+cell/2),cols=BIOME[reg.biomeId||reg.id]||BIOME.core;
     ctx.fillStyle=hash2i(cx,cy)>.5?cols[0]:cols[1];
     ctx.fillRect(w2sX(wx),w2sY(wy),cell*cam.scale+1,cell*cam.scale+1);
-    /* seeded speckle: pebbles, ash, reed shadow, bone flecks by biome */
-    var n=7;
+    /* seeded speckle: pebbles, ash, reed shadow, bone flecks by biome.
+       UPSCALE P1: 7->16 flecks per cell + a soft value patch so frontier
+       cells stop reading as flat checker squares (few cells on screen) */
+    var n=quality==='low'?9:16;
+    var phx=hash2i(cx*7+3,cy*11+5),phy=hash2i(cx*11+1,cy*7+9);
+    ctx.fillStyle=phx>.5?'rgba(255,244,200,.05)':'rgba(0,0,0,.07)';
+    ctx.beginPath();ctx.ellipse(w2sX(wx+phx*cell),w2sY(wy+phy*cell),(90+phx*130)*cam.scale,(60+phy*90)*cam.scale,phx*3,0,6.29);ctx.fill();
     for(var si=0;si<n;si++){
       var hx=hash2i(cx*31+si*7,cy*17+si*3),hy=hash2i(cx*13+si*5,cy*29+si*11);
       var px=wx+hx*cell,py=wy+hy*cell;
       ctx.fillStyle=reg.id==='ashen'||reg.id==='emberwaste'?'rgba(255,150,80,.13)':
-        reg.id==='boneyards'?'rgba(226,222,210,.16)':reg.id==='hollow'?'rgba(140,170,200,.10)':'rgba(0,0,0,.16)';
+        reg.id==='boneyards'?'rgba(226,222,210,.16)':reg.id==='hollow'?'rgba(140,170,200,.10)':
+        si%4===0?'rgba(150,164,84,.20)':'rgba(0,0,0,.16)';
       ctx.beginPath();ctx.ellipse(w2sX(px),w2sY(py),(3+hx*13)*cam.scale,(2+hy*7)*cam.scale,hx*3,0,6.29);ctx.fill();
+      if(si%3===0&&quality!=='low'){ /* tiny blade pair */
+        ctx.strokeStyle='rgba(110,136,62,.4)';ctx.lineWidth=Math.max(1,1.6*cam.scale);
+        ctx.beginPath();ctx.moveTo(w2sX(px),w2sY(py));
+        ctx.lineTo(w2sX(px-3),w2sY(py-9-hx*7));
+        ctx.moveTo(w2sX(px+3),w2sY(py));
+        ctx.lineTo(w2sX(px+6),w2sY(py-7-hy*6));ctx.stroke();
+      }
     }
   }
   /* the river runs the whole height of the world now */
@@ -24725,10 +24782,11 @@ function doInteract(){
 var cv=null,ctx=null,VW=0,VH=0,DPR=1,fogSprite=null;
 function resize(){
   if(!cv)return;
-  var cap=quality==='high'?2:quality==='medium'?1.75:1.25;
-  DPR=Math.min(window.devicePixelRatio||1,cap)*dynScale; /* RPG3 dynamic resolution */
+  var cap=quality==='high'?2:quality==='medium'?1.85:1.35;
+  DPR=Math.min(window.devicePixelRatio||1,cap)*dynScale; /* RPG3 dynamic resolution; UPSCALE P1: Medium cap 1.75->1.85, Low 1.25->1.35 (dynScale still guards fps, only while still) */
   VW=innerWidth;VH=innerHeight;
   cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);
+  try{ctx.imageSmoothingQuality='high';}catch(e){} /* UPSCALE P1: crisp ground/light/vignette resampling */
   /* POLISH: fit ceiling raised 1.12 -> 2.00 (boss fix) so pinch / wheel /
      keys reach a true 200% render scale like the campaign; denominators
      retuned (980/640 -> 1150/745) so the default view on common screens
@@ -24739,12 +24797,16 @@ function resize(){
   /* VISUAL UPSCALE: light layer at 3/4 res (was 1/2) — lantern pools
      and the night gradient get visibly crisper edges; drawLighting
      derives its scale from the canvas size, so nothing else changes */
-  lightCanvas.width=Math.max(2,Math.round(VW*.75));lightCanvas.height=Math.max(2,Math.round(VH*.75));
+  /* UPSCALE P1: light layer at full CSS res on High (was 3/4) — lantern
+     pools, moon and star field get clean edges; Medium .9, Low .7 */
+  var ls=quality==='high'?1:quality==='medium'?.9:.7;
+  lightCanvas.width=Math.max(2,Math.round(VW*ls));lightCanvas.height=Math.max(2,Math.round(VH*ls));
   vigCanvas=document.createElement('canvas');
-  vigCanvas.width=VW;vigCanvas.height=VH;
-  var vg=vigCanvas.getContext('2d');
-  var gr=vg.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.34,VW/2,VH/2,Math.max(VW,VH)*.72);
-  gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(2,3,10,.32)');
+  var vs2=Math.min(DPR,1.75); /* vignette baked near device res: no banding upscale */
+  vigCanvas.width=Math.round(VW*vs2);vigCanvas.height=Math.round(VH*vs2);
+  var vg=vigCanvas.getContext('2d');vg.scale(vs2,vs2);
+  var gr=vg.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.36,VW/2,VH/2,Math.max(VW,VH)*.74);
+  gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.72,'rgba(2,3,10,.10)');gr.addColorStop(1,'rgba(2,3,10,.30)');
   vg.fillStyle=gr;vg.fillRect(0,0,VW,VH);
   if(!fogSprite){
     fogSprite=document.createElement('canvas');fogSprite.width=fogSprite.height=256;
@@ -24757,8 +24819,15 @@ function resize(){
 function w2sX(x){return (x-cam.x)*cam.scale+VW/2}
 function w2sY(y){return (y-cam.y)*cam.scale+VH/2}
 function shadow(x,y,rx,ry){
-  ctx.fillStyle='rgba(0,0,0,.42)';
-  ctx.beginPath();ctx.ellipse(x+13,y+9,rx,ry,0,0,6.29);ctx.fill();
+  /* UPSCALE P1: three-layer cast shadow — wide cool penumbra thrown
+     down-right (fixed sun), mid body, tight dark contact core. Reads
+     as real grounding instead of one flat grey ellipse. */
+  ctx.fillStyle='rgba(18,22,44,.20)';
+  ctx.beginPath();ctx.ellipse(x+rx*.34,y+ry*.9,rx*1.22,ry*1.25,0,0,6.29);ctx.fill();
+  ctx.fillStyle='rgba(10,12,30,.30)';
+  ctx.beginPath();ctx.ellipse(x+rx*.2,y+ry*.55,rx,ry,0,0,6.29);ctx.fill();
+  ctx.fillStyle='rgba(4,5,14,.40)';
+  ctx.beginPath();ctx.ellipse(x+rx*.06,y+ry*.22,rx*.72,ry*.68,0,0,6.29);ctx.fill();
 }
 function render(){
   if(!ctx||!R)return;
@@ -24775,10 +24844,32 @@ function render(){
     ctx.fillStyle='#07080c';ctx.fillRect(0,0,VW,VH);
     ctx.fillStyle=dungeon.def.floor||'#33383f';
     ctx.fillRect(w2sX(dfx0),w2sY(dfy0),DUN.w*cam.scale,DUN.h*cam.scale);
+    /* UPSCALE P1: per-tile value variation + seeded cracks/speck so the
+       dungeon floor is stone, not a flat slab with a grid on it */
+    if(quality!=='low'){
+      for(var dtx2=dfx0;dtx2<dfx0+DUN.w;dtx2+=104)for(var dty2=dfy0;dty2<dfy0+DUN.h;dty2+=104){
+        if(dtx2>vx2||dtx2+104<vx||dty2>vy2||dty2+104<vy)continue;
+        var dh3=hash2i(dtx2*.37,dty2*.53);
+        ctx.fillStyle=dh3>.5?'rgba(255,246,224,'+(0.03+dh3*.05)+')':'rgba(0,0,0,'+(0.05+dh3*.09)+')';
+        ctx.fillRect(w2sX(dtx2),w2sY(dty2),104*cam.scale,104*cam.scale);
+        ctx.fillStyle='rgba(0,0,0,.28)';
+        ctx.fillRect(w2sX(dtx2+12+dh3*70),w2sY(dty2+16+((dh3*97)%1)*66),3*cam.scale,2*cam.scale);
+        ctx.fillStyle='rgba(255,244,214,.16)';
+        ctx.fillRect(w2sX(dtx2+20+((dh3*61)%1)*62),w2sY(dty2+24+((dh3*83)%1)*58),2.4*cam.scale,1.8*cam.scale);
+        if(dh3>.72){ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=Math.max(1,1.6*cam.scale);
+          ctx.beginPath();ctx.moveTo(w2sX(dtx2+18),w2sY(dty2+30+dh3*30));
+          ctx.lineTo(w2sX(dtx2+52),w2sY(dty2+48+dh3*22));
+          ctx.lineTo(w2sX(dtx2+84),w2sY(dty2+40+dh3*26));ctx.stroke();}
+      }
+    }
     ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=Math.max(1,2*cam.scale);
     ctx.beginPath();
     for(var dtx=dfx0;dtx<=dfx0+DUN.w;dtx+=104){ctx.moveTo(w2sX(dtx),w2sY(dfy0));ctx.lineTo(w2sX(dtx),w2sY(dfy0+DUN.h))}
     for(var dty=dfy0;dty<=dfy0+DUN.h;dty+=104){ctx.moveTo(w2sX(dfx0),w2sY(dty));ctx.lineTo(w2sX(dfx0+DUN.w),w2sY(dty))}
+    ctx.stroke();
+    ctx.strokeStyle='rgba(255,246,224,.10)';ctx.lineWidth=1;
+    ctx.beginPath();
+    for(var dtx3=dfx0+2;dtx3<=dfx0+DUN.w;dtx3+=104){ctx.moveTo(w2sX(dtx3),w2sY(dfy0));ctx.lineTo(w2sX(dtx3),w2sY(dfy0+DUN.h))}
     ctx.stroke();
     ctx.globalAlpha=.28;ctx.fillStyle=dungeon.def.accent||'#7b4bb5';
     ctx.fillRect(w2sX(DUN.cx-70),w2sY(dfy0+40),140*cam.scale,(DUN.h-80)*cam.scale);
@@ -24896,10 +24987,12 @@ function drawGrass(vx,vy,vx2,vy2,front){
     if(density<1){var hh=Math.abs(Math.sin(g.x*12.9898+g.y*78.233)*43758.5453)%1;if(hh>density)return}
     buckets[g.shade<.33?0:g.shade<.66?1:2].push(g);
   });
-  var cols=['#77873c','#93a04a','#b3ac58'];
+  var cols=['#7a8c38','#9aa84a','#c2b65e']; /* UPSCALE P1: more vibrant blade tones */
+  var tipCols=['#a8b85e','#c4cc78','#e2d488'];
+  var blades=quality==='high'?3:quality==='medium'?3:2; /* half-count: 7/7/5 blades per tuft (was 5) */
   ctx.lineCap='round';
   for(var b=0;b<3;b++){
-    ctx.strokeStyle=cols[b];ctx.lineWidth=Math.max(1.6,2.6*cam.scale);
+    ctx.strokeStyle=cols[b];ctx.lineWidth=Math.max(1.5,2.35*cam.scale);
     ctx.beginPath();
     var arr=buckets[b];
     for(i=0;i<arr.length;i++){
@@ -24915,15 +25008,33 @@ function drawGrass(vx,vy,vx2,vy2,front){
       if(pd2<58*58){var pd=Math.sqrt(pd2)||1;part=(1-pd/58)*30*(pdx/pd)}
       var sway=(Math.sin(time*2.1+t.ph+t.x*.012)*6+wind)*cam.scale;
       var h=t.h*cam.scale;
-      for(var bl=-2;bl<=2;bl++){
-        var bx=sx+bl*3.4*cam.scale;
-        var tipX=bx+(sway+part*cam.scale)*(0.7+Math.abs(bl)*.22)+bl*4.5*cam.scale;
-        var tipY=sy-h*(1-Math.abs(bl)*.13);
+      for(var bl=-blades;bl<=blades;bl++){
+        var bx=sx+bl*2.9*cam.scale;
+        var tipX=bx+(sway+part*cam.scale)*(0.7+Math.abs(bl)*.18)+bl*3.9*cam.scale;
+        var tipY=sy-h*(1-Math.abs(bl)*.11);
         ctx.moveTo(bx,sy);
-        ctx.quadraticCurveTo(bx+(sway*.4)+bl*2*cam.scale,sy-h*.55,tipX,tipY);
+        ctx.quadraticCurveTo(bx+(sway*.4)+bl*1.7*cam.scale,sy-h*.55,tipX,tipY);
       }
     }
     ctx.stroke();
+    /* UPSCALE P1: sunlit tip pass — the top third of each centre blade
+       in a lighter tone, one extra batched path per shade bucket */
+    if(quality!=='low'){
+      ctx.strokeStyle=tipCols[b];ctx.lineWidth=Math.max(1.2,1.8*cam.scale);
+      ctx.beginPath();
+      for(i=0;i<arr.length;i++){
+        var t2=arr[i];if(t2.cut)continue;
+        var sx2=w2sX(t2.x),sy2=w2sY(t2.y);
+        var part2=0,pdx2=t2.x-R.px,pdy2=t2.y-R.py,pd22=pdx2*pdx2+pdy2*pdy2;
+        if(pd22<58*58){var pd3=Math.sqrt(pd22)||1;part2=(1-pd3/58)*30*(pdx2/pd3)}
+        var sway2=(Math.sin(time*2.1+t2.ph+t2.x*.012)*6+wind)*cam.scale;
+        var h2=t2.h*cam.scale;
+        var tipX2=sx2+(sway2+part2*cam.scale)*0.7,tipY2=sy2-h2;
+        ctx.moveTo(sx2+(sway2*.55+part2*cam.scale*.45),sy2-h2*.62);
+        ctx.quadraticCurveTo(sx2+sway2*.62,sy2-h2*.82,tipX2,tipY2);
+      }
+      ctx.stroke();
+    }
   }
 }
 function drawDropIcon(kind,x,y,s,d){
