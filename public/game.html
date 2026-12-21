@@ -634,7 +634,7 @@
     box-shadow:0 18px 50px rgba(0,0,0,.7)}
   #fsToast.hidden{display:none!important}
 
-  #lootCard{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:17;width:min(360px,92vw);background:linear-gradient(165deg,rgba(22,28,18,.96),rgba(9,12,8,.97));border:2px solid #e8c15a;border-radius:14px;padding:10px 12px;color:#f3ead2;box-shadow:0 16px 44px rgba(0,0,0,.7);text-align:center}
+  #lootCard{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(168px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:17;width:min(360px,92vw);background:linear-gradient(165deg,rgba(22,28,18,.96),rgba(9,12,8,.97));border:2px solid #e8c15a;border-radius:14px;padding:10px 12px;color:#f3ead2;box-shadow:0 16px 44px rgba(0,0,0,.7);text-align:center}
   #lootCard.hidden{display:none}
   body.phone #lootCard{bottom:calc(154px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .lootName{font-family:Cinzel,Georgia,serif;font-weight:800;font-size:18px;line-height:1.15}
@@ -647,6 +647,123 @@
   .lootStat i.up{color:#9fe8a8}.lootStat i.down{color:#ff9a8a}.lootStat i.same{color:#8a8a7a}
   .lootFx{font-size:12px;color:#ffe9a8;margin:7px 0}
   #lootTake{width:100%;min-height:44px;border-radius:9px;border:2px solid #f7df9a;background:linear-gradient(180deg,#e8c15a,#b98a2e);color:#2a1e05;font-weight:800;font-size:14px}
+
+  /* ===== INVENTORY: unlimited bag + 4-slot hotbar ===== */
+  #invHotbar{position:fixed;z-index:16;left:50%;transform:translateX(-50%);
+    bottom:calc(122px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    display:flex;gap:7px;align-items:stretch;pointer-events:none}
+  #invHotbar.hidden,#invBtn.hidden,#invPanel.hidden{display:none!important}
+  .invSlot{pointer-events:auto;width:54px;height:54px;border-radius:12px;position:relative;
+    border:1.5px solid rgba(232,193,90,.65);background:rgba(12,17,10,.78);color:#f7ecd0;
+    cursor:pointer;padding:4px 2px 2px;font:800 10px Manrope,system-ui,sans-serif;line-height:1.05;
+    touch-action:none;-webkit-tap-highlight-color:transparent}
+  .invSlot:active{background:rgba(232,193,90,.55)}
+  .invSlot.empty{opacity:.45;border-style:dashed}
+  .invSlot .invIco{width:26px;height:26px;display:block;margin:0 auto 1px}
+  .invSlot .invKey{position:absolute;left:4px;top:2px;font-size:10px;color:#cbbd8f}
+  .invSlot .invCnt{position:absolute;right:4px;top:2px;font-size:12px;color:#ffe9a8;
+    text-shadow:0 1px 3px #000}
+  .invSlot .invLab{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .invSlot .invTimer{position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:0 0 12px 12px;
+    background:rgba(159,232,168,.9)}
+  #invBtn{pointer-events:auto;min-width:64px;height:54px;border-radius:12px;position:relative;
+    border:1.5px solid #e8c15a;background:linear-gradient(180deg,rgba(90,68,22,.94),rgba(58,44,16,.94));
+    color:#ffe9a8;cursor:pointer;padding:4px 8px;font:800 12px Manrope,system-ui,sans-serif;
+    font-variant:small-caps;letter-spacing:.05em;line-height:1.1;touch-action:none}
+  #invBtn:active{filter:brightness(1.2)}
+  #invBtn small{display:block;font-size:10px;color:#f3ead2;font-variant:normal;letter-spacing:0}
+  body.phone #invHotbar{left:calc(8px + var(--safeL));transform:none;flex-direction:column;gap:6px;
+    top:calc(290px + var(--safeT));bottom:auto}
+  body.phone .invSlot{width:48px;height:48px;border-radius:50%;padding:3px 1px 1px;font-size:9px}
+  body.phone .invSlot .invIco{width:22px;height:22px}
+  body.phone #invBtn{min-width:48px;width:48px;height:48px;border-radius:50%;padding:2px;font-size:11px}
+  body.phone #invBtn small{font-size:9px}
+  body.phone.landscape #invHotbar{left:50%;transform:translateX(-50%);flex-direction:row;top:auto;
+    bottom:calc(10px + var(--safeB))}
+  body.phone.building #invHotbar{display:none!important}
+  body.combatChrome #invHotbar{opacity:.55}
+  body.combatChrome #invHotbar:active{opacity:1}
+  /* panel */
+  #invPanel{position:fixed;inset:0;z-index:34;background:rgba(5,8,5,.72);
+    display:flex;align-items:center;justify-content:center;padding:14px}
+  .invSheet{width:min(880px,100%);max-height:min(92vh,92dvh);display:flex;flex-direction:column;
+    background:linear-gradient(165deg,rgba(24,32,20,.98),rgba(9,12,8,.99));
+    border:2px solid rgba(232,193,90,.75);border-radius:16px;color:#f3ead2;
+    box-shadow:0 24px 70px rgba(0,0,0,.8);overflow:hidden}
+  .invHead{display:flex;align-items:flex-start;gap:10px;padding:14px 16px 8px}
+  .invHead h2{font-size:clamp(24px,5vw,34px);margin:0;line-height:1}
+  .invSub{font-size:13px;color:#d8cba4;margin-top:4px;line-height:1.4}
+  .invClose{margin-left:auto;flex:0 0 auto;width:48px;height:48px;border-radius:50%;
+    border:1.5px solid rgba(232,193,90,.7);background:rgba(12,17,10,.8);color:#ffe9a8;
+    font-size:22px;font-weight:800;cursor:pointer}
+  .invTabs{display:flex;gap:7px;padding:4px 16px 10px;flex-wrap:wrap;align-items:center}
+  .invTab{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(232,193,90,.5);
+    background:rgba(12,17,10,.7);color:#f3ead2;font:800 13px Manrope,system-ui,sans-serif;cursor:pointer}
+  .invTab.sel{background:linear-gradient(180deg,#e8c15a,#b98a2e);color:#2a1e05;border-color:#f7df9a}
+  .invSort{margin-left:auto;min-height:44px;border-radius:10px;border:1.5px solid rgba(232,193,90,.5);
+    background:#141b10;color:#ffe9a8;font:700 13px Manrope,system-ui,sans-serif;padding:6px 8px}
+  .invBody{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+    padding:2px 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .invSec{font:800 12px Manrope,system-ui,sans-serif;letter-spacing:.12em;color:#cbbd8f;
+    margin:12px 0 8px;text-transform:uppercase}
+  .invGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:9px}
+  .invCard{text-align:left;border:1.5px solid rgba(232,193,90,.35);border-radius:12px;
+    background:rgba(247,236,208,.055);color:#f3ead2;padding:10px;cursor:pointer;
+    font-family:Manrope,system-ui,sans-serif;min-height:104px}
+  .invCard.sel{border-color:#ffe9a8;background:rgba(232,193,90,.16)}
+  .invCard.zero{opacity:.42}
+  .invCard .invIco{width:34px;height:34px;display:block}
+  .invCard .nm{font-weight:800;font-size:14px;line-height:1.2;margin-top:5px}
+  .invCard .ds{font-size:12px;color:#d8cba4;line-height:1.35;margin-top:3px}
+  .invCard .ct{float:right;font-size:17px;font-weight:900;color:#ffe9a8}
+  .invCard .tag{display:inline-block;margin-top:6px;font-size:11px;font-weight:800;color:#9fe8a8;
+    border:1px solid rgba(159,232,168,.55);border-radius:999px;padding:1px 8px}
+  .invWStats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:7px}
+  .invDetail{margin-top:12px;border:1.5px solid rgba(232,193,90,.55);border-radius:12px;
+    background:rgba(12,17,10,.72);padding:12px}
+  .invDetail .nm{font-family:Cinzel,Georgia,serif;font-size:20px;font-weight:800}
+  .invBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .invAct{min-height:48px;padding:9px 16px;border-radius:10px;border:1.5px solid #f7df9a;
+    background:linear-gradient(180deg,#e8c15a,#b98a2e);color:#2a1e05;
+    font:800 14px Manrope,system-ui,sans-serif;cursor:pointer}
+  .invAct.ghost{background:rgba(12,17,10,.75);color:#ffe9a8;border-color:rgba(232,193,90,.65)}
+  .invAct:disabled{opacity:.4;cursor:default}
+  .invSlotBtns{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:13px;color:#d8cba4}
+  .invSlotBtn{min-width:48px;min-height:48px;border-radius:10px;border:1.5px solid rgba(232,193,90,.6);
+    background:rgba(12,17,10,.75);color:#ffe9a8;font:800 14px Manrope,system-ui,sans-serif;cursor:pointer}
+  .invSlotBtn.sel{background:#e8c15a;color:#2a1e05}
+  .invEmpty{font-size:14px;color:#d8cba4;padding:14px 2px;line-height:1.5}
+  @media (max-width:640px){
+    #invPanel{padding:0;align-items:stretch}
+    .invSheet{max-height:100dvh;height:100dvh;border-radius:0;border-left:none;border-right:none}
+    .invGrid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
+    .invHead{padding-top:calc(12px + var(--safeT,0px))}
+  }
+
+
+  /* ===== onboarding banner: Bishop coach, one objective at a time ===== */
+  #tutBanner{position:fixed;z-index:18;left:50%;transform:translateX(-50%);
+    top:calc(14px + var(--safeT,0px));width:min(580px,calc(100vw - 20px));pointer-events:none}
+  #tutBanner.hidden{display:none!important}
+  .tutInner{pointer-events:auto;background:linear-gradient(165deg,rgba(24,32,20,.96),rgba(9,12,8,.97));
+    border:2px solid #e8c15a;border-radius:14px;padding:10px 14px 11px;color:#f3ead2;
+    box-shadow:0 16px 44px rgba(0,0,0,.72);text-align:center}
+  .tutTop{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;font-weight:800;
+    letter-spacing:.07em;color:#cbbd8f;text-transform:uppercase}
+  .tutTitle{font-family:Cinzel,Georgia,serif;font-size:clamp(21px,4.6vw,28px);font-weight:800;
+    color:#ffe9a8;line-height:1.12;margin:3px 0 4px}
+  .tutWhy{font-size:13.5px;line-height:1.45;color:#f3ead2}
+  .tutBar{height:6px;border-radius:99px;background:rgba(247,236,208,.16);margin:9px 0 9px;overflow:hidden}
+  .tutBar i{display:block;height:100%;background:linear-gradient(90deg,#b98a2e,#ffd76a);border-radius:99px}
+  .tutBtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .tutBtns button{min-height:48px;padding:9px 18px;border-radius:10px;cursor:pointer;
+    font:800 14px Manrope,system-ui,sans-serif;touch-action:none}
+  #tutPrimary{border:2px solid #f7df9a;background:linear-gradient(180deg,#e8c15a,#b98a2e);color:#2a1e05}
+  #tutSkip{border:1.5px solid rgba(232,193,90,.6);background:rgba(12,17,10,.75);color:#ffe9a8}
+  body.phone #tutBanner{top:calc(52px + var(--safeT));width:calc(100vw - 16px)}
+  body.phone .tutWhy{font-size:13px}
+  body.phone.landscape #tutBanner{width:min(520px,calc(100vw - 190px))}
+
 </style>
 </head>
 <body>
@@ -691,6 +808,10 @@
 </div>
 <div id="objSheet" class="hidden"></div>
 <div id="lootCard" class="hidden" aria-live="polite"></div>
+<div id="invHotbar" class="hidden" aria-label="Quick items"></div>
+<div id="invPanel" class="hidden" role="dialog" aria-label="Inventory"></div>
+<div id="tutBanner" class="hidden" aria-live="polite"></div>
+
 <div id="touchUI" class="hidden">
   <div id="stickGhost"></div>
   <div id="stick"><div id="nub"></div></div>
@@ -722,7 +843,7 @@
   <div class="panel">
     <h1>Scholar's Mate</h1>
     <p class="sub">A chess kingdom hack-and-slash</p>
-    <p class="buildVer"><span id="buildVer">v2026.12.20-polish</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.21-inventory</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <p class="story">You are White's champion — but not alone. Your <b>three hero companions</b> fight beside you with the same piece-pattern brains as the enemy, and <b>creep waves march three lanes</b> between the castles, clashing under <b>towers, barracks, shrines and gates</b> that both teams attack and defend. Black fields far more pieces than you; your team holds the lanes, <i>you</i> tip them. Capture districts for buffs, destroy his barracks, and bring down <b>both guard towers and the Black Queen</b> to break the King's shield and gate — then checkmate the King — and don't let your own castle fall.</p>
     <details class="acc" id="idAcc"><summary>Name &amp; world seed</summary>
@@ -752,7 +873,7 @@
       <button class="qbtn gsel" data-g="off">Off</button>
       <button class="qbtn gsel" data-g="reduced">Reduced</button>
       <button class="qbtn gsel sel" data-g="full">Full · war zone</button>
-      <button class="qbtn" id="tutMenuBtn">Tutorial: On</button>
+      <button class="qbtn" id="tutMenuBtn">Training: On</button>
     </div>
     </details>
     <button class="big" id="startBtn">Begin the Campaign</button>
@@ -782,10 +903,10 @@
     </details>
     <p id="rotateHint">↻ Landscape gives you the widest view of the board.<button id="rotateOk">Got it</button></p>
     <details class="acc" id="howAcc"><summary>How to play</summary>
-    <p id="touchHow"><b>Left thumb</b> moves (joystick appears where it lands) · <b>Slash</b> hold to attack — you auto-face the nearest enemy · <b>Dash</b> has 2 charges — the middle of the dash is invincible (En Passant), the tail can be hit; <b>CHECK</b> docks above Slash when the ultimate is ready · <b>Orders</b> opens Team stance (Follow / Push / Defend), Ping (then tap the board), Build, and Recall (channels home) · tap the <b>minimap</b>, the <b>Bishop</b>, or <b>Chat</b> (type orders like “push mid”) for more. In <b>Build</b>, drag anywhere on the board — the ghost floats above your thumb — then Confirm. Gold ground is claimed and buildable; on unclaimed land plant a <b>Forward Banner</b> (Support tab) to claim it first. Resources ride the objective tracker — slash <b>trees</b> for Timber, <b>rocks and enemy structures</b> for Marble, raid <b>village buildings</b> for all three (districts and carts pay on top); the objective tracker (top-left) always shows what to do next, the King-shield checklist, and an arrow to the target — tap it for detail. Tap <b>Chat</b> to type orders to the Bishop and he commands your heroes. The board sits in a <b>4× outer kingdom</b>: cobbled <b>King's Roads</b> run 35% faster, <b>wayshrines</b> carry you around the ring (stand at one, Orders → <b>Recall</b>), and tapping the expanded <b>minimap</b> flips Kingdom/Board views. <b>Pinch</b> two fingers on the empty board to zoom — your joystick, Slash and build ghost keep working through it · tap <b>Fullscreen</b> (menu, pause, or the corners button beside Pause) to take the whole screen. The <b>river is bridge-only</b> — no wading, dashing or leaping across; bridges show as pale ticks on the minimap, and bishops shoot over the water. The <b>Bishop gives quests</b> (gold tracker under NOW) plus side bounties — the <b>edge arrow</b> points to your current objective with distance in squares. Enemies, elites, war chests and quest rewards drop <b>weapons</b> (sword / axe / spear / bow, Common to Legendary): walk up, compare stats, tap <b>Take</b> to swap — your old weapon drops at your feet. Name + world seed live on the menu. <b>Co-op:</b> Host Co-op gives a room code — your friend enters it under Join Friend and drops in as a hero companion; friend chat lives in Chat (tap Bishop to switch channels).</p>
+    <p id="touchHow"><b>Left thumb</b> moves (joystick appears where it lands) · <b>Slash</b> hold to attack — you auto-face the nearest enemy · <b>Dash</b> has 2 charges — the middle of the dash is invincible (En Passant), the tail can be hit; <b>CHECK</b> docks above Slash when the ultimate is ready · <b>Orders</b> opens Team stance (Follow / Push / Defend), Ping (then tap the board), Build, and Recall (channels home) · tap the <b>minimap</b>, the <b>Bishop</b>, or <b>Chat</b> (type orders like “push mid”) for more. In <b>Build</b>, drag anywhere on the board — the ghost floats above your thumb — then Confirm. Gold ground is claimed and buildable; on unclaimed land plant a <b>Forward Banner</b> (Support tab) to claim it first. Resources ride the objective tracker — slash <b>trees</b> for Timber, <b>rocks and enemy structures</b> for Marble, raid <b>village buildings</b> for all three (districts and carts pay on top); the objective tracker (top-left) always shows what to do next, the King-shield checklist, and an arrow to the target — tap it for detail. Tap <b>Chat</b> to type orders to the Bishop and he commands your heroes. The board sits in a <b>4× outer kingdom</b>: cobbled <b>King's Roads</b> run 35% faster, <b>wayshrines</b> carry you around the ring (stand at one, Orders → <b>Recall</b>), and tapping the expanded <b>minimap</b> flips Kingdom/Board views. <b>Pinch</b> two fingers on the empty board to zoom — your joystick, Slash and build ghost keep working through it · tap <b>Fullscreen</b> (menu, pause, or the corners button beside Pause) to take the whole screen. The <b>river is bridge-only</b> — no wading, dashing or leaping across; bridges show as pale ticks on the minimap, and bishops shoot over the water. The <b>Bishop gives quests</b> (gold tracker under NOW) plus side bounties — the <b>edge arrow</b> points to your current objective with distance in squares. Enemies, elites, war chests and quest rewards drop <b>weapons</b> (sword / axe / spear / bow, Common to Legendary): walk up, compare stats, tap <b>Collect</b> to keep it forever in your <b>Bag</b> (left rail) — no carry limit, equip any weapon you own, sell or drop the rest. Enemies, chests, quests and harvesting also drop <b>bombs, nets, potions, elixirs, smoke, bridge kits, torches, bait, repair kits, revive feathers and gold magnets</b>: walk over them to collect, use them from the Bag or the 4 quick slots on the left. Name + world seed live on the menu. <b>Co-op:</b> Host Co-op gives a room code — your friend enters it under Join Friend and drops in as a hero companion; friend chat lives in Chat (tap Bishop to switch channels).</p>
     </details>
-    <p class="how"><b>Move</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> &nbsp; <b>Aim</b> mouse &nbsp; <b>Slash</b> hold left mouse &nbsp; <b>Dash</b> <kbd>Space</kbd> (2 charges, i-frames mid-dash) &nbsp; <b>CHECK ult</b> <kbd>V</kbd> &nbsp; <b>Recall</b> <kbd>T</kbd> &nbsp; <b>Abilities</b> <kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd><kbd>F</kbd> &nbsp; <b>Team stance</b> <kbd>C</kbd> (Follow / Push / Defend) &nbsp; <b>Build</b> <kbd>B</kbd> (edit mode: drag to pan, tap buildings to move/upgrade/sell, walls paint in L-shapes and connect — everything builds instantly, no wait times; DONE exits) &nbsp; <b>Emergency barricade</b> <kbd>X</kbd> &nbsp; <b>Ping team</b> <kbd>Alt</kbd>+click &nbsp; <b>Pause</b> <kbd>P</kbd> &nbsp; <b>Mute</b> <kbd>M</kbd> &nbsp; <b>Bishop</b> <kbd>Shift</kbd>+<kbd>B</kbd> &nbsp; <b>Graphics</b> <kbd>G</kbd><br>
-    Every black piece fights the way it moves: knights leap in an <b>L</b>, bishops snipe on <b>diagonals</b>, rooks charge down <b>ranks and files</b>. Watch the telegraphs, dash through the gaps, and don't get surrounded. Towers shred heroes who dive without creeps — push with your wave. <b>Defense:</b> Marble/Timber/Tribute fund walls, chess-geometry towers and traps on claimed (gold) ground — to claim new land, plant a <b>Forward Banner</b> (Build → Support) in unclaimed ground — the claim is instant, build inside the gold ring right away — banners are unlimited (each extra costs more, and banners past the second draw Tribute upkeep), but Black hunts your banners and plants their own to reclaim land, so claimed ground is always contestable; captured districts claim their ground too — slash <b>trees</b> for Timber, <b>rocks and enemy structures</b> for Marble, raid <b>village buildings</b> for all three; captured districts and carts deliver income on top, and raiders hunt the carts. Black answers with a Siege Director — Probe at 5:30, Siege at 9:00, Night Assault at 13:00, forecast 75s ahead. Turtling starves. If you fall, you respawn at the White fountain; if the White Castle falls, the run is over. On touch: left thumb moves, buttons slash and dash. <b>The kingdom:</b> the 8×8 board sits inside a 4× outer ring — ring districts, keeps and elite dens wait beyond the gold rim. <b>King's Roads</b> (the cobbled grid) carry you 35% faster; <b>wayshrines</b> channel you around the ring with <kbd>T</kbd>. <kbd>N</kbd> flips the minimap between Kingdom and Board. The <b>river is bridge-only</b> — no wading, dashing or leaping across for anyone; bridges show as pale ticks on the minimap, and bishops shoot over the water. Your <b>name</b> and <b>world seed</b> are set on the menu — same seed, same kingdom, ready to share. <b>Quests:</b> the Bishop's chain plus side bounties ride the tracker (top-left); the <b>edge arrow</b> points to the current objective with distance, and hides when it is on screen. <b>Weapons</b> drop from enemies, elites, war chests and quest rewards — sword / axe / spear / bow, Common to Legendary with effects; walk up and press <kbd>E</kbd> to compare and swap (your old weapon drops at your feet). <b>Co-op:</b> Host Co-op on the menu makes a room code; your friend joins with it and plays a hero companion on your board — Enter opens chat, Bishop/Friend toggles the channel.</p>
+    <p class="how"><b>Move</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> &nbsp; <b>Aim</b> mouse &nbsp; <b>Slash</b> hold left mouse &nbsp; <b>Dash</b> <kbd>Space</kbd> (2 charges, i-frames mid-dash) &nbsp; <b>CHECK ult</b> <kbd>V</kbd> &nbsp; <b>Recall</b> <kbd>T</kbd> &nbsp; <b>Abilities</b> <kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd><kbd>F</kbd> &nbsp; <b>Team stance</b> <kbd>C</kbd> (Follow / Push / Defend) &nbsp; <b>Build</b> <kbd>B</kbd> (edit mode: drag to pan, tap buildings to move/upgrade/sell, walls paint in L-shapes and connect — everything builds instantly, no wait times; DONE exits) &nbsp; <b>Emergency barricade</b> <kbd>X</kbd> &nbsp; <b>Ping team</b> <kbd>Alt</kbd>+click &nbsp; <b>Inventory</b> <kbd>I</kbd> · <b>Quick items</b> <kbd>1</kbd>–<kbd>4</kbd> &nbsp; <b>Pause</b> <kbd>P</kbd> &nbsp; <b>Mute</b> <kbd>M</kbd> &nbsp; <b>Bishop</b> <kbd>Shift</kbd>+<kbd>B</kbd> &nbsp; <b>Graphics</b> <kbd>G</kbd><br>
+    Every black piece fights the way it moves: knights leap in an <b>L</b>, bishops snipe on <b>diagonals</b>, rooks charge down <b>ranks and files</b>. Watch the telegraphs, dash through the gaps, and don't get surrounded. Towers shred heroes who dive without creeps — push with your wave. <b>Defense:</b> Marble/Timber/Tribute fund walls, chess-geometry towers and traps on claimed (gold) ground — to claim new land, plant a <b>Forward Banner</b> (Build → Support) in unclaimed ground — the claim is instant, build inside the gold ring right away — banners are unlimited (each extra costs more, and banners past the second draw Tribute upkeep), but Black hunts your banners and plants their own to reclaim land, so claimed ground is always contestable; captured districts claim their ground too — slash <b>trees</b> for Timber, <b>rocks and enemy structures</b> for Marble, raid <b>village buildings</b> for all three; captured districts and carts deliver income on top, and raiders hunt the carts. Black answers with a Siege Director — Probe at 5:30, Siege at 9:00, Night Assault at 13:00, forecast 75s ahead. Turtling starves. If you fall, you respawn at the White fountain; if the White Castle falls, the run is over. On touch: left thumb moves, buttons slash and dash. <b>The kingdom:</b> the 8×8 board sits inside a 4× outer ring — ring districts, keeps and elite dens wait beyond the gold rim. <b>King's Roads</b> (the cobbled grid) carry you 35% faster; <b>wayshrines</b> channel you around the ring with <kbd>T</kbd>. <kbd>N</kbd> flips the minimap between Kingdom and Board. The <b>river is bridge-only</b> — no wading, dashing or leaping across for anyone; bridges show as pale ticks on the minimap, and bishops shoot over the water. Your <b>name</b> and <b>world seed</b> are set on the menu — same seed, same kingdom, ready to share. <b>Quests:</b> the Bishop's chain plus side bounties ride the tracker (top-left); the <b>edge arrow</b> points to the current objective with distance, and hides when it is on screen. <b>Weapons</b> drop from enemies, elites, war chests and quest rewards — sword / axe / spear / bow, Common to Legendary with effects; walk up and press <kbd>E</kbd> to compare and collect — every weapon is kept in your <b>inventory</b> (<kbd>I</kbd>, no carry limit; equip / sell / drop from the Bag). Enemies, elites, chests, quests and harvesting also drop <b>bombs</b> (thrown AoE), <b>nets</b> (root), <b>potions, swift/might elixirs, smoke bombs, grapple bridge kits, war torches, pawn bait, repair kits, revive feathers and gold magnets</b> — walk over them to collect, fire quick slots with <kbd>1</kbd>–<kbd>4</kbd>. <b>Co-op:</b> Host Co-op on the menu makes a room code; your friend joins with it and plays a hero companion on your board — Enter opens chat, Bishop/Friend toggles the channel.</p>
   </div>
 </div>
 
@@ -851,10 +972,10 @@
       <span id="zoomLab">100%</span>
       <button class="qbtn" id="zoomReset">Reset zoom</button>
     </div>
-    <div class="qrow"><span>Tutorial</span>
-      <button class="qbtn" id="tutPauseBtn">Tutorial: On</button>
-      <button class="qbtn" id="tutSkipPauseBtn">Skip tutorial</button>
-      <button class="qbtn" id="tutReplayBtn">Replay tutorial</button>
+    <div class="qrow"><span>Training</span>
+      <button class="qbtn" id="tutPauseBtn">Training: On</button>
+      <button class="qbtn" id="tutSkipPauseBtn">Skip training</button>
+      <button class="qbtn" id="tutReplayBtn">Replay training</button>
     </div>
     <div class="volRow" id="volRow"></div>
     <div class="qrow"><span>Sound</span>
@@ -862,7 +983,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.20-polish</p>
+    <p class="buildVer" id="pauseVer">v2026.12.21-inventory</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -877,7 +998,7 @@
       <button class="qbtn" id="perfBtn">Frame times: off</button>
       <button class="qbtn" id="voicesBtn">Voices: on</button>
     </div>
-    <p class="how"><b>Move</b> WASD · <b>Slash</b> mouse (3-hit combos) · <b>Dash</b> Space (2 charges, i-frames) · <b>Abilities</b> Q/E/R/F · <b>CHECK ultimate</b> V · <b>Recall</b> T · <b>Team</b> C · <b>Build</b> B · <b>Barricade</b> X · <b>Mute</b> M · <b>Bishop</b> Shift+B</p>
+    <p class="how"><b>Move</b> WASD · <b>Slash</b> mouse (3-hit combos) · <b>Dash</b> Space (2 charges, i-frames) · <b>Abilities</b> Q/E/R/F · <b>CHECK ultimate</b> V · <b>Recall</b> T · <b>Team</b> C · <b>Build</b> B · <b>Barricade</b> X · <b>Inventory</b> I · <b>Quick items</b> 1–4 · <b>Mute</b> M · <b>Bishop</b> Shift+B</p>
   </div>
 </div>
 
@@ -963,7 +1084,11 @@ function loadSettings(){
     if(typeof o.customZoom==='number'&&o.customZoom>=.82&&o.customZoom<=1.22)customZoom=o.customZoom;
     if(typeof o.tutorialOn==='boolean')tutorialOn=o.tutorialOn;
     if(typeof o.tutorialDone==='boolean')tutorialDone=o.tutorialDone;
-    if(typeof o.tutorialStep==='number')tutorialStepSaved=Math.max(0,Math.min(8,Math.floor(o.tutorialStep)));
+    if(typeof o.tutorialStep==='number'){
+      tutorialStepSaved=Math.max(0,Math.min(10,Math.floor(o.tutorialStep)));
+      if(o.tutVer!==2&&!tutorialDone)
+        tutorialStepSaved=[0,0,1,2,9,8,5,9,10,10,10][tutorialStepSaved]||0;
+    }
     if(typeof o.voices==='boolean')voicesOn=o.voices;
     if(o.vol&&typeof o.vol==='object')Object.keys(volSet).forEach(function(k){if(typeof o.vol[k]==='number')volSet[k]=Math.max(0,Math.min(1,o.vol[k]));});
     /* audio2: a saved master/sfx/amb at ~0 is the silent-phone bug, not a choice — restore loud defaults */
@@ -985,7 +1110,7 @@ function saveSettings(){
       fps30:fps30Lock,perfHud:perfHudOn,shake:shakeAmt,verbosity:advisorVerbosity,
       advisorMuted:(typeof advisor!=='undefined'?advisor.muted:!!window._savedAdvisorMuted),
       charName:charName,plateMode:plateMode,showMyName:showMyName,mapMode:mapMode,fov:fovSet,customZoom:customZoom,
-      tutorialOn:tutorialOn,tutorialDone:tutorialDone,tutorialStep:(typeof TUT!=='undefined'&&TUT.active?TUT.step:tutorialStepSaved),vol:volSet,voices:voicesOn,
+      tutorialOn:tutorialOn,tutorialDone:tutorialDone,tutVer:2,tutorialStep:(typeof TUT!=='undefined'&&TUT.active?TUT.step:tutorialStepSaved),vol:volSet,voices:voicesOn,
       seed:(typeof worldSeedCode!=='undefined'?worldSeedCode:savedSeed)}));
   }catch(e){/* private mode etc: play on without persistence */}
 }
@@ -1628,7 +1753,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.20-polish';
+var BUILD_VER='v2026.12.21-inventory';
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -3095,6 +3220,7 @@ function riverBlocked(x,y){
   var s=riverS(x,y);if(s>=RIVER_HALF||s<=-RIVER_HALF)return false;
   if(x<3150&&y>6450&&dist(x,y,WHITE.x,WHITE.y)<CASTLE_PLAZA_R)return false;
   if(x>6450&&y<3150&&dist(x,y,BLACK.x,BLACK.y)<CASTLE_PLAZA_R)return false;
+  if(typeof invOnTempBridge==='function'&&invOnTempBridge(x,y))return false;
   return !onBridge(x,y);
 }
 function riverBetween(x1,y1,x2,y2){
@@ -3768,6 +3894,7 @@ function checkDistrictCapture(e){
     d.sectorName+' secured. That is how a kingdom is retaken — one district at a time. '+msg+'.'
   ]),'good','district'+d.id,30);
   defOnDistrict(d);
+  if(typeof invGrantSet==='function'&&INV)invGrantSet(INV.bag,invChestItems(1),P);
   questEvent('district',1);
 }
 function pickLine(arr){return arr[Math.floor(Math.random()*arr.length)];}
@@ -4085,6 +4212,14 @@ function harvFall(o){
     floater(o.x,o.y-132,'Village building razed — loot taken','#ffd76a',true);
     if(typeof auCoin==='function')auCoin();
   }
+  if(typeof invDropItem==='function'&&INV){
+    if(o.harvestKind==='tree'&&rng()<.20)invDropItem(o.x+30,o.y+24,rng()<.5?'torch':rng()<.5?'bait':'potion',1);
+    else if(o.harvestKind==='rock'&&rng()<.20)invDropItem(o.x+30,o.y+24,rng()<.45?'bomb':rng()<.5?'repair':'magnet',1);
+    else if(o.harvestKind==='building'&&rng()<.45){
+      invDropItem(o.x+40,o.y+30,invRollKind(1),1);
+      if(rng()<.35)invDropItem(o.x-40,o.y+44,invRollKind(1),1);
+    }
+  }
   if(P&&dist(o.x,o.y,P.x,P.y)<700)cam.shake=Math.max(cam.shake,3.5);
   if(typeof sfx!=='undefined'&&sfx.slam&&P&&dist(o.x,o.y,P.x,P.y)<900)sfx.slam();
 }
@@ -4212,6 +4347,7 @@ function harvBar(x,y,w,frac){
 }
 
 function doSlash(fromBuffer){
+  if(typeof INV!=='undefined'&&INV&&INV.open)return;
   if(typeof DISCO!=='undefined'&&DISCO.active){discoDance(P);return;}
   if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected){coopGuestSlash();return;}
   if(P.dead||state!=='playing')return;
@@ -4282,6 +4418,7 @@ function executeSlash(w){
     var _n=performance.now();if(_n-lastSlashHaptic>90){lastSlashHaptic=_n;buzz(finisher?22:10);}}
 }
 function doDash(fromBuffer){
+  if(typeof INV!=='undefined'&&INV&&INV.open)return;
   if(typeof DISCO!=='undefined'&&DISCO.active){discoDash(P);return;}
   if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected){coopGuestDash();return;}
   if(P.dead||state!=='playing')return;
@@ -4303,6 +4440,7 @@ function doDash(fromBuffer){
 }
 
 function useAbility(slot,fromBuffer){
+  if(typeof INV!=='undefined'&&INV&&INV.open)return;
   if(typeof DISCO!=='undefined'&&DISCO.active)return;
   if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected){coopGuestAbility(slot);return;}
   var ab=P.abilities[slot];
@@ -4357,6 +4495,7 @@ function updatePlayer(dt){
     if(rng()<dt*6)particles.push({x:P.x+(rng()*50-25),y:P.y+(rng()*40-20),vx:0,vy:-40,t:0,life:.8,color:'#9fe8a8',size:4});
   }
   var mx=(keys.d?1:0)-(keys.a?1:0)+joy.dx,my=(keys.s?1:0)-(keys.w?1:0)+joy.dy;
+  if(typeof INV!=='undefined'&&INV&&INV.open){mx=0;my=0;}
   var ml=Math.sqrt(mx*mx+my*my);if(ml>1){mx/=ml;my/=ml;ml=1;}
   if(P.leap){
     var L=P.leap;L.t+=dt;var k=clamp(L.t/L.dur,0,1);
@@ -4399,7 +4538,7 @@ function updatePlayer(dt){
     var fr=Math.pow(.0001,dt); // strong friction
     if(ml<.1){P.vx*=fr;P.vy*=fr;}
     var sp=Math.sqrt(P.vx*P.vx+P.vy*P.vy);
-    var max=P.speed*roadMul(P.x,P.y)*(P.buffs.haste>0?1.35:1)*(P.slowT>0?.72:1)
+    var max=P.speed*roadMul(P.x,P.y)*(P.buffs.haste>0?1.35:1)*(typeof invSpeedMul==='function'?invSpeedMul(P):1)*(P.slowT>0?.72:1)
       *(P.slashAnim>0?.48:1)*(P.hitStunT>0?.35:1)*(P.recalling?0:1); /* commitment curve */
     if(P.recalling&&(Math.abs(mx)+Math.abs(my)>.25))cancelRecall('moved');
     if(sp>max&&ml>=.1){P.vx=P.vx/sp*lerp(sp,max,1-Math.pow(.001,dt));P.vy=P.vy/sp*lerp(sp,max,1-Math.pow(.001,dt));}
@@ -4415,8 +4554,12 @@ function updatePlayer(dt){
   pickups=pickups.filter(function(pk){
     pk.t+=dt;
     if(dist(pk.x,pk.y,P.x,P.y)<P.r+22){
-      var healAmt=pk.big?45:20;
-      P.hp=Math.min(P.maxHp,P.hp+healAmt);floater(P.x,P.y-50,'+'+healAmt,'#9fe8a8');sfx.heal();
+      if(P.hp>=P.maxHp-1&&typeof invGain==='function'&&INV){
+        invGain(INV.bag,'potion',1,P,false);
+      }else{
+        var healAmt=pk.big?45:20;
+        P.hp=Math.min(P.maxHp,P.hp+healAmt);floater(P.x,P.y-50,'+'+healAmt,'#9fe8a8');sfx.heal();
+      }
       burst(P.x,P.y,12,'#9fe8a8',140,.5,4);return false;
     }
     return pk.t<25;
@@ -4459,6 +4602,12 @@ function startTelegraph(e,kind,dur,data){
 
 function thinkUnit(e){
   e.goal=null;
+  if(e.team==='black'&&typeof INV!=='undefined'&&INV&&INV.baits&&INV.baits.length&&
+     e.role!=='boss'&&e.type!=='king'&&e.type!=='queen'&&!e.siegeKind){
+    var _bt=null,_bd=760;
+    INV.baits.forEach(function(b){var d=dist(e.x,e.y,b.x,b.y);if(d<_bd){_bd=d;_bt=b;}});
+    if(_bt){e.foe=null;e.alert=true;e.goal={x:_bt.x,y:_bt.y};return;}
+  }
   if(e.siegeKind){defThink(e);return;}
   if(e.glyphContest){e.foe=null;return;} /* scripted march: glyphTick drives movement */
   if(e.cartTarget&&!e.cartTarget.dead&&e.cartTarget.hp>0){
@@ -4665,6 +4814,8 @@ function updateUnit(e,dt){
     return;}
   if(e.frozenT>0){e.vx*=Math.pow(.001,dt);e.vy*=Math.pow(.001,dt);
     e.x+=e.vx*dt;e.y+=e.vy*dt;collide(e);return;}
+  if(e.rootT>0){e.rootT-=dt;e.vx*=Math.pow(.001,dt);e.vy*=Math.pow(.001,dt);
+    e.x+=e.vx*dt;e.y+=e.vy*dt;collide(e);return;}
   if(e.c4script)return;
   if(e.type==='king'&&!gateOpen&&dist(e.x,e.y,P.x,P.y)>520&&!allies.some(function(a){return !a.dead&&dist(a.x,a.y,e.x,e.y)<520;}))return;
   if(cheapFarSim(e,dt))return;
@@ -4678,7 +4829,7 @@ function updateUnit(e,dt){
     thinkUnit(e);
   }
   var foe=foeValid(e.foe)?e.foe:null;
-  if(foe&&foe.isPlayer&&P.buffs&&P.buffs.invis>0&&dist(e.x,e.y,P.x,P.y)>130){e.foe=null;foe=null;}
+  if(foe&&((foe.isPlayer&&P.buffs&&P.buffs.invis>0)||(typeof invSmoked==='function'&&invSmoked(foe)))&&dist(e.x,e.y,foe.x,foe.y)>130){e.foe=null;foe=null;}
   if(!foe)e.foe=null;
   if(e.type==='pawn'&&e.alert&&foe){
     e.combatT=(e.combatT||0)+dt;
@@ -5676,6 +5827,9 @@ function destroyStructure(s,attacker){
   particles.push({ring:true,x:s.x,y:s.y,r:26,maxR:230,t:0,life:.65,color:s.team==='white'?'#e5484d':'#e8c15a'});
   cam.shake=Math.max(cam.shake,dist(s.x,s.y,P.x,P.y)<800?9:3);
   sfx.slam();
+  if(s.team==='black'&&(attacker===P||(attacker&&attacker.team==='white'))&&
+     typeof invDropItem==='function'&&INV&&rng()<.5)
+    invDropItem(s.x+(rng()*90-45),s.y+40,invRollKind(s.guard||s.kind==='barracks'?2:1),1);
   if(s.defKind){defOnDestroy(s,attacker);checkGate();return;}
   if(s.kind==='tower'||s.kind==='guard')towersDown[s.team]++;
   if(s.kind==='barracks')barracksDown[s.team]++;
@@ -5884,6 +6038,7 @@ function foeValid(f){
 }
 function canTarget(u,t){
   if(!foeValid(t)||t.team===u.team)return false;
+  if(typeof invSmoked==='function'&&invSmoked(t)&&dist(u.x,u.y,t.x,t.y)>130)return false;
   if(t.isCart){var cd2=dist(u.x,u.y,t.x,t.y);
     return cd2<(u.role==='hero'?460:u.role==='creep'?300:340);} /* opportunistic cart raids only */
   if(t.role==='titan'&&u.role!=='hero'&&!u.isPlayer)return false; /* only heroes/champion fight the Titan */
@@ -5947,6 +6102,7 @@ function damageAlly(a,amount,dirX,dirY,knock,attacker){
   if(attacker&&attacker.affix==='vampiric'&&!attacker.dead)
     attacker.hp=Math.min(attacker.maxHp,attacker.hp+amount*.6);
   a.hp-=amount;a.flash=.14;a.lastHurt=runTime;a.alert=true;
+  if(a.hp<=0&&a._remote&&typeof invFeatherSave==='function'&&GINV&&invFeatherSave(a,GINV))return;
   if(dist(a.x,a.y,cam.x,cam.y)<800)
     floaterAgg('a'+a.id,a.x+(rng()*16-8),a.y-a.r-16,amount,'#ffb3b3');
   goreOnHit(a,amount,dirX||0,dirY||0,beforeHpA);
@@ -5973,6 +6129,7 @@ function startPlayerDeath(){
     if(typeof sayAdvisor==='function')sayAdvisor('<b>Second Crown spent.</b> You are alive because the Titan died. Do not waste the refusal.','alert','aegis',20,true);
     sfx.promo();buzz([40,60,40]);return;
   }
+  if(typeof invFeatherSave==='function'&&INV&&invFeatherSave(P,INV.bag))return;
   if(endless){gameOver(false);return;}
   P.dead=true;P.respawnT=8+level*.7;P.hp=0;combo=0;comboT=0;
   score=Math.max(0,score-750);
@@ -6568,125 +6725,296 @@ function openObjectiveSheet(){
 }
 function closeObjectiveSheet(){var el=document.getElementById('objSheet');if(el){el.classList.add('hidden');el.style.display='none';}}
 
-/* ---------- tutorial: 8 guided steps on the real map, skippable / replayable ---------- */
+/* ---------- onboarding: guided story training, one objective at a time ----------
+   First minutes in-world with the Bishop coaching: a big plain banner says
+   WHAT to do and WHY, the golden arrow + ring point at it, and Skip is one
+   tap for returning players (tutorialDone persists in settings, so it never
+   replays uninvited; Pause -> Gameplay can replay it). Every step also
+   auto-advances on a generous timer — a new player can never get stuck.
+   Path: move -> slash -> dash -> harvest -> banner -> build -> bridge ->
+   first real fight -> Bag -> command + the campaign. */
 var TUT={active:false,step:0,objective:null,marker:null,pawns:[],knight:null,stepT:0,
   moved:0,roadSeen:false,slashed:false,dashThrough:false,draftSeen:false,built:false,
-  stanceSeen:false,saidClass:false,escCount:0,granted:false};
-var TUT_TITLES=['Move to the gold ring','Take the King\u2019s Road','Slash the training pawns',
-  'Dash through the telegraph','Queen + towers, then the King','Promotion draft',
-  'Build a defence','Stance and ping'];
+  stanceSeen:false,saidClass:false,escCount:0,granted:false,bagSeen:false,
+  baseHarvest:0,baseBanners:0,baseBuilt:0,baseCaptures:0,bridgeSide:0,_uiKey:''};
+var TUT_TITLES=['Move to the gold ring','Slash the training pawns',
+  'Dash through his telegraph','Harvest timber and marble',
+  'Plant a Forward Banner','Build inside your claim',
+  'Cross the river by a bridge','Win your first real fight',
+  'Open your Bag','Command your heroes'];
+var TUT_STEPS=10;
 function tutSay(html){if(typeof sayAdvisor==='function')sayAdvisor(html,'info','tut'+TUT.step+'_'+Math.floor(runTime),2,true);}
+function tutBannerCount(){
+  var n=0;
+  if(typeof structures!=='undefined')structures.forEach(function(s){
+    if(s.alive&&s.defKind==='banner'&&s.team==='white'&&!s.building)n++;});
+  return n;
+}
+function tutHarvestTotal(){
+  if(typeof QST!=='undefined'&&QST&&QST.counts)return QST.counts.harvest||0;
+  return 0;
+}
+function tutSyncUI(){
+  var el=document.getElementById('tutBanner');if(!el)return;
+  var show=TUT.active&&state==='playing'&&!(typeof DISCO!=='undefined'&&DISCO.active)&&
+    !(typeof INV!=='undefined'&&INV&&INV.open);
+  el.classList.toggle('hidden',!show);
+  if(!show){TUT._uiKey='';return;}
+  var o=TUT.objective||{title:TUT_TITLES[TUT.step],detail:''};
+  var prog='';
+  if(TUT.step===3)prog=' · '+clamp(tutHarvestTotal()-TUT.baseHarvest,0,16)+'/16 gathered';
+  else if(TUT.step===7)prog=' · '+clamp(captures-TUT.baseCaptures,0,3)+'/3 captures';
+  else if(TUT.marker&&P)prog=' · '+Math.max(1,Math.round(dist(P.x,P.y,TUT.marker.x,TUT.marker.y)/600))+' squares — follow the gold arrow';
+  var key=TUT.step+'|'+o.title+'|'+o.detail+'|'+prog+'|'+(PHONE?'p':'d');
+  if(key===TUT._uiKey)return;
+  TUT._uiKey=key;
+  var primary='';
+  if(TUT.step===8)primary='<button type="button" id="tutPrimary">Open my Bag</button>';
+  else if(TUT.step===9)primary='<button type="button" id="tutPrimary">Got it — to war</button>';
+  el.innerHTML='<div class="tutInner"><div class="tutTop"><span>♗ The Bishop coaches you</span>'+
+    '<span>Step '+(TUT.step+1)+' of '+TUT_STEPS+prog+'</span></div>'+
+    '<div class="tutTitle">'+escHtml(o.title)+'</div>'+
+    '<div class="tutWhy">'+escHtml(o.detail||'')+'</div>'+
+    '<div class="tutBar"><i style="width:'+Math.round((TUT.step+1)/TUT_STEPS*100)+'%"></i></div>'+
+    '<div class="tutBtns">'+primary+
+    '<button type="button" id="tutSkip">Skip training</button></div></div>';
+  var sk=document.getElementById('tutSkip');
+  if(sk)sk.addEventListener('pointerdown',function(ev){
+    ev.preventDefault();ev.stopPropagation();audio();tutSkip();});
+  var pr=document.getElementById('tutPrimary');
+  if(pr)pr.addEventListener('pointerdown',function(ev){
+    ev.preventDefault();ev.stopPropagation();audio();
+    if(TUT.step===8&&typeof invOpen==='function')invOpen('all');
+    else if(TUT.step===9)tutAdvance();
+  });
+}
 function tutStart(fromStep){
   if(!P)return;
-  TUT.active=true;TUT.step=clamp(fromStep||0,0,7);TUT.stepT=0;TUT.moved=0;
+  TUT.active=true;TUT.step=clamp(fromStep||0,0,TUT_STEPS-1);TUT.stepT=0;TUT.moved=0;
   TUT.roadSeen=false;TUT.slashed=false;TUT.dashThrough=false;TUT.built=false;
-  TUT.stanceSeen=false;TUT.granted=false;TUT.escCount=0;
+  TUT.stanceSeen=false;TUT.granted=false;TUT.escCount=0;TUT.bagSeen=false;TUT._uiKey='';
   tutSetupStep();
   if(typeof syncSettingsUI==='function')syncSettingsUI();
 }
 function tutEnd(done,msg){
-  TUT.active=false;TUT.objective=null;TUT.marker=null;
-  if(done){tutorialDone=true;tutorialStepSaved=8;}
-  saveSettings();
+  TUT.active=false;TUT.objective=null;TUT.marker=null;TUT._uiKey='';
+  if(done){tutorialDone=true;tutorialStepSaved=TUT_STEPS;}
+  saveSettings();tutSyncUI();
   if(typeof syncSettingsUI==='function')syncSettingsUI();
   if(msg&&typeof sayAdvisor==='function')sayAdvisor(msg,'good','tut_end',5,true);
 }
-function tutSkip(){if(TUT.active)tutEnd(true,'Tutorial skipped. The tracker always shows what is next — replay it any time in Pause \u2192 Gameplay.');}
+function tutSkip(){if(TUT.active)tutEnd(true,'Training skipped, champion. The gold tracker always shows what is next — replay training any time in Pause → Gameplay.');}
 function tutSetupStep(){
   TUT.stepT=0;tutorialStepSaved=TUT.step;saveSettings();
   var touch=PHONE||touchMode;
   if(TUT.step===0){
     TUT.marker={x:P.x,y:P.y-300};
-    TUT.objective={title:'Move to gold ring',detail:touch?'Left thumb moves.':'WASD moves, mouse aims.',target:TUT.marker};
-    tutSay(touch?'Left thumb to move, champion. Gold ring, just ahead.':'<b>WASD</b> to move, champion. Gold ring, just ahead.');
+    TUT.objective={title:'Move to the gold ring',
+      detail:(touch?'Left thumb moves you. ':'WASD moves, mouse aims. ')+
+      'Why: the Black King is shielded at h8 — this march starts at your castle, a1. Follow the gold arrow whenever you are lost.',
+      target:TUT.marker};
+    tutSay('Dawn, champion. I am your Bishop — scope up, coaching you in. <b>Gold ring first.</b>');
   }else if(TUT.step===1){
-    var rp={x:Math.round(P.x/600)*600+300,y:P.y};
-    TUT.marker=rp;
-    TUT.objective={title:'Step onto the King\u2019s Road',detail:'Cobbled roads carry you 35% faster.',target:rp};
-    tutSay('Roads are faster, sire. Cobbled gold grid — <b>+35% speed</b>.');
-  }else if(TUT.step===2){
     TUT.pawns=[];
     for(var i=0;i<3;i++){
       var e=spawnEnemy('pawn',P.x+(i-1)*130,P.y-330-Math.abs(i-1)*40,777,0,{alert:true});
       e.hp=e.maxHp=Math.round(e.maxHp*.8);e.dmg*=.6;e.tutPawn=true;TUT.pawns.push(e);
     }
     TUT.marker={x:P.x,y:P.y-330};
-    TUT.objective={title:'Slash the training pawns',detail:touch?'Hold Slash — you auto-face the nearest enemy.':'Hold left mouse to slash; you auto-face the nearest enemy.',target:TUT.marker};
+    TUT.objective={title:'Slash the training pawns',
+      detail:(touch?'Hold Slash — you auto-face the nearest enemy. ':'Hold left mouse to slash. ')+
+      'Why: every black piece fights the way it moves. Pawns are the warm-up; knights leap, bishops snipe diagonals, rooks charge files.',
+      target:TUT.marker};
     var clsLine={queen:'Your decoy draws fire — use it.',knight:'Your leap slams in an L.',bishop:'Your snipe pierces on diagonals.',rook:'Your charge rams ranks and files.'}[P.cls];
     tutSay((touch?'Hold <b>Slash</b>. ':'Hold <b>left mouse</b> to slash. ')+clsLine);
-  }else if(TUT.step===3){
+  }else if(TUT.step===2){
     var k=spawnEnemy('knight',P.x+330,P.y-260,778,0,{alert:true});
     k.hp=k.maxHp=Math.round(k.maxHp*1.6);k.dmg*=.4;k.tutDrill=true;TUT.knight=k;
     TUT.marker={x:k.x,y:k.y};
-    TUT.objective={title:'Dash through his telegraph',detail:touch?'When the ring appears, tap Dash through it — En Passant.':'When the ring appears, Space to dash through it — En Passant.',target:TUT.marker};
+    TUT.objective={title:'Dash through his telegraph',
+      detail:(touch?'When his ring appears, tap Dash through the attack. ':'When his ring appears, Space to dash through the attack. ')+
+      'Why: mid-dash you are untouchable — En Passant. It is how you survive the Queen.',
+      target:TUT.marker};
     tutSay('A knight drills you. Ring appears: <b>dash through it</b>. That is En Passant.');
+  }else if(TUT.step===3){
+    TUT.baseHarvest=tutHarvestTotal();
+    var best=null,bd=1e18;
+    decor.forEach(function(d){
+      if((d.kind!=='tree'&&d.kind!=='rock')||d.fallen)return;
+      var dd=dist(P.x,P.y,d.x,d.y);if(dd<bd){bd=dd;best=d;}
+    });
+    TUT.marker=best?{x:best.x,y:best.y}:{x:P.x,y:P.y-400};
+    TUT.objective={title:'Harvest timber and marble',
+      detail:'Slash trees for Timber and rocks for Marble — gather 16. '+
+      'Why: resources build your walls, towers and banners. Village buildings pay all three, districts and carts pay on top.',
+      target:TUT.marker};
+    tutSay('No timber, no walls. <b>Slash the trees and rocks</b> by the gold ring.');
   }else if(TUT.step===4){
-    TUT.marker={x:BLACK.x,y:BLACK.y};
-    TUT.objective={title:'Queen + both towers, then the King',detail:'The shield checklist under NOW is the whole campaign.',target:TUT.marker};
-    tutSay('<b>Queen + both guard towers</b>, then the King. The checklist never lies.');
+    TUT.baseBanners=tutBannerCount();
+    if(typeof DEF!=='undefined'&&DEF){
+      DEF.res.timber=Math.max(DEF.res.timber,70);
+      DEF.res.tribute=Math.max(DEF.res.tribute,35);
+    }
+    var spot=null;
+    [[760,-420],[-420,-760],[900,180],[-760,420],[420,-900]].forEach(function(o){
+      if(spot)return;
+      var x=clamp(WHITE.x+o[0],200,WORLD-200),y=clamp(WHITE.y+o[1],200,WORLD-200);
+      if(typeof riverBlocked==='function'&&riverBlocked(x,y))return;
+      if(typeof defClaimAt==='function'&&defClaimAt(x,y).ok)return;
+      spot={x:x,y:y};
+    });
+    TUT.marker=spot||{x:WHITE.x+760,y:WHITE.y-420};
+    TUT.objective={title:'Plant a Forward Banner',
+      detail:(touch?'Orders → Build → Support tab → Forward Banner, drag to the gold ring, Confirm. ':
+        'Press B → Support tab → Forward Banner, place it on the gold ring. ')+
+      'Why: banners claim unclaimed land instantly — no limit. Inside the gold ring you can build; Black will hunt the banner, so defend it.',
+      target:TUT.marker};
+    tutSay('Claim ground before Black does. <b>Forward Banner</b>, on the ring — starter Timber and Tribute are in your stores.');
   }else if(TUT.step===5){
-    TUT.marker=null;
-    TUT.objective={title:'Earn gold, buy promotion',detail:'Captures and districts earn GOLD. Promotions cost gold — you choose when to spend (Promote button / G). Marble, Timber and Tribute build the kingdom instead.',target:null};
-    tutSay('Captures earn <b>promotion drafts</b> — schools, duos, new abilities. No choosing mid-telegraph.');
+    TUT.baseBuilt=(typeof DEF!=='undefined'&&DEF)?DEF.built:0;
+    if(typeof DEF!=='undefined'&&DEF){
+      DEF.res.marble=Math.max(DEF.res.marble,70);
+      DEF.res.timber=Math.max(DEF.res.timber,80);
+    }
+    var banner=null;
+    structures.forEach(function(s){
+      if(s.alive&&s.defKind==='banner'&&s.team==='white')banner=s;});
+    TUT.marker=banner?{x:banner.x,y:banner.y}:{x:WHITE.x,y:WHITE.y-420};
+    TUT.objective={title:'Build inside your claim',
+      detail:(touch?'Build again and place a palisade or pawn turret inside the gold ring. ':
+        'Press B and place a palisade or pawn turret inside the gold ring. ')+
+      'Why: Black besieges on a schedule — Probe, Siege, Night Assault. Walls and towers hold while you push lanes.',
+      target:TUT.marker};
+    tutSay('A claim without walls is a suggestion. <b>Build one defence</b> inside the ring.');
   }else if(TUT.step===6){
-    if(!TUT.granted&&typeof DEF!=='undefined'&&DEF){DEF.res.marble+=30;DEF.res.timber+=40;TUT.granted=true;}
-    TUT.marker={x:WHITE.x,y:WHITE.y-420};
-    TUT.objective={title:'Build a palisade or turret',detail:touch?'Tap the hammer, drag on the board, Confirm.':'Press B, place a palisade or pawn turret, confirm.',target:TUT.marker};
-    tutSay('Starter Marble and Timber granted. '+(touch?'Tap the <b>hammer</b> and build.':'Press <b>B</b> and build.')+' Short on Timber or Marble? Slash trees and rocks, raid village buildings.');
+    var b=nearestBridge(P.x,P.y);
+    TUT.bridgeSide=riverS(P.x,P.y)>=0?1:-1;
+    var n=Math.SQRT1_2;
+    TUT.marker={x:b[0]-n*TUT.bridgeSide*300,y:b[1]-n*TUT.bridgeSide*300};
+    TUT.objective={title:'Cross the river by a bridge',
+      detail:'Follow the gold arrow over the nearest bridge to the far bank. '+
+      'Why: the river is bridge-only — no wading, dashing or leaping it. Bridges are pale ticks on the minimap; a Grapple Bridge Kit from your Bag throws a temporary one.',
+      target:TUT.marker};
+    tutSay('The river is not a road. <b>Bridge, far bank</b> — arrow has it.');
   }else if(TUT.step===7){
+    TUT.baseCaptures=captures;
+    var foe=null,fd=1e18;
+    enemies.forEach(function(e){
+      if(e.dead||e.camp===777||e.camp===778)return;
+      var d=dist(P.x,P.y,e.x,e.y);if(d<fd){fd=d;foe=e;}
+    });
+    TUT.marker=foe?{x:foe.x,y:foe.y}:lanePoint(1,.4,0);
+    TUT.objective={title:'Win your first real fight',
+      detail:'Capture 3 black pieces with your heroes — push with your creep wave, never dive a tower alone. '+
+      'Why: captures earn gold for promotions and drop weapons and items for your Bag. '+
+      (touch?'Quick slots on the left: bomb, net, potion, smoke.':'Quick slots 1–4: bomb, net, potion, smoke.'),
+      target:TUT.marker};
+    tutSay('Training is over — that fight is real. <b>Three captures</b>, with your wave. I have the scope.');
+  }else if(TUT.step===8){
     TUT.marker=null;
-    TUT.objective={title:'Try stance and ping',detail:touch?'Stance button cycles Follow/Push/Defend. Ping sends heroes to a tap.':'C cycles Follow/Push/Defend. Alt-click pings heroes to a point.',target:null};
-    tutSay(touch?'Stance button commands your heroes. Ping sends them to a tap. Chat types orders to me.':'<b>C</b> commands your heroes, <b>Alt-click</b> pings, <b>Enter</b> types orders to me.');
+    TUT.objective={title:'Open your Bag',
+      detail:(touch?'Tap Bag on the left rail. ':'Press I. ')+
+      'Why: every weapon and item you collect is kept forever — no carry limit. Equip weapons, assign bombs/nets/potions to quick slots, sell the rest for gold. Captures also earn promotion gold ('+(touch?'Promote button':'G')+').',
+      target:null};
+    tutSay('Check your <b>Bag</b> — bombs, nets, a revive feather, all yours. Nothing you collect is ever thrown away.');
+  }else if(TUT.step===9){
+    TUT.marker={x:BLACK.x,y:BLACK.y};
+    TUT.objective={title:'Command your heroes',
+      detail:(touch?'Orders → Team cycles Follow / Push / Defend; Ping sends heroes to a tap; Chat types orders to me. ':
+        'C cycles Follow / Push / Defend; Alt-click pings; Enter types orders to me. ')+
+      'The campaign: kill the Black Queen and both guard towers to break the King\u2019s shield — then checkmate him at h8. The checklist top-left never lies.',
+      target:TUT.marker};
+    tutSay('<b>Queen + both guard towers</b>, then the King. Command the heroes, push a lane — I will call what I see.');
   }
-  _objCacheT=0;
+  _objCacheT=0;TUT._uiKey='';tutSyncUI();
 }
 function tutAdvance(){
-  if(TUT.step>=7){tutEnd(true,'<b>Tutorial complete.</b> Replay it in Pause. Now — push a lane with your wave.');return;}
+  if(TUT.step>=TUT_STEPS-1){
+    tutEnd(true,'<b>Training complete, champion.</b> Push a lane with your wave — Queen, towers, King. Replay training in Pause → Gameplay.');
+    if(P)floater(P.x,P.y-100,'Training complete','#ffd76a',true);
+    return;
+  }
+  var doneTitle=TUT_TITLES[TUT.step];
   TUT.step++;tutSetupStep();
+  if(P)floater(P.x,P.y-100,'✓ '+doneTitle,'#9fe8a8',true);
+  buzz(18);
 }
 function tutTick(dt){
-  if(!TUT.active||state!=='playing'||!P||P.dead)return;
+  if(!TUT.active)return;
+  if(state!=='playing'||!P||P.dead){tutSyncUI();return;}
   TUT.stepT+=dt;
-  var sp=Math.sqrt(P.vx*P.vx+P.vy*P.vy);
   if(TUT.step===0){
     if(TUT.marker&&dist(P.x,P.y,TUT.marker.x,TUT.marker.y)<95)tutAdvance();
+    else if(TUT.stepT>40)tutAdvance();
   }else if(TUT.step===1){
-    if(onRoad(P.x,P.y)){if(!TUT.roadSeen){TUT.roadSeen=true;
-      floater(P.x,P.y-70,'King\u2019s Road +35%','#ffd76a',true);}tutAdvance();}
-    else if(TUT.stepT>25)tutAdvance();
-  }else if(TUT.step===2){
-    if(TUT.pawns.every(function(e){return e.dead;}))tutAdvance();
+    if(TUT.pawns.length&&TUT.pawns.every(function(e){return e.dead;}))tutAdvance();
     else if(TUT.stepT>60)tutAdvance();
-  }else if(TUT.step===3){
+  }else if(TUT.step===2){
     if(TUT.dashThrough||(TUT.knight&&TUT.knight.dead))tutAdvance();
     else if(TUT.stepT>45){if(TUT.knight&&!TUT.knight.dead)TUT.knight.alert=false;tutAdvance();}
+  }else if(TUT.step===3){
+    if(tutHarvestTotal()-TUT.baseHarvest>=16)tutAdvance();
+    else if(TUT.stepT>75)tutAdvance();
   }else if(TUT.step===4){
-    if(TUT.stepT>7)tutAdvance();
+    if(tutBannerCount()>TUT.baseBanners)tutAdvance();
+    else if(TUT.stepT>90)tutAdvance();
   }else if(TUT.step===5){
-    if(level>1||pendingDraft>0||TUT.draftSeen)tutAdvance();
-    else if(TUT.stepT>50)tutAdvance();
+    if(typeof DEF!=='undefined'&&DEF&&DEF.built>TUT.baseBuilt)tutAdvance();
+    else if(TUT.stepT>75)tutAdvance();
   }else if(TUT.step===6){
-    if((typeof DEF!=='undefined'&&DEF&&DEF.built>0)||TUT.built)tutAdvance();
-    else if(TUT.stepT>45)tutAdvance();
+    var side=riverS(P.x,P.y)>=0?1:-1;
+    if((side!==TUT.bridgeSide&&Math.abs(riverS(P.x,P.y))>110)||
+       (TUT.marker&&dist(P.x,P.y,TUT.marker.x,TUT.marker.y)<120))tutAdvance();
+    else if(TUT.stepT>75)tutAdvance();
   }else if(TUT.step===7){
+    if(captures-TUT.baseCaptures>=3)tutAdvance();
+    else{
+      var foe=null,fd=2600;
+      enemies.forEach(function(e){
+        if(e.dead||e.camp===777||e.camp===778)return;
+        var d=dist(P.x,P.y,e.x,e.y);if(d<fd){fd=d;foe=e;}
+      });
+      if(foe)TUT.marker={x:foe.x,y:foe.y};
+      if(TUT.objective)TUT.objective.target=TUT.marker;
+      if(TUT.stepT>100)tutAdvance();
+    }
+  }else if(TUT.step===8){
+    if(TUT.bagSeen)tutAdvance();
+    else if(TUT.stepT>45)tutAdvance();
+  }else if(TUT.step===9){
     if(TUT.stanceSeen||ping.t>0)tutAdvance();
-    else if(TUT.stepT>12)tutAdvance();
+    else if(TUT.stepT>20)tutAdvance();
   }
-  if(TUT.stepT>25&&TUT.marker&&Math.floor(TUT.stepT)%25===0&&TUT.stepT%1<dt)
+  if(TUT.stepT>20&&TUT.marker&&Math.floor(TUT.stepT)%20===0&&TUT.stepT%1<dt)
     particles.push({ring:true,x:TUT.marker.x,y:TUT.marker.y,r:20,maxR:110,t:0,life:.8,color:'#e8c15a'});
+  tutSyncUI();
 }
 function drawTutMarker(vx,vy){
   if(!TUT.active||!TUT.marker)return;
   var x=TUT.marker.x-vx,y=TUT.marker.y-vy;
   var pulse=.5+.5*Math.sin(runTime*3.2);
   ctx.save();
-  ctx.strokeStyle='rgba(232,193,90,'+(.75+.25*pulse)+')';ctx.lineWidth=4/viewZoom;
-  ctx.beginPath();ctx.ellipse(x,y,58+8*pulse,30+5*pulse,0,0,Math.PI*2);ctx.stroke();
-  ctx.strokeStyle='rgba(255,233,168,.9)';ctx.lineWidth=2.4/viewZoom;
-  ctx.beginPath();ctx.ellipse(x,y,34,18,0,0,Math.PI*2);ctx.stroke();
-  ctx.fillStyle='#ffe9a8';ctx.font='800 '+(15/viewZoom)+'px Manrope,system-ui,sans-serif';ctx.textAlign='center';
-  
-  ctx.fillText(TUT_TITLES[TUT.step],x,y-52/viewZoom);
+  var beam=ctx.createLinearGradient(0,y-190/viewZoom,0,y+10);
+  beam.addColorStop(0,'rgba(255,215,106,0)');
+  beam.addColorStop(1,'rgba(255,215,106,'+(.28+.18*pulse)+')');
+  ctx.fillStyle=beam;
+  ctx.fillRect(x-17/viewZoom,y-190/viewZoom,34/viewZoom,200/viewZoom);
+  ctx.strokeStyle='rgba(232,193,90,'+(.8+.2*pulse)+')';ctx.lineWidth=4.5/viewZoom;
+  ctx.beginPath();ctx.ellipse(x,y,60+9*pulse,31+5*pulse,0,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle='rgba(255,233,168,.95)';ctx.lineWidth=2.6/viewZoom;
+  ctx.beginPath();ctx.ellipse(x,y,35,18,0,0,Math.PI*2);ctx.stroke();
+  var bob=Math.sin(runTime*4)*7/viewZoom;
+  ctx.fillStyle='#ffd76a';ctx.strokeStyle='rgba(20,14,4,.9)';ctx.lineWidth=2/viewZoom;
+  ctx.beginPath();
+  ctx.moveTo(x,y-58/viewZoom+bob);
+  ctx.lineTo(x-15/viewZoom,y-84/viewZoom+bob);
+  ctx.lineTo(x+15/viewZoom,y-84/viewZoom+bob);
+  ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.font='800 '+(15/viewZoom)+'px Manrope,system-ui,sans-serif';ctx.textAlign='center';
+  ctx.lineWidth=3.4/viewZoom;ctx.strokeStyle='rgba(0,0,0,.88)';
+  ctx.strokeText(TUT_TITLES[TUT.step],x,y-98/viewZoom+bob);
+  ctx.fillStyle='#ffe9a8';
+  ctx.fillText(TUT_TITLES[TUT.step],x,y-98/viewZoom+bob);
   ctx.restore();ctx.textAlign='left';
 }
 
@@ -7004,7 +7332,7 @@ function startGame(){
   chatInit();
   document.getElementById('chatBtn').classList.remove('hidden');
   var wantTut=tutorialOn&&!tutorialDone;
-  if(wantTut)tutStart(tutorialStepSaved>0&&tutorialStepSaved<8?tutorialStepSaved:0);
+  if(wantTut)tutStart(tutorialStepSaved>0&&tutorialStepSaved<10?tutorialStepSaved:0);
   showAdvisor(true);
   if(!PHONE&&!wantTut){var introLine=pickLine([
     'Dawn, clear for now — mist on the river, weather may turn. Scope up: your <b>three heroes</b> march with you. <b>The King is shielded until the Black Queen AND both guard towers fall</b> — checklist is top-left. Push with a wave and ask me <b>Where next?</b>',
@@ -7020,6 +7348,7 @@ function startGame(){
   showBanner('a1 \u2192 h8',(charName?charName+' marches. ':'')+(wantTut?'Calm opening. Follow the gold ring — the Bishop teaches as you play.':'Three lanes, a 4\u00d7 kingdom. Queen, towers, King.')+' Seed '+worldSeedCode+'.');
   if(DEF){DEF.buildMode=false;defSyncUI();}
   if(typeof NET!=='undefined'&&NET.role==='host'&&NET.connected)coopHostSendWelcome(true);
+  setTimeout(function(){if(state==='playing'&&typeof sayAdvisor==='function')sayAdvisor('<b>Your Bag</b> ('+(PHONE?'left rail':'<b>I</b>')+') holds <b>every</b> weapon and item you collect — no carry limit. Quick slots '+(PHONE?'on the left':'<b>1–4</b>')+': bomb, net, potion, smoke. Walk over drops to collect more.','good','inv_intro',30,true);},11000);
   setTimeout(function(){if(state==='playing'&&!TUT.active&&typeof sayAdvisor==='function')sayAdvisor('<b>Defense update:</b> '+(PHONE?'tap the hammer':'press <b>B</b>')+' to build on claimed (gold) ground — to claim new land, plant a <b>Forward Banner</b> (Support tab) in unclaimed ground. Need resources? Slash <b>trees</b> for Timber, <b>rocks and enemy structures</b> for Marble, raid <b>village buildings</b> for all three — districts and carts pay on top. The Probe comes at <b>5:30</b>.','info','def_intro',30,true);},6500);
 }
 
@@ -7056,6 +7385,7 @@ function update(dt){
   defUpdate(dt);
   if(typeof harvestTick==='function')harvestTick(dt);
   questTick(dt);
+  if(typeof invTick==='function')invTick(dt);
   rebuildSpatial();
   updateStructures(dt);
   allies.forEach(function(a){
@@ -10417,6 +10747,7 @@ function draw(){
     drawHeartIcon(x,y,13,'#e5484d');
   });
   questDrawWorld(vx,vy);
+  if(typeof invDrawWorld==='function')invDrawWorld(vx,vy);
   drawSlashTrail(vx,vy); /* telegraphs drawn once, sharp, in the post-HUD pass */
   // entities sorted by y (pooled entries, squared-distance culling)
   var ents=_entsScratch;ents.length=0;
@@ -10843,7 +11174,7 @@ function isMajor(e){return e&&(e.type==='knight'||e.type==='bishop'||e.type==='r
 function gainCheck(n){if(!P||P.dead)return;P.checkUlt=clamp(P.checkUlt+n*(P.ultGainMul||1),0,100);
   if(P.checkUlt>=100&&!P.ultReadySaid){P.ultReadySaid=true;
     floater(P.x,P.y-84,'CHECK ready — '+(PHONE?'tap CHECK':'press V'),'#ffd76a',true);sfx.check();}}
-function playerDmgMul(){var m=P.dmgMul;if(P.buffs.double>0)m*=2;if(P.enPassantT>0)m*=1.25;return m;}
+function playerDmgMul(){var m=P.dmgMul;if(P.buffs.double>0)m*=2;if(P.enPassantT>0)m*=1.25;if(typeof invDmgMul==='function')m*=invDmgMul(P);return m;}
 
 /* ---------- input buffer + cancel matrix ----------
    Buffer window 150ms. Cancels: dash cancels slash recovery and (after
@@ -11471,6 +11802,7 @@ function comebackTick(dt){
   }
 }
 function startRecall(){
+  if(typeof INV!=='undefined'&&INV&&INV.open)return;
   if(typeof DISCO!=='undefined'&&DISCO.active)return;
   if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected){coopGuestRecall();return;}
   if(!P||P.dead||P.recalling||state!=='playing')return;
@@ -11495,6 +11827,7 @@ function cancelRecall(why){
   floater(P.x,P.y-80,'Recall interrupted'+(why?' — '+why:''),'#ff8a8a');
 }
 function useUlt(fromBuffer){
+  if(typeof INV!=='undefined'&&INV&&INV.open)return;
   if(typeof DISCO!=='undefined'&&DISCO.active)return;
   if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected){coopGuestUlt();return;}
   if(!P||P.dead||state!=='playing')return;
@@ -15931,6 +16264,9 @@ window.addEventListener('keydown',function(ev){
     else if(k==='escape')ev.target.blur();
     return; /* typing a name/seed never drives the game */
   }
+  if(k==='i'&&(state==='playing'||state==='inventory')){audio();invToggle();return;}
+  if(k==='escape'&&typeof INV!=='undefined'&&INV&&INV.open){invClose();return;}
+  if(state==='playing'&&['1','2','3','4'].indexOf(k)>=0){invHotbarUse(+k-1);return;}
   if(k==='enter'&&state==='playing'){chatInit();chatOpen(true);return;}
   if(k==='g'&&state==='playing'){requestPromotion();return;}
   if(k==='o'&&state==='playing'){openObjectiveSheet();return;}
@@ -17036,12 +17372,12 @@ function syncSettingsUI(){
   set('myNameBtn','My name: '+(showMyName?'on':'off'));
   set('seedLab','Seed '+(worldSeedCode||savedSeed||'—'));
   document.body.classList.toggle('hiContrast',hiContrast);
-  set('tutMenuBtn','Tutorial: '+(tutorialOn?'On':'Off'));
-  set('tutPauseBtn','Tutorial: '+(tutorialOn?'On':'Off'));
+  set('tutMenuBtn','Training: '+(tutorialOn?'On':'Off'));
+  set('tutPauseBtn','Training: '+(tutorialOn?'On':'Off'));
   var skb=document.getElementById('tutSkipPauseBtn');
   if(skb){var tutActive=typeof TUT!=='undefined'&&TUT.active;
     skb.disabled=!tutActive;
-    skb.textContent=tutActive?'Skip tutorial':'Skip tutorial (not running)';
+    skb.textContent=tutActive?'Skip training':'Skip training (not running)';
     skb.style.opacity=tutActive?'1':'.55';}
   var zr=document.getElementById('zoomRange');
   if(zr){zr.value=Math.round(customZoom*100);set('zoomLab',Math.round(customZoom*100)+'%');}
@@ -17347,6 +17683,7 @@ function dropWeapon(x,y,w,from){
 }
 function lootOnKill(e,byPlayer,byHero){
   if(!QST||!P||e.camp===777||e.camp===778)return;
+  if(typeof invKillDrops==='function')invKillDrops(e);
   if(e.type==='king'){dropWeapon(e.x,e.y,rollWeapon(4),'boss');return;}
   if(e.type==='queen'&&e.role==='boss'){dropWeapon(e.x,e.y,rollWeapon(3),'boss');return;}
   if(e.role==='titan'){dropWeapon(e.x,e.y,rollWeapon(3),'boss');return;}
@@ -17433,6 +17770,7 @@ function questReset(cls){
    'build','bridgeKill','defendKill','elite','queen','guardTower','king','major','pawnKill',
    'struct','blackBanner','chest','assault'].forEach(function(k){QST.counts[k]=0;});
   if(P)equipWeapon(startingWeapon(cls||P.cls),true);
+  if(typeof ITEM_DEFS!=='undefined'&&ITEM_DEFS&&typeof invReset==='function')invReset(cls||(P&&P.cls));
   /* war chests: districts, bridges, the Queen's hill */
   var sorted=districts.slice().sort(function(a,b){
     return dist(a.x,a.y,WHITE.x,WHITE.y)-dist(b.x,b.y,WHITE.x,WHITE.y);});
@@ -17479,6 +17817,7 @@ function rewardText(r){
   if(r.timber)p.push('+'+r.timber+' Timber');
   if(r.tribute)p.push('+'+r.tribute+' Tribute');
   if(r.weapon!==undefined)p.push(WEAPON_RARITIES[clamp(r.weapon,0,4)].label+' weapon');
+  p.push('item supplies for your Bag');
   return p.join(' · ');
 }
 function announceQuest(q,isMain){
@@ -17504,13 +17843,21 @@ function completeQuest(q,isMain){
   burst(P.x,P.y-26,42,'#ffd76a',320,.9,5);
   particles.push({ring:true,x:P.x,y:P.y,r:18,maxR:190,t:0,life:.7,color:'#ffd76a'});
   floater(P.x,P.y-118,'QUEST COMPLETE — '+q.title,'#ffd76a',true);
+  if(typeof invGrantSet==='function'&&INV){
+    var _qset=invQuestItems(isMain);
+    invGrantSet(INV.bag,_qset,P);
+    if(typeof NET!=='undefined'&&NET.role==='host'&&NET.connected&&GINV){
+      var _slot=null;allies.forEach(function(a){if(a._remote)_slot=a;});
+      invGrantSet(GINV,_qset,_slot||P);
+    }
+  }
   if(r.weapon!==undefined)
     dropWeapon(P.x+78,P.y+44,rollWeapon(r.weapon),'quest');
   if(typeof sfx!=='undefined'&&sfx.promo)sfx.promo();
   buzz([25,45,25]);
   if(typeof sayAdvisor==='function')
     sayAdvisor('<b>Quest complete: '+escHtml(q.title)+'.</b> '+escHtml(rewardText(r))+
-      (r.weapon!==undefined?' — the weapon is at your feet, compare it and take it if it beats yours.':'.'),
+      (r.weapon!==undefined?' — the weapon is at your feet; collect it into your Bag ('+(PHONE?'Bag button':'<b>I</b>')+') and keep every weapon you find.':' — supplies are in your Bag.'),
       'good','quest_done_'+q.id+'_'+QST.completed,4,true);
   if(isMain){
     QST.chainIdx++;
@@ -17685,21 +18032,25 @@ function nearestLoot(){
     var dd=dist(c.x,c.y,P.x,P.y);if(dd<Math.min(bd,135)){bd=dd;best={kind:'chest',chest:c,d:dd};}});
   return best;
 }
-function takeDrop(d){
-  var i=lootDrops.indexOf(d);if(i<0)return;
+function takeDrop(d,equip,actor,bag){
+  var i=lootDrops.indexOf(d);if(i<0)return false;
   lootDrops.splice(i,1);
-  var old=P.weapon;
-  equipWeapon(d.w,false);
-  if(old&&old.id!==d.w.id)dropWeapon(P.x-56,P.y+36,old,'swap');
-  _lootCardKey='';QST.prompt=null;
+  actor=actor||P;bag=bag||(INV&&INV.bag);
+  if(typeof invAddWeapon==='function'&&bag)invAddWeapon(bag,d.w,equip!==false,actor);
+  else equipWeapon(d.w,false);
+  burst(d.x,d.y-16,18,d.w.color,220,.55,4);
+  _lootCardKey='';if(QST)QST.prompt=null;
+  return true;
 }
-function openChest(c){
-  if(c.opened)return;
+function openChest(c,actor,bag){
+  if(c.opened)return false;
   c.opened=true;
+  actor=actor||P;bag=bag||(INV&&INV.bag);
   var gold=40+c.tier*35;
   gainXP(gold);
   if(typeof DEF!=='undefined'&&DEF){defGain('marble',15+c.tier*10);defGain('tribute',15+c.tier*10);}
-  floater(c.x,c.y-84,'War chest: +'+gold+' gold','#ffd76a',true);
+  if(typeof invGrantSet==='function'&&bag)invGrantSet(bag,invChestItems(c.tier),actor);
+  floater(c.x,c.y-84,'War chest: +'+gold+' gold + supplies','#ffd76a',true);
   burst(c.x,c.y-24,38,'#ffd76a',300,.8,5);
   particles.push({ring:true,x:c.x,y:c.y,r:16,maxR:150,t:0,life:.55,color:'#ffd76a'});
   dropWeapon(c.x+64,c.y+30,rollWeapon(c.tier),'chest');
@@ -17707,12 +18058,27 @@ function openChest(c){
   buzz([20,40,20]);
   questEvent('chest',1);
   _lootCardKey='';if(QST)QST.prompt=null;
+  return true;
 }
-function questInteract(){
+function questInteract(bagOnly){
   if(!QST||state!=='playing'||!P||P.dead)return false;
+  if(typeof INV!=='undefined'&&INV&&INV.open)return false;
   var n=QST.prompt||nearestLoot();
   if(!n)return false;
-  if(n.kind==='weapon')takeDrop(n.drop);else openChest(n.chest);
+  if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected){
+    if(n.kind==='weapon'){
+      coopSendAct('loot',{id:n.drop.id,equip:bagOnly?0:1});
+      var i=lootDrops.indexOf(n.drop);if(i>=0)lootDrops.splice(i,1);
+      floater(P.x,P.y-84,bagOnly?'Bagging '+n.drop.w.name+'…':'Collecting '+n.drop.w.name+'…',n.drop.w.color,true);
+    }else{
+      coopSendAct('chest',{x:Math.round(n.chest.x),y:Math.round(n.chest.y)});
+      n.chest.opened=true;
+      floater(P.x,P.y-84,'Opening war chest…','#ffd76a',true);
+    }
+    _lootCardKey='';QST.prompt=null;hideLootCard();
+    return true;
+  }
+  if(n.kind==='weapon')takeDrop(n.drop,!bagOnly);else openChest(n.chest);
   return true;
 }
 function hideLootCard(){
@@ -17736,7 +18102,7 @@ function updateLootCard(){
   if(n.kind==='chest'){
     el.style.borderColor='#e8c15a';
     el.innerHTML='<div class="lootName" style="color:#ffd76a">War Chest</div>'+
-      '<div class="lootSub">Gold, resources and a weapon inside</div>'+
+      '<div class="lootSub">Gold, resources, item supplies and a weapon inside</div>'+
       '<button type="button" id="lootTake">Open chest'+(PHONE?'':' (E)')+'</button>';
   }else{
     var w=n.drop.w,rar=WEAPON_RARITIES[w.rarity],st=weaponStats(w),cur=weaponStats(curWeapon());
@@ -17747,13 +18113,17 @@ function updateLootCard(){
       '<div class="lootStats">'+
       deltaHtml('DMG',st.dmg,cur.dmg)+deltaHtml('SPD',st.spd,cur.spd,'%')+
       deltaHtml('RNG',st.rng,cur.rng)+deltaHtml('DPS',st.dps,cur.dps)+'</div>'+
-      '<div class="lootFx">'+escHtml(weaponFxText(w))+'</div>'+
-      '<button type="button" id="lootTake">Take weapon'+(PHONE?'':' (E)')+' · swap drops yours</button>';
+      '<div class="lootFx">'+escHtml(weaponFxText(w))+' · kept in your Bag forever (no carry limit)</div>'+
+      '<button type="button" id="lootTake">Collect &amp; equip'+(PHONE?'':' (E)')+'</button>'+
+      '<button type="button" id="lootBag" style="width:100%;min-height:40px;margin-top:6px;border-radius:9px;border:1.5px solid rgba(232,193,90,.65);background:rgba(12,17,10,.8);color:#ffe9a8;font-weight:800;font-size:13px">Bag it — keep current weapon</button>';
   }
   el.classList.remove('hidden');
   var btn=document.getElementById('lootTake');
   if(btn)btn.addEventListener('pointerdown',function(ev){
-    ev.preventDefault();ev.stopPropagation();audio();questInteract();});
+    ev.preventDefault();ev.stopPropagation();audio();questInteract(false);});
+  var bagBtn=document.getElementById('lootBag');
+  if(bagBtn)bagBtn.addEventListener('pointerdown',function(ev){
+    ev.preventDefault();ev.stopPropagation();audio();questInteract(true);});
 }
 function questTick(dt){
   if(!QST||!P)return;
@@ -17932,7 +18302,1000 @@ function questSheetHtml(){
     '<div class="osRow"><b>Weapon:</b> <span style="color:'+w.color+'">'+escHtml(w.name)+'</span> ('+
     WEAPON_RARITIES[w.rarity].label+' '+WEAPON_TYPES[w.type].label+') · DMG '+st.dmg+
     ' · SPD '+st.spd+'% · RNG '+st.rng+' · DPS '+st.dps+'<br>'+escHtml(weaponFxText(w))+
-    '. Enemies, elites, chests and quests drop weapons — walk up and '+(PHONE?'tap Take':'press E')+' to swap.</div>';
+    '. Every weapon you collect is kept in your Bag ('+(PHONE?'Bag button':'<b>I</b>')+', no carry limit) — equip, sell or drop from there. Bombs, nets, potions and more ride the quick slots ('+(PHONE?'left rail':'<b>1–4</b>')+').</div>';
+}
+
+
+/* ================= INVENTORY: unlimited bag, useful items, hotbar =================
+   Every weapon collected is kept (equip / sell / drop from the Bag, I key or
+   the Bag button). Consumables stack without limit: bombs and nets are
+   thrown at your aim, potions/elixirs/smoke/torch/magnet buff you, the
+   grapple bridge kit throws a temporary river crossing (or grapples you
+   forward on dry land), bait pulls black pieces off you, repair kits mend
+   white structures, and a revive feather is passive — it spends itself
+   when you would fall. Drops come from kills, elites, chests, quests,
+   harvesting, razed structures and captured districts; walk over an item
+   to collect it. The bag persists for the whole run (death, pause, disco,
+   co-op rejoin). Co-op: each player has their own bag — the guest's use,
+   equip, sell, drop and loot actions relay to the host, who mirrors the
+   guest bag (GINV) and applies every effect on the authoritative sim. */
+var INV=null,GINV=null;
+var ITEM_ORDER=['bomb','net','potion','swift','might','smoke','bridge','torch','bait','repair','feather','magnet'];
+var ITEM_DEFS={
+  bomb:{name:'Blackpowder Bomb',short:'Bomb',color:'#ff9a3c',
+    desc:'Throw at your aim: big AoE blast, knockback, cracks black structures and harvestables.',
+    icon:'<circle cx="22" cy="30" r="13" fill="#2b2b33" stroke="#ff9a3c" stroke-width="2.5"/><path d="M28 19q3-7 9-8" fill="none" stroke="#d8b36a" stroke-width="3" stroke-linecap="round"/><path d="M38 6l1.5 4M42 10l-4 1.5M35 11l3 3" stroke="#ffd76a" stroke-width="2.5" stroke-linecap="round"/>'},
+  net:{name:'Capture Net',short:'Net',color:'#9fe8a8',
+    desc:'Throw at your aim: roots every black piece caught for ~3s (bosses shake it off fast) and cancels telegraphs.',
+    icon:'<circle cx="24" cy="24" r="17" fill="none" stroke="#9fe8a8" stroke-width="2.5"/><path d="M10 16h28M8 24h32M10 32h28M16 10v28M24 7v34M32 10v28" stroke="#9fe8a8" stroke-width="1.6" opacity=".75"/>'},
+  potion:{name:'Mending Potion',short:'Potion',color:'#ff7a9a',
+    desc:'Drink: restore 45% of your max health instantly and shake off slows.',
+    icon:'<path d="M20 6h8M22 6v9l-7 10a9 9 0 1 0 18 0l-7-10V6" fill="rgba(255,122,154,.25)" stroke="#ff7a9a" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 30h16" stroke="#ff7a9a" stroke-width="2.5"/>'},
+  swift:{name:'Swift Elixir',short:'Swift',color:'#7fc4ff',
+    desc:'Drink: +35% move speed for 12s. Outrun the siege, kite the Queen.',
+    icon:'<path d="M20 6h8M22 6v8l-6 9a10 10 0 1 0 16 0l-6-9V6" fill="rgba(127,196,255,.22)" stroke="#7fc4ff" stroke-width="2.5" stroke-linejoin="round"/><path d="M26 24l-5 8h4l-2 7 7-9h-4l2-6z" fill="#ffe9a8"/>'},
+  might:{name:'Might Elixir',short:'Might',color:'#ff5a4d',
+    desc:'Drink: +50% damage for 12s — slashes, abilities, bombs, everything.',
+    icon:'<path d="M20 6h8M22 6v8l-6 9a10 10 0 1 0 16 0l-6-9V6" fill="rgba(255,90,77,.22)" stroke="#ff5a4d" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 22c3 4 6 6 6 10a6 6 0 1 1-12 0c0-4 3-6 6-10z" fill="#ff9a3c"/>'},
+  smoke:{name:'Smoke Bomb',short:'Smoke',color:'#c9c9d4',
+    desc:'Burst: enemies lose you for 6s (they re-acquire only point-blank). The escape button.',
+    icon:'<circle cx="18" cy="30" r="10" fill="rgba(201,201,212,.35)"/><circle cx="30" cy="26" r="12" fill="rgba(201,201,212,.45)"/><circle cx="24" cy="17" r="9" fill="rgba(201,201,212,.55)"/><circle cx="24" cy="36" r="5" fill="#2b2b33" stroke="#c9c9d4" stroke-width="2"/>'},
+  bridge:{name:'Grapple Bridge Kit',short:'Bridge',color:'#d8b36a',
+    desc:'Near the river: throw a plank bridge across it for 35s. On dry land: grapple-leap toward your aim.',
+    icon:'<path d="M5 34q19-16 38 0" fill="none" stroke="#d8b36a" stroke-width="4" stroke-linecap="round"/><path d="M12 30v9M24 25v14M36 30v9" stroke="#8a6d2f" stroke-width="3.5" stroke-linecap="round"/><path d="M5 42h38" stroke="#7fc4ff" stroke-width="3" stroke-linecap="round" opacity=".8"/>'},
+  torch:{name:'War Torch',short:'Torch',color:'#ffb84d',
+    desc:'Light for 35s: a wide glow around you and nearby black pieces catch fire.',
+    icon:'<path d="M22 44l3-20" stroke="#8a6d2f" stroke-width="5" stroke-linecap="round"/><path d="M26 4c5 7 9 10 9 16a9 9 0 1 1-18 0c0-6 4-9 9-16z" fill="#ff9a3c"/><path d="M26 14c2.5 3.5 4.5 5.5 4.5 8.5a4.5 4.5 0 1 1-9 0C21.5 19.5 23.5 17.5 26 14z" fill="#ffe9a8"/>'},
+  bait:{name:'Pawn Bait',short:'Bait',color:'#c99aff',
+    desc:'Throw: black pieces near it abandon you and swarm the bait for 8s. Bosses ignore it.',
+    icon:'<circle cx="24" cy="13" r="7" fill="#c99aff"/><path d="M15 42l3-14h12l3 14z" fill="#7b3fc9"/><path d="M10 42h28" stroke="#c99aff" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="24" r="19" fill="none" stroke="#c99aff" stroke-width="1.8" stroke-dasharray="4 5" opacity=".7"/>'},
+  repair:{name:'Repair Kit',short:'Repair',color:'#9fd8ff',
+    desc:'Mend the nearest damaged white structure within reach for 38% of its max health.',
+    icon:'<path d="M31 6a9 9 0 1 0 9 13L24 35a5 5 0 0 1-7-7L33 12" fill="none" stroke="#9fd8ff" stroke-width="4" stroke-linejoin="round"/><path d="M14 34l-6 8" stroke="#9fd8ff" stroke-width="5" stroke-linecap="round"/>'},
+  feather:{name:'Revive Feather',short:'Feather',color:'#ffe9a8',passive:true,
+    desc:'Passive: when you would fall, the feather spends itself and you rise where you stand at 50% health. Works in Endless too.',
+    icon:'<path d="M38 5C24 8 12 20 10 38l-2 6 6-2C32 40 40 24 38 5z" fill="rgba(255,233,168,.3)" stroke="#ffe9a8" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 38C18 26 27 16 36 9" stroke="#ffe9a8" stroke-width="2.5" fill="none"/>'},
+  magnet:{name:'Gold Magnet',short:'Magnet',color:'#ffd76a',
+    desc:'20s: every drop near you — items, weapons, healing — flies straight into your bag.',
+    icon:'<path d="M14 8v16a10 10 0 0 0 20 0V8" fill="none" stroke="#e5484d" stroke-width="8"/><path d="M10 8h8v8h-8zM30 8h8v8h-8z" fill="#f7ecd0"/><circle cx="24" cy="40" r="5" fill="#ffd76a" stroke="#8a6d2f" stroke-width="2"/>'}
+};
+function invIcon(kind,cls){
+  var d=ITEM_DEFS[kind];if(!d)return'';
+  return '<svg class="'+(cls||'invIco')+'" viewBox="0 0 48 48" aria-hidden="true">'+d.icon+'</svg>';
+}
+function invWeaponIcon(type,color){
+  var inner='';
+  if(type==='axe')inner='<path d="M24 44V14" stroke="#8a6d2f" stroke-width="4" stroke-linecap="round"/><path d="M24 6q16 2 14 16-8 4-14 0z" fill="'+color+'"/>';
+  else if(type==='spear')inner='<path d="M24 45V18" stroke="#8a6d2f" stroke-width="4" stroke-linecap="round"/><path d="M24 3l6 16H18z" fill="'+color+'"/>';
+  else if(type==='bow')inner='<path d="M16 5q18 19 0 38" fill="none" stroke="'+color+'" stroke-width="4" stroke-linecap="round"/><path d="M16 5v38" stroke="#f7ecd0" stroke-width="2"/><path d="M10 24h24M34 24l-7-4v8z" fill="'+color+'"/>';
+  else inner='<path d="M24 3l5 26H19z" fill="'+color+'"/><path d="M13 31h22" stroke="#8a6d2f" stroke-width="4" stroke-linecap="round"/><path d="M24 33v8" stroke="#4a3520" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="44" r="3.4" fill="#e8c15a"/>';
+  return '<svg class="invIco" viewBox="0 0 48 48" aria-hidden="true">'+inner+'</svg>';
+}
+function invNewBag(weapon){
+  var counts={};ITEM_ORDER.forEach(function(k){counts[k]=0;});
+  counts.bomb=3;counts.net=2;counts.potion=3;counts.swift=1;counts.might=1;
+  counts.smoke=1;counts.bridge=1;counts.torch=1;counts.bait=1;counts.repair=1;
+  counts.feather=1;counts.magnet=1;
+  return {counts:counts,weapons:weapon?[weapon]:[],
+    equippedId:weapon?weapon.id:0,hotbar:['bomb','net','potion','smoke']};
+}
+function invBuffs(actor){
+  if(!actor._invBuffs)actor._invBuffs={swift:0,might:0,smoke:0,torch:0,magnet:0,torchTick:0};
+  return actor._invBuffs;
+}
+function invReset(cls){
+  INV={bag:invNewBag(P?P.weapon:null),drops:[],thrown:[],baits:[],bridges:[],
+    open:false,tab:'all',sort:'dps',selKind:'bomb',
+    selWeapon:P&&P.weapon?P.weapon.id:0,seq:1,msg:'',_syncKey:'',_syncT:0};
+  GINV=null;
+  if(P){P._bag=INV.bag;P._invBuffs=null;invBuffs(P);P._invCd=0;}
+  invSyncUI(true);
+  var panel=dom('invPanel');if(panel)panel.classList.add('hidden');
+}
+function invEnsure(){
+  if(!INV&&P)invReset(P.cls);
+  if(INV&&P&&!P._bag)P._bag=INV.bag;
+  return INV;
+}
+function invBag(){invEnsure();return INV?INV.bag:null;}
+function invCount(bag,kind){return bag&&bag.counts?bag.counts[kind]||0:0;}
+function invTotal(bag){
+  if(!bag)return 0;var n=bag.weapons.length;
+  ITEM_ORDER.forEach(function(k){n+=bag.counts[k]||0;});return n;
+}
+function invEquipped(bag){
+  if(!bag)return null;
+  for(var i=0;i<bag.weapons.length;i++)
+    if(bag.weapons[i].id===bag.equippedId)return bag.weapons[i];
+  return bag.weapons[0]||null;
+}
+function invGain(bag,kind,n,actor,quiet){
+  if(!bag||!ITEM_DEFS[kind]||!n)return;
+  bag.counts[kind]=(bag.counts[kind]||0)+n;
+  var at=actor||P;
+  if(!quiet&&at)floater(at.x,at.y-78,'+'+n+' '+ITEM_DEFS[kind].name,ITEM_DEFS[kind].color,n>1||kind==='feather');
+  if(bag===GINV&&typeof NET!=='undefined'&&NET.role==='host'&&NET.connected)
+    coopSendRel({t:'invGain',kind:kind,n:n});
+  if(bag===(INV&&INV.bag)){invSyncUI(true);if(INV.open)invRender();}
+}
+function invGrantSet(bag,set,actor){
+  var names=[];
+  Object.keys(set).forEach(function(k){
+    if(set[k]>0){invGain(bag,k,set[k],actor,true);names.push('+'+set[k]+' '+ITEM_DEFS[k].short);}
+  });
+  if(names.length&&actor)floater(actor.x,actor.y-92,names.join(' · '),'#ffe9a8',true);
+  return names;
+}
+function invDropItem(x,y,kind,n){
+  if(!INV||!ITEM_DEFS[kind])return null;
+  if(INV.drops.length>80)INV.drops.splice(0,INV.drops.length-79);
+  var d={id:INV.seq++,x:clamp(x,70,WORLD-70),y:clamp(y,70,WORLD-70),
+    kind:kind,n:n||1,t:0,ttl:150,seed:rng()*10};
+  INV.drops.push(d);return d;
+}
+function invRollKind(tier){
+  var pool=['potion','potion','bomb','bomb','net','net','swift','might','smoke','bait','torch'];
+  if(tier>=1)pool=pool.concat(['bridge','repair','magnet','bomb','net','potion']);
+  if(tier>=2)pool=pool.concat(['feather','magnet','might','bridge','repair']);
+  if(tier>=3)pool=pool.concat(['feather','feather','magnet']);
+  return pool[Math.floor(rng()*pool.length)];
+}
+function invKillDrops(e){
+  if(!INV||e.camp===777||e.camp===778)return;
+  var x=e.x+(rng()*56-28),y=e.y+(rng()*40-20);
+  if(e.type==='king'){for(var i=0;i<4;i++)invDropItem(e.x+(rng()*140-70),e.y+(rng()*100-50),invRollKind(3),1);
+    invDropItem(e.x,e.y+60,'feather',1);return;}
+  if(e.type==='queen'&&e.role==='boss'){for(var j=0;j<3;j++)invDropItem(e.x+(rng()*130-65),e.y+(rng()*90-45),invRollKind(3),1);return;}
+  if(e.role==='titan'){for(var k=0;k<3;k++)invDropItem(e.x+(rng()*130-65),e.y+(rng()*90-45),invRollKind(2),1);return;}
+  if(e.affix){invDropItem(x,y,invRollKind(2),1);invDropItem(x+36,y+24,invRollKind(1),1);return;}
+  var chance=e.role==='creep'?.045:e.type==='pawn'?.11:.30;
+  if(rng()<chance)invDropItem(x,y,invRollKind(e.type==='pawn'||e.role==='creep'?0:1),1);
+}
+function invChestItems(tier){
+  var set={},n=2+tier;
+  for(var i=0;i<n;i++){var k=invRollKind(tier);set[k]=(set[k]||0)+1;}
+  if(tier>=2&&rng()<.35)set.feather=(set.feather||0)+1;
+  return set;
+}
+function invQuestItems(isMain){
+  var set={potion:1,bomb:1};
+  var k=invRollKind(isMain?2:1);set[k]=(set[k]||0)+1;
+  if(isMain){var k2=invRollKind(2);set[k2]=(set[k2]||0)+1;}
+  return set;
+}
+/* ---------- weapons in the bag ---------- */
+function invAddWeapon(bag,w,equip,actor){
+  if(!bag||!w)return;
+  var exists=bag.weapons.some(function(o){return o.id===w.id;});
+  if(!exists)bag.weapons.push(w);
+  if(equip||!invEquipped(bag))invEquipWeapon(bag,w,actor,equip);
+  else if(actor)floater(actor.x,actor.y-84,'Bagged: '+w.name,w.color,w.rarity>=2);
+  if(INV&&bag===INV.bag){INV.selWeapon=w.id;invSyncUI(true);if(INV.open)invRender();}
+}
+function invEquipWeapon(bag,w,actor,announce){
+  if(!bag||!w)return;
+  bag.equippedId=w.id;
+  if(actor===P||(!actor&&bag===(INV&&INV.bag)))equipWeapon(w,!announce);
+  else if(actor){actor._weapon=w;
+    if(announce)floater(actor.x,actor.y-84,'Equipped: '+w.name,w.color,true);}
+  if(INV&&bag===INV.bag){INV.selWeapon=w.id;invSyncUI(true);if(INV.open)invRender();}
+}
+function invWeaponValue(w){
+  var base=[12,26,48,85,150][w.rarity]||12;
+  return base+Math.round(weaponStats(w).dps/5);
+}
+function invBestWeapon(bag,excludeId){
+  var best=null,bd=-1;
+  bag.weapons.forEach(function(w){
+    if(w.id===excludeId)return;
+    var d=weaponStats(w).dps+w.rarity*12;
+    if(d>bd){bd=d;best=w;}
+  });
+  return best;
+}
+function invRemoveWeapon(bag,w,actor){
+  var i=bag.weapons.indexOf(w);if(i<0)return false;
+  if(bag.weapons.length<=1){
+    if(actor)floater(actor.x,actor.y-80,'Your last weapon stays in hand','#ff9a8a',true);
+    return false;
+  }
+  bag.weapons.splice(i,1);
+  if(bag.equippedId===w.id){
+    var next=invBestWeapon(bag,0);
+    if(next)invEquipWeapon(bag,next,actor,true);
+  }
+  return true;
+}
+/* ---------- buff helpers ---------- */
+function invSpeedMul(actor){
+  var b=actor&&actor._invBuffs;return b&&b.swift>0?1.35:1;
+}
+function invDmgMul(actor){
+  var b=actor&&actor._invBuffs;return b&&b.might>0?1.5:1;
+}
+function invSmoked(actor){
+  var b=actor&&actor._invBuffs;return !!(b&&b.smoke>0);
+}
+/* ---------- using items ---------- */
+function invAimClamp(actor,aim,range){
+  var dx=aim.x-actor.x,dy=aim.y-actor.y,d=Math.sqrt(dx*dx+dy*dy);
+  if(d>range){dx*=range/d;dy*=range/d;}
+  return {x:clamp(actor.x+dx,60,WORLD-60),y:clamp(actor.y+dy,60,WORLD-60)};
+}
+function invFxVisual(kind,x,y,r){
+  if(kind==='bomb'){
+    burst(x,y,46,'#ff9a3c',380,.7,6);burst(x,y-14,26,'#ffd76a',300,.55,5);
+    burst(x,y,18,'#55555f',190,.9,7);
+    particles.push({ring:true,x:x,y:y,r:20,maxR:r||175,t:0,life:.42,color:'#ff9a3c'});
+    lightBurst(x,y-20,240,'rgba(255,154,60,');addScar(x,y,86);
+    if(dist(x,y,cam.x,cam.y)<950){cam.shake=Math.max(cam.shake,7);sfx.slam();}
+  }else if(kind==='net'){
+    particles.push({ring:true,x:x,y:y,r:16,maxR:r||155,t:0,life:.5,color:'#9fe8a8'});
+    burst(x,y-12,24,'#9fe8a8',240,.55,4);
+    if(dist(x,y,cam.x,cam.y)<850)sfx.shoot();
+  }else if(kind==='smoke'){
+    for(var i=0;i<16;i++)particles.push({smoke:true,x:x+(rng()*90-45),y:y+(rng()*50-25),
+      vx:(rng()-.5)*60,vy:-26-rng()*30,t:0,life:1.6+rng(),color:'rgba(205,205,216,.55)',size:13+rng()*12});
+    particles.push({ring:true,x:x,y:y,r:16,maxR:130,t:0,life:.5,color:'#c9c9d4'});
+  }else if(kind==='bridge'){
+    burst(x,y-10,30,'#d8b36a',280,.7,5);
+    particles.push({ring:true,x:x,y:y,r:18,maxR:170,t:0,life:.55,color:'#d8b36a'});
+    if(dist(x,y,cam.x,cam.y)<950)sfx.slam();
+  }else if(kind==='bait'){
+    burst(x,y-16,22,'#c99aff',240,.6,4.5);
+    particles.push({ring:true,x:x,y:y,r:14,maxR:120,t:0,life:.5,color:'#c99aff'});
+  }else if(kind==='repair'){
+    burst(x,y-30,30,'#9fd8ff',280,.7,5);
+    particles.push({ring:true,x:x,y:y,r:16,maxR:140,t:0,life:.55,color:'#9fd8ff'});
+    sfx.heal();
+  }else if(kind==='feather'){
+    burst(x,y-24,52,'#ffe9a8',360,.9,5.5);
+    particles.push({pillar:true,x:x,y:y,t:0,life:1.1,color:'rgba(255,233,168,'});
+    particles.push({ring:true,x:x,y:y,r:20,maxR:210,t:0,life:.65,color:'#ffe9a8'});
+  }
+}
+function invFxSend(kind,x,y,r){
+  invFxVisual(kind,x,y,r);
+  if(typeof NET!=='undefined'&&NET.role==='host'&&NET.connected)
+    coopSendRel({t:'invFx',kind:kind,x:Math.round(x),y:Math.round(y),r:r||0});
+}
+function invThrow(kind,actor,target,visualOnly){
+  var d=dist(actor.x,actor.y,target.x,target.y);
+  INV.thrown.push({kind:kind,sx:actor.x,sy:actor.y-26,x:actor.x,y:actor.y-26,
+    tx:target.x,ty:target.y,t:0,dur:clamp(d/640,.3,.85),actor:actor,
+    visual:!!visualOnly,seed:rng()*10});
+  actor.face=Math.atan2(target.y-actor.y,target.x-actor.x);
+  if(dist(actor.x,actor.y,cam.x,cam.y)<900)sfx.shoot();
+}
+function invExplode(th){
+  var actor=th.actor,r=178;
+  invFxSend('bomb',th.tx,th.ty,r);
+  var mul=(actor===P?playerDmgMul():invDmgMul(actor));
+  var base=(actor.dmg||26)*3.1*mul;
+  enemies.slice().forEach(function(e){
+    if(e.dead)return;
+    var d=dist(e.x,e.y,th.tx,th.ty);
+    if(d<r+e.r){
+      var fall=1-.45*clamp(d/r,0,1),a=Math.atan2(e.y-th.ty,e.x-th.tx);
+      damageEnemy(e,base*fall,Math.cos(a),Math.sin(a),430,actor,{kind:'ability',proc:false});
+      applyStatus(e,'burn',1);
+    }
+  });
+  if(C4)C4.carts.slice().forEach(function(c){
+    if(c.team==='black'&&!c.dead&&dist(c.x,c.y,th.tx,th.ty)<r+44)damageCart(c,base*.8,actor);
+  });
+  structures.slice().forEach(function(s){
+    if(s.alive&&s.team==='black'&&dist(s.x,s.y,th.tx,th.ty)<r+s.r)
+      damageStructure(s,base*.55,actor);
+  });
+  if(typeof harvestHitArea==='function')harvestHitArea(th.tx,th.ty,r,undefined,undefined,base*.7);
+  floater(th.tx,th.ty-92,'BOOM','#ff9a3c',true);
+}
+function invNetLand(th){
+  var r=158,caught=0;
+  invFxSend('net',th.tx,th.ty,r);
+  enemies.forEach(function(e){
+    if(e.dead||dist(e.x,e.y,th.tx,th.ty)>r+e.r)return;
+    var dur=(e.type==='queen'||e.type==='king'||e.role==='titan')?.8:
+      (e.type==='knight'||e.type==='bishop'||e.type==='rook')?2.3:3.3;
+    e.rootT=Math.max(e.rootT||0,dur);
+    if(e.tele){e.tele=null;e.state='pursue';releaseToken(e);}
+    e.vx*=.15;e.vy*=.15;caught++;
+    if(e.type!=='pawn'||caught<=3)floater(e.x,e.y-e.r*2.2,'NETTED','#9fe8a8',e.type!=='pawn');
+    burst(e.x,e.y-18,10,'#9fe8a8',180,.45,3.6);
+  });
+  if(!caught)floater(th.tx,th.ty-72,'Net missed','#8a8a7a');
+}
+function invUse(kind,actor,aim){
+  /* authoritative use (solo / host). Returns true if the item was spent. */
+  invEnsure();
+  if(!actor||actor.dead||state!=='playing')return false;
+  if(typeof DISCO!=='undefined'&&DISCO.active)return false;
+  var bag=actor._bag||INV.bag;
+  if(invCount(bag,kind)<=0){
+    floater(actor.x,actor.y-80,'No '+ITEM_DEFS[kind].short+'s left — Bag (I) shows your stock','#ff9a8a',true);
+    return false;
+  }
+  if((actor._invCd||0)>0)return false;
+  aim=aim||{x:actor.x+Math.cos(actor.face)*260,y:actor.y+Math.sin(actor.face)*260};
+  var buffs=invBuffs(actor),spent=true;
+  if(kind==='feather'){
+    floater(actor.x,actor.y-84,'Revive Feather is passive — it saves you when you fall','#ffe9a8',true);
+    return false;
+  }else if(kind==='potion'){
+    if(actor.hp>=actor.maxHp-1){
+      floater(actor.x,actor.y-80,'Already at full health','#9fe8a8',true);return false;
+    }
+    var heal=Math.round(actor.maxHp*.45);
+    actor.hp=Math.min(actor.maxHp,actor.hp+heal);
+    if(actor===P)P.slowT=0;
+    floater(actor.x,actor.y-84,'+'+heal+' health','#ff7a9a',true);
+    burst(actor.x,actor.y-24,26,'#ff7a9a',240,.65,4.5);sfx.heal();buzz(18);
+  }else if(kind==='swift'){
+    buffs.swift=12;floater(actor.x,actor.y-84,'Swift! +35% speed','#7fc4ff',true);
+    burst(actor.x,actor.y-18,22,'#7fc4ff',260,.55,4);sfx.dash();
+  }else if(kind==='might'){
+    buffs.might=12;floater(actor.x,actor.y-84,'Might! +50% damage','#ff5a4d',true);
+    burst(actor.x,actor.y-18,24,'#ff5a4d',280,.55,4.5);sfx.check();
+  }else if(kind==='smoke'){
+    buffs.smoke=6;
+    if(actor===P)P.iframes=Math.max(P.iframes,.5);else actor._iframes=Math.max(actor._iframes||0,.5);
+    enemies.forEach(function(e){if(e.foe===actor)e.foe=null;});
+    invFxSend('smoke',actor.x,actor.y,130);
+    floater(actor.x,actor.y-88,'Smoke — they lost you','#c9c9d4',true);buzz(20);
+  }else if(kind==='torch'){
+    buffs.torch=35;buffs.torchTick=0;
+    floater(actor.x,actor.y-84,'War Torch lit','#ffb84d',true);
+    burst(actor.x,actor.y-30,20,'#ffb84d',220,.6,4.5);sfx.heal();
+  }else if(kind==='magnet'){
+    buffs.magnet=20;floater(actor.x,actor.y-84,'Gold Magnet — loot incoming','#ffd76a',true);
+    particles.push({ring:true,x:actor.x,y:actor.y,r:18,maxR:220,t:0,life:.6,color:'#ffd76a'});
+    if(typeof auCoin==='function')auCoin();
+  }else if(kind==='bomb'||kind==='net'||kind==='bait'){
+    var target=invAimClamp(actor,aim,kind==='bait'?440:540);
+    if(kind==='bait'){
+      INV.baits.push({x:target.x,y:target.y,t:8,hp:140,seed:rng()*10});
+      invFxSend('bait',target.x,target.y,120);
+      floater(target.x,target.y-84,'Bait out — here they come','#c99aff',true);
+    }else invThrow(kind,actor,target,false);
+    buzz(14);
+  }else if(kind==='bridge'){
+    if(riverDist(actor.x,actor.y)<320){
+      var s=(actor.x+actor.y-WORLD)/2,cx=actor.x-s,cy=actor.y-s;
+      INV.bridges=INV.bridges.filter(function(b){return dist(b.x,b.y,cx,cy)>200;});
+      INV.bridges.push({x:cx,y:cy,t:35,seed:rng()*10});
+      navDirty=true;
+      invFxSend('bridge',cx,cy,170);
+      floater(cx,cy-96,'Bridge thrown — cross now (35s)','#d8b36a',true);
+      showBanner('BRIDGE KIT','A plank crossing over the river — 35 seconds. Move!');
+    }else{
+      var gt=invAimClamp(actor,aim,400);
+      var cl=clampLeap(actor.x,actor.y,gt.x,gt.y);
+      actor.leap={sx:actor.x,sy:actor.y,tx:cl.x,ty:cl.y,t:0,dur:.36,
+        heroAbility:actor!==P};
+      if(actor===P)P.iframes=Math.max(P.iframes,.45);
+      else actor._iframes=Math.max(actor._iframes||0,.45);
+      actor.face=Math.atan2(cl.y-actor.y,cl.x-actor.x);
+      floater(actor.x,actor.y-84,'Grapple!','#d8b36a',true);sfx.dash();buzz(16);
+      burst(actor.x,actor.y-20,16,'#d8b36a',240,.5,4);
+    }
+  }else if(kind==='repair'){
+    var best=null,bd=560;
+    structures.forEach(function(st){
+      if(!st.alive||st.team!=='white'||st.hp>=st.maxHp-1)return;
+      var d=dist(st.x,st.y,actor.x,actor.y);
+      if(d<bd){bd=d;best=st;}
+    });
+    if(!best){
+      floater(actor.x,actor.y-84,'No damaged white structure in reach','#ff9a8a',true);
+      return false;
+    }
+    var mend=Math.round(best.maxHp*.38);
+    best.hp=Math.min(best.maxHp,best.hp+mend);best.flash=.15;
+    invFxSend('repair',best.x,best.y-20,140);
+    floater(best.x,best.y-best.r-56,'Repaired +'+mend+' — '+best.name,'#9fd8ff',true);
+    buzz(18);
+  }else spent=false;
+  if(!spent)return false;
+  bag.counts[kind]--;
+  actor._invCd=kind==='bomb'||kind==='net'?.45:.3;
+  if(actor.recalling&&actor===P)cancelRecall('moved');
+  if(actor._recallT>0)actor._recallT=0;
+  if(bag===INV.bag){invSyncUI(true);if(INV.open)invRender();}
+  return true;
+}
+function invUseLocal(kind){
+  /* local player's use: solo/host applies here, guest relays to host */
+  invEnsure();
+  if(!P||P.dead||state!=='playing')return false;
+  if(typeof DISCO!=='undefined'&&DISCO.active)return false;
+  var aim=aimPoint();
+  if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected){
+    var bag=INV.bag;
+    if(invCount(bag,kind)<=0){
+      floater(P.x,P.y-80,'No '+ITEM_DEFS[kind].short+'s left','#ff9a8a',true);return false;
+    }
+    if(kind==='feather'){
+      floater(P.x,P.y-84,'Revive Feather is passive — it saves you when you fall','#ffe9a8',true);
+      return false;
+    }
+    if(kind==='potion'&&P.hp>=P.maxHp-1){
+      floater(P.x,P.y-80,'Already at full health','#9fe8a8',true);return false;
+    }
+    if(kind==='repair'){
+      var any=false;
+      structures.forEach(function(st){
+        if(st.alive&&st.team==='white'&&st.hp<st.maxHp-1&&dist(st.x,st.y,P.x,P.y)<560)any=true;});
+      if(!any){floater(P.x,P.y-84,'No damaged white structure in reach','#ff9a8a',true);return false;}
+    }
+    if((P._invCd||0)>0)return false;
+    bag.counts[kind]--;P._invCd=kind==='bomb'||kind==='net'?.45:.3;
+    var buffs=invBuffs(P);
+    if(kind==='swift')buffs.swift=12;
+    else if(kind==='might')buffs.might=12;
+    else if(kind==='smoke'){buffs.smoke=6;P.iframes=Math.max(P.iframes,.5);
+      invFxVisual('smoke',P.x,P.y,130);}
+    else if(kind==='torch')buffs.torch=35;
+    else if(kind==='magnet')buffs.magnet=20;
+    else if(kind==='bomb'||kind==='net')
+      invThrow(kind,P,invAimClamp(P,aim,540),true);
+    else if(kind==='bridge'&&riverDist(P.x,P.y)>=320){
+      var gt=invAimClamp(P,aim,400),cl=clampLeap(P.x,P.y,gt.x,gt.y);
+      P.leap={sx:P.x,sy:P.y,tx:cl.x,ty:cl.y,t:0,dur:.36};
+      P.iframes=Math.max(P.iframes,.45);sfx.dash();
+    }
+    floater(P.x,P.y-84,ITEM_DEFS[kind].name+'!',ITEM_DEFS[kind].color,true);
+    buzz(14);
+    coopSendAct('item',{kind:kind,aim:Math.round(aimAngle()*1000)/1000,
+      ax:Math.round(aim.x),ay:Math.round(aim.y)});
+    invSyncUI(true);if(INV.open)invRender();
+    return true;
+  }
+  return invUse(kind,P,aim);
+}
+function invHotbarUse(i){
+  invEnsure();if(!INV)return;
+  var kind=INV.bag.hotbar[i];
+  if(!kind){invOpen('items');return;}
+  audio();invUseLocal(kind);
+}
+/* ---------- feather ---------- */
+function invFeatherSave(actor,bag){
+  if(!bag||invCount(bag,'feather')<=0)return false;
+  bag.counts.feather--;
+  actor.dead=false;actor.hp=Math.round(actor.maxHp*.5);
+  actor.vx=0;actor.vy=0;actor.leap=null;actor.chargeT=0;actor.dashT=0;
+  if(actor===P){P.iframes=2.6;P.recalling=false;P.slashWindup=null;}
+  else actor._iframes=2.6;
+  invFxSend('feather',actor.x,actor.y,210);
+  showBanner('REVIVE FEATHER','You rise where you fell at half health. The feather is spent.');
+  floater(actor.x,actor.y-96,'Revived by the feather','#ffe9a8',true);
+  sfx.promo();buzz([40,60,40]);
+  if(bag===INV.bag){invSyncUI(true);if(INV.open)invRender();}
+  if(bag===GINV&&typeof NET!=='undefined'&&NET.connected)invSyncGuestBag();
+  return true;
+}
+/* ---------- per-frame ticks ---------- */
+function invTickActor(actor,dt){
+  if(!actor)return;
+  actor._invCd=Math.max(0,(actor._invCd||0)-dt);
+  var b=invBuffs(actor);
+  ['swift','might','smoke','torch','magnet'].forEach(function(k){
+    b[k]=Math.max(0,b[k]-dt);});
+  if(b.torch>0&&!actor.dead){
+    b.torchTick-=dt;
+    if(rng()<dt*9)particles.push({x:actor.x+(rng()*36-18),y:actor.y-34,
+      vx:(rng()-.5)*30,vy:-70-rng()*40,t:0,life:.55,color:rng()<.5?'#ff9a3c':'#ffd76a',size:4});
+    if(b.torchTick<=0){b.torchTick=1.1;
+      enemies.forEach(function(e){
+        if(!e.dead&&dist(e.x,e.y,actor.x,actor.y)<205)applyStatus(e,'burn',1);});}
+  }
+  if(b.magnet>0&&!actor.dead){
+    var pull=function(o){
+      var d=dist(o.x,o.y,actor.x,actor.y);
+      if(d<580&&d>34){var sp=560*dt;o.x+=(actor.x-o.x)/d*sp;o.y+=(actor.y-o.y)/d*sp;}
+    };
+    INV.drops.forEach(pull);lootDrops.forEach(pull);pickups.forEach(pull);
+  }
+}
+function invCollectCheck(actor,bag){
+  if(!actor||actor.dead)return;
+  var magnet=invBuffs(actor).magnet>0,rad=magnet?92:60;
+  for(var i=INV.drops.length-1;i>=0;i--){
+    var d=INV.drops[i];
+    if(dist(d.x,d.y,actor.x,actor.y)<rad){
+      INV.drops.splice(i,1);
+      invGain(bag,d.kind,d.n,actor,false);
+      burst(d.x,d.y-14,12,ITEM_DEFS[d.kind].color,190,.45,3.6);
+      if(typeof auCoin==='function')auCoin();buzz(10);
+    }
+  }
+}
+function invTick(dt){
+  invEnsure();if(!INV)return;
+  invTickActor(P,dt);
+  var slot=null;
+  allies.forEach(function(a){if(a._remote)slot=a;});
+  if(slot)invTickActor(slot,dt);
+  /* thrown bombs / nets */
+  for(var i=INV.thrown.length-1;i>=0;i--){
+    var th=INV.thrown[i];th.t+=dt;
+    var k=clamp(th.t/th.dur,0,1);
+    th.x=lerp(th.sx,th.tx,k);th.y=lerp(th.sy,th.ty,k);
+    if(k>=1){
+      INV.thrown.splice(i,1);
+      if(!th.visual){if(th.kind==='bomb')invExplode(th);else invNetLand(th);}
+      else invFxVisual(th.kind,th.tx,th.ty,th.kind==='bomb'?178:158);
+    }
+  }
+  /* bait: black pieces swarm it (thinkUnit reads INV.baits) */
+  for(var j=INV.baits.length-1;j>=0;j--){
+    var bt=INV.baits[j];bt.t-=dt;
+    if(rng()<dt*5)particles.push({x:bt.x+(rng()*44-22),y:bt.y-24,vx:0,vy:-52,
+      t:0,life:.6,color:'#c99aff',size:3.6});
+    if(bt.t<=0){burst(bt.x,bt.y-14,16,'#c99aff',200,.5,4);INV.baits.splice(j,1);}
+  }
+  /* temporary bridges */
+  for(var m=INV.bridges.length-1;m>=0;m--){
+    INV.bridges[m].t-=dt;
+    if(INV.bridges[m].t<=0){
+      floater(INV.bridges[m].x,INV.bridges[m].y-80,'The plank bridge gives way','#d8b36a',true);
+      INV.bridges.splice(m,1);navDirty=true;
+    }
+  }
+  /* drops: age + collect (host P and co-op guest slot) */
+  for(var n=INV.drops.length-1;n>=0;n--){
+    INV.drops[n].t+=dt;INV.drops[n].ttl-=dt;
+    if(INV.drops[n].ttl<=0)INV.drops.splice(n,1);
+  }
+  invCollectCheck(P,INV.bag);
+  if(slot&&GINV)invCollectCheck(slot,GINV);
+  /* guest slot healing pickups */
+  if(slot&&!slot.dead){
+    for(var q=pickups.length-1;q>=0;q--){
+      var pk=pickups[q];
+      if(dist(pk.x,pk.y,slot.x,slot.y)<slot.r+24){
+        pickups.splice(q,1);
+        if(slot.hp>=slot.maxHp-1&&GINV)invGain(GINV,'potion',1,slot,false);
+        else{var heal=pk.big?45:20;slot.hp=Math.min(slot.maxHp,slot.hp+heal);
+          floater(slot.x,slot.y-56,'+'+heal,'#9fe8a8');}
+      }
+    }
+  }
+}
+function invGuestTick(dt){
+  invEnsure();if(!INV)return;
+  invTickActor(P,dt);
+  for(var i=INV.thrown.length-1;i>=0;i--){
+    var th=INV.thrown[i];th.t+=dt;
+    var k=clamp(th.t/th.dur,0,1);
+    th.x=lerp(th.sx,th.tx,k);th.y=lerp(th.sy,th.ty,k);
+    if(k>=1){INV.thrown.splice(i,1);invFxVisual(th.kind,th.tx,th.ty,th.kind==='bomb'?178:158);}
+  }
+  if(QST&&state==='playing'){QST.prompt=nearestLoot();updateLootCard();}
+}
+function invSegDist(px,py,x1,y1,x2,y2){
+  var dx=x2-x1,dy=y2-y1,len2=dx*dx+dy*dy||1;
+  var t=clamp(((px-x1)*dx+(py-y1)*dy)/len2,0,1);
+  return dist(px,py,x1+dx*t,y1+dy*t);
+}
+function invOnTempBridge(x,y){
+  if(typeof INV==='undefined'||!INV||!INV.bridges||!INV.bridges.length)return false;
+  var n=Math.SQRT1_2;
+  for(var i=0;i<INV.bridges.length;i++){
+    var b=INV.bridges[i];
+    if(invSegDist(x,y,b.x-n*175,b.y-n*175,b.x+n*175,b.y+n*175)<47)return true;
+  }
+  return false;
+}
+/* ---------- drawing ---------- */
+function invDrawItemIcon(x,y,kind,scale){
+  var d=ITEM_DEFS[kind];ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  ctx.lineJoin='round';ctx.lineCap='round';
+  if(kind==='bomb'){
+    ctx.fillStyle='#2b2b33';ctx.strokeStyle=d.color;ctx.lineWidth=2.4;
+    ctx.beginPath();ctx.arc(0,3,12,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.strokeStyle='#d8b36a';ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(5,-7);ctx.quadraticCurveTo(9,-14,15,-15);ctx.stroke();
+    ctx.fillStyle='#ffd76a';ctx.beginPath();ctx.arc(16,-15,3.4,0,Math.PI*2);ctx.fill();
+  }else if(kind==='net'){
+    ctx.strokeStyle=d.color;ctx.lineWidth=2.2;
+    ctx.beginPath();ctx.arc(0,0,14,0,Math.PI*2);ctx.stroke();
+    ctx.lineWidth=1.4;ctx.globalAlpha*=.8;
+    [-7,0,7].forEach(function(o){
+      ctx.beginPath();ctx.moveTo(o,-13);ctx.lineTo(o,13);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(-13,o);ctx.lineTo(13,o);ctx.stroke();});
+  }else if(kind==='potion'||kind==='swift'||kind==='might'){
+    ctx.fillStyle='rgba(20,16,24,.75)';ctx.strokeStyle=d.color;ctx.lineWidth=2.4;
+    ctx.beginPath();ctx.moveTo(-3,-15);ctx.lineTo(3,-15);ctx.lineTo(3,-7);
+    ctx.quadraticCurveTo(11,1,10,8);ctx.quadraticCurveTo(9,15,0,15);
+    ctx.quadraticCurveTo(-9,15,-10,8);ctx.quadraticCurveTo(-11,1,-3,-7);
+    ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle=d.color;ctx.beginPath();ctx.ellipse(0,8,7.5,5.5,0,0,Math.PI*2);ctx.fill();
+  }else if(kind==='smoke'){
+    ctx.fillStyle='rgba(205,205,216,.75)';
+    [[-7,4,8],[6,2,10],[0,-6,8]].forEach(function(c){
+      ctx.beginPath();ctx.arc(c[0],c[1],c[2],0,Math.PI*2);ctx.fill();});
+    ctx.fillStyle='#2b2b33';ctx.beginPath();ctx.arc(0,10,5,0,Math.PI*2);ctx.fill();
+  }else if(kind==='bridge'){
+    ctx.strokeStyle=d.color;ctx.lineWidth=4;
+    ctx.beginPath();ctx.moveTo(-16,8);ctx.quadraticCurveTo(0,-10,16,8);ctx.stroke();
+    ctx.lineWidth=3;[-9,0,9].forEach(function(o){
+      ctx.beginPath();ctx.moveTo(o,o===0?-4:1);ctx.lineTo(o,13);ctx.stroke();});
+  }else if(kind==='torch'){
+    ctx.strokeStyle='#8a6d2f';ctx.lineWidth=5;
+    ctx.beginPath();ctx.moveTo(-3,16);ctx.lineTo(1,-2);ctx.stroke();
+    ctx.fillStyle='#ff9a3c';ctx.beginPath();
+    ctx.moveTo(2,-17);ctx.quadraticCurveTo(11,-7,9,0);ctx.quadraticCurveTo(7,6,2,6);
+    ctx.quadraticCurveTo(-3,6,-5,0);ctx.quadraticCurveTo(-6,-7,2,-17);ctx.fill();
+    ctx.fillStyle='#ffe9a8';ctx.beginPath();ctx.ellipse(2,-2,3.4,5,0,0,Math.PI*2);ctx.fill();
+  }else if(kind==='bait'){
+    ctx.fillStyle=d.color;ctx.beginPath();ctx.arc(0,-9,7,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#7b3fc9';ctx.beginPath();
+    ctx.moveTo(-9,14);ctx.lineTo(-5,-1);ctx.lineTo(5,-1);ctx.lineTo(9,14);ctx.closePath();ctx.fill();
+    ctx.strokeStyle=d.color;ctx.lineWidth=1.8;ctx.setLineDash([4,5]);
+    ctx.beginPath();ctx.arc(0,1,17,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+  }else if(kind==='repair'){
+    ctx.strokeStyle=d.color;ctx.lineWidth=4.5;
+    ctx.beginPath();ctx.moveTo(9,-13);ctx.lineTo(-8,8);ctx.stroke();
+    ctx.beginPath();ctx.arc(11,-12,6,.6,5.4);ctx.stroke();
+    ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-8,8);ctx.lineTo(-13,14);ctx.stroke();
+  }else if(kind==='feather'){
+    ctx.fillStyle='rgba(255,233,168,.4)';ctx.strokeStyle=d.color;ctx.lineWidth=2.2;
+    ctx.beginPath();ctx.moveTo(13,-15);ctx.quadraticCurveTo(-8,-9,-12,13);
+    ctx.quadraticCurveTo(7,10,13,-15);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-11,13);ctx.quadraticCurveTo(-2,0,11,-13);ctx.stroke();
+  }else if(kind==='magnet'){
+    ctx.strokeStyle='#e5484d';ctx.lineWidth=8;
+    ctx.beginPath();ctx.moveTo(-9,-13);ctx.lineTo(-9,2);
+    ctx.quadraticCurveTo(-9,12,0,12);ctx.quadraticCurveTo(9,12,9,2);ctx.lineTo(9,-13);ctx.stroke();
+    ctx.fillStyle='#f7ecd0';ctx.fillRect(-13,-15,8,7);ctx.fillRect(5,-15,8,7);
+    ctx.fillStyle='#ffd76a';ctx.beginPath();ctx.arc(0,17,4.4,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+}
+function invDrawWorld(vx,vy){
+  if(!INV)return;
+  /* temporary bridges over the river */
+  INV.bridges.forEach(function(b){
+    var x=b.x-vx,y=b.y-vy;
+    if(x<-320||y<-320||x>VW+320||y>VH+320)return;
+    ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);
+    ctx.globalAlpha=b.t<5?(Math.floor(runTime*5)%2===0?.45:.9):.96;
+    ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(-178,-40,356,88);
+    for(var i=0;i<11;i++){
+      ctx.fillStyle=i%2?'#8a6a42':'#a07c4e';
+      ctx.strokeStyle='rgba(40,26,10,.85)';ctx.lineWidth=2;
+      ctx.beginPath();ctx.roundRect(-176+i*32,-42,29,84,3);ctx.fill();ctx.stroke();
+    }
+    ctx.fillStyle='#6d4a2a';ctx.fillRect(-180,-48,360,9);ctx.fillRect(-180,39,360,9);
+    ctx.restore();ctx.globalAlpha=1;
+    ctx.font='800 12px Manrope,system-ui,sans-serif';ctx.textAlign='center';
+    ctx.lineWidth=3.2;ctx.strokeStyle='rgba(0,0,0,.88)';
+    var lab='Bridge '+Math.ceil(b.t)+'s';
+    ctx.strokeText(lab,x,y-64);ctx.fillStyle='#d8b36a';ctx.fillText(lab,x,y-64);
+    ctx.textAlign='left';
+  });
+  /* bait */
+  INV.baits.forEach(function(bt){
+    var x=bt.x-vx,y=bt.y-vy;
+    if(x<-120||y<-140||x>VW+120||y>VH+120)return;
+    drawGlow(x,y-14,64,'201,154,255',.5+.25*Math.sin(runTime*6+bt.seed));
+    ctx.strokeStyle='rgba(201,154,255,.75)';ctx.lineWidth=2;ctx.setLineDash([7,8]);
+    ctx.beginPath();ctx.ellipse(x,y+12,44+5*Math.sin(runTime*5+bt.seed),15,0,0,Math.PI*2);ctx.stroke();
+    ctx.setLineDash([]);
+    invDrawItemIcon(x,y-16+Math.sin(runTime*4+bt.seed)*3,'bait',1.15);
+    ctx.font='800 12px Manrope,system-ui,sans-serif';ctx.textAlign='center';
+    ctx.lineWidth=3.2;ctx.strokeStyle='rgba(0,0,0,.88)';
+    ctx.strokeText('BAIT '+Math.ceil(bt.t),x,y-52);
+    ctx.fillStyle='#c99aff';ctx.fillText('BAIT '+Math.ceil(bt.t),x,y-52);
+    ctx.textAlign='left';
+  });
+  /* item drops */
+  INV.drops.forEach(function(d){
+    var x=d.x-vx,y=d.y-vy;
+    if(x<-90||y<-130||x>VW+90||y>VH+90)return;
+    var def=ITEM_DEFS[d.kind],bob=Math.sin(runTime*3.8+d.seed)*3.5;
+    ctx.save();
+    ctx.globalAlpha=d.ttl<12?(Math.floor(runTime*6)%2===0?.35:1):1;
+    drawGlow(x,y-8,40,def.color==='#ffd76a'?'255,215,106':'232,193,90',.42);
+    ctx.fillStyle='rgba(0,0,0,.35)';
+    ctx.beginPath();ctx.ellipse(x,y+14,20,7,0,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle=def.color;ctx.lineWidth=2;
+    ctx.beginPath();ctx.ellipse(x,y+12,22+3*Math.sin(runTime*4+d.seed),7.5,0,0,Math.PI*2);ctx.stroke();
+    invDrawItemIcon(x,y-12+bob,d.kind,1.05);
+    if(d.n>1||(P&&dist(d.x,d.y,P.x,P.y)<300)){
+      ctx.font='800 12.5px Manrope,system-ui,sans-serif';ctx.textAlign='center';
+      ctx.lineWidth=3.2;ctx.strokeStyle='rgba(0,0,0,.88)';
+      var lab=def.short+(d.n>1?' ×'+d.n:'');
+      ctx.strokeText(lab,x,y-42+bob);ctx.fillStyle=def.color;ctx.fillText(lab,x,y-42+bob);
+      ctx.textAlign='left';
+    }
+    ctx.restore();
+  });
+  /* thrown bombs / nets */
+  INV.thrown.forEach(function(th){
+    var k=clamp(th.t/th.dur,0,1),arc=Math.sin(k*Math.PI)*86;
+    var tx=th.tx-vx,ty=th.ty-vy,x=th.x-vx,y=th.y-vy;
+    ctx.strokeStyle=th.kind==='bomb'?'rgba(255,154,60,.8)':'rgba(159,232,168,.8)';
+    ctx.lineWidth=2;ctx.setLineDash([6,7]);
+    ctx.beginPath();ctx.ellipse(tx,ty+8,th.kind==='bomb'?64:58,20,0,0,Math.PI*2);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='rgba(0,0,0,.35)';
+    ctx.beginPath();ctx.ellipse(x,y+26,15,5.5,0,0,Math.PI*2);ctx.fill();
+    invDrawItemIcon(x,y-arc,th.kind,1.1);
+  });
+  /* netted enemies + torch glow */
+  enemies.forEach(function(e){
+    if(e.dead||!(e.rootT>0))return;
+    var x=e.x-vx,y=e.y-vy;
+    if(x<-90||y<-130||x>VW+90||y>VH+90)return;
+    ctx.strokeStyle='rgba(159,232,168,.9)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.ellipse(x,y+e.r*.55,e.r+13,(e.r+13)*.42,0,0,Math.PI*2);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-e.r-8,y-e.r);ctx.lineTo(x+e.r+8,y+e.r*.7);
+    ctx.moveTo(x+e.r+8,y-e.r);ctx.lineTo(x-e.r-8,y+e.r*.7);ctx.stroke();
+  });
+  var torchActors=[];
+  if(P&&invBuffs(P).torch>0)torchActors.push(P);
+  allies.forEach(function(a){if(a._invBuffs&&a._invBuffs.torch>0)torchActors.push(a);});
+  torchActors.forEach(function(a){
+    if(a.dead)return;
+    var x=a.x-vx,y=a.y-vy;
+    drawGlow(x,y-24,230,'255,184,77',.5+.14*Math.sin(runTime*9));
+    invDrawItemIcon(x+a.r*.85,y-34+Math.sin(runTime*7)*2,'torch',.95);
+  });
+}
+/* ---------- panel + hotbar UI ---------- */
+function invSyncUI(force){
+  var bar=dom('invHotbar');if(!bar||!INV)return;
+  var show=state==='playing'&&!(typeof DISCO!=='undefined'&&DISCO.active)&&
+    !(typeof DEF!=='undefined'&&DEF&&DEF.buildMode)&&!INV.open;
+  if(bar.classList.contains('hidden')===show)bar.classList.toggle('hidden',!show);
+  if(!show)return;
+  var bag=INV.bag,buffs=P?invBuffs(P):{swift:0,might:0,smoke:0,torch:0,magnet:0};
+  var key=bag.hotbar.join(',')+'|'+bag.hotbar.map(function(k){return invCount(bag,k);}).join(',')+
+    '|'+invTotal(bag)+'|'+Math.ceil(buffs.swift)+Math.ceil(buffs.might)+
+    Math.ceil(buffs.smoke)+Math.ceil(buffs.torch)+Math.ceil(buffs.magnet)+(PHONE?'p':'d');
+  if(!force&&key===INV._syncKey)return;
+  INV._syncKey=key;
+  var html='<button type="button" id="invBtn" aria-label="Open inventory">Bag<small>'+
+    invTotal(bag)+' items'+(PHONE?'':' · I')+'</small></button>';
+  bag.hotbar.forEach(function(kind,i){
+    var def=ITEM_DEFS[kind],n=invCount(bag,kind);
+    var timer=kind==='swift'?buffs.swift:kind==='might'?buffs.might:
+      kind==='smoke'?buffs.smoke:kind==='torch'?buffs.torch:
+      kind==='magnet'?buffs.magnet:0;
+    html+='<button type="button" class="invSlot'+(n<=0?' empty':'')+'" data-slot="'+i+'" '+
+      'aria-label="Use '+def.name+' ('+n+')" title="'+def.name+' — '+def.desc+'">'+
+      '<span class="invKey">'+(i+1)+'</span><span class="invCnt">'+n+'</span>'+
+      invIcon(kind)+'<span class="invLab">'+def.short+'</span>'+
+      (timer>0?'<span class="invTimer" style="width:'+clamp(timer/20*100,6,100)+'%"></span>':'')+
+      '</button>';
+  });
+  bar.innerHTML=html;
+  var btn=dom('invBtn');
+  if(btn)btn.addEventListener('pointerdown',function(ev){
+    ev.preventDefault();ev.stopPropagation();audio();invOpen();});
+  bar.querySelectorAll('.invSlot').forEach(function(el){
+    el.addEventListener('pointerdown',function(ev){
+      ev.preventDefault();ev.stopPropagation();touchMode=touchMode||ev.pointerType==='touch';
+      invHotbarUse(+el.dataset.slot);});
+  });
+}
+function invOpen(tab){
+  invEnsure();if(!INV||state!=='playing')return;
+  if(typeof DISCO!=='undefined'&&DISCO.active)return;
+  if(typeof DEF!=='undefined'&&DEF&&DEF.buildMode)defToggleBuild(false);
+  if(tab)INV.tab=tab;
+  INV.open=true;INV.msg='';
+  if(typeof TUT!=='undefined'&&TUT.active&&TUT.step===8)TUT.bagSeen=true;
+  mouse.down=false;touchAtk=false;
+  if(!(typeof NET!=='undefined'&&NET.connected))state='inventory';
+  dom('invPanel').classList.remove('hidden');
+  hideLootCard();
+  invRender();invSyncUI(true);
+  if(typeof sfx!=='undefined'&&sfx.ui)sfx.ui();buzz(10);
+}
+function invClose(){
+  if(!INV)return;
+  INV.open=false;
+  var panel=dom('invPanel');if(panel)panel.classList.add('hidden');
+  if(state==='inventory')state='playing';
+  invSyncUI(true);
+}
+function invToggle(){
+  if(INV&&INV.open)invClose();else invOpen();
+}
+function invDetailHtml(){
+  var bag=INV.bag;
+  if(INV.selWeapon&&INV.tab!=='items'){
+    var w=null;
+    bag.weapons.forEach(function(o){if(o.id===INV.selWeapon)w=o;});
+    if(w){
+      var st=weaponStats(w),cur=weaponStats(curWeapon()),eq=invEquipped(bag);
+      var isEq=eq&&eq.id===w.id;
+      return '<div class="invDetail"><div class="nm" style="color:'+w.color+'">'+
+        escHtml(w.name)+(isEq?' · equipped':'')+'</div>'+
+        '<div class="invSub">'+WEAPON_RARITIES[w.rarity].label+' '+WEAPON_TYPES[w.type].label+
+        ' · '+escHtml(weaponFxText(w))+' · sell value '+invWeaponValue(w)+' gold</div>'+
+        '<div class="lootStats" style="margin-top:8px">'+
+        deltaHtml('DMG',st.dmg,cur.dmg)+deltaHtml('SPD',st.spd,cur.spd,'%')+
+        deltaHtml('RNG',st.rng,cur.rng)+deltaHtml('DPS',st.dps,cur.dps)+'</div>'+
+        '<div class="invBtns">'+
+        '<button type="button" class="invAct" data-act="equip" data-id="'+w.id+'"'+(isEq?' disabled':'')+'>'+
+        (isEq?'Equipped':'Equip')+'</button>'+
+        '<button type="button" class="invAct ghost" data-act="sell" data-id="'+w.id+'">Sell +'+invWeaponValue(w)+' gold</button>'+
+        '<button type="button" class="invAct ghost" data-act="dropw" data-id="'+w.id+'">Drop</button>'+
+        '</div>'+(INV.msg?'<div class="invSub" style="color:#ffb3b3">'+escHtml(INV.msg)+'</div>':'')+'</div>';
+    }
+  }
+  var kind=INV.selKind,def=ITEM_DEFS[kind],n=invCount(bag,kind);
+  var slotBtns='';
+  for(var i=0;i<4;i++)
+    slotBtns+='<button type="button" class="invSlotBtn'+(bag.hotbar[i]===kind?' sel':'')+
+      '" data-act="slot" data-slot="'+i+'">'+(i+1)+'</button>';
+  return '<div class="invDetail"><div class="nm" style="color:'+def.color+'">'+def.name+
+    ' <span style="font-size:15px;color:#ffe9a8">× '+n+'</span></div>'+
+    '<div class="invSub">'+def.desc+'</div>'+
+    '<div class="invBtns">'+
+    (def.passive?'<button type="button" class="invAct" disabled>Passive — armed automatically</button>'
+      :'<button type="button" class="invAct" data-act="use" data-kind="'+kind+'"'+(n<=0?' disabled':'')+'>Use now</button>')+
+    '</div><div class="invSlotBtns"><span>Quick slot'+(PHONE?'':' (keys 1–4)')+':</span>'+slotBtns+'</div>'+
+    (INV.msg?'<div class="invSub" style="color:#ffb3b3">'+escHtml(INV.msg)+'</div>':'')+'</div>';
+}
+function invRender(){
+  var panel=dom('invPanel');if(!panel||!INV)return;
+  var bag=INV.bag,eq=invEquipped(bag);
+  var html='<div class="invSheet"><div class="invHead"><div>'+
+    '<h2>Inventory</h2><div class="invSub">No carry limit — '+invTotal(bag)+' items carried · '+
+    bag.weapons.length+' weapons kept · '+Math.floor(xp)+' gold'+
+    (eq?' · equipped <span style="color:'+eq.color+'">'+escHtml(eq.name)+'</span>':'')+
+    (typeof NET!=='undefined'&&NET.connected?' · co-op: your own bag, effects relay to the host':'')+
+    '</div></div><button type="button" class="invClose" data-act="close" aria-label="Close inventory">×</button></div>';
+  html+='<div class="invTabs">'+
+    ['all','items','weapons'].map(function(t){
+      return '<button type="button" class="invTab'+(INV.tab===t?' sel':'')+'" data-act="tab" data-tab="'+t+'">'+
+        (t==='all'?'Everything':t==='items'?'Items':'Weapons ('+bag.weapons.length+')')+'</button>';
+    }).join('')+
+    '<select class="invSort" id="invSort" aria-label="Sort weapons">'+
+    [['dps','Weapons: best DPS'],['rarity','Weapons: rarity'],['new','Weapons: newest']].map(function(o){
+      return '<option value="'+o[0]+'"'+(INV.sort===o[0]?' selected':'')+'>'+o[1]+'</option>';
+    }).join('')+'</select></div>';
+  html+='<div class="invBody">'+invDetailHtml();
+  if(INV.tab!=='weapons'){
+    html+='<div class="invSec">Useful items — walk over drops to collect more</div><div class="invGrid">';
+    ITEM_ORDER.forEach(function(kind){
+      var def=ITEM_DEFS[kind],n=invCount(bag,kind);
+      var slot=bag.hotbar.indexOf(kind);
+      html+='<button type="button" class="invCard'+(INV.selKind===kind&&INV.tab!=='weapons'?' sel':'')+
+        (n<=0?' zero':'')+'" data-act="selItem" data-kind="'+kind+'">'+
+        '<span class="ct">×'+n+'</span>'+invIcon(kind)+
+        '<div class="nm" style="color:'+def.color+'">'+def.name+'</div>'+
+        '<div class="ds">'+def.desc+'</div>'+
+        (slot>=0?'<span class="tag">Quick slot '+(slot+1)+'</span>':'')+
+        (def.passive?'<span class="tag">Passive</span>':'')+'</button>';
+    });
+    html+='</div>';
+  }
+  if(INV.tab!=='items'){
+    var weapons=bag.weapons.slice();
+    if(INV.sort==='dps')weapons.sort(function(a,b){return weaponStats(b).dps-weaponStats(a).dps;});
+    else if(INV.sort==='rarity')weapons.sort(function(a,b){
+      return b.rarity-a.rarity||weaponStats(b).dps-weaponStats(a).dps;});
+    else weapons.sort(function(a,b){return b.id-a.id;});
+    html+='<div class="invSec">Weapons kept — equip any of them, sell or drop the rest</div>';
+    if(!weapons.length)html+='<div class="invEmpty">No weapons yet. Enemies, elites, chests and quests drop them.</div>';
+    else{
+      html+='<div class="invGrid">';
+      weapons.forEach(function(w){
+        var st=weaponStats(w),isEq=eq&&eq.id===w.id;
+        html+='<button type="button" class="invCard'+(INV.selWeapon===w.id?' sel':'')+
+          '" data-act="selWeapon" data-id="'+w.id+'">'+
+          '<span class="ct" style="color:'+w.color+'">'+WEAPON_RARITIES[w.rarity].label+'</span>'+
+          invWeaponIcon(w.type,w.color)+
+          '<div class="nm" style="color:'+w.color+'">'+escHtml(w.name)+'</div>'+
+          '<div class="ds">'+WEAPON_TYPES[w.type].label+' · '+escHtml(weaponFxText(w))+'</div>'+
+          '<div class="invWStats"><span>DMG <b>'+st.dmg+'</b></span><span>SPD <b>'+st.spd+'%</b></span>'+
+          '<span>RNG <b>'+st.rng+'</b></span><span>DPS <b>'+st.dps+'</b></span></div>'+
+          (isEq?'<span class="tag">Equipped</span>':'')+'</button>';
+      });
+      html+='</div>';
+    }
+  }
+  html+='<div class="invSub" style="margin-top:14px">Drops: kills, elites, war chests, quest rewards, '+
+    'harvesting, razed structures, captured districts. Your bag survives death and stays with you all run.</div>';
+  html+='</div></div>';
+  panel.innerHTML=html;
+  var sort=dom('invSort');
+  if(sort)sort.addEventListener('change',function(){INV.sort=sort.value;invRender();});
+  panel.querySelectorAll('[data-act]').forEach(function(el){
+    el.addEventListener('click',function(ev){
+      ev.preventDefault();ev.stopPropagation();audio();
+      invPanelAction(el.dataset.act,el.dataset);
+    });
+  });
+}
+function invPanelAction(act,data){
+  var bag=INV.bag;INV.msg='';
+  if(act==='close'){invClose();return;}
+  if(act==='tab'){INV.tab=data.tab;invRender();return;}
+  if(act==='selItem'){INV.selKind=data.kind;INV.selWeapon=0;invRender();return;}
+  if(act==='selWeapon'){INV.selWeapon=+data.id;invRender();return;}
+  if(act==='slot'){
+    var i=+data.slot,kind=INV.selKind,old=bag.hotbar.indexOf(kind);
+    if(old>=0&&old!==i)bag.hotbar[old]=bag.hotbar[i];
+    bag.hotbar[i]=kind;invSyncUI(true);invRender();buzz(10);return;
+  }
+  if(act==='use'){
+    var k=data.kind;
+    invClose();
+    if(!invUseLocal(k)){
+      INV.msg='Could not use that right now.';
+      invOpen(INV.tab);INV.msg='Could not use that right now.';invRender();
+    }
+    return;
+  }
+  var w=null;
+  bag.weapons.forEach(function(o){if(o.id===+data.id)w=o;});
+  if(!w)return;
+  if(act==='equip'){
+    invEquipWeapon(bag,w,P,true);
+    if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected)
+      coopSendAct('equipW',{id:w.id});
+    buzz(14);invRender();return;
+  }
+  if(act==='sell'){
+    if(bag.weapons.length<=1){INV.msg='Your last weapon stays in hand.';invRender();return;}
+    var val=invWeaponValue(w);
+    if(invRemoveWeapon(bag,w,P)){
+      gainXP(val);
+      floater(P.x,P.y-84,'Sold '+w.name+' +'+val+' gold','#ffd76a',true);
+      if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected)
+        coopSendAct('sellW',{id:w.id});
+      INV.selWeapon=invEquipped(bag)?invEquipped(bag).id:0;
+      if(typeof auCoin==='function')auCoin();
+    }
+    invSyncUI(true);invRender();return;
+  }
+  if(act==='dropw'){
+    if(bag.weapons.length<=1){INV.msg='Your last weapon stays in hand.';invRender();return;}
+    if(invRemoveWeapon(bag,w,P)){
+      if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected)
+        coopSendAct('dropW',{id:w.id});
+      else dropWeapon(P.x+56,P.y+36,w,'swap');
+      floater(P.x,P.y-84,'Dropped '+w.name,w.color,true);
+      INV.selWeapon=invEquipped(bag)?invEquipped(bag).id:0;
+    }
+    invSyncUI(true);invRender();return;
+  }
+}
+function invFrameSync(){
+  if(!INV)return;
+  if(INV.open&&(state==='menu'||state==='over'||state==='victory'||state==='draft')){
+    INV.open=false;var panel=dom('invPanel');if(panel)panel.classList.add('hidden');
+  }
+  INV._syncT-=frameDt;
+  if(INV._syncT<=0){INV._syncT=.25;invSyncUI(false);}
+}
+/* ---------- co-op bag sync ---------- */
+function invSerializeBag(bag){
+  if(!bag)return null;
+  return {counts:bag.counts,weapons:bag.weapons,equippedId:bag.equippedId,hotbar:bag.hotbar};
+}
+function invApplyBag(bag,data){
+  if(!bag||!data)return bag;
+  ITEM_ORDER.forEach(function(k){
+    bag.counts[k]=Math.max(0,Math.floor(+((data.counts||{})[k])||0));});
+  if(Array.isArray(data.weapons)&&data.weapons.length)
+    bag.weapons=data.weapons.filter(function(w){return w&&WEAPON_TYPES[w.type];});
+  if(data.equippedId)bag.equippedId=data.equippedId;
+  if(Array.isArray(data.hotbar)&&data.hotbar.length===4)
+    bag.hotbar=data.hotbar.map(function(k){return ITEM_DEFS[k]?k:'potion';});
+  return bag;
+}
+function invSyncGuestBag(){
+  if(typeof NET!=='undefined'&&NET.role==='host'&&NET.connected&&GINV)
+    coopSendRel({t:'invSync',bag:invSerializeBag(GINV)});
 }
 
 /* ================= CO-OP (Phase 2b): host-authoritative 2P over WebRTC =================
@@ -18305,6 +19668,11 @@ function coopAssignSlot(name,cls){
   slot.maxHp=Math.round(hs.hp*maxScale);slot.hp=Math.max(1,Math.round(slot.maxHp*hpFrac));
   slot.dmg=hs.dmg*dmgScale;
   slot._remote=true;slot._slashCd=0;slot._abilCd=0;slot._dashCharges=2;slot._dashRecharge=0;
+  if(typeof invNewBag==='function'){
+    if(!GINV)GINV=invNewBag(startingWeapon(cls));
+    slot._bag=GINV;slot._weapon=invEquipped(GINV)||startingWeapon(cls);
+    slot._invBuffs=null;invBuffs(slot);slot._invCd=0;
+  }
   slot._dashT=0;slot._iframes=0;slot._recallT=0;slot._chargeT=0;slot._chargeHit=null;slot._ultFx=null;
   slot.tele=null;slot.foe=null;slot.path=null;slot.state='pursue';
   NET.slotId=slot.id;NET.peerName=name;NET.peerCls=cls;
@@ -18313,11 +19681,13 @@ function coopAssignSlot(name,cls){
 }
 function coopHostSendWelcome(restart){
   if(NET.role!=='host'||!NET.dcOpen)return;
+  if(restart)GINV=null;
   var slot=coopAssignSlot(NET.peerName||'Friend',CLASSES[NET.peerCls]?NET.peerCls:'queen');
   if(!slot)return;
   NET.connected=true;NET.lastSent={};NET.known={};NET.removedSinceKey=[];NET.structSent={};NET.fallenSent={};
   coopSendRel({t:'welcome',restart:!!restart,seed:worldSeedCode,hostCls:P.cls,
     hostName:playerDisplayName(),slotId:slot.id,guestCls:slot.type,guestName:slot.name,
+    inv:typeof invSerializeBag==='function'?invSerializeBag(GINV):null,
     key:coopEncodeSnapshot(true)});
   coopSyncUI();
 }
@@ -18351,6 +19721,12 @@ function coopGuestEnter(w){
     chainCd:0,cauterCd:0,promo:{slots:{Strike:0,Dash:0,Ability:0,Call:0,Crown:0},
     schools:{Diagonal:0,File:0,Leap:0,Crown:0},duos:[]}};
   if(typeof equipWeapon==='function')equipWeapon(startingWeapon(NET.guestCls),true);
+  if(typeof invReset==='function'){
+    invReset(NET.guestCls);
+    if(w.inv&&INV){invApplyBag(INV.bag,w.inv);
+      var _eq=invEquipped(INV.bag);if(_eq)equipWeapon(_eq,true);
+      INV.selWeapon=INV.bag.equippedId;invSyncUI(true);}
+  }
   cam.x=P.x;cam.y=P.y;cam.shake=0;
   NET.interp={};NET.auth=null;NET.lastSeq=-1;NET.entered=true;NET.connected=true;
   NET.connecting=false;NET.reconnectTries=0;clearTimeout(NET._joinTimer);
@@ -18359,7 +19735,7 @@ function coopGuestEnter(w){
   document.getElementById('pauseOv').classList.add('hidden');
   if(touchMode||PHONE)document.getElementById('touchUI').classList.remove('hidden');
   state='playing';
-  if(typeof TUT!=='undefined')TUT.active=false;
+  if(typeof TUT!=='undefined'){TUT.active=false;if(typeof tutSyncUI==='function')tutSyncUI();}
   chatInit();
   document.getElementById('chatBtn').classList.remove('hidden');
   showAdvisor(true);
@@ -18405,6 +19781,27 @@ function coopOnMessage(m,chan){
     var text=String(m.text||'').replace(/[<>&]/g,'').slice(0,220);
     if(text){NET._mute=true;chatLog(who,text,m.cls==='friend'?'friend':'');NET._mute=false;
       if(!CHAT.open)CHAT.unread++;}
+    return;
+  }
+  if(m.t==='invGain'&&NET.role==='guest'){
+    if(INV&&ITEM_DEFS[m.kind])invGain(INV.bag,m.kind,Math.max(1,+m.n||1),P,false);
+    return;
+  }
+  if(m.t==='invWeapon'&&NET.role==='guest'){
+    if(INV&&m.w&&WEAPON_TYPES[m.w.type]){
+      invAddWeapon(INV.bag,m.w,!!m.equip,P);
+      if(m.equip)equipWeapon(m.w,true);
+    }
+    return;
+  }
+  if(m.t==='invSync'&&NET.role==='guest'){
+    if(INV&&m.bag){invApplyBag(INV.bag,m.bag);
+      var _eq2=invEquipped(INV.bag);if(_eq2)equipWeapon(_eq2,true);
+      invSyncUI(true);if(INV.open)invRender();}
+    return;
+  }
+  if(m.t==='invFx'&&NET.role==='guest'){
+    if(typeof invFxVisual==='function')invFxVisual(m.kind,+m.x||0,+m.y||0,+m.r||0);
     return;
   }
   if(m.t==='banner'&&NET.role==='guest'){
@@ -18473,6 +19870,43 @@ function coopHostAct(m){
   else if(m.a==='again'){
     if(state==='over'||state==='victory'||state==='menu')startGame();
   }
+  else if(m.a==='item'&&slot){
+    var kind=String(m.kind||'');
+    if(ITEM_DEFS[kind]&&GINV){
+      var ok=invUse(kind,slot,{x:+m.ax||slot.x,y:+m.ay||slot.y});
+      if(!ok)invSyncGuestBag(); /* correct the guest's optimistic count */
+      chatLog('',''+(NET.peerName||'Friend')+' used '+ITEM_DEFS[kind].name+'.','sys');
+    }
+  }
+  else if(m.a==='loot'&&slot){
+    var drop=null;
+    lootDrops.forEach(function(d){if(d.id===+m.id)drop=d;});
+    if(drop&&dist(drop.x,drop.y,slot.x,slot.y)<380&&GINV){
+      var w=drop.w;
+      if(takeDrop(drop,m.equip!==0&&m.equip!=='0',slot,GINV))
+        coopSendRel({t:'invWeapon',w:w,equip:m.equip!==0&&m.equip!=='0'?1:0});
+    }
+  }
+  else if(m.a==='chest'&&slot){
+    var chest=null;
+    lootChests.forEach(function(c){
+      if(Math.abs(c.x-(+m.x||0))<4&&Math.abs(c.y-(+m.y||0))<4)chest=c;});
+    if(chest&&!chest.opened&&dist(chest.x,chest.y,slot.x,slot.y)<380)
+      openChest(chest,slot,GINV);
+  }
+  else if((m.a==='equipW'||m.a==='sellW'||m.a==='dropW')&&slot&&GINV){
+    var gw=null;
+    GINV.weapons.forEach(function(o){if(o.id===+m.id)gw=o;});
+    if(gw&&m.a==='equipW')invEquipWeapon(GINV,gw,slot,true);
+    else if(gw&&m.a==='sellW'&&GINV.weapons.length>1){
+      var val=invWeaponValue(gw);
+      if(invRemoveWeapon(GINV,gw,slot)){gainXP(val);
+        floater(slot.x,slot.y-84,(NET.peerName||'Friend')+' sold '+gw.name+' +'+val+' gold','#ffd76a',true);}
+    }
+    else if(gw&&m.a==='dropW'&&GINV.weapons.length>1){
+      if(invRemoveWeapon(GINV,gw,slot))dropWeapon(slot.x+56,slot.y+36,gw,'swap');
+    }
+  }
 }
 
 /* ---------- snapshot encode (host) / apply (guest) ---------- */
@@ -18500,7 +19934,11 @@ function coopMeta(key){
     env:[Math.round(ENV.timeOfDay*100)/100,ENV.weather||'clear'],
     quest:QST?[q(QST.main),q(QST.side)]:null,
     chests:lootChests.map(function(c){return c.opened?1:0;}),
-    loot:lootDrops.map(function(d){return [d.id,Math.round(d.x),Math.round(d.y),d.w.type,d.w.rarity,d.w.name];}),
+    loot:lootDrops.map(function(d){return [d.id,Math.round(d.x),Math.round(d.y),d.w.type,d.w.rarity,d.w.name,
+      d.w.dmgMul,d.w.rateMul,d.w.rangeAdd,d.w.arcMul,d.w.knockMul,d.w.fx||'',d.w.fxVal||0];}),
+    items:INV?INV.drops.map(function(d){return [d.id,d.kind,d.n,Math.round(d.x),Math.round(d.y)];}):[],
+    bridges:INV?INV.bridges.map(function(b){return [Math.round(b.x),Math.round(b.y),Math.round(b.t)];}):[],
+    baits:INV?INV.baits.map(function(b){return [Math.round(b.x),Math.round(b.y),Math.round(b.t)];}):[],
     heroes:allies.filter(function(a){return a.role==='hero';}).map(function(a){return [a.id,a.type,a.name||''];})};
   /* structures: full on keyframe, hp/alive/new deltas otherwise */
   meta.structs=[];
@@ -18753,9 +20191,18 @@ function coopApplyMeta(meta,key){
       var rar=WEAPON_RARITIES[d[4]]||WEAPON_RARITIES[0];
       return {id:d[0],x:d[1],y:d[2],t:0,ttl:95,seed:(d[0]%10),from:'loot',
         w:{id:d[0],type:d[3],rarity:d[4],name:d[5],color:rar.color,rgb:rar.rgb,
-          dmgMul:1,rateMul:1,rangeAdd:0,arcMul:1,knockMul:1,fx:null,fxVal:0}};
+          dmgMul:d[6]||1,rateMul:d[7]||1,rangeAdd:d[8]||0,arcMul:d[9]||1,
+          knockMul:d[10]||1,fx:d[11]||null,fxVal:d[12]||0}};
     });
   }
+  if(INV&&meta.items){
+    INV.drops=meta.items.filter(function(d){return ITEM_DEFS[d[1]];}).map(function(d){
+      return {id:d[0],kind:d[1],n:d[2]||1,x:d[3],y:d[4],t:0,ttl:150,seed:(d[0]%10)};});
+  }
+  if(INV&&meta.bridges)
+    INV.bridges=meta.bridges.map(function(b){return {x:b[0],y:b[1],t:b[2]||10,seed:1};});
+  if(INV&&meta.baits)
+    INV.baits=meta.baits.map(function(b){return {x:b[0],y:b[1],t:b[2]||5,hp:140,seed:1};});
   if(meta.fallen)meta.fallen.forEach(function(f){
     var list=f[0]==='d'?decor:buildings,o=list[f[1]];
     if(o){o.fallen=!!f[2];if(o._obs)o._obs.disabled=!!f[2];}
@@ -18832,12 +20279,20 @@ function coopHeroHitArea(a,cx,cy,radius,amount,knock,arcDir,arc){
 }
 function coopHeroSlash(a,aim){
   var cls=CLASSES[a.type]||CLASSES.queen;
-  a._slashCd=cls.rate;a.face=aim;a.squash=.12;
-  slashTrail.push({x:a.x,y:a.y,dir:aim,range:cls.range,arc:cls.arc,t:0,colorRgb:'159,232,168'});
+  var w=a._weapon||null;
+  a._slashCd=cls.rate*(w?w.rateMul:1);a.face=aim;a.squash=.12;
+  var range=cls.range+(w?w.rangeAdd:0),arc=cls.arc*(w?w.arcMul:1);
+  var dmg=a.dmg*1.25*(w?w.dmgMul:1)*(typeof invDmgMul==='function'?invDmgMul(a):1);
+  slashTrail.push({x:a.x,y:a.y,dir:aim,range:range,arc:arc,t:0,colorRgb:w?w.rgb:'159,232,168'});
   if(slashTrail.length>9)slashTrail.shift();
   a.vx+=Math.cos(aim)*95;a.vy+=Math.sin(aim)*95;
   if(dist(a.x,a.y,cam.x,cam.y)<1100)steelSlash(a.x,a.y,a.type==='knight');
-  coopHeroHitArea(a,a.x,a.y,cls.range,a.dmg*1.25,a.type==='knight'?340:190,aim,cls.arc);
+  if(w&&w.type==='bow'){
+    projectiles.push({x:a.x+Math.cos(aim)*34,y:a.y+Math.sin(aim)*34,
+      vx:Math.cos(aim)*860,vy:Math.sin(aim)*860,friendly:true,team:'white',
+      attacker:a,dmg:dmg*1.15,r:9,life:.72,pierce:w.rarity>=3,hit:{},fx:w.fx,fxVal:w.fxVal});
+    coopHeroHitArea(a,a.x,a.y,72,dmg*.35,120,aim,arc);
+  }else coopHeroHitArea(a,a.x,a.y,range,dmg,(a.type==='knight'?340:190)*(w?w.knockMul:1),aim,arc);
   if(a._recallT>0)a._recallT=0;
 }
 function coopHeroDash(a,aim,mx,my){
@@ -18857,7 +20312,7 @@ function coopHeroAbility(a,aim,ax,ay){
   if(id==='nova'){
     if(dist(a.x,a.y,cam.x,cam.y)<1100)sfx.slam();
     burst(a.x,a.y,32,'#9fe8a8',330,.55,5);
-    coopHeroHitArea(a,a.x,a.y,185,a.dmg*1.7,420);
+    coopHeroHitArea(a,a.x,a.y,185,a.dmg*1.7*invDmgMul(a),420);
     particles.push({ring:true,x:a.x,y:a.y,r:20,maxR:190,t:0,life:.32,color:'#9fe8a8'});
   }else if(id==='leap'){
     var d=clamp(dist(ax,ay,a.x,a.y),90,330);
@@ -18872,7 +20327,7 @@ function coopHeroAbility(a,aim,ax,ay){
     a.face=dir;
     projectiles.push({x:a.x+Math.cos(dir)*30,y:a.y+Math.sin(dir)*30,
       vx:Math.cos(dir)*980,vy:Math.sin(dir)*980,friendly:true,team:'white',
-      attacker:a,dmg:a.dmg*2.2,r:9,life:1.1,pierce:true,hit:{}});
+      attacker:a,dmg:a.dmg*2.2*invDmgMul(a),r:9,life:1.1,pierce:true,hit:{}});
     if(dist(a.x,a.y,cam.x,cam.y)<1100)sfx.shoot();
   }else if(id==='charge'){
     a._chargeT=.3;a._chargeDir=aim;a._chargeHit={};a._iframes=Math.max(a._iframes,.36);
@@ -18892,7 +20347,7 @@ function coopHeroUlt(a,aim,ax,ay){
     a._iframes=Math.max(a._iframes,.7);
   }else if(a.type==='bishop')a._ultFx={kind:'beam',t:0,ang:aim,tick:0};
   else if(a.type==='rook'){
-    coopHeroHitArea(a,a.x,a.y,265,a.dmg*3.4,520);
+    coopHeroHitArea(a,a.x,a.y,265,a.dmg*3.4*invDmgMul(a),520);
     addScar(a.x,a.y,150);burst(a.x,a.y,50,'#d8c690',400,.8,6);
     particles.push({ring:true,x:a.x,y:a.y,r:30,maxR:270,t:0,life:.55,color:'#9fe8a8'});
     a._iframes=Math.max(a._iframes,4);
@@ -18933,7 +20388,7 @@ function coopRemoteHero(a,dt){
     var fx=a._ultFx;fx.t+=dt;
     if(fx.kind==='storm'){
       if(fx.t>fx.waves*.3&&fx.waves<3){fx.waves++;
-        coopHeroHitArea(a,a.x,a.y,245,a.dmg*2,460);
+        coopHeroHitArea(a,a.x,a.y,245,a.dmg*2*invDmgMul(a),460);
         particles.push({ring:true,x:a.x,y:a.y,r:24,maxR:250,t:0,life:.4,color:'#9fe8a8'});
         burst(a.x,a.y-20,30,'#9fe8a8',340,.55,5);}
       if(fx.waves>=3)a._ultFx=null;
@@ -18945,7 +20400,7 @@ function coopRemoteHero(a,dt){
           var d=dist(e.x,e.y,a.x,a.y);if(d>650)return;
           var ang=Math.atan2(e.y-a.y,e.x-a.x);
           if(Math.abs(angDiff(ang,fx.ang))<.09||d<a.r+e.r)
-            damageEnemy(e,a.dmg*1.3,Math.cos(ang),Math.sin(ang),160,a,{kind:'tick'});
+            damageEnemy(e,a.dmg*1.3*invDmgMul(a),Math.cos(ang),Math.sin(ang),160,a,{kind:'tick'});
         });}
       if(fx.t>1.4)a._ultFx=null;
     }
@@ -18974,7 +20429,7 @@ function coopRemoteHero(a,dt){
       if(dist(e.x,e.y,a.x,a.y)<a.r+e.r+16){
         if(!a._chargeHit)a._chargeHit={};
         a._chargeHit[e.id]=1;
-        damageEnemy(e,a.dmg*1.8,Math.cos(a._chargeDir),Math.sin(a._chargeDir),460,a,{kind:'ability'});
+        damageEnemy(e,a.dmg*1.8*invDmgMul(a),Math.cos(a._chargeDir),Math.sin(a._chargeDir),460,a,{kind:'ability'});
       }});
     structures.forEach(function(s){
       if(!s.alive||s.team==='white')return;
@@ -18993,7 +20448,7 @@ function coopRemoteHero(a,dt){
     a.vx+=mx*2400*dt;a.vy+=my*2400*dt;
     if(ml<.1){var fr=Math.pow(.0001,dt);a.vx*=fr;a.vy*=fr;}
     var sp=Math.sqrt(a.vx*a.vx+a.vy*a.vy);
-    var max=a.speed*roadMul(a.x,a.y);
+    var max=a.speed*roadMul(a.x,a.y)*(typeof invSpeedMul==='function'?invSpeedMul(a):1);
     if(sp>max&&ml>=.1){
       var ns=lerp(sp,max,1-Math.pow(.001,dt));
       a.vx=a.vx/sp*ns;a.vy=a.vy/sp*ns;
@@ -19010,12 +20465,14 @@ function coopRemoteHero(a,dt){
 }
 /* ---------- guest: local prediction + actions ---------- */
 function coopGuestInputVec(){
+  if(typeof INV!=='undefined'&&INV&&INV.open)return {mx:0,my:0};
   var mx=(keys.d?1:0)-(keys.a?1:0)+joy.dx,my=(keys.s?1:0)-(keys.w?1:0)+joy.dy;
   var ml=Math.sqrt(mx*mx+my*my);
   if(ml>1){mx/=ml;my/=ml;}
   return {mx:mx,my:my};
 }
 function coopGuestSlash(){
+  if(typeof INV!=='undefined'&&INV&&INV.open)return;
   if(!P||P.dead||state!=='playing')return;
   if(P.slashCd>0||P.leap)return;
   var aim=aimAngle();
@@ -19072,6 +20529,7 @@ function coopGuestRecall(){
 }
 function coopGuestTick(dt){
   if(typeof DISCO!=='undefined'&&DISCO.active){discoGuestTick(dt);return;}
+  if(typeof invGuestTick==='function')invGuestTick(dt);
   /* puppet world: interpolate host snapshots, predict only your hero */
   if(banner){banner.t+=dt;if(banner.t>3.4)banner=null;}
   if(ping.t>0)ping.t-=dt;
@@ -19136,7 +20594,7 @@ function coopGuestTick(dt){
       P.vx+=v.mx*2400*dt;P.vy+=v.my*2400*dt;
       if(ml<.1){var fr=Math.pow(.0001,dt);P.vx*=fr;P.vy*=fr;}
       var sp=Math.sqrt(P.vx*P.vx+P.vy*P.vy);
-      var max=P.speed*roadMul(P.x,P.y)*(P.slashAnim>0?.48:1)*(P.recalling?0:1);
+      var max=P.speed*roadMul(P.x,P.y)*(typeof invSpeedMul==='function'?invSpeedMul(P):1)*(P.slashAnim>0?.48:1)*(P.recalling?0:1);
       if(sp>max&&ml>=.1){
         var ns=lerp(sp,max,1-Math.pow(.001,dt));
         P.vx=P.vx/sp*ns;P.vy=P.vy/sp*ns;
@@ -19380,6 +20838,7 @@ function discoDash(u){
   dConfetti(u.x,u.y-30,12,260);}
 function discoHideChrome(){
   banner=null;
+  if(typeof invClose==='function')invClose();
   if(typeof showAdvisor==='function')showAdvisor(false);
   if(typeof hideLootCard==='function')hideLootCard();
   if(typeof closeObjectiveSheet==='function')closeObjectiveSheet();
@@ -19894,6 +21353,8 @@ function frame(now){
         'display:block;position:fixed;z-index:16;left:12px;top:auto;bottom:252px;width:64px;height:44px;min-height:44px;border-radius:999px;background:rgba(12,17,10,.85);border:1.5px solid rgba(232,193,90,.8);color:#ffe9a8;font-size:12.5px;font-weight:800;padding:0');}
   }
   setHidden(dom('beginBar'),state!=='menu');
+  if(typeof invFrameSync==='function')invFrameSync();
+  if(typeof tutSyncUI==='function'&&(state!=='playing'||(typeof INV!=='undefined'&&INV&&INV.open)))tutSyncUI();
   var _idle=!!(PHONE&&state==='playing'&&now-lastTouchAt>4000&&runTime-lastDamageT>3);
   if(_idle!==_idleChrome){_idleChrome=_idle;document.body.classList.toggle('idleChrome',_idle);}
   var _t1=performance.now();
