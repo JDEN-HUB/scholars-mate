@@ -21974,6 +21974,10 @@ requestAnimationFrame(frame);
   #rpgSky .skyThreat{flex:0 0 auto;display:inline-block;background:rgba(60,14,10,.72);
     border:1px solid rgba(255,122,90,.55);border-radius:999px;padding:3px 8px;
     font-size:11px;font-weight:800;color:#ffb59a;text-shadow:0 1px 3px #000;white-space:nowrap}
+  #rpgGod{top:calc(182px + var(--safeT,0px));left:50%;transform:translateX(-50%);
+    display:none;background:rgba(58,40,4,.82);border:1.5px solid #ffd76a;border-radius:999px;
+    padding:4px 14px;font-size:12.5px;font-weight:800;letter-spacing:.08em;color:#ffe9a8;
+    text-shadow:0 1px 4px #000;white-space:nowrap;box-shadow:0 0 18px rgba(255,215,106,.45)}
   #rpgRoot.hudMini-sky #rpgSky{font-size:11px}
   #rpgRoot.hudMini-sky #rpgSky .skyMain{font-size:11px;padding:3px 7px}
   #rpgTracker{top:calc(112px + var(--safeT,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:88vw;
@@ -22108,6 +22112,7 @@ requestAnimationFrame(frame);
   <div class="rpgHud" id="rpgXpBar"><div class="rpgBar" id="rpgXp"><i></i><span></span></div><div id="rpgXpLab">XP</div></div>
   <div id="rpgArrangeBar" role="toolbar" aria-label="Arrange HUD"><span>Drag any outlined piece anywhere — it stays there.</span><button type="button" id="rpgArrangeReset">Reset</button><button type="button" id="rpgArrangeDone">Done</button></div>
   <div class="rpgHud" id="rpgSky"><span class="skyMain">Day 1</span></div>
+  <div class="rpgHud" id="rpgGod" aria-live="polite">GOD MODE 15s</div>
   <div class="rpgHud" id="rpgFps"></div>
   <div class="rpgHud" id="rpgToast" aria-live="polite"></div>
   <div id="rpgPrize" aria-live="polite"><div class="card"><div class="kick" id="rpgPrizeKick">PRIZE CLAIMED</div><div class="ttl" id="rpgPrizeTtl"></div><div class="sub" id="rpgPrizeSub"></div></div></div>
@@ -22140,7 +22145,7 @@ requestAnimationFrame(frame);
   <div class="rpgSheetWrap" id="rpgBagWrap"><div class="rpgSheet" id="rpgBag"></div></div>
   <div class="rpgSheetWrap" id="rpgGearWrap"><div class="rpgSheet" id="rpgGear"></div></div>
   <div class="rpgSheetWrap" id="rpgBuildWrap"><div class="rpgSheet" id="rpgBuildSheet"></div></div>
-  <div class="rpgSheetWrap" id="rpgMapWrapBig"><div class="rpgSheet" id="rpgMapSheet"><h2>Map</h2><div class="sub" id="rpgMapSub">Explored land only — walk to reveal more</div><canvas id="rpgMapBigCv" width="660" height="660"></canvas><div id="rpgMapLegend"><span style="color:#ffd76a">◆ Gate (gold = your key)</span><span style="color:#ffb36b">● City — guns</span><span style="color:#9fe86a">▲ Temple — spears</span><span style="color:#ff9a8a">■ Enemy shelter</span><span style="color:#fff">■ Your building</span></div><button class="rpgBig" id="rpgMapClose" type="button">Close map</button></div></div>
+  <div class="rpgSheetWrap" id="rpgMapWrapBig"><div class="rpgSheet" id="rpgMapSheet"><h2>Map</h2><div class="sub" id="rpgMapSub">Explored land only — walk to reveal more</div><canvas id="rpgMapBigCv" width="660" height="660"></canvas><div id="rpgMapLegend"><span style="color:#ffd76a">◆ Gate (gold = your key)</span><span style="color:#ffb36b">● City — guns</span><span style="color:#9fe86a">▲ Temple — spears</span><span style="color:#ff9a8a">■ Enemy shelter</span><span style="color:#c084fc">◆ Dungeon</span><span style="color:#ff6a5a">✕ Enemy camp</span><span style="color:#9fe8a8">◆/✕ green = cleared</span><span style="color:#fff">■ Your building</span></div><button class="rpgBig" id="rpgMapClose" type="button">Close map</button></div></div>
   <div class="rpgSheetWrap" id="rpgFishWrap"><div class="rpgSheet" id="rpgFish"></div></div>
 </div>
 <script>
@@ -22366,7 +22371,9 @@ function freshState(){
     bossDead:{},regionsFound:{core:true},
     quests:{ruin:'available',hay:'available',pack:'available',mill:'available',fish:'available'},
     questProg:{hay:0,pack:0,ruin:0,mill:0,fish:0},
-    destroyed:{},eliteDead:false,chestOpened:false,started:Date.now()
+    destroyed:{},eliteDead:false,chestOpened:false,
+    dungeonsCleared:{},dungeonChests:{},campsCleared:{},seenPlaces:{},
+    dungeon:null,dungeonDef:null,dungeonReturn:null,started:Date.now()
   };
 }
 function maxHp(){return 85+R.stats.VIT*5+(R.charm&&R.charm.stat==='VIT'?R.charm.val*5:0)}
@@ -22923,6 +22930,24 @@ function genChunk(cx,cy){
     p.ch=key;if(st.deadP[p.id]){p.dead=true;p.hp=0}
     rec.props.push(p);
   }
+  /* frontier places: enemy camps and dungeon mouths grow in the wilds */
+  var placeRoll=cr();
+  if(placeRoll<.30){
+    var plx=bx0+190+cr()*(CHUNK-380),ply=by0+190+cr()*(CHUNK-380);
+    if(!inKnown(plx,ply)){
+      if(placeRoll<.18){
+        var wc=buildCamp(wildCampDef(key,depth,plx,ply,cr),key);
+        wc.props.forEach(function(pp){pp.ch=key;rec.props.push(pp)});
+        wc.enemies.forEach(function(ee){rec.enemies.push(ee)});
+      }else{
+        var wd=wildDungeonDef(key,depth,plx,ply,cr);
+        var wp=buildDungeonEntrance(wd,key);
+        wp.ch=key;rec.props.push(wp);
+        props.forEach(function(pp2){
+          if(pp2.id.indexOf('dungeon-'+wd.id+'-')===0&&pp2.ch!==key){pp2.ch=key;rec.props.push(pp2)}});
+      }
+    }
+  }
   var pool=['wolf','pawn','rat','beetle','spider','boar','bat','spitter','shieldpawn'];
   var nE=Math.min(8,3+((cr()*3)|0)+depth);
   for(i=0;i<nE;i++){
@@ -22950,6 +22975,7 @@ function unloadChunk(key){
   grass=grass.filter(function(g){return g.ch!==key});
   props=props.filter(function(p){return p.ch!==key});
   enemies=enemies.filter(function(e){return e.ch!==key});
+  lights=lights.filter(function(l){return l.ch!==key});
   delete chunks[key];
   buildGrassGrid();
   cutList.length=0;grass.forEach(function(g){if(g.cut)cutList.push(g)});
@@ -23130,8 +23156,349 @@ function buildCitiesTemples(){
   });
 }
 
+
+/* ================= DUNGEONS & ENEMY CAMPS =================
+   Nine enterable dungeons (one per region, each with its own warden,
+   guard mix, theme and chest) plus named enemy camps across every
+   region — tents, a war banner, a fire, a chief and his guards.
+   The endless frontier grows its own camps and dungeon mouths chunk
+   by chunk. Clearing is permanent and saved: slay a camp chief or a
+   dungeon warden once and the place stays cleared. Spawning — into
+   the world, back from death, through a dungeon door either way —
+   grants 15 seconds of god mode so nothing kills you on arrival. */
+var DUNGEONS=[
+ {id:'pawncrypt',x:1750,y:320,name:'Hollow Pawn Crypt',sub:'a flooded crypt under the north field',tier:0,
+  warden:'Crypt Warden',wardenType:'shieldpawn',mix:['pawn','rat','pawn','wolf'],floor:'#33383f',accent:'#7b4bb5'},
+ {id:'cinderdeep',x:3300,y:420,name:'Cinderdeep Mine',sub:'a burnt mine that still smoulders below',tier:1,
+  warden:'Foreman of Cinders',wardenType:'shieldpawn',mix:['beetle','pawn','spitter','beetle'],floor:'#3a2f28',accent:'#e07b39'},
+ {id:'reedgrave',x:650,y:2550,name:'Reedgrave Crypt',sub:'reed water over old stone, and things nesting in both',tier:1,
+  warden:'The Reedgrave Widow',wardenType:'spider',mix:['rat','spider','rat','boar'],floor:'#2f3a30',accent:'#5da244'},
+ {id:'tidebound',x:8350,y:1650,name:'Tidebound Vault',sub:'a drowned vault the tide keeps locked',tier:2,
+  warden:'Vaultkeeper of the Tide',wardenType:'spitter',mix:['bat','spitter','shieldpawn','bat'],floor:'#26343f',accent:'#4a90c2'},
+ {id:'howlingbarrow',x:5150,y:2450,name:'The Howling Barrow',sub:'a wolf-king barrow under the steppe grass',tier:2,
+  warden:'Barrow Wolf-King',wardenType:'boar',mix:['wolf','boar','wolf','pawn'],floor:'#38342a',accent:'#c9a24a'},
+ {id:'glassforge',x:2250,y:6050,name:'Glassforge Depths',sub:'a glassed forge, still hot at the bottom',tier:2,
+  warden:'The Glass Smith',wardenType:'shieldpawn',mix:['beetle','spitter','beetle','pawn'],floor:'#3d3126',accent:'#ffb36b'},
+ {id:'thorndeep',x:8350,y:2550,name:'Widow\u2019s Thorn Deep',sub:'living thorn over a hollow full of webs',tier:3,
+  warden:'The Thorn Widow',wardenType:'spider',mix:['spider','bat','spider','spitter'],floor:'#2c3324',accent:'#9fe86a'},
+ {id:'catacomb',x:5050,y:6050,name:'Catacomb of the Fallen',sub:'armies stacked in the dark, still on duty',tier:3,
+  warden:'Marshal of the Fallen',wardenType:'shieldpawn',mix:['shieldpawn','pawn','bat','spitter'],floor:'#35332e',accent:'#d8d2c2'},
+ {id:'nightvault',x:8350,y:4750,name:'Nightvault of the Hollow King',sub:'the far dark has a door, and it opens inward',tier:4,
+  warden:'Nightvault Keeper',wardenType:'spitter',mix:['spitter','shieldpawn','spider','bat'],floor:'#262b38',accent:'#c084fc'}
+];
+var CAMPS=[
+ {id:'tolltakers',x:900,y:420,name:'Toll-Takers\u2019 Camp',chief:'Chief Marrow',tier:0,mix:['pawn','wolf','pawn','rat']},
+ {id:'bridgeraiders',x:2350,y:1750,name:'Bridge Raiders\u2019 Camp',chief:'Chief Sella Vane',tier:0,mix:['pawn','pawn','wolf','pawn']},
+ {id:'ashhounds',x:3650,y:350,name:'Ash Hounds Camp',chief:'Chief Emberjaw',tier:1,mix:['wolf','beetle','wolf','pawn']},
+ {id:'cinderwarband',x:5200,y:1750,name:'Cinder Warband Camp',chief:'Warlord Cindermark',tier:1,mix:['pawn','shieldpawn','beetle','pawn']},
+ {id:'mirepoachers',x:2350,y:2550,name:'Mire Poachers\u2019 Camp',chief:'Chief Fenwick',tier:1,mix:['rat','pawn','spider','rat']},
+ {id:'reedbandits',x:500,y:3650,name:'Reed Bandits\u2019 Camp',chief:'Chief Lowwater',tier:1,mix:['pawn','rat','boar','pawn']},
+ {id:'blackcoast',x:6000,y:450,name:'Black Coast Reavers',chief:'Captain Brine',tier:2,mix:['pawn','bat','shieldpawn','pawn']},
+ {id:'drownedcourt',x:7600,y:1850,name:'Drowned Court Camp',chief:'Lord Silt',tier:2,mix:['shieldpawn','spitter','pawn','bat']},
+ {id:'steppemarauders',x:3000,y:2550,name:'Steppe Marauders',chief:'Chief Howl',tier:2,mix:['wolf','boar','wolf','pawn']},
+ {id:'wolfbanner',x:5400,y:3600,name:'Wolfbanner Camp',chief:'Bannerlord Rook',tier:2,mix:['wolf','pawn','shieldpawn','wolf']},
+ {id:'glassraiders',x:2400,y:4750,name:'Glass Raiders\u2019 Camp',chief:'Chief Shard',tier:2,mix:['beetle','pawn','spitter','beetle']},
+ {id:'scarabcult',x:600,y:6000,name:'Scarab Cult Camp',chief:'High Husk',tier:2,mix:['beetle','beetle','spitter','rat']},
+ {id:'thornpoachers',x:6000,y:2400,name:'Thorn Poachers\u2019 Camp',chief:'Chief Briar',tier:3,mix:['spider','pawn','bat','spider']},
+ {id:'widowharvest',x:8000,y:4150,name:'Widow\u2019s Harvest Camp',chief:'Mother Harvest',tier:3,mix:['spider','shieldpawn','spitter','bat']},
+ {id:'graverobbers',x:3200,y:4750,name:'Grave Robbers\u2019 Camp',chief:'Chief Sexton',tier:3,mix:['pawn','bat','shieldpawn','rat']},
+ {id:'bonepickers',x:5300,y:5200,name:'Bonepicker Warband',chief:'Warlord Ossuary',tier:3,mix:['shieldpawn','pawn','spitter','bat']},
+ {id:'hollowacolytes',x:6000,y:4750,name:'Hollow Acolytes\u2019 Camp',chief:'Acolyte Prime',tier:4,mix:['spitter','shieldpawn','spider','pawn']},
+ {id:'nightcourt',x:8100,y:6250,name:'Night Court Camp',chief:'The Night Herald',tier:4,mix:['shieldpawn','spitter','bat','spider']}
+];
+var dungeon=null; /* live interior: {def,returnX,returnY} */
+var DUN={cx:30000,cy:30000,w:1240,h:900};
+function ensureDC(){
+  if(!R)return;
+  if(!R.dungeonsCleared||typeof R.dungeonsCleared!=='object')R.dungeonsCleared={};
+  if(!R.dungeonChests||typeof R.dungeonChests!=='object')R.dungeonChests={};
+  if(!R.campsCleared||typeof R.campsCleared!=='object')R.campsCleared={};
+  if(!R.seenPlaces||typeof R.seenPlaces!=='object')R.seenPlaces={};
+  if(R.dungeon===undefined)R.dungeon=null;
+}
+function grantGodMode(announce){
+  if(!P)return;
+  P.godT=15;
+  if(announce&&R)floater(R.px,R.py-92,'GOD MODE \u00b7 15s','#ffd76a',true);
+  syncBars();
+}
+function dungeonById(id){
+  for(var i=0;i<DUNGEONS.length;i++)if(DUNGEONS[i].id===id)return DUNGEONS[i];
+  return null;
+}
+function scaleFoe(e,tier,hpMul){
+  e.hp=e.maxHp=Math.round(e.hp*(hpMul||(1+tier*.3)));
+  e.dmg+=tier*2;e.xp+=tier*6;
+  return e;
+}
+function buildCamp(c,chunkKey){
+  ensureDC();
+  var cleared=!!(R&&R.campsCleared[c.id]);
+  var p0=props.length,e0=enemies.length;
+  [[-100,-35],[100,-50],[0,92]].forEach(function(o,i){
+    var t=addProp('tent',c.x+o[0],c.y+o[1],{hp:8,r:40,id:c.id+'-tent'+i});
+    t.campId=c.id;
+  });
+  var bn=addProp('cbanner',c.x,c.y-100,{hp:6,r:18,id:c.id+'-banner'});
+  bn.campId=c.id;bn.placeName=c.name;bn.placeSub='enemy camp \u00b7 slay '+c.chief+' to clear it';
+  var fire=addProp('efire',c.x,c.y+8,{hp:2,r:20,id:c.id+'-fire',solid:false});
+  fire.campId=c.id;
+  var fl={x:c.x,y:c.y-8,r:230,c:'255,140,70',flick:1.4};
+  if(chunkKey)fl.ch=chunkKey;
+  lights.push(fl);
+  [[-58,58],[62,66],[-140,40]].forEach(function(o,i){
+    addProp(i===2?'barrel':'crate',c.x+o[0],c.y+o[1],{hp:i===2?1:2,r:i===2?22:26,id:c.id+'-loot'+i});
+  });
+  addProp('bones',c.x+138,c.y+30,{hp:1,r:18,solid:false,id:c.id+'-bones'});
+  /* palisade arc on the south face, gap at the fire */
+  [-150,-100,-52,52,100,150].forEach(function(o,i){
+    addProp('fence',c.x+o,c.y+150-Math.abs(o)*.18,{hp:3,r:24,id:c.id+'-pal'+i});
+  });
+  if(chunkKey&&chunkState[chunkKey]){
+    var st=chunkState[chunkKey];
+    for(var pi=p0;pi<props.length;pi++)if(st.deadP[props[pi].id]){props[pi].dead=true;props[pi].hp=0}
+  }
+  if(!cleared){
+    var spots=[[-70,30],[75,25],[-130,-80],[135,-85],[0,130],[-35,-70]];
+    var n=Math.min(spots.length,c.mix.length+(c.tier>=2?1:0)+(c.tier>=4?1:0));
+    for(var gi=0;gi<n;gi++){
+      var g=addExpEnemy(c.mix[gi%c.mix.length],c.x+spots[gi][0],c.y+spots[gi][1],{pack:true});
+      if(g){scaleFoe(g,c.tier);g.campId=c.id;if(chunkKey)g.ch=chunkKey}
+    }
+    var chief=addExpEnemy(c.tier>=2?'shieldpawn':'pawn',c.x,c.y-58,{pack:true});
+    if(chief){
+      chief.hp=chief.maxHp=170+c.tier*85;chief.dmg=15+c.tier*3;chief.r=32;
+      chief.xp=70+c.tier*32;chief.name=c.chief;chief.campChief=c.id;
+      chief.campName=c.name;chief.campTier=c.tier;chief.spd=104;
+      if(chunkKey)chief.ch=chunkKey;
+    }
+  }
+  return{props:props.slice(p0),enemies:enemies.slice(e0)};
+}
+function buildDungeonEntrance(d,chunkKey){
+  var p=addProp('dungeon',d.x,d.y,{hp:999,r:44,id:'dungeon-'+d.id});
+  p.dungeonId=d.id;p.dungeonDef=d;p.placeName=d.name;
+  p.placeSub='dungeon \u00b7 '+d.sub+' \u00b7 warden: '+d.warden;
+  if(chunkKey)p.wildPlace=1;
+  var L={x:d.x,y:d.y-40,r:210,c:'170,120,255',flick:1.2};
+  if(chunkKey)L.ch=chunkKey;
+  lights.push(L);
+  addProp('bones',d.x-78,d.y+34,{hp:1,r:18,solid:false,id:'dungeon-'+d.id+'-bones'});
+  addProp('pillar',d.x-88,d.y-16,{hp:999,r:30,id:'dungeon-'+d.id+'-pilL'});
+  addProp('pillar',d.x+88,d.y-16,{hp:999,r:30,id:'dungeon-'+d.id+'-pilR'});
+  return p;
+}
+function buildCampsDungeons(){
+  ensureDC();
+  DUNGEONS.forEach(function(d){buildDungeonEntrance(d,null)});
+  CAMPS.forEach(function(c){buildCamp(c,null)});
+}
+function buildDungeonInterior(def){
+  ensureDC();
+  props=[];enemies=[];grass=[];trees=[];lights=[];drops=[];eShots=[];
+  buildGrassGrid();cutList=[];
+  var x0=DUN.cx-DUN.w/2,x1=DUN.cx+DUN.w/2,y0=DUN.cy-DUN.h/2,y1=DUN.cy+DUN.h/2;
+  var t,x,y;
+  for(t=x0;t<=x1;t+=52){
+    addProp('wall',t,y0,{hp:999,r:30,id:'dw-n'+t});
+    addProp('wall',t,y1,{hp:999,r:30,id:'dw-s'+t});
+  }
+  for(t=y0+52;t<y1;t+=52){
+    addProp('wall',x0,t,{hp:999,r:30,id:'dw-w'+t});
+    addProp('wall',x1,t,{hp:999,r:30,id:'dw-e'+t});
+  }
+  /* two divider walls, offset door gaps: three chambers to fight through */
+  [[DUN.cy-150,DUN.cx-270],[DUN.cy+150,DUN.cx+270]].forEach(function(dv,di){
+    for(x=x0+52;x<x1-30;x+=52){
+      if(Math.abs(x-dv[1])<88)continue;
+      addProp('wall',x,dv[0],{hp:999,r:30,id:'dw-d'+di+'-'+x});
+    }
+    addProp('pillar',dv[1]-104,dv[0],{hp:999,r:30,id:'dw-dp'+di+'a'});
+    addProp('pillar',dv[1]+104,dv[0],{hp:999,r:30,id:'dw-dp'+di+'b'});
+  });
+  [[-400,-300],[400,-300],[-400,0],[400,0],[-400,300],[400,300]].forEach(function(o,i){
+    addProp('pillar',DUN.cx+o[0],DUN.cy+o[1],{hp:999,r:32,id:'dw-pil'+i});
+  });
+  [[-520,-380],[520,-380],[-520,-40],[520,-40],[-520,330],[520,330],[-150,-400],[150,-400]].forEach(function(o,i){
+    addProp('lantern',DUN.cx+o[0],DUN.cy+o[1],{hp:1,r:13,id:'dw-lamp'+i});
+    lights.push({x:DUN.cx+o[0],y:DUN.cy+o[1]-34,r:250,c:'255,160,80',flick:1.4});
+  });
+  var alt=addProp('banner',DUN.cx,DUN.cy-372,{hp:999,r:18,id:'dw-altar'});
+  alt.noPlate=1;
+  var chest=addProp('dchest',DUN.cx,DUN.cy-392,{hp:999,r:30,id:'dw-chest'});
+  chest.dungeonId=def.id;
+  var exit=addProp('dexit',DUN.cx,DUN.cy+392,{hp:999,r:34,id:'dw-exit'});
+  exit.dungeonId=def.id;
+  var dr=mulberry(7000+def.id.length*131+(def.tier||0)*17);
+  var clutter=['barrel','crate','pot','bones','crate','barrel','bones','pot'];
+  clutter.forEach(function(kind,i){
+    var cx2=DUN.cx+(dr()*2-1)*(DUN.w/2-150);
+    var cy2=DUN.cy+(dr()*2-1)*(DUN.h/2-130);
+    if(Math.abs(cx2-DUN.cx)<110)cx2+=cx2<DUN.cx?-150:150;
+    addProp(kind,cx2,cy2,{hp:kind==='crate'?2:1,r:kind==='crate'?26:20,
+      solid:kind!=='bones',id:'dw-clut'+i});
+  });
+  var cleared=!!R.dungeonsCleared[def.id];
+  var mix=def.mix&&def.mix.length?def.mix:['pawn','wolf'];
+  var groups=[
+    {y:DUN.cy+270,n:2+(def.tier>=2?1:0)},
+    {y:DUN.cy,n:3+(def.tier>=3?1:0)},
+    {y:DUN.cy-285,n:cleared?1:2}
+  ];
+  var gi=0;
+  groups.forEach(function(gr){
+    for(var i=0;i<gr.n;i++){
+      var gx=DUN.cx+(i-(gr.n-1)/2)*190+(dr()*70-35);
+      var e=addExpEnemy(mix[gi%mix.length],gx,gr.y+(dr()*60-30),{pack:true});
+      gi++;
+      if(e){scaleFoe(e,def.tier||0);e.dungeonGuard=def.id;e.homeX=e.x;e.homeY=e.y}
+    }
+  });
+  if(!cleared){
+    var w=addExpEnemy(def.wardenType||'shieldpawn',DUN.cx,DUN.cy-318,{pack:true});
+    if(w){
+      w.hp=w.maxHp=300+(def.tier||0)*165;w.dmg=17+(def.tier||0)*3;w.r=38;
+      w.xp=100+(def.tier||0)*42;w.name=def.warden;w.spd=102;
+      w.dungeonWarden=def.id;w.dungeonName=def.name;w.dungeonTier=def.tier||0;
+    }
+  }
+}
+function enterDungeon(def){
+  if(!def||dungeon)return;
+  ensureDC();
+  dungeon={def:def,returnX:R.px,returnY:R.py};
+  R.dungeon=def.id;R.dungeonDef=def;R.dungeonReturn={x:R.px,y:R.py};
+  buildDungeonInterior(def);
+  R.px=DUN.cx;R.py=DUN.cy+330;R.face=-Math.PI/2;
+  P.vx=0;P.vy=0;cam.x=R.px;cam.y=R.py;
+  grantGodMode(false);
+  sfx.growl();buzz(40);
+  var cleared=R.dungeonsCleared[def.id];
+  showPrize(cleared?'DUNGEON \u00b7 CLEARED':'DUNGEON',def.name,
+    (cleared?'The warden is gone. The dark keeps what is left.':
+      def.sub+' \u2014 slay <b>'+def.warden+'</b> and take the chest.')+
+    '<br>God mode: 15 seconds.','#c084fc');
+  toast('<b>'+def.name+'</b> \u2014 exit door is behind you, south','rare');
+  syncHud();saveGame(true);
+}
+function exitDungeon(){
+  if(!dungeon)return;
+  var rx=dungeon.returnX,ry=dungeon.returnY,name=dungeon.def.name;
+  dungeon=null;R.dungeon=null;R.dungeonDef=null;R.dungeonReturn=null;
+  R.px=rx;R.py=ry;
+  buildWorld();
+  R.px=rx;R.py=ry;R.face=Math.PI/2;P.vx=0;P.vy=0;cam.x=rx;cam.y=ry;
+  grantGodMode(false);
+  toast('You leave <b>'+name+'</b> \u2014 god mode: 15 seconds','rare');
+  syncHud();saveGame(true);
+}
+function restoreDungeon(){
+  ensureDC();
+  if(!R.dungeon)return false;
+  var def=dungeonById(R.dungeon)||R.dungeonDef;
+  if(!def||!R.dungeonReturn){
+    R.dungeon=null;R.px=CAMPFIRE.x+50;R.py=CAMPFIRE.y+30;return false;
+  }
+  dungeon={def:def,returnX:R.dungeonReturn.x,returnY:R.dungeonReturn.y};
+  buildDungeonInterior(def);
+  if(Math.abs(R.px-DUN.cx)>DUN.w/2||Math.abs(R.py-DUN.cy)>DUN.h/2){
+    R.px=DUN.cx;R.py=DUN.cy+330;
+  }
+  cam.x=R.px;cam.y=R.py;
+  return true;
+}
+function onDungeonWardenDown(e){
+  ensureDC();
+  var first=!R.dungeonsCleared[e.dungeonWarden];
+  R.dungeonsCleared[e.dungeonWarden]=true;
+  if(first)R.laurels+=2;
+  dropLoot(e.x,e.y,'gold','epic',60+(e.dungeonTier||0)*35);
+  dropLoot(e.x,e.y-14,'potion','rare');
+  gainXp(40+(e.dungeonTier||0)*20);
+  if(R.faction)R.faction.threat=clamp(R.faction.threat-8,0,100);
+  sfx.quest();buzz(60);
+  showPrize('DUNGEON CLEARED',e.dungeonName||'Dungeon',
+    '<b>'+e.name+'</b> has fallen.'+(first?' +2 Laurels.':'')+
+    ' The chest at the altar is yours.','#c084fc');
+  saveGame(true);
+}
+function onCampChiefDown(e){
+  ensureDC();
+  var first=!R.campsCleared[e.campChief];
+  R.campsCleared[e.campChief]=true;
+  if(first)R.laurels+=1;
+  dropLoot(e.x,e.y,'gold','rare',45+(e.campTier||0)*30);
+  gainXp(30+(e.campTier||0)*18);
+  if(R.faction)R.faction.threat=clamp(R.faction.threat-6,0,100);
+  sfx.quest();buzz(50);
+  toast('<b>'+(e.campName||'Enemy camp')+' cleared!</b> '+e.name+' is down.'+
+    (first?' +1 Laurel.':'')+' Loot the tents and crates.','epic');
+  saveGame(true);
+}
+function openDungeonChest(){
+  if(!dungeon)return;
+  ensureDC();
+  var def=dungeon.def;
+  if(R.dungeonChests[def.id]){toast('The chest is empty \u2014 you already took its prize');return}
+  R.dungeonChests[def.id]=true;
+  var tier=def.tier||0;
+  sfx.pickup('epic');buzz(50);
+  burst(DUN.cx,DUN.cy-420,56,['#ffd76a','#c084fc','#fff3c4'],310,1,4,-60);
+  dropLoot(DUN.cx,DUN.cy-340,'weapon',tier>=3?'epic':'rare',5+tier*2);
+  dropLoot(DUN.cx-46,DUN.cy-336,'gold','rare',70+tier*45);
+  dropLoot(DUN.cx+46,DUN.cy-336,'potion','rare');
+  dropLoot(DUN.cx,DUN.cy-310,'item','rare',0,'ruinsteel');
+  gainXp(50+tier*25);
+  showPrize('DUNGEON CHEST',def.name,
+    'Weapon, gold, a potion and ruin-steel \u2014 the deep pays its debts.','#ffd76a');
+  saveGame(true);
+}
+var WILD_DUNGEON_NAMES=['The Sunken Stair','Barrow of the Ninth Pawn','The Weeping Deep',
+  'Crypt of the Fallen File','The Howling Undercroft','Vault of Broken Banners',
+  'The Drowned Stair','Deep of the Last Rook'];
+var WILD_CAMP_NAMES=['Frontier Warband','The Unmapped Raiders','Exile Camp',
+  'Bannerless Warband','The Far Hounds','Outlaw Hollow'];
+var WILD_CHIEF_NAMES=['Chief Farwalker','Warlord Unmapped','Chief Grey Banner',
+  'The Exile King','Chief Thorntongue','Warlord Lastlight'];
+function wildDungeonDef(key,depth,x,y,cr){
+  var pick=WILD_DUNGEON_NAMES[Math.abs((hash2i(x,y)*WILD_DUNGEON_NAMES.length)|0)%WILD_DUNGEON_NAMES.length];
+  var pool=['pawn','wolf','spider','spitter','shieldpawn','bat','boar','beetle'];
+  var mix=[];
+  for(var i=0;i<4;i++)mix.push(pool[(cr()*pool.length)|0]);
+  return{id:'wild-'+key,x:x,y:y,name:pick,sub:'an unmapped deep in the endless frontier',
+    tier:Math.min(6,2+depth),warden:'Warden of '+pick,
+    wardenType:pool[(cr()*pool.length)|0],mix:mix,floor:'#2e3038',accent:'#c084fc'};
+}
+function wildCampDef(key,depth,x,y,cr){
+  var ni=Math.abs((hash2i(y,x)*WILD_CAMP_NAMES.length)|0)%WILD_CAMP_NAMES.length;
+  var pool=['pawn','wolf','spider','spitter','shieldpawn','boar','rat'];
+  var mix=[];
+  for(var i=0;i<4;i++)mix.push(pool[(cr()*pool.length)|0]);
+  return{id:'wildcamp-'+key,x:x,y:y,name:WILD_CAMP_NAMES[ni],
+    chief:WILD_CHIEF_NAMES[ni%WILD_CHIEF_NAMES.length],
+    tier:Math.min(6,2+depth),mix:mix};
+}
+function placeDiscoveryTick(){
+  if(!R||dungeon)return;
+  ensureDC();
+  for(var i=0;i<props.length;i++){
+    var p=props[i];
+    if(!p.placeName||p.dead)continue;
+    var key=p.dungeonId||p.campId||p.id;
+    if(R.seenPlaces[key])continue;
+    if(dist2(R.px,R.py,p.x,p.y)<440*440){
+      R.seenPlaces[key]=true;
+      var cleared=p.dungeonId?R.dungeonsCleared[p.dungeonId]:R.campsCleared[p.campId];
+      toast('<b>'+p.placeName+'</b>'+(cleared?' \u00b7 cleared':'')+
+        (p.placeSub?' \u2014 '+p.placeSub:''),p.dungeonId?'epic':'bad');
+      saveGame(true);
+      return;
+    }
+  }
+}
+
 function buildWorld(){
-  rng=mulberry(20261221);propSeq=0;ensureKeys();
+  rng=mulberry(20261221);propSeq=0;ensureKeys();ensureDC();chunks={};
   props=[];grass=[];trees=[];lights=[];drops=[];particles=[];floaters=[];enemies=[];
   /* haystacks (burst + loot + ambush) */
   [[950,900,0],[1250,1380,1],[1560,960,0],[1040,1560,0],[720,1160,1],[1720,1320,0]].forEach(function(h){
@@ -23226,6 +23593,7 @@ function buildWorld(){
   addExpEnemy('spider',TEMPLES[0].x+130,TEMPLES[0].y+40,{pack:true});
   addExpEnemy('shieldpawn',TEMPLES[1].x-120,TEMPLES[1].y+60,{pack:true});
   addExpEnemy('spider',TEMPLES[1].x+130,TEMPLES[1].y+40,{pack:true});
+  buildCampsDungeons();
   /* restore destroyed props from save */
   if(R&&R.destroyed){
     props.forEach(function(p){if(R.destroyed[p.id]){p.dead=true;p.hp=0}});
@@ -23520,44 +23888,14 @@ function rollPropLoot(p){
     else if(r<.58)dropLoot(p.x,p.y,'potion','magic');
     else if(r<.66)dropLoot(p.x,p.y,'weapon','magic',2+((Math.random()*3)|0));
     else if(r<.70)dropLoot(p.x,p.y,'weapon','rare',5+((Math.random()*4)|0));
-  }else if(p.kind==='pwall'){
-    /* player-built wooden wall: rough planks, iron bands, real cover */
-    shadow(x,y+9*s,34*s,9*s);
-    ctx.fillStyle='#6f5230';ctx.fillRect(x-30*s,y-52*s,60*s,54*s);
-    ctx.fillStyle='#7d5c34';
-    [-22,-8,7,21].forEach(function(off){ctx.fillRect(x+(off-5)*s,y-52*s,10*s,54*s)});
-    ctx.strokeStyle='#33363a';ctx.lineWidth=4*s;
-    [-38,-14].forEach(function(off){ctx.beginPath();ctx.moveTo(x-30*s,y+off*s);ctx.lineTo(x+30*s,y+off*s);ctx.stroke()});
-    ctx.fillStyle='#4c3620';ctx.fillRect(x-33*s,y-58*s,66*s,8*s);
-    if(p.hp<p.maxHp)hpPips(x,y-70*s,p.hp,p.maxHp,'#c9a24a');
-  }else if(p.kind==='pshelter'){
-    /* player-built shelter tent: canvas A-frame, warm door glow */
-    shadow(x,y+10*s,44*s,11*s);
-    ctx.fillStyle='#5a4632';
-    ctx.beginPath();ctx.moveTo(x-40*s,y+2*s);ctx.lineTo(x,y-58*s);ctx.lineTo(x+40*s,y+2*s);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#6d573d';
-    ctx.beginPath();ctx.moveTo(x,y-58*s);ctx.lineTo(x+40*s,y+2*s);ctx.lineTo(x+12*s,y+2*s);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#2a1c10';
-    ctx.beginPath();ctx.moveTo(x-11*s,y+2*s);ctx.lineTo(x,y-30*s);ctx.lineTo(x+11*s,y+2*s);ctx.closePath();ctx.fill();
-    ctx.fillStyle='rgba(255,176,92,.85)';
-    ctx.beginPath();ctx.moveTo(x-6*s,y+2*s);ctx.lineTo(x,y-20*s);ctx.lineTo(x+6*s,y+2*s);ctx.closePath();ctx.fill();
-    ctx.strokeStyle='#3a2a18';ctx.lineWidth=3*s;
-    ctx.beginPath();ctx.moveTo(x-40*s,y+2*s);ctx.lineTo(x+40*s,y+2*s);ctx.stroke();
-    if(p.hp<p.maxHp)hpPips(x,y-72*s,p.hp,p.maxHp,'#c9a24a');
-  }else if(p.kind==='pcamp'){
-    /* player-built campfire: stone ring, logs, living flame, light */
-    shadow(x,y+6*s,26*s,7*s);
-    ctx.fillStyle='#6a6f75';
-    for(var cfi=0;cfi<7;cfi++){var cfa=cfi/7*6.28;
-      ctx.beginPath();ctx.arc(x+Math.cos(cfa)*19*s,y+Math.sin(cfa)*7*s,4.4*s,0,6.29);ctx.fill()}
-    ctx.strokeStyle='#4c3620';ctx.lineWidth=5*s;ctx.lineCap='round';
-    ctx.beginPath();ctx.moveTo(x-13*s,y+3*s);ctx.lineTo(x+11*s,y-3*s);
-    ctx.moveTo(x+13*s,y+3*s);ctx.lineTo(x-11*s,y-3*s);ctx.stroke();
-    var cfl=.8+Math.sin(time*11+p.seed*9)*.2;
-    ctx.fillStyle='rgba(255,122,42,.92)';
-    ctx.beginPath();ctx.moveTo(x-8*s,y-2*s);ctx.quadraticCurveTo(x,y-26*s*cfl,x+8*s,y-2*s);ctx.closePath();ctx.fill();
-    ctx.fillStyle='rgba(255,214,120,.95)';
-    ctx.beginPath();ctx.moveTo(x-4*s,y-2*s);ctx.quadraticCurveTo(x,y-16*s*cfl,x+4*s,y-2*s);ctx.closePath();ctx.fill();
+  }else if(p.kind==='tent'){
+    dropLoot(p.x,p.y,'gold','common',18+((Math.random()*26)|0));
+    if(r<.35)dropLoot(p.x,p.y,'potion','magic');
+    if(r>.8)dropLoot(p.x,p.y,'item','common',0,'timber');
+  }else if(p.kind==='efire'||p.kind==='cbanner'){
+    if(r<.5)dropLoot(p.x,p.y,'gold','common',8+((Math.random()*16)|0));
+  }else if(p.kind==='pwall'||p.kind==='pshelter'||p.kind==='pcamp'){
+    /* player-built: no loot, and it is forgotten via R.built above */
   }else if(p.kind==='bones'){
     if(r<.6)dropLoot(p.x,p.y,'gold','common',8+((Math.random()*22)|0));
     if(r>.7)dropLoot(p.x,p.y,'item','common',0,'ore');
@@ -23649,6 +23987,14 @@ function turnInQuest(id){
   gainXp(q.reward.xp);syncTracker();syncHud();saveGame(true);
 }
 function objectiveTarget(){
+  if(dungeon){
+    var ward=null;
+    enemies.forEach(function(e){if(e.dungeonWarden&&!e.dead)ward=e});
+    if(ward)return{x:ward.x,y:ward.y,label:dungeon.def.warden};
+    if(!R.dungeonChests[dungeon.def.id])
+      return{x:DUN.cx,y:DUN.cy-392,label:'Dungeon chest'};
+    return{x:DUN.cx,y:DUN.cy+392,label:'Exit'};
+  }
   if(R.gateGuide)return{x:R.gateGuide.x,y:R.gateGuide.y,label:'The gate your key opens'};
   var ids=['mill','ruin','pack','hay','fish'],i,id;
   for(i=0;i<ids.length;i++){id=ids[i];
@@ -23670,7 +24016,7 @@ function objectiveTarget(){
 
 /* ---------------- player combat ---------------- */
 var P={vx:0,vy:0,slashCd:0,slashAnim:0,slashDir:0,combo:0,dashT:0,dashCd:0,
-  iframes:0,flash:0,walkPh:0,blocking:false,riposte:0,dead:0,stamDelay:0,
+  iframes:0,flash:0,walkPh:0,blocking:false,riposte:0,dead:0,stamDelay:0,godT:0,
   ammo:30,reloadT:0,recoil:0,flashT:0,thrustT:0};
 var tracers=[];
 function magSize(){var c=R&&R.weapon?R.weapon.cls:'sword';return c==='gun'?30:c==='dart'?12:0}
@@ -23864,6 +24210,8 @@ function damageEnemy(e,dmg,crit,riposte,noProc){
       if(Math.random()<.07)dropLoot(e.x,e.y,'weapon','magic',2+((Math.random()*4)|0));
       if(e.pack){if(R.quests.pack==='active')bumpQuest('pack',1);else if(R.quests.pack==='available')R.questProg.pack++}
     }
+    if(e.dungeonWarden)onDungeonWardenDown(e);
+    if(e.campChief)onCampChiefDown(e);
     saveGame(true);
   }
 }
@@ -23898,6 +24246,11 @@ function damageProp(p){
       if(R.faction){R.faction.threat=clamp(R.faction.threat-14,0,100);
         toast('<b>Shelter burned!</b> The faction loses ground — Threat falls. '+sheltersAlive()+' shelter(s) remain.','rare')}
       rollPropLoot(p);
+    }else if(p.kind==='tent'){
+      burst(p.x,p.y-24,52,['#ff8a3d','#54432c','#2a2a32'],340,1,4.5);
+      shake=Math.max(shake,3);sfx.wood();
+      toast('<b>Enemy tent burned</b>','rare');
+      rollPropLoot(p);
     }else if(p.kind==='nest'){
       burst(p.x,p.y-14,44,['#4c3d28','#6b5836','#d8d2c2'],320,.9,4);
       toast('<b>Nest destroyed</b> — the vermin breeding stops here.','rare');
@@ -23919,6 +24272,12 @@ function spawnAmbush(x,y){
   burst(x,y-24,30,['#9a8a5c','#7d6a3e','#86744a'],320,.9,4,430);
 }
 function hurtPlayer(dmg,fromX,fromY){
+  if(P.godT>0){ /* spawn god mode: nothing can hurt you for 15 seconds */
+    if(time-(P._godFx||0)>.9){P._godFx=time;
+      floater(R.px,R.py-84,'GOD MODE '+Math.ceil(P.godT)+'s','#ffd76a',true);
+      burst(R.px,R.py-30,14,['#ffd76a','#fff3c4'],190,.55,3.4,-50);}
+    return;
+  }
   if(P.iframes>0||P.dashT>0||P.dead>0)return;
   var ang=Math.atan2(fromY-R.py,fromX-R.px);
   var facingHit=Math.abs(angDiff(ang,R.face))<1.25;
@@ -24049,13 +24408,18 @@ function update(dt){
   time+=dt;
   /* timers */
   P.slashCd-=dt;P.slashAnim-=dt;P.dashCd-=dt;P.iframes-=dt;P.flash-=dt;
+  if(P.godT>0){P.godT-=dt;
+    if(P.godT<=0){P.godT=0;floater(R.px,R.py-84,'God mode ended','#ffe9a8',true);syncBars()}}
   P.riposte=Math.max(0,P.riposte-dt);P.stamDelay-=dt;
   if(P.dead>0){
     P.dead-=dt;
     if(P.dead<=0){
       var lost=Math.floor(R.gold*.1);R.gold-=lost;
+      if(dungeon){dungeon=null;R.dungeon=null;R.dungeonDef=null;R.dungeonReturn=null;
+        R.px=CAMPFIRE.x+50;R.py=CAMPFIRE.y+30;buildWorld()}
       R.px=CAMPFIRE.x+50;R.py=CAMPFIRE.y+30;R.hp=maxHp();R.stam=maxStam();
-      toast('You wake by Bram\'s campfire'+(lost?' · lost '+lost+' gold':''));
+      cam.x=R.px;cam.y=R.py;grantGodMode(false);
+      toast('You wake by Bram\'s campfire'+(lost?' · lost '+lost+' gold':'')+' · god mode: 15 seconds');
       syncHud();saveGame(true);
     }
     updateFx(dt);return;
@@ -24098,18 +24462,18 @@ function update(dt){
   /* props shake decay */
   for(i=0;i<props.length;i++)if(props[i].shake>0)props[i].shake-=dt;
   updateEnemies(dt);
-  buildTick(dt);
+  if(!dungeon)buildTick(dt);
   updateShots(dt);
-  factionTick(dt);
-  chunkTick(dt);
-  gateTick();
+  if(!dungeon){factionTick(dt);chunkTick(dt);gateTick();
+    update._placeT=(update._placeT||0)-dt;
+    if(update._placeT<=0){update._placeT=.5;placeDiscoveryTick()}}
   if(P.reloadT>0){P.reloadT-=dt;if(P.reloadT<=0){P.ammo=magSize();floater(R.px,R.py-70,'Reloaded','#cfe4ff')}}
   if(P.recoil>0)P.recoil=Math.max(0,P.recoil-dt*3.2);
   if(P.flashT>0)P.flashT-=dt;
   /* region discovery: the frontier names itself as you enter it */
   update._regT=(update._regT||0)-dt;
   if(update._regT<=0){update._regT=1;
-    var reg=regionAt(R.px,R.py);
+    var reg=dungeon?null:regionAt(R.px,R.py);
     if(reg&&!R.regionsFound[reg.id]){
       R.regionsFound[reg.id]=true;sfx.quest();
       toast('<b>'+reg.name+'</b> — '+reg.flavor,'rare');
@@ -24126,15 +24490,29 @@ function update(dt){
   updateFx(dt);
   /* interact proximity */
   nearInteract=null;
-  var bestNpc=null,bnd=105*105;
+  if(dungeon){
+    for(i=0;i<props.length;i++){var dp=props[i];if(dp.dead)continue;
+      if(dp.kind==='dexit'&&dist2(R.px,R.py,dp.x,dp.y)<115*115)
+        nearInteract={kind:'dexit',label:'Leave'};
+      else if(dp.kind==='dchest'&&!R.dungeonChests[dungeon.def.id]&&
+        dist2(R.px,R.py,dp.x,dp.y)<110*110)
+        nearInteract={kind:'dchest',label:'Open chest'};
+    }
+  }
+  var bestNpc=null,bnd=dungeon?0:105*105;
   NPCS.forEach(function(n){var dd=dist2(R.px,R.py,n.x,n.y);if(dd<bnd){bnd=dd;bestNpc=n}});
   if(bestNpc)nearInteract={kind:'npc',id:bestNpc.id,label:'Talk'};
   else if(dist2(R.px,R.py,LAKE.dockX+30,LAKE.dockY+20)<95*95)nearInteract={kind:'fish',label:'Fish'};
   else if(dist2(R.px,R.py,SIGN.x,SIGN.y)<80*80)nearInteract={kind:'sign',label:'Read'};
-  else{
-    var chest=null;
-    for(i=0;i<props.length;i++)if(props[i].kind==='chest')chest=props[i];
-    if(chest&&!R.chestOpened&&dist2(R.px,R.py,chest.x,chest.y)<95*95)
+  else if(!dungeon){
+    var chest=null,door=null;
+    for(i=0;i<props.length;i++){
+      if(props[i].kind==='chest')chest=props[i];
+      if(props[i].kind==='dungeon'&&!props[i].dead&&
+        dist2(R.px,R.py,props[i].x,props[i].y)<125*125)door=props[i];
+    }
+    if(door)nearInteract={kind:'dungeon',def:door.dungeonDef,label:'Enter dungeon'};
+    else if(chest&&!R.chestOpened&&dist2(R.px,R.py,chest.x,chest.y)<95*95)
       nearInteract={kind:'chest',label:'Open'};
   }
   var ib=$('rpgInteract');
@@ -24327,6 +24705,12 @@ function doInteract(){
   else if(nearInteract.kind==='sign'){
     toast('<b>Emberfall Fields</b> — east: bridge &amp; ruin · north: the pack · slash the tall grass for hay');
     sfx.pickup('common');
+  }else if(nearInteract.kind==='dungeon'){
+    enterDungeon(nearInteract.def);
+  }else if(nearInteract.kind==='dexit'){
+    exitDungeon();
+  }else if(nearInteract.kind==='dchest'){
+    openDungeonChest();
   }else if(nearInteract.kind==='chest'){
     R.chestOpened=true;sfx.pickup('epic');buzz(50);
     burst(2400,620,50,['#ffd76a','#c084fc','#fff3c4'],300,1,4,-60);
@@ -24385,15 +24769,32 @@ function render(){
   ctx.save();ctx.translate(shx,shy);
   var viewW=VW/cam.scale,viewH=VH/cam.scale;
   var vx=cam.x-viewW/2-80,vy=cam.y-viewH/2-80,vx2=cam.x+viewW/2+80,vy2=cam.y+viewH/2+80;
+  if(dungeon){
+    /* dungeon floor: stone tiles, accent runner, dark beyond the walls */
+    var dfx0=DUN.cx-DUN.w/2,dfy0=DUN.cy-DUN.h/2;
+    ctx.fillStyle='#07080c';ctx.fillRect(0,0,VW,VH);
+    ctx.fillStyle=dungeon.def.floor||'#33383f';
+    ctx.fillRect(w2sX(dfx0),w2sY(dfy0),DUN.w*cam.scale,DUN.h*cam.scale);
+    ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=Math.max(1,2*cam.scale);
+    ctx.beginPath();
+    for(var dtx=dfx0;dtx<=dfx0+DUN.w;dtx+=104){ctx.moveTo(w2sX(dtx),w2sY(dfy0));ctx.lineTo(w2sX(dtx),w2sY(dfy0+DUN.h))}
+    for(var dty=dfy0;dty<=dfy0+DUN.h;dty+=104){ctx.moveTo(w2sX(dfx0),w2sY(dty));ctx.lineTo(w2sX(dfx0+DUN.w),w2sY(dty))}
+    ctx.stroke();
+    ctx.globalAlpha=.28;ctx.fillStyle=dungeon.def.accent||'#7b4bb5';
+    ctx.fillRect(w2sX(DUN.cx-70),w2sY(dfy0+40),140*cam.scale,(DUN.h-80)*cam.scale);
+    ctx.globalAlpha=1;
+    ctx.strokeStyle='rgba(255,215,106,.35)';ctx.lineWidth=Math.max(1,2*cam.scale);
+    ctx.strokeRect(w2sX(DUN.cx-70),w2sY(dfy0+40),140*cam.scale,(DUN.h-80)*cam.scale);
+  }
   /* ground: procedural frontier first, baked core canvas on top */
-  drawOuterGround(vx,vy,vx2,vy2);
-  if(groundCanvas){
+  if(!dungeon)drawOuterGround(vx,vy,vx2,vy2);
+  if(!dungeon&&groundCanvas){
     var sx=clamp(vx,0,CORE.w),sy=clamp(vy,0,CORE.h);
     var sw=Math.min(viewW+160,CORE.w-sx),sh=Math.min(viewH+160,CORE.h-sy);
     if(sw>0&&sh>0&&vx<CORE.w&&vy<CORE.h)ctx.drawImage(groundCanvas,sx,sy,sw,sh,w2sX(sx),w2sY(sy),sw*cam.scale,sh*cam.scale);
   }
   /* river shimmer */
-  if(vx2>RIVER.x0&&vx<RIVER.x1){
+  if(!dungeon&&vx2>RIVER.x0&&vx<RIVER.x1){
     ctx.strokeStyle='rgba(190,220,245,.35)';ctx.lineWidth=2;
     for(var i=0;i<16;i++){
       var ry=((i*173+time*46)%(viewH+120))+vy-60;
@@ -24406,8 +24807,10 @@ function render(){
   drawGrass(vx,vy,vx2,vy2,false);
   /* y-sorted entities */
   var list=[],i2;
-  HOUSES.forEach(function(h){list.push({y:h.y+h.h,k:'house',o:h})});
-  list.push({y:CAMPFIRE.y+16,k:'fire',o:CAMPFIRE});
+  if(!dungeon){
+    HOUSES.forEach(function(h){list.push({y:h.y+h.h,k:'house',o:h})});
+    list.push({y:CAMPFIRE.y+16,k:'fire',o:CAMPFIRE});
+  }
   props.forEach(function(p){if(!p.dead&&p.x>vx-90&&p.x<vx2+90&&p.y>vy-120&&p.y<vy2+90)
     list.push({y:p.y,k:'prop',o:p})});
   /* destroyed hay piles / fence stumps stay as scenery */
@@ -24417,7 +24820,7 @@ function render(){
     list.push({y:t.y,k:'tree',o:t})});
   enemies.forEach(function(e){if(!e.dead&&e.x>vx-220&&e.x<vx2+220&&e.y>vy-260&&e.y<vy2+220)
     list.push({y:e.y,k:'enemy',o:e})});
-  list.push({y:NPC.y,k:'npc',o:NPC});
+  if(!dungeon)list.push({y:NPC.y,k:'npc',o:NPC});
   list.push({y:R.py,k:'player',o:null});
   list.sort(function(a,b){return a.y-b.y});
   for(i2=0;i2<list.length;i2++){
@@ -24431,8 +24834,7 @@ function render(){
     else if(it.k==='npc')drawNpc();
     else drawPlayer();
   }
-  drawOtherNpcs();
-  drawFish(vx,vy,vx2,vy2);
+  if(!dungeon){drawOtherNpcs();drawFish(vx,vy,vx2,vy2)}
   drawGrass(vx,vy,vx2,vy2,true);
   /* particles */
   for(i2=0;i2<particles.length;i2++){var p=particles[i2];
@@ -24478,9 +24880,9 @@ function render(){
   }
   ctx.globalAlpha=1;
   ctx.restore();
-  drawWeatherFx(vx,vy,vx2,vy2);
+  if(!dungeon)drawWeatherFx(vx,vy,vx2,vy2);
   drawLighting(vx,vy,vx2,vy2); /* LIGHTING FIX: never half-rate — skipping frames strobed the whole light field */
-  if(autoDegrade<2)drawFog();
+  if(autoDegrade<2&&!dungeon)drawFog();
   if(vigCanvas)ctx.drawImage(vigCanvas,0,0,VW,VH);
   drawObjectiveArrow();
   drawEliteBar();
@@ -25017,6 +25419,124 @@ function drawProp(p){
     ctx.strokeStyle='rgba(0,0,0,.88)';ctx.lineWidth=4;
     ctx.strokeText('ENEMY SHELTER',x,y-70*s);ctx.fillStyle='#ffb8a8';ctx.fillText('ENEMY SHELTER',x,y-70*s);
     if(p.hp<p.maxHp)hpPips(x,y-84*s,p.hp,p.maxHp,'#e07b39');
+  }else if(p.kind==='dungeon'){
+    /* DUNGEON MOUTH: stone arch, purple dark inside, nameplate overhead */
+    var dCleared=!!(R&&R.dungeonsCleared&&R.dungeonsCleared[p.dungeonId]);
+    shadow(x,y+14*s,62*s,15*s);
+    ctx.fillStyle='#3a3d40';ctx.fillRect(x-58*s,y-6*s,116*s,12*s);
+    ctx.fillStyle='#4c4f52';ctx.fillRect(x-52*s,y-118*s,24*s,118*s);ctx.fillRect(x+28*s,y-118*s,24*s,118*s);
+    ctx.fillStyle='#5d6165';ctx.fillRect(x-52*s,y-118*s,9*s,118*s);ctx.fillRect(x+28*s,y-118*s,9*s,118*s);
+    ctx.fillStyle='#454b52';ctx.fillRect(x-62*s,y-136*s,124*s,22*s);
+    ctx.fillStyle='#565c64';ctx.fillRect(x-62*s,y-136*s,124*s,7*s);
+    var dg=ctx.createLinearGradient(x,y-112*s,x,y);
+    dg.addColorStop(0,dCleared?'#101216':'#1d1030');
+    dg.addColorStop(1,dCleared?'#050607':'#341a5e');
+    ctx.fillStyle=dg;ctx.fillRect(x-28*s,y-112*s,56*s,112*s);
+    if(!dCleared){
+      ctx.fillStyle='rgba(192,132,252,'+(.5+Math.sin(time*2.6+p.seed)*.22)+')';
+      ctx.beginPath();ctx.arc(x,y-58*s,7*s,0,6.29);ctx.fill();
+      ctx.fillStyle='rgba(255,215,106,.95)';
+      ctx.beginPath();var dmy=y-152*s+Math.sin(time*3.2)*4*s;
+      ctx.moveTo(x,dmy-8*s);ctx.lineTo(x+5*s,dmy);ctx.lineTo(x,dmy+8*s);ctx.lineTo(x-5*s,dmy);
+      ctx.closePath();ctx.fill();
+    }
+    ctx.font='800 '+Math.max(11,13*s)+'px Cinzel,Georgia,serif';ctx.textAlign='center';
+    ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=4;
+    var dLab=(p.placeName||'DUNGEON').toUpperCase()+(dCleared?' \u00b7 CLEARED':'');
+    ctx.strokeText(dLab,x,y-162*s);
+    ctx.fillStyle=dCleared?'#9fe8a8':'#e9d5ff';ctx.fillText(dLab,x,y-162*s);
+  }else if(p.kind==='tent'){
+    /* ENEMY CAMP TENT: dark hide A-frame, black door, red war stripe */
+    shadow(x,y+11*s,50*s,13*s);
+    ctx.fillStyle='#3e3226';
+    ctx.beginPath();ctx.moveTo(x-44*s,y+4*s);ctx.lineTo(x,y-64*s);ctx.lineTo(x+44*s,y+4*s);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#54432c';
+    ctx.beginPath();ctx.moveTo(x-44*s,y+4*s);ctx.lineTo(x,y-64*s);ctx.lineTo(x+6*s,y+4*s);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#8a2a22';ctx.lineWidth=5*s;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(x-30*s,y-24*s);ctx.lineTo(x+30*s,y-24*s);ctx.stroke();
+    ctx.fillStyle='#0c0a08';
+    ctx.beginPath();ctx.moveTo(x-10*s,y+4*s);ctx.lineTo(x,y-34*s);ctx.lineTo(x+10*s,y+4*s);ctx.closePath();ctx.fill();
+    if(p.hp<p.maxHp)hpPips(x,y-78*s,p.hp,p.maxHp,'#e07b39');
+  }else if(p.kind==='cbanner'){
+    /* CAMP WAR BANNER: black cloth, red slash, camp nameplate */
+    var cCleared=!!(R&&R.campsCleared&&R.campsCleared[p.campId]);
+    shadow(x,y+5*s,15*s,5*s);
+    ctx.strokeStyle='#2c2620';ctx.lineWidth=4.6*s;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(x,y+4*s);ctx.lineTo(x,y-112*s);ctx.stroke();
+    var csway=Math.sin(time*2.3+p.seed)*5*s;
+    ctx.fillStyle=cCleared?'#3a3d40':'#1c1e24';
+    ctx.beginPath();ctx.moveTo(x,y-112*s);ctx.lineTo(x+40*s,y-105*s+csway);
+    ctx.lineTo(x+40*s,y-72*s+csway);ctx.lineTo(x,y-79*s);ctx.closePath();ctx.fill();
+    ctx.strokeStyle=cCleared?'#6a7078':'#c0392b';ctx.lineWidth=5*s;
+    ctx.beginPath();ctx.moveTo(x+6*s,y-104*s+csway*.4);ctx.lineTo(x+34*s,y-80*s+csway*.8);ctx.stroke();
+    ctx.font='800 '+Math.max(11,13*s)+'px Cinzel,Georgia,serif';ctx.textAlign='center';
+    ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=4;
+    var cLab=(p.placeName||'ENEMY CAMP').toUpperCase()+(cCleared?' \u00b7 CLEARED':'');
+    ctx.strokeText(cLab,x,y-128*s);
+    ctx.fillStyle=cCleared?'#9fe8a8':'#ffb8a8';ctx.fillText(cLab,x,y-128*s);
+    if(p.hp<p.maxHp)hpPips(x,y-142*s,p.hp,p.maxHp,'#e07b39');
+  }else if(p.kind==='efire'||p.kind==='pcamp'){
+    shadow(x,y+6*s,27*s,7*s);
+    ctx.fillStyle='#6a6f75';
+    for(var efi=0;efi<7;efi++){var efa=efi/7*6.28;
+      ctx.beginPath();ctx.arc(x+Math.cos(efa)*19*s,y+Math.sin(efa)*7*s,4.4*s,0,6.29);ctx.fill()}
+    ctx.strokeStyle='#4c3620';ctx.lineWidth=5*s;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(x-13*s,y+3*s);ctx.lineTo(x+11*s,y-3*s);
+    ctx.moveTo(x+13*s,y+3*s);ctx.lineTo(x-11*s,y-3*s);ctx.stroke();
+    var efl=.85+Math.sin(time*9+p.seed*7)*.18;
+    ctx.fillStyle='rgba(255,122,42,.92)';
+    ctx.beginPath();ctx.moveTo(x-9*s,y-2*s);
+    ctx.quadraticCurveTo(x,y-30*s*efl,x+9*s,y-2*s);ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(255,214,120,.95)';
+    ctx.beginPath();ctx.moveTo(x-4.5*s,y-2*s);
+    ctx.quadraticCurveTo(x,y-18*s*efl,x+4.5*s,y-2*s);ctx.closePath();ctx.fill();
+  }else if(p.kind==='pwall'){
+    shadow(x,y+9*s,34*s,9*s);
+    ctx.fillStyle='#6f5230';ctx.fillRect(x-30*s,y-52*s,60*s,54*s);
+    ctx.fillStyle='#7d5c34';
+    [-22,-8,7,21].forEach(function(off){ctx.fillRect(x+(off-5)*s,y-52*s,10*s,54*s)});
+    ctx.strokeStyle='#33363a';ctx.lineWidth=4*s;
+    [-38,-14].forEach(function(off){ctx.beginPath();ctx.moveTo(x-30*s,y+off*s);ctx.lineTo(x+30*s,y+off*s);ctx.stroke()});
+    ctx.fillStyle='#4c3620';ctx.fillRect(x-33*s,y-58*s,66*s,8*s);
+    if(p.hp<p.maxHp)hpPips(x,y-70*s,p.hp,Math.min(p.maxHp,12),'#c9a24a');
+  }else if(p.kind==='pshelter'){
+    shadow(x,y+10*s,44*s,11*s);
+    ctx.fillStyle='#5a4632';
+    ctx.beginPath();ctx.moveTo(x-40*s,y+2*s);ctx.lineTo(x,y-58*s);ctx.lineTo(x+40*s,y+2*s);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#6d573d';
+    ctx.beginPath();ctx.moveTo(x,y-58*s);ctx.lineTo(x+40*s,y+2*s);ctx.lineTo(x+12*s,y+2*s);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#2a1c10';
+    ctx.beginPath();ctx.moveTo(x-11*s,y+2*s);ctx.lineTo(x,y-30*s);ctx.lineTo(x+11*s,y+2*s);ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(255,176,92,.85)';
+    ctx.beginPath();ctx.moveTo(x-6*s,y+2*s);ctx.lineTo(x,y-20*s);ctx.lineTo(x+6*s,y+2*s);ctx.closePath();ctx.fill();
+    if(p.hp<p.maxHp)hpPips(x,y-72*s,p.hp,Math.min(p.maxHp,12),'#c9a24a');
+  }else if(p.kind==='dchest'){
+    var dcOpen=!!(R&&R.dungeonChests&&R.dungeonChests[p.dungeonId]);
+    shadow(x,y+10*s,38*s,10*s);
+    ctx.fillStyle=dcOpen?'#4c3620':'#5b3a6e';
+    ctx.fillRect(x-34*s,y-36*s,68*s,40*s);
+    ctx.fillStyle='#6e4a82';
+    ctx.beginPath();ctx.ellipse(x,y-36*s,34*s,16*s,0,Math.PI,0);ctx.fill();
+    ctx.strokeStyle='#ffd76a';ctx.lineWidth=4*s;
+    ctx.strokeRect(x-34*s,y-36*s,68*s,40*s);
+    ctx.fillStyle='#ffd76a';ctx.fillRect(x-6*s,y-29*s,12*s,15*s);
+    if(!dcOpen){
+      var dcy=y-62*s+Math.sin(time*3)*3*s;
+      ctx.beginPath();ctx.moveTo(x,dcy-8*s);ctx.lineTo(x+5*s,dcy);ctx.lineTo(x,dcy+8*s);
+      ctx.lineTo(x-5*s,dcy);ctx.closePath();ctx.fill();
+    }
+  }else if(p.kind==='dexit'){
+    shadow(x,y+12*s,48*s,12*s);
+    ctx.fillStyle='#4c4f52';ctx.fillRect(x-44*s,y-104*s,20*s,108*s);ctx.fillRect(x+24*s,y-104*s,20*s,108*s);
+    ctx.fillStyle='#454b52';ctx.fillRect(x-52*s,y-120*s,104*s,18*s);
+    var xg=ctx.createLinearGradient(x,y-100*s,x,y);
+    xg.addColorStop(0,'#2a3d24');xg.addColorStop(1,'#7fae5a');
+    ctx.fillStyle=xg;ctx.fillRect(x-24*s,y-100*s,48*s,104*s);
+    ctx.fillStyle='rgba(255,255,255,'+(.35+Math.sin(time*2.4)*.15)+')';
+    ctx.fillRect(x-3*s,y-96*s,6*s,96*s);
+    ctx.font='800 '+Math.max(11,13*s)+'px Cinzel,Georgia,serif';ctx.textAlign='center';
+    ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=4;
+    ctx.strokeText('EXIT',x,y-136*s);ctx.fillStyle='#c9f79a';ctx.fillText('EXIT',x,y-136*s);
   }else if(p.kind==='sign'){
     shadow(x,y+5*s,16*s,5*s);
     ctx.fillStyle='#4c3620';ctx.fillRect(x-4*s,y-52*s,8*s,54*s);
@@ -25180,6 +25700,17 @@ function drawOtherNpcs(){
 }
 function drawPlayer(){
   var x=w2sX(R.px),y=w2sY(R.py),s=cam.scale;
+  if(P.godT>0){ /* god mode: golden shield ring, pulsing while it lasts */
+    var gp=.75+Math.sin(time*5)*.25;
+    ctx.save();
+    ctx.strokeStyle='rgba(255,215,106,'+(.85*gp)+')';ctx.lineWidth=3.2*s;
+    ctx.beginPath();ctx.ellipse(x,y-30*s,44*s,52*s,0,0,6.29);ctx.stroke();
+    ctx.strokeStyle='rgba(255,243,196,'+(.4*gp)+')';ctx.lineWidth=7*s;
+    ctx.beginPath();ctx.ellipse(x,y-30*s,44*s,52*s,0,0,6.29);ctx.stroke();
+    ctx.fillStyle='rgba(255,215,106,'+(.10*gp)+')';
+    ctx.beginPath();ctx.ellipse(x,y-30*s,44*s,52*s,0,0,6.29);ctx.fill();
+    ctx.restore();
+  }
   if(P.iframes>0&&P.dashT<=0&&((time*18)|0)%2===0)ctx.globalAlpha=.5;
   var moving=Math.hypot(P.vx,P.vy)>24;
   var bob=moving?Math.abs(Math.sin(P.walkPh))*3*s:Math.sin(time*2.2)*1.1*s;
@@ -25958,13 +26489,13 @@ function drawEnemy(e){
     var bw=((e.type==='elite'||e.type==='captain'||e.boss)?96:52)*s,bx=x-bw/2,
       by=y-((e.type==='elite')?176:(e.type==='captain')?118:e.boss?150:(e.type==='pawn'||e.type==='shieldpawn')?84:62)*s;
     ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(bx-1.5,by-1.5,bw+3,8*s+3);
-    ctx.fillStyle=(e.type==='elite'||e.type==='captain'||e.boss)?'#c084fc':'#d42a22';
+    ctx.fillStyle=(e.type==='elite'||e.type==='captain'||e.boss||e.dungeonWarden||e.campChief)?'#c084fc':'#d42a22';
     ctx.fillRect(bx,by,bw*clamp(e.hp/e.maxHp,0,1),8*s);
   }
-  if(e.type==='elite'||e.type==='captain'||e.boss){
+  if(e.type==='elite'||e.type==='captain'||e.boss||e.dungeonWarden||e.campChief){
     ctx.font='800 '+Math.max(12,14*s)+'px Cinzel,Georgia,serif';ctx.textAlign='center';
     ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=4;
-    var nm=e.boss?e.name.toUpperCase():e.type==='elite'?'THE RUIN WARDEN':'CAPTAIN VEX OF MILLFORT';
+    var nm=e.boss||e.dungeonWarden||e.campChief?e.name.toUpperCase():e.type==='elite'?'THE RUIN WARDEN':'CAPTAIN VEX OF MILLFORT';
     var ny=y-(e.type==='elite'?190:e.boss?164:132)*s;
     ctx.strokeText(nm,x,ny);ctx.fillStyle='#e9d5ff';ctx.fillText(nm,x,ny);
   }
@@ -25977,6 +26508,7 @@ function drawLighting(vx,vy,vx2,vy2){
   lc.globalCompositeOperation='source-over';
   lc.clearRect(0,0,lw,lh);
   var ph=dayPhase();
+  if(dungeon)ph={name:'Dungeon',dark:.6,grade:0,tint:'rgba(10,6,20,'};
   /* perf: in full day (dark 0, no grade) the darkness layer is
      invisible — skip the whole pass and save the frame time. The old
      .13 threshold POPPED the layer on/off at dawn/dusk; dark now
@@ -25987,7 +26519,7 @@ function drawLighting(vx,vy,vx2,vy2){
   lc.fillRect(0,0,lw,lh);
   /* stars live IN the darkness layer: light holes cut them away (SKY-01) */
   var overcast=(wxState==='overcast'||wxState==='rain'||wxState==='storm'||wxState==='snow'||wxState==='sleet');
-  if(ph.dark>.45&&!overcast&&starTile){
+  if(ph.dark>.45&&!overcast&&starTile&&!dungeon){
     lc.globalAlpha=(ph.dark-.4)*1.5*(wxState==='fog'?.35:1);
     var tw=0; /* star field is FIXED to the world — a periodic 137px
        tile jump here used to shift every star at once (a visible
@@ -26025,7 +26557,7 @@ function drawLighting(vx,vy,vx2,vy2){
     cut(w2sX(L.x)*half,w2sY(L.y)*half,L.r*cam.scale*half*lf,.9);
   }
   /* NPC lantern */
-  cut(w2sX(NPC.x+26)*half,w2sY(NPC.y-30)*half,175*cam.scale*half,.85);
+  if(!dungeon)cut(w2sX(NPC.x+26)*half,w2sY(NPC.y-30)*half,175*cam.scale*half,.85);
   ctx.drawImage(lightCanvas,0,0,VW,VH);
   /* grade wash weakened (.27 -> .15): it muted saturation and crushed
      contrast across the whole scene — the owner's look is CLEAR,
@@ -26088,13 +26620,13 @@ function drawObjectiveArrow(){
 }
 function drawEliteBar(){
   var elite=null,bd=640*640;
-  enemies.forEach(function(e){if((e.type==='elite'||e.boss)&&!e.dead){
+  enemies.forEach(function(e){if((e.type==='elite'||e.boss||e.dungeonWarden||e.campChief)&&!e.dead){
     var d=dist2(R.px,R.py,e.x,e.y);if(d<bd){bd=d;elite=e}}});
   if(!elite)return;
   var w=Math.min(520,VW-90),x=(VW-w)/2,y=104;
   ctx.font='800 14px Cinzel,Georgia,serif';ctx.textAlign='center';
   ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=4;
-  var bnm=elite.boss?elite.name.toUpperCase():'THE RUIN WARDEN';
+  var bnm=elite.boss||elite.dungeonWarden||elite.campChief?elite.name.toUpperCase():'THE RUIN WARDEN';
   ctx.strokeText(bnm,VW/2,y-8);
   ctx.fillStyle='#e9d5ff';ctx.fillText(bnm,VW/2,y-8);
   ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(x-2,y-2,w+4,16);
@@ -26280,6 +26812,12 @@ function bar(id,val,max,label){
 }
 function syncBars(){
   if(!R)return;
+  var godEl=$('rpgGod');
+  if(godEl){
+    var godOn=P&&P.godT>0;
+    godEl.style.display=godOn?'block':'none';
+    if(godOn)godEl.textContent='GOD MODE '+Math.ceil(P.godT)+'s';
+  }
   var _dEl=$('rpgDash');
   if(_dEl){var _df=(P&&P.dashCdMax)?clamp(P.dashCd/P.dashCdMax,0,1):0;
     _dEl.style.setProperty('--cd',_df.toFixed(3));_dEl.classList.toggle('cooling',_df>0)}
@@ -26853,6 +27391,16 @@ function openPause(){
       '<b>Boss · '+h.name+'</b><br>'+h.desc+
       '<br><span class="rw">Reward: '+h.reward.xp+' XP · '+h.reward.gold+' gold · armour piece</span></div>';
   });
+  ensureDC();
+  var dunDone=DUNGEONS.filter(function(d){return R.dungeonsCleared[d.id]}).length;
+  var campDone=CAMPS.filter(function(c){return R.campsCleared[c.id]}).length;
+  html+='<h3>DUNGEONS &amp; ENEMY CAMPS</h3><p style="text-align:left">Dungeons cleared: <b>'+dunDone+' / '+DUNGEONS.length+'</b> \u00b7 Enemy camps cleared: <b>'+campDone+' / '+CAMPS.length+'</b> (plus more in the endless frontier). Purple diamonds on the map are dungeon mouths \u2014 walk up and tap <b>Enter dungeon</b>. Red crosses are enemy camps: slay the chief to clear one. Spawning \u2014 into the world, back from death, through a dungeon door \u2014 gives <b>15 seconds of god mode</b>.</p>';
+  DUNGEONS.forEach(function(d){
+    var done=R.dungeonsCleared[d.id];
+    html+='<div class="rpgQuestRow"><span class="st'+(done?' done':'')+'">'+(done?'CLEARED':regionAt(d.x,d.y).name.toUpperCase())+'</span>'+
+      '<b>Dungeon \u00b7 '+d.name+'</b><br>'+d.sub+' \u2014 warden: '+d.warden+
+      '<br><span class="rw">Chest: weapon \u00b7 gold \u00b7 potion \u00b7 ruin-steel \u00b7 +2 Laurels</span></div>';
+  });
   html+=hudRowsHtml();
   html+='<h3>HOW TO FIGHT</h3><p><b>Left thumb</b> joystick moves · <b>Slash</b> trims grass, bursts hay, smashes barrels, crates &amp; fences · hold <b>Block</b> to guard — free, no stamina — tap it the instant a blow lands to <b>parry</b> — next slash ×2 · <b>Dash</b> through danger · <b>Potion</b> heals · <b>Talk</b> appears near Bram.<br>'+
     'PC: WASD move · mouse aim, click slash · Shift / right-click block · Space dash · Q potion · E talk · C stats.</p>';
@@ -26953,16 +27501,20 @@ function startRun(state){
   R=state;
   /* RPG2 migration: fill new fields on older saves, never wipe progress */
   var d=freshState();
-  ['bag','laurels','worldTime','day','weather','wetness','fishCaught','bestFish','fishTotal','npcMem','kills','grassCut','targets','shield','gear','wardrobe','faction','hunts','bossDead','regionsFound','explored','built'].forEach(function(k){
+  ['bag','laurels','worldTime','day','weather','wetness','fishCaught','bestFish','fishTotal','npcMem','kills','grassCut','targets','shield','gear','wardrobe','faction','hunts','bossDead','regionsFound','explored','built','dungeonsCleared','dungeonChests','campsCleared','seenPlaces','dungeon','dungeonDef','dungeonReturn'].forEach(function(k){
     if(R[k]===undefined)R[k]=d[k]});
   ['mill','fish'].forEach(function(k){if(R.quests[k]===undefined)R.quests[k]='available';
     if(R.questProg[k]===undefined)R.questProg[k]=0});
   Object.keys(HUNTS).forEach(function(k){if(R.hunts[k]===undefined)R.hunts[k]=R.bossDead[k]?'done':'available'});
   R.hp=clamp(R.hp,1,maxHp());R.stam=maxStam();
   P={vx:0,vy:0,slashCd:0,slashAnim:0,slashDir:0,combo:0,dashT:0,dashCd:0,
-    iframes:0,flash:0,walkPh:0,blocking:false,riposte:0,dead:0,stamDelay:0};
+    iframes:0,flash:0,walkPh:0,blocking:false,riposte:0,dead:0,stamDelay:0,godT:0,
+    ammo:(R.ammo!==undefined?R.ammo:30),reloadT:0,recoil:0,flashT:0,thrustT:0};
+  dungeon=null;
   buildWorld();
+  restoreDungeon(); /* a hero who saved inside a dungeon wakes inside it */
   cam.x=R.px;cam.y=R.py;
+  grantGodMode(true); /* spawning into the world: 15 seconds of god mode */
   syncHud();saveGame(true);
 }
 
@@ -26995,6 +27547,7 @@ function restoreBuiltProps(){
 }
 function openBuild(){
   if(!R)return;
+  if(dungeon){toast('No building in the deep \u2014 fight, loot, leave','bad');return}
   var html='<h2>Build</h2><div class="sub">SURVIVAL CAMP · PLACED JUST AHEAD OF YOU</div>'+
     '<p style="text-align:left">The faction grows bolder every day. Build cover, hold ground, heal at your own fire. '+
     'You carry <b>'+bagQty('timber')+' Timber</b> and <b>'+R.hay+' Hay</b> — slash trees and smash crates for more.</p>';
@@ -27074,6 +27627,40 @@ var MAP_BIOME={core:'#3f5a36',ashen:'#5d4836',drowned:'#33566b',fens:'#3c6038',
 function drawRpgMap(cvEl,mode){
   if(!cvEl||!R)return;
   var g=cvEl.getContext('2d'),W=cvEl.width,H=cvEl.height;
+  if(dungeon){ /* interior map: the hall, the chest, the exit, you */
+    g.clearRect(0,0,W,H);g.fillStyle='#0b1220';g.fillRect(0,0,W,H);
+    var dsc=Math.min((W-36)/DUN.w,(H-56)/DUN.h);
+    var dox=(W-DUN.w*dsc)/2,doy=(H-DUN.h*dsc)/2+10;
+    function DMX(wx){return dox+(wx-(DUN.cx-DUN.w/2))*dsc}
+    function DMY(wy){return doy+(wy-(DUN.cy-DUN.h/2))*dsc}
+    g.fillStyle=dungeon.def.floor||'#33383f';
+    g.fillRect(dox,doy,DUN.w*dsc,DUN.h*dsc);
+    g.strokeStyle='rgba(255,215,106,.5)';g.lineWidth=2;
+    g.strokeRect(dox,doy,DUN.w*dsc,DUN.h*dsc);
+    g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=Math.max(2,10*dsc);
+    g.beginPath();
+    g.moveTo(dox,DMY(DUN.cy-150));g.lineTo(DMX(DUN.cx-270)-30*dsc,DMY(DUN.cy-150));
+    g.moveTo(DMX(DUN.cx-270)+30*dsc,DMY(DUN.cy-150));g.lineTo(dox+DUN.w*dsc,DMY(DUN.cy-150));
+    g.moveTo(dox,DMY(DUN.cy+150));g.lineTo(DMX(DUN.cx+270)-30*dsc,DMY(DUN.cy+150));
+    g.moveTo(DMX(DUN.cx+270)+30*dsc,DMY(DUN.cy+150));g.lineTo(dox+DUN.w*dsc,DMY(DUN.cy+150));
+    g.stroke();
+    if(!R.dungeonChests[dungeon.def.id]){
+      g.fillStyle='#ffd76a';g.beginPath();
+      g.arc(DMX(DUN.cx),DMY(DUN.cy-392),mode==='big'?6:4,0,6.29);g.fill();}
+    g.fillStyle='#9fe8a8';g.fillRect(DMX(DUN.cx)-5,DMY(DUN.cy+392)-3,10,6);
+    enemies.forEach(function(e){if(e.dead)return;
+      g.fillStyle=e.dungeonWarden?'#c084fc':'#ff6a5a';g.beginPath();
+      g.arc(DMX(e.x),DMY(e.y),e.dungeonWarden?6:3.4,0,6.29);g.fill()});
+    g.fillStyle='#ffd76a';g.beginPath();g.arc(DMX(R.px),DMY(R.py),mode==='big'?7:5,0,6.29);g.fill();
+    g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(DMX(R.px),DMY(R.py),mode==='big'?7:5,0,6.29);g.stroke();
+    if(mode==='big'){
+      g.fillStyle='rgba(233,213,255,.95)';g.font='800 14px Manrope,sans-serif';g.textAlign='left';
+      g.fillText(dungeon.def.name,12,20);
+      g.fillStyle='#9fe8a8';g.font='700 11px Manrope,sans-serif';
+      g.fillText('EXIT',DMX(DUN.cx)-14,DMY(DUN.cy+392)+18);
+    }
+    return;
+  }
   g.clearRect(0,0,W,H);
   g.fillStyle='#0b1220';g.fillRect(0,0,W,H);
   var x0,y0,x1,y1;
@@ -27134,6 +27721,29 @@ function drawRpgMap(cvEl,mode){
     g.fillStyle='#ff9a8a';g.fillRect(MX(sh.x)-gr*.7,MY(sh.y)-gr*.7,gr*1.4,gr*1.4)});
   if(R.built)R.built.forEach(function(b){g.fillStyle='#ffffff';
     g.fillRect(MX(b.x)-gr*.6,MY(b.y)-gr*.6,gr*1.2,gr*1.2)});
+  ensureDC();
+  DUNGEONS.forEach(function(d){
+    diamond(d.x,d.y,R.dungeonsCleared[d.id]?'#9fe8a8':'#c084fc',big?7:4.4);
+    if(big){g.fillStyle='#e9d5ff';g.font='700 10.5px Manrope,sans-serif';g.textAlign='center';
+      g.fillText(d.name,MX(d.x),MY(d.y)-11)}});
+  CAMPS.forEach(function(c){
+    if(c.x<x0||c.x>x1||c.y<y0||c.y>y1)return;
+    var X=MX(c.x),Y=MY(c.y),r=big?6:4;
+    g.strokeStyle=R.campsCleared[c.id]?'#9fe8a8':'#ff6a5a';g.lineWidth=big?2.6:2;
+    g.beginPath();
+    g.moveTo(X-r,Y-r);g.lineTo(X+r,Y+r);g.moveTo(X+r,Y-r);g.lineTo(X-r,Y+r);g.stroke();
+    if(big){g.fillStyle='#ffb8a8';g.font='700 10.5px Manrope,sans-serif';g.textAlign='center';
+      g.fillText(c.name,X,Y-r-5)}});
+  props.forEach(function(pp){ /* frontier dungeon mouths & camps in loaded chunks */
+    if(!pp.wildPlace&&!(pp.kind==='cbanner'&&pp.campId&&pp.campId.indexOf('wildcamp-')===0))return;
+    if(pp.kind==='dungeon')diamond(pp.x,pp.y,R.dungeonsCleared[pp.dungeonId]?'#9fe8a8':'#c084fc',big?7:4.4);
+    else if(pp.x>=x0&&pp.x<=x1&&pp.y>=y0&&pp.y<=y1){
+      var X2=MX(pp.x),Y2=MY(pp.y),r2=big?6:4;
+      g.strokeStyle=R.campsCleared[pp.campId]?'#9fe8a8':'#ff6a5a';g.lineWidth=2.2;
+      g.beginPath();
+      g.moveTo(X2-r2,Y2-r2);g.lineTo(X2+r2,Y2+r2);g.moveTo(X2+r2,Y2-r2);g.lineTo(X2-r2,Y2+r2);
+      g.stroke();}
+  });
   if(R.gateGuide){ /* gold ring on the gate your key opens */
     g.strokeStyle='#ffd76a';g.lineWidth=2;
     g.beginPath();g.arc(MX(R.gateGuide.x),MY(R.gateGuide.y),gr+4+Math.sin(time*4)*1.5,0,6.29);g.stroke()}
@@ -27145,7 +27755,7 @@ function drawRpgMap(cvEl,mode){
   g.lineTo(px+Math.cos(R.face)*(big?13:9),py+Math.sin(R.face)*(big?13:9));g.stroke();
   if(big){
     g.fillStyle='rgba(230,238,248,.92)';g.font='800 13px Manrope,sans-serif';g.textAlign='left';
-    g.fillText(regionAt(R.px,R.py).name,12,20);
+    g.fillText(dungeon?dungeon.def.name:regionAt(R.px,R.py).name,12,20);
     g.textAlign='right';g.fillText('N ↑',W-12,20);g.textAlign='left';
   }
 }
@@ -27333,8 +27943,8 @@ function frame(ts){
          ("Clouding" reads as "Cloudy"). Threat is a separate chip. */
       var WX_LBL={clear:'Clear',clouding:'Cloudy',overcast:'Overcast',rain:'Rain',
         storm:'Storm',fog:'Fog',sleet:'Sleet',snow:'Snow',clearing:'Clearing'};
-      var skyHtml='<span class="skyMain">Day '+R.day+' · '+(WX_LBL[wxState]||'Clear')+
-        ' · '+regionAt(R.px,R.py).name+'</span>'+
+      var skyHtml='<span class="skyMain">'+(dungeon?dungeon.def.name:
+        'Day '+R.day+' · '+(WX_LBL[wxState]||'Clear')+' · '+regionAt(R.px,R.py).name)+'</span>'+
         (R.faction?'<span class="skyThreat">Threat Lv '+factionLevel()+'</span>':'');
       if(skyEl._h!==skyHtml){skyEl._h=skyHtml;skyEl.innerHTML=skyHtml}
     }
@@ -27346,7 +27956,8 @@ function showRpgLoad(){ /* RPG3: short, skippable key-art loading screen */
   el.classList.remove('done');el.style.display='flex';loadReady=false;
   var tips=['Sharpening the longsword\u2026','Wolves are nesting in the tall grass\u2026',
     'Bram is lighting the village lanterns\u2026','Captain Vex is tolling the Millfort road\u2026',
-    'The Warden is waking in the ruin\u2026'];
+    'The Warden is waking in the ruin\u2026','Nine dungeons. Eighteen enemy camps. One sword\u2026',
+    'Spawning grants 15 seconds of god mode\u2026'];
   var fill=$('rpgLoadFill'),pct=$('rpgLoadPct'),tip=$('rpgLoadTip');
   var t0=performance.now(),dur=2400;
   if(loadTimer)clearInterval(loadTimer);
