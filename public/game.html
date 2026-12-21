@@ -925,6 +925,21 @@
     background-image:radial-gradient(circle at 34% 26%,rgba(255,246,220,.20),rgba(255,246,220,0) 55%);
     box-shadow:inset 0 1px 0 rgba(247,236,208,.35),inset 0 -10px 18px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.5)}
   .msCampaign .msHead{box-shadow:inset 0 0 0 1.5px rgba(232,193,90,.45),inset 0 -30px 50px rgba(0,0,0,.55),0 14px 36px rgba(0,0,0,.55)}
+  /* ===== TEXT CRISP: DOM text stays native — no backdrop blur, no
+     drop-shadow blur, no transform-scaled labels, hard 1px shadows,
+     stronger weight/contrast on small text ===== */
+  .panel,#advisor{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  h1{filter:none!important}
+  .story,.how,.sub{text-shadow:0 1px 0 rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.85)}
+  .card p{font-weight:600;color:#e2d7ae}
+  .idHint{font-weight:600;color:#cfc096}
+  #advRole{font-weight:700;color:#cfc096}
+  #rpgRoot.hudMini-quest #rpgTracker{transform:translateX(-50%)!important}
+  #rpgRoot.hudMini-top #rpgTopBtns{transform:none!important}
+  #rpgTracker .q{font-size:13.5px;font-weight:800;color:#fff7e0}
+  #rpgMapLab{font-size:11px}
+  #rpgSky,#rpgGod{font-weight:800}
+  button{font-weight:700}
 </style>
 </head>
 <body>
@@ -1311,6 +1326,97 @@
 /* ============================== core ============================== */
 var cv=document.getElementById('game'),ctx=cv.getContext('2d');
 var hudCv=document.getElementById('hud'),hudCtx=hudCv?hudCv.getContext('2d'):null,worldCtx=ctx;
+/* ===== TEXT CRISP LAYER =====
+   Every fillText/strokeText aimed at the scaled world canvas (nameplates,
+   floaters, signs, shop/room/arena labels, quest markers) is queued with
+   its transform+style and replayed on the #hud canvas at native device
+   resolution, above the WebGL post pass — so dynamic-resolution scaling,
+   bloom, DOF, chromatic aberration and grain can never soften text.
+   Sprite/sector bakes use other contexts and are untouched. HUD-canvas
+   text is drawn directly, snapped to whole device pixels. */
+var _crispQ=[];
+function _crispFont(font,effPx){
+  var m=/^(italic |oblique )?(\d{3} |bold |bolder |normal )?([\d.]+)px(.*)$/.exec(font||'');
+  if(!m)return font;
+  var px=parseFloat(m[3]);
+  if(effPx>0&&effPx<11.5)px=px*11.5/effPx; /* readable floor, screen-space */
+  var w=m[2]&&/\d{3}|bold/.test(m[2])?m[2]:'700 ';
+  return (m[1]||'')+w+(Math.round(px*10)/10)+'px'+m[4];
+}
+(function(){
+  var proto=window.CanvasRenderingContext2D&&CanvasRenderingContext2D.prototype;
+  if(!proto||proto._crispPatched)return;proto._crispPatched=true;
+  var oFill=proto.fillText,oStroke=proto.strokeText;
+  function snapXY(c,x,y){
+    try{var m=c.getTransform();
+      var dx=Math.round(m.a*x+m.c*y+m.e),dy=Math.round(m.b*x+m.d*y+m.f);
+      var det=m.a*m.d-m.b*m.c;if(!det)return[x,y];
+      return[(m.d*(dx-m.e)-m.c*(dy-m.f))/det,(-m.b*(dx-m.e)+m.a*(dy-m.f))/det];
+    }catch(e){return[x,y];}
+  }
+  function effPx(c){
+    var m=/([\d.]+)px/.exec(c.font||'');if(!m)return 0;
+    try{var t=c.getTransform();return parseFloat(m[1])*Math.hypot(t.a,t.b)/(typeof DPR!=='undefined'&&DPR?DPR:1);}catch(e){return parseFloat(m[1]);}
+  }
+  function queue(c,kind,text,x,y,maxW){
+    if(_crispQ.length>1400)return;
+    var t;try{t=c.getTransform();}catch(e){t={a:DPR||1,b:0,c:0,d:DPR||1,e:0,f:0};}
+    _crispQ.push({kind:kind,text:String(text),x:x,y:y,maxW:maxW,
+      a:t.a,b:t.b,c:t.c,d:t.d,e:t.e,f:t.f,font:c.font,
+      fill:c.fillStyle,stroke:c.strokeStyle,lw:c.lineWidth,join:c.lineJoin,
+      align:c.textAlign,base:c.textBaseline,alpha:c.globalAlpha,comp:c.globalCompositeOperation});
+  }
+  function direct(c,orig,text,x,y,maxW){
+    var oldFont=c.font,oldShadow=c.shadowBlur;
+    c.font=_crispFont(oldFont,effPx(c));c.shadowBlur=0; /* no blur filter on text */
+    var xy=snapXY(c,x,y);
+    if(maxW===undefined)orig.call(c,text,xy[0],xy[1]);else orig.call(c,text,xy[0],xy[1],maxW);
+    c.font=oldFont;c.shadowBlur=oldShadow;
+  }
+  proto.fillText=function(text,x,y,maxW){
+    if(this===worldCtx&&hudCtx){queue(this,'fill',text,x,y,maxW);return;}
+    if(this===hudCtx){direct(this,oFill,text,x,y,maxW);return;}
+    if(maxW===undefined)return oFill.call(this,text,x,y);return oFill.call(this,text,x,y,maxW);
+  };
+  proto.strokeText=function(text,x,y,maxW){
+    if(this===worldCtx&&hudCtx){queue(this,'stroke',text,x,y,maxW);return;}
+    if(this===hudCtx){direct(this,oStroke,text,x,y,maxW);return;}
+    if(maxW===undefined)return oStroke.call(this,text,x,y);return oStroke.call(this,text,x,y,maxW);
+  };
+})();
+function flushCrispText(){
+  if(!hudCtx){_crispQ.length=0;return;}
+  var k=(typeof HUDDPR!=='undefined'&&HUDDPR?HUDDPR:1)/((typeof DPR!=='undefined'&&DPR)?DPR:1);
+  var c=hudCtx;
+  c.save();c.shadowBlur=0;try{c.filter='none';}catch(e){}
+  for(var i=0;i<_crispQ.length;i++){
+    var q=_crispQ[i];
+    var eff=0,mm=/([\d.]+)px/.exec(q.font||'');
+    if(mm)eff=parseFloat(mm[1])*Math.hypot(q.a,q.b)/((typeof DPR!=='undefined'&&DPR)?DPR:1);
+    c.setTransform(q.a*k,q.b*k,q.c*k,q.d*k,Math.round(q.e*k),Math.round(q.f*k));
+    c.font=_crispFont(q.font,eff);
+    c.textAlign=q.align;c.textBaseline=q.base;c.globalAlpha=q.alpha;
+    c.globalCompositeOperation=q.comp;c.lineJoin='round';
+    if(q.kind==='stroke'){
+      c.strokeStyle=q.stroke;c.lineWidth=Math.max(q.lw,1.2);
+      if(q.maxW===undefined)c.strokeText(q.text,q.x,q.y);else c.strokeText(q.text,q.x,q.y,q.maxW);
+    }else{
+      /* hard dark outline under bare fills (skip if a stroke twin just ran) */
+      var prev=_crispQ[i-1];
+      var twin=prev&&prev.kind==='stroke'&&prev.text===q.text&&prev.x===q.x&&prev.y===q.y;
+      if(!twin&&q.text.length>1&&eff>0&&eff<=22){
+        c.strokeStyle='rgba(0,0,0,.78)';
+        c.lineWidth=Math.max(2.2,(parseFloat(mm[1])||13)*.18);
+        if(q.maxW===undefined)c.strokeText(q.text,q.x,q.y);else c.strokeText(q.text,q.x,q.y,q.maxW);
+      }
+      c.fillStyle=q.fill;
+      if(q.maxW===undefined)c.fillText(q.text,q.x,q.y);else c.fillText(q.text,q.x,q.y,q.maxW);
+    }
+  }
+  _crispQ.length=0;
+  c.restore();c.globalAlpha=1;c.setTransform(1,0,0,1,0,0);
+}
+window.flushCrispText=flushCrispText;
 var lastTouchAt=0;
 function drawFlagIcon(x,y,s2,color){ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=Math.max(1.6,s2*.14);ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(x-s2*.3,y+s2*.55);ctx.lineTo(x-s2*.3,y-s2*.55);ctx.stroke();
@@ -1447,7 +1553,7 @@ function resize(){
   if(typeof DEF!=='undefined'&&DEF&&DEF.buildMode&&state==='playing'&&typeof defSyncUI==='function')defSyncUI();
   if(typeof DEF!=='undefined'&&DEF&&DEF.radial&&typeof defSyncRadial==='function')defSyncRadial();
   DPR=qualityDPR();
-  HUDDPR=PHONE?DPR:Math.min(window.devicePixelRatio||1,2);
+  HUDDPR=Math.min(window.devicePixelRatio||1,3); /* TEXT CRISP: text layer always native DPR, never dynScale/quality-capped */
   bottomPadPx=Math.max(0,parseInt(getComputedStyle(document.body).getPropertyValue('--bottom-padding'))||0);
   cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);
   if(hudCv){hudCv.width=Math.round(VW*HUDDPR);hudCv.height=Math.round(VH*HUDDPR);}
@@ -3297,8 +3403,8 @@ function auPad(semi,dur,vol,delay,pan){
   g.gain.setValueAtTime(vol,t0+dur*.72);
   g.gain.linearRampToValueAtTime(0,t0+dur);
   lp.connect(g);g.connect(auOut('music',pan||0,5200,.22));
-  [-7,7].forEach(function(det){
-    var o=AC.createOscillator();o.type='sawtooth';o.frequency.value=f;
+  [-4,4].forEach(function(det){
+    var o=AC.createOscillator();o.type='triangle';o.frequency.value=f;
     o.detune.value=det;o.connect(lp);o.start(t0);o.stop(t0+dur+.05);
     if(det>0)o.onended=function(){AU.musicVoices=Math.max(0,AU.musicVoices-1);
       try{lp.disconnect();g.disconnect();}catch(e){}};
@@ -12329,6 +12435,7 @@ function draw(){
   if(hudCtx){
     ctx=hudCtx;
     ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,hudCv.width,hudCv.height);
+    flushCrispText(); /* world labels crisp, under HUD chrome */
     if(state==='playing'){
       ctx.setTransform(HUDDPR*viewZoom,0,0,HUDDPR*viewZoom,0,0);
       defDrawGhost(vx,vy); /* ghost sharp, under telegraphs */
@@ -22771,6 +22878,7 @@ function drawDisco(){
     var keep=ctx;ctx=hudCtx;
     ctx.setTransform(1,0,0,1,0,0);
     ctx.clearRect(0,0,hudCv.width,hudCv.height);
+    flushCrispText();
     ctx=keep;}}
 
 function frame(now){
@@ -23909,29 +24017,28 @@ var sfx={
     tone({f0:190,f1:150,dur:.08,vol:.14,type:'square',delay:.5})}
 };
 function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
-/* ---------------- CYBER-SONIC SOUNDTRACK ----------------
-   Original speed-runner loop with a cyber twist: 160 BPM, FM chiptune
-   lead, slap-funk bass, punchy electronic drums, racing arpeggios and
-   detuned synthwave pads. Adaptive: menu / exploration / combat /
-   dungeon-boss layers crossfade smoothly on a smoothed intensity, so
-   the groove never stops — it only grows teeth. Synthesized live, no
-   files; routed through the music bus (mute + sliders rule it) and
-   lowpassed on top so nothing pings. */
+/* ---------------- PASTORAL SOUNDTRACK ----------------
+   Original slow farm-country loop composed for Emberfall (no borrowed
+   melody): 72 BPM in G major, fingerpicked acoustic-guitar plucks,
+   soft piano melody, gentle banjo answers, round soft bass and a
+   whisper of birdsong, looping seamlessly G-C-Em-D / G-C-D-G.
+   Combat layers (hand drum, shaker, banjo roll, bass pulse) fade in
+   ONLY while fighting; exploration and menus stay calm. Synthesized
+   live, no files; routed through the music bus so mute/sliders rule. */
 var MUS=null;
-var MUS_BPM=160,MUS_STEP=(60/MUS_BPM)/4;
-/* per bar: bass root semi (from D2), chord quality, FM lead (16 steps,
-   semis from D4, 0=rest) — D minor, composed for Emberfall */
+var MUS_BPM=72,MUS_STEP=(60/MUS_BPM)/4;
+/* per bar: root semi (from D4), chord quality, sparse piano melody
+   (16 steps, semis from D4, 0=rest) — original pastoral line */
 var MUS_BARS=[
-  {r:0,q:'m', mel:[12,0,10,12,15,0,12,10,7,0,10,12,14,0,0,0]},    /* Dm */
-  {r:-4,q:'M',mel:[10,0,15,14,12,10,7,0,5,7,10,12,10,0,0,0]},     /* Bb */
-  {r:3,q:'M', mel:[15,0,14,12,10,12,15,17,15,12,10,7,10,0,0,0]},   /* F  */
-  {r:-2,q:'M',mel:[12,0,14,17,19,17,14,12,10,0,12,14,15,14,0,0]},  /* C  */
-  {r:0,q:'m', mel:[19,0,17,15,14,15,17,19,22,19,17,15,14,12,0,0]}, /* Dm */
-  {r:5,q:'m', mel:[17,0,15,14,12,14,15,17,19,17,15,14,12,0,0,0]},  /* Gm */
-  {r:-5,q:'M',mel:[13,0,14,19,17,14,13,9,7,9,13,14,19,0,0,0]},     /* A  */
-  {r:0,q:'m', mel:[12,15,17,19,17,15,14,12,10,12,7,5,12,0,0,0]}   /* Dm */
+  {r:5, q:'M',mel:[12,0,0,9, 0,0,7,0, 9,0,0,0, 5,0,0,0]},    /* G  */
+  {r:10,q:'M',mel:[12,0,0,14,0,0,12,0,9,0,0,0, 7,0,0,0]},    /* C  */
+  {r:14,q:'m',mel:[14,0,0,12,0,0,9,0, 12,0,0,0,9,0,7,0]},    /* Em */
+  {r:12,q:'M',mel:[12,0,0,11,0,0,9,0, 7,0,0,0, 0,0,0,0]},    /* D  */
+  {r:5, q:'M',mel:[9,0,0,12, 0,0,14,0,12,0,0,9, 7,0,0,0]},    /* G  */
+  {r:10,q:'M',mel:[14,0,0,12,0,0,9,0, 12,0,0,0,14,0,0,0]},    /* C  */
+  {r:12,q:'M',mel:[12,0,0,14,0,0,17,0,14,0,0,12,11,0,9,0]},   /* D  */
+  {r:5, q:'M',mel:[12,0,0,9, 0,0,7,0, 9,0,0,0, 5,0,0,0]}     /* G  */
 ];
-var MUS_BASS=[0,-1,0,-1,12,-1,0,3,-1,0,-1,12,10,-1,7,-1];
 function musHz(semi){return 293.66*Math.pow(2,semi/12)} /* D4 = 0 */
 function fmTone(semi,dur,vol,delay,pan,bright){
   if(!AC||window.muted)return;
@@ -23958,9 +24065,9 @@ function sawPad(semi,dur,vol,delay,pan){
   if(!AC||window.muted)return;
   var f=musHz(semi),t=AC.currentTime+(delay||0);
   var lp=AC.createBiquadFilter();lp.type='lowpass';lp.Q.value=.7;
-  lp.frequency.setValueAtTime(620,t);
-  lp.frequency.linearRampToValueAtTime(1450,t+dur*.6);
-  lp.frequency.linearRampToValueAtTime(780,t+dur);
+  lp.frequency.setValueAtTime(420,t);
+  lp.frequency.linearRampToValueAtTime(760,t+dur*.6);
+  lp.frequency.linearRampToValueAtTime(480,t+dur);
   var g=AC.createGain();
   g.gain.setValueAtTime(0,t);
   g.gain.linearRampToValueAtTime(vol,t+dur*.22);
@@ -23975,12 +24082,60 @@ function sawPad(semi,dur,vol,delay,pan){
     o.detune.value=det;o.connect(lp);o.start(t);o.stop(t+dur+.05);
   });
 }
+function pluckTone(semi,dur,vol,delay,pan,banjo){
+  if(!AC||window.muted)return;
+  var f=musHz(semi),t=AC.currentTime+(delay||0);
+  var lp=AC.createBiquadFilter();lp.type='lowpass';
+  lp.frequency.setValueAtTime(banjo?5200:2600,t);
+  lp.frequency.exponentialRampToValueAtTime(banjo?1800:900,t+dur);
+  var g=AC.createGain();
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+.004);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  lp.connect(g);
+  if(AC.createStereoPanner&&pan){var pn=AC.createStereoPanner();pn.pan.value=pan;
+    g.connect(pn);pn.connect(musBus||master);}
+  else g.connect(musBus||master);
+  [[1,banjo?'square':'triangle',1],[2,'sine',banjo?.5:.32],[3,'sine',banjo?.22:.1]].forEach(function(h){
+    var o=AC.createOscillator();o.type=h[1];o.frequency.value=f*h[0];
+    var hg=AC.createGain();hg.gain.value=h[2];
+    o.connect(hg);hg.connect(lp);o.start(t);o.stop(t+dur+.05);});
+}
+function pianoTone(semi,dur,vol,delay,pan){
+  if(!AC||window.muted)return;
+  var f=musHz(semi),t=AC.currentTime+(delay||0);
+  var g=AC.createGain();
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+.01);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  if(AC.createStereoPanner&&pan){var pn=AC.createStereoPanner();pn.pan.value=pan;
+    g.connect(pn);pn.connect(musBus||master);}
+  else g.connect(musBus||master);
+  [[1,'sine',1],[2,'triangle',.38],[4,'sine',.1]].forEach(function(h){
+    var o=AC.createOscillator();o.type=h[1];o.frequency.value=f*h[0];
+    var hg=AC.createGain();hg.gain.value=h[2];
+    o.connect(hg);hg.connect(g);o.start(t);o.stop(t+dur+.05);});
+}
+function musBird(delay){
+  if(!AC||window.muted)return;
+  var t=AC.currentTime+(delay||0);
+  [0,.16].forEach(function(off,i){
+    var o=AC.createOscillator();o.type='sine';
+    var f0=i?2650:2350;
+    o.frequency.setValueAtTime(f0,t+off);
+    o.frequency.exponentialRampToValueAtTime(f0*1.28,t+off+.07);
+    o.frequency.exponentialRampToValueAtTime(f0*.92,t+off+.13);
+    var g=AC.createGain();g.gain.setValueAtTime(0,t+off);
+    g.gain.linearRampToValueAtTime(.012,t+off+.03);
+    g.gain.exponentialRampToValueAtTime(.0001,t+off+.15);
+    o.connect(g);g.connect(musBus||master);o.start(t+off);o.stop(t+off+.2);});
+}
 function musicIntensityTarget(){
-  if(!R||sheetOpen())return .12;                 /* menu / sheets */
+  if(!R||sheetOpen())return .08;                 /* menu / sheets: calmest */
   if(dungeon){
     var ward=false;
     enemies.forEach(function(e){if(e.dungeonWarden&&!e.dead)ward=true});
-    return ward?.95:.58;                          /* dungeon / its warden */
+    return ward?.85:.3;                           /* dungeon hush / warden fight */
   }
   var n=0,boss=false;
   enemies.forEach(function(e){
@@ -23989,7 +24144,7 @@ function musicIntensityTarget(){
       if(e.boss||e.campChief||e.type==='elite'||e.type==='captain')boss=true;}
   });
   if(R.faction&&R.faction.raidActive>0)n+=3;
-  return boss?.92:n>=4?.72:n>=1?.48:.22;           /* boss / combat / roam */
+  return boss?.85:n>=4?.68:n>=1?.5:.12;            /* boss / combat / calm roam */
 }
 function musicStart(){
   if(MUS||!AC)return;
@@ -24009,49 +24164,40 @@ function musicStop(){if(MUS){clearInterval(MUS.timer);MUS=null}}
 function musicStep(st,delay){
   if(window.muted)return;
   var bar=(st/16)|0,cur=MUS_BARS[bar%8],sub=st%16;
-  var I=MUS?MUS.inten:.22,menu=I<.16;
-  var gArp=clamp((I-.2)/.28,0,1),gCombat=clamp((I-.36)/.3,0,1),
-      gBoss=clamp((I-.7)/.26,0,1),vs=menu?.8:1;
-  var third=cur.q==='m'?3:4,chord=[cur.r+12,cur.r+12+third,cur.r+19];
+  var I=MUS?MUS.inten:.12;
+  var gCombat=clamp((I-.3)/.25,0,1),gBoss=clamp((I-.68)/.22,0,1);
+  var third=cur.q==='m'?3:4;
+  var chord=[cur.r-12,cur.r-12+third,cur.r-5]; /* warm low voicing */
+  /* soft pad wash under everything, barely there */
   if(sub===0)chord.forEach(function(semi,i){
-    sawPad(semi,MUS_STEP*16,.013*vs,delay,(i-1)*.34);});
-  /* punchy electronic drums */
-  if(sub%4===0||(gBoss>.4&&sub===14))
-    tone({f0:150,f1:45,dur:.16,vol:.15*vs,type:'sine',delay:delay,bus:'music'});
-  if(sub===4||sub===12){
-    noiseHit({dur:.11,type:'bandpass',f0:1900,f1:1500,q:.8,vol:.048*vs,delay:delay,bus:'music'});
-    tone({f0:196,dur:.06,vol:.018*vs,type:'triangle',delay:delay,bus:'music'});
-  }else if((sub===7||sub===15)&&gCombat>.25)
-    noiseHit({dur:.06,type:'bandpass',f0:2100,f1:1700,q:1,vol:.015*gCombat,delay:delay,bus:'music'});
-  if(sub%2===0||gCombat>.3)
-    noiseHit({dur:sub===14?.14:.032,type:'highpass',f0:7200,f1:6400,
-      vol:(sub%4===2?.012:.008)*vs*(sub%2?.7:1),delay:delay,bus:'music'});
-  /* slap-funk bass: syncopated triangle+saw pluck with octave pops */
-  var bo=MUS_BASS[sub];
-  if(menu){ if(sub%4===0)tone({f0:musHz(cur.r-24+(sub===8?12:0)),dur:.22,vol:.085*vs,type:'triangle',delay:delay,bus:'music'}); }
-  else if(bo>=0){
-    var bf=musHz(cur.r-24+bo);
-    tone({f0:bf,dur:.15,vol:bo===12?.11:.095,type:'triangle',delay:delay,bus:'music'});
-    tone({f0:bf*2,dur:.07,vol:.02,type:'sawtooth',delay:delay,bus:'music'});
-  }
-  /* FM lead: full line in the field, downbeats only on the menu */
+    sawPad(semi,MUS_STEP*16,.008,delay,(i-1)*.3);});
+  /* round soft bass: root on 1, fifth answering on 3 */
+  if(sub===0)tone({f0:musHz(cur.r-24),dur:1.5,vol:.085,type:'sine',delay:delay,bus:'music'});
+  if(sub===8)tone({f0:musHz(cur.r-17),dur:1.2,vol:.055,type:'sine',delay:delay,bus:'music'});
+  if(gCombat>.03&&sub%4===2) /* combat bass pulse, fighting only */
+    tone({f0:musHz(cur.r-24),dur:.34,vol:.05*gCombat,type:'triangle',delay:delay,bus:'music'});
+  /* fingerpicked guitar: gentle broken chord, one note per beat */
+  var pick=[0,1,2,1][(sub/4)|0];
+  if(sub%4===0)pluckTone(chord[pick]+12,1.1,.042,delay,-.18,false);
+  if(sub===6||sub===14) /* banjo answer, soft and sparse */
+    pluckTone(chord[(sub===6?2:1)]+24,.5,.016,delay,.3,true);
+  /* piano melody — the tune itself, lots of air around it */
   var mel=cur.mel[sub];
-  if(mel&&(!menu||sub%4===0)){
-    fmTone(mel,sub%4===0?.34:.2,.05*vs,delay,.08,gBoss>.4);
-    if(gCombat>.35)fmTone(mel+7,.16,.015*gCombat,delay+.012,-.22,false);
+  if(mel)pianoTone(mel,sub%4===0?1.7:1.15,.052,delay,.06);
+  /* birdsong feel in the gaps while calm */
+  if(gCombat<.1&&bar%2===1&&sub===12)musBird(delay);
+  /* ---- combat intensity: ONLY while fighting ---- */
+  if(gCombat>.03){
+    if(sub===0||sub===8) /* hand drum */
+      tone({f0:118,f1:58,dur:.22,vol:.11*gCombat,type:'sine',delay:delay,bus:'music'});
+    if(sub%2===0) /* shaker */
+      noiseHit({dur:.05,type:'highpass',f0:6800,f1:6000,q:.7,
+        vol:.011*gCombat*(sub%4===2?1.5:1),delay:delay,bus:'music'});
+    /* banjo roll over the chord */
+    pluckTone(chord[[0,1,2,1][sub%4]]+24,.32,.02*gCombat,delay,sub%2?.34:-.34,true);
+    if(gBoss>.3&&sub%8===4) /* boss: low piano toll */
+      pianoTone(cur.r-12,1.4,.07*gBoss,delay,0);
   }
-  /* cyber arp racing over the chord */
-  if(gArp>.03&&(sub%2===0||gArp>.55)){
-    var ai=[0,1,2,1][sub%4];
-    fmTone(chord[ai]+12+(sub>=8?12:0),.09,.019*gArp,delay,sub%4<2?-.42:.42,true);
-  }
-  /* tom fill closing every 4th bar; boss riser into the loop */
-  if(bar%4===3&&sub>=12&&!menu)
-    tone({f0:[185,155,128,98][sub-12],f1:[120,102,84,62][sub-12],
-      dur:.14,vol:.065,type:'sine',delay:delay,bus:'music'});
-  if(gBoss>.4&&bar%8===7&&sub===0)
-    noiseHit({dur:MUS_STEP*16,type:'bandpass',f0:500,f1:2600,q:2.2,
-      vol:.018*gBoss,atk:MUS_STEP*11,delay:delay,bus:'music'});
 }
 
 /* ---------------- world definition ---------------- */
@@ -25864,7 +26010,7 @@ function drawGrandGround(vx,vy,vx2,vy2){
 
 function buildWorld(){
   rng=mulberry(20261221);propSeq=0;ensureKeys();ensureDC();chunks={};
-  props=[];grass=[];trees=[];lights=[];drops=[];particles=[];floaters=[];enemies=[];BARRIERS=[];
+  props=[];grass=[];trees=[];lights=[];drops=[];particles=[];floaters=[];enemies=[];BARRIERS=[];bloodDecals=[];crows=[];seededRemains={};
   /* haystacks (burst + loot + ambush) */
   [[950,900,0],[1250,1380,1],[1560,960,0],[1040,1560,0],[720,1160,1],[1720,1320,0]].forEach(function(h){
     addProp('hay',h[0],h[1],{hp:3,r:36,ambush:!!h[2]})}); /* r matches the man-height stack drawn in drawProp (~68 wide, ~80 tall vs the ~74-tall player) */
@@ -26589,6 +26735,229 @@ function floater(x,y,text,c,big){
   if(floaters.length>42)floaters.shift();
   floaters.push({x:x,y:y,text:text,c:c||'#fff',color:c||'#fff',t:0,big:!!big});
 }
+/* ================= GORE + CROWS =================
+   Blood decals (splatter, pools, corpses, battlefield remains) and a
+   living crow population (ambient flocks, perched birds at churches /
+   ruins / castle, circling over battlefields, scattering with a caw
+   when approached). Everything gore honours the Gore setting:
+   Off = none, Reduced = smaller/fainter, Full (default) = all of it. */
+var bloodDecals=[],crows=[],crowT=2.5,cawT=0,seededRemains={};
+function goreAmt(){return (typeof goreScale==='function')?goreScale():1}
+function addBlood(x,y,r,kind,type,face){
+  var g=goreAmt();if(!g)return;
+  if(bloodDecals.length>160)bloodDecals.shift();
+  bloodDecals.push({x:x,y:y,r:r*(g<1?.62:1),kind:kind||'pool',type:type||'',
+    face:face||0,seed:Math.random()*10,t:0,
+    life:kind==='corpse'?170:kind==='bones'?240:120});
+}
+function bloodSpray(x,y,dir,n,big){
+  var g=goreAmt();
+  if(!g){burst(x,y,Math.max(4,n*.3|0),['#9aa0a6','#c9ced4'],220,.4,3);return}
+  n=Math.round(n*g);
+  var cap=autoDegrade>=2?160:autoDegrade>0?240:520;
+  for(var i=0;i<n&&particles.length<cap;i++){
+    var a=dir+(Math.random()-.5)*1.5,sp=(big?330:250)*(.3+Math.random());
+    particles.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-90,
+      t:0,life:.45+Math.random()*.55,size:(big?5:3.8)*(.6+Math.random()),
+      c:['#a31616','#d42a22','#6d0d0d','#7f1010'][(Math.random()*4)|0],
+      color:'#a31616',spark:false,grav:520,rot:Math.random()*6.28});
+  }
+  addBlood(x+Math.cos(dir)*(26+Math.random()*36),
+    y+18+Math.sin(dir)*20+Math.random()*14,big?30:17,'splatter');
+}
+function crowCaw(x,y){
+  if(!AC||window.muted||!R||cawT>0)return;
+  var d=Math.sqrt(dist2(x,y,R.px,R.py));if(d>950)return;
+  cawT=.9;
+  var vol=.11*(1-d/1100);
+  [0,.34].forEach(function(off){
+    noiseHit({dur:.24,type:'bandpass',f0:1450,f1:720,q:2.4,vol:vol,delay:off});
+    tone({f0:880,f1:430,dur:.22,vol:vol*.55,type:'sawtooth',delay:off});
+  });
+}
+function spawnCrow(o){if(crows.length<26)crows.push(o)}
+function updateGoreCrows(dt){
+  var i;
+  for(i=bloodDecals.length-1;i>=0;i--){bloodDecals[i].t+=dt;
+    if(bloodDecals[i].t>bloodDecals[i].life)bloodDecals.splice(i,1)}
+  if(!R||dungeon){crows.length=0;return}
+  cawT-=dt;crowT-=dt;
+  var fighting=enemies.some(function(e){return !e.dead&&e.alerted&&
+    dist2(e.x,e.y,R.px,R.py)<520*520});
+  if(crowT<=0){
+    crowT=9+Math.random()*13;
+    var roll=Math.random();
+    if(roll<.42){ /* ambient flock crossing the sky */
+      var dir=Math.random()<.5?-1:1,fx=R.px-dir*(900+Math.random()*300),
+          fy=R.py+(Math.random()*700-350),n=5+(Math.random()*5|0);
+      for(i=0;i<n;i++)spawnCrow({mode:'fly',x:fx-dir*i*46,y:fy+Math.abs(i-(n-1)/2)*30,
+        vx:dir*(150+Math.random()*50),vy:(Math.random()-.5)*26,
+        alt:120+Math.random()*70,seed:Math.random()*10});
+    }else if(roll<.78){ /* perched at church / ruin / castle / arena */
+      var spots=[];
+      HOUSES.forEach(function(h){
+        if((h.church||h.ruined)&&dist2(h.x+h.w/2,h.y,R.px,R.py)<1100*1100)
+          spots.push({x:h.x+40+Math.random()*(h.w-80),y:h.y+26,roof:true});});
+      if(dist2(CASTLE.arena.x,CASTLE.arena.y,R.px,R.py)<1100*1100)
+        spots.push({x:CASTLE.arena.x+(Math.random()-.5)*260,y:CASTLE.arena.y-120,roof:false});
+      if(dist2(430,760,R.px,R.py)<1100*1100)
+        spots.push({x:180+Math.random()*500,y:720,roof:true});
+      var perched=crows.filter(function(c){return c.mode==='perch'}).length;
+      if(spots.length&&perched<7){
+        var sp=spots[(Math.random()*spots.length)|0];
+        spawnCrow({mode:'perch',x:sp.x,y:sp.y,alt:sp.roof?86:0,
+          vx:0,vy:0,seed:Math.random()*10,hopT:2+Math.random()*5});
+        if(Math.random()<.5)crowCaw(sp.x,sp.y);
+      }
+    }else{ /* circling over a battlefield / remains / fresh blood */
+      var cx=null,cy=null;
+      for(i=bloodDecals.length-1;i>=0;i--){
+        if(dist2(bloodDecals[i].x,bloodDecals[i].y,R.px,R.py)<1000*1000){
+          cx=bloodDecals[i].x;cy=bloodDecals[i].y;break}}
+      if(cx===null&&fighting){cx=R.px;cy=R.py}
+      if(cx!==null)for(i=0;i<3;i++)
+        spawnCrow({mode:'circle',cx:cx,cy:cy,x:cx,y:cy,
+          ang:Math.random()*6.28,rad:90+i*46,alt:130+i*26,
+          vx:0,vy:0,seed:Math.random()*10,t:16+Math.random()*14});
+    }
+    /* battlefield remains seeded once at ruined places you visit */
+    if(goreAmt())HOUSES.forEach(function(h){
+      if(!h.ruined||seededRemains[h.name])return;
+      if(dist2(h.x+h.w/2,h.y+h.h/2,R.px,R.py)>1000*1000)return;
+      seededRemains[h.name]=1;
+      for(var ri=0;ri<3;ri++){
+        var rx=h.x+30+Math.random()*(h.w-60),ry=h.y+h.h+26+Math.random()*70;
+        addBlood(rx,ry,34,'pool');
+        addBlood(rx+16,ry+6,26,ri===0?'corpse':'bones',ri===0?'pawn':'',Math.random()*6.28);
+      }
+    });
+  }
+  for(i=crows.length-1;i>=0;i--){var c=crows[i];
+    if(c.mode==='perch'){
+      c.hopT-=dt;
+      if(c.hopT<=0){c.hopT=2.5+Math.random()*5;c.x+=(Math.random()-.5)*36;
+        if(Math.random()<.3)crowCaw(c.x,c.y)}
+      var pd=Math.sqrt(dist2(c.x,c.y,R.px,R.py));
+      if(pd<150||(fighting&&pd<340)){ /* scatter! */
+        c.mode='fly';var away=Math.atan2(c.y-R.py,c.x-R.px);
+        c.vx=Math.cos(away)*230;c.vy=Math.sin(away)*190-40;
+        crowCaw(c.x,c.y);
+        burst(c.x,c.y-c.alt,7,['#15151c','#23232e'],120,.7,3,-30);
+      }
+    }else if(c.mode==='circle'){
+      c.t-=dt;c.ang+=dt*(.55+ (c.seed%1)*.2);
+      c.x=c.cx+Math.cos(c.ang)*c.rad;c.y=c.cy+Math.sin(c.ang)*c.rad*.62;
+      if(c.t<=0){c.mode='fly';c.vx=(Math.random()<.5?-1:1)*190;c.vy=-30}
+    }else{ /* fly */
+      c.x+=c.vx*dt;c.y+=c.vy*dt;
+      c.alt=Math.min(210,c.alt+dt*26);
+      if(dist2(c.x,c.y,R.px,R.py)>1900*1900){crows.splice(i,1);continue}
+    }
+  }
+}
+function drawGoreDecals(vx,vy,vx2,vy2){
+  var g=goreAmt();if(!g)return;
+  var s=cam.scale;
+  bloodDecals.forEach(function(d){
+    if(d.x<vx-90||d.x>vx2+90||d.y<vy-90||d.y>vy2+90)return;
+    var x=w2sX(d.x),y=w2sY(d.y);
+    var fade=clamp(Math.min(d.t*2,(d.life-d.t)/18),0,1)*(.55+.45*g);
+    ctx.globalAlpha=fade;
+    if(d.kind==='bones'){
+      ctx.strokeStyle='rgba(226,218,196,.9)';ctx.lineWidth=Math.max(1.4,2.6*s);
+      ctx.lineCap='round';
+      for(var bi=0;bi<4;bi++){var ba=d.seed+bi*1.7;
+        ctx.beginPath();
+        ctx.moveTo(x+Math.cos(ba)*6*s,y+Math.sin(ba)*3*s);
+        ctx.lineTo(x+Math.cos(ba)*20*s,y+Math.sin(ba)*9*s);ctx.stroke();}
+      ctx.fillStyle='rgba(232,224,202,.95)';
+      ctx.beginPath();ctx.ellipse(x-14*s,y-3*s,7*s,5.6*s,.4,0,6.29);ctx.fill();
+      ctx.fillStyle='rgba(20,16,12,.9)';
+      ctx.beginPath();ctx.arc(x-16*s,y-4*s,1.8*s,0,6.29);
+      ctx.arc(x-11.5*s,y-4*s,1.8*s,0,6.29);ctx.fill();
+    }else{
+      /* pool: layered dark-red ellipses, wet centre */
+      var r=d.r*s;
+      ctx.fillStyle='rgba(74,6,8,.62)';
+      ctx.beginPath();ctx.ellipse(x,y,r,r*.44,d.seed,0,6.29);ctx.fill();
+      ctx.fillStyle='rgba(112,10,12,.72)';
+      ctx.beginPath();ctx.ellipse(x-r*.16,y-r*.06,r*.68,r*.3,d.seed+.7,0,6.29);ctx.fill();
+      ctx.fillStyle='rgba(148,18,18,.66)';
+      ctx.beginPath();ctx.ellipse(x+r*.1,y,r*.4,r*.17,d.seed+1.4,0,6.29);ctx.fill();
+      /* splatter droplets flung around */
+      ctx.fillStyle='rgba(120,12,14,.8)';
+      for(var di=0;di<9;di++){
+        var da=d.seed*3+di*2.39,dd=r*(1.05+((d.seed*7+di*13)%10)/9);
+        ctx.beginPath();
+        ctx.ellipse(x+Math.cos(da)*dd,y+Math.sin(da)*dd*.45,
+          Math.max(1,r*.09),Math.max(.7,r*.045),da,0,6.29);ctx.fill();}
+      if(d.kind==='corpse'){
+        var wolf=d.type==='wolf'||d.type==='boar'||d.type==='rat';
+        ctx.save();ctx.translate(x,y-3*s);ctx.rotate(Math.sin(d.seed)*.5);
+        ctx.fillStyle=wolf?'rgba(52,46,44,.96)':'rgba(38,38,48,.96)';
+        ctx.beginPath();ctx.ellipse(0,0,(wolf?30:24)*s,10*s,0,0,6.29);ctx.fill();
+        ctx.fillStyle='rgba(122,16,16,.85)';
+        ctx.beginPath();ctx.ellipse(4*s,-2*s,13*s,5.4*s,.3,0,6.29);ctx.fill();
+        ctx.fillStyle=wolf?'rgba(66,58,54,.98)':'rgba(216,190,158,.98)';
+        ctx.beginPath();ctx.arc((wolf?34:28)*s,-2*s,(wolf?8:7.4)*s,0,6.29);ctx.fill();
+        if(wolf){ctx.fillStyle='rgba(40,36,34,.98)';
+          ctx.beginPath();ctx.moveTo(38*s,-6*s);ctx.lineTo(48*s,-3*s);
+          ctx.lineTo(38*s,1*s);ctx.closePath();ctx.fill();
+          ctx.strokeStyle='rgba(52,46,44,.96)';ctx.lineWidth=3.4*s;
+          ctx.beginPath();ctx.moveTo(-29*s,0);ctx.lineTo(-44*s,6*s);ctx.stroke();}
+        ctx.strokeStyle=wolf?'rgba(52,46,44,.96)':'rgba(38,38,48,.96)';
+        ctx.lineWidth=4.6*s;ctx.lineCap='round';
+        ctx.beginPath();
+        ctx.moveTo(-8*s,4*s);ctx.lineTo(-20*s,13*s);
+        ctx.moveTo(10*s,5*s);ctx.lineTo(22*s,13*s);
+        if(!wolf){ctx.moveTo(16*s,-3*s);ctx.lineTo(30*s,-11*s)}
+        ctx.stroke();
+        if(!wolf){ctx.strokeStyle='rgba(190,196,205,.9)';ctx.lineWidth=2.2*s;
+          ctx.beginPath();ctx.moveTo(30*s,-11*s);ctx.lineTo(46*s,-18*s);ctx.stroke();}
+        ctx.restore();
+      }
+    }
+    ctx.globalAlpha=1;
+  });
+}
+function drawCrows(){
+  var s=cam.scale;
+  crows.forEach(function(c){
+    var x=w2sX(c.x),gy=w2sY(c.y),y=gy-c.alt*s;
+    if(x<-90||x>VW+90||y<-90||y>VH+90)return;
+    if(c.alt>4){ctx.fillStyle='rgba(8,10,14,.22)';
+      ctx.beginPath();ctx.ellipse(x+16*s,gy+8*s,15*s,4.6*s,0,0,6.29);ctx.fill();}
+    var flying=c.mode!=='perch';
+    var flap=flying?Math.sin(time*11+c.seed*7):0;
+    var dir=c.mode==='circle'?Math.cos(c.ang+1.57):(c.vx<0?-1:1);
+    ctx.save();ctx.translate(x,y);ctx.scale(dir*s,s);
+    ctx.fillStyle='#121218';
+    if(flying){ /* broad flapping wings */
+      ctx.beginPath();
+      ctx.moveTo(0,-2);ctx.quadraticCurveTo(-16,-10-flap*13,-30,-4-flap*17);
+      ctx.quadraticCurveTo(-15,1,0,3);ctx.closePath();ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(2,-2);ctx.quadraticCurveTo(14,-11-flap*12,27,-6-flap*15);
+      ctx.quadraticCurveTo(13,1,2,3);ctx.closePath();ctx.fill();
+    }
+    /* body, tail fan, head + beak */
+    ctx.beginPath();ctx.ellipse(0,0,13,6.4,flying?-.12:-.5,0,6.29);ctx.fill();
+    ctx.beginPath();ctx.moveTo(-11,1);ctx.lineTo(-23,6);ctx.lineTo(-21,-3);
+    ctx.lineTo(-12,-3);ctx.closePath();ctx.fill();
+    var bob=c.mode==='perch'?Math.sin(time*3.2+c.seed*9)*1.6:0;
+    ctx.beginPath();ctx.arc(12,-5+bob,5.4,0,6.29);ctx.fill();
+    ctx.beginPath();ctx.moveTo(16.5,-6+bob);ctx.lineTo(24,-4+bob);
+    ctx.lineTo(16.5,-2.4+bob);ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(70,80,110,.55)'; /* blue-black sheen */
+    ctx.beginPath();ctx.ellipse(-2,-2.6,8,2.6,-.3,0,6.29);ctx.fill();
+    ctx.fillStyle='#e8e4da';
+    ctx.beginPath();ctx.arc(13.6,-6+bob,1.15,0,6.29);ctx.fill();
+    if(c.mode==='perch'){ctx.strokeStyle='#0c0c10';ctx.lineWidth=1.8;
+      ctx.beginPath();ctx.moveTo(-2,5);ctx.lineTo(-2,11);
+      ctx.moveTo(4,5);ctx.lineTo(4,11);ctx.stroke();}
+    ctx.restore();
+  });
+}
 function toast(html,cls){
   var box=$('rpgToast');if(!box)return;
   var d=document.createElement('div');d.className='t'+(cls?' '+cls:'');d.innerHTML=html;
@@ -27218,12 +27587,17 @@ function damageEnemy(e,dmg,crit,riposte,noProc){
   /* GRAPHICS carry the hit (burst, flash, shake). Damage TEXT only for
      crits, ripostes and the killing blow — ordinary hits and DoT ticks
      leave no trail of numbers behind a moving enemy. */
-  burst(e.x,e.y-24,crit?22:14,['#a31616','#d42a22','#6d0d0d'],250,.6,4);
+  bloodSpray(e.x,e.y-24,P.slashDir,crit?34:20,crit);
   if(!noProc&&(crit||riposte||e.hp<=0))
     floater(e.x,e.y-e.r-26,Math.round(dmg)+(crit?' CRIT!':''),crit?'#ffd76a':'#fff',crit||riposte);
   if(e.hp<=0&&!e.dead){
     e.dead=true;hitstop=Math.max(hitstop,.09);shake=Math.max(shake,4);
-    burst(e.x,e.y-20,e.type==='elite'?90:36,['#a31616','#2a2a32','#d42a22'],320,1,5);
+    bloodSpray(e.x,e.y-20,P.slashDir,e.type==='elite'?80:44,true);
+    addBlood(e.x,e.y+8,e.type==='elite'||e.boss?52:38,'pool');
+    addBlood(e.x,e.y+6,30,'corpse',e.type,e.face);
+    if(goreAmt()>=1&&Math.random()<.6) /* crows notice a fresh kill */
+      spawnCrow({mode:'circle',cx:e.x,cy:e.y,x:e.x,y:e.y,ang:Math.random()*6.28,
+        rad:100,alt:140,vx:0,vy:0,seed:Math.random()*10,t:14+Math.random()*10});
     gainXp(e.xp);
     var gold=e.type==='elite'?140+((Math.random()*80)|0):8+((Math.random()*20)|0);
   if(R.cls==='gangster')gold=Math.round(gold*1.5); /* Made Man: +50% gold */
@@ -27372,7 +27746,7 @@ function hurtPlayer(dmg,fromX,fromY){
   if(R.cls==='warrior')dmg*=.82;if(R.cls==='cop')dmg*=.9; /* Bulwark / The Law */
   R.hp-=dmg;P.flash=.25;P.iframes=.45;shake=Math.max(shake,5);
   sfx.hurt();buzz(45);
-  burst(R.px,R.py-28,16,['#a31616','#d42a22'],240,.6,4);
+  bloodSpray(R.px,R.py-28,ang,24,false);addBlood(R.px,R.py+10,24,'pool');
   floater(R.px,R.py-74,'-'+Math.round(dmg),'#ff8a76',true);
   syncHud();
   if(R.hp<=0){
@@ -27689,6 +28063,7 @@ function updateFx(dt){
   if(Math.random()<dt*22)burst(CAMPFIRE.x,CAMPFIRE.y-14,1,['#ffb36b','#ff8a3d'],36,.9,3,-140);
   if(Math.random()<dt*10)burst(2320,438,1,['#ffb36b'],30,.8,3,-120);
   if(Math.random()<dt*10)burst(2480,438,1,['#ffb36b'],30,.8,3,-120);
+  updateGoreCrows(dt);
 }
 var AGGRO_R={wolf:520,boar:380,rat:340,bat:460,spider:300,beetle:360,spitter:470,
   pawn:450,shieldpawn:450,elite:620,captain:560,boss:640};
@@ -28468,6 +28843,7 @@ function render(){
     ctx.stroke();
   }
   drawGrandGround(vx,vy,vx2,vy2);
+  drawGoreDecals(vx,vy,vx2,vy2);
   drawDrops(vx,vy,vx2,vy2);
   drawGrass(vx,vy,vx2,vy2,false);
   /* y-sorted entities — pooled list/items (PC PERF: no per-frame allocation
@@ -28509,6 +28885,7 @@ function render(){
   }
   if(!dungeon){drawOtherNpcs();drawFish(vx,vy,vx2,vy2)}
   drawGrass(vx,vy,vx2,vy2,true);
+  drawCrows();
   /* particles */
   for(i2=0;i2<particles.length;i2++){var p=particles[i2];
     var pa4=clamp(1-p.t/p.life,0,1);
@@ -28569,6 +28946,11 @@ function render(){
   if(vigCanvas)ctx.drawImage(vigCanvas,0,0,VW,VH);
   drawObjectiveArrow();
   drawEliteBar();
+  /* TEXT CRISP: replay every world label/floater/sign on the native-DPR
+     text layer, above lighting/fog/vignette — never through the scaled
+     world canvas. */
+  if(hudCtx){hudCtx.setTransform(1,0,0,1,0,0);
+    hudCtx.clearRect(0,0,hudCv.width,hudCv.height);flushCrispText();}
 }
 function drawGrass(vx,vy,vx2,vy2,front){
   var density=quality==='low'?.55:autoDegrade>=2?.42:autoDegrade>0?.65:1; /* PC PERF: grass is the top CPU cost — thin it before touching colour/contrast */
@@ -33456,7 +33838,16 @@ var MAP_BIOME={core:'#3f5a36',ashen:'#5d4836',drowned:'#33566b',fens:'#3c6038',
   steppes:'#5a6c3c',thorn:'#49602f',emberwaste:'#68462c',boneyards:'#5e5a4e',hollow:'#39445c'};
 function drawRpgMap(cvEl,mode){
   if(!cvEl||!R)return;
-  var g=cvEl.getContext('2d'),W=cvEl.width,H=cvEl.height;
+  var g=cvEl.getContext('2d');
+  /* TEXT CRISP: size the backing store to native device pixels while
+     keeping the 212/660 design coordinate space, so map labels are
+     rasterised once at full resolution instead of upscaled. */
+  var _dw=cvEl._designW||(cvEl._designW=cvEl.width),_dh=cvEl._designH||(cvEl._designH=cvEl.height);
+  var _cssW=cvEl.clientWidth||_dw,_k=Math.max(1,Math.min(3,(_cssW*(window.devicePixelRatio||1))/_dw));
+  var _bw=Math.round(_dw*_k),_bh=Math.round(_dh*_k);
+  if(cvEl.width!==_bw||cvEl.height!==_bh){cvEl.width=_bw;cvEl.height=_bh;}
+  g.setTransform(_k,0,0,_k,0,0);
+  var W=_dw,H=_dh;
   if(dungeon){ /* interior map: the hall, the chest, the exit, you */
     g.clearRect(0,0,W,H);g.fillStyle='#0b1220';g.fillRect(0,0,W,H);
     var dsc=Math.min((W-36)/DUN.w,(H-56)/DUN.h);
@@ -33660,7 +34051,7 @@ function applyHudCfg(){
     if(f&&typeof f.x==='number'&&typeof f.y==='number'){
       el.classList.add('hudFree');
       el.style.left=(f.x*100)+'%';el.style.top=(f.y*100)+'%';
-      el.style.transform=c[k]==='mini'&&k==='quest'?'scale(.86)':c[k]==='mini'&&k==='top'?'scale(.84)':'none';
+      el.style.transform='none'; /* TEXT CRISP: mini HUD shrinks via layout, never transform scale */
     }else{
       el.classList.remove('hudFree');
       el.style.left='';el.style.top='';el.style.transform='';
