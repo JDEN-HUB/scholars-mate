@@ -587,6 +587,41 @@
   body.phone .card .recTag{font-size:12px}
   body.phone .draftCards .card .recTag{font-size:12px}
 
+  /* ===== FULLSCREEN + PINCH ZOOM ===== */
+  .fsRow{display:flex;justify-content:center;margin:10px 0 2px}
+  .fsBtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;
+    padding:10px 24px;border-radius:999px;border:2px solid #e8c15a;cursor:pointer;touch-action:manipulation;
+    background:linear-gradient(180deg,rgba(90,68,22,.96),rgba(58,44,16,.96));color:#ffe9a8;
+    font:800 15px Manrope,system-ui,sans-serif;font-variant:small-caps;letter-spacing:.06em;
+    box-shadow:0 8px 24px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,233,168,.35)}
+  .fsBtn:hover{filter:brightness(1.1)}
+  .fsBtn:active{transform:scale(.98)}
+  .fsIco{width:20px;height:20px;flex:0 0 auto;display:block}
+  .fsIco path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .fsIco .fsExit{display:none}
+  body.isFs .fsIco .fsEnter{display:none}
+  body.isFs .fsIco .fsExit{display:block}
+  body.phone .fsBtn{min-height:56px;width:min(440px,100%);font-size:15px}
+  body.phone .fsPauseRow{margin-top:10px}
+  body.phone .fsPauseRow .fsBtn{width:100%}
+  /* small HUD toggle: left of Pause, translucent, inside the top band.
+     Tracker + hero chips shrink their clear zone to match (drawHUDPhone). */
+  #btnFs{display:none}
+  body.phone #btnFs{display:block;position:absolute;pointer-events:auto;width:44px;height:44px;min-height:44px;
+    top:calc(2px + var(--safeT));right:calc(52px + var(--safeR));border-radius:50%;padding:11px;z-index:12;
+    border:1.5px solid rgba(247,236,208,.45);background:rgba(16,22,14,.34);color:#f7ecd0;
+    touch-action:none;transition:opacity .3s;cursor:pointer}
+  body.phone #btnFs .fsIco{width:100%;height:100%}
+  body.phone #btnFs:active{background:rgba(232,193,90,.6)}
+  body.phone.combatChrome #btnFs,body.phone.idleChrome #btnFs{opacity:.38}
+  body.phone.landscape.building #btnFs{right:calc(var(--trayW) + 60px + var(--safeR))}
+  #fsToast{position:fixed;left:50%;transform:translateX(-50%);pointer-events:none;
+    bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:80;
+    width:min(430px,calc(100vw - 24px));background:rgba(10,14,8,.96);border:1.5px solid #e8c15a;
+    color:#f7ecd0;border-radius:14px;padding:12px 16px;font-size:14px;line-height:1.45;text-align:center;
+    box-shadow:0 18px 50px rgba(0,0,0,.7)}
+  #fsToast.hidden{display:none!important}
+
 </style>
 </head>
 <body>
@@ -653,13 +688,16 @@
   </div>
   <button class="tbtn" id="btnRecall" aria-label="Recall to fountain"><span class="tLab">Recall</span></button>
   <button id="btnPause" aria-label="Pause"><span class="pauseBars"><i></i><i></i></span></button>
+  <button id="btnFs" type="button" aria-label="Toggle fullscreen" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
 </div>
+<div id="fsToast" class="hidden" role="status" aria-live="polite"></div>
 
 <div class="overlay" id="menu">
   <div class="panel">
     <h1>Scholar's Mate</h1>
     <p class="sub">A chess kingdom hack-and-slash</p>
-    <p class="buildVer"><span id="buildVer">v2026.12.20-queenvoice</span><button class="qbtn" id="menuTestBtn" type="button">&#9654; Test sound</button></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.20-fullscreen</span><button class="qbtn" id="menuTestBtn" type="button">&#9654; Test sound</button></p>
+    <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <p class="story">You are White's champion — but not alone. Your <b>three hero companions</b> fight beside you with the same piece-pattern brains as the enemy, and <b>creep waves march three lanes</b> between the castles, clashing under <b>towers, barracks, shrines and gates</b> that both teams attack and defend. Black fields far more pieces than you; your team holds the lanes, <i>you</i> tip them. Capture districts for buffs, destroy his barracks, and bring down <b>both guard towers and the Black Queen</b> to break the King's shield and gate — then checkmate the King — and don't let your own castle fall.</p>
     <details class="acc" id="idAcc"><summary>Name &amp; world seed</summary>
     <div class="idrow">
@@ -702,7 +740,7 @@
     </details>
     <p id="rotateHint">↻ Landscape gives you the widest view of the board.<button id="rotateOk">Got it</button></p>
     <details class="acc" id="howAcc"><summary>How to play</summary>
-    <p id="touchHow"><b>Left thumb</b> moves (joystick appears where it lands) · <b>Slash</b> hold to attack — you auto-face the nearest enemy · <b>Dash</b> has 2 charges — the middle of the dash is invincible (En Passant), the tail can be hit; <b>CHECK</b> docks above Slash when the ultimate is ready · <b>Orders</b> opens Team stance (Follow / Push / Defend), Ping (then tap the board), Build, and Recall (channels home) · tap the <b>minimap</b>, the <b>Bishop</b>, or <b>Chat</b> (type orders like “push mid”) for more. In <b>Build</b>, drag anywhere on the board — the ghost floats above your thumb — then Confirm. Resources ride the objective tracker; the objective tracker (top-left) always shows what to do next, the King-shield checklist, and an arrow to the target — tap it for detail. Tap <b>Chat</b> to type orders to the Bishop and he commands your heroes. The board sits in a <b>4× outer kingdom</b>: cobbled <b>King's Roads</b> run 35% faster, <b>wayshrines</b> carry you around the ring (stand at one, Orders → <b>Recall</b>), and tapping the expanded <b>minimap</b> flips Kingdom/Board views. Name + world seed live on the menu.</p>
+    <p id="touchHow"><b>Left thumb</b> moves (joystick appears where it lands) · <b>Slash</b> hold to attack — you auto-face the nearest enemy · <b>Dash</b> has 2 charges — the middle of the dash is invincible (En Passant), the tail can be hit; <b>CHECK</b> docks above Slash when the ultimate is ready · <b>Orders</b> opens Team stance (Follow / Push / Defend), Ping (then tap the board), Build, and Recall (channels home) · tap the <b>minimap</b>, the <b>Bishop</b>, or <b>Chat</b> (type orders like “push mid”) for more. In <b>Build</b>, drag anywhere on the board — the ghost floats above your thumb — then Confirm. Resources ride the objective tracker; the objective tracker (top-left) always shows what to do next, the King-shield checklist, and an arrow to the target — tap it for detail. Tap <b>Chat</b> to type orders to the Bishop and he commands your heroes. The board sits in a <b>4× outer kingdom</b>: cobbled <b>King's Roads</b> run 35% faster, <b>wayshrines</b> carry you around the ring (stand at one, Orders → <b>Recall</b>), and tapping the expanded <b>minimap</b> flips Kingdom/Board views. <b>Pinch</b> two fingers on the empty board to zoom — your joystick, Slash and build ghost keep working through it · tap <b>Fullscreen</b> (menu, pause, or the corners button beside Pause) to take the whole screen. Name + world seed live on the menu.</p>
     </details>
     <p class="how"><b>Move</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> &nbsp; <b>Aim</b> mouse &nbsp; <b>Slash</b> hold left mouse &nbsp; <b>Dash</b> <kbd>Space</kbd> (2 charges, i-frames mid-dash) &nbsp; <b>CHECK ult</b> <kbd>V</kbd> &nbsp; <b>Recall</b> <kbd>T</kbd> &nbsp; <b>Abilities</b> <kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd><kbd>F</kbd> &nbsp; <b>Team stance</b> <kbd>C</kbd> (Follow / Push / Defend) &nbsp; <b>Build</b> <kbd>B</kbd> (walls drag in a line, right-click structures for orders) &nbsp; <b>Emergency barricade</b> <kbd>X</kbd> &nbsp; <b>Ping team</b> <kbd>Alt</kbd>+click &nbsp; <b>Pause</b> <kbd>P</kbd> &nbsp; <b>Mute</b> <kbd>M</kbd> &nbsp; <b>Bishop</b> <kbd>Shift</kbd>+<kbd>B</kbd> &nbsp; <b>Graphics</b> <kbd>G</kbd><br>
     Every black piece fights the way it moves: knights leap in an <b>L</b>, bishops snipe on <b>diagonals</b>, rooks charge down <b>ranks and files</b>. Watch the telegraphs, dash through the gaps, and don't get surrounded. Towers shred heroes who dive without creeps — push with your wave. <b>Defense:</b> Marble/Timber/Tribute fund walls, chess-geometry towers and traps on claimed ground; carts deliver income and raiders hunt them. Black answers with a Siege Director — Probe at 5:30, Siege at 9:00, Night Assault at 13:00, forecast 75s ahead. Turtling starves. If you fall, you respawn at the White fountain; if the White Castle falls, the run is over. On touch: left thumb moves, buttons slash and dash. <b>The kingdom:</b> the 8×8 board sits inside a 4× outer ring — ring districts, keeps and elite dens wait beyond the gold rim. <b>King's Roads</b> (the cobbled grid) carry you 35% faster; <b>wayshrines</b> channel you around the ring with <kbd>T</kbd>. <kbd>N</kbd> flips the minimap between Kingdom and Board. Your <b>name</b> and <b>world seed</b> are set on the menu — same seed, same kingdom, ready to share.</p>
@@ -727,6 +765,7 @@
       <button class="big" id="resumeBtn">Resume</button>
       <button class="ghost" id="quitBtn">Abandon Run</button>
     </div>
+    <div class="row fsPauseRow"><button class="fsBtn" id="pauseFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div class="qrow"><span>Graphics</span>
       <button class="qbtn qsel" data-q="high">High · shaders</button>
       <button class="qbtn qsel" data-q="medium">Medium</button>
@@ -776,7 +815,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.20-queenvoice</p>
+    <p class="buildVer" id="pauseVer">v2026.12.20-fullscreen</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -840,6 +879,7 @@ var glCv=document.getElementById('gl');
 var VW=0,VH=0,DPR=1;
 /* ---- phone mode: short edge <=560px catches portrait AND landscape phones ---- */
 var PHONE=false,LANDSCAPE=false,viewZoom=1,zoomTarget=1,hudScaleSet=1,hudScale=1;
+var pinchOff={x:0,y:0}; /* pinch midpoint anchor offset, decays back to the champion */
 var hapticsOn=true,hiContrast=false,fps30Lock=false,lastDamageT=-99,lastAlertHaptic=-99,lastSlashHaptic=0;
 /* Cycle 3 presentation state: gore defaults FULL (menu/pause setting), tilt-shift DOF,
    hit-stop / slow-mo / trauma shake, CA + desat spikes for CHECK, boss name cards. */
@@ -1404,7 +1444,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.20-queenvoice';
+var BUILD_VER='v2026.12.20-fullscreen';
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -2579,7 +2619,7 @@ function newRun(cls){
   riverRedSaid=false;riverDeaths=0;fallsSaid=false;bossCard=null;bossQueue=[];hitStopT=0;slowMoT=0;trauma=0;caSpike=0;desatPulse=0;
   FALLS.forEach(function(f){f.pinkT=0;});
   resetMoba();
-  _phaseSeen=0;_lastObjId='';_objCacheT=0;
+  _phaseSeen=0;_lastObjId='';_objCacheT=0;pinchOff.x=0;pinchOff.y=0;
   if(typeof TUT!=='undefined'){TUT.active=false;TUT.objective=null;TUT.marker=null;TUT.pawns=[];TUT.knight=null;}
   cam.x=P.x;cam.y=P.y;cam.shake=0;
 }
@@ -5608,18 +5648,25 @@ function update(dt){
       if((e.type==='queen'||e.type==='king')&&e.alert&&d<900)bossNear=true;});
     var base=fovBaseZoom(); /* phone Wide = 0.60 portrait, ~600 world px across at 360 wide */
     var want=bossNear?base*.92:(near>=6||teles>=2)?base*.95:base;
-    if(want<zoomTarget||runTime-(window._zoomHoldT||0)>2){zoomTarget=want;window._zoomHoldT=runTime;}
-    if(teles>0)zoomTarget=Math.min(zoomTarget,viewZoom); /* hold wide while danger is drawn */
-    viewZoom=lerp(viewZoom,zoomTarget,1-Math.pow(.002,dt));
+    if(!(typeof _pinch!=='undefined'&&_pinch.active)){ /* pinch owns zoom: fingers scale 1:1, no hold delay */
+      if(want<zoomTarget||runTime-(window._zoomHoldT||0)>2){zoomTarget=want;window._zoomHoldT=runTime;}
+      if(teles>0)zoomTarget=Math.min(zoomTarget,viewZoom); /* hold wide while danger is drawn */
+      viewZoom=lerp(viewZoom,zoomTarget,1-Math.pow(.002,dt));
+    }
     var spd=Math.sqrt(P.vx*P.vx+P.vy*P.vy);
     if(spd>40){var look=Math.min(70,Math.min(VW,VH)*.10)/viewZoom;
       camTx+=P.vx/spd*look*Math.min(1,spd/200);camTy+=P.vy/spd*look*Math.min(1,spd/200);}
     camTy+=(LANDSCAPE?-.02:.04)*VH/viewZoom; /* anchor offset */
-  }else{viewZoom=lerp(viewZoom,fovBaseZoom(),1-Math.pow(.002,dt));
+  }else{if(!(typeof _pinch!=='undefined'&&_pinch.active))viewZoom=lerp(viewZoom,fovBaseZoom(),1-Math.pow(.002,dt));
     if(!P.dead&&state==='playing'){ /* subtle aim lookahead, damped */
       camTx+=clamp((mouse.x-VW/2)*.055,-64,64);
       camTy+=clamp((mouse.y-VH/2)*.045,-48,48);
     }}
+  if(!(typeof _pinch!=='undefined'&&_pinch.active)){ /* anchor eases back to the champion after a pinch */
+    var _pd=Math.pow(.02,dt);pinchOff.x*=_pd;pinchOff.y*=_pd;
+    if(Math.abs(pinchOff.x)<.5)pinchOff.x=0;if(Math.abs(pinchOff.y)<.5)pinchOff.y=0;
+  }
+  camTx+=pinchOff.x;camTy+=pinchOff.y;
   cam.x=lerp(cam.x,camTx,1-Math.pow(.002,dt));
   cam.y=lerp(cam.y,camTy,1-Math.pow(.002,dt));
   cam.shake=Math.max(0,cam.shake-dt*26);
@@ -8134,7 +8181,7 @@ function drawHUDPhone(){
   ctx.font='bold 12px Manrope,system-ui,sans-serif';ctx.fillStyle='#ffe9a8';
   var goldX=hpX+hpW+34;
   ctx.fillText(goldTxt,goldX,barY+barH/2+4);
-  var chipStartX=Math.max(sf.l+198,goldX+ctx.measureText(goldTxt).width+14);
+  var chipStartX=Math.max(sf.l+184,goldX+ctx.measureText(goldTxt).width+14);
   ctx.globalAlpha=1;ctx.shadowBlur=0;
   /* --- hero chips --- */
   hudHits.chips=[];
@@ -8142,7 +8189,7 @@ function drawHUDPhone(){
   var chipR=12,chipY=barY+barH/2;
   heroes.forEach(function(h,i){
     var cx=chipStartX+i*(chipR*2+5),cy=chipY;
-    if(cx+chipR>VW-sf.r-56)return; /* pause zone stays clear */
+    if(cx+chipR>VW-sf.r-100)return; /* fullscreen + pause zone stays clear */
     hudHits.chips.push({x:cx-24,y:cy-24,w:48,h:48,cx:cx,hero:h});
     ctx.globalAlpha=(h.dead||h.hp<h.maxHp*.35)?1:.55+.45*hudFade;
     ctx.fillStyle=h.dead?'rgba(70,20,20,.8)':'rgba(12,17,10,.72)';
@@ -8173,7 +8220,7 @@ function drawHUDPhone(){
   /* --- objective tracker: NOW + shield checklist + arrow/distance, always visible --- */
   var obj=objectiveNow();
   var trH=land?40:42,trX=sf.l+8,trY=barY+barH+4;
-  var trW=land?Math.min(312,VW-160):VW-trX-72-sf.r;
+  var trW=land?Math.min(312,VW-160):VW-trX-104-sf.r; /* portrait: clear of fullscreen toggle + minimap */
   hudHits.pill={x:trX,y:trY-3,w:trW,h:48}; /* 48px tap floor, 42px visual */
   hudHits.bishop={x:trX,y:trY-3,w:48,h:48};
   var urgent=obj.urgency==='urgent';
@@ -12786,12 +12833,14 @@ function joyDraw(dx,dy,d){
 }
 function joyStart(ev,el){
   joy.active=true;joy.id=ev.pointerId;joy.ox=ev.clientX;joy.oy=ev.clientY;joy.dx=0;joy.dy=0;
+  joy.px=ev.clientX;joy.py=ev.clientY;
   if(el){try{el.setPointerCapture(ev.pointerId);}catch(e){}}
   stickEl.style.display='block';
   joyDraw(0,0,0);
   if(ghostEl)ghostEl.style.opacity='0';
 }
 function joyMove(ev){
+  joy.px=ev.clientX;joy.py=ev.clientY;
   var dx=ev.clientX-joy.ox,dy=ev.clientY-joy.oy,d=Math.sqrt(dx*dx+dy*dy);
   if(d>60){ /* base follows the thumb so direction never saturates */
     joy.ox=clamp(joy.ox+dx/d*(d-60),24,Math.max(24,VW-24));
@@ -12816,22 +12865,28 @@ function joyEnd(){
     if(state==='playing')document.getElementById('touchUI').classList.remove('hidden');
     if(state!=='playing')return;
     if(ping.arming){
+      ev._smRole='ping'; /* a ping tap is never a pinch finger */
       var w=screenToWorld(ev.clientX,ev.clientY);
       setPing(clamp(w.x,60,WORLD-60),clamp(w.y,60,WORLD-60));buzz(15);
       if(pingArmTimer)clearTimeout(pingArmTimer);
       return;
     }
-    if(PHONE&&hudTap(ev.clientX,ev.clientY))return;
+    if(PHONE&&hudTap(ev.clientX,ev.clientY)){ev._smRole='hud';return;}
     if(DEF&&DEF.buildMode){ /* dedicated build: drag anywhere above the tray */
+      if(DEF.ghostTouch&&DEF.ghostTouch.id!==ev.pointerId){
+        ev._smRole='empty';return; /* second finger never hijacks the ghost: pinch candidate */
+      }
       if(defPointerDown(ev.clientX,ev.clientY,0,true)){
-        if(DEF.ghostTouch){DEF.ghostTouch.id=ev.pointerId;
+        if(DEF.ghostTouch){DEF.ghostTouch.id=ev.pointerId;ev._smRole='ghost';
           try{el.setPointerCapture(ev.pointerId);}catch(e){} /* release over tray still lands */}
+        else ev._smRole='other'; /* radial opened: finger is spent */
         return;
       }
-      return;
+      ev._smRole='other';return;
     }
     var joyZone=MIRROR?ev.clientX>VW*.55:ev.clientX<VW*.45;
-    if(joyZone&&ev.clientY>VH*.38&&!joy.active)joyStart(ev,el);
+    if(joyZone&&ev.clientY>VH*.38&&!joy.active){joyStart(ev,el);ev._smRole='joy';}
+    else ev._smRole='empty'; /* empty battlefield: pinch candidate, nothing else claims it */
   },{passive:false});
   el.addEventListener('pointermove',function(ev){
     if(ev.pointerType==='mouse')return;
@@ -12849,39 +12904,125 @@ function joyEnd(){
     });
   });
 });
-/* pinch zoom on empty battlefield + desktop wheel zoom */
-var _pinch={pts:{},d0:0,z0:1,active:false};
+/* ================= PINCH ZOOM =================
+   Two fingers on the empty battlefield scale the camera 1:1 with finger
+   distance, anchored on the pinch midpoint. The pair is either two empty
+   fingers, or the joystick / build-ghost thumb plus one empty finger — in
+   every case the joystick keeps steering, held Slash keeps swinging (it is
+   a DOM button, never a pinch finger) and the build ghost keeps its cell.
+   HUD taps (minimap / tracker / chips / DOM buttons) and ping taps are
+   never pinch fingers. A candidate pair only starts zooming once the
+   fingers clearly pinch (distance change, plus the empty finger actually
+   moving when paired with the joystick/ghost), and the baseline is taken
+   at that moment, so activation never jumps. Empty fingers are captured
+   to the canvas: sliding one over Slash/Orders cannot fire them, and when
+   one pinch finger lifts the remaining finger is spent — it cannot spawn
+   a joystick or an attack; it can only re-grip with a fresh finger.
+   Limits match the pause slider / wheel / keys: customZoom 0.82–1.22. */
+var _pinch={pts:{},pair:null,active:false,d0:0,dStart:0,z0:1,ratio:1,prevMid:null,consumed:{}};
+function pinchDist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+function pinchMid(a,b){return {x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
+function pinchFormPair(aId,bId){
+  aId=+aId;bId=+bId;
+  var a=_pinch.pts[aId],b=_pinch.pts[bId];if(!a||!b)return;
+  _pinch.pair=[aId,bId];_pinch.active=false;
+  _pinch.dStart=Math.max(20,pinchDist(a,b));
+  a.sx=a.x;a.sy=a.y;b.sx=b.x;b.sy=b.y; /* re-grip baseline: no jump */
+  _pinch.consumed[aId]=true;_pinch.consumed[bId]=true;
+}
+function pinchEndPair(save){
+  if(!_pinch.pair)return;
+  var wasActive=_pinch.active;
+  _pinch.pair=null;_pinch.active=false;_pinch.prevMid=null;
+  /* joystick/ghost entries were only borrowed for the pair; an empty
+     finger still down stays registered so it can re-grip, nothing more */
+  Object.keys(_pinch.pts).forEach(function(id){
+    if(_pinch.pts[id].role!=='empty')delete _pinch.pts[id];});
+  if(wasActive&&save){saveSettings();syncSettingsUI();
+    if(typeof runTime!=='undefined')window._zoomHoldT=runTime;}
+}
+function pinchReset(save){pinchEndPair(save);_pinch.pts={};_pinch.consumed={};}
+function pinchPointerEnd(id){
+  var inPair=_pinch.pair&&(_pinch.pair[0]===id||_pinch.pair[1]===id);
+  delete _pinch.pts[id];delete _pinch.consumed[id];
+  if(inPair)pinchEndPair(true); /* remaining finger: spent, no joystick/attack spawn */
+}
+function pinchTryForm(newId){
+  if(_pinch.pair)return;
+  var np=_pinch.pts[newId];if(!np)return;
+  if(np.role==='empty'){
+    if(joy.active&&joy.id!==newId&&joy.id!=null){
+      _pinch.pts[joy.id]={x:joy.px!=null?joy.px:joy.ox,y:joy.py!=null?joy.py:joy.oy,role:'joy'};
+      pinchFormPair(joy.id,newId);return;
+    }
+    if(DEF&&DEF.ghostTouch&&DEF.ghostTouch.id!==newId&&DEF.ghostTouch.id!=null){
+      _pinch.pts[DEF.ghostTouch.id]={x:DEF.ghostTouch.sx,y:DEF.ghostTouch.sy,role:'ghost'};
+      pinchFormPair(DEF.ghostTouch.id,newId);return;
+    }
+  }
+  var ids=Object.keys(_pinch.pts);
+  for(var i=0;i<ids.length;i++){
+    if(ids[i]!==String(newId)&&_pinch.pts[ids[i]].role==='empty'){
+      pinchFormPair(ids[i],newId);return;
+    }
+  }
+}
+function pinchMove(ev){
+  var pt=_pinch.pts[ev.pointerId];if(!pt)return;
+  pt.x=ev.clientX;pt.y=ev.clientY;
+  if(!_pinch.pair||(_pinch.pair[0]!==ev.pointerId&&_pinch.pair[1]!==ev.pointerId))return;
+  if(state!=='playing'){pinchReset(true);return;}
+  var a=_pinch.pts[_pinch.pair[0]],b=_pinch.pts[_pinch.pair[1]];
+  if(!a||!b){pinchEndPair(true);return;}
+  var d=Math.max(20,pinchDist(a,b)),mid=pinchMid(a,b);
+  if(!_pinch.active){
+    var emptyPt=a.role==='empty'?a:(b.role==='empty'?b:null);
+    var anchored=a.role!=='empty'||b.role!=='empty';
+    var emptyMoved=emptyPt?Math.hypot(emptyPt.x-emptyPt.sx,emptyPt.y-emptyPt.sy):0;
+    var clearPinch=anchored?(emptyMoved>14&&Math.abs(d-_pinch.dStart)>10)
+                           :Math.abs(d-_pinch.dStart)>16;
+    if(!clearPinch)return; /* steering / resting thumbs never zoom by accident */
+    _pinch.active=true;_pinch.d0=d;_pinch.z0=customZoom;_pinch.prevMid=mid;
+    var base=fovBaseZoom();
+    _pinch.ratio=base>0?clamp(viewZoom/base,.85,1.05):1; /* keep crowd zoom-out factor */
+    buzz(8);
+    return; /* baseline frame: zoom starts from exactly here */
+  }
+  var oldView=viewZoom;
+  customZoom=clamp(_pinch.z0*(d/_pinch.d0),.82,1.22);
+  var newView=fovBaseZoom()*_pinch.ratio;
+  viewZoom=newView;zoomTarget=newView; /* fingers own the scale: no lerp lag */
+  /* anchor: the world point under the midpoint stays under the midpoint,
+     and midpoint travel pans with the fingers */
+  pinchOff.x+=(mid.x-VW/2)*(1/oldView-1/newView)-(mid.x-_pinch.prevMid.x)/newView;
+  pinchOff.y+=(mid.y-VH/2)*(1/oldView-1/newView)-(mid.y-_pinch.prevMid.y)/newView;
+  pinchOff.x=clamp(pinchOff.x,-360,360);pinchOff.y=clamp(pinchOff.y,-360,360);
+  _pinch.prevMid=mid;
+}
 [cv,glCv].forEach(function(el){
   el.addEventListener('pointerdown',function(ev){
     if(ev.pointerType!=='touch'||state!=='playing')return;
-    if(joy.active&&ev.pointerId===joy.id)return; /* joystick thumb is never a pinch finger */
-    if(DEF&&DEF.ghostTouch&&ev.pointerId===DEF.ghostTouch.id)return;
-    if(PHONE&&hudHitAt(ev.clientX,ev.clientY))return; /* HUD taps are never pinch fingers */
-    _pinch.pts[ev.pointerId]={x:ev.clientX,y:ev.clientY};
-    var ids=Object.keys(_pinch.pts);
-    if(ids.length===2){
-      var a=_pinch.pts[ids[0]],b=_pinch.pts[ids[1]];
-      _pinch.d0=Math.max(20,Math.hypot(a.x-b.x,a.y-b.y));
-      _pinch.z0=customZoom;_pinch.active=true;
-      /* joystick and held Slash keep running through the pinch */
+    var role=ev._smRole;
+    if(role==='empty'){
+      if(PHONE&&hudHitAt(ev.clientX,ev.clientY))return; /* HUD geometry excluded */
+      if(ev.clientY<(window._safe?window._safe.t:0)+48)return; /* top HUD band excluded */
+      _pinch.pts[ev.pointerId]={x:ev.clientX,y:ev.clientY,role:'empty',sx:ev.clientX,sy:ev.clientY};
+      try{el.setPointerCapture(ev.pointerId);}catch(e){} /* slide-over can never fire a button */
+      if(_pinch.pair)_pinch.consumed[ev.pointerId]=true; /* extra finger: spent until lift */
+      else pinchTryForm(ev.pointerId);
+    }else if(role==='joy'||role==='ghost'){
+      _pinch.pts[ev.pointerId]={x:ev.clientX,y:ev.clientY,role:role,sx:ev.clientX,sy:ev.clientY};
+      if(!_pinch.pair)pinchTryForm(ev.pointerId); /* resting empty finger + new thumb */
+      else if(_pinch.pair[0]!==ev.pointerId&&_pinch.pair[1]!==ev.pointerId)
+        delete _pinch.pts[ev.pointerId]; /* pair already formed: thumb works solo */
     }
+    /* 'hud' / 'ping' / 'other' fingers are never pinch fingers */
   });
   el.addEventListener('pointermove',function(ev){
-    if(!_pinch.pts[ev.pointerId])return;
-    _pinch.pts[ev.pointerId]={x:ev.clientX,y:ev.clientY};
-    if(!_pinch.active)return;
-    var ids=Object.keys(_pinch.pts);if(ids.length<2)return;
-    var a=_pinch.pts[ids[0]],b=_pinch.pts[ids[1]];
-    var d=Math.max(20,Math.hypot(a.x-b.x,a.y-b.y));
-    customZoom=clamp(_pinch.z0*(d/_pinch.d0),.82,1.22);
-  });
+    if(ev.pointerType==='touch')pinchMove(ev);
+  },{passive:true});
   ['pointerup','pointercancel'].forEach(function(t){
-    el.addEventListener(t,function(ev){
-      delete _pinch.pts[ev.pointerId];
-      if(_pinch.active&&Object.keys(_pinch.pts).length<2){
-        _pinch.active=false;saveSettings();syncSettingsUI();
-      }
-    });
+    el.addEventListener(t,function(ev){pinchPointerEnd(ev.pointerId);});
   });
   el.addEventListener('wheel',function(ev){
     if(state!=='playing')return;
@@ -12897,14 +13038,122 @@ var _pinch={pts:{},d0:0,z0:1,active:false};
       else{DEF.ghostTouch=null;DEF.wallDrag=null;defSyncUI();}
     }
     if(joy.active&&ev.pointerId===joy.id)joyEnd();
-    if(_pinch.pts[ev.pointerId]){
-      delete _pinch.pts[ev.pointerId];
-      if(_pinch.active&&Object.keys(_pinch.pts).length<2){
-        _pinch.active=false;saveSettings();syncSettingsUI();}
-    }
+    pinchPointerEnd(ev.pointerId);
   });
 });
-window.addEventListener('blur',function(){_pinch.pts={};_pinch.active=false;});
+window.addEventListener('blur',function(){pinchReset(true);});
+
+/* ================= FULLSCREEN =================
+   Menu + pause carry a prominent button, the phone HUD a small toggle
+   beside Pause. Entering requests fullscreen on the document element and
+   tries to lock landscape (phones); leaving unlocks. Where the browser
+   has no element fullscreen (iPhone Safari) or blocks it (embedded
+   frame), a toast explains the Add to Home Screen route instead. */
+var _fsWantLock=false,_fsToastTimer=null;
+function fsElement(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
+function fsStandalone(){
+  try{return !!(navigator.standalone||
+    (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches));}
+  catch(e){return false;}
+}
+function fsSupported(){
+  var el=document.documentElement;
+  return !!((el.requestFullscreen||el.webkitRequestFullscreen)&&
+    document.fullscreenEnabled!==false&&document.webkitFullscreenEnabled!==false);
+}
+function fsToast(msg){
+  var t=document.getElementById('fsToast');if(!t)return;
+  t.textContent=msg;t.classList.remove('hidden');
+  if(_fsToastTimer)clearTimeout(_fsToastTimer);
+  _fsToastTimer=setTimeout(function(){t.classList.add('hidden');},5200);
+}
+function syncFsUI(){
+  var on=!!fsElement(),alone=fsStandalone()&&!on;
+  document.body.classList.toggle('isFs',on||alone);
+  var lab=alone?'Full screen — whole display ✓':on?'Exit fullscreen':'Fullscreen — take the whole screen';
+  ['menuFsBtn','pauseFsBtn'].forEach(function(id){
+    var b=document.getElementById(id);if(!b)return;
+    var l=b.querySelector('.fsLab');if(l)l.textContent=lab;
+    b.setAttribute('aria-pressed',(on||alone)?'true':'false');
+  });
+  var hb=document.getElementById('btnFs');
+  if(hb){hb.setAttribute('aria-pressed',(on||alone)?'true':'false');
+    hb.setAttribute('aria-label',on?'Exit fullscreen':'Toggle fullscreen');}
+}
+function fsLockLandscape(){
+  try{
+    if(screen.orientation&&screen.orientation.lock){
+      var pr=screen.orientation.lock('landscape');
+      if(pr&&pr.catch)pr.catch(function(){}); /* unsupported / not allowed: play on */
+    }
+  }catch(e){}
+}
+function fsUnlockOrientation(){
+  try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
+}
+function toggleFullscreen(){
+  audio();buzz(10);
+  if(fsStandalone()&&!fsElement()){
+    fsToast('Already running full-screen from your home screen — the whole display is yours.');
+    return;
+  }
+  if(fsElement()){
+    _fsWantLock=false;
+    try{
+      var ex=document.exitFullscreen||document.webkitExitFullscreen;
+      if(ex){var pr=ex.call(document);if(pr&&pr.catch)pr.catch(function(){});}
+    }catch(e){}
+    fsUnlockOrientation();
+    return;
+  }
+  if(!fsSupported()){
+    var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||
+      (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    fsToast(ios
+      ?'This browser will not hand over the whole screen. Tap Share → Add to Home Screen, then open Scholar\u2019s Mate from your home screen for true fullscreen.'
+      :'This browser will not hand over the whole screen here. Open the game in its own browser tab, or Add to Home Screen, for true fullscreen.');
+    return;
+  }
+  _fsWantLock=PHONE||!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
+  try{
+    var el=document.documentElement;
+    var req=el.requestFullscreen||el.webkitRequestFullscreen;
+    var pr2=req.call(el);
+    if(pr2&&pr2.then){
+      pr2.then(function(){if(_fsWantLock){fsLockLandscape();_fsWantLock=false;}})
+         .catch(function(){
+           _fsWantLock=false;
+           fsToast('Fullscreen was blocked here. Open the game in its own browser tab, or Add to Home Screen, to take the whole display.');
+         });
+    }
+    /* webkit-prefixed path returns no promise: fullscreenchange locks */
+  }catch(e){
+    _fsWantLock=false;
+    fsToast('Fullscreen was blocked here. Open the game in its own browser tab, or Add to Home Screen, to take the whole display.');
+  }
+}
+['menuFsBtn','pauseFsBtn','btnFs'].forEach(function(id){
+  var b=document.getElementById(id);
+  if(b)b.addEventListener('click',toggleFullscreen);
+});
+function onFullscreenChange(){
+  var on=!!fsElement();
+  if(on&&_fsWantLock){fsLockLandscape();_fsWantLock=false;}
+  if(!on){_fsWantLock=false;fsUnlockOrientation();}
+  syncFsUI();
+  /* geometry + zoom recalc for the new viewport (chrome animates, so
+     re-measure a few times); stale fingers never jump the camera */
+  pinchReset(true);
+  if(typeof joy!=='undefined'&&joy.active)joyEnd();
+  touchAtk=false;
+  document.querySelectorAll('.tbtn.pressed').forEach(function(el){el.classList.remove('pressed');});
+  window._zoomHoldT=0; /* crowd/dynamic zoom re-derives for the new aspect */
+  resize();
+  setTimeout(resize,80);setTimeout(resize,320);
+}
+document.addEventListener('fullscreenchange',onFullscreenChange);
+document.addEventListener('webkitfullscreenchange',onFullscreenChange);
+syncFsUI();
 /* gesture kill: no browser pinch-zoom, pull-refresh or scroll fighting the game */
 document.addEventListener('gesturestart',function(ev){ev.preventDefault();});
 document.addEventListener('touchmove',function(ev){
@@ -13725,6 +13974,7 @@ function frame(now){
         'display:block;position:fixed;z-index:16;left:12px;top:auto;bottom:300px;min-height:42px;padding:5px 13px;border-radius:999px;border:1.5px solid #ffd76a;background:rgba(74,56,8,.94);color:#ffe9a8;font-weight:800;font-size:13px';}}
   var _ts=document.getElementById('tutSkip');
   if(_ts)_ts.classList.toggle('hidden',!(state==='playing'&&TUT.active));
+  if(state!=='playing'&&typeof _pinch!=='undefined'&&(_pinch.pair||Object.keys(_pinch.pts).length))pinchReset(true);
   if(state!=='playing'){ /* chrome never bleeds through menu/pause/draft/end */
     var _cb2=document.getElementById('chatBtn');if(_cb2)_cb2.classList.add('hidden');
     if(typeof chatOpen==='function'&&CHAT.open)chatOpen(false);
