@@ -18,6 +18,30 @@
   .qbtn{background:rgba(30,38,26,.9);border:2px solid #5a6647;color:#f3ead2;font-size:13px;padding:6px 14px;border-radius:8px;min-height:36px;font-variant:small-caps;letter-spacing:.05em}
   .qbtn.sel{border-color:#e8c15a;color:#ffe9a8;box-shadow:0 0 0 1px #e8c15a}
   .card.rec{border-color:#9fe8a8;box-shadow:0 0 0 1px #9fe8a8,0 10px 30px rgba(0,0,0,.5)}
+  /* ===== Phase 2a: character name + world seed ===== */
+  .idrow{display:flex;gap:10px;justify-content:center;align-items:stretch;flex-wrap:wrap;margin:14px auto 2px;max-width:760px}
+  .idfield{flex:1 1 260px;max-width:360px;text-align:left;background:rgba(12,17,10,.72);
+    border:1.5px solid rgba(232,193,90,.4);border-radius:12px;padding:9px 12px 10px}
+  .idfield label{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#cbbd8f;margin-bottom:6px}
+  .idfield .inrow{display:flex;gap:7px}
+  .idfield input{flex:1;min-width:0;min-height:44px;background:rgba(247,236,208,.08);border:1.5px solid #5a6647;
+    border-radius:9px;color:#f7ecd0;font-family:Cinzel,'Palatino Linotype',Georgia,serif;font-size:17px;
+    letter-spacing:.04em;padding:6px 11px;outline:none}
+  .idfield input:focus{border-color:#e8c15a;box-shadow:0 0 0 1px #e8c15a}
+  .idfield input::placeholder{color:rgba(216,198,144,.55);font-size:14px}
+  .diceBtn{flex:0 0 auto;min-height:44px;padding:6px 13px;border-radius:9px;background:rgba(58,44,16,.9);
+    border:1.5px solid #c9a227;color:#ffe9a8;font-size:13px;font-variant:small-caps;letter-spacing:.05em}
+  .diceBtn:active{background:rgba(90,68,22,.95)}
+  .idHint{font-size:11.5px;line-height:1.45;color:#b9ac84;margin-top:6px;min-height:16px}
+  .idHint.bad{color:#ff9a8a}
+  #namePreview{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:2px}
+  #namePreview .plate{font-family:Cinzel,'Palatino Linotype',Georgia,serif;font-weight:800;font-size:16px;
+    color:#f7ecd0;background:rgba(8,12,7,.82);border:1.5px solid rgba(232,193,90,.75);border-radius:8px;
+    padding:3px 14px 4px;text-shadow:0 1px 3px #000;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #namePreview .php{width:118px;height:6px;border-radius:3px;background:rgba(0,0,0,.65);overflow:hidden}
+  #namePreview .php i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#5d8a4a,#7fb069)}
+  body.phone .idfield{flex-basis:100%;max-width:none}
+  body.phone .idrow{margin-top:10px}
   .card .recTag{color:#9fe8a8;font-size:12px;font-style:italic;margin-top:6px}
   /* ---- Bishop advisor ---- */
   #advisor{position:fixed;left:12px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:15;width:318px;max-width:calc(100vw - 24px);
@@ -137,7 +161,7 @@
     top:calc(126px + var(--safeT));bottom:auto;opacity:.9;z-index:16}
   body.phone #advisor{left:calc(54px + var(--safeL));right:auto;top:calc(126px + var(--safeT));bottom:auto;
     width:auto;max-width:min(62vw,248px);padding:6px 9px;border-width:1.5px;border-radius:11px;
-    background:rgba(12,17,10,.72);transition:opacity .2s}
+    background:rgba(12,17,10,.72);transition:opacity .55s}
   body.phone #advisor #advHead,body.phone #advisor #advAsk{display:none}
   body.phone #advisor #advText{margin:0;font-size:11.5px;line-height:1.35;min-height:0;
     display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word}
@@ -295,6 +319,25 @@
     <h1>Scholar's Mate</h1>
     <p class="sub">A chess kingdom hack-and-slash</p>
     <p class="story">You are White's champion — but not alone. Your <b>three hero companions</b> fight beside you with the same piece-pattern brains as the enemy, and <b>creep waves march three lanes</b> between the castles, clashing under <b>towers, barracks, shrines and gates</b> that both teams attack and defend. Black fields far more pieces than you; your team holds the lanes, <i>you</i> tip them. Capture districts for buffs, destroy his barracks, and bring down <b>both guard towers and the Black Queen</b> to break the King's shield and gate — then checkmate the King — and don't let your own castle fall.</p>
+    <div class="idrow">
+      <div class="idfield">
+        <label for="nameInput">Character name <span style="text-transform:none;letter-spacing:0;font-weight:600">(optional)</span></label>
+        <div class="inrow">
+          <input id="nameInput" type="text" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Blank = your class title">
+          <button class="diceBtn" id="nameDice" type="button" title="Random chess name">Random</button>
+        </div>
+        <div id="namePreview" aria-live="polite"><div class="plate" id="namePlate">♕ The Decoy</div><div class="php"><i></i></div></div>
+        <div class="idHint" id="nameHint">Shown above your piece in battle. 2–16 characters.</div>
+      </div>
+      <div class="idfield">
+        <label for="seedInput">World seed</label>
+        <div class="inrow">
+          <input id="seedInput" type="text" maxlength="18" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Same seed, same kingdom">
+          <button class="diceBtn" id="seedDice" type="button" title="Roll a new world">New world</button>
+        </div>
+        <div class="idHint" id="seedHint">Share the seed and a friend spawns in the identical kingdom. The board now sits inside a 4× outer kingdom — roads run faster, wayshrines carry you across it.</div>
+      </div>
+    </div>
     <div class="classes" id="classRow"></div>
     <div class="qrow"><span>Gore</span>
       <button class="qbtn gsel" data-g="off">Off</button>
@@ -309,9 +352,9 @@
       <span id="qNote">auto-degrades if fps drops</span>
     </div>
     <p id="rotateHint">↻ Landscape gives you the widest view of the board.<button id="rotateOk">Got it</button></p>
-    <p id="touchHow"><b>Left thumb</b> moves (joystick appears where it lands) · <b>Slash</b> hold to attack — you auto-face the nearest enemy · <b>Dash</b> has 2 charges — the middle of the dash is invincible (En Passant), the tail can be hit; <b>CHECK</b> button appears when the ultimate is ready, <b>Recall</b> channels home · <b>stance button</b> (Follow / Push / Defend) · <b>Ping</b> then tap the board to ping your heroes there · tap the <b>minimap</b> or the <b>Bishop</b> for more. <b>Hammer button</b> opens build stance: drag on the right side of the board, the ghost floats above your thumb, then Confirm. Resources ride the top bar; assault countdowns ride the objective pill.</p>
+    <p id="touchHow"><b>Left thumb</b> moves (joystick appears where it lands) · <b>Slash</b> hold to attack — you auto-face the nearest enemy · <b>Dash</b> has 2 charges — the middle of the dash is invincible (En Passant), the tail can be hit; <b>CHECK</b> button appears when the ultimate is ready, <b>Recall</b> channels home · <b>stance button</b> (Follow / Push / Defend) · <b>Ping</b> then tap the board to ping your heroes there · tap the <b>minimap</b> or the <b>Bishop</b> for more. <b>Hammer button</b> opens build stance: drag on the right side of the board, the ghost floats above your thumb, then Confirm. Resources ride the top bar; assault countdowns ride the objective pill. The board sits in a <b>4× outer kingdom</b>: cobbled <b>King's Roads</b> run 35% faster, <b>wayshrines</b> carry you around the ring (stand at one, tap <b>Recall</b>), and tapping the expanded <b>minimap</b> flips Kingdom/Board views. Name + world seed live on the menu.</p>
     <p class="how"><b>Move</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> &nbsp; <b>Aim</b> mouse &nbsp; <b>Slash</b> hold left mouse &nbsp; <b>Dash</b> <kbd>Space</kbd> (2 charges, i-frames mid-dash) &nbsp; <b>CHECK ult</b> <kbd>V</kbd> &nbsp; <b>Recall</b> <kbd>T</kbd> &nbsp; <b>Abilities</b> <kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd><kbd>F</kbd> &nbsp; <b>Team stance</b> <kbd>C</kbd> (Follow / Push / Defend) &nbsp; <b>Build</b> <kbd>B</kbd> (walls drag in a line, right-click structures for orders) &nbsp; <b>Emergency barricade</b> <kbd>X</kbd> &nbsp; <b>Ping team</b> <kbd>Alt</kbd>+click &nbsp; <b>Pause</b> <kbd>P</kbd> &nbsp; <b>Mute</b> <kbd>M</kbd> &nbsp; <b>Bishop</b> <kbd>Shift</kbd>+<kbd>B</kbd> &nbsp; <b>Graphics</b> <kbd>G</kbd><br>
-    Every black piece fights the way it moves: knights leap in an <b>L</b>, bishops snipe on <b>diagonals</b>, rooks charge down <b>ranks and files</b>. Watch the telegraphs, dash through the gaps, and don't get surrounded. Towers shred heroes who dive without creeps — push with your wave. <b>Defense:</b> Marble/Timber/Tribute fund walls, chess-geometry towers and traps on claimed ground; carts deliver income and raiders hunt them. Black answers with a Siege Director — Probe at 3:45, Siege at 6:30, Night Assault at 9:30, forecast 60s ahead. Turtling starves. If you fall, you respawn at the White fountain; if the White Castle falls, the run is over. On touch: left thumb moves, buttons slash and dash.</p>
+    Every black piece fights the way it moves: knights leap in an <b>L</b>, bishops snipe on <b>diagonals</b>, rooks charge down <b>ranks and files</b>. Watch the telegraphs, dash through the gaps, and don't get surrounded. Towers shred heroes who dive without creeps — push with your wave. <b>Defense:</b> Marble/Timber/Tribute fund walls, chess-geometry towers and traps on claimed ground; carts deliver income and raiders hunt them. Black answers with a Siege Director — Probe at 3:45, Siege at 6:30, Night Assault at 9:30, forecast 60s ahead. Turtling starves. If you fall, you respawn at the White fountain; if the White Castle falls, the run is over. On touch: left thumb moves, buttons slash and dash. <b>The kingdom:</b> the 8×8 board sits inside a 4× outer ring — ring districts, keeps and elite dens wait beyond the gold rim. <b>King's Roads</b> (the cobbled grid) carry you 35% faster; <b>wayshrines</b> channel you around the ring with <kbd>T</kbd>. <kbd>N</kbd> flips the minimap between Kingdom and Board. Your <b>name</b> and <b>world seed</b> are set on the menu — same seed, same kingdom, ready to share.</p>
   </div>
 </div>
 
@@ -352,6 +395,22 @@
       <button class="qbtn gsel" data-g="off">Off</button>
       <button class="qbtn gsel" data-g="reduced">Reduced</button>
       <button class="qbtn gsel sel" data-g="full">Full · war zone</button>
+    </div>
+    <div class="qrow"><span>Nameplates</span>
+      <button class="qbtn plateSel" data-p="all">All</button>
+      <button class="qbtn plateSel" data-p="players">Players</button>
+      <button class="qbtn plateSel" data-p="off">Off</button>
+      <button class="qbtn" id="myNameBtn">My name: on</button>
+    </div>
+    <div class="qrow"><span>Camera FOV</span>
+      <button class="qbtn fovSel" data-f="standard">Standard</button>
+      <button class="qbtn fovSel" data-f="wide">Wide</button>
+      <button class="qbtn fovSel" data-f="max">Max</button>
+    </div>
+    <div class="qrow"><span>Minimap</span>
+      <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
+      <button class="qbtn mapSel" data-m="board">Board</button>
+      <span id="seedLab"></span>
     </div>
     <div class="qrow">
       <button class="qbtn" id="tiltBtn">Tilt-shift: on</button>
@@ -414,6 +473,8 @@ var hapticsOn=true,hiContrast=false,fps30Lock=false,lastDamageT=-99,lastAlertHap
 /* Cycle 3 presentation state: gore defaults FULL (menu/pause setting), tilt-shift DOF,
    hit-stop / slow-mo / trauma shake, CA + desat spikes for CHECK, boss name cards. */
 var goreMode='full',tiltShiftOn=true,reduceMotion=false;
+/* Phase 2a identity + world seed (persisted in settings; seed also shown in pause/end) */
+var charName='',plateMode='all',showMyName=true,mapMode='kingdom',savedSeed='',fovSet='wide';
 var shakeAmt=1,advisorVerbosity='full',savedQuality=null,lastHitStopAt=-9,riverDeaths=0,promoZoomT=0,bossQueue=[];
 var SETTINGS_KEY='scholarsMate.settings.v1';
 function loadSettings(){
@@ -431,6 +492,12 @@ function loadSettings(){
     if(typeof o.shake==='number'&&o.shake>=0&&o.shake<=1.5)shakeAmt=o.shake;
     if(o.verbosity==='full'||o.verbosity==='alerts'||o.verbosity==='quiet')advisorVerbosity=o.verbosity;
     if(typeof o.advisorMuted==='boolean')window._savedAdvisorMuted=o.advisorMuted;
+    if(typeof o.charName==='string')charName=o.charName.slice(0,16);
+    if(o.plateMode==='all'||o.plateMode==='players'||o.plateMode==='off')plateMode=o.plateMode;
+    if(typeof o.showMyName==='boolean')showMyName=o.showMyName;
+    if(o.mapMode==='kingdom'||o.mapMode==='board')mapMode=o.mapMode;
+    if(o.fov==='standard'||o.fov==='wide'||o.fov==='max')fovSet=o.fov;
+    if(typeof o.seed==='string')savedSeed=o.seed.slice(0,18);
     if(o.qualityManual&&(o.quality==='high'||o.quality==='medium'||o.quality==='low')){
       savedQuality=o.quality;qualityManual=true;}
   }catch(e){/* storage unavailable: defaults stand */}
@@ -442,7 +509,9 @@ function saveSettings(){
       quality:quality,qualityManual:qualityManual,gore:goreMode,hud:hudScaleSet,
       haptics:hapticsOn,contrast:hiContrast,reduceMotion:reduceMotion,tilt:tiltShiftOn,
       fps30:fps30Lock,shake:shakeAmt,verbosity:advisorVerbosity,
-      advisorMuted:(typeof advisor!=='undefined'?advisor.muted:!!window._savedAdvisorMuted)}));
+      advisorMuted:(typeof advisor!=='undefined'?advisor.muted:!!window._savedAdvisorMuted),
+      charName:charName,plateMode:plateMode,showMyName:showMyName,mapMode:mapMode,fov:fovSet,
+      seed:(typeof worldSeedCode!=='undefined'?worldSeedCode:savedSeed)}));
   }catch(e){/* private mode etc: play on without persistence */}
 }
 loadSettings();
@@ -831,14 +900,107 @@ function initialQuality(){
 }
 initGL();resize();
 
-var WORLD=4800,SECTOR=600;
+var WORLD=9600,BOARD=4800,OFF=2400,SECTOR=600,SECTORS=16; /* Phase 2a: the 8x8 board (4800) sits intact inside a 16x16-sector kingdom (9600 = 4x area) */
 var clamp=function(v,a,b){return v<a?a:v>b?b:v;};
 var lerp=function(a,b,t){return a+(b-a)*t;};
 var dist=function(x1,y1,x2,y2){var dx=x2-x1,dy=y2-y1;return Math.sqrt(dx*dx+dy*dy);};
 var angDiff=function(a,b){var d=a-b;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return d;};
 function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 var rng=Math.random;
-function sectorName(x,y){var f=clamp(Math.floor(x/SECTOR),0,7),r=clamp(Math.floor((WORLD-y)/SECTOR),0,7);return 'abcdefgh'[f]+(r+1);}
+function inCore(x,y){return x>=OFF&&x<OFF+BOARD&&y>=OFF&&y<OFF+BOARD;}
+function regionName(x,y){
+  var cx=x-WORLD/2,cy=y-WORLD/2;
+  if(Math.abs(cx)<1700&&Math.abs(cy)<1700)return 'the Board';
+  var ns=cy<-1500?'North':cy>1500?'South':'',ew=cx<-1500?'West':cx>1500?'East':'';
+  if(ns&&ew)return ns+ew.toLowerCase()+' Wilds';
+  if(ns==='North')return 'the Northwild';
+  if(ns==='South')return 'the Southmere';
+  if(ew==='West')return 'the Westmere';
+  if(ew==='East')return 'the Eastreach';
+  return 'the Outer Kingdom';
+}
+function sectorName(x,y){
+  if(inCore(x,y)){ /* chess coordinates preserved on the board itself: a1..h8 */
+    var bf=clamp(Math.floor((x-OFF)/SECTOR),0,7),br=clamp(Math.floor((OFF+BOARD-y)/SECTOR),0,7);
+    return 'abcdefgh'[bf]+(br+1);
+  }
+  var f=clamp(Math.floor(x/SECTOR),0,15),r=clamp(Math.floor((WORLD-y)/SECTOR),0,15);
+  return regionName(x,y)+' · '+'abcdefghijklmnop'[f]+(r+1);
+}
+function onRoad(x,y){ /* King's Roads: the sector-centre street grid */
+  var sx=Math.abs(((x-300)%SECTOR+SECTOR)%SECTOR),sy=Math.abs(((y-300)%SECTOR+SECTOR)%SECTOR);
+  return Math.min(sx,SECTOR-sx)<30||Math.min(sy,SECTOR-sy)<30;
+}
+function roadMul(x,y){return onRoad(x,y)?1.35:1;}
+
+/* ================= Phase 2a: character name + world seed =================
+   Name: optional, blank = class title. Seed: same code = identical kingdom
+   (world-gen rng reseeds from it every run) — the groundwork for co-op
+   invite codes in Phase 2b, where the host code will bundle this seed. */
+var NAME_RESERVED={admin:1,system:1,moderator:1,mod:1,king:1,queen:1,bishop:1,knight:1,
+  rook:1,pawn:1,blackking:1,whiteking:1,blackqueen:1,scholarsmate:1,checkmate:0};
+delete NAME_RESERVED.checkmate;
+var NAME_BAD_STRONG=['fuck','shit','bitch','cunt','nigger','nigga','faggot','whore','slut','pussy','asshole','bastard','retard'];
+var NAME_BAD_WORD=['dick','cock','tits','boobs','sex','porn','nazi','hitler','rape','kys'];
+function escHtml(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function cleanName(raw){
+  if(raw===undefined||raw===null||String(raw).trim()==='')return {ok:true,name:'',why:''};
+  var s2=String(raw).replace(/<[^>]*>/g,'').replace(/[<>&"']/g,'').replace(/\s+/g,' ').trim();
+  s2=s2.replace(/[^A-Za-z0-9 '\-]/g,'').replace(/\s+/g,' ').trim();
+  if(!s2)return {ok:false,name:'',why:'Letters, numbers, spaces and hyphens only — or blank for your class title.'};
+  if(s2.length<2)return {ok:false,name:'',why:'At least 2 characters — or leave blank for your class title.'};
+  if(s2.length>16)s2=s2.slice(0,16).trim();
+  var squashed=s2.toLowerCase().replace(/[^a-z0-9]/g,'')
+    .replace(/0/g,'o').replace(/1/g,'i').replace(/3/g,'e').replace(/4/g,'a')
+    .replace(/5/g,'s').replace(/7/g,'t');
+  for(var i=0;i<NAME_BAD_STRONG.length;i++)
+    if(squashed.indexOf(NAME_BAD_STRONG[i])>=0)
+      return {ok:false,name:'',why:'That name would not pass the castle gate. Try another.'};
+  var tokens=s2.toLowerCase().split(/[^a-z0-9]+/);
+  for(var j=0;j<tokens.length;j++)
+    if(NAME_BAD_WORD.indexOf(tokens[j])>=0)
+      return {ok:false,name:'',why:'That name would not pass the castle gate. Try another.'};
+  if(NAME_RESERVED[squashed])
+    return {ok:false,name:'',why:'That title is taken by the court. Add something of your own.'};
+  return {ok:true,name:s2,why:''};
+}
+var CHESS_NAMES=['En Passant','Castellan','Fianchetto','Zugzwang','Tempo','Gambit','Sicilian',
+  'Alekhine','Capablanca','Morphy','Fischer','Kasparov','Tal','Petrosian','Smyslov','Botvinnik',
+  'Lasker','Steinitz','Philidor','Staunton','Anderssen','Keres','Bronstein','Najdorf','Aronian',
+  'Nakamura','Carlsen','The Diagonal','Fork Knight','Pin Master','Skewer','Discovered','Outpost',
+  'Weak Square','Passed Pawn','Open File','Seventh Rank','Back Rank','Smothered','Stalemate',
+  'Promotion','Isolani','Prophylaxis','Zwischenzug','Overloaded','Battery','Windmill','X-Ray'];
+function randomChessName(){
+  var n=CHESS_NAMES[Math.floor(Math.random()*CHESS_NAMES.length)];
+  if(n===charName)n=CHESS_NAMES[(CHESS_NAMES.indexOf(n)+7)%CHESS_NAMES.length];
+  return n;
+}
+function playerDisplayName(cls){
+  if(charName)return charName;
+  var c=cls||(P?P.cls:selClass);
+  return (typeof CLASS_TITLES!=='undefined'&&CLASS_TITLES[c])||'The Champion';
+}
+function advVoc(){return charName?'<b>'+escHtml(charName)+'</b>, ':'';}
+var worldSeedCode='',worldSeedNum=1;
+function seedHash(str){
+  var h=2166136261;
+  for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}
+  return h>>>0;
+}
+function rollSeedCode(){
+  var abc='ABCDEFGHJKMNPQRSTUVWXYZ23456789',out='';
+  for(var i=0;i<6;i++)out+=abc[Math.floor(Math.random()*abc.length)];
+  return out;
+}
+function applySeedInput(force){
+  var el=document.getElementById('seedInput');
+  var raw=el?String(el.value||'').trim().toUpperCase().replace(/[^A-Z0-9\-]/g,''):'';
+  if(!raw){raw=rollSeedCode();if(el)el.value=raw;}
+  if(force||raw!==worldSeedCode){
+    worldSeedCode=raw;worldSeedNum=seedHash(raw)||1;savedSeed=raw;
+  }
+  return worldSeedCode;
+}
 
 /* ============================== audio ============================== */
 var AC=null,muted=false;
@@ -890,7 +1052,7 @@ var lastDraftT=-999,pendingDraftSince=0,promoWarnedLevel=0,draftTimes=[];
 function draftNeed(lv){var needs=[80,55,48,50,56,64,74,86,100,116];
   return lv<=needs.length?needs[lv-1]:116+(lv-10)*16;} /* pacing correction: first draft ~90s+ in active play, 5-7 per 12-min run (active sim verified) */
 var queenDead=false,kingDead=false,gateOpen=false,endless=false,wave=0,waveT=0,checkMeter=0,banner=null;
-var WHITE={x:360,y:4440},BLACK={x:4440,y:360},HILL={x:3250,y:1650};
+var WHITE={x:2760,y:6840},BLACK={x:6840,y:2760},HILL={x:5650,y:4050};
 /* city-builder kingdom layer */
 var districts=[],buildings=[],citizens=[],birds=[],capturedSectors={},smokeT=0,birdT=4,districtsCaptured=0;
 var DISTRICT_KINDS=[
@@ -904,8 +1066,8 @@ var DISTRICT_KINDS=[
  {kind:'garden', name:'Gardens',  buff:'heal',  buffText:'healing fountain — stand in it to mend'}
 ];
 function riverDist(x,y){return Math.abs(x+y-WORLD)/Math.SQRT2;} /* the river runs NW-SE */
-function sectorKey(x,y){return clamp(Math.floor(x/SECTOR),0,7)+','+clamp(Math.floor(y/SECTOR),0,7);}
-var QUEEN_HOME={x:3250,y:1650};
+function sectorKey(x,y){return clamp(Math.floor(x/SECTOR),0,15)+','+clamp(Math.floor(y/SECTOR),0,15);}
+var QUEEN_HOME={x:5650,y:4050};
 
 
 function difficulty(){
@@ -923,7 +1085,7 @@ function buildWorld(){
   decor=[];obstacles=[];walls=[];
   var i,x,y;
   // forests & rocks, kept clear of castles / hill / spawn lanes
-  for(i=0;i<430;i++){
+  for(i=0;i<1150;i++){
     x=120+rng()*(WORLD-240);y=120+rng()*(WORLD-240);
     if(dist(x,y,WHITE.x,WHITE.y)<520||dist(x,y,BLACK.x,BLACK.y)<520)continue;
     if(dist(x,y,HILL.x,HILL.y)<300)continue;
@@ -958,8 +1120,8 @@ function buildWorld(){
   window._blackCastle=castle(BLACK.x,BLACK.y,'s');
   buildings=[];buildAmbientTown();
   /* the mill beside the highland falls + waterfall nav blockers (cliff + deep pool) */
-  buildings.push({x:1506,y:1572,kind:'mill',district:-1,sector:sectorKey(1506,1572),w:108,h:86,roof:'#6d3b2e',seed:7,chimney:true});
-  obstacles.push({x:1506,y:1578,r:46});
+  buildings.push({x:3906,y:3972,kind:'mill',district:-1,sector:sectorKey(3906,3972),w:108,h:86,roof:'#6d3b2e',seed:7,chimney:true});
+  obstacles.push({x:3906,y:3978,r:46});
   FALLS.forEach(function(f){
     obstacles.push({x:f.x,y:f.y,r:f.poolR*.46});
     obstacles.push({x:f.x-Math.cos(f.dir)*f.h*.72,y:f.y-Math.sin(f.dir)*f.h*.72,r:f.w*.34});
@@ -967,14 +1129,20 @@ function buildWorld(){
   /* world-dressing pass: fill bare checker/green with clusters, fences, flowers,
      hay and lamps — never in lane corridors, the river, castles or on houses */
   var fillKinds=['tree','bush','flowers','fence','stones','hay','bush','tree','flowers','lamp','hedge','signpost','bench','statue','tree','hedge'];
-  for(i=0;i<980;i++){
+  var bBucket={};
+  buildings.forEach(function(b){var bk=Math.floor(b.x/200)+','+Math.floor(b.y/200);
+    (bBucket[bk]||(bBucket[bk]=[])).push(b);});
+  for(i=0;i<2400;i++){
     x=90+rng()*(WORLD-180);y=90+rng()*(WORLD-180);
-    if(dist(x,y,WHITE.x,WHITE.y)<360||dist(x,y,BLACK.x,BLACK.y)<360)continue;
+    if(dist(x,y,WHITE.x,WHITE.y)<500||dist(x,y,BLACK.x,BLACK.y)<500)continue; /* gate exits stay clear */
     if(dist(x,y,HILL.x,HILL.y)<240||riverDist(x,y)<105)continue;
     if(!fallClearOf(x,y,40))continue;
-    if(laneClearDist(x,y)<165)continue;
-    var clash=false;
-    for(var bi=0;bi<buildings.length;bi++){if(dist(x,y,buildings[bi].x,buildings[bi].y)<92){clash=true;break;}}
+    if(laneClearDist(x,y,165)<165)continue;
+    var clash=false,bgx=Math.floor(x/200),bgy=Math.floor(y/200);
+    clashLoop:for(var bax=bgx-1;bax<=bgx+1;bax++)for(var bay=bgy-1;bay<=bgy+1;bay++){
+      var bcell=bBucket[bax+','+bay];if(!bcell)continue;
+      for(var bi=0;bi<bcell.length;bi++){var bdx=x-bcell[bi].x,bdy=y-bcell[bi].y;
+        if(bdx<92&&bdx>-92&&bdy<92&&bdy>-92&&bdx*bdx+bdy*bdy<8464){clash=true;break clashLoop;}}}
     if(clash)continue;
     var fk=fillKinds[Math.floor(rng()*fillKinds.length)];
     decor.push({kind:fk,x:x,y:y,r:fk==='tree'?24+rng()*24:13+rng()*16,s:rng()*10});
@@ -983,18 +1151,22 @@ function buildWorld(){
   }
 }
 var ROOFS=['#8a4a32','#6d3b2e','#7a5a34','#5d6d7a','#8a2f2f','#4f6152','#946b3a'];
-function laneClearDist(x,y){var best=1e9;if(typeof LANES==='undefined')return best;
-  LANES.forEach(function(L){for(var li=1;li<L.pts.length;li++){
+function laneClearDist(x,y,limit){var best=1e18;if(typeof LANES==='undefined')return 1e9;
+  var lim2=limit?limit*limit:0;
+  for(var L2=0;L2<LANES.length;L2++){var L=LANES[L2];
+   for(var li=1;li<L.pts.length;li++){
     var ax=L.pts[li-1][0],ay=L.pts[li-1][1],bx=L.pts[li][0],by=L.pts[li][1];
     var tt=clamp(((x-ax)*(bx-ax)+(y-ay)*(by-ay))/((bx-ax)*(bx-ax)+(by-ay)*(by-ay)||1),0,1);
-    best=Math.min(best,dist(x,y,ax+(bx-ax)*tt,ay+(by-ay)*tt));}});return best;}
+    var px=x-(ax+(bx-ax)*tt),py=y-(ay+(by-ay)*tt),d2=px*px+py*py;
+    if(d2<best){best=d2;if(lim2&&best<lim2)return Math.sqrt(best);}}}
+  return Math.sqrt(best);}
 function addBuilding(x,y,kind,districtId){
   if(x<110||y<110||x>WORLD-110||y>WORLD-110)return null;
   if(riverDist(x,y)<120)return null;
   if(dist(x,y,WHITE.x,WHITE.y)<430||dist(x,y,BLACK.x,BLACK.y)<430)return null;
   if(dist(x,y,HILL.x,HILL.y)<250)return null;
   if(typeof FALLS!=='undefined'&&!fallClearOf(x,y,30))return null;
-  if(kind!=='farmfield'&&kind!=='garden'&&laneClearDist(x,y)<128)return null; /* lanes stay fightable */
+  if(kind!=='farmfield'&&kind!=='garden'&&laneClearDist(x,y,128)<128)return null; /* lanes stay fightable */
   var big=(kind==='chapel'||kind==='barracks'||kind==='market');
   var b={x:x,y:y,kind:kind,district:districtId,sector:sectorKey(x,y),
     w:big?96+rng()*30:70+rng()*34,h:big?74+rng()*22:56+rng()*26,
@@ -1006,11 +1178,13 @@ function addBuilding(x,y,kind,districtId){
 }
 function buildAmbientTown(){
   var kinds=['houses','houses','market','smithy','chapel','stables','barracks','houses'];
-  for(var f=0;f<8;f++)for(var r=0;r<8;r++){
-    if((f===0&&r===7)||(f===7&&r===0))continue;         /* castle sectors */
+  for(var f=0;f<16;f++)for(var r=0;r<16;r++){
+    if((f===4&&r===11)||(f===11&&r===4))continue;         /* castle sectors */
     var cx=f*SECTOR+300,cy=r*SECTOR+300;
     if(dist(cx,cy,HILL.x,HILL.y)<420)continue;
-    var n=5+Math.floor(rng()*2); /* denser town sectors */
+    var core=f>=4&&f<12&&r>=4&&r<12;
+    if(!core&&rng()<.42)continue; /* ring: hamlets and wilds, not suburbs */
+    var n=core?5+Math.floor(rng()*2):2+Math.floor(rng()*2); /* denser town sectors on the board */
     for(var i=0;i<n;i++){
       var qx=(rng()<.5?-1:1)*(125+rng()*105),qy=(rng()<.5?-1:1)*(125+rng()*105);
       addBuilding(cx+qx,cy+qy,kinds[Math.floor(rng()*kinds.length)],-1);
@@ -1059,8 +1233,8 @@ function updateCitizens(dt){
         c.t=4+rng()*5;
       }else{
       /* stroll the street grid: head for a nearby sector-centre crossing */
-      var f=clamp(Math.round((c.x-300)/SECTOR)+(rng()<.5?0:(rng()<.5?-1:1)),0,7);
-      var r=clamp(Math.round((c.y-300)/SECTOR)+(rng()<.5?0:(rng()<.5?-1:1)),0,7);
+      var f=clamp(Math.round((c.x-300)/SECTOR)+(rng()<.5?0:(rng()<.5?-1:1)),0,15);
+      var r=clamp(Math.round((c.y-300)/SECTOR)+(rng()<.5?0:(rng()<.5?-1:1)),0,15);
       c.tx=f*SECTOR+300+(rng()*90-45);c.ty=r*SECTOR+300+(rng()*90-45);
       }
     }
@@ -1128,7 +1302,7 @@ function buildCamps(){
   for(var i=0;i<15;i++){
     var x,y,tries=0;
     do{
-      x=500+rng()*(WORLD-1000);y=500+rng()*(WORLD-1000);tries++;
+      x=OFF+500+rng()*(BOARD-1000);y=OFF+500+rng()*(BOARD-1000);tries++;
     }while(tries<40&&(dist(x,y,WHITE.x,WHITE.y)<950||dist(x,y,BLACK.x,BLACK.y)<800||dist(x,y,HILL.x,HILL.y)<520||riverDist(x,y)<300||
       placed.some(function(p){return dist(x,y,p.x,p.y)<620;})||(typeof FALLS!=='undefined'&&!fallClearOf(x,y,150))));
     placed.push({x:x,y:y});
@@ -1149,6 +1323,53 @@ function buildCamps(){
     }
     campId++;
   }
+  /* ===== Phase 2a outer ring: 10 districts, 4 elite dens, 2 keeps =====
+     Ring camps are questing content: tougher tiers, same buff kinds.
+     Entity caps unchanged — ring units far-sim like any camp. */
+  var RING_SPOTS=[
+    [1500,1500],[3300,1100],[5100,1300],[6900,1100],[8500,2700],
+    [8700,4700],[8500,6900],[6600,8500],[4500,8700],[2300,8500],
+    [1100,6600],[1100,4500]];
+  var ringNames=['Northwest Wilds','Northwild','Northwild','Northeast Wilds','Eastreach',
+    'Eastreach','Southeast Wilds','Southmere','Southmere','Southwest Wilds','Westmere','Westmere'];
+  var ringPlaced=placed.slice();
+  for(var ri2=0;ri2<10;ri2++){
+    var spot=RING_SPOTS[(ri2*5+Math.floor(rng()*3))%RING_SPOTS.length];
+    var rx2=clamp(spot[0]+(rng()*700-350),420,WORLD-420),ry2=clamp(spot[1]+(rng()*700-350),420,WORLD-420);
+    var guard=0;
+    while(guard++<30&&(riverDist(rx2,ry2)<320||!fallClearOf(rx2,ry2,170)||
+      ringPlaced.some(function(p){return dist(rx2,ry2,p.x,p.y)<780;}))){
+      rx2=clamp(rx2+(rng()*900-450),420,WORLD-420);ry2=clamp(ry2+(rng()*900-450),420,WORLD-420);
+    }
+    ringPlaced.push({x:rx2,y:ry2});
+    var dk2=DISTRICT_KINDS[campId%DISTRICT_KINDS.length];
+    var rd={id:campId,x:rx2,y:ry2,kind:dk2.kind,
+      name:ringNames[RING_SPOTS.indexOf(spot)]+' '+dk2.name,buff:dk2.buff,buffText:dk2.buffText,
+      sector:sectorKey(rx2,ry2),sectorName:sectorName(rx2,ry2),captured:false,prosperity:35,spec:null,morale:50,ring:true};
+    districts.push(rd);buildDistrictBuildings(rd);
+    var rtier=clamp(.55+dist(rx2,ry2,WORLD/2,WORLD/2)/5200,0,1.25);
+    var rn=6+Math.floor(rng()*3);
+    for(var rj=0;rj<rn;rj++){
+      var rroll=rng(),rtype=rroll<.3?'pawn':rroll<.52?'knight':rroll<.76?'bishop':'rook';
+      var ra=rng()*Math.PI*2,rrr=45+rng()*165;
+      spawnEnemy(rtype,rx2+Math.cos(ra)*rrr,ry2+Math.sin(ra)*rrr,campId,rtier);
+    }
+    campId++;
+  }
+  /* elite dens: named affix majors guarding ring shrines/keeps approaches */
+  var DENS=[[1500,7500,'westmere'],[8100,2100,'eastreach'],[4800,1150,'northwild'],[4800,8450,'southmere']];
+  var denAffixes=['frozen','swift','vampiric','waller'];
+  DENS.forEach(function(dn,di){
+    var dx2=dn[0],dy2=dn[1];
+    for(var dj=0;dj<5;dj++){
+      var dtype=dj===0?'rook':dj<3?'knight':'bishop';
+      var da=rng()*Math.PI*2,drr=dj===0?0:110+rng()*90;
+      var de=spawnEnemy(dtype,dx2+Math.cos(da)*drr,dy2+Math.sin(da)*drr,500+di,.95,{role:'camp'});
+      if(dj<2&&!de.affix){de.affix=denAffixes[(di+dj)%denAffixes.length];de.affixCd=3+rng()*3;
+        if(de.affix==='swift')de.speed*=1.28;if(de.affix==='frozen')de.auraR=190;}
+    }
+    for(var dp=0;dp<3;dp++)spawnEnemy('pawn',dx2+(rng()*260-130),dy2+(rng()*260-130),500+di,.8);
+  });
   // sniper hill guard + Black Queen mini-boss (reinforced)
   spawnEnemy('bishop',HILL.x-190,HILL.y+60,90,.7);
   spawnEnemy('bishop',HILL.x+190,HILL.y+60,90,.7);
@@ -1161,7 +1382,7 @@ function buildCamps(){
 }
 
 function newRun(cls){
-  rng=mulberry((Math.random()*1e9)|0);
+  applySeedInput(false);rng=mulberry(worldSeedNum); /* same seed = same kingdom */
   runTime=0;captures=0;combo=0;comboT=0;bestCombo=0;score=0;level=1;xp=0;xpNeed=draftNeed(1);
   lastDraftT=-999;pendingDraftSince=0;promoWarnedLevel=0;draftTimes=[];pendingDraft=0;
   queenDead=false;kingDead=false;gateOpen=false;endless=false;wave=0;waveT=0;checkMeter=0;banner=null;
@@ -1171,7 +1392,7 @@ function newRun(cls){
      dmg:c.dmg,range:c.range,arc:c.arc,rate:c.rate,face:-Math.PI/2,slashCd:0,slashAnim:0,slashDir:0,slashWindup:null,slashTotal:.18,
      dashCd:0,dashT:0,dashDir:0,iframes:0,flash:0,squash:0,leap:null,chargeT:0,chargeDir:0,chargeHit:{},
      abilities:[{id:c.sig,cd:0}],dmgMul:1,cdMul:1,capBonus:0,regen:0,
-     dead:false,respawnT:0,towerAggroT:0,role:'hero',name:'You',severed:0,stain:0,arterialT:0};
+     dead:false,respawnT:0,towerAggroT:0,role:'hero',name:playerDisplayName(cls),severed:0,stain:0,arterialT:0};
   /* C4 state FIRST: elite affixes roll inside spawnEnemy during camp and
      objective spawning, so C4 must exist before buildCamps/buildObjectives
      or the first run of the session has no elites at all. */
@@ -1181,7 +1402,7 @@ function newRun(cls){
   buildObjectives(cls);
   buildNavGrid();
   defReset();
-  citizens=[];birds=[];spawnCitizens(WHITE.x,WHITE.y+330,16,true);spawnCitizens(900,3900,8,true);
+  citizens=[];birds=[];spawnCitizens(WHITE.x,WHITE.y+330,16,true);spawnCitizens(3300,6300,8,true);spawnCitizens(1500,7500,7,true);spawnCitizens(4800,1500,6,false);
   projectiles=[];particles=[];floaters=[];pickups=[];
   bloodParts=[];bloodPools=[];limbs=[];splats=[];scars=[];lightBursts=[];slashTrail=[];plumes=[];ripples=[];
   riverRedSaid=false;riverDeaths=0;fallsSaid=false;bossCard=null;bossQueue=[];hitStopT=0;slowMoT=0;trauma=0;caSpike=0;desatPulse=0;
@@ -1409,7 +1630,7 @@ function checkDistrictCapture(e){
   spawnCitizens(d.x,d.y,5,true);
   sfx.promo();
   if(typeof sayAdvisor==='function')sayAdvisor(pickLine([
-    'District taken. <b>'+d.name+' at '+d.sectorName+'</b> flies white now — '+d.buffText+'.',
+    advVoc()+'district taken. <b>'+d.name+' at '+d.sectorName+'</b> flies white now — '+d.buffText+'.',
     'Clean work. The '+d.name.toLowerCase()+' is ours; windows lit, banners flipped. '+msg+'.',
     d.sectorName+' secured. That is how a kingdom is retaken — one district at a time. '+msg+'.'
   ]),'good','district'+d.id,30);
@@ -1499,9 +1720,10 @@ function summonPawns(src,n){
   }
 }
 function pointInWall(x,y,pad){
-  var all=walls.slice();if(!gateOpen)all.push(gateRect());
-  for(var i=0;i<all.length;i++){var w=all[i];
+  for(var i=0;i<walls.length;i++){var w=walls[i];
     if(x>w.x-pad&&x<w.x+w.w+pad&&y>w.y-pad&&y<w.y+w.h+pad)return true;}
+  if(!gateOpen){var g2=gateRect();
+    if(x>g2.x-pad&&x<g2.x+g2.w+pad&&y>g2.y-pad&&y<g2.y+g2.h+pad)return true;}
   return false;
 }
 
@@ -1761,7 +1983,7 @@ function updatePlayer(dt){
     var fr=Math.pow(.0001,dt); // strong friction
     if(ml<.1){P.vx*=fr;P.vy*=fr;}
     var sp=Math.sqrt(P.vx*P.vx+P.vy*P.vy);
-    var max=P.speed*(P.buffs.haste>0?1.35:1)*(P.slowT>0?.72:1)
+    var max=P.speed*roadMul(P.x,P.y)*(P.buffs.haste>0?1.35:1)*(P.slowT>0?.72:1)
       *(P.slashAnim>0?.48:1)*(P.hitStunT>0?.35:1)*(P.recalling?0:1); /* commitment curve */
     if(P.recalling&&(Math.abs(mx)+Math.abs(my)>.25))cancelRecall('moved');
     if(sp>max&&ml>=.1){P.vx=P.vx/sp*lerp(sp,max,1-Math.pow(.001,dt));P.vy=P.vy/sp*lerp(sp,max,1-Math.pow(.001,dt));}
@@ -1789,7 +2011,7 @@ function updatePlayer(dt){
 function moveToward(e,tx,ty,dt,speedMul){
   var dx=tx-e.x,dy=ty-e.y,d=Math.sqrt(dx*dx+dy*dy);
   if(d<4)return;
-  var sp=e.speed*(speedMul||1)*(e.slowK===undefined?1:e.slowK);
+  var sp=e.speed*roadMul(e.x,e.y)*(speedMul||1)*(e.slowK===undefined?1:e.slowK);
   e.vx+=dx/d*sp*6*dt;e.vy+=dy/d*sp*6*dt;
 }
 
@@ -2025,7 +2247,14 @@ function updateUnit(e,dt){
   if(e.type==='king'&&!gateOpen&&dist(e.x,e.y,P.x,P.y)>520&&!allies.some(function(a){return !a.dead&&dist(a.x,a.y,e.x,e.y)<520;}))return;
   if(cheapFarSim(e,dt))return;
   e.think-=dt;
-  if(e.think<=0){e.think=((e.role==='hero'||e.role==='boss')?.1:e.role==='creep'?.2:.25)+(Math.abs(e.id)%5)*.015;thinkUnit(e);}
+  if(e.think<=0){
+    var pd=dist(e.x,e.y,P.x,P.y);
+    /* far camp/ring units think rarely; lane war (creeps/heroes/siege) never
+       tiers — stalemate without the player is a law, not a perf knob */
+    var tier=e.role!=='camp'?1:pd<900?1:pd<1900?1.9:3.4;
+    e.think=((e.role==='hero'||e.role==='boss')?.1:e.role==='creep'?.2:.25)*tier+(Math.abs(e.id)%5)*.015;
+    thinkUnit(e);
+  }
   var foe=foeValid(e.foe)?e.foe:null;
   if(foe&&foe.isPlayer&&P.buffs&&P.buffs.invis>0&&dist(e.x,e.y,P.x,P.y)>130){e.foe=null;foe=null;}
   if(!foe)e.foe=null;
@@ -2269,7 +2498,7 @@ function updateUnit(e,dt){
 }
 var updateEnemy=updateUnit;
 function finishMove(e,dt,capMul){
-  var sp=Math.sqrt(e.vx*e.vx+e.vy*e.vy),cap=e.speed*(capMul||1)*1.35*(e.slowK===undefined?1:e.slowK);
+  var sp=Math.sqrt(e.vx*e.vx+e.vy*e.vy),cap=e.speed*roadMul(e.x,e.y)*(capMul||1)*1.35*(e.slowK===undefined?1:e.slowK);
   if(sp>cap){e.vx=e.vx/sp*cap;e.vy=e.vy/sp*cap;}
   e.vx*=Math.pow(.02,dt);e.vy*=Math.pow(.02,dt);
   e.x+=e.vx*dt;e.y+=e.vy*dt;
@@ -2386,11 +2615,11 @@ function updateProjectiles(dt){
    towers/barracks/shrines/gates guard them, and both sides pathfind with A* over a nav
    grid that knows walls, houses, structures and the river (bridges are cheap, wading is not). */
 var LANES=[
- {name:'Top',pts:[[360,4440],[820,3680],[760,2400],[950,1150],[1750,740],[3350,600],[4440,360]]},
- {name:'Mid',pts:[[360,4440],[1200,3900],[1800,3300],[2100,2700],[2450,1850],[3350,1050],[4440,360]]},
- {name:'Bot',pts:[[360,4440],[1400,4360],[3050,4220],[4180,3400],[4220,1750],[3900,900],[4150,560],[4440,360]]}
+ {name:'Top',pts:[[2760,6840],[3220,6080],[3160,4800],[3350,3550],[4150,3140],[5750,3000],[6840,2760]]},
+ {name:'Mid',pts:[[2760,6840],[3600,6300],[4200,5700],[4500,5100],[4850,4250],[5750,3450],[6840,2760]]},
+ {name:'Bot',pts:[[2760,6840],[3800,6760],[5450,6620],[6580,5800],[6620,4150],[6300,3300],[6550,2960],[6840,2760]]}
 ];
-var BRIDGES=[[900,3900],[1500,3300],[2100,2700],[2700,2100],[3300,1500],[3900,900]];
+var BRIDGES=[];for(var _bi=0;_bi<16;_bi++)BRIDGES.push([300+_bi*SECTOR,WORLD-(300+_bi*SECTOR)]); /* every King's Road crossing */
 var teamStance='follow'; /* follow | push | defend */
 var ping={x:0,y:0,t:0,arming:false};
 /* One shared Environment: clock, sun, weather, wind — terrain, pieces, buildings,
@@ -2557,13 +2786,13 @@ function queryUnits(x,y,r){
 }
 
 /* ---------- A* nav grid ("path learning": route around houses, walls, river) ---------- */
-var NAV_CELL=80,NAV_N=60,navBlocked=null,navCost=null;
+var NAV_CELL=80,NAV_N=120,navBlocked=null,navCost=null;
 function buildNavGrid(){
   buildObstacleGrid();
   navBlocked=new Uint8Array(NAV_N*NAV_N);navCost=new Float32Array(NAV_N*NAV_N);
+  var wallList=walls.slice();if(!gateOpen)wallList.push(gateRect());
   for(var gy=0;gy<NAV_N;gy++)for(var gx=0;gx<NAV_N;gx++){
     var x=gx*NAV_CELL+NAV_CELL/2,y=gy*NAV_CELL+NAV_CELL/2,idx=gy*NAV_N+gx,cost=1,blocked=0;
-    var wallList=walls.slice();if(!gateOpen)wallList.push(gateRect());
     for(var wi=0;wi<wallList.length;wi++){var w=wallList[wi];
       if(gx*NAV_CELL<w.x+w.w+12&&(gx+1)*NAV_CELL>w.x-12&&gy*NAV_CELL<w.y+w.h+12&&(gy+1)*NAV_CELL>w.y-12){blocked=1;break;}}
     if(!blocked&&obstacleGrid){
@@ -2572,11 +2801,14 @@ function buildNavGrid(){
         var cell=obstacleGrid[ax+','+ay];if(!cell)continue;
         for(var i=0;i<cell.length;i++){var o=cell[i];
           if(o.struct&&!o.struct.alive)continue;
-          if(dist(x,y,o.x,o.y)<o.r+24){blocked=1;break outer;}}
+          var odx=x-o.x,ody=y-o.y,orr=o.r+24;
+          if(odx<orr&&odx>-orr&&ody<orr&&ody>-orr&&odx*odx+ody*ody<orr*orr){blocked=1;break outer;}}
       }
     }
     if(riverDist(x,y)<82){
-      var nearBridge=BRIDGES.some(function(b){return dist(x,y,b[0],b[1])<190;});
+      var nearBridge=false;
+      for(var bbi=0;bbi<BRIDGES.length;bbi++){var bdx2=x-BRIDGES[bbi][0],bdy2=y-BRIDGES[bbi][1];
+        if(bdx2<190&&bdx2>-190&&bdy2<190&&bdy2>-190&&bdx2*bdx2+bdy2*bdy2<36100){nearBridge=true;break;}}
       cost=nearBridge?1.15:9; /* wading the river is slow — pathfinders prefer bridges */
     }
     /* streets are pleasant to walk */
@@ -2625,7 +2857,7 @@ function findPath(sx,sy,tx,ty){
         if(m===i)break;var t=heap[m];heap[m]=heap[i];heap[i]=t;i=m;}}
     return top;}
   var iter=0,found=false,bestIdx=start,bestH=heur(start);
-  while(heap.length&&iter++<5600){
+  while(heap.length&&iter++<9500){
     var cur=hpop();
     var ch=heur(cur);if(ch<bestH){bestH=ch;bestIdx=cur;}
     if(cur===goal){found=true;break;}
@@ -2669,7 +2901,7 @@ function moveSmart(e,tx,ty,dt,speedMul){
   if((!e.path||e.pathI>=e.path.length||goalMoved||e.repathT<=0)&&pathBudget>0&&d>170){
     pathBudget--;
     e.path=findPath(e.x,e.y,tx,ty);e.pathI=0;e.pathGoal={x:tx,y:ty};
-    e.repathT=2.2+rng()*1.4;e.stuckT=0;e.lastX=e.x;e.lastY=e.y;
+    e.repathT=e.role==='creep'?5+rng()*3:2.2+rng()*1.4;e.stuckT=0;e.lastX=e.x;e.lastY=e.y;
   }
   /* stuck detection -> repath with a sidestep */
   e.stuckT+=dt;
@@ -2731,7 +2963,7 @@ function checkGate(){
   lightBurst(BLACK.x,BLACK.y-60,380,'rgba(201,168,255,');caSpike=1;
   showBanner('THE GATE BREAKS','Queen dead, castle towers down — the Black King is exposed at h8.');
   sfx.promo();
-  if(typeof sayAdvisor==='function')sayAdvisor('Gate open, towers down, scope on his chest. <b>h8. Finish the story.</b>','good','gate_open',20,true);
+  if(typeof sayAdvisor==='function')sayAdvisor(advVoc()+'gate open, towers down, scope on his chest. <b>h8. Finish the story.</b>','good','gate_open',20,true);
 }
 function spawnGuardsFor(s){
   if(s.kind==='castle'){
@@ -2772,12 +3004,19 @@ function buildObjectives(cls){
   spawnGuardsFor(addStructure('shrine','white',ws.x,ws.y,1));
   spawnGuardsFor(addStructure('shrine','black',bs.x,bs.y,1));
   /* castle guard towers — the King is shielded while his stand */
-  spawnGuardsFor(addStructure('guard','white',150,3960,-1));
-  spawnGuardsFor(addStructure('guard','white',570,3960,-1));
-  spawnGuardsFor(addStructure('guard','black',4040,830,-1,{guard:true}));
-  spawnGuardsFor(addStructure('guard','black',4660,830,-1,{guard:true}));
+  spawnGuardsFor(addStructure('guard','white',2550,6360,-1));
+  spawnGuardsFor(addStructure('guard','white',2970,6360,-1));
+  spawnGuardsFor(addStructure('guard','black',6440,3230,-1,{guard:true}));
+  spawnGuardsFor(addStructure('guard','black',7060,3230,-1,{guard:true}));
   /* your castle: if it falls, the run ends */
   spawnGuardsFor(addStructure('castle','white',WHITE.x,WHITE.y,-1));
+  /* Phase 2a keeps: ring strongholds (not King-shield towers — no guard flag) */
+  var wk=addStructure('guard','white',1500,7500,-1,{hpMul:1.7});wk.name='Westmere Keep';
+  spawnAlly('pawn',wk.x-105,wk.y+80,'defender',-1,{structureId:wk.id});
+  spawnAlly('rook',wk.x+105,wk.y+80,'defender',-1,{structureId:wk.id,hpMul:.85});
+  var bk=addStructure('guard','black',8100,2100,-1,{hpMul:1.9});bk.name='Eastreach Keep';
+  spawnGuardsFor(bk);
+  spawnEnemy('rook',bk.x-150,bk.y+130,600,.9,{role:'defender',structureId:bk.id});
   /* your hero companions: the three pieces you did not pick */
   var comp=['queen','knight','bishop','rook'].filter(function(c){return c!==cls;});
   var heroNames={queen:'The White Queen',knight:'Ser Knight',bishop:'Brother Bishop',rook:'Old Rook'};
@@ -3507,6 +3746,7 @@ function gameOver(won,reason){
     ['Executes',C4?C4.executes:0],['Gibs',C4?C4.gibs:0],['Best combo','×'+bestCombo],['Titans',C4?C4.titanKills:0],
     ['Bloodiest ground',C4&&C4.bloodiest.key?sectorName(+C4.bloodiest.key.split(',')[0]*600+300,+C4.bloodiest.key.split(',')[1]*600+300):'—'],
     ['Structures built',DEF?DEF.built:0],['Assaults repelled',DEF?DEF.repelled:0],
+    ['Champion',playerDisplayName()],['World seed',worldSeedCode],
     ['Time',fmtTime(runTime)],['Best',bestScore]];
   var statsEl=document.getElementById('endStats');
   statsEl.innerHTML=statRows.map(function(rw,i){
@@ -3529,7 +3769,18 @@ function gameOver(won,reason){
   if(DEF){DEF.buildMode=false;defCloseRadial();defHideOccupy();defSyncUI();}
 }
 function startGame(){
-  audio();newRun(selClass);pendingDraft=0;
+  audio();
+  var nameEl=document.getElementById('nameInput');
+  if(nameEl){
+    var cn=cleanName(nameEl.value);
+    charName=cn.ok?cn.name:''; /* soft fallback: class title, typed text kept for fixing */
+    if(cn.ok)nameEl.value=cn.name;
+    var hint=document.getElementById('nameHint');
+    if(hint){hint.textContent=cn.ok?'Shown above your piece in battle. 2–16 characters.':cn.why+' Playing as '+playerDisplayName()+'.';
+      hint.classList.toggle('bad',!cn.ok);}
+  }
+  applySeedInput(true);saveSettings();
+  newRun(selClass);pendingDraft=0;
   document.getElementById('menu').classList.add('hidden');
   document.getElementById('endOv').classList.add('hidden');
   document.getElementById('pauseOv').classList.add('hidden');
@@ -3537,16 +3788,18 @@ function startGame(){
   state='playing';
   advisor.flags={};advisor.cool={};
   showAdvisor(true);
-  if(!PHONE)sayAdvisor(pickLine([
+  if(!PHONE){var introLine=pickLine([
     'Dawn, clear for now — mist on the river, weather may turn. Scope up: your <b>three heroes</b> march with you. <b>The King is shielded until the Black Queen AND both guard towers fall</b> — checklist is top-left. Push with a wave and ask me <b>Where next?</b>',
     'Morning light, whole board in my glass. <b>C</b> sets Follow / Push / Defend; do not dive a tower without creeps. Remember: <b>Queen + both guard towers</b> must fall before the King can be hurt.',
     'White to move — with an army. Capture districts, break barracks, kill the Queen and both castle towers: <b>only then does the King\'s shield drop</b>. Keep our castle standing; fog or rain may roll in.'
-  ]),'good','intro',5,true);
+  ]);
+    if(charName)introLine='<b>'+escHtml(charName)+'</b> — '+introLine.charAt(0).toLowerCase()+introLine.slice(1);
+    sayAdvisor(introLine,'good','intro',5,true);}
   var advEl=document.getElementById('advisor');advEl.classList.remove('compact');advEl.classList.remove('sheet');
   advisor.sheetOpen=false;advisor.toastQueue=null;
-  if(PHONE)sayAdvisor('Scope up. <b>King is shielded until the Queen + both guard towers fall.</b> Left thumb moves, hold <b>Slash</b>, tap <b>♗</b> to ask me.','good','intro_phone',5,true);
+  if(PHONE)sayAdvisor((charName?'<b>'+escHtml(charName)+'</b>. ':'')+'Scope up. <b>King is shielded until the Queen + both guard towers fall.</b> Left thumb moves, hold <b>Slash</b>, tap <b>♗</b> to ask me.','good','intro_phone',5,true);
   advEl.onclick=function(){if(!PHONE)advEl.classList.remove('compact');};
-  showBanner('a1 → h8','Three lanes. Your team vs their numbers. Queen, towers, King.');
+  showBanner('a1 → h8',(charName?charName+' marches. ':'')+'Three lanes, a 4× kingdom around the board. Queen, towers, King. Seed '+worldSeedCode+'.');
   if(DEF){DEF.buildMode=false;defSyncUI();}
   setTimeout(function(){if(state==='playing'&&typeof sayAdvisor==='function')sayAdvisor('<b>Defense update:</b> '+(PHONE?'tap the hammer':'press <b>B</b>')+' to build on claimed ground. Marble, Timber, Tribute — the Probe comes at <b>3:45</b>. Fortify the castle or take a district first.','info','def_intro',30,true);},6500);
 }
@@ -3646,7 +3899,7 @@ function update(dt){
       if(e.alert&&d<620)near++;
       if(e.tele&&foeValid(e.foe)&&e.foe.isPlayer)teles++;
       if((e.type==='queen'||e.type==='king')&&e.alert&&d<900)bossNear=true;});
-    var base=LANDSCAPE?.94:.92;
+    var base=(LANDSCAPE?.94:.92)*(fovSet==='max'?.74:fovSet==='wide'?.86:1); /* Jaiden FOV: wide default */
     zoomTarget=bossNear?base*.85:(near>=6||teles>=2)?base*.91:base;
     if(teles>0)zoomTarget=Math.min(zoomTarget,viewZoom); /* hold wide while danger is drawn */
     viewZoom=lerp(viewZoom,zoomTarget,1-Math.pow(.002,dt));
@@ -3654,7 +3907,7 @@ function update(dt){
     if(spd>40){var look=Math.min(90,Math.min(VW,VH)*.12)/viewZoom;
       camTx+=P.vx/spd*look*Math.min(1,spd/240);camTy+=P.vy/spd*look*Math.min(1,spd/240);}
     camTy+=(LANDSCAPE?-.02:.04)*VH/viewZoom; /* anchor offset */
-  }else{viewZoom=lerp(viewZoom,PHONE?.92:1,1-Math.pow(.002,dt));
+  }else{viewZoom=lerp(viewZoom,PHONE?.92*(fovSet==='max'?.74:fovSet==='wide'?.86:1):1,1-Math.pow(.002,dt));
     if(!P.dead&&state==='playing'){ /* subtle aim lookahead, damped */
       camTx+=clamp((mouse.x-VW/2)*.055,-64,64);
       camTy+=clamp((mouse.y-VH/2)*.045,-48,48);
@@ -3993,19 +4246,22 @@ function drawSlashTrail(vx,vy){
    caustics, wading ripples, blood-pink foam. Off the lanes; deep pool and
    cliff are nav-blocked, shallow edge is wadeable. */
 var FALLS=[
- {x:1400,y:1520,w:252,h:214,dir:Math.PI/2,poolR:152,major:true,mill:true,pinkT:0,seed:3},
- {x:3400,y:3520,w:232,h:192,dir:Math.PI/2,poolR:142,major:true,pinkT:0,seed:7},
- {x:150,y:4710,w:196,h:142,dir:-Math.PI/2,poolR:104,major:true,moat:true,pinkT:0,seed:11}, /* SW moat fall: shrunk + shaded, no pale dome */
- {x:4650,y:110,w:238,h:168,dir:Math.PI/2,poolR:126,major:true,pinkT:0,seed:13},
- {x:2796,y:2196,w:74,h:70,dir:-Math.PI*0.75,poolR:54,major:false,pinkT:0,seed:17},
- {x:1120,y:2980,w:56,h:86,dir:Math.PI/2,poolR:46,major:false,pinkT:0,seed:19}, /* seep >=200px from lanes */
- {x:3950,y:2550,w:60,h:92,dir:Math.PI/2,poolR:48,major:false,pinkT:0,seed:23},
- {x:2350,y:910,w:54,h:80,dir:Math.PI/2,poolR:44,major:false,pinkT:0,seed:29},
- {x:3650,y:1150,w:196,h:156,dir:Math.PI*0.75,poolR:112,major:true,headwater:true,pinkT:0,seed:31} /* river-source headwater: feeds the river at its NE reach */
+ {x:3800,y:3920,w:252,h:214,dir:Math.PI/2,poolR:152,major:true,mill:true,pinkT:0,seed:3},
+ {x:5800,y:5920,w:232,h:192,dir:Math.PI/2,poolR:142,major:true,pinkT:0,seed:7},
+ {x:2550,y:7110,w:196,h:142,dir:-Math.PI/2,poolR:104,major:true,moat:true,pinkT:0,seed:11}, /* SW moat fall: shrunk + shaded, no pale dome */
+ {x:7050,y:2510,w:238,h:168,dir:Math.PI/2,poolR:126,major:true,pinkT:0,seed:13},
+ {x:5196,y:4596,w:74,h:70,dir:-Math.PI*0.75,poolR:54,major:false,pinkT:0,seed:17},
+ {x:3520,y:5380,w:56,h:86,dir:Math.PI/2,poolR:46,major:false,pinkT:0,seed:19}, /* seep >=200px from lanes */
+ {x:6350,y:4950,w:60,h:92,dir:Math.PI/2,poolR:48,major:false,pinkT:0,seed:23},
+ {x:4750,y:3310,w:54,h:80,dir:Math.PI/2,poolR:44,major:false,pinkT:0,seed:29},
+ {x:6050,y:3550,w:196,h:156,dir:Math.PI*0.75,poolR:112,major:true,headwater:true,pinkT:0,seed:31}, /* river-source headwater: feeds the river at its NE reach */
+ {x:8650,y:950,w:270,h:230,dir:Math.PI*0.75,poolR:168,major:true,source:true,pinkT:0,seed:37}, /* Phase 2a: the river's true source, NE ring */
+ {x:950,y:8650,w:258,h:216,dir:-Math.PI*0.25,poolR:160,major:true,outflow:true,pinkT:0,seed:41} /* Phase 2a: outflow falls, SW ring */
 ];
 function fallClearOf(x,y,pad){
   for(var i=0;i<FALLS.length;i++){var f=FALLS[i];
-    if(dist(x,y,f.x,f.y)<(f.major?300:170)+(pad||0))return false;}
+    var rr=(f.major?300:170)+(pad||0),dx=x-f.x,dy=y-f.y;
+    if(dx<rr&&dx>-rr&&dy<rr&&dy>-rr&&dx*dx+dy*dy<rr*rr)return false;}
   return true;
 }
 function updateWaterfalls(dt){
@@ -4435,32 +4691,86 @@ function drawWorldMist(vx,vy){
 }
 
 function hash2(x,y){var h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h);}
-function drawGround(vx,vy){
-  var tile=240;
-  var x0=Math.floor(vx/tile)*tile,y0=Math.floor(vy/tile)*tile;
-  for(var x=x0;x<vx+VW+tile;x+=tile)for(var y=y0;y<vy+VH+tile;y+=tile){
+/* Phase 2a sector bake streaming: static ground (checker, speckle, streets,
+   cobbles) bakes per 600px sector on demand into an LRU cache — never all
+   256 sectors. Dynamic layers (puddles, river, tint) draw live above. */
+var sectorBake={map:{},order:[]};
+function bakeSector(f,r){
+  var key=f+','+r+'|'+quality;
+  var hit=sectorBake.map[key];
+  if(hit){var oi=sectorBake.order.indexOf(key);
+    if(oi>=0){sectorBake.order.splice(oi,1);sectorBake.order.push(key);}return hit;}
+  var BS=1.25,c=document.createElement('canvas');
+  c.width=SECTOR*BS;c.height=SECTOR*BS;
+  var g=c.getContext('2d');g.scale(BS,BS);g.translate(-f*SECTOR,-r*SECTOR);
+  g.beginPath();g.rect(f*SECTOR,r*SECTOR,SECTOR,SECTOR);g.clip();
+  var core=f>=4&&f<12&&r>=4&&r<12,tile=240;
+  var x0=Math.floor(f*SECTOR/tile)*tile,y0=Math.floor(r*SECTOR/tile)*tile;
+  for(var x=x0;x<(f+1)*SECTOR;x+=tile)for(var y=y0;y<(r+1)*SECTOR;y+=tile){
     var ix=Math.round(x/tile),iy=Math.round(y/tile);
     var light=((ix+iy)%2+2)%2===0;
-    // dawn valley grass with checkerboard stone showing through
-    ctx.fillStyle=light?'#5d7a3e':'#4c6633';
-    ctx.fillRect(x-vx,y-vy,tile,tile);
-    ctx.fillStyle=light?'rgba(190,172,128,.13)':'rgba(52,52,60,.22)';
-    ctx.fillRect(x-vx+6,y-vy+6,tile-12,tile-12);
-    ctx.strokeStyle='rgba(30,36,22,.35)';ctx.lineWidth=2;
-    ctx.strokeRect(x-vx+3,y-vy+3,tile-6,tile-6);
-    /* bevel normals: sun-facing edge lit, opposite edge in shade */
+    g.fillStyle=core?(light?'#5d7a3e':'#4c6633'):(light?'#496134':'#3b5129');
+    g.fillRect(x,y,tile,tile);
+    g.fillStyle=core?(light?'rgba(190,172,128,.13)':'rgba(52,52,60,.22)')
+                    :(light?'rgba(150,140,100,.07)':'rgba(30,40,24,.20)');
+    g.fillRect(x+6,y+6,tile-12,tile-12);
+    g.strokeStyle='rgba(30,36,22,.35)';g.lineWidth=2;
+    g.strokeRect(x+3,y+3,tile-6,tile-6);
     if(quality!=='low'){
-      var bev=.16+.3*ENV.sunIntensity;
-      ctx.strokeStyle='rgba(255,246,214,'+bev+')';ctx.lineWidth=3;
-      ctx.beginPath();
-      if(ENV.sunDir.x<0){ctx.moveTo(x-vx+tile-4,y-vy+4);ctx.lineTo(x-vx+tile-4,y-vy+tile-4);}
-      else{ctx.moveTo(x-vx+4,y-vy+4);ctx.lineTo(x-vx+4,y-vy+tile-4);}
-      ctx.moveTo(x-vx+4,y-vy+4);ctx.lineTo(x-vx+tile-4,y-vy+4);ctx.stroke();
-      ctx.strokeStyle='rgba(16,20,12,'+(bev*.9)+')';
-      ctx.beginPath();ctx.moveTo(x-vx+4,y-vy+tile-4);ctx.lineTo(x-vx+tile-4,y-vy+tile-4);ctx.stroke();
+      g.strokeStyle='rgba(255,246,214,.30)';g.lineWidth=3;
+      g.beginPath();g.moveTo(x+4,y+4);g.lineTo(x+tile-4,y+4);g.stroke();
+      g.strokeStyle='rgba(16,20,12,.27)';
+      g.beginPath();g.moveTo(x+4,y+tile-4);g.lineTo(x+tile-4,y+tile-4);g.stroke();
     }
-    /* rain puddles: sky reflection + sun glint, driven by wetness */
-    if(ENV.wetness>.22&&hash2(ix*3+9,iy*7+4)>.62){
+    if(hash2(ix*7,iy*11)>.45){
+      g.fillStyle='rgba(140,110,66,.30)';
+      g.beginPath();g.ellipse(x+hash2(ix,iy*3)*tile,y+hash2(ix*5,iy)*tile,44+hash2(iy,ix)*50,26+hash2(ix*2,iy*2)*30,hash2(ix,iy)*3,0,Math.PI*2);g.fill();
+    }
+    var speck=quality==='high'?38:quality==='medium'?22:10;
+    if(!core)speck=Math.round(speck*.75);
+    for(var sp2=0;sp2<speck;sp2++){
+      var hx=x+hash2(ix*31+sp2,iy*17)*tile,hy=y+hash2(ix*13,iy*41+sp2)*tile;
+      g.fillStyle=sp2%7===0?'rgba(240,220,150,.85)':sp2%3?'rgba(104,148,64,.68)':'rgba(40,58,28,.5)';
+      g.fillRect(hx,hy,3,sp2%4===0?8:5);
+      if(sp2%9===0){g.strokeStyle='rgba(90,130,58,.65)';g.lineWidth=1.6;
+        g.beginPath();g.moveTo(hx,hy+6);g.lineTo(hx-4,hy-4);
+        g.moveTo(hx+3,hy+6);g.lineTo(hx+6,hy-5);g.stroke();}
+    }
+  }
+  /* King's Roads: cobbled streets on the sector-centre grid */
+  var rcx=f*SECTOR+300,rcy=r*SECTOR+300;
+  g.fillStyle='rgba(172,152,112,.34)';
+  g.fillRect(rcx-27,r*SECTOR,54,SECTOR);g.fillRect(f*SECTOR,rcy-27,SECTOR,54);
+  g.fillStyle='rgba(90,76,52,.35)';
+  g.fillRect(rcx-27,r*SECTOR,3,SECTOR);g.fillRect(rcx+24,r*SECTOR,3,SECTOR);
+  g.fillRect(f*SECTOR,rcy-27,SECTOR,3);g.fillRect(f*SECTOR,rcy+24,SECTOR,3);
+  if(quality!=='low'){
+    var step=quality==='high'?30:44;
+    for(var dy2=r*SECTOR;dy2<(r+1)*SECTOR;dy2+=step)
+      for(var dc=0;dc<3;dc++){var dh=hash2(f*7+dc,dy2);
+        g.fillStyle='rgba('+(150+dh*60|0)+','+(132+dh*48|0)+','+(96+dh*36|0)+',.75)';
+        g.beginPath();g.ellipse(rcx-17+dc*17+(dh-.5)*5,dy2+15,7.6,11,dh*.6,0,Math.PI*2);g.fill();}
+    for(var dx2=f*SECTOR;dx2<(f+1)*SECTOR;dx2+=step)
+      for(var dc2=0;dc2<3;dc2++){var dh2=hash2(dx2,r*7+dc2);
+        g.fillStyle='rgba('+(150+dh2*60|0)+','+(132+dh2*48|0)+','+(96+dh2*36|0)+',.75)';
+        g.beginPath();g.ellipse(dx2+15,rcy-17+dc2*17+(dh2-.5)*5,11,7.6,dh2*.6,0,Math.PI*2);g.fill();}
+  }
+  sectorBake.map[key]=c;sectorBake.order.push(key);
+  var cap=quality==='low'?8:(typeof PHONE!=='undefined'&&PHONE)?12:18;
+  while(sectorBake.order.length>cap){var old=sectorBake.order.shift();delete sectorBake.map[old];}
+  return c;
+}
+function drawGround(vx,vy){
+  var f0=clamp(Math.floor(vx/SECTOR),0,15),f1=clamp(Math.floor((vx+VW)/SECTOR),0,15);
+  var r0=clamp(Math.floor(vy/SECTOR),0,15),r1=clamp(Math.floor((vy+VH)/SECTOR),0,15);
+  for(var f=f0;f<=f1;f++)for(var r=r0;r<=r1;r++)
+    ctx.drawImage(bakeSector(f,r),f*SECTOR-vx,r*SECTOR-vy,SECTOR,SECTOR);
+  /* rain puddles stay dynamic: sky reflection + sun glint from wetness */
+  if(ENV.wetness>.22){
+    var tile=240,tx0=Math.floor(vx/tile)*tile,ty0=Math.floor(vy/tile)*tile;
+    for(var x=tx0;x<vx+VW+tile;x+=tile)for(var y=ty0;y<vy+VH+tile;y+=tile){
+      var ix=Math.round(x/tile),iy=Math.round(y/tile);
+      if(hash2(ix*3+9,iy*7+4)<=.62)continue;
       var pux=x-vx+40+hash2(ix,iy*9)*(tile-80),puy=y-vy+40+hash2(ix*9,iy)*(tile-80);
       var pur=(30+hash2(iy,ix)*44)*clamp(ENV.wetness,0,1);
       ctx.fillStyle='rgba(140,180,210,'+(.34*ENV.wetness)+')';
@@ -4470,20 +4780,6 @@ function drawGround(vx,vy){
       ctx.fillStyle='rgba(255,240,200,'+(.55*ENV.wetness*ENV.sunIntensity)+')';
       ctx.beginPath();ctx.ellipse(pux-ENV.sunDir.x*pur*.4,puy-pur*.14,pur*.3,pur*.08,-.3,0,Math.PI*2);ctx.fill();
     }
-    // worn dirt patch + grass speckles (deterministic)
-    if(hash2(ix*7,iy*11)>.45){
-      ctx.fillStyle='rgba(140,110,66,.30)';
-      ctx.beginPath();ctx.ellipse(x-vx+hash2(ix,iy*3)*tile,y-vy+hash2(ix*5,iy)*tile,44+hash2(iy,ix)*50,26+hash2(ix*2,iy*2)*30,hash2(ix,iy)*3,0,Math.PI*2);ctx.fill();
-    }
-    var speck=quality==='high'?38:quality==='medium'?22:10;
-    for(var s=0;s<speck;s++){
-      var hx=x+hash2(ix*31+s,iy*17)*tile,hy=y+hash2(ix*13,iy*41+s)*tile;
-      ctx.fillStyle=s%7===0?'rgba(240,220,150,.85)':s%3?'rgba(104,148,64,.68)':'rgba(40,58,28,.5)';
-      ctx.fillRect(hx-vx,hy-vy,3,s%4===0?8:5);
-      if(s%9===0){ctx.strokeStyle='rgba(90,130,58,.65)';ctx.lineWidth=1.6;
-        ctx.beginPath();ctx.moveTo(hx-vx,hy-vy+6);ctx.lineTo(hx-vx-4,hy-vy-4);
-        ctx.moveTo(hx-vx+3,hy-vy+6);ctx.lineTo(hx-vx+6,hy-vy-5);ctx.stroke();}
-    }
   }
   // district ownership tint: gold-warm where captured, smoky dark where Black holds
   districts.forEach(function(d){
@@ -4492,29 +4788,6 @@ function drawGround(vx,vy){
     ctx.fillStyle=d.captured?'rgba(232,193,90,.10)':'rgba(24,14,36,.17)';
     ctx.fillRect(sx,sy,SECTOR,SECTOR);
   });
-  // cobbled streets on the sector-centre grid, connecting every district
-  for(var ri=0;ri<8;ri++){
-    var rc=ri*SECTOR+300;
-    var rx=rc-vx,ry=rc-vy;
-    if(rx>-70&&rx<VW+70){
-      ctx.fillStyle='rgba(172,152,112,.34)';ctx.fillRect(rx-27,0,54,VH);
-      ctx.fillStyle='rgba(90,76,52,.35)';ctx.fillRect(rx-27,0,3,VH);ctx.fillRect(rx+24,0,3,VH);
-      if(quality!=='low')for(var dy2=Math.floor(vy/(quality==='high'?30:44))*(quality==='high'?30:44);dy2<vy+VH+44;dy2+=(quality==='high'?30:44))
-        for(var dc=0;dc<3;dc++){var dh=hash2(ri*7+dc,dy2);
-          ctx.fillStyle='rgba('+(150+dh*60|0)+','+(132+dh*48|0)+','+(96+dh*36|0)+',.75)';
-          ctx.beginPath();ctx.ellipse(rx-17+dc*17+(dh-.5)*5,dy2-vy+15,7.6,11,dh*.6,0,Math.PI*2);ctx.fill();
-          if(quality==='high'){ctx.fillStyle='rgba(255,246,214,'+(.14*ENV.sunIntensity)+')';
-          ctx.beginPath();ctx.ellipse(rx-19+dc*17+(dh-.5)*5,dy2-vy+10,3.4,5,dh*.6,0,Math.PI*2);ctx.fill();}}
-    }
-    if(ry>-70&&ry<VH+70){
-      ctx.fillStyle='rgba(172,152,112,.34)';ctx.fillRect(0,ry-27,VW,54);
-      ctx.fillStyle='rgba(90,76,52,.35)';ctx.fillRect(0,ry-27,VW,3);ctx.fillRect(0,ry+24,VW,3);
-      if(quality!=='low')for(var dx2=Math.floor(vx/(quality==='high'?30:44))*(quality==='high'?30:44);dx2<vx+VW+44;dx2+=(quality==='high'?30:44))
-        for(var dc2=0;dc2<3;dc2++){var dh2=hash2(dx2,ri*7+dc2);
-          ctx.fillStyle='rgba('+(150+dh2*60|0)+','+(132+dh2*48|0)+','+(96+dh2*36|0)+',.75)';
-          ctx.beginPath();ctx.ellipse(dx2-vx+15,ry-17+dc2*17+(dh2-.5)*5,11,7.6,dh2*.6,0,Math.PI*2);ctx.fill();}
-    }
-  }
   // worn lane paths a1->h8 (visual corridor; dressing keeps clear of these)
   LANES.forEach(function(L){
     ctx.strokeStyle='rgba(198,172,122,.30)';ctx.lineWidth=58;ctx.lineCap='round';ctx.lineJoin='round';
@@ -4565,7 +4838,7 @@ function drawGround(vx,vy){
   ctx.setLineDash([]);
   ctx.restore();
   // wooden bridges where streets cross the river
-  for(var bi=0;bi<8;bi++){
+  for(var bi=0;bi<16;bi++){
     var bx2=bi*SECTOR+300,by2=WORLD-bx2,bsx=bx2-vx,bsy=by2-vy;
     if(bsx<-160||bsx>VW+160||bsy<-160||bsy>VH+160)continue;
     /* soft bridge shadow cast on the water, along the sun direction */
@@ -4604,18 +4877,30 @@ function drawGround(vx,vy){
     });
     ctx.restore();
   }
-  // sector lines + coordinates
-  ctx.strokeStyle='rgba(247,236,208,.16)';ctx.lineWidth=2;
-  ctx.font='bold 20px Manrope,system-ui,sans-serif';ctx.fillStyle='rgba(247,236,208,.4)';
-  for(var i=0;i<=8;i++){
+  // sector lines + coordinates (board keeps a1-h8; ring shows faint kingdom grid)
+  ctx.strokeStyle='rgba(247,236,208,.13)';ctx.lineWidth=2;
+  for(var i=0;i<=16;i++){
     var lx=i*SECTOR-vx,ly=i*SECTOR-vy;
     if(lx>-50&&lx<VW+50){ctx.beginPath();ctx.moveTo(lx,0);ctx.lineTo(lx,VH);ctx.stroke();}
     if(ly>-50&&ly<VH+50){ctx.beginPath();ctx.moveTo(0,ly);ctx.lineTo(VW,ly);ctx.stroke();}
   }
-  for(var f=0;f<8;f++)for(var r=0;r<8;r++){
-    var sx=f*SECTOR+16-vx,sy=(7-r)*SECTOR+30-vy;
-    if(sx>-60&&sx<VW&&sy>-40&&sy<VH)ctx.fillText('abcdefgh'[f]+(r+1),sx,sy);
+  ctx.font='bold 20px Manrope,system-ui,sans-serif';ctx.fillStyle='rgba(247,236,208,.4)';
+  for(var bf2=0;bf2<8;bf2++)for(var br2=0;br2<8;br2++){
+    var bsx=OFF+bf2*SECTOR+16-vx,bsy=OFF+(7-br2)*SECTOR+30-vy;
+    if(bsx>-60&&bsx<VW&&bsy>-40&&bsy<VH)ctx.fillText('abcdefgh'[bf2]+(br2+1),bsx,bsy);
   }
+  ctx.font='bold 15px Manrope,system-ui,sans-serif';ctx.fillStyle='rgba(247,236,208,.22)';
+  for(var rf2=0;rf2<16;rf2++)for(var rr2=0;rr2<16;rr2++){
+    if(rf2>=4&&rf2<12&&rr2>=4&&rr2<12)continue;
+    var rsx=rf2*SECTOR+14-vx,rsy=rr2*SECTOR+26-vy;
+    if(rsx>-60&&rsx<VW&&rsy>-40&&rsy<VH)
+      ctx.fillText('abcdefghijklmnop'[rf2]+(16-rr2),rsx,rsy);
+  }
+  /* the board's gold rim inside the kingdom */
+  ctx.strokeStyle='rgba(232,193,90,.5)';ctx.lineWidth=5;
+  ctx.strokeRect(OFF-vx,OFF-vy,BOARD,BOARD);
+  ctx.strokeStyle='rgba(20,16,8,.55)';ctx.lineWidth=2;
+  ctx.strokeRect(OFF-vx-5,OFF-vy-5,BOARD+10,BOARD+10);
   // sniper hill
   var hx2=HILL.x-vx,hy2=HILL.y-vy;
   if(hx2>-420&&hx2<VW+420&&hy2>-420&&hy2<VH+420){
@@ -5760,9 +6045,12 @@ function drawHUD(){
   ctx.beginPath();ctx.roundRect(6,6,small?222:302,(small?252:298)+chipRows*24,10);ctx.fill();
   ctx.strokeStyle='rgba(232,193,90,.55)';ctx.lineWidth=1.6;ctx.stroke();
   // health + promotion
+  var hudTitle=CLASSES[P.cls].glyph+' '+playerDisplayName()+' · '+sectorName(P.x,P.y);
   ctx.font='bold '+(small?15:18)+'px Manrope,system-ui,sans-serif';ctx.fillStyle='#f7ecd0';
+  if(ctx.measureText(hudTitle).width>(small?200:276))
+    ctx.font='bold '+(small?12.5:14.5)+'px Manrope,system-ui,sans-serif';
   ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=4;
-  ctx.fillText(CLASSES[P.cls].glyph+' '+CLASSES[P.cls].name+' · '+sectorName(P.x,P.y),14,26);
+  ctx.fillText(hudTitle,14,26);
   ctx.shadowBlur=0;
   bar(14,34,small?196:262,15,P.hp/P.maxHp,P.hp<P.maxHp*.3?'#e5484d':'#7fb069');
   ctx.fillStyle='#fff';ctx.font='bold 12px Manrope,system-ui,sans-serif';
@@ -5938,30 +6226,91 @@ function checklistText(){
   return (queenDead?'[x]':'[ ]')+' Queen · '+(guardTowersAlive()===0?'[x]':'[ ]')+' Towers '+(2-guardTowersAlive())+'/2';
 }
 function weatherIcon(){return {clear:'Clear',overcast:'Cloud',rain:'Rain',fog:'Fog',storm:'Storm'}[ENV.weather]||'Clear';}
+function miniView(){return mapMode==='board'?{x:OFF,y:OFF,w:BOARD}:{x:0,y:0,w:WORLD};}
+function mC(v,s){var vw2=miniView();return (v-vw2.x)/vw2.w*s;}
+function drawEdgeArrows(g,ox,oy,s){
+  var v=miniView(),targets=[];
+  if(P&&!P.dead)targets.push({x:P.x,y:P.y,c:'#ffd76a',g:'♟'});
+  allies.forEach(function(a){if(a.role==='hero'&&!a.dead)targets.push({x:a.x,y:a.y,c:'#9fe8a8',g:'♞'});});
+  if(!queenDead)targets.push({x:QUEEN_HOME.x,y:QUEEN_HOME.y,c:'#c9a8ff',g:'♛'});
+  targets.push({x:BLACK.x,y:BLACK.y,c:gateOpen?'#e5484d':'#999',g:'♚'});
+  targets.push({x:WHITE.x,y:WHITE.y,c:'#f7ecd0',g:'♜'});
+  if(typeof DEF!=='undefined'&&DEF&&DEF.assault&&DEF.assault.stage&&
+     (DEF.assault.state==='forecast'||DEF.assault.state==='active'))
+    targets.push({x:DEF.assault.stage.x,y:DEF.assault.stage.y,c:'#ff5a4d',g:'▲'});
+  targets.forEach(function(t){
+    if(t.x>=v.x&&t.x<=v.x+v.w&&t.y>=v.y&&t.y<=v.y+v.w)return;
+    var mx=mC(t.x,s),my=mC(t.y,s);
+    var ex=clamp(mx,9,s-9),ey=clamp(my,9,s-9);
+    var a=Math.atan2(my-s/2,mx-s/2);
+    g.save();g.translate(ox+ex,oy+ey);g.rotate(a);
+    g.fillStyle=t.c;g.strokeStyle='rgba(8,12,7,.9)';g.lineWidth=1.2;
+    g.beginPath();g.moveTo(8,0);g.lineTo(-5,-5.5);g.lineTo(-5,5.5);g.closePath();g.fill();g.stroke();
+    g.restore();
+    g.font='bold 9px Manrope,system-ui,sans-serif';g.fillStyle=t.c;g.textAlign='center';
+    g.fillText(t.g,ox+ex,oy+ey-9);g.textAlign='left';
+  });
+}
+function drawNameplates(vx,vy){
+  if(plateMode==='off'||!P||state!=='playing')return;
+  function plate(u,label,glyph,border){
+    var x=u.x-vx,y=u.y-vy-u.r*2.55;
+    if(x<-140||x>VW+140||y<-60||y>VH+60)return;
+    var teleNear=enemies.some(function(e){return e.tele&&!e.dead&&dist(e.x,e.y,u.x,u.y)<330;});
+    var a=teleNear?.30:.96; /* telegraphs supreme: plates fade out of their way */
+    ctx.save();ctx.globalAlpha=a;
+    var pk=clamp(1/viewZoom,1,1.4); /* plate stays readable at wide FOV */
+    ctx.font='800 '+Math.round((PHONE?13:15)*pk)+'px Cinzel,Georgia,serif';
+    var tw=ctx.measureText(glyph+' '+label).width;
+    var w=Math.max(74*pk,tw+26*pk),h=(PHONE?24:27)*pk;
+    var lx=clamp(x-w/2,4,Math.max(4,VW-w-4)),ly=Math.max(4,y-h);
+    ctx.fillStyle='rgba(8,12,7,.84)';
+    ctx.beginPath();ctx.roundRect(lx,ly,w,h,8);ctx.fill();
+    ctx.strokeStyle=border;ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle='#f7ecd0';ctx.textAlign='center';
+    ctx.shadowColor='rgba(0,0,0,.9)';ctx.shadowBlur=3;
+    ctx.fillText(glyph+' '+label,lx+w/2,ly+(PHONE?16:18)*pk);
+    ctx.shadowBlur=0;
+    bar(lx+9,ly+h-5,w-18,3.5,clamp(u.hp/u.maxHp,0,1),u.hp<u.maxHp*.3?'#e5484d':'#7fb069','rgba(0,0,0,.6)');
+    ctx.textAlign='left';ctx.restore();
+  }
+  if(showMyName&&!P.dead)
+    plate(P,playerDisplayName(),CLASSES[P.cls].glyph,'rgba(232,193,90,.85)');
+  if(plateMode==='all'&&PHONE) /* desktop heroes already carry name pills */
+    allies.forEach(function(a){
+      if(a.role==='hero'&&!a.dead)
+        plate(a,a.name||a.type,{queen:'♕',knight:'♞',bishop:'♗',rook:'♖'}[a.type]||'♟','rgba(159,232,168,.75)');
+    });
+}
 function drawMinimapPhone(x,y,s,expanded){
   var now=performance.now();
   var interval=quality==='high'?100:200;
-  var key=s+'x'+(expanded?1:0)+'x'+Math.round(DPR*100);
+  var key=s+'x'+(expanded?1:0)+'x'+Math.round(DPR*100)+'x'+mapMode;
   if(!miniCache.cv)miniCache.cv=document.createElement('canvas');
   if(miniCache.key!==key||now-miniCache.t>interval){
     miniCache.key=key;miniCache.t=now;
     var c=miniCache.cv;c.width=Math.round(s*DPR);c.height=Math.round(s*DPR);
     var g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);
-    var cell=s/8;
+    var cells=mapMode==='board'?8:16,cell=s/cells;
     g.fillStyle='rgba(46,38,20,.94)';g.fillRect(0,0,s,s);
-    for(var f=0;f<8;f++)for(var r=0;r<8;r++){
-      g.fillStyle=(f+r)%2?'rgba(214,199,160,.5)':'rgba(70,90,52,.85)';
+    for(var f=0;f<cells;f++)for(var r=0;r<cells;r++){
+      var inB=mapMode==='board'||(f>=4&&f<12&&r>=4&&r<12);
+      g.fillStyle=inB?((f+r)%2?'rgba(214,199,160,.5)':'rgba(70,90,52,.85)')
+                     :((f+r)%2?'rgba(120,110,80,.35)':'rgba(46,66,36,.85)');
       g.fillRect(f*cell,r*cell,cell,cell);
     }
+    if(mapMode!=='board'){g.strokeStyle='rgba(232,193,90,.85)';g.lineWidth=1.6;
+      g.strokeRect(4*cell,4*cell,8*cell,8*cell);}
+    g.save();g.beginPath();g.rect(0,0,s,s);g.clip();
     g.strokeStyle='rgba(247,236,208,.4)';g.lineWidth=1.4;
     LANES.forEach(function(L){g.beginPath();
-      L.pts.forEach(function(pt,i){var mx=pt[0]/WORLD*s,my=pt[1]/WORLD*s;
+      L.pts.forEach(function(pt,i){var mx=mC(pt[0],s),my=mC(pt[1],s);
         if(i===0)g.moveTo(mx,my);else g.lineTo(mx,my);});g.stroke();});
     function dot(wx,wy,color,rad){g.fillStyle=color;g.beginPath();
-      g.arc(wx/WORLD*s,wy/WORLD*s,rad,0,Math.PI*2);g.fill();}
+      g.arc(mC(wx,s),mC(wy,s),rad,0,Math.PI*2);g.fill();}
     districts.forEach(function(d){dot(d.x,d.y,d.captured?'#ffd76a':'rgba(30,20,50,.95)',expanded?4:3);});
     structures.forEach(function(st){
-      var mx=st.x/WORLD*s,my=st.y/WORLD*s;
+      var mx=mC(st.x,s),my=mC(st.y,s);
       if(!st.alive){g.fillStyle='rgba(120,120,120,.55)';g.fillRect(mx-1.5,my-1.5,3,3);return;}
       g.fillStyle=st.team==='white'?'#f7ecd0':'#b07fe8';
       g.strokeStyle=st.team==='white'?'#8a6d2f':'#140a24';g.lineWidth=1.1;
@@ -5978,7 +6327,7 @@ function drawMinimapPhone(x,y,s,expanded){
         g.beginPath();g.arc(mx,my,8+2*Math.sin(runTime*8),0,Math.PI*2);g.stroke();}
     });
     allies.forEach(function(a){
-      if(a.dead){if(a.role==='hero'){var hx=a.x/WORLD*s,hy=a.y/WORLD*s;
+      if(a.dead){if(a.role==='hero'){var hx=mC(a.x,s),hy=mC(a.y,s);
         g.strokeStyle='#ff8a8a';g.lineWidth=2;g.beginPath();
         g.moveTo(hx-4,hy-4);g.lineTo(hx+4,hy+4);g.moveTo(hx+4,hy-4);g.lineTo(hx-4,hy+4);g.stroke();}return;}
       dot(a.x,a.y,a.role==='hero'?'#9fe8a8':'rgba(247,236,208,.85)',a.role==='hero'?3.6:2);
@@ -5989,11 +6338,15 @@ function drawMinimapPhone(x,y,s,expanded){
     defMinimapDots(g,0,0,s);
     if(!queenDead)dot(QUEEN_HOME.x,QUEEN_HOME.y,'#c9a8ff',4.5);
     dot(BLACK.x,BLACK.y,gateOpen?'#e5484d':'#999',4.5);
-    if(ping.t>0){var px=ping.x/WORLD*s,py=ping.y/WORLD*s;
+    if(ping.t>0){var px=mC(ping.x,s),py=mC(ping.y,s);
       g.strokeStyle='#9fe8a8';g.lineWidth=2;g.beginPath();g.arc(px,py,6,0,Math.PI*2);g.stroke();}
-    var ppx=P.x/WORLD*s,ppy=P.y/WORLD*s;
+    var ppx=mC(P.x,s),ppy=mC(P.y,s);
     g.save();g.translate(ppx,ppy);g.rotate(P.face);g.fillStyle='#ffd76a';
     g.beginPath();g.moveTo(8,0);g.lineTo(-5.5,-5);g.lineTo(-5.5,5);g.closePath();g.fill();g.restore();
+    g.restore();
+    drawEdgeArrows(g,0,0,s);
+    g.fillStyle='rgba(247,236,208,.85)';g.font='bold 9px Manrope,system-ui,sans-serif';
+    g.fillText(mapMode==='board'?'BOARD':'KINGDOM',6,s-6);
     g.strokeStyle='#8a6d2f';g.lineWidth=3.4;g.strokeRect(1.7,1.7,s-3.4,s-3.4);
     g.strokeStyle='#e8c15a';g.lineWidth=1.4;g.strokeRect(4.2,4.2,s-8.4,s-8.4);
   }
@@ -6162,6 +6515,7 @@ function drawHUDPhone(){
   /* --- expanded minimap / objective sheet --- */
   if(performance.now()<hudExpandUntil){
     var es=Math.min(VW*.8,320,VH*.52),ex2=(VW-es)/2,ey2=barH+14;
+    hudHits.expanded={x:ex2,y:ey2,w:es,h:es};
     ctx.fillStyle='rgba(6,9,5,.72)';ctx.fillRect(0,0,VW,VH);
     drawMinimapPhone(ex2,ey2,es,true);
     var ly=ey2+es+14;
@@ -6176,7 +6530,7 @@ function drawHUDPhone(){
     lines.push(line);
     lines.slice(0,3).forEach(function(l,i){ctx.fillText(l,ex2+4,ly+34+i*16);});
     ctx.fillStyle='#d8c690';ctx.font='11px Manrope,system-ui,sans-serif';
-    ctx.fillText('▲ tower  ■ barracks  ◆ shrine  ▬ gate  ♛ castle',ex2+4,ly+88);
+    ctx.fillText('▲ tower  ■ barracks  ◆ shrine  ▬ gate  ♛ castle · tap map: '+(mapMode==='board'?'Kingdom':'Board')+' view',ex2+4,ly+88);
   }
   if(P.dead){
     ctx.fillStyle='rgba(8,10,8,.45)';ctx.fillRect(0,0,VW,VH);
@@ -6207,37 +6561,42 @@ function drawHUDPhone(){
   syncTouchButtons();
 }
 function drawMinimap(small){
-  var s=small?104:148,x=VW-s-12,y=12,cell=s/8;
+  var s=small?104:148,x=VW-s-12,y=12,cells=mapMode==='board'?8:16,cell=s/cells;
   ctx.fillStyle='rgba(38,31,16,.92)';
   ctx.beginPath();ctx.roundRect(x-18,y-6,s+26,s+62,9);ctx.fill();
   ctx.strokeStyle='rgba(138,109,47,.9)';ctx.lineWidth=2;ctx.stroke();
-  for(var f=0;f<8;f++)for(var r=0;r<8;r++){
-    ctx.fillStyle=(f+r)%2?'rgba(214,199,160,.55)':'rgba(70,90,52,.85)';
+  for(var f=0;f<cells;f++)for(var r=0;r<cells;r++){
+    var inB=mapMode==='board'||(f>=4&&f<12&&r>=4&&r<12);
+    ctx.fillStyle=inB?((f+r)%2?'rgba(214,199,160,.55)':'rgba(70,90,52,.85)')
+                     :((f+r)%2?'rgba(120,110,80,.35)':'rgba(46,66,36,.85)');
     ctx.fillRect(x+f*cell,y+r*cell,cell,cell);
   }
+  if(mapMode!=='board'){ctx.strokeStyle='rgba(232,193,90,.85)';ctx.lineWidth=1.6;
+    ctx.strokeRect(x+4*cell,y+4*cell,8*cell,8*cell);}
   ctx.strokeStyle='#8a6d2f';ctx.lineWidth=3.4;ctx.strokeRect(x-1.7,y-1.7,s+3.4,s+3.4);
   ctx.strokeStyle='#e8c15a';ctx.lineWidth=1.4;ctx.strokeRect(x+1.6,y+1.6,s-3.2,s-3.2);
   ctx.fillStyle='#d8c690';ctx.font='10px Manrope,system-ui,sans-serif';
-  for(var i=0;i<8;i++){
+  if(mapMode==='board')for(var i=0;i<8;i++){
     ctx.fillText('abcdefgh'[i],x+i*cell+cell/2-3,y+s+13);
     ctx.fillText(String(8-i),x-12,y+i*cell+cell/2+3);
   }
+  ctx.save();ctx.beginPath();ctx.rect(x,y,s,s);ctx.clip();
   function dot(wx,wy,color,rad){
     ctx.fillStyle=color;ctx.beginPath();
-    ctx.arc(x+wx/WORLD*s,y+wy/WORLD*s,rad,0,Math.PI*2);ctx.fill();
+    ctx.arc(x+mC(wx,s),y+mC(wy,s),rad,0,Math.PI*2);ctx.fill();
   }
   ctx.strokeStyle='rgba(247,236,208,.35)';ctx.lineWidth=1.4;
   LANES.forEach(function(L){
     ctx.beginPath();
     L.pts.forEach(function(pt,i){
-      var mx=x+pt[0]/WORLD*s,my=y+pt[1]/WORLD*s;
+      var mx=x+mC(pt[0],s),my=y+mC(pt[1],s);
       if(i===0)ctx.moveTo(mx,my);else ctx.lineTo(mx,my);
     });
     ctx.stroke();
   });
   districts.forEach(function(d){dot(d.x,d.y,d.captured?'#ffd76a':'rgba(40,30,60,.95)',3.4);});
   structures.forEach(function(st){
-    var mx=x+st.x/WORLD*s,my=y+st.y/WORLD*s;
+    var mx=x+mC(st.x,s),my=y+mC(st.y,s);
     if(!st.alive){ctx.fillStyle='rgba(120,120,120,.6)';ctx.fillRect(mx-1.5,my-1.5,3,3);return;}
     ctx.fillStyle=st.team==='white'?'#f7ecd0':'#9a5fe8';
     ctx.strokeStyle=st.team==='white'?'#8a6d2f':'#140a24';ctx.lineWidth=1.1;
@@ -6265,7 +6624,7 @@ function drawMinimap(small){
   allies.forEach(function(a){
     if(a.dead){
       if(a.role==='hero'&&Math.floor(runTime*4)%2===0){
-        var hx=x+a.x/WORLD*s,hy=y+a.y/WORLD*s;
+        var hx=x+mC(a.x,s),hy=y+mC(a.y,s);
         ctx.strokeStyle='#ff8a8a';ctx.lineWidth=2;
         ctx.beginPath();ctx.moveTo(hx-4,hy-4);ctx.lineTo(hx+4,hy+4);ctx.moveTo(hx+4,hy-4);ctx.lineTo(hx-4,hy+4);ctx.stroke();
       }
@@ -6274,7 +6633,7 @@ function drawMinimap(small){
     dot(a.x,a.y,a.role==='hero'?'#9fe8a8':'rgba(247,236,208,.8)',a.role==='hero'?3.4:1.7);
   });
   if(ping.t>0){
-    var px2=x+ping.x/WORLD*s,py2=y+ping.y/WORLD*s;
+    var px2=x+mC(ping.x,s),py2=y+mC(ping.y,s);
     ctx.strokeStyle='#9fe8a8';ctx.lineWidth=2;
     ctx.beginPath();ctx.arc(px2,py2,5+2*Math.sin(runTime*7),0,Math.PI*2);ctx.stroke();
     ctx.fillStyle='#9fe8a8';ctx.font='bold 10px Manrope,system-ui,sans-serif';drawFlagIcon(px2,py2-4,7,'#9fe8a8');
@@ -6283,7 +6642,7 @@ function drawMinimap(small){
   dot(WHITE.x,WHITE.y,'#f7ecd0',4);
   dot(BLACK.x,BLACK.y,gateOpen?'#e5484d':'#888',4.5);
   if(!gateOpen){ /* grey shield badge on Black Castle until the King is exposed */
-    var sbx=x+BLACK.x/WORLD*s+9,sby=y+BLACK.y/WORLD*s+8;
+    var sbx=x+mC(BLACK.x,s)+9,sby=y+mC(BLACK.y,s)+8;
     ctx.fillStyle='#8a8a96';ctx.strokeStyle='#2a2a33';ctx.lineWidth=1.2;
     ctx.beginPath();ctx.moveTo(sbx,sby-7);ctx.lineTo(sbx+6,sby-4);ctx.lineTo(sbx+6,sby+2);
     ctx.quadraticCurveTo(sbx+6,sby+7,sbx,sby+9);ctx.quadraticCurveTo(sbx-6,sby+7,sbx-6,sby+2);
@@ -6294,11 +6653,15 @@ function drawMinimap(small){
   if(!queenDead)dot(QUEEN_HOME.x,QUEEN_HOME.y,'#c9a8ff',4.5);
   enemies.forEach(function(e){if(e.type!=='queen'&&e.type!=='king'&&(e.alert||e.role==='creep'))dot(e.x,e.y,'rgba(229,72,77,.85)',e.role==='creep'?1.7:2.1);});
   // player arrow
-  var px=x+P.x/WORLD*s,py=y+P.y/WORLD*s;
+  var px=x+mC(P.x,s),py=y+mC(P.y,s);
   ctx.save();ctx.translate(px,py);ctx.rotate(P.face);
   ctx.fillStyle='#ffd76a';ctx.beginPath();
   ctx.moveTo(7,0);ctx.lineTo(-5,-4.5);ctx.lineTo(-5,4.5);ctx.closePath();ctx.fill();
   ctx.restore();
+  ctx.restore();
+  drawEdgeArrows(ctx,x,y,s);
+  ctx.fillStyle='rgba(247,236,208,.85)';ctx.font='bold 9px Manrope,system-ui,sans-serif';
+  ctx.fillText(mapMode==='board'?'BOARD (N)':'KINGDOM (N)',x+6,y+s-6);
   /* tiny legend: shapes + hero intent icons */
   ctx.font=(small?'8.5':'9.5')+'px Manrope,system-ui,sans-serif';ctx.fillStyle='#d8c690';
   if(small){
@@ -6336,6 +6699,7 @@ function draw(){
   drawGoreGround(vx,vy); /* scars, splatter, blood pools, river plumes */
   buildings.forEach(function(b){if(b.kind==='farmfield'||b.kind==='garden'||b.kind==='well')drawBuilding(b,vx,vy);});
   districts.forEach(function(d){drawDistrictMarker(d,vx,vy);});
+  drawWayshrines(vx,vy);
   drawDecor(vx,vy,false);
   if(C4)c4DrawWorld(vx,vy);
   defDrawWorld(vx,vy);
@@ -6664,11 +7028,12 @@ function draw(){
       floaters.forEach(function(f){
         var pop=1+.55*Math.exp(-f.t*9); /* pop scale on spawn/aggregate */
         ctx.globalAlpha=clamp(1.25-f.t,0,1);
-        ctx.font='bold '+Math.round((f.big?21:15)*pop)+'px Manrope,system-ui,sans-serif';ctx.fillStyle=f.color;
+        ctx.font='bold '+Math.round((f.big?21:15)*pop*clamp(1/viewZoom,1,1.3))+'px Manrope,system-ui,sans-serif';ctx.fillStyle=f.color;
         ctx.shadowColor='rgba(0,0,0,.9)';ctx.shadowBlur=4;ctx.textAlign='center';
         ctx.fillText(f.text,f.x-vx,f.y-vy);
         ctx.shadowBlur=0;ctx.globalAlpha=1;ctx.textAlign='left';
       });
+      drawNameplates(vx,vy); /* sharp, above world, below HUD chrome */
       ctx.setTransform(DPR,0,0,DPR,0,0);
       drawScreenFx();drawHUD();drawBossCard();
     }
@@ -6754,16 +7119,16 @@ var SPEC_OPTS={
           ['shrine','Shrine','Check ultimate charges 35% faster.'],
           ['festival','Festival','Morale soars: prosperity climbs fast, citizens celebrate.']]
 };
-var TITAN_PIT={x:1250,y:3550};
+var TITAN_PIT={x:3650,y:5950};
 function c4Reset(){
   C4={tick:0,slowTick:0,executes:0,gibs:0,titanKills:0,
     titan:{state:'waiting',nextAt:240,warned:false,warned45:false,ent:null,spawnedAt:0,lastWhiteHit:-99,contest:[],contestSaid:false,slamCd:3,tele:null,steals:0},
     glyph:{nextAt:120,active:null,idx:0,side:1,contester:null,contestCd:0,warnedFor:0},
     shrines:[
-      {id:'ember',name:'Ember Shrine',x:1500,y:3000,color:'#ff9a3c',owner:null,stacks:0,prog:0,heldT:0},
-      {id:'frost',name:'Frost Shrine',x:3300,y:1800,color:'#9fd8ff',owner:null,stacks:0,prog:0,heldT:0},
-      {id:'storm',name:'Storm Shrine',x:3300,y:3300,color:'#ffd76a',owner:null,stacks:0,prog:0,heldT:0},
-      {id:'grove',name:'Grove Shrine',x:1500,y:1500,color:'#9fe8a8',owner:null,stacks:0,prog:0,heldT:0}],
+      {id:'ember',name:'Ember Shrine',x:3900,y:5400,color:'#ff9a3c',owner:null,stacks:0,prog:0,heldT:0},
+      {id:'frost',name:'Frost Shrine',x:5700,y:4200,color:'#9fd8ff',owner:null,stacks:0,prog:0,heldT:0},
+      {id:'storm',name:'Storm Shrine',x:5700,y:5700,color:'#ffd76a',owner:null,stacks:0,prog:0,heldT:0},
+      {id:'grove',name:'Grove Shrine',x:3900,y:3900,color:'#9fe8a8',owner:null,stacks:0,prog:0,heldT:0}],
     soul:false,siegeT:0,behind:false,comebackCd:0,specQueue:[],specDelay:0,
     carts:[],cartT:18,crews:[],remains:[],bloodSectors:{},bloodiest:{key:'',n:0},
     waves:[],gust:{t:14,x:-9999,y:-9999,dx:1,dy:0,active:false},
@@ -7188,7 +7553,7 @@ function titanTick(dt){
 function spawnGlyph(){
   var G=C4.glyph;
   var kind=GLYPH_KINDS[G.idx%GLYPH_KINDS.length];G.idx++;
-  var bases=[[1500,3300],[3300,1500],[2100,2700],[2700,2100]];
+  var bases=[[3900,5700],[5700,3900],[4500,5100],[5100,4500]];
   var base=bases[(G.idx-1)%bases.length];
   G.side=-G.side;
   var off=185*G.side;
@@ -7294,6 +7659,54 @@ function glyphTick(dt){
 }
 
 /* ---------- elemental shrines ---------- */
+/* Phase 2a wayshrines: ring fast-travel. Stand at one, channel with the
+   recall key/button, arrive at the next wayshrine around the kingdom. */
+var WAYSHRINES=[
+  {name:'White Castle Wayshrine',short:'White Castle',x:2760,y:7160},
+  {name:'Westmere Wayshrine',short:'Westmere',x:1500,y:7820},
+  {name:'Northwild Wayshrine',short:'Northwild',x:4800,y:1470},
+  {name:'Eastreach Wayshrine',short:'Eastreach',x:8100,y:2420},
+  {name:'Southmere Wayshrine',short:'Southmere',x:4800,y:8130}];
+var wayHintT=0;
+function nearWayshrine(){
+  if(!P||P.dead)return null;
+  for(var i=0;i<WAYSHRINES.length;i++)
+    if(dist(P.x,P.y,WAYSHRINES[i].x,WAYSHRINES[i].y)<150)return i;
+  return null;
+}
+function drawWayshrines(vx,vy){
+  WAYSHRINES.forEach(function(w,i){
+    var x=w.x-vx,y=w.y-vy;
+    if(x<-160||y<-200||x>VW+160||y>VH+160)return;
+    var pulse=.6+.4*Math.sin(runTime*2.6+i*1.7);
+    ctx.fillStyle='rgba(10,16,20,.4)';
+    ctx.beginPath();ctx.ellipse(x,y+16,64,24,0,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(159,216,255,'+(.55+.35*pulse)+')';ctx.lineWidth=2.6;
+    ctx.setLineDash([10,8]);ctx.lineDashOffset=-runTime*26;
+    ctx.beginPath();ctx.ellipse(x,y+12,58,22,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+    /* twin standing stones + lintel */
+    [[-30,0],[30,0]].forEach(function(o){
+      var grd=ctx.createLinearGradient(x+o[0]-11,y-86,x+o[0]+11,y+14);
+      grd.addColorStop(0,'#aeb6c2');grd.addColorStop(.5,'#7d8794');grd.addColorStop(1,'#4c545e');
+      ctx.fillStyle=grd;
+      ctx.beginPath();ctx.moveTo(x+o[0]-12,y+14);ctx.lineTo(x+o[0]-9,y-78);
+      ctx.quadraticCurveTo(x+o[0],y-90,x+o[0]+9,y-78);ctx.lineTo(x+o[0]+12,y+14);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='rgba(16,20,26,.6)';ctx.lineWidth=1.6;ctx.stroke();
+    });
+    ctx.fillStyle='#8d97a4';ctx.fillRect(x-46,y-96,92,15);
+    ctx.strokeStyle='rgba(16,20,26,.6)';ctx.strokeRect(x-46,y-96,92,15);
+    var orb=ctx.createRadialGradient(x,y-58,2,x,y-58,30);
+    orb.addColorStop(0,'rgba(220,245,255,'+(.75+.25*pulse)+')');
+    orb.addColorStop(.4,'rgba(120,200,245,.55)');orb.addColorStop(1,'rgba(120,200,245,0)');
+    ctx.fillStyle=orb;ctx.beginPath();ctx.arc(x,y-58,30,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#eaf7ff';ctx.beginPath();ctx.arc(x,y-58,6.5,0,Math.PI*2);ctx.fill();
+    if(dist(w.x,w.y,P.x,P.y)<620){
+      ctx.font='italic 14px Manrope,system-ui,sans-serif';ctx.textAlign='center';
+      ctx.fillStyle='rgba(220,240,255,.9)';ctx.shadowColor='rgba(0,0,0,.9)';ctx.shadowBlur=4;
+      ctx.fillText('— '+w.name+' —',x,y+52);ctx.shadowBlur=0;ctx.textAlign='left';
+    }
+  });
+}
 function shrineTick(dt){
   C4.shrines.forEach(function(sh){
     var playerIn=P&&!P.dead&&dist(P.x,P.y,sh.x,sh.y)<125;
@@ -7325,6 +7738,13 @@ function shrineTick(dt){
       if(sh.id==='grove'&&P&&!P.dead)P.hp=Math.min(P.maxHp,P.hp+.55*sh.stacks*dt);
     }
   });
+  wayHintT-=dt;
+  var wi2=nearWayshrine();
+  if(wi2!==null&&wayHintT<=0&&state==='playing'&&!P.recalling){
+    wayHintT=14;
+    var nd2=WAYSHRINES[(wi2+1)%WAYSHRINES.length];
+    floater(P.x,P.y-92,(PHONE?'Tap Recall':'Press T')+' — wayshrine to '+nd2.short,'#9fd8ff',true);
+  }
   var owned=C4.shrines.filter(function(sh){return sh.owner==='white';}).length;
   if(owned>=4&&!C4.soul){
     C4.soul=true;P.dmgMul*=1.15;P.speed*=1.06;
@@ -7356,6 +7776,16 @@ function comebackTick(dt){
 }
 function startRecall(){
   if(!P||P.dead||P.recalling||state!=='playing')return;
+  var wi=nearWayshrine();
+  if(wi!==null){
+    var dest=WAYSHRINES[(wi+1)%WAYSHRINES.length];
+    if(enemies.some(function(e){return e.alert&&!e.dead&&dist(e.x,e.y,P.x,P.y)<330;})){
+      floater(P.x,P.y-80,'Wayshrine blocked — enemies too close','#ff8a8a',true);return;}
+    P.recalling=true;P.recallT=2.5;P.travelDest=dest;
+    floater(P.x,P.y-84,'Wayshrine channel — to '+dest.short,'#9fd8ff',true);
+    if(typeof sayAdvisor==='function')sayAdvisor('Wayshrine open. <b>Hold still</b> — the stones carry you to <b>'+dest.name+'</b>.','info','wayshrine',20);
+    return;
+  }
   if(dist(P.x,P.y,WHITE.x,WHITE.y)<300){floater(P.x,P.y-70,'Already home','#9fe8a8');return;}
   P.recalling=true;P.recallT=4;
   floater(P.x,P.y-80,'Recalling — hold still','#9fd8ff',true);
@@ -7363,7 +7793,7 @@ function startRecall(){
 }
 function cancelRecall(why){
   if(!P||!P.recalling)return;
-  P.recalling=false;P.recallT=0;
+  P.recalling=false;P.recallT=0;P.travelDest=null;
   floater(P.x,P.y-80,'Recall interrupted'+(why?' — '+why:''),'#ff8a8a');
 }
 function useUlt(fromBuffer){
@@ -7759,11 +8189,24 @@ function c4Update(dt){
       if(rng()<dt*10)particles.push({x:P.x+(rng()*70-35),y:P.y+20,vx:0,vy:-90,t:0,life:.7,color:'#9fd8ff',size:4});
       if(P.recallT<=0){P.recalling=false;
         burst(P.x,P.y,30,'#9fd8ff',260,.6,5);
-        P.x=WHITE.x;P.y=WHITE.y+110;P.vx=0;P.vy=0;P.iframes=Math.max(P.iframes,1.4);
-        P.hp=Math.min(P.maxHp,P.hp+25);
-        burst(P.x,P.y,34,'#9fe8a8',280,.7,5);sfx.heal();
-        floater(P.x,P.y-76,'Recalled to the fountain','#9fd8ff',true);
-        if(typeof sayAdvisor==='function')sayAdvisor('Home. Fountain mends, lanes wait for no one — <b>Where next?</b> when you are ready.','good','recall_done',15);}
+        if(P.travelDest){
+          var td=P.travelDest;P.travelDest=null;
+          P.x=td.x;P.y=td.y+40;P.vx=0;P.vy=0;P.iframes=Math.max(P.iframes,1.4);
+          allies.forEach(function(a){if(a.role==='hero'&&!a.dead){
+            var slot=[[118,84],[0,148],[-118,84]][a.formation]||[0,148];
+            a.x=P.x+slot[0];a.y=P.y+slot[1];a.path=null;a.foe=null;}});
+          cam.x=P.x;cam.y=P.y;
+          burst(P.x,P.y,40,'#9fd8ff',300,.7,5);sfx.heal();
+          floater(P.x,P.y-84,td.name,'#9fd8ff',true);
+          showBanner(td.short.toUpperCase(),sectorName(td.x,td.y)+' · the kingdom is 4× the board — roads run 35% faster');
+          if(typeof sayAdvisor==='function')sayAdvisor(advVoc()+'we are at <b>'+td.name+'</b> ('+sectorName(td.x,td.y)+'). Channel again to ride the next stone around the ring.','good','wayshrine_done',15);
+        }else{
+          P.x=WHITE.x;P.y=WHITE.y+110;P.vx=0;P.vy=0;P.iframes=Math.max(P.iframes,1.4);
+          P.hp=Math.min(P.maxHp,P.hp+25);
+          burst(P.x,P.y,34,'#9fe8a8',280,.7,5);sfx.heal();
+          floater(P.x,P.y-76,'Recalled to the fountain','#9fd8ff',true);
+          if(typeof sayAdvisor==='function')sayAdvisor(advVoc()+'home. Fountain mends, lanes wait for no one — <b>Where next?</b> when you are ready.','good','recall_done',15);
+        }}
     }
   }
   C4.siegeT=Math.max(0,C4.siegeT-dt);
@@ -7836,11 +8279,11 @@ function c4Ticker(){
 function c4DrawGround(vx,vy){
   /* territory colour script: gold-warm White ground, violet-cold Black
      ground, bone/ash contested middle; capture sends a colour-wave. */
-  var x0=Math.max(0,Math.floor(vx/SECTOR)),x1=Math.min(7,Math.floor((vx+VW)/SECTOR));
-  var y0=Math.max(0,Math.floor(vy/SECTOR)),y1=Math.min(7,Math.floor((vy+VH)/SECTOR));
+  var x0=Math.max(0,Math.floor(vx/SECTOR)),x1=Math.min(15,Math.floor((vx+VW)/SECTOR));
+  var y0=Math.max(0,Math.floor(vy/SECTOR)),y1=Math.min(15,Math.floor((vy+VH)/SECTOR));
   for(var f=x0;f<=x1;f++)for(var r=y0;r<=y1;r++){
     var cx=f*SECTOR+300,cy=r*SECTOR+300;
-    var k=clamp((cx+cy)/9600,0,1); /* 0 white corner -> 1 black corner */
+    var k=clamp((cx+cy-4800)/9600,0,1); /* 0 white corner -> 1 black corner, ring extends both ways */
     var d=null;
     for(var i=0;i<districts.length;i++)if(districts[i].sector===f+','+r)d=districts[i];
     if(d&&d.captured)ctx.fillStyle='rgba(232,178,72,'+(.10+.08*prosperityMul(d))+')';
@@ -7876,7 +8319,7 @@ function c4DrawGround(vx,vy){
     }
     for(var m=0;m<46;m++){
       var fx2=hash2(m,31)*WORLD,fy2=hash2(31,m)*WORLD;
-      if(fx2+fy2<5200)continue;
+      if(fx2+fy2<10000)continue;
       var gx=fx2-vx,gy=fy2-vy;
       if(gx<-20||gy<-20||gx>VW+20||gy>VH+20)continue;
       var tw2=.35+.65*Math.abs(Math.sin(runTime*1.2+m*3.1));
@@ -8197,7 +8640,7 @@ function c4DrawWorld(vx,vy){
   if(C4.rainbowT>0&&quality!=='low'){
     /* rainbow anchored over the river-source falls, in world space */
     var ra=clamp(C4.rainbowT/6,0,1)*.42;
-    var rbx=3650-vx,rby=1150-vy;
+    var rbx=6050-vx,rby=3550-vy;
     ['#ff6b6b','#ffb03a','#ffd76a','#9fe8a8','#9fd8ff','#c9a8ff'].forEach(function(col,i){
       ctx.strokeStyle=col;ctx.globalAlpha=ra;ctx.lineWidth=7;
       ctx.beginPath();ctx.arc(rbx,rby+120,430-i*9,Math.PI*1.08,Math.PI*1.72);ctx.stroke();});
@@ -8375,10 +8818,10 @@ function c4DrawTelegraphs(vx,vy){
 }
 function c4MinimapDots(g,ox,oy,s){
   function dot(wx,wy,color,rad){g.fillStyle=color;g.beginPath();
-    g.arc(ox+wx/WORLD*s,oy+wy/WORLD*s,rad,0,Math.PI*2);g.fill();}
+    g.arc(ox+mC(wx,s),oy+mC(wy,s),rad,0,Math.PI*2);g.fill();}
   var T=C4.titan;
   if(T.state==='alive'||T.warned){
-    var tx=ox+TITAN_PIT.x/WORLD*s,ty=oy+TITAN_PIT.y/WORLD*s;
+    var tx=ox+mC(TITAN_PIT.x,s),ty=oy+mC(TITAN_PIT.y,s);
     g.strokeStyle=T.contest.length?'#ff5a4d':'#ffd76a';g.lineWidth=2.2;
     g.beginPath();g.arc(tx,ty,7+2*Math.sin(runTime*6),0,Math.PI*2);g.stroke();
     dot(TITAN_PIT.x,TITAN_PIT.y,'#ffd76a',3.4);
@@ -8494,7 +8937,7 @@ function defClaimAt(x,y){
   return {ok:false,forward:false,why:'Unclaimed ground — capture a district or plant a Forward Banner'};
 }
 function defCellCenter(gx,gy){return {x:gx*DEF_CELL+DEF_CELL/2,y:gy*DEF_CELL+DEF_CELL/2};}
-function defCellOf(x,y){return {gx:clamp(Math.floor(x/DEF_CELL),0,31),gy:clamp(Math.floor(y/DEF_CELL),0,31)};}
+function defCellOf(x,y){return {gx:clamp(Math.floor(x/DEF_CELL),0,63),gy:clamp(Math.floor(y/DEF_CELL),0,63)};}
 function defPathGuarantee(cells){
   if(!navBlocked)buildNavGrid();
   function reachable(extra){
@@ -9064,8 +9507,8 @@ function defAssaultTarget(){
 function defFlowField(tx,ty){
   if(!navBlocked)buildNavGrid();
   var distArr=new Int32Array(NAV_N*NAV_N).fill(-1);
-  var goal=nearestWalkable(navIdx(tx,ty)),q=[goal];distArr[goal]=0;
-  while(q.length){var cur=q.shift(),cx=cur%NAV_N,cy=Math.floor(cur/NAV_N);
+  var goal=nearestWalkable(navIdx(tx,ty)),q=[goal],qh=0;distArr[goal]=0;
+  while(qh<q.length){var cur=q[qh++],cx=cur%NAV_N,cy=Math.floor(cur/NAV_N);
     for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;
       var nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=NAV_N||ny>=NAV_N)continue;
       var ni=ny*NAV_N+nx;if(distArr[ni]>=0||navBlocked[ni])continue;
@@ -9112,13 +9555,23 @@ function defAssaultComp(a){
   if(idx>=2&&rng()<.6)comp.push('raider');
   return comp;
 }
+function defAssaultStage(lane){
+  /* staging ground in the outer ring beyond the Black end of the lane */
+  var base=lanePoint(lane,.86,0);
+  var dx=base.x-WORLD/2,dy=base.y-WORLD/2,dl=Math.sqrt(dx*dx+dy*dy)||1;
+  return {x:clamp(base.x+dx/dl*1650,320,WORLD-320),y:clamp(base.y+dy/dl*1650,320,WORLD-320)};
+}
+function defForecastLead(a){
+  var stage=defAssaultStage(a.lane),tgt=a.target||defAssaultTarget();
+  return clamp(dist(stage.x,stage.y,tgt.x,tgt.y)/115+25,60,175);
+}
 function defStartAssault(a,greed){
   a.state='active';a.startedAt=runTime;a.phase='soften';a.breached=false;
   a.target=defAssaultTarget();
   defFlowField(a.target.x,a.target.y);
   var comp=defAssaultComp(a);a.total=comp.length;
-  var stage=lanePoint(a.lane,.8,0);
-  a.stage=stage;
+  var stage=defAssaultStage(a.lane);
+  a.stage=stage;a.marchT=dist(stage.x,stage.y,a.target.x,a.target.y)/115;
   comp.forEach(function(kind,i){
     var off=(i%5-2)*86,row=Math.floor(i/5)*80;
     DEF.spawnQueue.push({kind:kind,x:clamp(stage.x+off,90,WORLD-90),y:clamp(stage.y+row-40,90,WORLD-90),
@@ -9140,15 +9593,16 @@ function defAssaultTick(dt){
     if(runTime>=q.at){DEF.spawnQueue.splice(i,1);defSpawnSiege(q.kind,q.x,q.y,q.assault);}
   }
   if(a.state==='waiting'){
-    if(runTime>=a.at-60){
+    if(!a.lead){a.target=defAssaultTarget();a.lead=defForecastLead(a);}
+    if(runTime>=a.at-a.lead){
       a.state='forecast';
       a.target=defAssaultTarget();
-      var stage=lanePoint(a.lane,.8,0);a.stage=stage;
+      var stage=defAssaultStage(a.lane);a.stage=stage;
       a.scout=defSpawnSiege('scout',stage.x,stage.y,null);
       a.scout.scoutFor=a;
-      showBanner('FORECAST: '+a.name.toUpperCase(),'60 seconds · '+LANES[a.lane].name+' lane · fortify now, or ring the war bell for tribute');
+      showBanner('FORECAST: '+a.name.toUpperCase(),Math.round(a.lead)+' seconds · staging in '+regionName(stage.x,stage.y)+' · '+LANES[a.lane].name+' lane · fortify now, or ring the war bell for tribute');
       if(typeof sayAdvisor==='function')
-        sayAdvisor('<b>Forecast: '+a.name+' in 60 seconds</b>, '+LANES[a.lane].name+' lane, target looks like <b>'+a.target.name+'</b>. A scout is running your perimeter — kill it and they breach blind. Fortify phase: workers build 50% faster.','alert','forecast'+a.idx,30,true);
+        sayAdvisor('<b>Forecast: '+a.name+' in about '+Math.round(a.lead)+' seconds</b> — they stage in '+regionName(stage.x,stage.y)+' and march down '+LANES[a.lane].name+' lane; target looks like <b>'+a.target.name+'</b>. A scout is running ahead of them — kill it and they breach blind. Fortify phase: workers build 50% faster.','alert','forecast'+a.idx,30,true);
       buzz([40,60,40]);
     }
     return;
@@ -9167,18 +9621,18 @@ function defAssaultTick(dt){
   a.units=a.units.filter(function(u){return !u.dead;});
   var queued=DEF.spawnQueue.some(function(q){return q.assault===a;});
   var elapsed=runTime-a.startedAt;
-  if(a.phase==='soften'&&elapsed>34)a.phase='breach';
+  if(a.phase==='soften'&&elapsed>34+(a.marchT||0))a.phase='breach';
   if(a.breached&&a.phase!=='exploit'&&a.phase!=='withdraw'){a.phase='exploit';
     if(typeof sayAdvisor==='function')sayAdvisor('<b>They are through.</b> Raiders will hunt carts and economy now — meet them inside the walls.','alert','exploit',25,true);}
   var herald=a.units.filter(function(u){return u.siegeKind==='herald';})[0];
-  if((!queued&&a.units.length<=Math.max(1,a.total*.22))||elapsed>165||(herald&&herald.hp<herald.maxHp*.3)){
+  if((!queued&&a.units.length<=Math.max(1,a.total*.22))||elapsed>165+(a.marchT||0)||(herald&&herald.hp<herald.maxHp*.3)){
     if(a.phase!=='withdraw'){a.phase='withdraw';
       showBanner(a.name.toUpperCase()+' WITHDRAWS','Counterpush window opening — salvage, then push a lane.');
       if(typeof sayAdvisor==='function')sayAdvisor('<b>They withdraw.</b> Counterpush: their lane creeps are weakened for 45 seconds and salvage is yours. Push now.','good','withdraw',25,true);}
   }
   if(a.phase==='withdraw'){
     a.units=a.units.filter(function(u){
-      if(dist(u.x,u.y,a.stage.x,a.stage.y)<130||elapsed>215){u.dead=true;burst(u.x,u.y,14,'#7b3fc9',180,.5,4);return false;}
+      if(dist(u.x,u.y,a.stage.x,a.stage.y)<160||elapsed>215+(a.marchT||0)){u.dead=true;burst(u.x,u.y,14,'#7b3fc9',180,.5,4);return false;}
       return true;});
     if(!a.units.length&&!queued)defAssaultRepelled(a);
   }else if(!queued&&!a.units.length){
@@ -9957,7 +10411,7 @@ function defMinimapDots(g,ox,oy,s){
   if(!DEF)return;
   var a=DEF.assault;
   if(a&&(a.state==='forecast'||a.state==='active')&&a.stage){
-    var x=ox+a.stage.x/WORLD*s,y=oy+a.stage.y/WORLD*s;
+    var x=ox+mC(a.stage.x,s),y=oy+mC(a.stage.y,s);
     g.strokeStyle='#ff5a4d';g.lineWidth=2.2;
     g.beginPath();g.arc(x,y,7+2*Math.sin(runTime*6),0,Math.PI*2);g.stroke();
     g.fillStyle='#ff5a4d';g.font='bold 10px Manrope,system-ui,sans-serif';g.textAlign='center';
@@ -9968,12 +10422,12 @@ function defMinimapDots(g,ox,oy,s){
     enemies.forEach(function(e){
       if(!e.dead&&dist(e.x,e.y,w.x,w.y)<760){
         g.fillStyle='rgba(255,90,80,.95)';g.beginPath();
-        g.arc(ox+e.x/WORLD*s,oy+e.y/WORLD*s,2.6,0,Math.PI*2);g.fill();}
+        g.arc(ox+mC(e.x,s),oy+mC(e.y,s),2.6,0,Math.PI*2);g.fill();}
     });
   });
   C4.carts.forEach(function(c){if(c.cargo){
     g.fillStyle='#ffd76a';g.beginPath();
-    g.arc(ox+c.x/WORLD*s,oy+c.y/WORLD*s,3,0,Math.PI*2);g.fill();}});
+    g.arc(ox+mC(c.x,s),oy+mC(c.y,s),3,0,Math.PI*2);g.fill();}});
 }
 
 
@@ -10282,6 +10736,16 @@ try{defInitUI();}catch(e){}
 /* ============================== input ============================== */
 window.addEventListener('keydown',function(ev){
   var k=ev.key.toLowerCase();
+  if(ev.target&&(ev.target.tagName==='INPUT'||ev.target.tagName==='TEXTAREA')){
+    if(k==='enter'){ev.target.blur();if(state==='menu')startGame();}
+    else if(k==='escape')ev.target.blur();
+    return; /* typing a name/seed never drives the game */
+  }
+  if(k==='n'&&(state==='playing'||state==='paused')){
+    mapMode=mapMode==='kingdom'?'board':'kingdom';miniCache.key='';saveSettings();syncSettingsUI();
+    if(P&&state==='playing')floater(P.x,P.y-80,'Minimap: '+(mapMode==='board'?'Board a1–h8':'Kingdom 16×16'),'#f7ecd0',true);
+    return;
+  }
   if([' ','arrowup','arrowdown','arrowleft','arrowright'].indexOf(k)>=0)ev.preventDefault();
   keys[k]=true;
   if(bossCard&&state==='playing')bossCard.t=Math.max(bossCard.t,2.45); /* any key skips the card */
@@ -10366,12 +10830,19 @@ function screenToWorld(sx,sy){
 }
 function hudTap(sx,sy){
   /* returns true if the tap hit a HUD element (never spawns the joystick) */
-  if(performance.now()<hudExpandUntil){hudExpandUntil=0;return true;}
+  if(performance.now()<hudExpandUntil){
+    var ex=hudHits.expanded;
+    if(ex&&sx>=ex.x&&sx<=ex.x+ex.w&&sy>=ex.y&&sy<=ex.y+ex.h){
+      mapMode=mapMode==='kingdom'?'board':'kingdom';miniCache.key='';
+      hudExpandUntil=performance.now()+4000;saveSettings();buzz(12);return true;
+    }
+    hudExpandUntil=0;return true;
+  }
   var m=hudHits.mini;
   if(m&&sx>=m.x-6&&sx<=m.x+m.w+6&&sy>=m.y-6&&sy<=m.y+m.h+6){
     var now=performance.now();
     if(now-lastMiniTap<380){ /* double-tap minimap = ping that spot */
-      var wx=(sx-m.x)/m.w*WORLD,wy=(sy-m.y)/m.h*WORLD;
+      var mv=miniView(),wx=mv.x+(sx-m.x)/m.w*mv.w,wy=mv.y+(sy-m.y)/m.h*mv.w;
       setPing(clamp(wx,60,WORLD-60),clamp(wy,60,WORLD-60));buzz(15);
       lastMiniTap=0;return true;
     }
@@ -10513,7 +10984,7 @@ function openPause(){
   state='paused';
   var el=document.getElementById('pauseStats');
   if(el)el.innerHTML='<b>Score</b> '+score+' · <b>Captures</b> '+captures+' · <b>Districts</b> '+
-    districtsCaptured+'/'+districts.length+' · <b>Towers</b> '+towersDown.black+' down · <b>Time</b> '+fmtTime(runTime)+
+    districtsCaptured+'/'+districts.length+' · <b>Towers</b> '+towersDown.black+' down · <b>Seed</b> '+worldSeedCode+' · <b>Time</b> '+fmtTime(runTime)+
     ' · '+envClock()+' '+envPhaseLabel()+' · '+ENV.weather+'<br>'+checklistText()+' — '+objectiveCached()+
     (C4?'<br>Executes '+C4.executes+' · Gibs '+C4.gibs+' · Best combo ×'+bestCombo+' · Titans '+C4.titanKills+' · Bloodiest ground '+
       (C4.bloodiest.key?sectorName(+C4.bloodiest.key.split(',')[0]*600+300,+C4.bloodiest.key.split(',')[1]*600+300):'—')+
@@ -10549,14 +11020,14 @@ function sayAdvisor(html,prio,key,coolSec,force){
   if(!force&&advisorVerbosity==='alerts'&&prio!=='alert')return false;
   var now=advNow();
   if(key&&advisor.cool[key]&&now<advisor.cool[key]&&!force)return false;
-  var minGap=prio==='alert'?2:6; /* fewer simultaneous toasts; queue spacing */
+  var minGap=prio==='alert'?3:9.5; /* fewer simultaneous toasts; queue spacing */
   if(now-advisor.lastAt<minGap&&!force)return false;
   if(html===advisor.lastText&&!force)return false;
   advisor.lastAt=now;advisor.lastText=html;advisor.idleT=0;
   if(key)advisor.cool[key]=now+(coolSec||20);
   if(PHONE&&state==='playing'&&!advisor.sheetOpen){
     var panel0=document.getElementById('advisor');
-    var toastBusy=panel0&&!panel0.classList.contains('hidden')&&performance.now()<advisor.toastUntil-1400;
+    var toastBusy=panel0&&!panel0.classList.contains('hidden')&&performance.now()<advisor.toastUntil-2300;
     if(toastBusy&&prio!=='alert'){advisor.toastQueue={html:html,prio:prio};return true;} /* max 1 visible, 1 queued */
     showToast(html,prio);
   }
@@ -10764,14 +11235,14 @@ function showToast(html,prio){
   if(!panel)return;
   var el=document.getElementById('advText');if(el)el.innerHTML=html;
   panel.classList.remove('hidden');
-  var dur=prio==='alert'?2500:4000;
+  var dur=prio==='alert'?4000:6400; /* readable pace: ~1.6x longer on screen */
   advisor.toastUntil=performance.now()+dur;
   if(advisor.toastTimer)clearTimeout(advisor.toastTimer);
   advisor.toastTimer=setTimeout(function(){
     if(advisor.sheetOpen)return;
     if(advisor.toastQueue){var q=advisor.toastQueue;advisor.toastQueue=null;
       panel.classList.add('hidden');
-      advisor.toastTimer=setTimeout(function(){if(!advisor.sheetOpen)showToast(q.html,q.prio);},1300); /* breath between toasts */
+      advisor.toastTimer=setTimeout(function(){if(!advisor.sheetOpen)showToast(q.html,q.prio);},1900); /* breath between toasts */
       return;}
     panel.classList.add('hidden');
   },dur);
@@ -10804,6 +11275,7 @@ Object.keys(CLASSES).forEach(function(id){
   b.onclick=function(){
     selClass=id;audio();
     classRow.querySelectorAll('.card').forEach(function(el){el.classList.toggle('sel',el.dataset.cls===id);});
+    if(typeof syncNamePreview==='function')syncNamePreview();
     newRun(selClass); // preview world behind menu
   };
   classRow.appendChild(b);
@@ -10917,6 +11389,11 @@ function syncSettingsUI(){
   set('contrastBtn','High contrast: '+(hiContrast?'on':'off'));
   set('fps30Btn','30 fps lock: '+(fps30Lock?'on':'off'));
   set('advVerbBtn','Bishop voice: '+({full:'Full',alerts:'Alerts only',quiet:'Quiet'})[advisorVerbosity]);
+  document.querySelectorAll('.plateSel').forEach(function(b){b.classList.toggle('sel',b.dataset.p===plateMode);});
+  document.querySelectorAll('.mapSel').forEach(function(b){b.classList.toggle('sel',b.dataset.m===mapMode);});
+  document.querySelectorAll('.fovSel').forEach(function(b){b.classList.toggle('sel',b.dataset.f===fovSet);});
+  set('myNameBtn','My name: '+(showMyName?'on':'off'));
+  set('seedLab','Seed '+(worldSeedCode||savedSeed||'—'));
   document.body.classList.toggle('hiContrast',hiContrast);
   var sr=document.getElementById('shakeRange');
   if(sr){sr.value=Math.round(shakeAmt*100);set('shakeLab',Math.round(shakeAmt*100)+'%');}
@@ -10930,6 +11407,68 @@ var shakeRange=document.getElementById('shakeRange');
 if(shakeRange)shakeRange.oninput=function(){
   shakeAmt=parseInt(this.value,10)/100;
   document.getElementById('shakeLab').textContent=this.value+'%';saveSettings();};
+/* ===== Phase 2a menu identity wiring ===== */
+function syncNamePreview(){
+  var plate=document.getElementById('namePlate');
+  if(plate)plate.textContent=CLASSES[selClass].glyph+' '+playerDisplayName(selClass);
+}
+(function initIdentity(){
+  var nameEl=document.getElementById('nameInput'),seedEl=document.getElementById('seedInput');
+  var hint=document.getElementById('nameHint');
+  if(nameEl){
+    var cn0=cleanName(charName);charName=cn0.ok?cn0.name:'';
+    nameEl.value=charName;
+    nameEl.addEventListener('input',function(){
+      var cn=cleanName(nameEl.value);
+      if(cn.ok){charName=cn.name;saveSettings();
+        if(hint){hint.textContent=cn.name?'The Bishop will use it. Shown above your piece in battle.'
+          :'Blank = '+CLASS_TITLES[selClass]+', your class title.';
+          hint.classList.remove('bad');}}
+      else if(hint){hint.textContent=cn.why;hint.classList.add('bad');}
+      syncNamePreview();
+    });
+    nameEl.addEventListener('blur',function(){
+      var cn=cleanName(nameEl.value);
+      if(cn.ok)nameEl.value=cn.name;
+    });
+  }
+  var dice=document.getElementById('nameDice');
+  if(dice)dice.onclick=function(){
+    audio();charName=randomChessName();
+    if(nameEl)nameEl.value=charName;
+    if(hint){hint.textContent='The Bishop will use it. Shown above your piece in battle.';
+      hint.classList.remove('bad');}
+    saveSettings();syncNamePreview();buzz(10);
+  };
+  if(seedEl){
+    seedEl.value=savedSeed||rollSeedCode();
+    applySeedInput(true);
+    seedEl.addEventListener('input',function(){
+      var sh=document.getElementById('seedHint');
+      if(sh)sh.textContent=seedEl.value.trim()
+        ?'Seed '+seedEl.value.trim().toUpperCase()+' — same seed, identical kingdom. Applies when the campaign begins.'
+        :'Blank rolls a fresh world when the campaign begins.';
+    });
+    seedEl.addEventListener('change',function(){applySeedInput(true);saveSettings();newRun(selClass);});
+  }
+  var sdice=document.getElementById('seedDice');
+  if(sdice)sdice.onclick=function(){
+    audio();
+    if(seedEl)seedEl.value=rollSeedCode();
+    applySeedInput(true);saveSettings();newRun(selClass);buzz(10);
+    var sh=document.getElementById('seedHint');
+    if(sh)sh.textContent='Seed '+worldSeedCode+' — a new kingdom behind the menu. Share it and a friend spawns in the identical world.';
+  };
+  syncNamePreview();
+})();
+document.querySelectorAll('.plateSel').forEach(function(b){
+  b.onclick=function(){plateMode=b.dataset.p;saveSettings();syncSettingsUI();buzz(10);};});
+document.querySelectorAll('.fovSel').forEach(function(b){
+  b.onclick=function(){fovSet=b.dataset.f;saveSettings();syncSettingsUI();buzz(10);};});
+document.querySelectorAll('.mapSel').forEach(function(b){
+  b.onclick=function(){mapMode=b.dataset.m;miniCache.key='';saveSettings();syncSettingsUI();buzz(10);};});
+var myNameBtn=document.getElementById('myNameBtn');
+if(myNameBtn)myNameBtn.onclick=function(){showMyName=!showMyName;saveSettings();syncSettingsUI();buzz(10);};
 syncSettingsUI();
 var rotateOk=document.getElementById('rotateOk');
 if(rotateOk)rotateOk.onclick=function(){document.getElementById('rotateHint').style.display='none';};
@@ -10951,8 +11490,8 @@ function frame(now){
     // gentle menu camera drift over the board
     if(state==='menu'&&P){
       var t=now/1000;
-      cam.x=lerp(cam.x,2400+Math.sin(t*.07)*1500,.01);
-      cam.y=lerp(cam.y,2400+Math.cos(t*.05)*1500,.01);
+      cam.x=lerp(cam.x,4800+Math.sin(t*.07)*2100,.01);
+      cam.y=lerp(cam.y,4800+Math.cos(t*.05)*2100,.01);
       runTime+=dt; /* flags wave, torches flicker, river flows behind the menu */
       updateCitizens(dt);updateWaterfalls(dt);updateGore(dt);
       particles=particles.filter(function(p){p.t+=dt;if(!p.ring&&!p.pillar&&!p.runeRing){p.x+=p.vx*dt;p.y+=p.vy*dt;}return p.t<p.life;});
