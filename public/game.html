@@ -87,6 +87,25 @@
   h1{font-size:clamp(38px,8vw,76px);margin:0;letter-spacing:.04em;color:#f7ecd0;text-shadow:0 3px 0 #6b5320,0 8px 28px rgba(0,0,0,.8);font-variant:small-caps}
   .sub{font-style:italic;color:#d8c690;margin:6px 0 4px;font-size:clamp(14px,2.6vw,18px)}
   .story{max-width:640px;margin:10px auto;color:#f0e6c8;font-size:15px;line-height:1.5;text-shadow:0 1px 6px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.9)}
+  /* MENU REIMAGINE + DECLUTTER LAW: two colour-coded sections, one clear
+     focus each, generous spacing, everything else tucked into folds.
+     A player should be able to take in this menu at a glance. */
+  .menuSection{max-width:680px;margin:22px auto 6px;padding:20px 18px 16px;border-radius:16px;text-align:center;
+    border:1.5px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .msCampaign{background:linear-gradient(170deg,rgba(23,42,74,.92),rgba(10,16,30,.94));border-color:rgba(106,180,255,.45)}
+  .msRpg{background:linear-gradient(170deg,rgba(38,54,26,.92),rgba(14,20,10,.94));border-color:rgba(255,179,107,.5)}
+  .msHead{margin-bottom:8px}
+  .msTag{display:inline-block;font:800 11px Manrope,system-ui,sans-serif;letter-spacing:.3em;
+    padding:5px 14px;border-radius:999px;color:#0b1220;background:#6ab4ff}
+  .msRpg .msTag{background:#ffb36b;color:#241304}
+  .msHead h2{margin:10px 0 2px;font-size:clamp(24px,4.6vw,32px);color:#fff}
+  .msCampaign .msHead h2{color:#cfe8ff}.msRpg .msHead h2{color:#ffe3b8}
+  .msHead p{margin:0;color:#e8eef5;font-size:14.5px;opacity:.92}
+  .msChips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px auto 4px;max-width:560px}
+  .msChips span{font:700 12.5px Manrope,system-ui,sans-serif;color:#fdf6df;background:rgba(255,255,255,.09);
+    border:1px solid rgba(255,227,160,.35);border-radius:999px;padding:7px 13px}
+  .menuSection .big{margin-top:14px}
+  .menuSection details.acc{margin-top:14px}
   .classes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 6px}
   .card{background:linear-gradient(180deg,rgba(46,54,38,.95),rgba(24,30,20,.97));border:2px solid #5a6647;border-radius:12px;padding:14px 10px 12px;color:#f3ead2;text-align:center;transition:border-color .15s,transform .15s}
   .card:hover{transform:translateY(-2px)}
@@ -850,10 +869,12 @@
   <div class="panel">
     <h1>Scholar's Mate</h1>
     <p class="sub">A chess kingdom hack-and-slash</p>
-    <p class="buildVer"><span id="buildVer">v2026.12.21-polish1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.21-frontier1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div class="fsRow hidden" id="installRow"><button class="fsBtn" id="installBtn" type="button"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg><span>Install app — add Scholar's Mate to your home screen</span></button></div>
-    <p class="story">You are White's champion — but not alone. Your <b>three hero companions</b> fight beside you with the same piece-pattern brains as the enemy, and <b>creep waves march three lanes</b> between the castles, clashing under <b>towers, barracks, shrines and gates</b> that both teams attack and defend. Black fields far more pieces than you; your team holds the lanes, <i>you</i> tip them. Capture districts for buffs, destroy his barracks, and bring down <b>both guard towers and the Black Queen</b> to break the King's shield and gate — then checkmate the King — and don't let your own castle fall.</p>
+    <section class="menuSection msCampaign">
+    <div class="msHead"><span class="msTag">CAMPAIGN</span><h2>The Chess Kingdom</h2><p>Three lanes. One King. Your move.</p></div>
+    <p class="story">You are White's champion, fighting beside <b>three hero companions</b> while creep waves clash down three lanes. Bring down the <b>Black Queen and both guard towers</b> to break the King's shield — then checkmate him before your own castle falls.</p>
     <details class="acc" id="idAcc"><summary>Name &amp; world seed</summary>
     <div class="idrow">
       <div class="idfield">
@@ -890,7 +911,13 @@
     </div>
     </details>
     <button class="big" id="startBtn">Begin the Campaign</button>
-    <button id="rpgBtn" type="button"><svg width="22" height="22" viewBox="0 0 24 24" style="vertical-align:-5px" aria-hidden="true"><path d="M5.4 15.2 15.4 5.2c1.4-1.4 3.2-2.2 4.9-2.3-.1 1.7-.9 3.5-2.3 4.9L8 17.8z" fill="#e8eef5" stroke="#9fb2c8" stroke-width=".7"/><path d="M3.2 13.8l6.5 6.5" stroke="#d8a84e" stroke-width="2.2" stroke-linecap="round"/><path d="M13.4 17.2l3 3" stroke="#8a5a2a" stroke-width="2.2" stroke-linecap="round"/><circle cx="3.6" cy="20.4" r="1.5" fill="#d8a84e"/></svg> RPG Mode — Emberfall Fields<small>Single-player RPG · a 10× frontier, 8 bosses, and an enemy faction that builds, plans &amp; raids</small></button>
+    </section>
+    <section class="menuSection msRpg">
+    <div class="msHead"><span class="msTag">RPG</span><h2>Emberfall Fields</h2><p>One hero. An endless frontier. Every weapon a prize.</p></div>
+    <button id="rpgBtn" type="button"><svg width="22" height="22" viewBox="0 0 24 24" style="vertical-align:-5px" aria-hidden="true"><path d="M5.4 15.2 15.4 5.2c1.4-1.4 3.2-2.2 4.9-2.3-.1 1.7-.9 3.5-2.3 4.9L8 17.8z" fill="#e8eef5" stroke="#9fb2c8" stroke-width=".7"/><path d="M3.2 13.8l6.5 6.5" stroke="#d8a84e" stroke-width="2.2" stroke-linecap="round"/><path d="M13.4 17.2l3 3" stroke="#8a5a2a" stroke-width="2.2" stroke-linecap="round"/><circle cx="3.6" cy="20.4" r="1.5" fill="#d8a84e"/></svg> RPG Mode — Emberfall Fields<small>Single-player RPG · endless chunked frontier, region keys &amp; gates, gun cities and spear temples</small></button>
+    <div class="msChips"><span>Endless frontier — the world grows as you explore</span><span>Win keys from Gate Wardens</span><span>Cities sell AKs · temples guard spears</span></div>
+    </section>
+    <details class="acc" id="coopAcc"><summary>Play with a friend — co-op</summary>
     <div id="coopPanel">
       <h3>Co-op — two champions, one kingdom</h3>
       <p><b>Host</b> and send your friend the room code, or enter their code to <b>join</b> as a hero companion with your name and piece above. Same seed, same kingdom — the host's board is the real one.</p>
@@ -907,6 +934,7 @@
       </div>
       <div id="coopStatus" aria-live="polite"></div>
     </div>
+    </details>
     <details class="acc" id="menuGfxAcc"><summary>Graphics</summary>
     <div class="qrow"><span>Graphics</span>
       <button class="qbtn qsel" data-q="high">High · shaders</button>
@@ -21552,12 +21580,12 @@ requestAnimationFrame(frame);
 </script>
 <!-- ===== RPG2 CYCLE 3: Emberfall Fields (isolated module; Campaign untouched) v2026.12.21-polish1 ===== -->
 <style>
-  #rpgBtn{display:block;margin:12px auto 2px;min-height:56px;padding:12px 34px;border-radius:12px;cursor:pointer;
-    background:linear-gradient(180deg,#3a2413,#1d1208 60%,#120a05);border:2px solid #e07b39;color:#ffd9a8;
-    font-family:Cinzel,Georgia,serif;font-size:19px;font-weight:800;letter-spacing:.07em;font-variant:small-caps;
-    box-shadow:0 8px 26px rgba(0,0,0,.6),inset 0 0 22px rgba(224,123,57,.28)}
-  #rpgBtn:hover{filter:brightness(1.18)} #rpgBtn small{display:block;font-family:Manrope,system-ui,sans-serif;
-    font-size:11.5px;font-weight:700;letter-spacing:.05em;color:#d8a86a;text-transform:none;font-variant:normal;margin-top:2px}
+  #rpgBtn{display:block;margin:12px auto 2px;min-height:60px;padding:14px 36px;border-radius:14px;cursor:pointer;
+    background:linear-gradient(180deg,#ffb36b,#e07b39 55%,#b3541e);border:2px solid #ffd9a8;color:#2a1503;
+    font-family:Cinzel,Georgia,serif;font-size:20px;font-weight:800;letter-spacing:.07em;font-variant:small-caps;
+    box-shadow:0 10px 28px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.5)}
+  #rpgBtn:hover{filter:brightness(1.1)} #rpgBtn small{display:block;font-family:Manrope,system-ui,sans-serif;
+    font-size:12px;font-weight:700;letter-spacing:.03em;color:#4a2408;text-transform:none;font-variant:normal;margin-top:3px}
   #rpgBar{display:none}
   body.phone #rpgBar{display:block;position:fixed;left:calc(12px + var(--safeL,0px));right:calc(12px + var(--safeR,0px));
     bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:70;min-height:54px;width:auto;
@@ -21636,6 +21664,15 @@ requestAnimationFrame(frame);
   #rpgToast .t{display:inline-block;margin:3px;padding:8px 16px;border-radius:10px;background:rgba(10,9,8,.88);
     border:1.5px solid rgba(232,193,90,.75);color:#ffe9a8;font-size:15px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.6);
     animation:rpgToastIn .25s ease}
+  /* PRIZE banner: weapon upgrades & region keys get a full reveal moment */
+  #rpgPrize{position:absolute;top:15%;left:50%;transform:translate(-50%,-8px) scale(.94);width:min(480px,92vw);
+    text-align:center;z-index:9;pointer-events:none;opacity:0;transition:opacity .28s ease,transform .28s ease}
+  #rpgPrize.show{opacity:1;transform:translate(-50%,0) scale(1)}
+  #rpgPrize .card{background:rgba(8,7,10,.92);border:2px solid #ffd76a;border-radius:14px;padding:16px 20px 13px;
+    box-shadow:0 0 44px rgba(255,215,106,.28),0 14px 34px rgba(0,0,0,.6)}
+  #rpgPrize .kick{font:700 10.5px Manrope,sans-serif;letter-spacing:.24em;color:#cbbd8f}
+  #rpgPrize .ttl{font:800 clamp(21px,4.6vw,30px) Cinzel,Georgia,serif;color:#ffe9a8;margin:3px 0 2px;line-height:1.12}
+  #rpgPrize .sub{font:600 13px Manrope,sans-serif;color:#e8dcc0}
   #rpgToast .t.magic{border-color:#6ab4ff;color:#cfe8ff} #rpgToast .t.rare{border-color:#ffd76a;color:#fff0c0}
   #rpgToast .t.epic{border-color:#c084fc;color:#f0ddff} #rpgToast .t.bad{border-color:#e8543f;color:#ffd2c8}
   @keyframes rpgToastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
@@ -21820,7 +21857,7 @@ requestAnimationFrame(frame);
     <div class="rpgBar" id="rpgHp"><i></i><span></span></div>
     <div class="rpgBar" id="rpgSt"><i></i><span></span></div>
     <div class="rpgBar" id="rpgXp"><i></i><span></span></div>
-    <div id="rpgPurse"><svg width="15" height="15" viewBox="0 0 24 24" style="vertical-align:-2px" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#f5c542" stroke="#a87b1e" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#a87b1e" stroke-width="1.6"/></svg> <span id="rpgGold">0</span><span class="hay"><svg width="15" height="15" viewBox="0 0 24 24" style="vertical-align:-2px" aria-hidden="true"><g stroke="#d9b84a" stroke-width="2.1" stroke-linecap="round" fill="none"><path d="M12 21v-9"/><path d="M12 12C9.2 10.2 7.6 7.2 7.1 3.6"/><path d="M12 12c2.8-1.8 4.4-4.8 4.9-8.4"/><path d="M12 10.5C10.4 8.9 9.6 6.8 9.4 4"/><path d="M12 10.5c1.6-1.6 2.4-3.7 2.6-6.5"/></g><path d="M8.6 21h6.8" stroke="#a87b1e" stroke-width="2.1" stroke-linecap="round"/></svg> Hay <span id="rpgHay">0</span></span></div>
+    <div id="rpgPurse"><svg width="15" height="15" viewBox="0 0 24 24" style="vertical-align:-2px" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#f5c542" stroke="#a87b1e" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#a87b1e" stroke-width="1.6"/></svg> <span id="rpgGold">0</span><span class="hay"><svg width="15" height="15" viewBox="0 0 24 24" style="vertical-align:-2px" aria-hidden="true"><g stroke="#d9b84a" stroke-width="2.1" stroke-linecap="round" fill="none"><path d="M12 21v-9"/><path d="M12 12C9.2 10.2 7.6 7.2 7.1 3.6"/><path d="M12 12c2.8-1.8 4.4-4.8 4.9-8.4"/><path d="M12 10.5C10.4 8.9 9.6 6.8 9.4 4"/><path d="M12 10.5c1.6-1.6 2.4-3.7 2.6-6.5"/></g><path d="M8.6 21h6.8" stroke="#a87b1e" stroke-width="2.1" stroke-linecap="round"/></svg> Hay <span id="rpgHay">0</span></span><span class="hay" id="rpgAmmo" style="display:none;color:#ffd9a8">Ammo <span id="rpgAmmoN">30</span></span></div>
   </div>
   <div class="rpgHud" id="rpgTracker"><h4>QUESTS</h4><div id="rpgQuestList"></div></div>
   <div class="rpgHud" id="rpgTopBtns">
@@ -21832,6 +21869,7 @@ requestAnimationFrame(frame);
   <div class="rpgHud" id="rpgSky">Day</div>
   <div class="rpgHud" id="rpgFps"></div>
   <div class="rpgHud" id="rpgToast" aria-live="polite"></div>
+  <div id="rpgPrize" aria-live="polite"><div class="card"><div class="kick" id="rpgPrizeKick">PRIZE CLAIMED</div><div class="ttl" id="rpgPrizeTtl"></div><div class="sub" id="rpgPrizeSub"></div></div></div>
   <div id="rpgStick"><div id="rpgNub"></div></div>
   <div id="rpgBtns">
     <button class="rpgBtn" id="rpgInteract" type="button"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" style="display:block" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.5 1.4 4.7 3.7 6.1L5.4 21l4.3-2.3c.7.2 1.5.3 2.3.3 5.5 0 10-3.6 10-8S17.5 3 12 3z" fill="#ffe9a8"/><circle cx="7.6" cy="11" r="1.5" fill="#3a2c14"/><circle cx="12" cy="11" r="1.5" fill="#3a2c14"/><circle cx="16.4" cy="11" r="1.5" fill="#3a2c14"/></svg></span><small id="rpgInteractLab">Talk</small></button>
@@ -21894,10 +21932,21 @@ var REGIONS=[
  {id:'boneyards',name:'The Boneyards',x0:2800,y0:4400,x1:5600,y1:6640,flavor:'Armies died here standing up. Some never lay down.'},
  {id:'hollow',name:'The Hollow Deep',x0:5600,y0:4400,x1:8850,y1:6640,flavor:'The far dark. The Hollow King has been expecting you.'}
 ];
+var FRONTIER_NAMES=[['ashen','The Cinder Marches'],['thorn','The Elderwood Deep'],['hollow','The Long Dark'],
+  ['steppes','The Endless Steppe'],['boneyards','The Fields of the Fallen'],['fens','The Drowning Reeds'],
+  ['drowned','The Black Coast'],['emberwaste','The Glassed Waste'],['steppes','The Howling Far Country']];
+var _frontierCache={};
 function regionAt(x,y){
   for(var i=0;i<REGIONS.length;i++){var r=REGIONS[i];
     if(x>=r.x0&&x<r.x1&&y>=r.y0&&y<r.y1)return r}
-  return REGIONS[0];
+  /* beyond the known lands: the endless frontier, named in 2640-unit
+     marches and generated chunk by chunk (see the chunk engine below) */
+  var bx=Math.floor(x/2640),by=Math.floor(y/2640),bk=bx+':'+by;
+  if(_frontierCache[bk])return _frontierCache[bk];
+  var h=hash2i(bx*7+13,by*7+29),pick=FRONTIER_NAMES[Math.abs((h*FRONTIER_NAMES.length)|0)%FRONTIER_NAMES.length];
+  var reg={id:'wild'+bk,name:pick[1],biomeId:pick[0],x0:bx*2640,y0:by*2640,x1:bx*2640+2640,y1:by*2640+2640,
+    flavor:'Unmapped frontier — the land runs on, chunk after chunk, and grows meaner the farther you walk.',frontier:true};
+  _frontierCache[bk]=reg;return reg;
 }
 var HUNTS={
   mire:{name:'The Mire Mother',kind:'mire',x:1400,y:3300,reward:{xp:220,gold:160},gear:'warden_legs',desc:'A broodmother the size of a cart, breeding vermin in the Fens.'},
@@ -21935,15 +21984,17 @@ var grassGrid=null,cutList=[],GCELL=256;
 function buildGrassGrid(){
   grassGrid={};cutList=[];
   for(var i=0;i<grass.length;i++){var g=grass[i];
-    var k=((g.x/GCELL)|0)*64+((g.y/GCELL)|0);
+    var k=Math.floor(g.x/GCELL)+':'+Math.floor(g.y/GCELL);
     (grassGrid[k]||(grassGrid[k]=[])).push(g);}
 }
 function eachGrassIn(x0,y0,x1,y1,fn){
   if(!grassGrid){for(var i=0;i<grass.length;i++)fn(grass[i]);return}
-  var gx0=Math.max(0,(x0/GCELL)|0),gx1=Math.min(63,(x1/GCELL)|0);
-  var gy0=Math.max(0,(y0/GCELL)|0),gy1=Math.min(63,(y1/GCELL)|0);
+  var gx0=Math.floor(x0/GCELL),gx1=Math.floor(x1/GCELL);
+  var gy0=Math.floor(y0/GCELL),gy1=Math.floor(y1/GCELL);
+  if(gx1-gx0>40||gy1-gy0>40){for(var i2=0;i2<grass.length;i2++){var g2=grass[i2];
+    if(g2.x>=x0&&g2.x<=x1&&g2.y>=y0&&g2.y<=y1)fn(g2)}return}
   for(var gx=gx0;gx<=gx1;gx++)for(var gy=gy0;gy<=gy1;gy++){
-    var cell=grassGrid[gx*64+gy];if(!cell)continue;
+    var cell=grassGrid[gx+':'+gy];if(!cell)continue;
     for(var i=0;i<cell.length;i++)fn(cell[i]);}
 }
 var groundCanvas=null,lightCanvas=null,vigCanvas=null;
@@ -22055,7 +22106,8 @@ function freshState(){
   return {
     px:505,py:1680,face:-Math.PI/2,hp:110,stam:100,level:1,xp:0,points:0,
     stats:{STR:5,DEX:5,VIT:5,INT:5},gold:25,potions:3,hay:0,
-    weapon:{name:'Worn Longsword',dmg:0,rarity:'common'},
+    weapon:{name:'Worn Longsword',dmg:0,rarity:'common',cls:'sword',elem:null},
+    keys:{},gateGuide:null,ammo:30,
     gear:{helm:'wayfarer_helm',chest:'wayfarer_chest',legs:'wayfarer_legs',boots:'wayfarer_boots'},
     wardrobe:['wayfarer_helm','wayfarer_chest','wayfarer_legs','wayfarer_boots'],
     shield:{name:'Oak Heater Shield',mat:'wood',rarity:'common'},
@@ -22213,9 +22265,53 @@ var sfx={
     noiseHit({dur:.45,type:'lowpass',f0:400,f1:180,vol:.12})},
   slam:function(){tone({f0:90,f1:38,dur:.4,vol:.5,type:'sine'});
     noiseHit({dur:.35,type:'lowpass',f0:500,f1:90,vol:.45})},
-  death:function(){tone({f0:330,f1:82,dur:.9,vol:.22,type:'triangle'})}
+  death:function(){tone({f0:330,f1:82,dur:.9,vol:.22,type:'triangle'})},
+  /* AK shot: crack + body thump + a falling brass tick */
+  gunshot:function(){
+    noiseHit({dur:.09,type:'highpass',f0:1800,f1:900,vol:.5,atk:.002});
+    noiseHit({dur:.16,type:'lowpass',f0:900,f1:160,vol:.5,atk:.002});
+    tone({f0:120,f1:44,dur:.13,vol:.4,type:'triangle'});
+    noiseHit({dur:.05,type:'bandpass',f0:3400,f1:2400,q:3,vol:.1,delay:.03});
+  },
+  dart:function(){noiseHit({dur:.12,f0:700,f1:2100,q:1.6,vol:.16,atk:.01});
+    tone({f0:340,f1:520,dur:.07,vol:.05,type:'sine'})},
+  reload:function(){tone({f0:220,f1:180,dur:.07,vol:.12,type:'square'});
+    tone({f0:300,f1:240,dur:.07,vol:.12,type:'square',delay:.16});
+    tone({f0:190,f1:150,dur:.08,vol:.14,type:'square',delay:.5})}
 };
 function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+/* ---------------- SONIC-STYLE SOUNDTRACK ----------------
+   A speed-runner's loop, synthesized live: 142 BPM, driving 8th-note
+   bass, bright square-wave arpeggios in A-minor pentatonic, noise
+   hats on the off-beats. Pure momentum — green hills at a dead run. */
+var MUS=null;
+function musicStart(){
+  if(MUS||!AC)return;
+  MUS={step:0,next:AC.currentTime+.08,
+    timer:setInterval(function(){
+      if(!MUS||!AC)return;
+      while(MUS.next<AC.currentTime+.16){
+        musicStep(MUS.step,MUS.next-AC.currentTime);
+        MUS.step++;MUS.next+=(60/142)/2;
+      }
+    },42)};
+}
+function musicStop(){if(MUS){clearInterval(MUS.timer);MUS=null}}
+function musicStep(st,delay){
+  var bar=(st/16)|0,root=[110,87.31,130.81,98][bar%4]; /* Am F C G */
+  var sub=st%16;
+  if(sub%2===0) /* bass: driving eighths, octave pops */
+    tone({f0:sub%8===6?root*2:root,dur:.16,vol:.085,type:'triangle',delay:delay});
+  else /* hat on off-beats */
+    noiseHit({dur:.05,type:'highpass',f0:6000,f1:5000,vol:.028,delay:delay});
+  if(sub%4===2)noiseHit({dur:.09,type:'bandpass',f0:1900,f1:1500,q:1.2,vol:.05,delay:delay}); /* snare-ish */
+  /* lead arp: pentatonic, seeded per bar so it feels composed, fast */
+  var scale=[440,523.25,587.33,659.25,783.99,880,783.99,659.25];
+  var arp=[0,2,4,5,4,2,1,3,0,2,4,7,5,4,2,1];
+  var idx=arp[sub]%scale.length;
+  tone({f0:scale[idx]*(bar%8>=6?1:1),dur:.13,vol:sub%4===0?.05:.038,type:'square',delay:delay});
+  if(sub===0)tone({f0:root*4,dur:.3,vol:.02,type:'sine',delay:delay}); /* sparkle on the bar line */
+}
 
 /* ---------------- world definition ---------------- */
 var NPC={x:545,y:1595,name:'Miller Bram',role:'quest giver · Emberfall village edge'};
@@ -22540,8 +22636,256 @@ function factionTick(dt){
     }
   }
 }
+/* ================= THE ENDLESS FRONTIER: chunk engine =================
+   Minecraft-style streaming for Emberfall: the world is divided into
+   880-unit chunks. Chunks around the player are generated on demand
+   (deterministic per chunk — the same chunk always grows the same
+   trees, ruins and packs), and chunks left far behind are unloaded,
+   remembering what you killed, cut and smashed there. Past the known
+   lands there is no edge: depth (chunks beyond the border) makes the
+   frontier richer and meaner the farther you walk. */
+var CHUNK=880,chunks={},chunkState={},chunkTimer=0;
+function chunkKey(cx,cy){return cx+','+cy}
+function inKnown(x,y){return x>=0&&x<WORLD.w&&y>=0&&y<WORLD.h}
+function genChunk(cx,cy){
+  var key=chunkKey(cx,cy);if(chunks[key])return;
+  var cr=mulberry(((cx*73856093)^(cy*19349663)^0x5f3a)>>>0);
+  var bx0=cx*CHUNK,by0=cy*CHUNK;
+  var dxN=cx<0?-cx-1:(cx>=Math.ceil(WORLD.w/CHUNK)?cx-Math.ceil(WORLD.w/CHUNK)+1:0);
+  var dyN=cy<0?-cy-1:(cy>=Math.ceil(WORLD.h/CHUNK)?cy-Math.ceil(WORLD.h/CHUNK)+1:0);
+  var depth=Math.max(dxN,dyN);
+  var rec={trees:[],grass:[],props:[],enemies:[],depth:depth};
+  var st=chunkState[key]||(chunkState[key]={deadT:{},deadP:{},cutG:{}});
+  var i,x,y,tries;
+  var nT=5+((cr()*4)|0)+depth;
+  for(i=0,tries=0;i<nT&&tries<nT*8;tries++){
+    x=bx0+50+cr()*(CHUNK-100);y=by0+50+cr()*(CHUNK-100);
+    if(inKnown(x,y))continue;
+    var tr={x:x,y:y,r:24+cr()*22,seed:cr()*10,hp:4,dead:false,id:'ct'+key+'-'+i,ch:key};
+    if(st.deadT[tr.id])tr.dead=true;
+    trees.push(tr);rec.trees.push(tr);i++;
+  }
+  var nG=64;
+  for(i=0;i<nG;i++){
+    x=bx0+cr()*CHUNK;y=by0+cr()*CHUNK;if(inKnown(x,y))continue;
+    var g={x:x,y:y,h:26+cr()*30,ph:cr()*6.28,cut:0,regrow:0,shade:cr(),ch:key,gid:'cg'+key+'-'+i};
+    if(st.cutG[g.gid]){g.cut=1;g.regrow=50+cr()*30;cutList.push(g)}
+    grass.push(g);rec.grass.push(g);
+  }
+  var nP=(cr()*3)|0;
+  for(i=0;i<nP;i++){
+    x=bx0+90+cr()*(CHUNK-180);y=by0+90+cr()*(CHUNK-180);if(inKnown(x,y))continue;
+    var kind=cr()<.45?'bones':cr()<.7?'nest':'pillar';
+    var p=addProp(kind,x,y,{hp:kind==='pillar'?999:3,r:kind==='pillar'?34:30,id:'cp'+key+'-'+i});
+    p.ch=key;if(st.deadP[p.id]){p.dead=true;p.hp=0}
+    rec.props.push(p);
+  }
+  var pool=['wolf','pawn','rat','beetle','spider','boar','bat','spitter','shieldpawn'];
+  var nE=Math.min(8,3+((cr()*3)|0)+depth);
+  for(i=0;i<nE;i++){
+    x=bx0+70+cr()*(CHUNK-140);y=by0+70+cr()*(CHUNK-140);if(inKnown(x,y))continue;
+    var e=addExpEnemy(pool[(cr()*pool.length)|0],x,y,{pack:true});
+    if(e){var sc=1+depth*.22;e.hp=Math.round(e.hp*sc);e.maxHp=e.hp;
+      e.dmg=Math.round(e.dmg*(1+depth*.15));e.xp=Math.round(e.xp*(1+depth*.3));
+      e.ch=key;rec.enemies.push(e)}
+  }
+  chunks[key]=rec;
+  buildGrassGrid(); /* new tufts must join the spatial grid */
+  cutList.length=0;grass.forEach(function(g2){if(g2.cut)cutList.push(g2)});
+}
+function unloadChunk(key){
+  var rec=chunks[key];if(!rec)return;
+  var st=chunkState[key]||(chunkState[key]={deadT:{},deadP:{},cutG:{}});
+  rec.trees.forEach(function(t){if(t.dead)st.deadT[t.id]=1});
+  rec.props.forEach(function(p){if(p.dead)st.deadP[p.id]=1});
+  rec.grass.forEach(function(g){if(g.cut)st.cutG[g.gid]=1});
+  var drop={};rec.trees.forEach(function(t){drop[t.id]=1});
+  rec.props.forEach(function(p){drop[p.id]=1});
+  rec.grass.forEach(function(g){drop[g.gid]=1});
+  rec.enemies.forEach(function(e){drop['e'+e.x+','+e.y]=1});
+  trees=trees.filter(function(t){return t.ch!==key});
+  grass=grass.filter(function(g){return g.ch!==key});
+  props=props.filter(function(p){return p.ch!==key});
+  enemies=enemies.filter(function(e){return e.ch!==key});
+  delete chunks[key];
+  buildGrassGrid();
+  cutList.length=0;grass.forEach(function(g){if(g.cut)cutList.push(g)});
+}
+function chunkTick(dt){
+  chunkTimer-=dt;if(chunkTimer>0||!R)return;chunkTimer=.6;
+  var pcx=Math.floor(R.px/CHUNK),pcy=Math.floor(R.py/CHUNK);
+  for(var dx=-1;dx<=1;dx++)for(var dy=-1;dy<=1;dy++){
+    var cx=pcx+dx,cy=pcy+dy;
+    var x0=cx*CHUNK,y0=cy*CHUNK;
+    if(x0>=0&&y0>=0&&x0+CHUNK<=WORLD.w&&y0+CHUNK<=WORLD.h)continue; /* fully handcrafted land */
+    genChunk(cx,cy);
+  }
+  Object.keys(chunks).forEach(function(key){
+    var parts=key.split(','),cx=+parts[0],cy=+parts[1];
+    if(Math.max(Math.abs(cx-pcx),Math.abs(cy-pcy))>2)unloadChunk(key);
+  });
+}
+/* ================= REGION BORDERS, GATES & KEYS =================
+   Leaving a region is earned now: living thorn walls seal every region
+   border, pierced only by stone gates. Each gate answers to the key of
+   the land beyond it, and each key is held by a Gate Warden standing
+   guard on the near side. Earn the key (fireworks, confetti, the full
+   prize moment) and the objective arrow walks you to your gate. */
+var REGION_TIER={core:0,ashen:1,fens:1,drowned:2,steppes:2,emberwaste:2,thorn:3,boneyards:3,hollow:4};
+function regionById(id){for(var i=0;i<REGIONS.length;i++)if(REGIONS[i].id===id)return REGIONS[i];return REGIONS[0]}
+function ensureKeys(){
+  if(!R)return;
+  if(!R.keys||typeof R.keys!=='object')R.keys={};
+  if(R.gateGuide===undefined)R.gateGuide=null;
+  if(!R.weapon)R.weapon={name:'Worn Longsword',dmg:0,rarity:'common',cls:'sword',elem:null};
+  if(!R.weapon.cls){R.weapon.cls='sword';if(R.weapon.elem===undefined)R.weapon.elem=null}
+}
+var prizeTimer=null;
+function showPrize(kick,ttl,sub,color){
+  var el=$('rpgPrize');if(!el)return;
+  $('rpgPrizeKick').textContent=kick;
+  $('rpgPrizeTtl').textContent=ttl;
+  $('rpgPrizeSub').innerHTML=sub;
+  var card=el.querySelector('.card');if(card)card.style.borderColor=color||'#ffd76a';
+  el.classList.add('show');
+  if(prizeTimer)clearTimeout(prizeTimer);
+  prizeTimer=setTimeout(function(){el.classList.remove('show')},3200);
+}
+var confetti=[];
+function spawnConfetti(x,y){
+  var cols=['#ffd76a','#ff5a5a','#6ab4ff','#9fe86a','#c084fc','#fff3c4','#ff9a3d'];
+  for(var i=0;i<130&&confetti.length<260;i++){
+    confetti.push({x:x+(Math.random()-.5)*90,y:y+(Math.random()-.5)*30,
+      vx:(Math.random()-.5)*300,vy:-140-Math.random()*260,rot:Math.random()*6.28,
+      vr:(Math.random()-.5)*14,w:5+Math.random()*6,h:3+Math.random()*4,
+      c:cols[(Math.random()*cols.length)|0],t:0,life:2.4+Math.random()*1.4,ph:Math.random()*6.28});
+  }
+}
+function celebrateKey(reg){
+  ensureKeys();
+  showPrize('REGION KEY EARNED','Key of '+reg.name,
+    'The way into <b>'+reg.name+'</b> is yours — follow the gold arrow to the gate it opens.','#ffd76a');
+  sfx.level();setTimeout(function(){sfx.quest()},180);buzz(70);
+  spawnConfetti(R.px,R.py-46);
+  for(var k=0;k<6;k++)(function(kk){
+    setTimeout(function(){
+      if(!open||!R)return;
+      burst(R.px+(Math.random()-.5)*300,R.py-70-Math.random()*190,44,
+        ['#ffd76a','#ff5a5a','#6ab4ff','#9fe86a','#c084fc','#fff3c4'],330,1.15,4.5,120);
+      tone({f0:660+kk*90,f1:990+kk*90,dur:.3,vol:.07,type:'triangle'});
+    },kk*150);
+  })(k);
+  toast('<b>Key of '+reg.name+'</b> claimed — its gate awaits','epic');
+}
+var BORDER_SEGS=[ /* [vertical?, fixed, from, to, gatePos, farRegion] */
+  [1,2800,0,2100,1000,'ashen'],[1,2800,2100,4400,3300,'steppes'],[1,2800,4400,6640,5500,'boneyards'],
+  [1,5600,0,2100,1000,'drowned'],[1,5600,2100,4400,3300,'thorn'],[1,5600,4400,6640,5500,'hollow'],
+  [0,2100,0,2800,1400,'fens'],[0,2100,2800,5600,4200,'steppes'],[0,2100,5600,8850,7300,'thorn'],
+  [0,4400,0,2800,1400,'emberwaste'],[0,4400,2800,5600,4200,'boneyards'],[0,4400,5600,8850,7300,'hollow']
+];
+var WARDENS=[ /* region key, warden stands on the near side of its gate */
+  ['ashen',2645,1000],['drowned',5445,1000],['fens',1400,1945],['steppes',4200,1945],
+  ['thorn',5445,3300],['emberwaste',1400,4245],['boneyards',4200,4245],['hollow',5445,5500]
+];
+function buildBorders(){
+  ensureKeys();
+  BORDER_SEGS.forEach(function(sg,si){
+    var vert=sg[0],fixed=sg[1],from=sg[2],to=sg[3],gate=sg[4];
+    for(var t=from+26;t<to-10;t+=52){
+      if(Math.abs(t-gate)<86)continue; /* the gate owns this stretch */
+      var x=vert?fixed:t,y=vert?t:fixed;
+      if(x>RIVER.x0-70&&x<RIVER.x1+70)continue; /* the river seals its own crossing */
+      addProp('thorn',x,y,{hp:9999,r:30,id:'bw-'+si+'-'+t});
+    }
+    var gx=vert?fixed:gate,gy=vert?gate:fixed;
+    var gp=addProp('regiongate',gx,gy,{hp:9999,r:46,id:'gate-'+sg[5]+'-'+si});
+    gp.needKey=sg[5];gp.vert=!!vert;
+    if(R.keys[sg[5]]){gp.dead=true;gp.hp=0} /* an earned key means an open gate, forever */
+  });
+  /* the known lands' outer rim: thorn, with four wild gaps onto the frontier */
+  var rim=[];
+  for(var rx=26;rx<WORLD.w-10;rx+=52){rim.push([rx,26]);rim.push([rx,WORLD.h-26])}
+  for(var ry=26;ry<WORLD.h-10;ry+=52){rim.push([26,ry]);rim.push([WORLD.w-26,ry])}
+  rim.forEach(function(pt,ix){
+    var x=pt[0],y=pt[1];
+    if(Math.abs(x-WORLD.w/2)<110&&(y<60||y>WORLD.h-60))return; /* north & south wild gaps */
+    if(Math.abs(y-WORLD.h/2)<110&&(x<60||x>WORLD.w-60))return; /* east & west wild gaps */
+    if(x>RIVER.x0-70&&x<RIVER.x1+70&&(y<60||y>WORLD.h-60))return;
+    addProp('thorn',x,y,{hp:9999,r:30,id:'rim-'+ix});
+  });
+}
+function spawnWardens(){
+  ensureKeys();
+  WARDENS.forEach(function(wd){
+    if(R.keys[wd[0]])return;
+    var e=addExpEnemy('shieldpawn',wd[1],wd[2],{pack:false});
+    if(!e)return;
+    e.hp=e.maxHp=Math.round(e.hp*6+120);e.dmg+=7;e.r=31;e.xp=130;
+    e.name='Gate Warden';e.warden=wd[0];e.spd=96;
+  });
+}
+function gateTick(){
+  ensureKeys();
+  for(var i=0;i<props.length;i++){var p=props[i];
+    if(p.kind!=='regiongate'||p.dead)continue;
+    var d2=dist2(R.px,R.py,p.x,p.y);
+    if(d2<120*120){
+      if(R.keys[p.needKey]){
+        p.dead=true;p.hp=0;R.destroyed[p.id]=1;
+        burst(p.x,p.y-30,60,['#ffd76a','#c9a24a','#8a8f96'],300,1,5);
+        sfx.quest();shake=Math.max(shake,3);
+        toast('<b>The Gate of '+regionById(p.needKey).name+' opens</b> — the way is yours now','rare');
+        if(R.gateGuide&&R.gateGuide.region===p.needKey)R.gateGuide=null;
+        saveGame(true);
+      }else if(time-(p._lockT||0)>4){
+        p._lockT=time;
+        floater(p.x,p.y-96,'Sealed — win the Key of '+regionById(p.needKey).name+' from its Gate Warden','#ffb8a8',true);
+        sfx.clang(false);
+      }
+    }
+  }
+  if(R.gateGuide){var g=R.gateGuide;
+    if(dist2(R.px,R.py,g.x,g.y)<150*150)R.gateGuide=null}
+}
+/* ================= CITIES & FOREST TEMPLES =================
+   Where a weapon is found follows what the place IS: cities forge and
+   sell firearms (AKs included), forest temples guard spears and dart
+   guns, and the medieval wilds keep their swords and elemental blades. */
+var CITIES=[{x:4500,y:1500,name:'Cinderfall',sub:'a gun-smoke city in the Ashen Expanse'},
+  {x:3950,y:3950,name:'Steppehaven',sub:'a rail-and-rifle town in the Howling Steppes'}];
+var TEMPLES=[{x:1180,y:3980,name:'Temple of the Green Spear',fens:true},
+  {x:6480,y:4150,name:'The Thorn Temple',fens:false}];
+function nearCity(x,y){for(var i=0;i<CITIES.length;i++)
+  if(dist2(x,y,CITIES[i].x,CITIES[i].y)<760*760)return CITIES[i];return null}
+function nearTemple(x,y){for(var i=0;i<TEMPLES.length;i++)
+  if(dist2(x,y,TEMPLES[i].x,TEMPLES[i].y)<620*620)return TEMPLES[i];return null}
+var ctBuilt=false;
+function buildCitiesTemples(){
+  if(ctBuilt)return;ctBuilt=true;
+  CITIES.forEach(function(c,ci){
+    [[-270,-170,190,150],[10,-200,200,160],[270,-170,190,150],[-290,60,200,155],[280,60,200,155],[-10,180,210,150]].forEach(function(h){
+      HOUSES.push({x:c.x+h[0],y:c.y+h[1],w:h[2],h:h[3]});
+    });
+    lights.push({x:c.x-120,y:c.y-40,r:300,c:'255,176,92',flick:1});
+    lights.push({x:c.x+140,y:c.y+60,r:300,c:'255,176,92',flick:1});
+    addProp('lantern',c.x-120,c.y-10,{hp:1,r:13,id:'citylamp-'+ci+'a'});
+    addProp('lantern',c.x+140,c.y+90,{hp:1,r:13,id:'citylamp-'+ci+'b'});
+    var cb=addProp('banner',c.x,c.y-120,{hp:999,r:18,id:'citybanner-'+ci});cb.noPlate=1;
+    NPCS.push({id:'guns'+ci,x:c.x+40,y:c.y+30,name:ci===0?'Ada Voss':'Rurik Hale',
+      role:'Firearms dealer · '+c.name+' — rifles, AKs & ammunition',shop:'guns'});
+  });
+  TEMPLES.forEach(function(tp,ti){
+    for(var a=0;a<8;a++){var an=a/8*Math.PI*2;
+      addProp('pillar',tp.x+Math.cos(an)*190,tp.y+Math.sin(an)*150,{hp:999,r:30,id:'temple-'+ti+'-'+a})}
+    addProp('pillar',tp.x,tp.y-40,{hp:999,r:34,id:'temple-'+ti+'-heart'});
+    lights.push({x:tp.x,y:tp.y-30,r:300,c:'140,255,170',flick:1.1});
+    var sd=dropLoot(tp.x-46,tp.y+26,'weapon','rare',6);sd.wpn={name:ti===0?'Green Spear of the Fen Temple':'Thornspike Spear',dmg:6,rarity:'rare',cls:'spear',elem:'venom'};
+    var dd2=dropLoot(tp.x+46,tp.y+26,'weapon','magic',4);dd2.wpn={name:'Temple Dartcaster',dmg:4,rarity:'magic',cls:'dart',elem:'venom'};
+  });
+}
+
 function buildWorld(){
-  rng=mulberry(20261221);propSeq=0;
+  rng=mulberry(20261221);propSeq=0;ensureKeys();
   props=[];grass=[];trees=[];lights=[];drops=[];particles=[];floaters=[];enemies=[];
   /* haystacks (burst + loot + ambush) */
   [[950,900,0],[1250,1380,1],[1560,960,0],[1040,1560,0],[720,1160,1],[1720,1320,0]].forEach(function(h){
@@ -22622,10 +22966,18 @@ function buildWorld(){
     if(dist2(gx,gy,480,1620)<300*300)continue;
     grass.push({x:gx,y:gy,h:26+rng()*24,ph:rng()*6.28,cut:0,regrow:0,shade:rng()});
   }
+  buildBorders();
+  buildCitiesTemples();
   buildExpansion();
   grass.sort(function(p,q){return p.y-q.y});
   buildGrassGrid();
   spawnEnemies();
+  spawnWardens();
+  /* temple guardians: the spears are not given, they are kept */
+  addExpEnemy('shieldpawn',TEMPLES[0].x-120,TEMPLES[0].y+60,{pack:true});
+  addExpEnemy('spider',TEMPLES[0].x+130,TEMPLES[0].y+40,{pack:true});
+  addExpEnemy('shieldpawn',TEMPLES[1].x-120,TEMPLES[1].y+60,{pack:true});
+  addExpEnemy('spider',TEMPLES[1].x+130,TEMPLES[1].y+40,{pack:true});
   /* restore destroyed props from save */
   if(R&&R.destroyed){
     props.forEach(function(p){if(R.destroyed[p.id]){p.dead=true;p.hp=0}});
@@ -22782,12 +23134,12 @@ function drawOuterGround(vx,vy,vx2,vy2){
   var BIOME={core:['#2c3a22','#26331f'],ashen:['#3a3128','#33291f'],drowned:['#22352e','#1d2f2a'],
     fens:['#27391f','#22331d'],steppes:['#31401f','#2b381e'],thorn:['#2a3320','#232d1c'],
     emberwaste:['#3d2f22','#352818'],boneyards:['#33322a','#2c2b24'],hollow:['#20262a','#1b2126']};
-  var cell=440,cx0=Math.max(0,Math.floor(vx/cell)),cy0=Math.max(0,Math.floor(vy/cell));
-  var cx1=Math.min(Math.ceil(WORLD.w/cell),Math.ceil(vx2/cell)),cy1=Math.min(Math.ceil(WORLD.h/cell),Math.ceil(vy2/cell));
+  var cell=440,cx0=Math.floor(vx/cell),cy0=Math.floor(vy/cell);
+  var cx1=Math.ceil(vx2/cell),cy1=Math.ceil(vy2/cell);
   for(var cx=cx0;cx<cx1;cx++)for(var cy=cy0;cy<cy1;cy++){
     var wx=cx*cell,wy=cy*cell;
     if(wx<CORE.w&&wy<CORE.h)continue; /* core is baked */
-    var reg=regionAt(wx+cell/2,wy+cell/2),cols=BIOME[reg.id]||BIOME.core;
+    var reg=regionAt(wx+cell/2,wy+cell/2),cols=BIOME[reg.biomeId||reg.id]||BIOME.core;
     ctx.fillStyle=hash2i(cx,cy)>.5?cols[0]:cols[1];
     ctx.fillRect(w2sX(wx),w2sY(wy),cell*cam.scale+1,cell*cam.scale+1);
     /* seeded speckle: pebbles, ash, reed shadow, bone flecks by biome */
@@ -22832,12 +23184,8 @@ function drawOuterGround(vx,vy,vx2,vy2){
     for(var wi=0;wi<7;wi++){var wxp=pl.x+(hash2i(pl.x,wi)-.5)*pl.rx*1.5,wyp=pl.y+(hash2i(wi,pl.y)-.5)*pl.ry*1.4;
       ctx.beginPath();ctx.moveTo(w2sX(wxp),w2sY(wyp));ctx.lineTo(w2sX(wxp+16),w2sY(wyp+2));ctx.stroke()}
   });
-  /* world edge treeline */
-  ctx.fillStyle='rgba(2,6,4,.55)';
-  if(vx<0)ctx.fillRect(0,0,w2sX(0),VH);
-  if(vy<0)ctx.fillRect(0,0,VW,w2sY(0));
-  if(vx2>WORLD.w)ctx.fillRect(w2sX(WORLD.w),0,VW,VH);
-  if(vy2>WORLD.h)ctx.fillRect(0,w2sY(WORLD.h),VW,VH);
+  /* no world edge any more: past the known lands the frontier chunks
+     generate forever — the treeline lives on the region borders now */
 }
 
 /* ---------------- fx helpers ---------------- */
@@ -22872,9 +23220,45 @@ function gainXp(n){
   }
   syncHud();
 }
+/* ================= WEAPON CLASSES & ELEMENTS =================
+   Every weapon has a class (sword / spear / gun / dart) and the rare
+   ones carry an element (fire / frost / volt / venom) that lives on
+   the blade — and in the swing. Where a weapon drops decides what it
+   is: cities drop firearms, forest temples drop spears & dart guns,
+   the medieval wilds drop swords and elemental blades. */
+var ELEM={
+  fire:{n:'Fire',c:'#ff7a2a',rgb:'255,122,42'},
+  frost:{n:'Frost',c:'#9fe8ff',rgb:'159,232,255'},
+  volt:{n:'Lightning',c:'#ffe95a',rgb:'255,233,90'},
+  venom:{n:'Venom',c:'#9fe86a',rgb:'159,232,106'}
+};
+var WPN_NAMES={
+  sword:{plain:['Soldier Blade','Knight Edge','Rankblade','Filecutter'],fire:['Emberbrand','Pyre Edge','Cindervow'],frost:['Winterbite','Rimefang','Glacier’s Kiss'],volt:['Stormcaller','Thunderbrand','Galvanic Edge'],venom:['Serpent’s Kiss','Mirefang','Toxinbrand']},
+  spear:{plain:['Temple Spear','Ashwood Pike','Long Fang'],fire:['Sunspike','Emberlance'],frost:['Icicle Pike','Hoarfrost Lance'],volt:['Sky-Piercer','Stormlance'],venom:['Green Spear','Vipersting','Thornspike']},
+  gun:{plain:['AK-47 “Boardbreaker”','Steppe AK','Cinderfall Carbine','Militia Rifle'],fire:['Dragonbreath AK'],frost:['Coldshot Carbine'],volt:['Coilgun AK'],venom:['Plague Sprayer']},
+  dart:{plain:['Dartcaster','Blowpipe','Temple Needler'],fire:['Ember Dartcaster'],frost:['Numbdart Pipe'],volt:['Static Needler'],venom:['Temple Dartcaster','Widow’s Breath']}
+};
+function rollWeaponFor(x,y,rarity,dmg){
+  var cls='sword',r=Math.random();
+  if(nearCity(x,y))cls=r<.68?'gun':r<.8?'dart':'sword';
+  else if(nearTemple(x,y))cls=r<.55?'spear':r<.82?'dart':'sword';
+  else cls=r<.86?'sword':r<.95?'spear':'sword';
+  var ech=rarity==='epic'?.72:rarity==='rare'?.38:rarity==='magic'?.16:.04;
+  var elem=null;
+  if(Math.random()<ech){var ks=Object.keys(ELEM);elem=ks[(Math.random()*ks.length)|0]}
+  var pool=(WPN_NAMES[cls]&&(WPN_NAMES[cls][elem]||WPN_NAMES[cls].plain))||WPN_NAMES.sword.plain;
+  return {name:pool[(Math.random()*pool.length)|0],dmg:dmg,rarity:rarity,cls:cls,elem:elem};
+}
+function wpnLabel(w){
+  if(!w)return'';
+  var clsN={sword:'Sword',spear:'Spear',gun:'Rifle',dart:'Dart gun'}[w.cls||'sword']||'Sword';
+  return (w.elem?ELEM[w.elem].n+' ':'')+clsN+' · +'+w.dmg+' damage';
+}
 function dropLoot(x,y,kind,rarity,extra,item){
-  drops.push({x:x+(Math.random()-.5)*36,y:y+(Math.random()-.5)*36,kind:kind,
-    rarity:rarity||'common',extra:extra||0,item:item||null,t:0,bob:Math.random()*6.28});
+  var d={x:x+(Math.random()-.5)*36,y:y+(Math.random()-.5)*36,kind:kind,
+    rarity:rarity||'common',extra:extra||0,item:item||null,t:0,bob:Math.random()*6.28};
+  if(kind==='weapon')d.wpn=rollWeaponFor(x,y,d.rarity,extra||0);
+  drops.push(d);return d;
 }
 function rollPropLoot(p){
   var r=Math.random();
@@ -22911,15 +23295,30 @@ function pickupDrop(d){
   else if(d.kind==='gold'){R.gold+=d.extra;sfx.coin();floater(R.px,R.py-58,'+'+d.extra+' gold','#ffd76a')}
   else if(d.kind==='potion'){R.potions++;sfx.pickup('magic');
     floater(R.px,R.py-58,'+1 Potion','#ffb8cc')}
+  else if(d.kind==='key'){
+    ensureKeys();
+    var kreg=regionById(d.region);
+    if(!R.keys[d.region]){
+      R.keys[d.region]=true;
+      celebrateKey(kreg);
+      var bestGate=null,bgd=1e18;
+      props.forEach(function(p){if(p.kind==='regiongate'&&p.needKey===d.region&&!p.dead){
+        var gd=dist2(R.px,R.py,p.x,p.y);if(gd<bgd){bgd=gd;bestGate=p}}});
+      if(bestGate)R.gateGuide={x:bestGate.x,y:bestGate.y,region:d.region};
+    }
+  }
   else if(d.kind==='weapon'){
-    var names=WEAPON_NAMES[d.rarity]||WEAPON_NAMES.magic;
-    var nm=names[(Math.random()*names.length)|0];
-    if(d.extra>R.weapon.dmg){
-      R.weapon={name:nm,dmg:d.extra,rarity:d.rarity};sfx.pickup(d.rarity);
-      toast('<b>'+nm+'</b> equipped · +'+d.extra+' damage ('+RARITY[d.rarity].n+')',d.rarity);
+    var w=d.wpn||rollWeaponFor(d.x,d.y,d.rarity,d.extra);
+    if(w.dmg>R.weapon.dmg){
+      R.weapon={name:w.name,dmg:w.dmg,rarity:w.rarity,cls:w.cls,elem:w.elem};
+      P.ammo=magSize();P.reloadT=0;sfx.pickup(w.rarity);
+      showPrize(w.rarity==='epic'?'A PRIZE AMONG PRIZES':w.rarity==='rare'?'RARE PRIZE CLAIMED':'NEW WEAPON',
+        w.name,wpnLabel(w)+' — it is yours now. Hold it like you mean it.',RARITY[w.rarity].c);
+      burst(R.px,R.py-30,34,[RARITY[w.rarity].c,'#fff3c4','#ffffff'],240,.8,4,-60);
+      toast('<b>'+w.name+'</b> equipped · '+wpnLabel(w),w.rarity);
     }else{
-      var sell=18+d.extra*9;R.gold+=sell;sfx.coin();
-      toast(''+nm+' (+'+d.extra+') — weaker than yours, sold for '+sell+' gold',d.rarity);
+      var sell=18+w.dmg*9;R.gold+=sell;sfx.coin();
+      toast(''+w.name+' (+'+w.dmg+') — weaker than yours, sold for '+sell+' gold',w.rarity);
     }
   }else if(d.kind==='charm'){
     var st=['STR','DEX','VIT','INT'][(Math.random()*4)|0];
@@ -22956,13 +23355,15 @@ function turnInQuest(id){
   if(q.reward.potions)R.potions+=q.reward.potions;
   if(id==='hay')R.hay=Math.max(0,R.hay-12);
   if(id==='ruin'&&R.weapon.dmg<7){
-    R.weapon={name:'Emberbrand',dmg:7,rarity:'rare'};
+    R.weapon={name:'Emberbrand',dmg:7,rarity:'rare',cls:'sword',elem:'fire'};
+    showPrize('QUEST REWARD','Emberbrand','Fire Sword · +7 damage — the ruin gives up its prize.','#ffd76a');
     setTimeout(function(){toast('Bram gives you <b>Emberbrand</b> · +7 damage (Rare)','rare')},600);
   }
   if(id==='pack')dropLoot(R.px,R.py-10,'charm','rare',2);
   gainXp(q.reward.xp);syncTracker();syncHud();saveGame(true);
 }
 function objectiveTarget(){
+  if(R.gateGuide)return{x:R.gateGuide.x,y:R.gateGuide.y,label:'The gate your key opens'};
   var ids=['mill','ruin','pack','hay','fish'],i,id;
   for(i=0;i<ids.length;i++){id=ids[i];
     if(R.quests[id]==='ready')return{x:NPC.x,y:NPC.y,label:'Return to Bram'}}
@@ -22983,9 +23384,47 @@ function objectiveTarget(){
 
 /* ---------------- player combat ---------------- */
 var P={vx:0,vy:0,slashCd:0,slashAnim:0,slashDir:0,combo:0,dashT:0,dashCd:0,
-  iframes:0,flash:0,walkPh:0,blocking:false,riposte:0,dead:0,stamDelay:0};
+  iframes:0,flash:0,walkPh:0,blocking:false,riposte:0,dead:0,stamDelay:0,
+  ammo:30,reloadT:0,recoil:0,flashT:0,thrustT:0};
+var tracers=[];
+function magSize(){var c=R&&R.weapon?R.weapon.cls:'sword';return c==='gun'?30:c==='dart'?12:0}
+function wpnCls(){return (R&&R.weapon&&R.weapon.cls)||'sword'}
+function wpnElem(){return (R&&R.weapon&&R.weapon.elem)||null}
+function fireGun(cls){
+  if(P.reloadT>0)return;
+  var isGun=cls==='gun';
+  if(P.ammo<=0){P.reloadT=isGun?1.15:.9;sfx.reload();floater(R.px,R.py-70,'Reloading…','#cfe4ff');return}
+  var range=isGun?580:440,best=null,bd=range*range,i,e;
+  for(i=0;i<enemies.length;i++){e=enemies[i];if(e.dead)continue;
+    var d=dist2(R.px,R.py,e.x,e.y);if(d<bd){bd=d;best=e}}
+  if(best)R.face=Math.atan2(best.y-R.py,best.x-R.px);
+  else if(mouse.seen&&!joy.active&&!btnHeld.slash)
+    R.face=Math.atan2(mouse.y-(innerHeight/2),mouse.x-(innerWidth/2));
+  P.ammo--;P.slashCd=isGun?.13:.34;P.slashDir=R.face;P.flashT=.05;P.recoil=1;P.slashAnim=.08;
+  var mx=R.px+Math.cos(R.face)*36,my=R.py-30+Math.sin(R.face)*22;
+  if(isGun){sfx.gunshot();shake=Math.max(shake,1.7);buzz(10);
+    burst(mx,my,7,['#ffd76a','#ff9a3d','#fff3c4'],260,.16,3.4,0);
+    burst(R.px+Math.cos(R.face+1.9)*14,R.py-24,2,['#e8dcc0'],90,.5,2,300);
+    P.vx-=Math.cos(R.face)*38;P.vy-=Math.sin(R.face)*38;
+  }else{sfx.dart();burst(mx,my,4,['#9fe86a','#c9f79a'],160,.2,2.4,0)}
+  var tx=R.px+Math.cos(R.face)*range,ty=R.py+Math.sin(R.face)*range,hit=null,hd=1e18;
+  for(i=0;i<enemies.length;i++){e=enemies[i];if(e.dead)continue;
+    var ex=e.x-R.px,ey=e.y-R.py,along=ex*Math.cos(R.face)+ey*Math.sin(R.face);
+    if(along<10||along>range)continue;
+    var perp=Math.abs(-ex*Math.sin(R.face)+ey*Math.cos(R.face));
+    if(perp<e.r+9&&along<hd){hd=along;hit=e}}
+  tracers.push({x1:mx,y1:my,x2:hit?hit.x:tx,y2:hit?hit.y-20:ty-10,t:0,life:isGun?.09:.22,
+    c:isGun?'255,214,120':'159,232,106',w:isGun?2.2:1.6});
+  if(hit){var crit=Math.random()<critCh();
+    damageEnemy(hit,atkDmg()*(isGun?.55:.85)*(crit?1.8:1)*(0.9+Math.random()*.25),crit,false);
+    if(!isGun&&!hit.dead){hit.poiT=Math.max(hit.poiT||0,2.6);hit.poiD=atkDmg()*.14}
+    hitstop=Math.max(hitstop,.02)}
+  if(P.ammo===0){P.reloadT=isGun?1.15:.9;sfx.reload();floater(R.px,R.py-70,'Reloading…','#cfe4ff')}
+}
 function playerSlash(){
   if(P.slashCd>0||P.dashT>0||P.dead>0||sheetOpen())return;
+  var cls0=wpnCls();
+  if(cls0==='gun'||cls0==='dart'){fireGun(cls0);return}
   /* auto-face nearest enemy/prop in reach (mobile-first) */
   var best=null,bd=190*190,i,e,p;
   for(i=0;i<enemies.length;i++){e=enemies[i];if(e.dead)continue;
@@ -22998,7 +23437,12 @@ function playerSlash(){
   P.combo=(P.combo+1)%2;
   P.slashCd=slashCdMax();P.slashAnim=.2;P.slashDir=R.face;
   sfx.slash(P.riposte>0,P.combo?1:-1);buzz(8);
-  var range=104,arc=2.0,dmg=atkDmg()*(P.riposte>0?2:1);
+  var isSpear=wpnCls()==='spear';
+  var range=isSpear?166:104,arc=isSpear?.85:2.0,dmg=atkDmg()*(P.riposte>0?2:1);
+  /* weight: every swing carries the body with it — a spear lunges, a
+     sword steps in. The snap you feel is this plus the hitstop. */
+  if(isSpear){P.thrustT=.18;P.vx+=Math.cos(R.face)*150;P.vy+=Math.sin(R.face)*150}
+  else{P.vx+=Math.cos(R.face)*64;P.vy+=Math.sin(R.face)*64}
   var wasRiposte=P.riposte>0;P.riposte=0;
   var hitAny=false;
   /* enemies */
@@ -23050,7 +23494,7 @@ function playerSlash(){
   }
   if(hitAny){hitstop=Math.max(hitstop,wasRiposte?.09:.045);shake=Math.max(shake,wasRiposte?5:2.5)}
 }
-function damageEnemy(e,dmg,crit,riposte){
+function damageEnemy(e,dmg,crit,riposte,noProc){
   /* Shield Pawns block frontal slashes: flank them or parry first */
   if(e.type==='shieldpawn'&&!riposte){
     var atkAng=Math.atan2(R.py-e.y,R.px-e.x);
@@ -23060,6 +23504,26 @@ function damageEnemy(e,dmg,crit,riposte){
     }
   }
   e.hp-=dmg;e.flash=.14;e.state='pursue';
+  /* elemental procs: the element on YOUR blade answers the hit */
+  if(!noProc&&!e.dead&&e.hp>0){
+    var el=wpnElem();
+    if(el==='fire'){e.burnT=3;e.burnD=atkDmg()*.20;
+      burst(e.x,e.y-26,10,['#ff7a2a','#ffb36b','#ff5a2a'],170,.5,3.4,-40)}
+    else if(el==='frost'){e.slowT=1.7;
+      burst(e.x,e.y-26,10,['#9fe8ff','#e6f7ff','#6ab4ff'],150,.5,3.2,-20)}
+    else if(el==='venom'){e.poiT=3.6;e.poiD=atkDmg()*.16;
+      burst(e.x,e.y-26,9,['#9fe86a','#5da244','#c9f79a'],140,.55,3.2,-30)}
+    else if(el==='volt'){
+      burst(e.x,e.y-26,12,['#ffe95a','#fffbe0','#ffd76a'],260,.35,3,0);
+      var chained=null,cd2=200*200;
+      for(var ci2=0;ci2<enemies.length;ci2++){var o2=enemies[ci2];
+        if(o2===e||o2.dead)continue;var dd2=dist2(e.x,e.y,o2.x,o2.y);
+        if(dd2<cd2){cd2=dd2;chained=o2}}
+      if(chained){tracers.push({x1:e.x,y1:e.y-24,x2:chained.x,y2:chained.y-24,t:0,life:.16,c:'255,233,90',w:2.6});
+        damageEnemy(chained,dmg*.45,false,false,true);
+        floater(chained.x,chained.y-chained.r-30,'ARC','#ffe95a')}
+    }
+  }
   e.vx+=Math.cos(P.slashDir)*((e.type==='elite'||e.boss)?60:230);
   e.vy+=Math.sin(P.slashDir)*((e.type==='elite'||e.boss)?60:230);
   sfx.fleshHit(crit);buzz(crit?26:12);
@@ -23072,6 +23536,10 @@ function damageEnemy(e,dmg,crit,riposte){
     var gold=e.type==='elite'?140+((Math.random()*80)|0):8+((Math.random()*20)|0);
     dropLoot(e.x,e.y,'gold',e.type==='elite'?'rare':'common',gold);
     R.kills++;
+    if(e.warden&&!(R.keys&&R.keys[e.warden])){
+      var kd=dropLoot(e.x,e.y,'key','epic',0);kd.region=e.warden;
+      toast('<b>The Gate Warden falls!</b> Something golden glints in the grass…','epic');
+    }
     if(R.faction)R.faction.threat=clamp(R.faction.threat+(e.boss?2.5:e.pack?.5:.25),0,100); /* every kill teaches them — and emboldens them */
     if(e.boss){
       var hunt=HUNTS[e.bossKind];
@@ -23111,6 +23579,7 @@ function damageEnemy(e,dmg,crit,riposte){
   }
 }
 function damageProp(p){
+  if(p.hp>900)return; /* thorn walls & region gates do not break */
   p.hp--;p.shake=.3;
   if(p.kind==='hay'){
     sfx.hay();burst(p.x,p.y-34,26,['#9a8a5c','#7d6a3e','#b3a678','#86744a','#6b5836'],300,.95,4,460);
@@ -23229,12 +23698,13 @@ function moveVec(){
   return{x:x,y:y,m:Math.min(1,m)};
 }
 function collideWorld(o,r){
-  o.x=clamp(o.x,50,WORLD.w-50);o.y=clamp(o.y,60,WORLD.h-40);
-  /* river: bridges only (three crossings now, the river runs full height) */
+  o.x=clamp(o.x,-90000,WORLD.w+90000);o.y=clamp(o.y,-90000,WORLD.h+90000);
+  /* river: bridges only (three crossings, and the river only runs
+     through the known lands — the frontier lies beyond its reach) */
   var inBridgeY=false;
   for(var bi2=0;bi2<BRIDGES.length;bi2++)
     if(o.y>BRIDGES[bi2][0]+6&&o.y<BRIDGES[bi2][1]-6)inBridgeY=true;
-  if(!inBridgeY&&o.x>RIVER.x0-r&&o.x<RIVER.x1+r){
+  if(!inBridgeY&&o.y>-40&&o.y<WORLD.h+40&&o.x>RIVER.x0-r&&o.x<RIVER.x1+r){
     if(o.x<(RIVER.x0+RIVER.x1)/2)o.x=RIVER.x0-r;else o.x=RIVER.x1+r;
   }
   /* fen / coast pools: ellipse obstacles like the lake */
@@ -23336,6 +23806,11 @@ function update(dt){
   updateEnemies(dt);
   updateShots(dt);
   factionTick(dt);
+  chunkTick(dt);
+  gateTick();
+  if(P.reloadT>0){P.reloadT-=dt;if(P.reloadT<=0){P.ammo=magSize();floater(R.px,R.py-70,'Reloaded','#cfe4ff')}}
+  if(P.recoil>0)P.recoil=Math.max(0,P.recoil-dt*3.2);
+  if(P.flashT>0)P.flashT-=dt;
   /* region discovery: the frontier names itself as you enter it */
   update._regT=(update._regT||0)-dt;
   if(update._regT<=0){update._regT=1;
@@ -23379,6 +23854,13 @@ function update(dt){
   syncBars();
 }
 function updateFx(dt){
+  for(var ti=tracers.length-1;ti>=0;ti--){tracers[ti].t+=dt;
+    if(tracers[ti].t>tracers[ti].life)tracers.splice(ti,1)}
+  for(var ci3=confetti.length-1;ci3>=0;ci3--){var cf=confetti[ci3];cf.t+=dt;
+    if(cf.t>cf.life){confetti.splice(ci3,1);continue}
+    cf.vy+=300*dt;cf.vx*=Math.pow(.3,dt);
+    cf.x+=cf.vx*dt+Math.sin(time*6+cf.ph)*36*dt;
+    cf.y+=cf.vy*dt;cf.rot+=cf.vr*dt}
   for(var i=particles.length-1;i>=0;i--){var p=particles[i];p.t+=dt;
     if(p.t>p.life){particles.splice(i,1);continue}
     p.vy+=p.grav*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.12,dt)}
@@ -23491,7 +23973,13 @@ function updateEnemies(dt){
       if(Math.abs(e.x-o.x)>90||Math.abs(e.y-o.y)>90)continue;
       var sx=e.x-o.x,sy=e.y-o.y,sd=Math.hypot(sx,sy),min=e.r+o.r;
       if(sd<min&&sd>0){e.vx+=sx/sd*160*dt;e.vy+=sy/sd*160*dt}}
-    var hold={x:e.x+e.vx*dt,y:e.y+e.vy*dt};
+    if(e.burnT>0){e.burnT-=dt;damageEnemy(e,(e.burnD||4)*dt,false,false,true);
+      if(Math.random()<dt*7)burst(e.x,e.y-30,2,['#ff7a2a','#ffb36b'],90,.4,3,-70)}
+    if(e.poiT>0){e.poiT-=dt;damageEnemy(e,(e.poiD||3)*dt,false,false,true);
+      if(Math.random()<dt*6)burst(e.x,e.y-28,2,['#9fe86a','#5da244'],80,.45,3,-50)}
+    if(e.slowT>0)e.slowT-=dt;
+    var smul=e.slowT>0?.42:1;
+    var hold={x:e.x+e.vx*dt*smul,y:e.y+e.vy*dt*smul};
     collideWorld(hold,e.r*.8);e.x=hold.x;e.y=hold.y;
     e.vx*=Math.pow(.02,dt);e.vy*=Math.pow(.02,dt);
   }
@@ -23564,7 +24052,7 @@ function resize(){
      keys reach a true 200% render scale like the campaign; denominators
      retuned (980/640 -> 1150/745) so the default view on common screens
      stays about the same — only the top end of the zoom range grew. */
-  cam.base=clamp(Math.min(VW/1150,VH/745),.52,2);
+  cam.base=clamp(Math.min(VW/980,VH/640),.52,2); /* tighter view: the land feels vast, not board-sized */
   cam.scale=cam.base*cam.zoom;
   lightCanvas=document.createElement('canvas');
   lightCanvas.width=Math.max(2,VW>>1);lightCanvas.height=Math.max(2,VH>>1);
@@ -23655,6 +24143,22 @@ function render(){
     ctx.fillRect(-ps/2,-ps/4,ps,ps/2);ctx.restore();
   }
   ctx.globalAlpha=1;
+  /* tracers: gunfire & volt arcs — bright core, fast fade */
+  for(i2=0;i2<tracers.length;i2++){var tr2=tracers[i2];
+    var ta=clamp(1-tr2.t/tr2.life,0,1);
+    ctx.strokeStyle='rgba('+tr2.c+','+(ta*.85)+')';ctx.lineWidth=tr2.w*cam.scale;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(w2sX(tr2.x1),w2sY(tr2.y1));ctx.lineTo(w2sX(tr2.x2),w2sY(tr2.y2));ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,'+(ta*.7)+')';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(w2sX(tr2.x1),w2sY(tr2.y1));ctx.lineTo(w2sX(tr2.x2),w2sY(tr2.y2));ctx.stroke();
+  }
+  /* confetti: the key-celebration rain */
+  for(i2=0;i2<confetti.length;i2++){var cf2=confetti[i2];
+    ctx.globalAlpha=clamp(1.4-cf2.t/cf2.life,0,1);
+    ctx.fillStyle=cf2.c;
+    ctx.save();ctx.translate(w2sX(cf2.x),w2sY(cf2.y));ctx.rotate(cf2.rot);
+    ctx.fillRect(-cf2.w*cam.scale/2,-cf2.h*cam.scale/2,cf2.w*cam.scale,cf2.h*cam.scale);ctx.restore();
+  }
+  ctx.globalAlpha=1;
   /* enemy shots: globs of ruin-spit */
   for(i2=0;i2<eShots.length;i2++){var es=eShots[i2];
     var esx=w2sX(es.x),esy=w2sY(es.y);
@@ -23720,9 +24224,14 @@ function drawGrass(vx,vy,vx2,vy2,front){
     ctx.stroke();
   }
 }
-function drawDropIcon(kind,x,y,s){
+function drawDropIcon(kind,x,y,s,d){
   ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.lineJoin='round';ctx.lineCap='round';
-  if(kind==='gold'){
+  if(kind==='key'){
+    ctx.strokeStyle='#ffd76a';ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(-3,-3,4.6,0,6.29);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(8,8);ctx.moveTo(5,5);ctx.lineTo(9,3);ctx.moveTo(7.5,7.5);ctx.lineTo(11,5.5);ctx.stroke();
+    ctx.fillStyle='#fff3c4';ctx.beginPath();ctx.arc(-3,-3,1.6,0,6.29);ctx.fill();
+  }else if(kind==='gold'){
     ctx.beginPath();ctx.arc(0,0,8,0,6.29);ctx.fillStyle='#f5c542';ctx.fill();
     ctx.lineWidth=1.8;ctx.strokeStyle='#a87b1e';ctx.stroke();
     ctx.beginPath();ctx.arc(0,0,3.8,0,6.29);ctx.stroke();
@@ -23743,13 +24252,32 @@ function drawDropIcon(kind,x,y,s){
     ctx.strokeStyle='#c9a227';ctx.lineWidth=1.8;
     ctx.beginPath();ctx.moveTo(-6,-4);ctx.lineTo(6,-4);ctx.stroke();
     ctx.fillStyle='#8f6a45';ctx.fillRect(-3,-8,6,4);
-  }else{ /* weapon: drawn sword */
-    ctx.strokeStyle='#e8eef5';ctx.lineWidth=3.4;
-    ctx.beginPath();ctx.moveTo(-4.5,5.5);ctx.lineTo(6,-6);ctx.stroke();
-    ctx.strokeStyle='#d8a84e';ctx.lineWidth=2.4;
-    ctx.beginPath();ctx.moveTo(-7.5,3);ctx.lineTo(-3,7.5);ctx.stroke();
-    ctx.strokeStyle='#8a5a2a';
-    ctx.beginPath();ctx.moveTo(-4.5,5.5);ctx.lineTo(-8,9);ctx.stroke();
+  }else{ /* weapon: drawn by class, tinted by element */
+    var wc=(d&&d.wpn)||{cls:'sword',elem:null};
+    var ec=wc.elem?ELEM[wc.elem].c:null;
+    if(wc.cls==='gun'){
+      ctx.fillStyle='#2c2c30';ctx.fillRect(-8,-2,15,3.6);
+      ctx.fillStyle='#7a4a26';ctx.fillRect(-11,-1.4,4.4,3);ctx.fillRect(1,-.6,4.6,2.6);
+      ctx.fillStyle='#3a3d40';ctx.fillRect(-1,1.4,3,5.4);
+      ctx.strokeStyle=ec||'#c9ccca';ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.moveTo(7,-.4);ctx.lineTo(11,-.4);ctx.stroke();
+    }else if(wc.cls==='dart'){
+      ctx.strokeStyle='#3d3222';ctx.lineWidth=3;
+      ctx.beginPath();ctx.moveTo(-8,6);ctx.lineTo(8,-7);ctx.stroke();
+      ctx.fillStyle=ec||'#9fe86a';ctx.beginPath();ctx.arc(1,-1,2.2,0,6.29);ctx.fill();
+    }else if(wc.cls==='spear'){
+      ctx.strokeStyle='#7a5a36';ctx.lineWidth=2.4;
+      ctx.beginPath();ctx.moveTo(-8,8);ctx.lineTo(4,-4);ctx.stroke();
+      ctx.fillStyle=ec||'#e8eef5';
+      ctx.beginPath();ctx.moveTo(4,-4);ctx.lineTo(9,-9);ctx.lineTo(6.5,-2.5);ctx.closePath();ctx.fill();
+    }else{
+      ctx.strokeStyle=ec||'#e8eef5';ctx.lineWidth=3.4;
+      ctx.beginPath();ctx.moveTo(-4.5,5.5);ctx.lineTo(6,-6);ctx.stroke();
+      ctx.strokeStyle='#d8a84e';ctx.lineWidth=2.4;
+      ctx.beginPath();ctx.moveTo(-7.5,3);ctx.lineTo(-3,7.5);ctx.stroke();
+      ctx.strokeStyle='#8a5a2a';
+      ctx.beginPath();ctx.moveTo(-4.5,5.5);ctx.lineTo(-8,9);ctx.stroke();
+    }
   }
   ctx.restore();
 }
@@ -23769,11 +24297,12 @@ function drawDrops(vx,vy,vx2,vy2){
     }
     ctx.fillStyle='rgba(0,0,0,.5)';
     ctx.beginPath();ctx.ellipse(x,y+8*cam.scale,13*cam.scale,5*cam.scale,0,0,6.29);ctx.fill();
-    drawDropIcon(d.kind,x,y+1*cam.scale,cam.scale);
-    if(d.rarity==='rare'||d.rarity==='epic'){
+    drawDropIcon(d.kind,x,y+1*cam.scale,cam.scale,d);
+    if(d.kind==='key'||d.rarity==='rare'||d.rarity==='epic'){
       ctx.font='800 '+Math.max(10,11*cam.scale)+'px Manrope,sans-serif';
       ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=3;
-      var label=d.kind==='weapon'?'Weapon +'+d.extra:d.kind==='charm'?'Charm':'Rare loot';
+      var label=d.kind==='key'?'Key of '+regionById(d.region).name:d.kind==='weapon'?(d.wpn?d.wpn.name:'Weapon +'+d.extra):d.kind==='charm'?'Charm':'Rare loot';
+      if(d.kind==='key')c='#ffd76a';
       ctx.strokeText(label,x,y-20*cam.scale);ctx.fillStyle=c;ctx.fillText(label,x,y-20*cam.scale);
     }
   }
@@ -23837,6 +24366,36 @@ function drawTree(t){
 function drawProp(p){
   var sh=p.shake>0?Math.sin(time*70+p.seed)*3*cam.scale:0;
   var x=w2sX(p.x)+sh,y=w2sY(p.y),s=cam.scale;
+  if(p.kind==='regiongate'){
+    /* REGION GATE: stone posts, an iron-bound door, and a keyhole that
+       glows gold for the hand that holds its key */
+    var reg=regionById(p.needKey),hasKey=!!(R&&R.keys&&R.keys[p.needKey]);
+    shadow(x,y+12*s,52*s,13*s);
+    ctx.fillStyle='#4c4f52';ctx.fillRect(x-46*s,y-92*s,20*s,96*s);ctx.fillRect(x+26*s,y-92*s,20*s,96*s);
+    ctx.fillStyle='#5d6165';ctx.fillRect(x-46*s,y-92*s,8*s,96*s);ctx.fillRect(x+26*s,y-92*s,8*s,96*s);
+    ctx.fillStyle='#3a3d40';ctx.fillRect(x-52*s,y-104*s,104*s,15*s);
+    ctx.fillStyle='#2e2118';ctx.fillRect(x-26*s,y-88*s,52*s,92*s);
+    ctx.fillStyle='#453322';
+    [-13,0,13].forEach(function(off){ctx.fillRect(x+(off-4.5)*s,y-88*s,9*s,92*s)});
+    ctx.strokeStyle='#1c1e20';ctx.lineWidth=4.4*s;
+    [-64,-34].forEach(function(off){ctx.beginPath();ctx.moveTo(x-26*s,y+off*s);ctx.lineTo(x+26*s,y+off*s);ctx.stroke()});
+    var pulse=.6+Math.sin(time*3.2)*.25;
+    ctx.fillStyle=hasKey?'rgba(255,215,106,'+pulse+')':'#6a6f75';
+    ctx.beginPath();ctx.arc(x,y-46*s,5.4*s,0,6.29);ctx.fill();
+    ctx.fillRect(x-1.8*s,y-46*s,3.6*s,9*s);
+    if(hasKey){ctx.strokeStyle='rgba(255,215,106,'+(.35+Math.sin(time*3.2)*.15)+')';ctx.lineWidth=2*s;
+      ctx.beginPath();ctx.arc(x,y-46*s,13*s+Math.sin(time*3.2)*2*s,0,6.29);ctx.stroke()}
+    if(dist2(R.px,R.py,p.x,p.y)<560*560){
+      ctx.font='800 '+Math.max(11,13.5*s)+'px Cinzel,Georgia,serif';ctx.textAlign='center';
+      ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=4;
+      var gl='GATE OF '+reg.name.toUpperCase();
+      ctx.strokeText(gl,x,y-122*s);ctx.fillStyle=hasKey?'#ffd76a':'#d8d2c2';ctx.fillText(gl,x,y-122*s);
+      ctx.font='700 '+Math.max(10,11.5*s)+'px Manrope,sans-serif';
+      var gs=hasKey?'Your key fits — walk through':'Sealed — the Gate Warden holds its key';
+      ctx.strokeText(gs,x,y-106*s);ctx.fillStyle=hasKey?'#ffe9a8':'#ffb8a8';ctx.fillText(gs,x,y-106*s);
+    }
+    return;
+  }
   if(p.kind==='hay'){
     /* RPG2 hay fix: a loose haycock at HUMAN scale. The player stands ~74
        world units head-to-foot, so the stack is ~80-86 units tall (man-height
@@ -24053,6 +24612,7 @@ function drawProp(p){
     ctx.beginPath();ctx.moveTo(x+12*s,y-96*s+sway*.6);ctx.lineTo(x+22*s,y-87*s+sway*.6);
     ctx.lineTo(x+12*s,y-78*s+sway*.6);ctx.closePath();ctx.fill();
     /* fort nameplate over the north wall: MILLFORT, gold once claimed */
+    if(p.noPlate)return;
     ctx.font='800 '+Math.max(12,15*s)+'px Cinzel,Georgia,serif';ctx.textAlign='center';
     ctx.strokeStyle='rgba(0,0,0,.88)';ctx.lineWidth=4;
     var fortLab=claimed?'MILLFORT — CLAIMED':'MILLFORT';
@@ -24268,7 +24828,9 @@ function drawOtherNpcs(){
     anselm:{robe:'#2e2a33',skin:'#96755e',hat:'hood',ph:4.4},
     fen:{robe:'#44503c',skin:'#8a6248',hat:'straw',prop:'rod',ph:5.5},
     wren:{robe:'#3c4a3a',skin:'#a87a56',hat:'hood',prop:'bow',ph:6.6},
-    pip:{robe:'#6a5a34',skin:'#c08e64',hat:'cap',ph:7.7,child:true}
+    pip:{robe:'#6a5a34',skin:'#c08e64',hat:'cap',ph:7.7,child:true},
+    guns0:{robe:'#4a3b2c',apron:'#2e2a26',skin:'#a87a56',hat:'cap',prop:'purse',ph:8.8},
+    guns1:{robe:'#37424a',apron:'#5a4632',skin:'#8a6248',beard:'#3a3630',hat:'cap',prop:'purse',ph:9.9}
   };
   NPCS.forEach(function(n){
     if(n.id==='bram')return;
@@ -24460,12 +25022,13 @@ function drawPlayer(){
     ctx.lineWidth=2.6*s;ctx.beginPath();
     ctx.arc(x,y-30*s,42*s,R.face-1.1,R.face+1.1);ctx.stroke();
   }
-  /* sword arm + REAL LONGSWORD: blade ~58 units, fuller + lit edge, 4 value zones */
-  var swordAng;
-  if(P.slashAnim>0){
-    var pr=1-P.slashAnim/.2,dr=P.combo?1:-1;
-    swordAng=lerp(P.slashDir-dr*1.25,P.slashDir+dr*1.25,pr*pr*(3-2*pr));
-  }else swordAng=R.face+(P.blocking?.9:.6)+Math.sin(time*2.4)*.04;
+  /* ============ THE HELD WEAPON — a prize in the hand ============
+     Every equipped weapon is drawn like it was earned: fullered,
+     glinting, rarity-scaled, element-lit — and the swing is a snap
+     with ghost-trail afterimages, not a wave. Spears thrust. Rifles
+     kick, flash and speak. */
+  var wCls=wpnCls(),wElem=wpnElem(),wRarC=(RARITY[R.weapon.rarity]||RARITY.common).c;
+  var rarIdx={common:0,magic:1,rare:2,epic:3}[R.weapon.rarity]||0;
   var ax=x+Math.cos(R.face+.9)*11*s,ay=y-38*s+Math.sin(R.face+.9)*9*s;
   ctx.strokeStyle=flash?'#eee':'#26221e';ctx.lineWidth=5*s;ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(x,ty+8*s);ctx.lineTo(ax,ay);ctx.stroke();
@@ -24474,31 +25037,144 @@ function drawPlayer(){
   ctx.strokeStyle='#d9c3a5';ctx.lineWidth=1.3*s;
   ctx.beginPath();ctx.moveTo(amx-2.6*s,amy-2*s);ctx.lineTo(amx+2.2*s,amy+2.4*s);ctx.stroke();
   ctx.fillStyle='#a31616';ctx.fillRect(amx-.6*s,amy-.4*s,1.6*s,2.6*s);
-  var cs=Math.cos(swordAng),sn=Math.sin(swordAng);
-  var gripX=ax,gripY=ay;
-  var tipX=gripX+cs*58*s,tipY=gripY+sn*50*s-6*s;
-  /* grip (darkest, wrap bands) + pommel disc with glint */
-  ctx.strokeStyle='#2e2019';ctx.lineWidth=5.4*s;
-  ctx.beginPath();ctx.moveTo(gripX-cs*9*s,gripY-sn*8*s);ctx.lineTo(gripX+cs*3*s,gripY+sn*2.6*s);ctx.stroke();
-  ctx.strokeStyle='rgba(176,138,92,.8)';ctx.lineWidth=1.4*s;
-  for(var wi=0;wi<3;wi++){var wx=gripX-cs*(7-wi*2.4)*s,wy=gripY-sn*(6-wi*2.1)*s;
-    ctx.beginPath();ctx.moveTo(wx-2.4*s,wy);ctx.lineTo(wx+2.4*s,wy+2*s);ctx.stroke()}
-  ctx.fillStyle='#8f9291';ctx.beginPath();ctx.arc(gripX-cs*11*s,gripY-sn*9.6*s,3.4*s,0,6.29);ctx.fill();
-  ctx.fillStyle='#eef3f7';ctx.fillRect(gripX-cs*11*s-1*s,gripY-sn*9.6*s-1*s,1.8*s,1.8*s);
-  /* crossguard: dark iron, wider than the hand, quillons downturned */
-  ctx.strokeStyle='#3a3d40';ctx.lineWidth=4.6*s;
-  ctx.beginPath();ctx.moveTo(gripX-sn*9*s,gripY+cs*7*s);ctx.lineTo(gripX+sn*9*s,gripY-cs*7*s);ctx.stroke();
-  /* blade: shadow flat, fuller channel, ONE bright lit edge */
-  ctx.strokeStyle='#5b6570';ctx.lineWidth=5.6*s;
-  ctx.beginPath();ctx.moveTo(gripX,gripY);ctx.lineTo(tipX,tipY);ctx.stroke();
-  ctx.strokeStyle='#8b95a1';ctx.lineWidth=3.6*s;
-  ctx.beginPath();ctx.moveTo(gripX+cs*3*s,gripY+sn*2.6*s);
-  ctx.lineTo(gripX+cs*46*s,gripY+sn*40*s-5*s);ctx.stroke();
-  ctx.strokeStyle='rgba(58,65,73,.9)';ctx.lineWidth=1.5*s; /* fuller */
-  ctx.beginPath();ctx.moveTo(gripX+cs*5*s,gripY+sn*4.4*s);
-  ctx.lineTo(gripX+cs*40*s,gripY+sn*34.6*s-4.4*s);ctx.stroke();
-  ctx.strokeStyle=P.riposte>0?'#ffe9a8':'#eef3f7';ctx.lineWidth=1.7*s; /* lit edge */
-  ctx.beginPath();ctx.moveTo(gripX-sn*2.2*s,gripY+cs*1.9*s);ctx.lineTo(tipX-sn*1*s,tipY+cs*.8*s);ctx.stroke();
+  function bladeLine(gx,gy,ang,len,wid,alpha){
+    var c2=Math.cos(ang),s2=Math.sin(ang);
+    ctx.globalAlpha=alpha;
+    ctx.strokeStyle=wElem?ELEM[wElem].c:'#aeb9c4';ctx.lineWidth=wid*s;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx+c2*len*s,gy+s2*len*s*.88-5*s);ctx.stroke();
+    ctx.globalAlpha=1;
+  }
+  if(wCls==='gun'||wCls==='dart'){
+    /* ---- AK-pattern rifle / dart caster: shouldered, kicking ---- */
+    var gAng=R.face,gx2=x+Math.cos(gAng)*13*s,gy2=y-37*s+Math.sin(gAng)*7*s;
+    ctx.save();ctx.translate(gx2,gy2);ctx.rotate(gAng);
+    ctx.translate(-P.recoil*(wCls==='gun'?9:4)*s,0);
+    if(wCls==='gun'){
+      ctx.fillStyle='#6e4525'; /* stock */
+      ctx.beginPath();ctx.moveTo(-24*s,1*s);ctx.lineTo(-9*s,-1*s);ctx.lineTo(-9*s,4*s);ctx.lineTo(-23*s,6*s);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#26262a';ctx.fillRect(-10*s,-2.6*s,24*s,5.6*s); /* receiver */
+      ctx.fillStyle='#8a5a30';ctx.fillRect(2*s,-2*s,13*s,4.6*s); /* wooden handguard */
+      ctx.fillStyle='#17181a';ctx.fillRect(14*s,-1.1*s,17*s,2.2*s); /* barrel */
+      ctx.fillRect(29*s,-3.4*s,2*s,4.6*s); /* front sight post */
+      ctx.fillStyle='#3a3d40'; /* curved magazine, the AK silhouette */
+      ctx.beginPath();ctx.moveTo(3*s,3*s);ctx.quadraticCurveTo(6*s,12*s,11*s,15*s);
+      ctx.lineTo(14.5*s,13*s);ctx.quadraticCurveTo(10*s,9*s,8.5*s,3*s);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#1d1d20';ctx.fillRect(-6*s,3*s,3.4*s,6*s); /* grip */
+      ctx.fillStyle='rgba(238,243,247,.5)';ctx.fillRect(-8*s,-2.6*s,10*s,1.1*s); /* receiver sheen */
+      if(wElem){ctx.fillStyle=ELEM[wElem].c;ctx.globalAlpha=.75;
+        ctx.fillRect(4*s,-.8*s,9*s,1.6*s);ctx.globalAlpha=1}
+      if(P.flashT>0){ /* muzzle flash: star, core and light bloom */
+        ctx.fillStyle='rgba(255,170,60,.35)';
+        ctx.beginPath();ctx.arc(36*s,0,13*s,0,6.29);ctx.fill();
+        ctx.fillStyle='#ffb36b';
+        ctx.beginPath();ctx.moveTo(31*s,0);ctx.lineTo(40*s,-4.6*s);ctx.lineTo(38*s,0);ctx.lineTo(40*s,4.6*s);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#fff3c4';
+        ctx.beginPath();ctx.moveTo(31*s,0);ctx.lineTo(44*s,-2*s);ctx.lineTo(47*s,0);ctx.lineTo(44*s,2*s);ctx.closePath();ctx.fill();
+      }
+    }else{
+      ctx.strokeStyle='#3d3222';ctx.lineWidth=4.6*s; /* dart caster tube */
+      ctx.beginPath();ctx.moveTo(-14*s,1*s);ctx.lineTo(24*s,-1*s);ctx.stroke();
+      ctx.fillStyle=wElem?ELEM[wElem].c:'#9fe86a'; /* venom vial, glowing */
+      ctx.globalAlpha=.8+Math.sin(time*5)*.15;
+      ctx.beginPath();ctx.arc(2*s,-4*s,3.2*s,0,6.29);ctx.fill();ctx.globalAlpha=1;
+      ctx.fillStyle='#241a10';ctx.fillRect(-17*s,-1*s,5*s,5*s);
+      if(P.flashT>0){ctx.fillStyle='rgba(159,232,106,.8)';
+        ctx.beginPath();ctx.arc(27*s,-1*s,3.6*s,0,6.29);ctx.fill()}
+    }
+    ctx.restore();
+    /* support hand under the forestock */
+    ctx.strokeStyle=flash?'#eee':'#26221e';ctx.lineWidth=4.4*s;
+    ctx.beginPath();ctx.moveTo(x-3*s,ty+10*s);
+    ctx.lineTo(gx2+Math.cos(gAng)*20*s,gy2+Math.sin(gAng)*16*s+3*s);ctx.stroke();
+  }else if(wCls==='spear'){
+    /* ---- SPEAR: long ash shaft, leaf head — it THRUSTS ---- */
+    var spAng,spExt=0;
+    if(P.slashAnim>0){var pr3=1-P.slashAnim/.2;
+      spAng=P.slashDir;spExt=Math.sin(Math.min(1,pr3*1.15)*Math.PI)*34;
+      bladeLine(ax,ay,spAng-0.06,86,3.2,.13);bladeLine(ax,ay,spAng-0.03,94,3.6,.2);
+    }else spAng=R.face+.55+Math.sin(time*2.4)*.03;
+    var sc2=Math.cos(spAng),ss2=Math.sin(spAng);
+    var hxp=ax+sc2*spExt*s,hyp=ay+ss2*spExt*s;
+    ctx.strokeStyle='#7a5a36';ctx.lineWidth=4.2*s;ctx.lineCap='round'; /* shaft */
+    ctx.beginPath();ctx.moveTo(hxp-sc2*34*s,hyp-ss2*30*s);ctx.lineTo(hxp+sc2*74*s,hyp+ss2*64*s-5*s);ctx.stroke();
+    ctx.strokeStyle='rgba(176,138,92,.85)';ctx.lineWidth=1.3*s; /* wrap bands */
+    [-18,22,52].forEach(function(off){var bx2=hxp+sc2*off*s,by2=hyp+ss2*off*s*.9;
+      ctx.beginPath();ctx.moveTo(bx2-2.2*s,by2);ctx.lineTo(bx2+2.2*s,by2+2*s);ctx.stroke()});
+    var hx3=hxp+sc2*74*s,hy3=hyp+ss2*64*s-5*s; /* leaf head */
+    ctx.fillStyle=wElem?ELEM[wElem].c:'#cfd8e0';
+    ctx.beginPath();ctx.moveTo(hx3,hy3);
+    ctx.lineTo(hx3+sc2*17*s-ss2*4.4*s,hy3+ss2*15*s+sc2*4.4*s-2*s);
+    ctx.lineTo(hx3+sc2*21*s,hy3+ss2*18*s-2.5*s);
+    ctx.lineTo(hx3+sc2*17*s+ss2*4.4*s,hy3+ss2*15*s-sc2*4.4*s-2*s);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(240,246,250,.9)';ctx.lineWidth=1.2*s;
+    ctx.beginPath();ctx.moveTo(hx3,hy3);ctx.lineTo(hx3+sc2*19*s,hy3+ss2*17*s-2.4*s);ctx.stroke();
+    if(wElem&&Math.random()<.14)burst(hx3+sc2*18*s,hy3+ss2*16*s,1,[ELEM[wElem].c],36,.4,2.6,-16);
+  }else{
+    /* ---- SWORD: snap swing, ghost trail, fullered prize blade ---- */
+    var swordAng;
+    if(P.slashAnim>0){
+      var pr=1-P.slashAnim/.2,dr=P.combo?1:-1;
+      var eo=1-Math.pow(1-pr,3); /* easeOutCubic: the SNAP */
+      eo=eo+Math.sin(Math.min(1,pr*1.2)*Math.PI)*.06*dr*0; /* (kept clean; overshoot lives in the trail) */
+      var a0=P.slashDir-dr*1.3,a1=P.slashDir+dr*1.3;
+      swordAng=lerp(a0,a1,eo);
+      /* ghost blades: afterimages at earlier points of the arc */
+      [.28,.48,.68].forEach(function(f,gi){
+        bladeLine(ax,ay,lerp(a0,a1,1-Math.pow(1-pr*f,3)),56+rarIdx*5,4.6,[.10,.15,.21][gi]);
+      });
+      /* elemental swing ribbon */
+      if(wElem){ctx.save();ctx.translate(ax,ay);
+        ctx.strokeStyle='rgba('+ELEM[wElem].rgb+','+(.34*Math.sin(Math.min(1,pr*1.1)*Math.PI))+')';
+        ctx.lineWidth=(10+rarIdx*3)*s;ctx.lineCap='round';
+        ctx.beginPath();ctx.arc(0,0,(52+rarIdx*4)*s,Math.min(a0,swordAng),Math.max(a0,swordAng));ctx.stroke();ctx.restore()}
+    }else swordAng=R.face+(P.blocking?.9:.6)+Math.sin(time*2.4)*.04;
+    var cs=Math.cos(swordAng),sn=Math.sin(swordAng);
+    var gripX=ax,gripY=ay;
+    var blLen=(56+rarIdx*5)*s;
+    var tipX=gripX+cs*blLen,tipY=gripY+sn*blLen*.88-5*s;
+    /* grip (darkest, wrap bands) + pommel: rarity metal, gem on epic */
+    ctx.strokeStyle='#2e2019';ctx.lineWidth=5.4*s;
+    ctx.beginPath();ctx.moveTo(gripX-cs*9*s,gripY-sn*8*s);ctx.lineTo(gripX+cs*3*s,gripY+sn*2.6*s);ctx.stroke();
+    ctx.strokeStyle='rgba(176,138,92,.8)';ctx.lineWidth=1.4*s;
+    for(var wi=0;wi<3;wi++){var wx=gripX-cs*(7-wi*2.4)*s,wy=gripY-sn*(6-wi*2.1)*s;
+      ctx.beginPath();ctx.moveTo(wx-2.4*s,wy);ctx.lineTo(wx+2.4*s,wy+2*s);ctx.stroke()}
+    ctx.fillStyle=rarIdx>=2?'#c9a24a':'#8f9291';
+    ctx.beginPath();ctx.arc(gripX-cs*11*s,gripY-sn*9.6*s,3.4*s,0,6.29);ctx.fill();
+    if(rarIdx>=3){ctx.fillStyle=wElem?ELEM[wElem].c:'#c084fc';
+      ctx.beginPath();ctx.arc(gripX-cs*11*s,gripY-sn*9.6*s,1.7*s,0,6.29);ctx.fill()}
+    ctx.fillStyle='#eef3f7';ctx.fillRect(gripX-cs*11*s-1*s,gripY-sn*9.6*s-1*s,1.8*s,1.8*s);
+    /* crossguard: rarity metal, wider with rarity, quillons downturned */
+    ctx.strokeStyle=rarIdx>=2?'#8a6d2f':'#3a3d40';ctx.lineWidth=4.6*s;
+    var gw=(9+rarIdx*1.6)*s;
+    ctx.beginPath();ctx.moveTo(gripX-sn*gw,gripY+cs*gw*.78);ctx.lineTo(gripX+sn*gw,gripY-cs*gw*.78);ctx.stroke();
+    /* elemental aura under the steel */
+    if(wElem){ctx.strokeStyle='rgba('+ELEM[wElem].rgb+',.38)';ctx.lineWidth=9.5*s;
+      ctx.beginPath();ctx.moveTo(gripX,gripY);ctx.lineTo(tipX,tipY);ctx.stroke()}
+    /* blade: shadow flat, mid flat, fuller channel, ONE bright lit edge */
+    ctx.strokeStyle='#5b6570';ctx.lineWidth=(5.6+rarIdx*.5)*s;
+    ctx.beginPath();ctx.moveTo(gripX,gripY);ctx.lineTo(tipX,tipY);ctx.stroke();
+    ctx.strokeStyle=wElem?ELEM[wElem].c:'#8b95a1';ctx.lineWidth=3.6*s;
+    ctx.beginPath();ctx.moveTo(gripX+cs*3*s,gripY+sn*2.6*s);
+    ctx.lineTo(gripX+cs*(blLen/s-10)*s,gripY+sn*(blLen/s-10)*s*.88-4.4*s);ctx.stroke();
+    ctx.strokeStyle='rgba(58,65,73,.9)';ctx.lineWidth=1.5*s; /* fuller */
+    ctx.beginPath();ctx.moveTo(gripX+cs*5*s,gripY+sn*4.4*s);
+    ctx.lineTo(gripX+cs*(blLen/s-16)*s,gripY+sn*(blLen/s-16)*s*.88-4*s);ctx.stroke();
+    if(rarIdx>=2){ /* etched runes along the fuller on rare+ blades */
+      ctx.fillStyle=wElem?ELEM[wElem].c:wRarC;
+      for(var rn=0;rn<3;rn++){var rp2=(10+rn*11)/ (blLen/s);
+        ctx.fillRect(gripX+cs*blLen*rp2-1*s,gripY+sn*blLen*rp2*.88-5.4*s,2*s,2*s)}
+    }
+    ctx.strokeStyle=P.riposte>0?'#ffe9a8':'#eef3f7';ctx.lineWidth=1.7*s; /* lit edge */
+    ctx.beginPath();ctx.moveTo(gripX-sn*2.2*s,gripY+cs*1.9*s);ctx.lineTo(tipX-sn*1*s,tipY+cs*.8*s);ctx.stroke();
+    /* tip glint: a four-point star that catches the light as he breathes */
+    if(P.slashAnim<=0&&Math.sin(time*2.7+R.px*.01)>.93){
+      ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.2*s;
+      ctx.beginPath();ctx.moveTo(tipX-5*s,tipY);ctx.lineTo(tipX+5*s,tipY);
+      ctx.moveTo(tipX,tipY-5*s);ctx.lineTo(tipX,tipY+5*s);ctx.stroke();
+    }
+    /* elemental embers drift off the edge while held */
+    if(wElem&&Math.random()<.13)burst(tipX,tipY,1,[ELEM[wElem].c],30,.5,2.4,wElem==='fire'?-60:10);
+  }
   ctx.globalAlpha=1;
   if(P.dead>0){
     ctx.strokeStyle='#ff8a76';ctx.lineWidth=4*s;ctx.lineCap='round';
@@ -25246,6 +25922,10 @@ function bar(id,val,max,label){
 }
 function syncBars(){
   if(!R)return;
+  var amEl2=$('rpgAmmo');
+  if(amEl2){var rg2=wpnCls()==='gun'||wpnCls()==='dart';
+    amEl2.style.display=rg2?'':'none';
+    if(rg2)$('rpgAmmoN').textContent=P.reloadT>0?'—':P.ammo}
   bar('rpgHp',R.hp,maxHp(),'HP '+Math.ceil(R.hp)+' / '+maxHp());
   bar('rpgSt',R.stam,maxStam(),'ST '+Math.floor(R.stam)+' / '+maxStam());
   bar('rpgXp',R.xp,xpNeed(),'Lv '+R.level+' · '+R.xp+' / '+xpNeed()+' XP');
@@ -25255,6 +25935,10 @@ function syncHud(){
   $('rpgLvl').textContent='Lv '+R.level+(R.points>0?' · '+R.points+' pts':'');
   $('rpgGold').textContent=R.gold;
   $('rpgHay').textContent=R.hay;
+  var amEl=$('rpgAmmo');
+  if(amEl){var ranged=wpnCls()==='gun'||wpnCls()==='dart';
+    amEl.style.display=ranged?'':'none';
+    if(ranged)$('rpgAmmoN').textContent=P.reloadT>0?'—':P.ammo}
   $('rpgPotN').textContent=R.potions;
   var dot=$('rpgPtsDot');
   dot.style.display=R.points>0?'flex':'none';dot.textContent=R.points;
@@ -25335,8 +26019,10 @@ var SHOPS={
     {kind:'weapon',name:'Knight Edge',dmg:6,price:150,rarity:'rare'}],
     buys:['pelt','timber','herb','ore','sunperch','carp','pike','trout','koi','honey']},
   smith:{owner:'tam',purse:300,margin:1.2,stock:[
-    {kind:'weapon',name:'Rook-Forged Sword',dmg:4,price:95,rarity:'magic'},
-    {kind:'weapon',name:'Wardenbane',dmg:8,price:240,rarity:'rare'},
+    {kind:'weapon',name:'Rook-Forged Sword',dmg:4,price:95,rarity:'magic',cls:'sword'},
+    {kind:'weapon',name:'Wardenbane',dmg:8,price:240,rarity:'rare',cls:'sword'},
+    {kind:'weapon',name:'Ashwood Pike',dmg:6,price:170,rarity:'magic',cls:'spear'},
+    {kind:'weapon',name:'Stormlance',dmg:9,price:330,rarity:'rare',cls:'spear',elem:'volt'},
     {kind:'shield',name:'Iron-Bound Shield',mat:'metal',price:110,rarity:'magic'},
     {kind:'shield',name:'Tower Shield',mat:'metal',price:210,rarity:'rare'},
     {kind:'potion',name:'Healing Potion',price:20}],
@@ -25349,7 +26035,14 @@ var SHOPS={
   fish:{owner:'fen',purse:160,margin:1.1,stock:[
     {kind:'item',id:'meal',name:'Smoked Fish Meal',price:13},
     {kind:'potion',name:'Healing Potion',price:19}],
-    buys:['sunperch','carp','pike','trout','koi']}
+    buys:['sunperch','carp','pike','trout','koi']},
+  guns:{owner:'guns0',purse:600,margin:1.3,stock:[
+    {kind:'weapon',name:'Steppe AK',dmg:5,price:220,rarity:'magic',cls:'gun'},
+    {kind:'weapon',name:'AK-47 “Boardbreaker”',dmg:8,price:420,rarity:'rare',cls:'gun'},
+    {kind:'weapon',name:'Dragonbreath AK',dmg:11,price:760,rarity:'epic',cls:'gun',elem:'fire'},
+    {kind:'weapon',name:'Temple Dartcaster',dmg:5,price:180,rarity:'magic',cls:'dart',elem:'venom'},
+    {kind:'potion',name:'Healing Potion',price:22}],
+    buys:['ore','ruinsteel','pelt']}
 };
 var shopPurses={};
 function shopPurse(id){if(shopPurses[id]===undefined)shopPurses[id]=SHOPS[id].purse;return shopPurses[id]}
@@ -25406,9 +26099,11 @@ function buyItem(shopId,ix){
   var mem=npcMem(sh.owner);mem.sent=clamp(mem.sent+1,-100,100);
   if(it.kind==='potion'){R.potions++;toast('Bought a Healing Potion')}
   else if(it.kind==='weapon'){
-    if(it.dmg>R.weapon.dmg){R.weapon={name:it.name,dmg:it.dmg,rarity:it.rarity||'magic'};
-      toast('<b>'+it.name+'</b> equipped · +'+it.dmg+' damage','rare')}
-    else{R.gold+=Math.round(pr*.5);toast('Weaker than your blade — traded back at half price')}
+    if(it.dmg>R.weapon.dmg){R.weapon={name:it.name,dmg:it.dmg,rarity:it.rarity||'magic',cls:it.cls||'sword',elem:it.elem||null};
+      P.ammo=magSize();P.reloadT=0;
+      showPrize('NEW WEAPON',it.name,wpnLabel(R.weapon)+' — bought and paid for. It is yours.',RARITY[R.weapon.rarity].c);
+      toast('<b>'+it.name+'</b> equipped · '+wpnLabel(R.weapon),'rare')}
+    else{R.gold+=Math.round(pr*.5);toast('Weaker than your weapon — traded back at half price')}
   }
   else if(it.kind==='shield'){R.shield={name:it.name,mat:it.mat,rarity:it.rarity||'magic'};
     toast('<b>'+it.name+'</b> equipped — metal rings true on blocks','rare')}
@@ -25959,7 +26654,7 @@ function finishRpgLoad(){
 }
 function openRpg(){
   if(open)return;open=true;window.__rpgOpen=true;
-  audioInit();
+  audioInit();musicStart();
   try{if(window.AU&&AU.master&&window.AC)
     AU.master.gain.setTargetAtTime(0,window.AC.currentTime,.15)}catch(e){}
   $('rpgRoot').classList.remove('hidden');
@@ -25971,6 +26666,7 @@ function openRpg(){
   rafId=requestAnimationFrame(frame);
 }
 function closeRpg(skipSave){
+  musicStop();
   if(loadTimer){clearInterval(loadTimer);loadTimer=null;loadReady=true}
   if(!skipSave&&R&&!$('rpgStartWrap').classList.contains('open'))saveGame(true);
   open=false;window.__rpgOpen=false;cancelAnimationFrame(rafId);
