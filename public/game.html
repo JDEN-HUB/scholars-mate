@@ -323,7 +323,6 @@
   .volRow label{display:flex;align-items:center;gap:5px}
   .volRow input[type=range]{width:86px;accent-color:#e8c15a}
   .buildVer{margin:2px 0 0;font-size:12px;font-weight:800;letter-spacing:.08em;color:#e8c15a;text-align:center}
-  .buildVer .qbtn{margin-left:8px;min-height:32px;padding:3px 12px;font-size:12px}
   #audioState{font-size:12px;color:#b9ac84}
   #advShow.unread{box-shadow:0 0 0 3px #e5484d,0 8px 22px rgba(0,0,0,.6)}
   #chatBtn.hidden,#tutSkip.hidden,#objSheet.hidden,#chatPanel.hidden,#promoBtn.hidden{display:none!important}
@@ -404,7 +403,6 @@
   body:not(.phone) .acc{margin-top:0}
   body.phone h1{font-size:36px}
   body.phone .buildVer{font-size:12px}
-  body.phone .buildVer .qbtn{min-height:48px;font-size:12.5px}
   body.phone .classes{gap:8px;margin:10px 0 4px}
   body.phone .classes .card{padding:9px 8px;min-height:0}
   body.phone .classes .card .glyph{font-size:30px}
@@ -696,7 +694,7 @@
   <div class="panel">
     <h1>Scholar's Mate</h1>
     <p class="sub">A chess kingdom hack-and-slash</p>
-    <p class="buildVer"><span id="buildVer">v2026.12.20-fullscreen</span><button class="qbtn" id="menuTestBtn" type="button">&#9654; Test sound</button></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.20-audiotidy</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <p class="story">You are White's champion — but not alone. Your <b>three hero companions</b> fight beside you with the same piece-pattern brains as the enemy, and <b>creep waves march three lanes</b> between the castles, clashing under <b>towers, barracks, shrines and gates</b> that both teams attack and defend. Black fields far more pieces than you; your team holds the lanes, <i>you</i> tip them. Capture districts for buffs, destroy his barracks, and bring down <b>both guard towers and the Black Queen</b> to break the King's shield and gate — then checkmate the King — and don't let your own castle fall.</p>
     <details class="acc" id="idAcc"><summary>Name &amp; world seed</summary>
@@ -815,7 +813,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.20-fullscreen</p>
+    <p class="buildVer" id="pauseVer">v2026.12.20-audiotidy</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -1444,7 +1442,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.20-fullscreen';
+var BUILD_VER='v2026.12.20-audiotidy';
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -1487,14 +1485,14 @@ document.addEventListener('visibilitychange',function(){
 });
 function syncAudioState(){
   var el=document.getElementById('audioState');
-  if(el)el.textContent=AC?('Audio: '+AC.state+(muted?' · muted':'')):'Audio: tap Test sound';
+  if(el)el.textContent=AC?('Audio: '+AC.state+(muted?' · muted':'')):'Audio: not started yet';
   syncSoundBtn();
 }
 function syncSoundBtn(){
   var b=document.getElementById('soundBtn');
   if(b)b.textContent='Sound: '+(muted?'off':'on');
 }
-/* Pause/menu diagnostic: sword swing -> clash -> shield bash -> birds -> bell,
+/* Pause > Audio diagnostic: sword swing -> clash -> shield bash -> birds -> bell,
    all centred at full gain so a silent result means unlock/volume, not mix. */
 function auTestSound(){
   if(muted){muted=false;if(typeof auApplyVolumes==='function')auApplyVolumes();}
@@ -13806,11 +13804,11 @@ if(tutReplayBtn)tutReplayBtn.onclick=function(){
     row.appendChild(lab);
   });
 })();
-/* audio2 wiring: test sound (menu + pause), pause sound toggle, stamps */
+/* audio wiring: Test sound lives only in Pause > Audio; sound toggle, stamps */
 (function wireAudioUI(){
   var bv=document.getElementById('buildVer');if(bv)bv.textContent=BUILD_VER;
   var pv=document.getElementById('pauseVer');if(pv)pv.textContent=BUILD_VER;
-  ['menuTestBtn','testSoundBtn'].forEach(function(id){
+  ['testSoundBtn'].forEach(function(id){
     var b=document.getElementById(id);if(!b)return;
     b.addEventListener('pointerdown',function(){audio();});
     b.onclick=function(){
