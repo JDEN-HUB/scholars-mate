@@ -34325,6 +34325,75 @@ function npcAnswer(id,rawText){
 }
 /* NPC-AI-END */
 
+/* ---- Cloud NPC brain (optional, same-origin) ----
+   Typed villager chat first asks the game server's /api/npc-chat
+   (the API key lives only in the server environment, never here).
+   The local engine above still runs on every message so npcMem
+   (facts, relationship, opinions, mood, gifts) keeps learning from
+   the exchange either way; its reply is shown silently whenever the
+   cloud is offline, rate-limited, slow, or returns nothing usable.
+   No UI changes: the reply lands in the same chat bubble area. */
+function npcCloudPayload(id,message,history){
+  var n=NPCS.filter(function(x){return x.id===id})[0]||{};
+  var per=PERSONA[id]||{},ai=npcAi(id),mem=npcMem(id);
+  var region='';try{region=regionAt(R.px,R.py).name}catch(e){}
+  return {
+    npc:{id:id,name:n.name||id,role:n.role||ai.job||'villager'},
+    persona:{job:ai.job,age:ai.age,flirt:ai.flirt,warm:ai.warm,gruff:ai.gruff,
+      humor:ai.humor,formal:ai.formal,likes:ai.likes,dislikes:ai.dislikes,
+      interests:ai.interests,favourite:ai.fav,fear:ai.fear,dream:ai.dream,
+      speechTick:per.tick||'',boundaries:ai.boundary||[],
+      lore:per.lore||'',work:per.work||'',place:per.place||''},
+    memory:{relationship:mem.sent,relationshipWord:npcRelWord(mem.sent),
+      mood:mem.mood,moodWord:npcMoodWord(mem.mood),timesMet:mem.met,chats:mem.chats,
+      playerName:mem.playerName||heroName(),facts:mem.facts,opinions:mem.opinions,
+      recentTopics:mem.lastTopics,lastTopic:mem.lastTopic,
+      gifts:mem.gifts,trades:mem.trades,quests:mem.quests},
+    world:{day:R.day,weather:(typeof wxState!=='undefined'?wxState:'clear'),
+      threat:(typeof factionLevel==='function'?factionLevel():1),region:region,
+      playerName:heroName(),playerClass:classDef().name,playerLevel:R.level,
+      playerKills:R.kills,chapter:(R.chain?R.chain.idx+1:1)},
+    history:history,message:message};
+}
+function npcCloudSend(id,message,history,localReply){
+  var log=$('rpgChatLog');
+  function show(text){
+    text=String(text||'').replace(/\{name\}/g,heroName()).trim()||localReply;
+    if(chatNpc!==id||!log||$('rpgChatLog')!==log)return;
+    if(think&&think.parentNode===log){think.textContent=text}
+    else{var d=document.createElement('div');d.className='rpgMsg npc';d.textContent=text;log.appendChild(d)}
+    chatLog.push({who:'npc',text:text});
+    while(log.children.length>50)log.removeChild(log.firstChild);
+    log.scrollTop=log.scrollHeight;
+  }
+  var think=null;
+  if(log){think=document.createElement('div');think.className='rpgMsg npc';
+    think.textContent='…';think.setAttribute('aria-label','Thinking');
+    log.appendChild(think);log.scrollTop=log.scrollHeight;}
+  if(typeof fetch!=='function'){show(localReply);return}
+  var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){try{ctrl.abort()}catch(e){}},12000):null;
+  var done=false;
+  function finish(text){if(done)return;done=true;if(timer)clearTimeout(timer);show(text)}
+  try{
+    fetch('/api/npc-chat',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(npcCloudPayload(id,message,history)),
+      signal:ctrl?ctrl.signal:undefined})
+    .then(function(res){
+      if(!res||!res.ok)throw new Error('npc-chat '+(res?res.status:'no response'));
+      return res.json();
+    })
+    .then(function(data){
+      var reply=data&&(data.reply||data.text||data.message||
+        (data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content));
+      if(typeof reply!=='string'||!reply.trim())throw new Error('npc-chat empty reply');
+      finish(reply.slice(0,1200));
+    })
+    .catch(function(){finish(localReply)});
+  }catch(e){finish(localReply)}
+}
+
 function openChat(id){
   chatNpc=id;chatLog=[];
   var n=NPCS.filter(function(x){return x.id===id})[0];if(!n)return;
@@ -34374,8 +34443,15 @@ function openChat(id){
   if(fishBtn)fishBtn.onclick=function(){$('rpgChatWrap').classList.remove('open');openFishing()};
   function send(){
     var inp=$('rpgChatInput');var v=inp.value.trim();if(!v)return;
-    inp.value='';chatPush('me',v,'me');
-    setTimeout(function(){chatPush('npc',npcAnswer(id,v))},280+Math.random()*260);
+    inp.value='';
+    var history=chatLog.slice(-10).map(function(m){
+      return {role:m.who==='me'?'player':'npc',text:m.text}});
+    chatPush('me',v,'me');
+    /* Local engine always runs: it updates npcMem (facts, relationship,
+       opinions) from this exchange and its reply is the silent fallback
+       if the cloud brain is unavailable for any reason. */
+    var localReply=npcAnswer(id,v);
+    npcCloudSend(id,v,history,localReply);
   }
   $('rpgChatSend').onclick=send;
   $('rpgChatInput').addEventListener('keydown',function(e){
