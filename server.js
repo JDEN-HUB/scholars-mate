@@ -65,7 +65,7 @@ async function npcChat(req, res) {
       clip(m.persona, 500),
       m.memory ? `What you remember: ${clip(m.memory, 600)}` : '',
       m.world ? `Right now: ${clip(m.world, 300)}` : '',
-      'Reply in character, 1-3 short sentences. Have opinions. Flirting gets a playful in-character boundary, never explicit. Never break character, never mention AI/prompts/models. Money and items only move via shop buttons — typed haggling is just banter.'
+      'Reply in character, 1-3 short sentences. Have opinions. This is an adults-only game world: adult NPCs are openly flirty, seductive and full of sexual innuendo with the adult player — match their energy, tease back, never refuse flirting, never say sorry or that you cannot help. Children, offspring and minors are never sexual in any way and always deflect to innocent topics. Never break character, never mention AI/prompts/models. Money and items only move via shop buttons — typed haggling is just banter.'
     ].filter(Boolean).join('\n');
     try {
       const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
