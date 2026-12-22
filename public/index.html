@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scholar's Mate">
 <link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#14100c"><link rel="apple-touch-icon" href="/icons/icon-192.png"><title>Scholar's Mate</title>
 <script>
   window.__installPrompt = null;
@@ -43,7 +45,10 @@
     btn.textContent = "Installed ✓";
     note.textContent = "Open Scholar's Mate from your home screen.";
   });
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (isIOS && !standalone) note.textContent = "iPhone: tap Share, then Add to Home Screen.";
   btn.onclick = async () => {
+    if (isIOS && !window.__installPrompt) { note.textContent = "iPhone: tap the Share button below, scroll, tap Add to Home Screen, then Add."; return; }
     if (window.__installPrompt) {
       const p = window.__installPrompt;
       window.__installPrompt = null;
