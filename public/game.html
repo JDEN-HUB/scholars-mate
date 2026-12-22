@@ -23076,20 +23076,31 @@ requestAnimationFrame(frame);
     font:800 12.5px Manrope,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.55);position:relative}
   .rpgMini .dot{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#e07b39;
     color:#fff;font-size:12px;display:none;align-items:center;justify-content:center;padding:0 5px;border:2px solid #1d1208}
-  #rpgFps{top:calc(66px + var(--safeT,0px));right:calc(14px + var(--safeR,0px));font-size:12px;font-weight:800;
-    color:rgba(247,236,208,.75);text-shadow:0 1px 4px #000;text-align:right}
-  /* Toasts (incl. the "Talk to Miller Bram" prompt) sit low-centre —
-     never over the top-centre HP / XP / coin / hay counters.
-     At 18% from the top they landed exactly on the purse on short
-     landscape phones. Width is capped to the middle of the screen so a
-     long toast cannot reach the thumb buttons on either side. */
-  #rpgToast{top:auto;bottom:calc(58px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    left:50%;transform:translateX(-50%);width:min(460px,64vw);text-align:center;z-index:8}
-  #rpgToast .t{display:inline-block;margin:3px;padding:8px 16px;border-radius:10px;background:rgba(10,9,8,.88);max-width:100%;
-    border:1.5px solid rgba(232,193,90,.75);color:#ffe9a8;font-size:15px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.6);
-    animation:rpgToastIn .25s ease}
-  /* PRIZE banner: weapon upgrades & region keys get a full reveal moment */
-  #rpgPrize{position:absolute;top:15%;left:50%;transform:translate(-50%,-8px) scale(.94);width:min(480px,92vw);
+  /* FPS chip hidden in gameplay (owner declutter): it overlapped the XP
+     bar and place names. The number still lives in Pause > Display. */
+  #rpgFps{display:none!important}
+  /* POPUP DECLUTTER (owner): a tiny Call of Duty-style feed in the
+     bottom-left — small one-line entries, newest at the bottom, max 4
+     visible, each fades after a few seconds. Anchored above the
+     joystick zone and clear of the right-side thumb buttons and the
+     centre of the screen. Rewards merge into single feed lines; full
+     text lives in Pause > Quests > Recent. */
+  #rpgToast{left:calc(10px + var(--safeL,0px));right:auto;top:auto;transform:none;
+    bottom:calc(152px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:max-content;max-width:min(250px,54vw);text-align:left;z-index:8;pointer-events:none;
+    display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+  #rpgToast .t{display:block;margin:0;padding:4px 9px;border-radius:7px;background:rgba(10,9,8,.78);max-width:100%;
+    border:1px solid rgba(232,193,90,.5);color:#ffe9a8;font-size:11.5px;font-weight:800;line-height:1.3;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    box-shadow:0 4px 12px rgba(0,0,0,.5);animation:rpgToastIn .22s ease;transition:opacity .35s ease}
+  #rpgToast .t.out{opacity:0}
+  @media (orientation:landscape) and (max-height:520px){
+    #rpgToast{bottom:calc(138px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      max-width:min(250px,38vw)}
+  }
+  /* PRIZE banner retired (owner declutter): showPrize() now feeds the
+     same one-line toast + quest log; the centre card never renders. */
+  #rpgPrize{display:none!important;position:absolute;top:15%;left:50%;transform:translate(-50%,-8px) scale(.94);width:min(480px,92vw);
     text-align:center;z-index:9;pointer-events:none;opacity:0;transition:opacity .28s ease,transform .28s ease}
   #rpgPrize.show{opacity:1;transform:translate(-50%,0) scale(1)}
   #rpgPrize .card{background:rgba(8,7,10,.92);border:2px solid #ffd76a;border-radius:14px;padding:16px 20px 13px;
@@ -23099,7 +23110,7 @@ requestAnimationFrame(frame);
   #rpgPrize .sub{font:600 13px Manrope,sans-serif;color:#e8dcc0}
   #rpgToast .t.magic{border-color:#6ab4ff;color:#cfe8ff} #rpgToast .t.rare{border-color:#ffd76a;color:#fff0c0}
   #rpgToast .t.epic{border-color:#c084fc;color:#f0ddff} #rpgToast .t.bad{border-color:#e8543f;color:#ffd2c8}
-  @keyframes rpgToastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+  @keyframes rpgToastIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
   #rpgBtns{position:absolute;inset:0;z-index:6;pointer-events:none}
   .rpgBtn{position:absolute;pointer-events:auto;border-radius:50%;cursor:pointer;color:#ffe9a8;
     background:radial-gradient(circle at 35% 30%,rgba(74,54,30,.92),rgba(18,13,9,.92) 70%);
@@ -23310,7 +23321,7 @@ requestAnimationFrame(frame);
      the left rail on any screen size. Threat is NOT part of the banner
      text any more: it renders as its own small chip (.skyThreat) beside
      the banner, still inside the one free-roam "sky" HUD piece. */
-  #rpgSky{top:calc(148px + var(--safeT,0px));left:50%;right:auto;transform:translateX(-50%);
+  #rpgSky{top:calc(131px + var(--safeT,0px));left:50%;right:auto;transform:translateX(-50%);
     display:flex;gap:6px;align-items:center;justify-content:center;max-width:94vw;
     background:transparent;border:none;padding:0;text-align:center;pointer-events:none}
   #rpgSky .skyMain{display:inline-block;background:rgba(8,8,10,.55);border:1px solid rgba(232,193,90,.35);
@@ -23319,19 +23330,19 @@ requestAnimationFrame(frame);
   #rpgSky .skyThreat{flex:0 0 auto;display:inline-block;background:rgba(60,14,10,.72);
     border:1px solid rgba(255,122,90,.55);border-radius:999px;padding:3px 8px;
     font-size:11px;font-weight:800;color:#ffb59a;text-shadow:0 1px 3px #000;white-space:nowrap}
-  #rpgGod{top:calc(182px + var(--safeT,0px));left:50%;transform:translateX(-50%);
+  #rpgGod{top:calc(163px + var(--safeT,0px));left:50%;transform:translateX(-50%);
     display:none;background:rgba(58,40,4,.82);border:1.5px solid #ffd76a;border-radius:999px;
     padding:4px 14px;font-size:12.5px;font-weight:800;letter-spacing:.08em;color:#ffe9a8;
     text-shadow:0 1px 4px #000;white-space:nowrap;box-shadow:0 0 18px rgba(255,215,106,.45)}
   #rpgRoot.hudMini-sky #rpgSky{font-size:11px}
   #rpgRoot.hudMini-sky #rpgSky .skyMain{font-size:11px;padding:3px 7px}
-  #rpgTracker{top:calc(112px + var(--safeT,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:88vw;
+  #rpgTracker{top:calc(97px + var(--safeT,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:88vw;
     padding:5px 14px;border-radius:999px;pointer-events:auto;cursor:pointer;background:rgba(10,12,16,.8);
     border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.45)}
   #rpgTracker h4{display:none}
   #rpgTracker .q{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;margin:0}
-  @media (max-width:560px){#rpgTracker{top:calc(110px + var(--safeT,0px));bottom:auto}
-    #rpgSky{top:calc(144px + var(--safeT,0px))}}
+  @media (max-width:560px){#rpgTracker{top:calc(95px + var(--safeT,0px));bottom:auto}
+    #rpgSky{top:calc(129px + var(--safeT,0px))}}
   #rpgMapWrap{top:calc(66px + var(--safeT,0px));right:calc(12px + var(--safeR,0px));left:auto;width:106px;height:106px;
     border-radius:14px;overflow:hidden;pointer-events:auto;cursor:pointer;background:#0b1220;
     border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 26px rgba(0,0,0,.5);z-index:7}
@@ -23353,8 +23364,9 @@ requestAnimationFrame(frame);
   #rpgXpBar{left:50%;transform:translateX(-50%);top:calc(74px + var(--safeT,0px));bottom:auto;
     width:min(380px,56vw);text-align:center;z-index:6}
   #rpgXpBar #rpgXp{height:15px;margin-top:0}
-  #rpgXpLab{margin-top:3px;font-size:11px;font-weight:800;letter-spacing:.1em;color:#d6c6ff;
-    text-shadow:0 1px 4px #000}
+  /* "EXPERIENCE" label removed (owner declutter) — the bar already reads
+     "Lv 7 · 107 / 360 XP". */
+  #rpgXpLab{display:none!important}
   @media (max-width:640px){#rpgXpBar{width:min(300px,52vw)}}
   #rpgRoot.hudOff-hp #rpgBars,#rpgRoot.hudOff-quest #rpgTracker,
   #rpgRoot.hudOff-map #rpgMapWrap,#rpgRoot.hudOff-top #rpgTopBtns,
@@ -23444,7 +23456,7 @@ requestAnimationFrame(frame);
     /* day banner: band right of the left rail, clear of Stats & co. */
     #rpgSky{left:calc(64px + var(--safeL,0px));right:calc(12px + var(--safeR,0px));
       transform:none;justify-content:center;flex-wrap:wrap;row-gap:4px;
-      top:calc(148px + var(--safeT,0px));max-width:none}
+      top:calc(131px + var(--safeT,0px));max-width:none}
     /* minimap minimised to a small MAP button — tap opens the big map
        (the existing rpgMapWrap click handler). Canvas hidden, label
        fills the button. Landscape is untouched by this block. */
@@ -23464,6 +23476,9 @@ requestAnimationFrame(frame);
     box-shadow:inset 0 1px 0 rgba(255,233,168,.3),0 6px 18px rgba(0,0,0,.55)}
   #rpgTracker{box-shadow:inset 0 1px 0 rgba(255,200,140,.18),0 8px 24px rgba(0,0,0,.55)}
   #rpgToast .t{box-shadow:inset 0 1px 0 rgba(247,236,208,.2),0 8px 22px rgba(0,0,0,.6)}
+  @keyframes rpgPtsPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+  #rpgPtsDot{animation:rpgPtsPulse 1.6s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#rpgPtsDot{animation:none}}
 </style>
 <div id="rpgRoot" class="hidden" role="dialog" aria-label="RPG mode: Emberfall Fields">
   <canvas id="rpgCanvas"></canvas>
@@ -23481,7 +23496,7 @@ requestAnimationFrame(frame);
     <button class="rpgMini" id="rpgStatsBtn" type="button">Stats<span class="dot" id="rpgPtsDot">0</span></button>
     <button class="rpgMini" id="rpgPauseBtn" type="button" aria-label="Pause"><span style="display:inline-flex;gap:5px;align-items:center"><i style="display:block;width:5px;height:16px;border-radius:2px;background:#ffe9a8"></i><i style="display:block;width:5px;height:16px;border-radius:2px;background:#ffe9a8"></i></span></button>
   </div>
-  <div class="rpgHud" id="rpgXpBar"><div class="rpgBar" id="rpgXp"><i></i><span></span></div><div id="rpgXpLab">XP</div></div>
+  <div class="rpgHud" id="rpgXpBar"><div class="rpgBar" id="rpgXp"><i></i><span></span></div><div id="rpgXpLab"></div></div>
   <div id="rpgArrangeBar" role="toolbar" aria-label="Arrange HUD"><span>Drag any outlined piece anywhere — it stays there.</span><button type="button" id="rpgArrangeReset">Reset</button><button type="button" id="rpgArrangeDone">Done</button></div>
   <div class="rpgHud" id="rpgSky"><span class="skyMain">Day 1</span></div>
   <div class="rpgHud" id="rpgGod" aria-live="polite">GOD MODE 15s</div>
@@ -24736,15 +24751,22 @@ function ensureKeys(){
   if(!Array.isArray(R.weaponBag))R.weaponBag=[]; /* spare weapons, old saves included */
 }
 var prizeTimer=null;
+/* POPUP DECLUTTER: the old centre-screen prize card is gone. A prize is
+   one short toast line; kick + title + detail go to the quest log. */
 function showPrize(kick,ttl,sub,color){
-  var el=$('rpgPrize');if(!el)return;
-  $('rpgPrizeKick').textContent=kick;
-  $('rpgPrizeTtl').textContent=ttl;
-  $('rpgPrizeSub').innerHTML=sub;
-  var card=el.querySelector('.card');if(card)card.style.borderColor=color||'#ffd76a';
-  el.classList.add('show');
-  if(prizeTimer)clearTimeout(prizeTimer);
-  prizeTimer=setTimeout(function(){el.classList.remove('show')},3200);
+  var full=toastPlain(kick)+' — '+toastPlain(ttl)+
+    (sub?' · '+toastPlain(sub):'');
+  var short,dm=String(sub||'').match(/\+(\d+) damage/);
+  if(/DUNGEON CLEARED/.test(kick))short=ttl+' cleared';
+  else if(/DUNGEON CHEST/.test(kick))short='Chest opened · '+ttl;
+  else if(/KEY/.test(kick))short=ttl+' claimed';
+  else if(/WEAPON|PRIZE|QUEST REWARD/.test(kick))
+    short=ttl+(dm?' +'+dm[1]:'')+' equipped';
+  else if(/WELCOME/.test(kick))short='Welcome to Emberfall';
+  else if(/ARENA/.test(kick))short=ttl;
+  else if(/ROOM LOOT/.test(kick))short='Room loot claimed';
+  else short=ttl;
+  toast(short,'epic',full);
 }
 var confetti=[];
 function spawnConfetti(x,y){
@@ -24770,7 +24792,6 @@ function celebrateKey(reg){
       tone({f0:660+kk*90,f1:990+kk*90,dur:.3,vol:.07,type:'triangle'});
     },kk*150);
   })(k);
-  toast('<b>Key of '+reg.name+'</b> claimed — its gate awaits','epic');
 }
 var BORDER_SEGS=[ /* [vertical?, fixed, from, to, gatePos, farRegion] */
   [1,2800,0,2100,1000,'ashen'],[1,2800,2100,4400,3300,'steppes'],[1,2800,4400,6640,5500,'boneyards'],
@@ -26998,12 +27019,148 @@ function drawCrows(){
     ctx.restore();
   });
 }
-function toast(html,cls){
-  var box=$('rpgToast');if(!box)return;
-  var d=document.createElement('div');d.className='t'+(cls?' '+cls:'');d.innerHTML=html;
-  box.appendChild(d);
-  while(box.children.length>3)box.removeChild(box.firstChild);
-  setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},3400);
+/* ================= POPUP DECLUTTER (owner) =================
+   A tiny bottom-left feed (CSS): small one-line entries, newest at
+   the bottom, max 4, each fades after a few seconds. Bursts merge
+   into a single line — camp cleared +
+   level-up + chapter reward reads "Ash Hounds Camp cleared · Lv 7 ·
+   +120g" instead of three centre-screen boxes over the controls.
+   The FULL text of every entry is kept in
+   the quest log: Pause > Quests > Recent. */
+var toastLog=[],toastPending=[],toastCollectT=null;
+function toastPlain(html){
+  return String(html==null?'':html).replace(/<br\s*\/?>/gi,' · ')
+    .replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<')
+    .replace(/&gt;/g,'>').replace(/\s+/g,' ').trim();
+}
+function logToast(full,cls){
+  if(!full)return;
+  var last=toastLog[toastLog.length-1],now=Date.now();
+  if(last&&last.text===full&&now-last.at<2500)return; /* no log spam */
+  toastLog.push({text:full,cls:cls||'',at:now,day:(R&&R.day)||1});
+  while(toastLog.length>30)toastLog.shift();
+}
+/* Turn a full message into one short segment. rank orders merged
+   segments (clear > chapter > level > gold > the rest); key lets a
+   later segment replace/sum an earlier one of the same kind. */
+function toastSegment(full,cls){
+  var m;
+  if(m=full.match(/^Level (\d+)!/))
+    return{text:'Lv '+m[1],key:'level',rank:3,reward:true};
+  if(/^(Chapter complete|\d+ chapters complete|Contract complete)/.test(full)){
+    var g=full.match(/(\d+) gold/),xp=full.match(/(\d+) XP/);
+    if(g)return{text:'+'+g[1]+'g',key:'gold',rank:4,reward:true,amt:+g[1]};
+    return{text:(xp?'+'+xp[1]+' XP':'Chapter done'),key:'chapter',rank:2,reward:true};
+  }
+  if(m=full.match(/^(.{3,34}? cleared!)/)){
+    var lau=full.match(/\+(\d+) Laurels?/);
+    return{text:m[1].replace(/!$/,'')+(lau?' · +'+lau[1]+' Laurel':''),key:'clear',rank:1,reward:true};
+  }
+  if(m=full.match(/^(.{3,34}? complete) — return/))
+    return{text:m[1],key:'quest',rank:2,reward:true};
+  if(m=full.match(/^(.{3,34}?) — reward claimed/))
+    return{text:m[1]+' done',key:'quest',rank:2,reward:true};
+  var reward=cls==='epic'||cls==='rare'||
+    /cleared|complete|claimed|reward|laurel|equipped|added to your bag|key of|chest|champion|has fallen|level/i.test(full);
+  /* generic: first sentence, capped — detail is in the log */
+  var t=full.replace(/([.!])\s+.*$/,'$1').replace(/[.!]$/,'');
+  if(t.length>54){
+    var cut=t.slice(0,54),sp=cut.lastIndexOf(' ');
+    t=(sp>28?cut.slice(0,sp):cut)+'…';
+  }
+  return{text:t,key:null,rank:reward?5:6,reward:reward};
+}
+function toastMergeText(segs){
+  var sorted=segs.slice().sort(function(a,b){return a.rank-b.rank});
+  var parts=sorted.map(function(x){return x.text});
+  /* keep the line short: drop lowest-priority segments first */
+  while(parts.join(' · ').length>66&&parts.length>1)parts.pop();
+  var t=parts.join(' · ');
+  if(t.length>70)t=t.slice(0,69)+'…';
+  return t;
+}
+function toastAddSeg(segs,seg){
+  if(seg.key){
+    for(var i=0;i<segs.length;i++){
+      if(segs[i].key===seg.key){
+        if(seg.key==='gold'){segs[i].amt=(segs[i].amt||0)+(seg.amt||0);
+          segs[i].text='+'+segs[i].amt+'g';}
+        else segs[i]=seg; /* e.g. two level-ups: show the newest Lv */
+        return;
+      }
+    }
+  }
+  if(!segs.some(function(x){return x.text===seg.text}))segs.push(seg);
+}
+var toastFeed=[];
+function toastEntryText(e){return toastMergeText(e.segs)}
+function toastArmEntry(e){
+  if(e.hideT)clearTimeout(e.hideT);
+  if(e.fadeT)clearTimeout(e.fadeT);
+  var remain=Math.max(900,Math.min(3800,e.born+6500-Date.now()));
+  e.hideT=setTimeout(function(){
+    if(e.el)e.el.classList.add('out');
+    e.fadeT=setTimeout(function(){toastRemoveEntry(e)},360);
+  },remain);
+}
+function toastRemoveEntry(e){
+  var i=toastFeed.indexOf(e);if(i>=0)toastFeed.splice(i,1);
+  if(e.hideT)clearTimeout(e.hideT);
+  if(e.fadeT)clearTimeout(e.fadeT);
+  if(e.el&&e.el.parentNode)e.el.parentNode.removeChild(e.el);
+}
+function toastPushEntry(segs,fulls,cls){
+  var box=$('rpgToast');if(!box)return null;
+  while(toastFeed.length>=4)toastRemoveEntry(toastFeed[0]); /* max ~4 */
+  var e={segs:segs,fulls:fulls,cls:cls||'',born:Date.now(),el:null,
+    reward:segs.some(function(x){return x.reward})};
+  var d=document.createElement('div');
+  d.className='t'+(cls?' '+cls:'');
+  d.textContent=toastEntryText(e);
+  d.title=fulls.join('\n');
+  box.appendChild(d);e.el=d; /* newest at the bottom */
+  toastFeed.push(e);toastArmEntry(e);
+  return e;
+}
+function toastFlushPending(){
+  toastCollectT=null;
+  if(!toastPending.length)return;
+  var items=toastPending;toastPending=[];
+  var rSegs=[],rFulls=[],rCls='';
+  items.forEach(function(it){
+    if(it.seg.reward){toastAddSeg(rSegs,it.seg);rFulls.push(it.full);
+      if(it.cls==='epic'||!rCls)rCls=it.cls;}
+  });
+  /* rewards from one burst = one feed line; the rest get their own */
+  if(rSegs.length)toastPushEntry(rSegs,rFulls,rCls);
+  items.forEach(function(it){
+    if(!it.seg.reward)toastPushEntry([it.seg],[it.full],it.cls);
+  });
+}
+function toast(html,cls,fullOverride){
+  var full=fullOverride||toastPlain(html);
+  if(!full)return;
+  logToast(full,cls);
+  var seg=toastSegment(full,cls),now=Date.now();
+  /* a reward landing just after another reward joins its feed line
+     (camp cleared, then the chapter pays out a beat later) */
+  var last=toastFeed[toastFeed.length-1];
+  if(seg.reward&&last&&last.reward&&now-last.born<3000&&!toastPending.length){
+    toastAddSeg(last.segs,seg);last.fulls.push(full);
+    if(cls==='epic'){last.cls='epic';if(last.el)last.el.className='t epic';}
+    if(last.el){last.el.textContent=toastEntryText(last);
+      last.el.classList.remove('out');last.el.title=last.fulls.join('\n');}
+    toastArmEntry(last);return;
+  }
+  if(toastFeed.some(function(e){return toastEntryText(e)===seg.text}))return;
+  toastPending.push({seg:seg,cls:cls||'',full:full,at:now});
+  /* warnings and sheet feedback (shop/bag taps) show at once; the
+     rest collect for a beat so a burst merges before it renders */
+  if(cls==='bad'||(typeof sheetOpen==='function'&&sheetOpen())){
+    if(toastCollectT)clearTimeout(toastCollectT);
+    toastFlushPending();return;
+  }
+  if(!toastCollectT)toastCollectT=setTimeout(toastFlushPending,320);
 }
 function gainXp(n){
   if(R&&R.cls==='cop')n=Math.round(n*1.12); /* The Law: +XP */
@@ -27170,7 +27327,6 @@ function pickupDrop(d){
       showPrize(w.rarity==='epic'?'A PRIZE AMONG PRIZES':w.rarity==='rare'?'RARE PRIZE CLAIMED':'NEW WEAPON',
         w.name,wpnLabel(w)+' — it is yours now. Hold it like you mean it.',RARITY[w.rarity].c);
       burst(R.px,R.py-30,34,[RARITY[w.rarity].c,'#fff3c4','#ffffff'],240,.8,4,-60);
-      toast('<b>'+w.name+'</b> equipped · '+wpnLabel(w),w.rarity);
     }
   }else if(d.kind==='charm'){
     var st=['STR','DEX','VIT','INT'][(Math.random()*4)|0];
@@ -27435,15 +27591,14 @@ function turnInQuest(id){
     var emberRes=receiveWeapon({name:'Emberbrand',dmg:7,rarity:'rare',cls:'sword',elem:'fire'});
     if(emberRes==='equipped'){
       showPrize('QUEST REWARD','Emberbrand','Fire Sword · +7 damage — the ruin gives up its prize.','#ffd76a');
-      setTimeout(function(){toast('Bram gives you <b>Emberbrand</b> · +7 damage (Rare)','rare')},600);
     }
   }
   if(id==='pack')dropLoot(R.px,R.py-10,'charm','rare',2);
   gainXp(q.reward.xp);ensureChain();syncTracker();syncHud();saveGame(true);
   var _next=currentObjective();
-  setTimeout(function(){if(open&&R)toast('Next: <b>'+_next.title+'</b>'+
+  logToast('Next: '+_next.title+
     (_next.need>1?' · '+_next.prog+' / '+_next.need:'')+
-    ' — follow the gold arrow','rare')},900);
+    ' — follow the gold arrow','rare');
 }
 function objectiveTarget(){
   if(dungeon){
@@ -32891,7 +33046,7 @@ function syncBars(){
       if(rg2)$('rpgAmmoN').textContent='∞'}}
   bar('rpgHp',R.hp,maxHp(),'HP '+Math.ceil(R.hp)+' / '+maxHp());
   bar('rpgXp',R.xp,xpNeed(),'Lv '+R.level+' · '+R.xp+' / '+xpNeed()+' XP');
-  var _xl=$('rpgXpLab');if(_xl)_xl.textContent='EXPERIENCE';
+  /* no EXPERIENCE label — the XP bar text says it all */
 }
 function syncHud(){
   if(!R)return;syncBars();
@@ -33215,8 +33370,7 @@ function buyItem(shopId,ix){
   else if(it.kind==='weapon'){
     var buyRes=receiveWeapon({name:it.name,dmg:it.dmg,rarity:it.rarity||'magic',cls:it.cls||'sword',elem:it.elem||null,rate:it.rate,dmgMul:it.dmgMul});
     if(buyRes==='equipped'){P.ammo=magSize();P.reloadT=0;
-      showPrize('NEW WEAPON',it.name,wpnLabel(R.weapon)+' — bought and paid for. It is yours.',RARITY[R.weapon.rarity].c);
-      toast('<b>'+it.name+'</b> equipped · '+wpnLabel(R.weapon),'rare')}
+      showPrize('NEW WEAPON',it.name,wpnLabel(R.weapon)+' — bought and paid for. It is yours.',RARITY[R.weapon.rarity].c)}
   }
   else if(it.kind==='shield'){R.shield={name:it.name,mat:it.mat,rarity:it.rarity||'magic'};
     toast('<b>'+it.name+'</b> equipped — strong block, rings true','rare')}
@@ -33652,6 +33806,12 @@ function openPause(){
       '<b>'+(q.main?'Main · ':'Side · ')+q.title+'</b><br>'+q.desc+
       '<br><span class="rw">Reward: '+q.rewardText+'</span></div>';
   });
+  html+='<h3>RECENT</h3>';
+  if(toastLog.length){
+    toastLog.slice(-12).reverse().forEach(function(e){
+      html+='<div class="rpgQuestRow"><span class="st">DAY '+e.day+'</span>'+escHtml(e.text)+'</div>';
+    });
+  }else html+='<p style="text-align:left;color:#cbbd8f">Nothing yet — victories, rewards and warnings land here in full, so the screen stays clear while you play.</p>';
   ensureChain();
   html+='</details><details class="acc" data-cat="story"><summary>Story &amp; contracts</summary>';
   if(R.chain.idx<CHAIN.length){
@@ -33915,7 +34075,7 @@ function startRun(state){
   /* fair start: a grace period with no hostile aggro (unless you strike
      first) — longer on a brand-new hero */
   P.graceT=(R.level<=1&&!(R.kills>0))?75:30;
-  if(P.graceT>30)setTimeout(function(){if(open&&R)toast('Safe start — nothing hunts you yet. Talk to Miller Bram.','rare')},600);
+  if(P.graceT>30)logToast('Safe start — nothing hunts you yet. Talk to Miller Bram.','rare');
   syncHud();saveGame(true);
 }
 
@@ -35365,7 +35525,12 @@ function init(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
 else init();
 /* exposed for smoke tests */
-window.__rpg={open:openRpg,close:closeRpg,
+window.__rpg={open:openRpg,close:closeRpg,toast:toast,
+  toastState:function(){var b=$('rpgToast');return{
+    shown:b?b.children.length:0,
+    entries:toastFeed.map(function(e){return toastEntryText(e)}),
+    pending:toastPending.length,
+    log:toastLog.slice(-6).map(function(e){return e.text})}},
   state:function(){return R},slash:playerSlash,
   counts:function(){return{grass:grass.length,props:props.length,enemies:enemies.length}},
   /* automated collision probe: drive a test body at every shut region gate
