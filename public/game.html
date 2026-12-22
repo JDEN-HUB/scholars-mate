@@ -306,15 +306,16 @@
   /* ===== EMBERFALL FIELDS logo lockup + living signature =====
      Signature sits beside the title in its cursive hand with the same
      gold-foil shine as the title. Every 26s it performs: fades away
-     left-to-right, drops back into place, stands up, front-flips away,
-     throws a ladder up to its spot, climbs back and lays back down. */
+     left-to-right, slides back in from the left onto its ledge, stands
+     up, 360-spins away, throws a ladder up to the ledge, climbs back
+     and lays back down. */
   .logoRow{display:flex;align-items:center;justify-content:center;
     gap:clamp(10px,2.6vw,28px);position:relative;z-index:6}
   .logoRow h1{font-size:clamp(34px,6.4vw,64px);white-space:nowrap;line-height:1.05}
   #loading .lTitle{background:linear-gradient(100deg,#f7ecd0 20%,#ffe9a8 38%,#c9a227 50%,#ffe9a8 62%,#f7ecd0 80%);
     background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
     animation:foil 5.5s ease-in-out infinite}
-  .sigWrap{--sigAway:76px;--sigAwayX:16px;position:relative;flex:0 0 auto;
+  .sigWrap{--sigAway:76px;--sigAwayX:16px;--sigSlide:200px;position:relative;flex:0 0 auto;
     width:clamp(142px,20vw,198px);height:54px;perspective:560px;pointer-events:none}
   .creatorSig{position:absolute;inset:0 -28px;letter-spacing:0;display:flex;align-items:center;justify-content:center;
     margin:0;white-space:nowrap;font-size:clamp(25px,3.6vw,35px);line-height:1.2;
@@ -335,55 +336,58 @@
     animation:sigLadderLife 26s ease-in-out 3.5s infinite}
   .sigLadder svg{width:100%;height:100%;display:block}
   @keyframes sigLife{
-    0%,6%{transform:translate(0,0) rotate(-2deg) rotateX(0) scale(1,1);
+    0%,6%{transform:translate(0,0) rotate(-2deg) scale(1,1);
       -webkit-mask-position:100% 0;mask-position:100% 0}
     /* fade away, left to right */
-    14%{transform:translate(0,0) rotate(-2deg) rotateX(0) scale(1,1);
+    14%{transform:translate(0,0) rotate(-2deg) scale(1,1);
       -webkit-mask-position:0% 0;mask-position:0% 0}
-    /* gone: reposition above its spot, still invisible */
-    15%{transform:translate(0,-58px) rotate(-7deg) rotateX(0) scale(.96,1.04);
-      -webkit-mask-position:0% 0;mask-position:0% 0;animation-timing-function:ease-in}
-    /* drop back into place */
-    17%{transform:translate(0,-34px) rotate(-4deg) rotateX(0) scale(.98,1.03);
-      -webkit-mask-position:100% 0;mask-position:100% 0;animation-timing-function:ease-in}
-    19.5%{transform:translate(0,5px) rotate(-1deg) rotateX(0) scale(1.09,.85);
+    /* gone: reposition off to the left, still invisible */
+    15%{transform:translate(calc(var(--sigSlide,190px) * -1),0) rotate(-2deg) scale(.96,1);
+      -webkit-mask-position:0% 0;mask-position:0% 0;animation-timing-function:ease-out}
+    /* slide in from the left, back onto its ledge */
+    16.5%{transform:translate(calc(var(--sigSlide,190px) * -.72),-3px) rotate(-3deg) scale(1,1);
       -webkit-mask-position:100% 0;mask-position:100% 0}
-    21%{transform:translate(0,-8px) rotate(-3deg) rotateX(0) scale(.98,1.06);
+    18.5%{transform:translate(calc(var(--sigSlide,190px) * -.3),0) rotate(-2deg) scale(1,1);
       -webkit-mask-position:100% 0;mask-position:100% 0}
-    22.5%,25%{transform:translate(0,0) rotate(-2deg) rotateX(0) scale(1,1);
+    /* skid to a stop on the ledge, slight overshoot */
+    20%{transform:translate(11px,1px) rotate(1deg) scale(1.05,.93);
+      -webkit-mask-position:100% 0;mask-position:100% 0}
+    21.5%{transform:translate(-4px,-2px) rotate(-3deg) scale(.99,1.04);
+      -webkit-mask-position:100% 0;mask-position:100% 0}
+    22.5%,25%{transform:translate(0,0) rotate(-2deg) scale(1,1);
       -webkit-mask-position:100% 0;mask-position:100% 0}
     /* crouch, then stand up tall and straight */
-    27.5%{transform:translate(0,4px) rotate(-2deg) rotateX(0) scale(1.06,.87);
+    27.5%{transform:translate(0,4px) rotate(-2deg) scale(1.06,.87);
       -webkit-mask-position:100% 0;mask-position:100% 0}
-    30.5%{transform:translate(0,-7px) rotate(0deg) rotateX(0) scale(.97,1.17);
+    30.5%{transform:translate(0,-7px) rotate(0deg) scale(.97,1.17);
       -webkit-mask-position:100% 0;mask-position:100% 0}
-    32%{transform:translate(2px,-4px) rotate(0deg) rotateX(0) scale(1,1.1);
+    32%{transform:translate(2px,-4px) rotate(0deg) scale(1,1.1);
       -webkit-mask-position:100% 0;mask-position:100% 0;animation-timing-function:ease-in}
-    /* front flip away, down to the floor below */
-    35.5%{transform:translate(calc(var(--sigAwayX) * .6),calc(var(--sigAway) * .45)) rotate(0deg) rotateX(185deg) scale(1,1.05);
+    /* 360 spin away, down to the floor below */
+    35.5%{transform:translate(calc(var(--sigAwayX) * .6),calc(var(--sigAway) * .45)) rotate(185deg) scale(1,1.05);
       -webkit-mask-position:100% 0;mask-position:100% 0}
-    38.5%{transform:translate(var(--sigAwayX),var(--sigAway)) rotate(1deg) rotateX(360deg) scale(1.1,.84);
+    38.5%{transform:translate(var(--sigAwayX),var(--sigAway)) rotate(361deg) scale(1.1,.84);
       -webkit-mask-position:100% 0;mask-position:100% 0}
-    40.5%{transform:translate(var(--sigAwayX),calc(var(--sigAway) - 6px)) rotate(0deg) rotateX(360deg) scale(.98,1.08);
+    40.5%{transform:translate(var(--sigAwayX),calc(var(--sigAway) - 6px)) rotate(360deg) scale(.98,1.08);
       -webkit-mask-position:100% 0;mask-position:100% 0}
-    /* lean back and throw the ladder up */
-    42.5%{transform:translate(var(--sigAwayX),var(--sigAway)) rotate(-6deg) rotateX(360deg) scale(1,1.05);
+    /* lean back and throw the ladder up to the ledge */
+    42.5%{transform:translate(var(--sigAwayX),var(--sigAway)) rotate(354deg) scale(1,1.05);
       -webkit-mask-position:100% 0;mask-position:100% 0}
-    44%{transform:translate(calc(var(--sigAwayX) * .8),calc(var(--sigAway) - 4px)) rotate(3deg) rotateX(360deg) scale(1,1);
+    44%{transform:translate(calc(var(--sigAwayX) * .8),calc(var(--sigAway) - 4px)) rotate(363deg) scale(1,1);
       -webkit-mask-position:100% 0;mask-position:100% 0}
-    /* climb the ladder back up, wobbling rung to rung */
-    46.5%{transform:translate(calc(var(--sigAwayX) * .62),calc(var(--sigAway) * .72)) rotate(-4deg) rotateX(360deg) scale(1,1);
+    /* climb the ladder back up to the ledge, wobbling rung to rung */
+    46.5%{transform:translate(calc(var(--sigAwayX) * .62),calc(var(--sigAway) * .72)) rotate(356deg) scale(1,1);
       -webkit-mask-position:100% 0;mask-position:100% 0}
-    49%{transform:translate(calc(var(--sigAwayX) * .45),calc(var(--sigAway) * .5)) rotate(4deg) rotateX(360deg) scale(1,1);
+    49%{transform:translate(calc(var(--sigAwayX) * .45),calc(var(--sigAway) * .5)) rotate(364deg) scale(1,1);
       -webkit-mask-position:100% 0;mask-position:100% 0}
-    51.5%{transform:translate(calc(var(--sigAwayX) * .28),calc(var(--sigAway) * .28)) rotate(-4deg) rotateX(360deg) scale(1,1);
+    51.5%{transform:translate(calc(var(--sigAwayX) * .28),calc(var(--sigAway) * .28)) rotate(356deg) scale(1,1);
       -webkit-mask-position:100% 0;mask-position:100% 0}
-    54%{transform:translate(2px,-9px) rotate(2deg) rotateX(360deg) scale(1,1.05);
+    54%{transform:translate(2px,-9px) rotate(362deg) scale(1,1.05);
       -webkit-mask-position:100% 0;mask-position:100% 0}
-    /* lay back down in its starting spot and settle */
-    56%{transform:translate(0,4px) rotate(-2deg) rotateX(360deg) scale(1.08,.88);
+    /* lay back down on the ledge and settle */
+    56%{transform:translate(0,4px) rotate(358deg) scale(1.08,.88);
       -webkit-mask-position:100% 0;mask-position:100% 0}
-    58%,100%{transform:translate(0,0) rotate(-2deg) rotateX(360deg) scale(1,1);
+    58%,100%{transform:translate(0,0) rotate(358deg) scale(1,1);
       -webkit-mask-position:100% 0;mask-position:100% 0}
   }
   @keyframes sigLadderLife{
@@ -1205,6 +1209,91 @@
     .emberWorld .bw-era{opacity:0}.emberWorld .bw-era1{opacity:1}
     .emberWorld .bw-wipe,.emberWorld .bw-breath,.emberWorld .bw-slash,
     .emberWorld .bw-sparks,.emberWorld .bw-shock,.emberWorld .bw-ember{opacity:0}}
+
+  /* ===== OWNER: SHIFT EVERYTHING UP + SIGNATURE LEDGE + BOSS FRAME =====
+     The big empty top was .panel{margin:auto} vertically centring the
+     menu card in the overlay. The menu is now anchored to the top in
+     every orientation — no auto margin, no centring, ever. */
+  #menu{align-items:flex-start!important;
+    padding-top:calc(8px + var(--safeT,0px))!important}
+  #menu>.panel{margin:0 auto!important}
+  /* The ledge the signature lays on: a gold-edged stone shelf on two
+     corbels, always there even while the name is off flipping, so the
+     ladder has something real to climb up to. */
+  .sigLedge{position:absolute;left:50%;bottom:0;z-index:1;width:116%;height:11px;
+    transform:translateX(-50%);border-radius:3px 3px 4px 4px;pointer-events:none;
+    background:linear-gradient(180deg,#ffe9a8 0 2px,#c9a227 2px 4px,#5a4322 4px 7px,#2a1e0e 7px 11px);
+    box-shadow:0 7px 12px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,252,235,.8),
+      inset 0 -3px 5px rgba(0,0,0,.65)}
+  .sigLedge i{position:absolute;top:100%;width:16px;height:15px;
+    background:linear-gradient(180deg,#4a3820,#1d1408);
+    clip-path:polygon(0 0,100% 0,68% 100%,32% 100%);
+    filter:drop-shadow(0 4px 5px rgba(0,0,0,.6))}
+  .sigLedge i:first-child{left:13%}
+  .sigLedge i:last-child{right:13%}
+  /* name rests ON the ledge, ladder leans against its front edge */
+  .creatorSig{inset:0 -28px 9px;z-index:2}
+  .sigLadder{z-index:3}
+  /* Signature + ladder live in the title/ledge zone only and never
+     touch a function button: pointer-events none, and a reserved
+     stage strip between the ledge and Orientation that the spin,
+     ladder and climb stay inside (see margins below). */
+  .sigWrap,.creatorSig,.sigLadder,.sigLedge{pointer-events:none!important}
+  #menu #orientBig{margin-top:88px}
+  @media (orientation:landscape) and (max-height:520px){
+    .sigWrap{--sigAway:44px}
+    #menu #orientBig{margin-top:58px}
+  }
+  /* Boss battle fills its frame: slice-cropped, never stretched, and
+     the viewBox is reframed by script to the frame's aspect so the
+     hero vs Hollow King fight is centred in portrait too. */
+  .emberWorld svg{width:100%;height:100%}
+  @media (max-width:640px){
+    .creatorSig{inset:0 -22px 8px}
+    .sigLedge{width:122%;height:10px}
+    .sigLedge i{width:14px;height:13px}
+  }
+  /* Portrait (any phone/tablet width): full-height panel pinned to the
+     top, art flexes to swallow every spare pixel — nothing floats low
+     under empty sky, nothing leaves an empty bottom either. */
+  @media (orientation:portrait) and (max-width:900px){
+    #menu{align-items:stretch!important;overflow:hidden;
+      padding:calc(8px + var(--safeT,0px)) calc(10px + var(--safeR,0px))
+              10px calc(10px + var(--safeL,0px))!important}
+    #menu>.panel{margin:0!important;width:100%;max-width:none;height:100%;
+      display:flex;flex-direction:column;overflow-y:auto;
+      overscroll-behavior:contain;border-radius:18px;
+      padding:12px 12px calc(12px + var(--safeB,0px))!important}
+    #menu .logoRow{flex:0 0 auto;flex-direction:column;gap:2px}
+    #menu .logoRow h1{font-size:clamp(30px,9.4vw,46px)!important;white-space:nowrap;
+      max-width:100%;letter-spacing:.02em;line-height:1.05}
+    #menu .sigWrap{--sigAway:44px;--sigAwayX:8px;--sigSlide:54vw;width:184px;max-width:74vw;height:50px}
+    #menu .creatorSig{inset:0 0 9px;font-size:28px}
+    #menu .sigLadder{top:30px}
+    #menu #orientBig{flex:0 0 auto;width:100%;margin:62px auto 0;padding:10px}
+    #menu .orientBigLab{display:none}
+    #menu .orientBigRow{gap:7px}
+    #menu .orientBigRow .orientSel{min-height:56px;padding:8px 0;letter-spacing:0;
+      font-size:clamp(12.5px,3.8vw,16px)}
+    /* Boss frame height = viewport minus everything else on the menu
+       (title+ledge, orientation, Play, Settings, paddings), so it
+       exactly fills the screen: Settings at the bottom, no scroll,
+       no dead panel tail, on short and tall phones alike */
+    #menu .msRpg{flex:0 0 auto!important;min-height:0!important;width:100%;
+      margin:12px auto 0;padding:12px;display:flex;flex-direction:column}
+    #menu .msRpg .msHead{flex:0 0 auto!important;margin:0;padding:0;
+      display:grid;place-items:center;
+      height:max(220px,calc(100dvh - 452px - var(--safeB,0px)));
+      height:max(220px,calc(100svh - 452px - var(--safeB,0px))); /* JS fit() exacts this */
+      min-height:0!important}
+    /* Settings open: frame keeps a real height and the panel scrolls */
+    #menu>.panel:has(>#menuSetAcc[open]) .msRpg{flex:0 0 auto!important}
+    #menu>.panel:has(>#menuSetAcc[open]) .msHead{min-height:260px!important}
+    #menu .msRpg .msHead h2{display:none}
+    #menu #rpgBtn{flex:0 0 auto;align-self:center;width:min(330px,88%);
+      min-height:66px;margin:14px auto 2px}
+    #menu #menuSetAcc{flex:0 0 auto;width:100%;margin-top:12px}
+  }
 </style>
 </head>
 <body>
@@ -1286,6 +1375,7 @@
     <div class="logoRow">
       <h1>Emberfall Fields</h1>
       <div class="sigWrap" aria-label="Created by Jaiden Rennie">
+        <span class="sigLedge" aria-hidden="true"><i></i><i></i></span>
         <span class="sigLadder" aria-hidden="true"><svg viewBox="0 0 28 92" preserveAspectRatio="none"><path d="M6 3v86M22 3v86" stroke="#b98a2e" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M6 17h16M6 33h16M6 49h16M6 65h16M6 81h16" stroke="#e8c15a" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg></span>
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
@@ -1496,6 +1586,33 @@
     <button class="cleanPlay" id="rpgBtn" type="button" aria-label="Play Emberfall Fields"><span class="playIco" aria-hidden="true">&#9654;</span><span class="playGold">Play</span></button>
     </section>
     <script>
+    (function(){var svg=document.querySelector('#menu .emberWorld svg');
+      var head=document.querySelector('#menu .msRpg .msHead'),
+          panel=document.querySelector('#menu>.panel'),
+          setAcc=document.getElementById('menuSetAcc');
+      function fit(){setAcc=setAcc||document.getElementById('menuSetAcc');
+        if(!head||!panel||!setAcc||setAcc.open)return;
+        if(!window.matchMedia('(orientation:portrait) and (max-width:900px)').matches){
+          head.style.height='';return;}
+        panel.scrollTop=0;
+        var pr=panel.getBoundingClientRect(),sr=setAcc.getBoundingClientRect(),
+            hr=head.getBoundingClientRect(),
+            padB=parseFloat(getComputedStyle(panel).paddingBottom)||0,
+            delta=(pr.bottom-padB)-sr.bottom;
+        if(Math.abs(delta)>1)
+          head.style.height=Math.max(200,hr.height+delta)+'px';}
+      if(svg){var frame=function(){fit();var r=svg.getBoundingClientRect();
+          if(!r.width||!r.height)return;
+          var w=Math.min(720,Math.max(390,400*(r.width/r.height)));
+          svg.setAttribute('viewBox',(360-w/2)+' 0 '+w+' 400');
+          svg.setAttribute('preserveAspectRatio','xMidYMid slice');};
+        frame();window.addEventListener('resize',frame);
+        window.addEventListener('orientationchange',function(){setTimeout(frame,60);});
+        if(window.ResizeObserver)new ResizeObserver(frame).observe(svg);
+        if(document.readyState==='loading')
+          document.addEventListener('DOMContentLoaded',frame);
+        setTimeout(frame,350);}
+    })();
     (function(){var menu=document.getElementById('menu');if(!menu)return;
       function setOff(off){menu.classList.toggle('animOff',!!off)}
       if('IntersectionObserver' in window){
