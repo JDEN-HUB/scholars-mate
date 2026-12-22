@@ -1,7 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#14100c"><link rel="apple-touch-icon" href="/icons/icon.svg"><title>Scholar's Mate</title>
+<link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#14100c"><link rel="apple-touch-icon" href="/icons/icon-192.png"><title>Scholar's Mate</title>
+<script>
+  window.__installPrompt = null;
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); window.__installPrompt = e; });
+</script>
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:#14100c;color:#f3e9d2;font-family:Georgia,serif;
@@ -13,22 +17,53 @@
     font-size:20px;font-family:inherit;cursor:pointer;text-decoration:none;border-radius:10px;width:100%}
   a.btn:hover,button:hover{background:#3a2d1e}
   #installBtn{background:#f2d98c;color:#241a0d;font-weight:bold}
-  #note{font-size:15px;opacity:.75;margin:14px 0 0;min-height:20px}
+  #note{font-size:15px;opacity:.85;margin:14px 0 0;min-height:20px;max-width:340px;line-height:1.45}
 </style></head><body>
   <h1>SCHOLAR'S MATE</h1>
   <p>Emberfall Fields.<br>Your move.</p>
   <div class="actions">
     <button id="installBtn" type="button">Install App</button>
-    <a class="btn" href="/game.html">Skip</a>
+    <a class="btn" id="skipBtn" href="/game.html">Skip</a>
   </div>
   <p id="note"></p>
 <script>
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
-  let dp = null;
+  const btn = document.getElementById("installBtn");
   const note = document.getElementById("note");
-  addEventListener("beforeinstallprompt", e => { e.preventDefault(); dp = e; });
-  document.getElementById("installBtn").onclick = async () => {
-    if (dp) { dp.prompt(); await dp.userChoice; dp = null; }
-    else note.textContent = "Browser menu ⋮ → Install app";
+  const standalone = matchMedia("(display-mode: standalone)").matches ||
+    matchMedia("(display-mode: fullscreen)").matches || navigator.standalone;
+  if (standalone) {
+    btn.style.display = "none";
+    document.getElementById("skipBtn").textContent = "Play";
+  }
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").then(r => r.update()).catch(() => {});
+  }
+  addEventListener("appinstalled", () => {
+    window.__installPrompt = null;
+    btn.textContent = "Installed ✓";
+    note.textContent = "Open Scholar's Mate from your home screen.";
+  });
+  btn.onclick = async () => {
+    if (window.__installPrompt) {
+      const p = window.__installPrompt;
+      window.__installPrompt = null;
+      p.prompt();
+      const choice = await p.userChoice.catch(() => null);
+      if (choice && choice.outcome === "dismissed") {
+        note.textContent = "Install dismissed. Tap Install App again, or use Chrome ⋮ → Install app.";
+      }
+      return;
+    }
+    btn.textContent = "Preparing install…";
+    note.textContent = "";
+    const ready = await new Promise(resolve => {
+      const t = setTimeout(() => resolve(false), 4000);
+      const check = setInterval(() => {
+        if (window.__installPrompt) { clearTimeout(t); clearInterval(check); resolve(true); }
+      }, 200);
+    });
+    btn.textContent = "Install App";
+    if (ready) { btn.click(); return; }
+    note.textContent = "Chrome isn't offering install yet. Use Chrome ⋮ → Install app. If it's already installed, open it from your home screen — or uninstall it first, then tap Install App.";
   };
 </script></body></html>
