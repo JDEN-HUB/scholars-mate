@@ -29380,14 +29380,14 @@ function grandInteract(){
   /* every building door */
   for(i=0;i<HOUSES.length;i++){var h=HOUSES[i];
     var dx=h.x+h.w/2,dy=h.y+h.h+14,dh=dist2(R.px,R.py,dx,dy);
-    if(dh<105*105)offer({kind:'house',house:h,label:h.bar?'Enter bar · E':h.brothel?'Enter the Rose · E':'Enter · E'},dh,2);
+    if(dh<105*105)offer({kind:'house',house:h,label:h.bar?'Enter bar':h.brothel?'Enter the Rose':'Enter'},dh,2);
   }
   var _gp=nearProps(R.px,R.py);
   for(i=0;i<_gp.length;i++){p=_gp[i];if(p.dead)continue;
     var dd=dist2(R.px,R.py,p.x,p.y);
     if(dd>115*115)continue;
     if(p.kind==='tent'||p.kind==='shelter'||p.kind==='shrine'||p.kind==='roseTent'||p.kind==='barTent')
-      offer({kind:'propInterior',prop:p,label:p.kind==='barTent'?'Enter bar · E':'Enter · E'},dd,2);
+      offer({kind:'propInterior',prop:p,label:p.kind==='barTent'?'Enter bar':'Enter'},dd,2);
     else if(p.kind==='doorleaf')
       offer({kind:'doorleaf',prop:p,label:p.open?'Close gate':'Open gate'},dd,2);
     else if(p.kind==='flower'&&dd<78*78)
@@ -29502,6 +29502,65 @@ function grandDoInteract(ni){
     }else toast('<b>The throne</b> — heavy, cold, and absolutely yours to sit on.','rare');
     R.hp=Math.min(maxHp(),R.hp+Math.round(maxHp()*.4));
     syncHud();saveGame(true);return true}
+  return false;
+}
+/* ---------------- walk-in doors (owner: no Enter press) ----------------
+   Walking INTO a door does what the Enter prompt used to: building,
+   tent/shrine/bar/Rose doors and dungeon mouths take you inside, the
+   south exit door takes you back out, and a shut room door / gate
+   swings open as you bump it. Direction matters — you must be moving
+   into the door, so strolling past a house or along a wall never
+   triggers it. After a transition the same held push cannot bounce
+   you straight back through: release or turn, then walk in again.
+   E / tapping the prompt still works as a fallback. */
+var autoDoorHold=null;
+function autoDoorOpenLeaf(p,mv){
+  if(p.open||p.dead)return false;
+  var perp=p.vert?R.px-p.x:R.py-p.y;
+  var along=p.vert?R.py-p.y:R.px-p.x;
+  var toward=p.vert?mv.x:mv.y;
+  if(Math.abs(perp)>60||Math.abs(along)>74)return false;
+  if(perp*toward>=0||Math.abs(toward)<.3)return false; /* moving into the leaf */
+  p.open=true;sfx.door();buzz(16);
+  toast('<b>'+p.doorLabel+'</b> opened');
+  return true;
+}
+function autoDoorTick(mv){
+  if(!R||!P||P.dead>0||sheetOpen()||!mv)return false;
+  if(autoDoorHold){
+    if(mv.x*autoDoorHold.x+mv.y*autoDoorHold.y<.25)autoDoorHold=null;
+    else return false; /* still pushing the way that took you through */
+  }
+  if(mv.m<.28)return false; /* actually walk into it */
+  var i,p;
+  if(dungeon){
+    for(i=0;i<props.length;i++){p=props[i];if(p.dead)continue;
+      if(p.kind==='dexit'&&mv.y>.35&&dist2(R.px,R.py,p.x,p.y)<56*56){
+        autoDoorHold={x:0,y:1};exitDungeon();return true;}
+      if(p.kind==='doorleaf'&&autoDoorOpenLeaf(p,mv))return true;
+    }
+    return false;
+  }
+  for(i=0;i<HOUSES.length;i++){var h=HOUSES[i];
+    if(mv.y<-.35&&Math.abs(R.px-(h.x+h.w/2))<50&&
+       R.py>h.y+h.h-8&&R.py<h.y+h.h+68){
+      autoDoorHold={x:0,y:-1};
+      enterInterior(interiorDefForHouse(h));return true;}
+  }
+  var np=nearProps(R.px,R.py);
+  for(i=0;i<np.length;i++){p=np[i];if(p.dead)continue;
+    if(p.kind==='doorleaf'){if(autoDoorOpenLeaf(p,mv))return true;continue}
+    var isDoor=p.kind==='tent'||p.kind==='shelter'||p.kind==='shrine'||
+      p.kind==='roseTent'||p.kind==='barTent'||p.kind==='dungeon';
+    if(!isDoor)continue;
+    var dx=p.x-R.px,dy=p.y-R.py,d=Math.hypot(dx,dy);
+    if(d>74||d<1)continue;
+    if((mv.x*dx+mv.y*dy)/d<.45)continue; /* heading into it, not past it */
+    autoDoorHold={x:dx/d,y:dy/d};
+    if(p.kind==='dungeon')enterDungeon(p.dungeonDef);
+    else enterInterior(interiorDefForProp(p));
+    return true;
+  }
   return false;
 }
 /* courtyard / arena / garden ground paint (view-culled, cheap) */
@@ -32380,6 +32439,7 @@ function update(dt){
   }
   updateWorld(dt);
   updateFx(dt);
+  autoDoorTick(mv); /* walk into a door = go through it, no Enter press */
   /* interact proximity */
   nearInteract=null;
   if(dungeon){
@@ -32428,7 +32488,7 @@ function update(dt){
       if(_np[i].kind==='dungeon'&&!_np[i].dead&&
         dist2(R.px,R.py,_np[i].x,_np[i].y)<125*125)door=_np[i];
     }
-    if(door)nearInteract={kind:'dungeon',def:door.dungeonDef,label:'Enter dungeon · E'};
+    if(door)nearInteract={kind:'dungeon',def:door.dungeonDef,label:'Enter dungeon'};
     else if(chest&&!R.chestOpened&&dist2(R.px,R.py,chest.x,chest.y)<95*95)
       nearInteract={kind:'chest',label:'Open'};
   }
@@ -43149,14 +43209,14 @@ function openPause(){
   ensureDC();
   var dunDone=DUNGEONS.filter(function(d){return R.dungeonsCleared[d.id]}).length;
   var campDone=CAMPS.filter(function(c){return R.campsCleared[c.id]}).length;
-  html+='<h3>DUNGEONS &amp; ENEMY CAMPS</h3><p style="text-align:left">Dungeons cleared: <b>'+dunDone+' / '+DUNGEONS.length+'</b> \u00b7 Enemy camps cleared: <b>'+campDone+' / '+CAMPS.length+'</b> (plus more in the endless frontier). Purple diamonds on the map are dungeon mouths \u2014 walk up and tap <b>Enter dungeon</b>. Red crosses are enemy camps: slay the chief to clear one. World spawn and respawn give <b>15 seconds of god mode</b> — indoors (dungeons, houses, castles, churches) there is none. Doors are solid; shut them behind you.</p>';
+  html+='<h3>DUNGEONS &amp; ENEMY CAMPS</h3><p style="text-align:left">Dungeons cleared: <b>'+dunDone+' / '+DUNGEONS.length+'</b> \u00b7 Enemy camps cleared: <b>'+campDone+' / '+CAMPS.length+'</b> (plus more in the endless frontier). Purple diamonds on the map are dungeon mouths \u2014 just walk into one to enter. Red crosses are enemy camps: slay the chief to clear one. World spawn and respawn give <b>15 seconds of god mode</b> — indoors (dungeons, houses, castles, churches) there is none. Shut doors swing open as you walk into them; shut them behind you with the prompt if you like.</p>';
   DUNGEONS.forEach(function(d){
     var done=R.dungeonsCleared[d.id];
     html+='<div class="rpgQuestRow"><span class="st'+(done?' done':'')+'">'+(done?'CLEARED':regionAt(d.x,d.y).name.toUpperCase())+'</span>'+
       '<b>Dungeon \u00b7 '+d.name+'</b><br>'+d.sub+' \u2014 warden: '+d.warden+
       '<br><span class="rw">Chest: weapon \u00b7 gold \u00b7 potion \u00b7 ruin-steel \u00b7 +2 Laurels</span></div>';
   });
-  html+='<h3>PLACES</h3><p style="text-align:left">Every building has <b>rooms inside</b> — stand at a door, tap <b>Enter</b>. Shut doors are solid; tap to open/close. <b>Emberfall town</b> (cobblestone main street): <b>GUN SHOP, SWORD SHOP, WEAPONS SHOP</b>, POTIONS, GOODS and SWAP — every vendor buys everything with <b>unlimited coin</b>, sell prices below buy prices. <b>Emberfall Castle</b> north of town: keep, courtyard and <b>royal gardens</b> (the old arena, planted over) — only two or three folk inside; <b>guards post outside the walls</b> and keep lookout from the four <b>guard towers</b>. <b>Churches</b> dot the whole road — walk in, talk to the priest and congregation, pray at the altar to heal. <b>Abandoned churches/towns</b> bite back. Ammo is <b>∞</b>.</p>';
+  html+='<h3>PLACES</h3><p style="text-align:left">Every building has <b>rooms inside</b> — just walk into the door, no button press. Walk into the south exit door to leave; shut room doors and gates swing open as you bump them. <b>Emberfall town</b> (cobblestone main street): <b>GUN SHOP, SWORD SHOP, WEAPONS SHOP</b>, POTIONS, GOODS and SWAP — every vendor buys everything with <b>unlimited coin</b>, sell prices below buy prices. <b>Emberfall Castle</b> north of town: keep, courtyard and <b>royal gardens</b> (the old arena, planted over) — only two or three folk inside; <b>guards post outside the walls</b> and keep lookout from the four <b>guard towers</b>. <b>Churches</b> dot the whole road — walk in, talk to the priest and congregation, pray at the altar to heal. <b>Abandoned churches/towns</b> bite back. Ammo is <b>∞</b>.</p>';
   html+='</details><details class="acc" data-cat="hud"><summary>Controls / HUD</summary>';
   html+=hudRowsHtml();
   html+='<h3>BUILD &amp; FARM</h3><p style="text-align:left">Tap <b>Build</b>: <b>Farm</b> (soil plots, seeds, well, scarecrow, chicken coop, fences), <b>Paths</b> (dirt, sidewalk, cobble &amp; brick roads — drag to paint, walk faster on them, villagers prefer them), <b>Decor</b> (flowers, hedges, trees, lamps, benches, signs, banners, fountains, statues), <b>Shelter</b> (tent, campfire, bed = heal + respawn, storage chest, cooking pot, gate) and <b>Defense</b> (walls, spikes, watch post). Tap the ground to place, <b>Rotate</b> to turn, <b>Remove</b> refunds half. Crops grow while you play — water them, guard them from crows, harvest food and healing herbs, eat from your Bag or cook bigger meals. Sell surplus to any vendor. Enemies smash builds; tap a damaged one to repair.</p>';
@@ -46299,6 +46359,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       interiorName:dungeon?dungeon.def.name:null,
       arenaWins:R.arenaWins||0,ammo:'unlimited'};
   },
+  autoDoor:autoDoorTick,
   enterHouse:function(i){var h=HOUSES[i||0];if(h)enterInterior(interiorDefForHouse(h));
     return h?h.name:null},
   castleProbe:function(){
