@@ -25,7 +25,7 @@
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;background:#10160f;font-family:Manrope,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif,'Segoe UI Symbol','Noto Sans Symbols 2','Apple Symbols';color:#f3ead2}
-  #game,#gl{position:fixed;inset:0;width:100%;height:100%;height:100dvh;display:block;touch-action:none;cursor:crosshair}
+  #game,#gl{position:fixed;inset:0;width:100%;height:100%;height:100dvh;display:block;touch-action:none;cursor:crosshair;image-rendering:auto}
   /* iOS standalone (Add to Home Screen): no browser bars, notch-safe HUD */
   body.standalone{padding:0}
   body.standalone .overlay{padding-top:calc(14px + env(safe-area-inset-top,0px));
@@ -1209,7 +1209,7 @@
       <button class="qbtn qsel" data-q="high">High</button>
       <button class="qbtn qsel" data-q="medium">Medium</button>
       <button class="qbtn qsel" data-q="low">Low</button>
-      <span id="qNote">auto-degrades if fps drops</span>
+      <span id="qNote">native resolution locked — effects trim first, pixels never drop</span>
     </div>
     </details>
     <p id="rotateHint">Portrait or landscape — play however you hold your phone.<button id="rotateOk">Got it</button></p>
@@ -1334,8 +1334,8 @@
 <script>
 'use strict';
 /* ============================== core ============================== */
-var cv=document.getElementById('game'),ctx=cv.getContext('2d');
-var hudCv=document.getElementById('hud'),hudCtx=hudCv?hudCv.getContext('2d'):null,worldCtx=ctx;
+var cv=document.getElementById('game'),ctx=cv.getContext('2d',{alpha:false,desynchronized:true});
+var hudCv=document.getElementById('hud'),hudCtx=hudCv?hudCv.getContext('2d',{desynchronized:true}):null,worldCtx=ctx;
 /* ===== TEXT CRISP LAYER =====
    Every fillText/strokeText aimed at the scaled world canvas (nameplates,
    floaters, signs, shop/room/arena labels, quest markers) is queued with
@@ -1344,7 +1344,7 @@ var hudCv=document.getElementById('hud'),hudCtx=hudCv?hudCv.getContext('2d'):nul
    bloom, DOF, chromatic aberration and grain can never soften text.
    Sprite/sector bakes use other contexts and are untouched. HUD-canvas
    text is drawn directly, snapped to whole device pixels. */
-var _crispQ=[];
+var _crispQ=[],_crispPool=[];
 function _crispFont(font,effPx){
   var m=/^(italic |oblique )?(\d{3} |bold |bolder |normal )?([\d.]+)px(.*)$/.exec(font||'');
   if(!m)return font;
@@ -1371,10 +1371,12 @@ function _crispFont(font,effPx){
   function queue(c,kind,text,x,y,maxW){
     if(_crispQ.length>1400)return;
     var t;try{t=c.getTransform();}catch(e){t={a:DPR||1,b:0,c:0,d:DPR||1,e:0,f:0};}
-    _crispQ.push({kind:kind,text:String(text),x:x,y:y,maxW:maxW,
-      a:t.a,b:t.b,c:t.c,d:t.d,e:t.e,f:t.f,font:c.font,
-      fill:c.fillStyle,stroke:c.strokeStyle,lw:c.lineWidth,join:c.lineJoin,
-      align:c.textAlign,base:c.textBaseline,alpha:c.globalAlpha,comp:c.globalCompositeOperation});
+    var q=_crispPool.pop()||{};
+    q.kind=kind;q.text=String(text);q.x=x;q.y=y;q.maxW=maxW;
+    q.a=t.a;q.b=t.b;q.c=t.c;q.d=t.d;q.e=t.e;q.f=t.f;q.font=c.font;
+    q.fill=c.fillStyle;q.stroke=c.strokeStyle;q.lw=c.lineWidth;q.join=c.lineJoin;
+    q.align=c.textAlign;q.base=c.textBaseline;q.alpha=c.globalAlpha;q.comp=c.globalCompositeOperation;
+    _crispQ.push(q);
   }
   function direct(c,orig,text,x,y,maxW){
     var oldFont=c.font,oldShadow=c.shadowBlur;
@@ -1423,6 +1425,7 @@ function flushCrispText(){
       if(q.maxW===undefined)c.fillText(q.text,q.x,q.y);else c.fillText(q.text,q.x,q.y,q.maxW);
     }
   }
+  for(var j=0;j<_crispQ.length;j++)_crispPool.push(_crispQ[j]);
   _crispQ.length=0;
   c.restore();c.globalAlpha=1;c.setTransform(1,0,0,1,0,0);
 }
@@ -1525,23 +1528,14 @@ var caSpike=0,desatPulse=0,hitStopT=0,slowMoT=0,trauma=0,hitTickT=0,bossCard=nul
 var dmgVin={a:0,ang:0},exposureSmooth=1.16;
 function isPhone(){return Math.min(VW,VH)<=560;}
 function buzz(pat){if(hapticsOn&&navigator.vibrate){try{navigator.vibrate(pat);}catch(e){}}}
-/* graphics quality: high = full WebGL shader pass, medium = lighter shader, low = plain canvas.
-   Phone perf: DPR caps per tier x dynamic resolution scale (0.6-1.0, medium starts 0.85);
-   the shader canvas itself renders below full res on phones (bloom is low-freq anyway). */
-var quality='high',qualityManual=qualityManual||false,fpsEMA=60,lowFpsT=0,hiFpsT=0,dynScale=1,lastQualityChange=0;
-function qualityDPR(){var d=window.devicePixelRatio||1;
-  if(PHONE)return (quality==='high'?Math.min(d,2):quality==='medium'?Math.min(d,1.7):Math.min(d,1.25))*dynScale;
-  /* PC PERF: pixel budget — DPR 2 on a 1440p/4K PC was 8-15Mpx/frame of
-     canvas + shader work. ~4.2Mpx keeps the vibrant grade and sharp
-     telegraphs; dynScale still trims if frame time demands it. */
-  var budget=quality==='high'?3600000:quality==='medium'?2400000:1600000;
-  var pixCap=Math.sqrt(budget/Math.max(1,VW*VH));
-  return Math.min(d,quality==='high'?2:quality==='medium'?1.5:1.15,pixCap)*dynScale;
-  /* UPSCALE P1: render-resolution step up on every tier (phone Medium
-     1.5->1.7, desktop High 1.75->2.0); dynamic resolution still steps
-     back down first if the frame rate ever dips */
-  /* desktop world canvas supersampled per tier (was a flat 1.0x — soft on
-     retina); the HUD canvas stays at native DPR so text remains crisp */}
+/* UPSCALE P5+P6 / NO-RES-DROP LAW (owner): resolution is LOCKED at the
+   panel's native DPR on every tier, phone and desktop — no dynamic
+   resolution, no pixel budget, no .8 floor, ever. Tiers and the auto
+   tuner shed EFFECTS only (bloom depth, DOF, god rays, particles,
+   garnish), so the frame can never go fuzzy mid-fight. No DPR cap, no
+   pixel ceiling: exactly the panel's devicePixelRatio, always. */
+var quality='high',qualityManual=qualityManual||false,fpsEMA=60,lowFpsT=0,hiFpsT=0,dynScale=1,fxTrim=0,lastQualityChange=0;
+function qualityDPR(){return window.devicePixelRatio||1;} /* native, uncapped, every tier */
 function resize(){
   VW=window.innerWidth;VH=window.innerHeight;
   PHONE=isPhone();LANDSCAPE=VW>VH;
@@ -1563,16 +1557,21 @@ function resize(){
   if(typeof DEF!=='undefined'&&DEF&&DEF.buildMode&&state==='playing'&&typeof defSyncUI==='function')defSyncUI();
   if(typeof DEF!=='undefined'&&DEF&&DEF.radial&&typeof defSyncRadial==='function')defSyncRadial();
   DPR=qualityDPR();
-  HUDDPR=Math.min(window.devicePixelRatio||1,3); /* TEXT CRISP: text layer always native DPR, never dynScale/quality-capped */
+  HUDDPR=window.devicePixelRatio||1; /* TEXT CRISP: text layer always native DPR, never dynScale/quality-capped */
   bottomPadPx=Math.max(0,parseInt(getComputedStyle(document.body).getPropertyValue('--bottom-padding'))||0);
-  cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);
-  if(hudCv){hudCv.width=Math.round(VW*HUDDPR);hudCv.height=Math.round(VH*HUDDPR);}
+  var _cw=Math.round(VW*DPR),_ch=Math.round(VH*DPR);
+  if(cv.width!==_cw||cv.height!==_ch){cv.width=_cw;cv.height=_ch;_glTexW=0;} /* same-size resize must not clear/realloc */
+  if(hudCv){var _hw=Math.round(VW*HUDDPR),_hh=Math.round(VH*HUDDPR);
+    if(hudCv.width!==_hw||hudCv.height!==_hh){hudCv.width=_hw;hudCv.height=_hh;}}
   /* UPSCALE P1: high-quality resampling for every sprite/sector blit
      (canvas resize resets context state, so set it here, after sizing) */
   try{worldCtx.imageSmoothingQuality='high';if(hudCtx)hudCtx.imageSmoothingQuality='high';}catch(e){}
   if(typeof deskMiniCache!=='undefined')deskMiniCache.key='';
-  var glScale=PHONE?(quality==='high'?1:.88):.7; /* PC PERF: bloom/grade are low-frequency; .7 of the (budgeted) canvas is still >1x CSS and cuts shader fill ~40% */
-  glCv.width=Math.max(2,Math.round(cv.width*glScale));glCv.height=Math.max(2,Math.round(cv.height*glScale));
+  /* UPSCALE P5: post pass renders 1:1 with the world canvas. The old
+     .7x desktop / .88x phone GL canvas was upscaled by the compositor
+     every frame — that was the fuzz. Bloom stays cheap via its own
+     quarter-res chain; the composite is now pixel-exact. */
+  if(glCv.width!==cv.width||glCv.height!==cv.height){glCv.width=cv.width;glCv.height=cv.height;hdrW=0;}
   if(GL)GL.viewport(0,0,glCv.width,glCv.height);
   syncDockInset();
 }
@@ -1631,7 +1630,7 @@ function getSprite(key,w,h,paint){
      and blit down to the same world size — piece/building/decor edges
      stay crisp at DPR 2 and pinch zoom instead of upscaling a 1x bake.
      SS is in the cache key so a tier change never serves a stale bake. */
-  var SS=quality==='high'?1.6:quality==='medium'?1.35:1;
+  var SS=quality==='high'?2.2:quality==='medium'?1.85:1.45; /* UPSCALE P5: sprite bakes 1.6->2.2x — crisp at native DPR + 750% zoom */
   key=SS+'|'+key;
   var hit=spriteCache.get(key);
   if(hit){spriteCache.delete(key);spriteCache.set(key,hit);return hit;}
@@ -1641,7 +1640,7 @@ function getSprite(key,w,h,paint){
   paint(g,c);
   var spr={cv:c,w:w,h:h};
   spriteCache.set(key,spr);
-  if(spriteCache.size>220){var k0=spriteCache.keys().next().value;spriteCache.delete(k0);}
+  if(spriteCache.size>170){var k0=spriteCache.keys().next().value;spriteCache.delete(k0);}
   return spr;
 }
 /* paint with the global ctx swapped to a sprite context (existing painters
@@ -1654,12 +1653,12 @@ function paintSprite(g,viewW,viewH,fn){
 var glowCache={};
 function glowSprite(rgb){
   var hit=glowCache[rgb];if(hit)return hit;
-  var c=document.createElement('canvas');c.width=c.height=128;
+  var c=document.createElement('canvas');c.width=c.height=256; /* UPSCALE P5: 2x glow bake, banding-free falloff */
   var g=c.getContext('2d');
-  var gr=g.createRadialGradient(64,64,2,64,64,64);
-  gr.addColorStop(0,'rgba('+rgb+',1)');gr.addColorStop(.45,'rgba('+rgb+',.42)');
-  gr.addColorStop(1,'rgba('+rgb+',0)');
-  g.fillStyle=gr;g.fillRect(0,0,128,128);
+  var gr=g.createRadialGradient(128,128,2,128,128,128);
+  gr.addColorStop(0,'rgba('+rgb+',1)');gr.addColorStop(.32,'rgba('+rgb+',.58)');
+  gr.addColorStop(.62,'rgba('+rgb+',.24)');gr.addColorStop(1,'rgba('+rgb+',0)');
+  g.fillStyle=gr;g.fillRect(0,0,256,256);
   glowCache[rgb]=c;return c;
 }
 function drawGlow(x,y,r,rgb,alpha){
@@ -1731,7 +1730,7 @@ function perfHudTick(now){
   var fps=perfCount?1000/Math.max(1,perfP95(perfFrame)):0;
   setText(el,Math.round(fps)+' fps · frame p95 '+perfP95(perfFrame).toFixed(1)+'ms · update '+
     perfP95(perfUpd).toFixed(1)+' · draw '+perfP95(perfDraw).toFixed(1)+' · post '+
-    perfP95(perfPost).toFixed(1)+' · scale '+dynScale.toFixed(2)+' · '+quality);
+    perfP95(perfPost).toFixed(1)+' · native '+DPR.toFixed(2)+'x · fxTrim '+fxTrim+' · '+quality);
 }
 
 
@@ -1740,12 +1739,12 @@ function perfHudTick(now){
    bloom on emissives (laser dot, torches, magic), warm dawn colour grade,
    cool shadows, atmospheric haze + sun glow, vignette, edge chromatic
    aberration and a whisper of film grain. Falls back to plain canvas. */
-var GL=null,glProg=null,glTex=null,glUni={},glOK=false,glIs2=false,hdrOK=false;
+var GL=null,glProg=null,glTex=null,glUni={},glOK=false,glIs2=false,hdrOK=false,_glTexW=0,_glTexH=0;
 function initGL(){
   try{
-    GL=glCv.getContext('webgl2',{antialias:false,depth:false,stencil:false});
+    GL=glCv.getContext('webgl2',{antialias:false,depth:false,stencil:false,alpha:false,preserveDrawingBuffer:false,powerPreference:'high-performance'});
     glIs2=!!GL;
-    if(!GL)GL=glCv.getContext('webgl',{antialias:false,depth:false,stencil:false});
+    if(!GL)GL=glCv.getContext('webgl',{antialias:false,depth:false,stencil:false,alpha:false,preserveDrawingBuffer:false,powerPreference:'high-performance'});
   }catch(e){GL=null;}
   if(!GL){glCv.style.display='none';return;}
   var vs='attribute vec2 p;varying vec2 uv;void main(){uv=p*0.5+0.5;gl_Position=vec4(p,0.0,1.0);}';
@@ -1760,14 +1759,14 @@ function initGL(){
    'void main(){',
    ' vec2 c=uv-0.5;float r2=dot(c,c);',
    ' vec2 px=1.0/res;',
-   ' vec2 ca=c*(0.0008+caAmt*0.012);', /* gentle CA, spikes on damage / CHECK */
+   ' vec2 ca=c*(0.0003+caAmt*0.012);', /* gentle CA, spikes on damage / CHECK */
    ' vec3 col;',
    ' col.r=texture2D(tex,uv+ca).r;',
    ' col.g=texture2D(tex,uv).g;',
    ' col.b=texture2D(tex,uv-ca).b;',
    ' vec3 nb=(texture2D(tex,uv+vec2(px.x,0.0)).rgb+texture2D(tex,uv-vec2(px.x,0.0)).rgb',
    '        +texture2D(tex,uv+vec2(0.0,px.y)).rgb+texture2D(tex,uv-vec2(0.0,px.y)).rgb)*0.25;',
-   ' col+=clamp(col-nb,-0.09,0.09)*0.42;', /* UPSCALE P1: unsharp mask — edge detail back after the post resample, delta clamped so emissives never halo */
+   ' col+=clamp(col-nb,-0.07,0.07)*0.58;', /* UPSCALE P6: CAS-style sharpen, tighter clamp — detail without halo/fuzz */
    ' float edge=smoothstep(0.30,0.52,abs(uv.y-0.5));', /* tilt-shift focus band ~55% height */
    ' if(dofAmt>0.01&&edge>0.01){',
    '   vec3 blur=col;',
@@ -1800,13 +1799,13 @@ function initGL(){
    ' col+=vec3(1.0,0.72,0.38)*pow(max(lum-0.62,0.0),1.6)*0.12;',      /* warm highlights */
    ' float sun=pow(max(1.0-distance(uv,sunUV)*1.7,0.0),3.0);',
    ' col+=vec3(1.0,0.66,0.32)*sun*sunAmt;',               /* dawn/dusk sun glow */
-   ' col=mix(col,vec3(0.60,0.66,0.62),r2*0.02);',        /* aerial haze at edges, halved: clear to the corners */
+   ' col=mix(col,vec3(0.60,0.66,0.62),r2*0.008);',        /* aerial haze at edges, halved: clear to the corners */
    ' col=aces(col*exposure);',                            /* filmic tonemap: ivory never clips */
    ' float lum2=dot(col,vec3(0.299,0.587,0.114));',
    ' col=mix(col,vec3(lum2),desat*0.55);',                 /* CHECK desaturation pulse */
    ' col=col*col*(3.0-2.0*col)*0.21+col*0.79;',           /* UPSCALE P1: gentle S-curve — full-contrast punch after ACES */
-   ' col*=1.0-r2*0.25;',                                  /* vignette, eased */
-   ' col+=(hash(uv*res+time)-0.5)*0.007*(1.0-lum2*0.6);', /* luminance film grain */
+   ' col*=1.0-r2*0.16;',                                  /* vignette, eased */
+   ' col+=(hash(uv*res+time)-0.5)*0.004*(1.0-lum2*0.6);', /* luminance film grain */
    ' gl_FragColor=vec4(col,1.0);',
    ].join('\n');
   function sh(type,src){var o=GL.createShader(type);GL.shaderSource(o,src);GL.compileShader(o);
@@ -1893,12 +1892,12 @@ function initHDR(){
    'vec3 aces(vec3 x){return clamp(x*(2.51*x+0.03)/(x*(2.43*x+0.59)+0.14),0.0,1.0);}',
    'void main(){',
    ' vec2 c=uv-0.5;float r2=dot(c,c);vec2 px=1.0/res;',
-   ' vec2 ca=c*(0.0008+caAmt*0.012);',
+   ' vec2 ca=c*(0.0003+caAmt*0.012);',
    ' vec3 col;',
    ' col.r=texture2D(tex,uv+ca).r;col.g=texture2D(tex,uv).g;col.b=texture2D(tex,uv-ca).b;',
    ' vec3 nb=(texture2D(tex,uv+vec2(px.x,0.0)).rgb+texture2D(tex,uv-vec2(px.x,0.0)).rgb',
    '        +texture2D(tex,uv+vec2(0.0,px.y)).rgb+texture2D(tex,uv-vec2(0.0,px.y)).rgb)*0.25;',
-   ' col+=clamp(col-nb,-0.09,0.09)*0.42;', /* UPSCALE P1: unsharp mask (HDR path) */
+   ' col+=clamp(col-nb,-0.07,0.07)*0.58;', /* UPSCALE P6: CAS sharpen (HDR path) */
    ' float edge=smoothstep(0.30,0.52,abs(uv.y-0.5));',
    ' if(dofAmt>0.01&&edge>0.01){vec3 blur=col;',
    '   for(int i=0;i<8;i++){float a=float(i)*0.7854;',
@@ -1916,13 +1915,13 @@ function initHDR(){
    ' col+=vec3(1.0,0.72,0.38)*pow(max(lum-0.62,0.0),1.6)*0.12;',
    ' float sun=pow(max(1.0-distance(uv,sunUV)*1.7,0.0),3.0);',
    ' col+=vec3(1.0,0.66,0.32)*sun*sunAmt;',
-   ' col=mix(col,vec3(0.60,0.66,0.62),r2*0.02);',
+   ' col=mix(col,vec3(0.60,0.66,0.62),r2*0.008);',
    ' col=aces(col*exposure);',
    ' float lum2=dot(col,vec3(0.299,0.587,0.114));',
    ' col=mix(col,vec3(lum2),desat*0.55);',
    ' col=col*col*(3.0-2.0*col)*0.21+col*0.79;', /* UPSCALE P1: S-curve (HDR path) */
-   ' col*=1.0-r2*0.25;',
-   ' col+=(hash(uv*res+time)-0.5)*0.007*(1.0-lum2*0.6);',
+   ' col*=1.0-r2*0.16;',
+   ' col+=(hash(uv*res+time)-0.5)*0.004*(1.0-lum2*0.6);',
    ' gl_FragColor=vec4(col,1.0);}'].join('\n'));
   if(!hdrProgExpand||!hdrProgBlur||!hdrProgComp){hdrOK=false;return;}
   hdrUni.expand=hdrUniforms(hdrProgExpand,['tex']);
@@ -1938,7 +1937,7 @@ function buildHDRTargets(){
   hdrTarget=makeTarget(hdrW,hdrH);
   if(!hdrTarget)return false;
   bloomLevels=[];
-  var levels=quality==='high'?5:3,w=hdrW,h=hdrH;
+  var levels=(quality==='high'&&fxTrim<1)?5:3,w=hdrW,h=hdrH; /* fxTrim sheds bloom depth before anything else */
   for(var i=0;i<levels;i++){
     w=Math.max(2,Math.floor(w/2));h=Math.max(2,Math.floor(h/2));
     if(i===0){w=Math.max(2,Math.floor(hdrW/4));h=Math.max(2,Math.floor(hdrH/4));} /* quarter-res base */
@@ -2027,7 +2026,13 @@ function renderShader(now){
   var ph=dayPhase(),day=Math.sin(ph*Math.PI); /* 0 at dawn/dusk, 1 midday */
   GL.bindTexture(GL.TEXTURE_2D,glTex);
   GL.pixelStorei(GL.UNPACK_FLIP_Y_WEBGL,true);
-  GL.texImage2D(GL.TEXTURE_2D,0,GL.RGBA,GL.RGBA,GL.UNSIGNED_BYTE,cv);
+  /* PERF: texImage2D reallocates texture storage every frame on many
+     drivers — a top cause of choppiness at native res. Allocate once,
+     then stream into the same texture with texSubImage2D. */
+  if(_glTexW!==cv.width||_glTexH!==cv.height){
+    GL.texImage2D(GL.TEXTURE_2D,0,GL.RGBA,GL.RGBA,GL.UNSIGNED_BYTE,cv);
+    _glTexW=cv.width;_glTexH=cv.height;
+  }else GL.texSubImage2D(GL.TEXTURE_2D,0,0,0,GL.RGBA,GL.UNSIGNED_BYTE,cv);
   var amb=ENV?ENV.ambient:.8,wet=ENV?ENV.wetness:0;
   var tod=ENV?ENV.timeOfDay:7;
   var expT=tod<8?1.16:tod<16?1.09:tod<20?1.16:1.27; /* lifted a full step: phones read dark */
@@ -2037,15 +2042,15 @@ function renderShader(now){
     if(ee.tele&&Math.abs(ee.x-P.x)<700&&Math.abs(ee.y-P.y)<700){combat=1;break;}}
   caSpike=Math.max(0,caSpike-0.035*frameDt*60);desatPulse=Math.max(0,desatPulse-0.02*frameDt*60);
   var v={
-    bloomAmt:(quality==='high'?0.54:0.40)*(ENV?0.75+ENV.torch*0.45:1)*(hiContrast?.7:1),
+    bloomAmt:(quality==='high'?0.50:0.38)*(ENV?0.75+ENV.torch*0.45:1)*(hiContrast?.7:1)*(fxTrim>=2?.5:fxTrim?0.75:1),
     tint:[(1.01+0.02*(1-day))*(0.96+0.10*amb),(1.0)*(0.96+0.09*amb),
           (0.98+0.04*day)*(0.97+0.09*amb)+wet*0.03],
     sunAmt:0.024*(1-day)+0.006*day, /* softened further: no stacked dawn wash, no screen-space glow blob */
     exposure:exposureSmooth,
-    dofAmt:(tiltShiftOn&&!reduceMotion)?(quality==='high'?0.62:0.38)*(PHONE?0.45:1)*(combat?0.35:1):0, /* UPSCALE P1: tilt-shift eased — top/bottom of frame stay readable */
+    dofAmt:(tiltShiftOn&&!reduceMotion&&fxTrim<1)?(quality==='high'?0.34:0.22)*(PHONE?0.35:1)*(combat?0.3:1):0, /* UPSCALE P6: tilt-shift halved — blur at frame edges read as fuzz */
     caAmt:reduceMotion?0:caSpike,
     desat:desatPulse,
-    godAmt:quality==='high'?Math.min(0.11,(1-day)*0.10+(ENV?ENV.fog*0.05:0)):0,
+    godAmt:(quality==='high'&&fxTrim<1)?Math.min(0.09,(1-day)*0.08+(ENV?ENV.fog*0.04:0)):0,
     sunUV:[0.5-(ENV?ENV.sunDir.x:0)*0.85,0.62+(ENV?ENV.sunDir.y:0)*0.35]
   };
   if(hdrOK){
@@ -2071,7 +2076,7 @@ function renderShader(now){
   GL.uniform1f(glUni.desat,v.desat);
   GL.uniform1f(glUni.godAmt,v.godAmt);
   GL.uniform2f(glUni.sunUV,v.sunUV[0],v.sunUV[1]);
-  GL.uniform1f(glUni.fxLevel,quality==='high'?2:1);
+  GL.uniform1f(glUni.fxLevel,(quality==='high'&&fxTrim<1)?2:1);
   GL.drawArrays(GL.TRIANGLE_STRIP,0,4);
 }
 function setQuality(q,manual){
@@ -2082,30 +2087,29 @@ function setQuality(q,manual){
 }
 var frameIntervalEMA=16.7,workEMA=8,refreshEMA=16.7;
 function autoQuality(dt,workMs,intervalMs){
-  /* dynamic resolution on desktop AND phone: hold the display refresh by
-     scaling the world canvas first, shader tier only as a last resort */
+  /* NO-RES-DROP LAW: this tuner may only trim EFFECTS (fxTrim 0..3:
+     bloom depth/DOF/god rays, then bloom strength + garnish, then
+     cloud/mist layers). It never touches dynScale, DPR or the quality
+     tier — resolution is locked native, so a busy fight sheds glow,
+     never pixels, and the frame can never turn fuzzy. */
   if(intervalMs>0&&intervalMs<250){
     frameIntervalEMA=lerp(frameIntervalEMA,intervalMs,.05);
     fpsEMA=1000/Math.max(1,frameIntervalEMA);
     if(intervalMs<refreshEMA)refreshEMA=lerp(refreshEMA,intervalMs,.25);
-    else refreshEMA=lerp(refreshEMA,intervalMs,.0015); /* slow drift up: dropped frames must not raise the target */
+    else refreshEMA=lerp(refreshEMA,intervalMs,.0015);
   }
   if(workMs>0&&workMs<250)workEMA=lerp(workEMA,workMs,.06);
   var now=performance.now()/1000;
-  if(now-lastQualityChange<1.2)return; /* PC PERF: react in ~1s, not ~4s */
-  var budget=fps30Lock?33.3:PHONE?16.7:Math.max(5,refreshEMA);
+  if(now-lastQualityChange<1.2)return;
+  var budget=fps30Lock?33.3:Math.max(5,refreshEMA);
   if(workEMA>budget*.94||(frameIntervalEMA>budget*1.45&&workEMA>budget*.7)){
     lowFpsT+=dt;hiFpsT=0;
     if(lowFpsT>.5){lowFpsT=0;lastQualityChange=now;
-      if(dynScale>.8){dynScale=Math.max(.8,Math.round((dynScale-(workEMA>budget*1.5?.1:.05))*100)/100);resize();} /* SHARP floor .8, gentle steps */
-      else if(!qualityManual&&quality!=='low'){setQuality(quality==='high'?'medium':'low',false);
-        dynScale=.85;resize();
-        if(typeof sayAdvisor==='function')sayAdvisor('Frame rate was dipping — I trimmed the shaders to keep you alive.','info','gfx',60);}
-    }
-  }else if(workEMA<budget*.55&&dynScale<1){
+      if(fxTrim<3){fxTrim++;hdrW=0; /* rebuild bloom chain shallower */
+        if(fxTrim===1&&typeof sayAdvisor==='function')sayAdvisor('Busy fight — I trimmed the glow effects, resolution stays native.','info','gfx',60);}}
+  }else if(workEMA<budget*.55&&fxTrim>0){
     hiFpsT+=dt;lowFpsT=0;
-    if(hiFpsT>8){hiFpsT=0;lastQualityChange=now;
-      dynScale=Math.min(1,Math.round((dynScale+.1)*100)/100);resize();}
+    if(hiFpsT>6){hiFpsT=0;lastQualityChange=now;fxTrim--;hdrW=0;}
   }else{lowFpsT=Math.max(0,lowFpsT-dt);hiFpsT=0;}
 }
 function initialQuality(){
@@ -9418,7 +9422,7 @@ function cloudTile(){
   _cloudTile=c;return c;
 }
 function drawCloudShadows(vx,vy){
-  if(quality==='low')return;
+  if(quality==='low'||fxTrim>=2)return; /* garnish sheds before pixels, always */
   var strength=ENV.weather==='storm'?.62:ENV.weather==='rain'||ENV.weather==='overcast'?.46:.30;
   strength*=clamp(ENV.ambient+.3,0,1)*clamp(ENV.sunIntensity+.25,0,1);
   if(strength<.03)return;
@@ -9497,7 +9501,7 @@ function hash2(x,y){var h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.flo
    256 sectors. Dynamic layers (puddles, river, tint) draw live above. */
 var sectorBake={map:{},order:[],clock:0};
 function bakeSector(f,r){
-  var BS=quality==='high'?1.5:quality==='medium'?1.3:1; /* UPSCALE P1: ground bakes supersampled on every platform (desktop was 1x under a 2x canvas — the main softness source) */
+  var BS=quality==='high'?1.95:quality==='medium'?1.65:1.3; /* UPSCALE P5: sector bakes 1.5->1.95x, crisp under native DPR + zoom */
   var key=f+','+r+'|'+quality+'|'+BS;
   var hit=sectorBake.map[key];
   if(hit){hit._t=++sectorBake.clock;return hit;}
@@ -9541,7 +9545,7 @@ function bakeSector(f,r){
       g.fillStyle='rgba(140,110,66,.30)';
       g.beginPath();g.ellipse(x+hash2(ix,iy*3)*tile,y+hash2(ix*5,iy)*tile,44+hash2(iy,ix)*50,26+hash2(ix*2,iy*2)*30,hash2(ix,iy)*3,0,Math.PI*2);g.fill();
     }
-    var speck=quality==='high'?34:quality==='medium'?20:8; /* UPSCALE P1: denser baked ground texture (bake-time only, zero per-frame cost) */
+    var speck=quality==='high'?52:quality==='medium'?32:14; /* UPSCALE P6: denser baked ground texture (bake-time only, zero per-frame cost) */
     if(!core)speck=Math.round(speck*.75);
     for(var sp2=0;sp2<speck;sp2++){
       var hx=x+hash2(ix*31+sp2,iy*17)*tile,hy=y+hash2(ix*13,iy*41+sp2)*tile;
@@ -9657,7 +9661,7 @@ function bakeSector(f,r){
   }
   c._t=++sectorBake.clock;
   sectorBake.map[key]=c;sectorBake.order.push(key);
-  var cap=quality==='low'?8:(typeof PHONE!=='undefined'&&PHONE)?10:12; /* UPSCALE P1: fewer, sharper sector bakes — same memory envelope */
+  var cap=quality==='low'?8:(typeof PHONE!=='undefined'&&PHONE)?8:10; /* sharper bakes, same memory envelope */
   while(sectorBake.order.length>cap){
     var oldI=0,oldT=1e18;
     for(var oi2=0;oi2<sectorBake.order.length;oi2++){
@@ -19307,7 +19311,7 @@ document.querySelectorAll('.qsel').forEach(function(b){
   b.onclick=function(){audio();setQuality(b.dataset.q,true);};
 });
 resize();if(!_fovSaved&&!PHONE)fovSet='standard';
-dynScale=(PHONE&&initialQuality()==='medium'&&(window.devicePixelRatio||1)>1.6)?.85:1;setQuality(initialQuality(),false);
+dynScale=1;fxTrim=0;setQuality(initialQuality(),false); /* native res from the first frame */
 function syncAdvButtons(){
   document.getElementById('advMute').textContent=advisor.muted?'Unmute':'Mute';
   var ap=document.getElementById('askPing');if(ap)ap.textContent=PHONE?'Ping team':'Ping team (Alt-click)';
@@ -23391,7 +23395,7 @@ function frame(now){
      min-gap turned 144Hz into 48fps (6.9+6.9 rejected, 20.8 accepted).
      Phone keeps a 60fps cap and the optional 30 lock, both via a due-time
      accumulator so 90/120Hz panels average the target instead of halving. */
-  var capMs=fps30Lock?1000/30:(PHONE?1000/60:0);
+  var capMs=fps30Lock?1000/30:0; /* PERF P6: render at panel refresh everywhere — the old phone 60 cap made 90Hz panels judder (uneven 11/22ms pattern); fxTrim sheds effects if work runs long */
   if(capMs){
     if(!nextDue)nextDue=now;
     if(now<nextDue-2)return;
@@ -23552,7 +23556,7 @@ requestAnimationFrame(frame);
     font-family:Manrope,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#f3ead2;
     -webkit-user-select:none;user-select:none;touch-action:none}
   #rpgRoot.hidden{display:none!important}
-  #rpgCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #rpgCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;image-rendering:auto}
   .rpgHud{position:absolute;z-index:5;pointer-events:none}
   #rpgBars{top:calc(10px + var(--safeT,0px));left:calc(12px + var(--safeL,0px));width:min(300px,52vw)}
   #rpgName{font-family:Cinzel,Georgia,serif;font-weight:800;font-size:15px;letter-spacing:.05em;color:#ffe9a8;
@@ -29368,7 +29372,7 @@ function renderGround(){
      1.15x Medium) so paths, cobbles and micro-detail stay crisp at
      DPR 2 and 200% zoom. Bake-time + memory only; the per-frame blit
      is the same partial drawImage, source rect scaled by groundScale. */
-  var groundScale=quality==='high'?1.5:quality==='medium'?1.35:1.1; /* SHARP: bake-time only, crisper paths/cobbles at phone DPR */
+  var groundScale=quality==='high'?1.7:quality==='medium'?1.5:1.25; /* UPSCALE P5: ground bake 1.5->1.7x (memory-checked vs the 2800x2100 core) */
   groundCanvas=document.createElement('canvas');
   groundCanvas.width=Math.round(WORLD.w*groundScale);
   groundCanvas.height=Math.round(WORLD.h*groundScale);
@@ -32562,48 +32566,40 @@ function doInteract(){
 var cv=null,ctx=null,VW=0,VH=0,DPR=1,fogSprite=null;
 function resize(){
   if(!cv)return;
-  var cap=quality==='high'?2:quality==='medium'?1.85:1.4; /* SHARP: phone Medium renders near-native; garnish sheds before pixels */
   VW=innerWidth;VH=innerHeight;
-  /* PC PERF: cap by PIXELS, not just DPR — a big/retina PC window at DPR 2
-     was 5-15Mpx of software-canvas path work per frame. Budget keeps the
-     clear/vibrant look (still >1.3x CSS on 1080p) and dynScale trims more
-     only if frame time actually demands it. */
-  var budget=quality==='high'?4200000:quality==='medium'?3200000:2200000;
-  var pixCap=Math.sqrt(budget/Math.max(1,VW*VH));
-  /* SHARP FLOOR: never render below 1 CSS pixel per CSS pixel — below
-     that the whole frame (sprites, text, telegraphs) upscales fuzzy.
-     dynScale itself now floors at .8, so worst case is still >1.1x. */
-  DPR=Math.max(Math.min(1,window.devicePixelRatio||1),
-    Math.min(window.devicePixelRatio||1,cap,pixCap)*dynScale);
-  cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);
-  try{ctx.imageSmoothingQuality='high';}catch(e){} /* SHARP: high-quality resampling for ground/light blits; the auto-tuner sheds garnish, not sharpness */
-  /* POLISH: fit ceiling raised 1.12 -> 2.00 (boss fix) so pinch / wheel /
-     keys reach a true 200% render scale like the campaign; denominators
-     retuned (980/640 -> 1150/745) so the default view on common screens
-     stays about the same — only the top end of the zoom range grew. */
-  cam.base=clamp(Math.min(VW/980,VH/640),.52,2); /* tighter view: the land feels vast, not board-sized */
+  /* UPSCALE P5+P6 / NO-RES-DROP LAW (owner): exact native panel DPR on
+     every tier, uncapped. dynScale is pinned at 1 and the auto-tuner
+     sheds garnish only — the frame never goes fuzzy. */
+  dynScale=1;
+  DPR=window.devicePixelRatio||1;
+  var _cw=Math.round(VW*DPR),_ch=Math.round(VH*DPR);
+  if(cv.width!==_cw||cv.height!==_ch){cv.width=_cw;cv.height=_ch;}
+  try{ctx.imageSmoothingQuality='high';}catch(e){}
+  cam.base=clamp(Math.min(VW/980,VH/640),.52,2);
   cam.scale=cam.base*cam.zoom;
-  lightCanvas=document.createElement('canvas');
-  /* VISUAL UPSCALE: light layer at 3/4 res (was 1/2) — lantern pools
-     and the night gradient get visibly crisper edges; drawLighting
-     derives its scale from the canvas size, so nothing else changes */
-  /* UPSCALE P1: light layer at full CSS res on High (was 3/4) — lantern
-     pools, moon and star field get clean edges; Medium .9, Low .7 */
-  var ls=autoDegrade>=2?.6:autoDegrade>0?.72:quality==='high'?1:quality==='medium'?.8:.6; /* SHARP: lantern-pool edges stay clean; auto-degrade trims this layer before main resolution */
-  lightCanvas.width=Math.max(2,Math.round(VW*ls));lightCanvas.height=Math.max(2,Math.round(VH*ls));
-  vigCanvas=document.createElement('canvas');
-  var vs2=Math.min(DPR,1.25); /* vignette is a smooth gradient: 1.25x is banding-free and cheap to composite */
-  vigCanvas.width=Math.round(VW*vs2);vigCanvas.height=Math.round(VH*vs2);
-  var vg=vigCanvas.getContext('2d');vg.scale(vs2,vs2);
-  var gr=vg.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.36,VW/2,VH/2,Math.max(VW,VH)*.74);
-  gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.74,'rgba(2,3,10,.07)');gr.addColorStop(1,'rgba(2,3,10,.24)'); /* FINAL: eased vignette — clear, vibrant, full contrast */
-  vg.fillStyle=gr;vg.fillRect(0,0,VW,VH);
+  /* Light layer at (near) device resolution: lantern-pool edges and the
+     star field stay pixel-clean instead of upscaling from CSS res.
+     Rebuilt only when its size actually changes. */
+  var ls=Math.min(DPR,2);
+  var _lw=Math.max(2,Math.round(VW*ls)),_lh=Math.max(2,Math.round(VH*ls));
+  if(!lightCanvas||lightCanvas.width!==_lw||lightCanvas.height!==_lh){
+    lightCanvas=document.createElement('canvas');
+    lightCanvas.width=_lw;lightCanvas.height=_lh;lightCanvas._lc=null;}
+  var vs2=Math.min(DPR,2); /* vignette bake at device res (was 1.25x) */
+  var _vw=Math.round(VW*vs2),_vh=Math.round(VH*vs2);
+  if(!vigCanvas||vigCanvas.width!==_vw||vigCanvas.height!==_vh){
+    vigCanvas=document.createElement('canvas');
+    vigCanvas.width=_vw;vigCanvas.height=_vh;
+    var vg=vigCanvas.getContext('2d');vg.scale(vs2,vs2);
+    var gr=vg.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.36,VW/2,VH/2,Math.max(VW,VH)*.74);
+    gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.74,'rgba(2,3,10,.05)');gr.addColorStop(1,'rgba(2,3,10,.17)');
+    vg.fillStyle=gr;vg.fillRect(0,0,VW,VH);}
   if(!fogSprite){
-    fogSprite=document.createElement('canvas');fogSprite.width=fogSprite.height=256;
+    fogSprite=document.createElement('canvas');fogSprite.width=fogSprite.height=512; /* 2x fog bake */
     var fg=fogSprite.getContext('2d');
-    var fgr=fg.createRadialGradient(128,128,10,128,128,128);
-    fgr.addColorStop(0,'rgba(190,205,225,.20)');fgr.addColorStop(1,'rgba(190,205,225,0)');
-    fg.fillStyle=fgr;fg.fillRect(0,0,256,256);
+    var fgr=fg.createRadialGradient(256,256,20,256,256,256);
+    fgr.addColorStop(0,'rgba(190,205,225,.20)');fgr.addColorStop(.6,'rgba(190,205,225,.10)');fgr.addColorStop(1,'rgba(190,205,225,0)');
+    fg.fillStyle=fgr;fg.fillRect(0,0,512,512);
   }
 }
 function w2sX(x){return (x-cam.x)*cam.scale+VW/2}
@@ -37400,9 +37396,20 @@ function drawEnemy(e){
     placeLabel(nm,x,y-(e.type==='elite'?190:e.boss?164:132)*s,e.x,e.y,'#ff9a8a',0);
   }
 }
+var _cutSprite=null,_glowSprites={};
+function cutSprite(){if(_cutSprite)return _cutSprite;
+  var c=document.createElement('canvas');c.width=c.height=256;
+  var g=c.getContext('2d');var gr=g.createRadialGradient(128,128,0,128,128,128);
+  gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.55,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=gr;g.fillRect(0,0,256,256);_cutSprite=c;return c;}
+function glowSpriteR(rgb){var hit=_glowSprites[rgb];if(hit)return hit;
+  var c=document.createElement('canvas');c.width=c.height=256;
+  var g=c.getContext('2d');var gr=g.createRadialGradient(128,128,0,128,128,128);
+  gr.addColorStop(0,'rgba('+rgb+',1)');gr.addColorStop(.45,'rgba('+rgb+',.42)');gr.addColorStop(1,'rgba('+rgb+',0)');
+  g.fillStyle=gr;g.fillRect(0,0,256,256);_glowSprites[rgb]=c;return c;}
 function drawLighting(vx,vy,vx2,vy2){
   if(!lightCanvas)return;
-  var lc=lightCanvas.getContext('2d');
+  var lc=lightCanvas._lc||(lightCanvas._lc=lightCanvas.getContext('2d')); /* cached: getContext per frame is waste */
   var lw=lightCanvas.width,lh=lightCanvas.height,half=lw/Math.max(1,VW);
   lc.setTransform(1,0,0,1,0,0);
   lc.globalCompositeOperation='source-over';
@@ -37451,12 +37458,9 @@ function drawLighting(vx,vy,vx2,vy2){
     }
   }
   lc.globalCompositeOperation='destination-out';
-  function cut(x,y,r,strength){
-    var g=lc.createRadialGradient(x,y,0,x,y,r);
-    g.addColorStop(0,'rgba(0,0,0,'+strength+')');
-    g.addColorStop(.55,'rgba(0,0,0,'+(strength*.55)+')');
-    g.addColorStop(1,'rgba(0,0,0,0)');
-    lc.fillStyle=g;lc.beginPath();lc.arc(x,y,r,0,6.29);lc.fill();
+  var _cut=cutSprite();
+  function cut(x,y,r,strength){ /* sprite blit, was a fresh gradient+path per light per frame */
+    lc.globalAlpha=strength;lc.drawImage(_cut,x-r,y-r,r*2,r*2);lc.globalAlpha=1;
   }
   /* LIGHTING FIX: flicker is now a slow, small breathing (±2-3% at
      ~0.5Hz) instead of a 7-23Hz radius pulse that read as strobing.
@@ -37479,10 +37483,8 @@ function drawLighting(vx,vy,vx2,vy2){
   /* warm glow pass (garnish: shed under auto-degrade, cuts stay) */
   if(autoDegrade>=2)return;
   ctx.save();ctx.globalCompositeOperation='lighter';
-  function glow(x,y,r,c,a){
-    var g=ctx.createRadialGradient(x,y,0,x,y,r);
-    g.addColorStop(0,'rgba('+c+','+a+')');g.addColorStop(1,'rgba('+c+',0)');
-    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.29);ctx.fill();
+  function glow(x,y,r,c,a){ /* cached tinted sprite, was a fresh gradient per light per frame */
+    ctx.globalAlpha=a;ctx.drawImage(glowSpriteR(c),x-r,y-r,r*2,r*2);ctx.globalAlpha=1;
   }
   glow(w2sX(R.px),w2sY(R.py-20),265*cam.scale,'255,176,92',.10*flick);
   for(i=0;i<lights.length;i++){var L2=lights[i];
@@ -44342,15 +44344,11 @@ function frame(ts){
     if(_struggling){
       frame._badT=(frame._badT||0)+350;frame._upT=0;
       if(frame._badT>=700){frame._badT=0;
-        if(autoDegrade<2){autoDegrade++;resize();}
-        else if(dynScale>.8){dynScale=Math.max(.8,Math.round((dynScale-.05)*100)/100);resize();}
+        if(autoDegrade<3)autoDegrade++; /* NO-RES-DROP: garnish ladder only, dynScale pinned 1, no resize/realloc */
       }
-    }else if(_comfy&&(dynScale<1||autoDegrade>0)){
+    }else if(_comfy&&autoDegrade>0){
       frame._badT=0;frame._upT=(frame._upT||0)+350;
-      if(frame._upT>=1750){frame._upT=0;
-        if(dynScale<1)dynScale=Math.min(1,Math.round((dynScale+.05)*100)/100);
-        else autoDegrade--;
-        resize();}
+      if(frame._upT>=1750){frame._upT=0;autoDegrade--;}
     }else{frame._badT=0;frame._upT=0;}
   }
   var dt=rawDt;
@@ -44363,7 +44361,7 @@ function frame(ts){
   var fpsEl=$('rpgFps');
   if(fpsEl&&((ts/500)|0)!==frame._fpsTick){
     frame._fpsTick=(ts/500)|0;
-    fpsEl.textContent=Math.round(fpsEMA)+' fps · '+quality+(dynScale<1?' · '+Math.round(dynScale*100)+'%':'');
+    fpsEl.textContent=Math.round(fpsEMA)+' fps · '+quality+' · native '+DPR.toFixed(1)+'x';
     /* portrait phones show a MAP button instead of the corner minimap
        (CSS) — don't waste frames drawing a hidden canvas; the check
        re-evaluates every tick, so rotating the phone switches live */
@@ -45503,7 +45501,7 @@ function qaProbe1000(){
 }
 
 function init(){
-  cv=$('rpgCanvas');ctx=cv.getContext('2d');makeStarTile();
+  cv=$('rpgCanvas');ctx=cv.getContext('2d',{alpha:false,desynchronized:true});makeStarTile();
   var menuBtn=$('rpgBtn'),barBtn=$('rpgBar');
   /* bind BOTH click and pointerup: on some phone webviews a click on a
      fixed bar over a scrolling overlay is swallowed; pointerup is not.
