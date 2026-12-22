@@ -6345,9 +6345,8 @@ function checkGate(){
 }
 function spawnGuardsFor(s){
   if(s.kind==='castle'){
-    spawnAlly('pawn',s.x-120,s.y-150,'defender',-1,{structureId:s.id});
-    spawnAlly('pawn',s.x+120,s.y-150,'defender',-1,{structureId:s.id});
-    spawnAlly('rook',s.x,s.y-210,'defender',-1,{structureId:s.id,hpMul:.8});
+    spawnAlly('pawn',s.x-150,s.y-150,'defender',-1,{structureId:s.id});
+    spawnAlly('rook',s.x+150,s.y-190,'defender',-1,{structureId:s.id,hpMul:1.05});
     return;
   }
   if(s.team==='black'){
@@ -6610,7 +6609,7 @@ function spawnCreep(team,lane,type,atT){
   if(team==='white'&&typeof C4!=='undefined'&&C4&&C4.siegeT>0)strength*=1.22;
   if(team==='white'){
     return spawnAlly(type,start.x,start.y,'creep',lane,
-      {waypointIdx:idx,hpMul:strength,dmgMul:1+laneWaveN*.02+enemyBarracksDown*.06});
+      {waypointIdx:idx,hpMul:strength*1.45,dmgMul:(1+laneWaveN*.02+enemyBarracksDown*.06)*1.3}); /* fewer allies, each worth more */
   }
   return spawnEnemy(type,start.x,start.y,400+lane,laneWaveN*.045,
     {role:'creep',lane:lane,waypointIdx:idx,alert:true,
@@ -6623,15 +6622,15 @@ function spawnWave(){
     var wBar=aliveStructures('white','barracks').filter(function(s){return s.lane===lane;}).length;
     var bBar=aliveStructures('black','barracks').filter(function(s){return s.lane===lane;}).length;
     /* black fields more bodies; white creeps are tougher and heroes tip the balance */
-    var wPawns=3+wBar+barracksDown.black;
+    var wPawns=2+wBar+barracksDown.black; /* ally crowding scaled back: fewer, tougher (see spawnCreep) */
     var bPawns=5+bBar+barracksDown.white;
     if(laneWaveN<=2){wPawns=Math.max(2,wPawns-1);bPawns=Math.max(3,bPawns-1);} /* gentler opening waves, symmetric */
     var i;
-    var capW=runTime<240?14:18+Math.min(20,runTime/30),capB=runTime<240?14:18+Math.min(24,runTime/25); /* per-side alive cap 14 early -> 18+ standard */
+    var capW=runTime<240?9:12+Math.min(10,runTime/45),capB=runTime<240?13:17+Math.min(22,runTime/28); /* white alive cap cut hard: no ally crowds */
     if(creepCount('white')<capW){
       for(i=0;i<wPawns;i++)spawnCreep('white',lane,'pawn');
-      spawnCreep('white',lane,'bishop');
-      if(laneWaveN%4===0)spawnCreep('white',lane,'knight');
+      if(laneWaveN%2===0)spawnCreep('white',lane,'bishop');
+      if(laneWaveN%5===0)spawnCreep('white',lane,'knight');
     }
     if(creepCount('black')<capB){
       for(i=0;i<bPawns;i++)spawnCreep('black',lane,'pawn');
@@ -6644,7 +6643,7 @@ function spawnWave(){
 }
 function initialLaneClash(){
   for(var lane=0;lane<3;lane++){
-    for(var i=0;i<3;i++)spawnCreep('white',lane,'pawn',.42+rng()*.03);
+    for(var i=0;i<2;i++)spawnCreep('white',lane,'pawn',.42+rng()*.03);
     spawnCreep('white',lane,'bishop',.40);
     for(var j=0;j<4;j++)spawnCreep('black',lane,'pawn',.58-rng()*.03);
     spawnCreep('black',lane,'bishop',.60);
@@ -23632,7 +23631,7 @@ requestAnimationFrame(frame);
   <div class="rpgSheetWrap" id="rpgBagWrap"><div class="rpgSheet" id="rpgBag"></div></div>
   <div class="rpgSheetWrap" id="rpgGearWrap"><div class="rpgSheet" id="rpgGear"></div></div>
   <div class="rpgSheetWrap" id="rpgBuildWrap"><div class="rpgSheet" id="rpgBuildSheet"></div></div>
-  <div class="rpgSheetWrap" id="rpgMapWrapBig"><div class="rpgSheet" id="rpgMapSheet"><div class="sheetBar"><span class="sbTitle">Map</span><button class="sheetX" id="rpgMapX" type="button" aria-label="Close map">✕</button></div><h2>Map</h2><div class="sub" id="rpgMapSub">Explored land only — walk to reveal more</div><canvas id="rpgMapBigCv" width="660" height="660"></canvas><div id="rpgMapLegend"><span style="color:#ffd76a">◆ Gate (gold = your key)</span><span style="color:#ffb36b">● City — guns</span><span style="color:#9fe86a">▲ Temple — spears</span><span style="color:#ff9a8a">■ Enemy shelter</span><span style="color:#c084fc">◆ Dungeon</span><span style="color:#ff6a5a">✕ Enemy camp</span><span style="color:#9fe8a8">◆/✕ green = cleared</span><span style="color:#fff">■ Your building</span><span style="color:#ffd76a">♜ Castle / arena (north of village)</span><span style="color:#9fe8a8">SHOPS — castle gate market</span><span style="color:#ff8fab">✿ Flowers to pick</span><span style="color:#ffe9a8">† Church</span><span style="color:#c9a86a">▦ City district</span><span style="color:#9a8f7a">✕ Abandoned town</span></div><button class="rpgBig" id="rpgMapClose" type="button">Close map</button></div></div>
+  <div class="rpgSheetWrap" id="rpgMapWrapBig"><div class="rpgSheet" id="rpgMapSheet"><div class="sheetBar"><span class="sbTitle">Map</span><button class="sheetX" id="rpgMapX" type="button" aria-label="Close map">✕</button></div><h2>Map</h2><div class="sub" id="rpgMapSub">Explored land only — walk to reveal more</div><canvas id="rpgMapBigCv" width="660" height="660"></canvas><div id="rpgMapLegend"><span style="color:#ffd76a">◆ Gate (gold = your key)</span><span style="color:#ffb36b">● City — guns</span><span style="color:#9fe86a">▲ Temple — spears</span><span style="color:#ff9a8a">■ Enemy shelter</span><span style="color:#c084fc">◆ Dungeon</span><span style="color:#ff6a5a">✕ Enemy camp</span><span style="color:#9fe8a8">◆/✕ green = cleared</span><span style="color:#fff">■ Your building</span><span style="color:#ffd76a">♜ Castle / arena (north of village)</span><span style="color:#9fe8a8">SHOPS — castle gate market</span><span style="color:#ff8fab">✿ Flowers to pick</span><span style="color:#ffe9a8">† Church</span><span style="color:#c9a86a">▦ City district</span><span style="color:#9a8f7a">✕ Abandoned town</span><span style="color:#7df9ff">◆ Waypoint — save · fast travel</span><span style="color:#ff5ac8">Farther out = newer ages: towns → iron → neon cyber</span></div><button class="rpgBig" id="rpgMapClose" type="button">Close map</button></div></div>
   <div class="rpgSheetWrap" id="rpgFishWrap"><div class="rpgSheet" id="rpgFish"></div></div>
 </div>
 <script>
@@ -23955,7 +23954,8 @@ function freshState(){
     destroyed:{},eliteDead:false,chestOpened:false,
     dungeonsCleared:{},dungeonChests:{},campsCleared:{},seenPlaces:{},
     chain:{idx:0,place:false,contract:null,contractsDone:0},
-    dungeon:null,dungeonDef:null,dungeonReturn:null,started:Date.now()
+    dungeon:null,dungeonDef:null,dungeonReturn:null,started:Date.now(),
+    waypoints:{},savePoint:null,eraSeen:{0:1},flightSuit:false
   };
 }
 function maxHp(){return 85+R.stats.VIT*5+(R.charm&&R.charm.stat==='VIT'?R.charm.val*5:0)+(R.cls==='warrior'?25:0)}
@@ -24770,6 +24770,748 @@ function factionTick(dt){
     }
   }
 }
+/* ================= ERA FLOW, TERRITORIES, WAYPOINTS =================
+   Owner: the world ages like water as you travel — stone/medieval core,
+   market towns with modern dress mixed in, iron-and-smoke industry, then
+   a neon cyber frontier. One continuous era value (0..1) from distance
+   out of Emberfall drives outfits, enemy cyberware, weapon/collectible
+   pools, fog tint, sentries and flying cars, so nothing ever snaps.
+   Ally territories are ~5 adult women : 1 man, spaced wide (crowding
+   scaled back everywhere); new ally AND enemy territories appear as
+   frontier chunks render. Revealing leisure dress (bikini / very short
+   shorts / shirtless) only ever spawns at beach, lake, grove, heat-work
+   and leisure camps — never castle, church or any formal ground, and
+   never on a child. Waypoints are save points + fast travel. */
+var ERA_NAMES=['Stone & Steel','Market Towns','Iron & Smoke','Neon Frontier','Cyber Deep'];
+function eraKAt(x,y){
+  var d=Math.hypot(x-505,y-1680);
+  var t=clamp((d-1150)/8300,0,1);
+  return t*t*(3-2*t); /* smoothstep: fluent like water */
+}
+function eraBand(k){return k<.16?0:k<.38?1:k<.62?2:k<.85?3:4}
+function eraNameAt(x,y){return ERA_NAMES[eraBand(eraKAt(x,y))]}
+function ensureEra(){
+  if(!R)return;
+  if(!R.waypoints||typeof R.waypoints!=='object')R.waypoints={};
+  if(R.savePoint===undefined)R.savePoint=null;
+  if(!R.eraSeen||typeof R.eraSeen!=='object')R.eraSeen={0:1};
+  if(!R.waypoints.village)R.waypoints.village={id:'village',name:'Emberfall Village',x:CAMPFIRE.x+60,y:CAMPFIRE.y+40};
+  if(!R.waypoints.castle)R.waypoints.castle={id:'castle',name:'Emberfall Castle',x:430,y:1245};
+}
+var ERA_FEMALE=['Aveline','Mirela','Sable','Odessa','Liora','Vesper','Calla','Runa','Isolde','Tamsin','Noor','Elowen','Priya','Sorrel','Vanya','Kestrel','Alma','Rhea','Ines','Maren'];
+var ERA_MALE=['Dain','Corv','Holt','Bramwell','Silas','Orin','Tomas','Rurik','Fenwick','Alder'];
+var ERA_SKINS=['#f0c8a0','#d9a06b','#b07a4a','#8a5a38','#5d3a22','#c08e64','#bb9878'];
+var ERA_HAIRS=['#1c1410','#4a2c17','#8a5a2a','#c9a24a','#b03a2a','#3a2a4a','#7a3a5a','#2a6a7a'];
+var ERA_CLOTH=['#c94f6d','#e07b39','#4a90c2','#5da244','#c9a227','#7b4bb5','#d8d2c2','#2e8a8a','#e85d8a','#f2e3c9'];
+function eraPick(arr,seed){return arr[Math.abs(Math.floor(seed*997))%arr.length]}
+/* outfit by place + era. ctx: beach|grove|town|formal|work|cyber|wild */
+function eraOutfit(sex,ctx,k,seed){
+  var r=hash2i(seed*13.7,seed*7.1);
+  if(ctx==='formal')return sex==='f'?(r<.5?'noble':'blouseDress'):(r<.6?'knight':'soldier');
+  if(ctx==='beach')return sex==='f'?(r<.55?'bikini':'shorts'):'shirtless';
+  if(ctx==='grove')return sex==='f'?(r<.6?'hippie':r<.8?'sundress':'shorts'):(r<.5?'hippieM':'shirtless');
+  if(ctx==='work')return sex==='f'?'blouseDress':'workM';
+  if(k>.62||ctx==='cyber')return sex==='f'?(r<.45?'cyber':r<.7?'cyberShorts':'skirtCrop'):(r<.7?'cyberM':'soldier');
+  if(k>.34||ctx==='town')return sex==='f'?(r<.34?'sundress':r<.58?'skirtCrop':r<.8?'blouseDress':'shorts'):(r<.5?'soldier':'townM');
+  return sex==='f'?(r<.45?'blouseDress':r<.7?'sundress':'hippie'):(r<.5?'soldier':'townM');
+}
+function eraPersona(id,name,sex,outfit,place,k){
+  if(typeof PERSONA==='undefined'||PERSONA[id])return;
+  var leisure=(outfit==='bikini'||outfit==='shorts'||outfit==='cyberShorts');
+  var cyber=k>.62;
+  var greet=leisure?[
+    'Well, hello, handsome. Come sit a while — the water is warm and I am in no hurry.',
+    'Mmm, a traveller. You look like trouble in the best way. Stay and talk to me.',
+    'Hey there. Long road behind you? Let me make the stop worth it.']:
+    cyber?[
+    'Hey. You made it out to the neon. Most folk turn back at the fog.',
+    'New face, old road. The town runs on cells and nerve out here — need either?']:
+    outfit==='knight'||outfit==='soldier'?[
+    'Stand easy, friend. This ground is held, and held properly.',
+    'Road is watched here. Speak plainly and you will be answered plainly.']:
+    outfit==='hippie'||outfit==='hippieM'?[
+    'Peace, traveller. Sit in the shade — the grove provides.',
+    'You carry the road on your shoulders. Put it down a minute.']:
+    ['Oh — hello. We do not get many visitors this far out. Stay a while.',
+     'Well met. The kettle is on, if the road has been long.'];
+  PERSONA[id]={w:sex==='f'?1:0,g:sex==='f'?2:1,
+    tick:cyber?'checks a glowing wrist-screen':leisure?'stretches in the sun':'watches the road',
+    greet:greet,
+    rumour:[cyber?'Sentries past the fog shoot first. Blasters and grenades in the shop, if you are heading deeper.':
+      'The farther you walk, the stranger the years get. Fog marks where one age pours into the next.'],
+    danger:cyber?'Cyber beasts out there — plated, wired, faster than they look. Grenades help. So does running.':
+      'Mind the wilds between territories. Waypoints are safety: find one, save, and the road home is a breath.',
+    work:'I keep this place standing — '+(place||'our little territory')+'. Talk, trade, rest. That is the job.',
+    place:(place||'Here')+'. '+(cyber?'Neon, cells, flying cars overhead — and still just folk underneath.':
+      'Five of us women to every man, by custom and by choice. Peaceful, mostly.'),
+    weather:'Weather rolls through the fog bands first. Watch them and you will never be surprised.',
+    lore:'They say the ages flow like a river — stone at the source, neon at the sea. You are walking downstream.',
+    voice:sex==='f'?(leisure?'soft':'warm'):'plain'};
+  if(typeof NPC_AI!=='undefined'&&!NPC_AI[id])
+    NPC_AI[id]={warm:leisure?2:1,gruff:0,humor:1,formal:outfit==='knight'||outfit==='noble'?2:0,
+      flirt:leisure?'teasing':outfit==='knight'||outfit==='noble'?'formal':sex==='f'?'playful':'dry',
+      age:'adult',job:'resident of '+(place||'the territory'),likes:{},dislikes:{},
+      interests:[cyber?'neon':'the road','visitors'],fav:'a slow evening',fear:'the fog',
+      dream:'a safe road home',jokes:['Why did the pawn cross the board? To get promoted.'],
+      boundary:['Easy, handsome. Talk first — I decide the rest.']};
+}
+function eraSpeak(text,per){
+  try{
+    if(!per||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
+    if(typeof voicesOn!=='undefined'&&!voicesOn)return;
+    if(typeof muted!=='undefined'&&muted)return;
+    var u=new SpeechSynthesisUtterance(String(text).replace(/<[^>]+>/g,'').slice(0,180));
+    var vs=speechSynthesis.getVoices()||[];
+    var wantF=per.w===1;
+    var v=vs.filter(function(x){return /female|zira|samantha|aria|jenny|google uk english female/i.test(x.name)})[0]||
+          vs.filter(function(x){return /en[-_]/i.test(x.lang)})[0];
+    if(wantF&&v)u.voice=v;
+    u.pitch=per.voice==='soft'?.82:wantF?1.05:.8;
+    u.rate=per.voice==='soft'?.88:.96;u.volume=.55;
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+  }catch(e){}
+}
+var eraTerritorySeq=0;
+function buildAllyTerritory(cx,cy,opts){
+  opts=opts||{};
+  var k=eraKAt(cx,cy),ctx=opts.ctx||(k>.62?'cyber':k>.34?'town':'wild');
+  var name=opts.name||(k>.62?'Neon Haven':k>.34?'Market Rest':'Wayfarer Rest');
+  var idBase=opts.id||('ally-'+Math.round(cx)+'-'+Math.round(cy));
+  if(NPCS.some(function(n){return n.id===idBase+'-0'}))return null;
+  var seedBase=hash2i(cx,cy)*1000;
+  /* ground dressing, era-flavoured, spaced wide */
+  var banner=addProp('banner',cx,cy-150,{hp:999,r:18,id:idBase+'-banner',solid:false});
+  banner.placeName=name;
+  banner.placeSub=(k>.62?'cyber ally town — friends, blasters, cells, save point':
+    ctx==='beach'?'lakeside leisure camp — save point':
+    ctx==='grove'?'hippie grove — save point':'ally territory — save point · fast travel');
+  if(opts.chunk)banner.ch=opts.chunk;
+  var fire=addProp(k>.62?'lantern':'efire',cx,cy+40,{hp:999,r:20,id:idBase+'-fire',solid:false});
+  if(opts.chunk)fire.ch=opts.chunk;
+  [[-260,-90],[260,-110],[-280,150],[280,140]].forEach(function(o,i){
+    var tp=addProp(k>.62?'crate':'tent',cx+o[0],cy+o[1],{hp:8,r:42,id:idBase+'-tent'+i});
+    if(opts.chunk)tp.ch=opts.chunk;});
+  if(k>.45){ /* neon pylons + a friendly sentry as the ages turn */
+    [[-190,-190],[190,-190]].forEach(function(o,i){
+      var np=addProp('neon',cx+o[0],cy+o[1],{hp:999,r:16,id:idBase+'-neon'+i,solid:false});
+      if(opts.chunk)np.ch=opts.chunk;
+      lights.push({x:cx+o[0],y:cy+o[1]-40,r:260,c:i?'255,90,200':'80,220,255',flick:1,ch:opts.chunk});});
+    var sn=addProp('sentry',cx+230,cy+210,{hp:10,r:26,id:idBase+'-sentry'});
+    sn.foe=false;if(opts.chunk)sn.ch=opts.chunk;
+  }
+  var wp=addProp('waypoint',cx,cy+150,{hp:999,r:26,id:'wp-'+idBase,solid:false});
+  wp.wpId=idBase;wp.wpName=name;if(opts.chunk)wp.ch=opts.chunk;
+  /* shop: era-matched stock, run by the first resident */
+  var shopId='era-'+idBase;
+  if(typeof SHOPS!=='undefined'&&!SHOPS[shopId]){
+    SHOPS[shopId]={owner:idBase+'-0',purse:9999,margin:1.15,stock:
+      k>.62?[{kind:'weapon',name:'Neon Blaster',dmg:10,price:640,rarity:'epic',cls:'gun',elem:'volt',rate:.09,dmgMul:.7},
+             {kind:'weapon',name:'Pulse Carbine',dmg:8,price:430,rarity:'rare',cls:'gun',elem:'volt',rate:.11,dmgMul:.66},
+             {kind:'item',id:'grenade',name:'Frag Grenade',price:45},
+             {kind:'item',id:'cell',name:'Power Cell',price:30},
+             {kind:'item',id:'circuit',name:'Circuit Board',price:55},
+             {kind:'potion',name:'Stim Potion',price:26}]:
+      k>.34?[{kind:'weapon',name:'Militia Rifle',dmg:6,price:260,rarity:'rare',cls:'gun'},
+             {kind:'item',id:'grenade',name:'Frag Grenade',price:60},
+             {kind:'item',id:'meal',name:'Field Meal',price:14},
+             {kind:'potion',name:'Healing Potion',price:20}]:
+            [{kind:'weapon',name:'Soldier Blade',dmg:4,price:110,rarity:'magic',cls:'sword'},
+             {kind:'item',id:'meal',name:'Field Meal',price:14},
+             {kind:'item',id:'honey',name:'Wild Honey',price:12},
+             {kind:'potion',name:'Healing Potion',price:18}],
+      buys:['pelt','timber','herb','ore','ruinsteel','flower','honey','meal','grenade','cell','circuit','scrap']};
+  }
+  /* residents: exactly 5 adult women : 1 man, ring-spaced ~230 apart */
+  var made=[];
+  for(var i=0;i<6;i++){
+    var sex=i<5?'f':'m';
+    var ang=i/6*Math.PI*2+.5;
+    var hx=cx+Math.cos(ang)*235,hy=cy+Math.sin(ang)*165+20;
+    var nm=sex==='f'?eraPick(ERA_FEMALE,seedBase+i*3.1):eraPick(ERA_MALE,seedBase+i*5.3);
+    var outfit=eraOutfit(sex,ctx,k,seedBase+i);
+    var nid=idBase+'-'+i;
+    var npc={id:nid,x:hx,y:hy,homeX:hx,homeY:hy,name:nm,
+      role:(i===0?(k>.62?'Cyber trader · ':'Trader · '):'')+name+(k>.62?' · cyber town':''),
+      shop:i===0?shopId:null,sex:sex,outfit:outfit,territory:idBase,place:name,
+      skin:eraPick(ERA_SKINS,seedBase+i*1.7),hair:eraPick(ERA_HAIRS,seedBase+i*2.3),
+      cloth:eraPick(ERA_CLOTH,seedBase+i*4.1),cloth2:eraPick(ERA_CLOTH,seedBase+i*6.7),
+      body:sex==='f'?.85+hash2i(seedBase,i)*.4:1+hash2i(i,seedBase)*.35,
+      ph:hash2i(i,cx)*6.28,ch:opts.chunk||null};
+    NPCS.push(npc);made.push(npc);
+    eraPersona(nid,nm,sex,outfit,name,k);
+  }
+  return {name:name,x:cx,y:cy,residents:made,waypoint:wp};
+}
+function buildEnemyTerritory(cx,cy,opts){
+  opts=opts||{};
+  var k=eraKAt(cx,cy);
+  var idBase=opts.id||('foe-'+Math.round(cx)+'-'+Math.round(cy));
+  if(props.some(function(p){return p.id===idBase+'-banner'}))return null;
+  var name=opts.name||(k>.62?'Cyber War-Camp':k>.34?'Iron War-Camp':'Raider Territory');
+  var banner=addProp('cbanner',cx,cy-140,{hp:999,r:18,id:idBase+'-banner',solid:false});
+  banner.placeName=name;
+  banner.placeSub=k>.62?'cyber enemy territory — sentries live':'enemy territory';
+  banner.enemyBanner=1;if(opts.chunk)banner.ch=opts.chunk;
+  [[-240,-80],[240,-90],[-250,140],[250,130]].forEach(function(o,i){
+    var tp=addProp(k>.62?'crate':'tent',cx+o[0],cy+o[1],{hp:8,r:42,id:idBase+'-tent'+i});
+    if(opts.chunk)tp.ch=opts.chunk;});
+  if(k>.4){
+    [[-200,190],[200,190]].forEach(function(o,i){
+      var sn=addProp('sentry',cx+o[0],cy+o[1],{hp:8,r:26,id:idBase+'-sentry'+i});
+      sn.foe=true;sn.cd=1+i;if(opts.chunk)sn.ch=opts.chunk;});
+    [[-170,-190],[170,-190]].forEach(function(o,i){
+      var np=addProp('neon',cx+o[0],cy+o[1],{hp:999,r:16,id:idBase+'-neon'+i,solid:false});
+      np.foe=true;if(opts.chunk)np.ch=opts.chunk;});
+  }
+  var pool=k>.62?['shieldpawn','spitter','pawn','bat']:k>.34?['pawn','shieldpawn','wolf','spitter']:['pawn','wolf','rat','pawn'];
+  var foes=[];
+  for(var i=0;i<4;i++){ /* fewer, spaced — no crowding */
+    var ang=i/4*Math.PI*2+.8;
+    var e=addExpEnemy(pool[i%pool.length],cx+Math.cos(ang)*190,cy+Math.sin(ang)*140,{pack:true});
+    if(e){e.campId=idBase;e.homeX=e.x;e.homeY=e.y;e.cyber=k;
+      var sc=1+k*.9;e.hp=e.maxHp=Math.round(e.hp*sc);e.dmg=Math.round(e.dmg*(1+k*.55));
+      e.xp=Math.round(e.xp*(1+k));if(opts.chunk)e.ch=opts.chunk;foes.push(e);}
+  }
+  return {name:name,x:cx,y:cy,foes:foes};
+}
+var eraPlacesBuilt=false;
+function buildEraPlaces(){
+  if(eraPlacesBuilt)return;eraPlacesBuilt=true;
+  /* handcrafted ally territories across the ages (5 women : 1 man each) */
+  buildAllyTerritory(1880,1960,{id:'lakebeach',name:'Mirror Lake Beach',ctx:'beach'});
+  buildAllyTerritory(1750,3150,{id:'hippiegrove',name:'The Free Grove',ctx:'grove'});
+  buildAllyTerritory(7650,2050,{id:'brickhaven-rest',name:'Brickhaven Rest',ctx:'town'});
+  buildAllyTerritory(7550,5850,{id:'neonhaven',name:'Neon Haven',ctx:'cyber'});
+  buildAllyTerritory(4500,2050,{id:'cinder-rest',name:'Cinderfall Rest',ctx:'town'});
+  /* Lanternwick topped up to 5 women : 1 man, spaced through town */
+  [['Sable',4050,5150,'sundress'],['Rhea',4380,5280,'blouseDress'],['Noor',4200,5520,'skirtCrop']]
+    .forEach(function(v,i){
+      var nid='lantern-'+i;
+      if(NPCS.some(function(n){return n.id===nid}))return;
+      NPCS.push({id:nid,x:v[1],y:v[2],homeX:v[1],homeY:v[2],name:v[0],
+        role:'Lanternwick resident',shop:null,sex:'f',outfit:v[3],territory:'lanternwick',
+        place:'Lanternwick',skin:ERA_SKINS[i+1],hair:ERA_HAIRS[i+2],
+        cloth:ERA_CLOTH[i*2],cloth2:ERA_CLOTH[i*2+3],body:.95+i*.12,ph:i*2.1});
+      eraPersona(nid,v[0],'f',v[3],'Lanternwick',eraKAt(v[1],v[2]));});
+  /* formal castle guard: broad armoured knights + a noble lady.
+     Formal ground — no leisure dress, ever. */
+  [['Ser Aldric',300,1010,'knight','m'],['Ser Bramwell',560,1010,'knight','m'],
+   ['Lady Isolde',430,960,'noble','f']].forEach(function(v,i){
+    var nid='castlefolk-'+i;
+    if(NPCS.some(function(n){return n.id===nid}))return;
+    NPCS.push({id:nid,x:v[1],y:v[2],homeX:v[1],homeY:v[2],name:v[0],
+      role:v[3]==='knight'?'Castle knight · sworn guard':'Noble of Emberfall Castle',
+      shop:null,sex:v[4],outfit:v[3],territory:'castle',place:'Emberfall Castle',
+      skin:'#d9a06b',hair:'#4a2c17',cloth:'#8a6d2f',cloth2:'#27436e',body:1.25,ph:i*1.9});
+    eraPersona(nid,v[0],v[4],v[3],'Emberfall Castle',0);});
+  /* waypoints at the great places */
+  [['wp-lanternwick','Lanternwick',4200,5450],['wp-cinderfall','Cinderfall',4500,1720],
+   ['wp-steppehaven','Steppehaven',3950,4170],['wp-brickhaven','Brickhaven',7650,1820]]
+   .forEach(function(w){
+     if(props.some(function(p){return p.id===w[0]}))return;
+     var p=addProp('waypoint',w[2],w[3],{hp:999,r:26,id:w[0],solid:false});
+     p.wpId=w[0].slice(3);p.wpName=w[1];});
+  /* the powered flight suit waits in the cyber town */
+  if(!props.some(function(p){return p.id==='flightsuit'})){
+    var fs=addProp('flightsuit',7550,5680,{hp:999,r:30,id:'flightsuit',solid:false});
+    fs.placeName='Powered Flight Suit';fs.placeSub='dash to fly — thrusters, armour, attitude';}
+}
+function discoverWaypoint(wpId,name,x,y,quiet){
+  ensureEra();if(!R)return false;
+  var isNew=!R.waypoints[wpId];
+  R.waypoints[wpId]={id:wpId,name:name,x:Math.round(x),y:Math.round(y)};
+  if(isNew&&!quiet)toast('Waypoint · '+name,'rare');
+  return isNew;
+}
+function openTravel(fromProp){
+  ensureEra();if(!R)return;
+  if(fromProp){
+    discoverWaypoint(fromProp.wpId,fromProp.wpName,fromProp.x,fromProp.y,true);
+    R.savePoint={id:fromProp.wpId,name:fromProp.wpName,x:Math.round(fromProp.x),y:Math.round(fromProp.y)};
+    R.hp=Math.min(maxHp(),R.hp+Math.round(maxHp()*.25));
+    sfx.pickup('rare');buzz(18);
+    toast('Saved · '+fromProp.wpName,'rare');
+    syncHud();saveGame(true);
+  }
+  var list=Object.keys(R.waypoints).map(function(k){return R.waypoints[k]})
+    .sort(function(a,b){return Math.hypot(a.x-R.px,a.y-R.py)-Math.hypot(b.x-R.px,b.y-R.py)});
+  var html='<h2>Waypoints</h2><div class="sub">SAVE POINTS · FAST TRAVEL · '+
+    eraNameAt(R.px,R.py).toUpperCase()+'</div>';
+  if(R.savePoint)html+='<p style="text-align:center;color:#9fe8a8">Respawn: <b>'+R.savePoint.name+'</b></p>';
+  list.forEach(function(w){
+    var d=Math.round(Math.hypot(w.x-R.px,w.y-R.py)/10);
+    html+='<div class="rpgItemRow"><div><b>'+w.name+'</b><br>'+
+      '<span style="color:#cbbd8f;font-size:12.5px">'+eraNameAt(w.x,w.y)+' · '+d+'m</span></div>'+
+      '<button class="rpgTradeBtn" data-travel="'+w.id+'" type="button">Travel</button></div>';});
+  html+='<button class="rpgBig" id="rpgTravelClose" type="button">Stay here</button>';
+  $('rpgDlg').innerHTML=html;
+  $('rpgDlgWrap').classList.add('open');
+  $('rpgDlg').querySelectorAll('[data-travel]').forEach(function(b){
+    b.onclick=function(){
+      var w=R.waypoints[b.getAttribute('data-travel')];if(!w)return;
+      $('rpgDlgWrap').classList.remove('open');
+      R.px=w.x;R.py=w.y+46;cam.x=R.px;cam.y=R.py;
+      if(P){P.vx=0;P.vy=0;P.godT=Math.max(P.godT||0,3)}
+      burst(R.px,R.py-30,26,['#9fd8ff','#ffd76a','#fff3c4'],240,.6,4,-60);
+      sfx.pickup('epic');buzz(24);
+      toast(w.name+' · '+eraNameAt(w.x,w.y),'rare');
+      syncHud();saveGame(true);
+    };});
+  $('rpgTravelClose').onclick=function(){$('rpgDlgWrap').classList.remove('open')};
+}
+function throwGrenade(){
+  if(!R||dungeon&&false)return;
+  if(typeof bagQty!=='function'||bagQty('grenade')<=0){toast('No grenades — cyber shops stock them','bad');return}
+  bagTake('grenade',1);
+  var tx=R.px+Math.cos(R.face)*230,ty=R.py+Math.sin(R.face)*230;
+  burst(tx,ty-20,46,['#ffb36b','#ff7a2a','#5a5e62','#fff3c4'],380,.7,5,-80);
+  shake=Math.max(shake,7);buzz(45);sfx.slam&&sfx.slam();
+  enemies.forEach(function(e){
+    if(e.dead)return;
+    var d=Math.hypot(e.x-tx,e.y-ty);
+    if(d<185+e.r)damageEnemy(e,atkDmg()*2.6*(1-d/260),d<80,false);});
+  props.forEach(function(p){
+    if(!p.dead&&p.hp<=900&&Math.hypot(p.x-tx,p.y-ty)<150)damageProp(p);});
+  syncHud();saveGame(true);
+}
+var eraCars=[];
+function eraTick(dt){
+  if(!R||dungeon)return;
+  ensureEra();
+  var k=eraKAt(R.px,R.py),band=eraBand(k);
+  if(!R.eraSeen[band]){R.eraSeen[band]=1;
+    toast(ERA_NAMES[band]+' — the ages flow on','epic');saveGame(true);}
+  /* waypoint proximity unlocks quietly (no popup menu) */
+  for(var i=0;i<props.length;i++){var p=props[i];
+    if(p.dead)continue;
+    if(p.kind==='waypoint'&&dist2(R.px,R.py,p.x,p.y)<150*150)
+      discoverWaypoint(p.wpId,p.wpName,p.x,p.y,false);
+    if(p.kind==='sentry'&&p.foe){
+      p.cd=(p.cd||1)-dt;
+      var d2=dist2(R.px,R.py,p.x,p.y);
+      p.face=Math.atan2(R.py-p.y,R.px-p.x);
+      if(p.cd<=0&&d2<470*470&&d2>90*90&&P.dead<=0&&!(P.godT>0)){
+        p.cd=1.7;
+        var a=p.face+(Math.random()-.5)*.09;
+        eShots.push({x:p.x+Math.cos(a)*24,y:p.y-46+Math.sin(a)*24,
+          vx:Math.cos(a)*560,vy:Math.sin(a)*560,dmg:9+k*10,t:0,life:1.1});
+        burst(p.x+Math.cos(a)*26,p.y-46,5,['#7df9ff','#ff5ac8'],180,.2,3,0);
+        if(sfx.dart)sfx.dart();
+      }
+    }
+  }
+  /* flying cars drift the cyber sky, capped for perf */
+  if(k>.55&&eraCars.length<5&&Math.random()<dt*.25)
+    eraCars.push({x:R.px+(Math.random()<.5?-1500:1500),y:R.py-500+Math.random()*700,
+      vx:(Math.random()<.5?-1:1)*(260+Math.random()*220),hue:Math.random()<.5?'#7df9ff':'#ff5ac8'});
+  for(var ci=eraCars.length-1;ci>=0;ci--){var car=eraCars[ci];car.x+=car.vx*dt;
+    if(Math.abs(car.x-R.px)>1900)eraCars.splice(ci,1);}
+}
+function drawEraProp(p){
+  var x=w2sX(p.x),y=w2sY(p.y),s=cam.scale,k=eraKAt(p.x,p.y);
+  shadow(x,y+8*s,30*s,9*s);
+  if(p.kind==='waypoint'){
+    var known=R&&R.waypoints&&R.waypoints[p.wpId];
+    var pulse=.75+Math.sin(time*3+p.x*.01)*.25;
+    ctx.fillStyle='rgba(20,26,38,.9)';
+    ctx.beginPath();ctx.ellipse(x,y,34*s,13*s,0,0,6.29);ctx.fill();
+    ctx.strokeStyle=known?'rgba(125,249,255,.9)':'rgba(255,215,106,.8)';
+    ctx.lineWidth=2.4*s;ctx.stroke();
+    ctx.fillStyle=k>.5?'#2a3550':'#4a4438';
+    ctx.fillRect(x-7*s,y-78*s,14*s,78*s);
+    ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(x-7*s,y-78*s,4*s,78*s);
+    ctx.save();ctx.translate(x,y-96*s+Math.sin(time*2.2+p.y*.01)*4*s);ctx.rotate(time*.8);
+    ctx.fillStyle=known?'#7df9ff':'#ffd76a';
+    ctx.globalAlpha=.65+.35*pulse;
+    ctx.beginPath();ctx.moveTo(0,-17*s);ctx.lineTo(11*s,0);ctx.lineTo(0,17*s);ctx.lineTo(-11*s,0);
+    ctx.closePath();ctx.fill();ctx.restore();ctx.globalAlpha=1;
+    ctx.font='800 '+Math.max(11,12*s)+'px Manrope,sans-serif';ctx.textAlign='center';
+    ctx.strokeStyle='rgba(0,0,0,.88)';ctx.lineWidth=4;
+    var lab='◆ '+(p.wpName||'Waypoint');
+    ctx.strokeText(lab,x,y-122*s);ctx.fillStyle=known?'#bffcff':'#ffe9a8';ctx.fillText(lab,x,y-122*s);
+  }else if(p.kind==='sentry'){
+    ctx.fillStyle='#2c313a';ctx.fillRect(x-16*s,y-34*s,32*s,34*s);
+    ctx.fillStyle='#454c58';ctx.fillRect(x-16*s,y-34*s,10*s,34*s);
+    ctx.fillStyle=p.foe?'#ff5a5a':'#7df9ff';
+    ctx.beginPath();ctx.arc(x,y-44*s,13*s,0,6.29);ctx.fill();
+    ctx.fillStyle='#14181f';ctx.beginPath();ctx.arc(x,y-44*s,8*s,0,6.29);ctx.fill();
+    var fa=p.face||0;
+    ctx.strokeStyle='#20242c';ctx.lineWidth=7*s;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(x,y-44*s);
+    ctx.lineTo(x+Math.cos(fa)*34*s,y-44*s+Math.sin(fa)*20*s);ctx.stroke();
+    ctx.fillStyle=p.foe?'#ff8a8a':'#bffcff';
+    ctx.beginPath();ctx.arc(x+Math.cos(fa)*7*s,y-46*s,3.4*s,0,6.29);ctx.fill();
+    if(p.hp<p.maxHp){ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x-24*s,y-68*s,48*s,6*s);
+      ctx.fillStyle='#7df9ff';ctx.fillRect(x-23*s,y-67*s,46*s*clamp(p.hp/p.maxHp,0,1),4*s);}
+  }else if(p.kind==='neon'){
+    var col=p.foe?'#ff5ac8':'#7df9ff';
+    ctx.fillStyle='#1c2230';ctx.fillRect(x-5*s,y-118*s,10*s,118*s);
+    ctx.strokeStyle=col;ctx.lineWidth=3*s;ctx.globalAlpha=.65+Math.sin(time*4+p.x)*.25;
+    ctx.beginPath();ctx.moveTo(x,y-118*s);ctx.lineTo(x,y-8*s);ctx.stroke();
+    ctx.beginPath();ctx.arc(x,y-128*s,10*s,0,6.29);ctx.stroke();ctx.globalAlpha=1;
+  }else if(p.kind==='flightsuit'){
+    if(R&&R.flightSuit)return;
+    var bob2=Math.sin(time*2.4)*5*s;
+    ctx.fillStyle='rgba(125,249,255,.16)';
+    ctx.beginPath();ctx.ellipse(x,y-44*s+bob2,44*s,54*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='#8a2a2a';ctx.beginPath();ctx.ellipse(x,y-44*s+bob2,17*s,27*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='#c9a227';ctx.beginPath();ctx.ellipse(x,y-50*s+bob2,11*s,16*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='#7df9ff';ctx.beginPath();ctx.arc(x,y-50*s+bob2,6*s,0,6.29);ctx.fill();
+    ctx.fillStyle='#5a1a1a';
+    ctx.beginPath();ctx.ellipse(x-22*s,y-58*s+bob2,8*s,15*s,.5,0,6.29);ctx.fill();
+    ctx.beginPath();ctx.ellipse(x+22*s,y-58*s+bob2,8*s,15*s,-.5,0,6.29);ctx.fill();
+    ctx.fillStyle='#2c313a';ctx.beginPath();ctx.arc(x,y-80*s+bob2,11*s,0,6.29);ctx.fill();
+    ctx.fillStyle='#7df9ff';ctx.fillRect(x-8*s,y-83*s+bob2,16*s,4*s);
+    ctx.font='800 '+Math.max(11,12*s)+'px Manrope,sans-serif';ctx.textAlign='center';
+    ctx.strokeStyle='rgba(0,0,0,.88)';ctx.lineWidth=4;
+    ctx.strokeText('POWERED FLIGHT SUIT',x,y-104*s+bob2);
+    ctx.fillStyle='#ffe9a8';ctx.fillText('POWERED FLIGHT SUIT',x,y-104*s+bob2);
+  }
+}
+function drawEraOverlay(){
+  if(!R||dungeon)return;
+  var k=eraKAt(R.px,R.py),s=cam.scale;
+  /* neon ground grid pours in with the cyber ages */
+  if(k>.3&&autoDegrade<2){
+    ctx.save();ctx.globalAlpha=(k-.3)*.34;
+    ctx.strokeStyle='#2ad4ee';ctx.lineWidth=Math.max(1,1.6*s);
+    var step=240,vx=cam.x-VW/s/2-240,vy=cam.y-VH/s/2-240;
+    var vx2=cam.x+VW/s/2+240,vy2=cam.y+VH/s/2+240;
+    ctx.beginPath();
+    for(var gx=Math.floor(vx/step)*step;gx<vx2;gx+=step){
+      ctx.moveTo(w2sX(gx),w2sY(vy));ctx.lineTo(w2sX(gx),w2sY(vy2));}
+    for(var gy=Math.floor(vy/step)*step;gy<vy2;gy+=step){
+      ctx.moveTo(w2sX(vx),w2sY(gy));ctx.lineTo(w2sX(vx2),w2sY(gy));}
+    ctx.stroke();ctx.restore();
+  }
+  /* flying cars */
+  eraCars.forEach(function(car){
+    var x=w2sX(car.x),y=w2sY(car.y)-190*s,dir=car.vx>0?1:-1;
+    ctx.save();ctx.translate(x,y);ctx.scale(dir*s,s);
+    ctx.fillStyle='rgba(16,22,34,.92)';
+    ctx.beginPath();ctx.ellipse(0,0,46,13,0,0,6.29);ctx.fill();
+    ctx.beginPath();ctx.ellipse(4,-10,24,10,0,Math.PI,0);ctx.fill();
+    ctx.fillStyle=car.hue;ctx.globalAlpha=.9;
+    ctx.fillRect(-44,4,88,3.4);
+    ctx.beginPath();ctx.arc(40,-2,4,0,6.29);ctx.fill();
+    ctx.globalAlpha=.35;ctx.fillRect(-86,5,40,2.4);ctx.restore();ctx.globalAlpha=1;
+  });
+  /* heavy seam fog: banks hug region/chunk/era seams to patch meshing,
+     thinning near the player and never over a live telegraph or door */
+  if(fogSprite&&quality!=='low'&&autoDegrade<2){
+    var seamsX=[2800,5600],seamsY=[2100,4400];
+    var pts=[];
+    seamsX.forEach(function(sx){if(Math.abs(R.px-sx)<760)
+      for(var yy=Math.floor((R.py-700)/340)*340;yy<R.py+760;yy+=340)
+        pts.push([sx+borderWobble(yy,1.7),yy]);});
+    seamsY.forEach(function(sy){if(Math.abs(R.py-sy)<760)
+      for(var xx=Math.floor((R.px-700)/340)*340;xx<R.px+760;xx+=340)
+        pts.push([xx,sy+borderWobble(xx,4.2)]);});
+    if(!inKnown(R.px,R.py)){ /* chunk seams in the frontier */
+      var pcx=Math.floor(R.px/CHUNK)*CHUNK,pcy=Math.floor(R.py/CHUNK)*CHUNK;
+      [pcx,pcx+CHUNK].forEach(function(sx){
+        for(var yy2=R.py-520;yy2<R.py+560;yy2+=340)pts.push([sx,yy2]);});
+      [pcy,pcy+CHUNK].forEach(function(sy){
+        for(var xx2=R.px-520;xx2<R.px+560;xx2+=340)pts.push([xx2,sy]);});
+    }
+    ctx.save();
+    pts.slice(0,26).forEach(function(pt,i){
+      var d=Math.hypot(pt[0]-R.px,pt[1]-R.py);
+      if(d<300)return; /* clarity bubble: gameplay stays readable */
+      var danger=enemies.some(function(e){return !e.dead&&e.tele>0&&
+        dist2(e.x,e.y,pt[0],pt[1])<260*260});
+      if(danger)return;
+      var doorNear=props.some(function(p){return (p.kind==='doorleaf'||p.kind==='regiongate')&&
+        dist2(p.x,p.y,pt[0],pt[1])<240*240});
+      if(doorNear)return;
+      var drift=Math.sin(time*.07+i*1.7)*36;
+      var size=(620+hash2i(pt[0],pt[1])*360)*s;
+      ctx.globalAlpha=clamp((d-300)/420,0,1)*.5;
+      ctx.drawImage(fogSprite,w2sX(pt[0]+drift)-size/2,w2sY(pt[1])-size/4,size,size/2);
+    });
+    ctx.restore();ctx.globalAlpha=1;
+  }
+  /* flight-suit thrusters */
+  if(R.flightSuit&&P&&P.dashT>0){
+    var px=w2sX(R.px),py=w2sY(R.py);
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    [-12,12].forEach(function(off){
+      var g=ctx.createRadialGradient(px+off*s,py+6*s,2,px+off*s,py+26*s,42*s);
+      g.addColorStop(0,'rgba(190,250,255,.95)');
+      g.addColorStop(.4,'rgba(80,200,255,.55)');
+      g.addColorStop(1,'rgba(80,200,255,0)');
+      ctx.fillStyle=g;ctx.beginPath();
+      ctx.ellipse(px+off*s,py+22*s,13*s,30*s,0,0,6.29);ctx.fill();});
+    ctx.restore();
+  }
+}
+function drawCyberEnemy(e,x,y,s){
+  var k=(e.cyber!==undefined?e.cyber:eraKAt(e.x,e.y));
+  if(k<.3||e.boss&&k<.55)return;
+  ctx.save();ctx.globalAlpha=clamp((k-.3)*1.6,0,.92);
+  var r=(e.r||24)*s;
+  ctx.strokeStyle='#7df9ff';ctx.lineWidth=Math.max(1.4,2.2*s);
+  ctx.beginPath();ctx.arc(x,y-34*s,r*.72,Math.PI*1.05,Math.PI*1.95);ctx.stroke();
+  ctx.strokeStyle='#ff5ac8';
+  ctx.beginPath();ctx.moveTo(x-r*.6,y-18*s);ctx.lineTo(x+r*.6,y-18*s);ctx.stroke();
+  ctx.fillStyle='#7df9ff';
+  ctx.beginPath();ctx.arc(x-r*.34,y-40*s,3*s,0,6.29);ctx.fill();
+  ctx.beginPath();ctx.arc(x+r*.34,y-40*s,3*s,0,6.29);ctx.fill();
+  ctx.strokeStyle='rgba(125,249,255,.8)';ctx.lineWidth=Math.max(1,1.6*s);
+  ctx.beginPath();
+  ctx.moveTo(x-r*.5,y-30*s);ctx.lineTo(x-r*.85,y-6*s);
+  ctx.moveTo(x+r*.5,y-30*s);ctx.lineTo(x+r*.85,y-6*s);ctx.stroke();
+  if(k>.65){ctx.fillStyle='rgba(255,90,200,.9)';
+    ctx.beginPath();ctx.arc(x,y-58*s,3.6*s,0,6.29);ctx.fill();}
+  ctx.restore();ctx.globalAlpha=1;
+}
+/* ---- era people: real body shapes + costumes ---- */
+function drawEraPerson(x,y,s,o){
+  var sex=o.sex||'f',body=o.body||1,outfit=o.outfit||'sundress';
+  var skin=o.skin||'#ad7d58',hair=o.hair||'#4a2c17';
+  var cloth=o.cloth||o.robe||'#c94f6d',cloth2=o.cloth2||'#2e4a6a';
+  var sway=Math.sin(time*1.15+(o.ph||0))*1.6*s;
+  x+=sway;
+  var bob=o.moving?Math.abs(Math.sin(o.walkPh||0))*2.6*s:Math.sin(time*2+(o.ph||0))*1.2*s;
+  var upright=(outfit==='knight'||outfit==='soldier'||outfit==='noble')?.4:1;
+  shadow(x-sway,y+8*s,20*s*body,7*s);
+  var hipW=(sex==='f'?13.5:11)*body,waistW=(sex==='f'?7.6:10.5)*body;
+  var shW=(sex==='f'?10.5:15.5)*body;
+  if(outfit==='knight'||outfit==='soldier')shW*=1.22;
+  var armSw=o.moving?Math.sin(o.walkPh||0)*5*s:Math.sin(time*1.7+(o.ph||0))*2.4*s*upright;
+  var legSwing=o.moving?Math.sin(o.walkPh||0)*6*s:0;
+  var longHair=sex==='f'&&outfit!=='knight';
+  /* long hair falls behind the body */
+  if(longHair){
+    ctx.fillStyle=hair;
+    ctx.beginPath();
+    ctx.moveTo(x-9*s,y-64*s+bob);
+    ctx.quadraticCurveTo(x-15*s,y-34*s+bob,x-11*s+sway*.6,y-(outfit==='hippie'?8:16)*s+bob);
+    ctx.quadraticCurveTo(x,y-10*s+bob,x+11*s+sway*.6,y-(outfit==='hippie'?8:16)*s+bob);
+    ctx.quadraticCurveTo(x+15*s,y-34*s+bob,x+9*s,y-64*s+bob);
+    ctx.closePath();ctx.fill();
+  }
+  var bareLegs=['bikini','shorts','cyberShorts','skirtCrop','sundress','shirtless','hippie'].indexOf(outfit)>=0;
+  var longSkirt=['noble','blouseDress'].indexOf(outfit)>=0;
+  /* legs */
+  if(!longSkirt){
+    ctx.strokeStyle=bareLegs?skin:(outfit==='hippie'||outfit==='hippieM'?cloth2:outfit==='cyber'||outfit==='cyberM'?'#1c2230':'#3a342c');
+    ctx.lineWidth=(sex==='f'?5.6:6.4)*s;ctx.lineCap='round';
+    var legTopY=y-(bareLegs?20:24)*s+bob;
+    ctx.beginPath();
+    ctx.moveTo(x-hipW*.55*s,legTopY);ctx.lineTo(x-hipW*.6*s+legSwing,y-2*s);
+    ctx.moveTo(x+hipW*.55*s,legTopY);ctx.lineTo(x+hipW*.6*s-legSwing,y-2*s);
+    ctx.stroke();
+    ctx.fillStyle='#2c2118';
+    ctx.beginPath();ctx.ellipse(x-hipW*.6*s+legSwing+2*s,y-1*s,5*s,2.6*s,0,0,6.29);ctx.fill();
+    ctx.beginPath();ctx.ellipse(x+hipW*.6*s-legSwing+2*s,y-1*s,5*s,2.6*s,0,0,6.29);ctx.fill();
+    if(outfit==='hippie'||outfit==='hippieM'){ /* bell bottoms */
+      ctx.fillStyle=cloth2;
+      ctx.beginPath();ctx.moveTo(x-hipW*.6*s+legSwing-6*s,y-14*s);
+      ctx.lineTo(x-hipW*.6*s+legSwing+6*s,y-14*s);ctx.lineTo(x-hipW*.6*s+legSwing+8*s,y-1*s);
+      ctx.lineTo(x-hipW*.6*s+legSwing-8*s,y-1*s);ctx.closePath();ctx.fill();
+      ctx.beginPath();ctx.moveTo(x+hipW*.6*s-legSwing-6*s,y-14*s);
+      ctx.lineTo(x+hipW*.6*s-legSwing+6*s,y-14*s);ctx.lineTo(x+hipW*.6*s-legSwing+8*s,y-1*s);
+      ctx.lineTo(x+hipW*.6*s-legSwing-8*s,y-1*s);ctx.closePath();ctx.fill();
+    }
+  }
+  /* hips / skirt / shorts */
+  if(longSkirt||outfit==='sundress'||outfit==='skirtCrop'||outfit==='hippie'){
+    var hemY=y-(longSkirt?2:outfit==='sundress'?14:16)*s+bob;
+    var hemW=(longSkirt?19:outfit==='sundress'?17:15)*body*s;
+    ctx.fillStyle=outfit==='hippie'?cloth2:cloth;
+    ctx.beginPath();
+    ctx.moveTo(x-waistW*s,y-34*s+bob);
+    ctx.quadraticCurveTo(x-hemW,hemY-12*s,x-hemW,hemY);
+    ctx.quadraticCurveTo(x,hemY+5*s,x+hemW,hemY);
+    ctx.quadraticCurveTo(x+hemW,hemY-12*s,x+waistW*s,y-34*s+bob);
+    ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1.2*s;
+    [-.6,-.25,.15,.55].forEach(function(f){
+      ctx.beginPath();ctx.moveTo(x+waistW*f*s,y-33*s+bob);
+      ctx.quadraticCurveTo(x+hemW*f*1.1,hemY-10*s,x+hemW*f,hemY-1*s);ctx.stroke();});
+  }else if(outfit==='bikini'||outfit==='shorts'||outfit==='cyberShorts'||outfit==='shirtless'){
+    /* very short shorts / bikini bottom over wide hips */
+    ctx.fillStyle=outfit==='bikini'?cloth:outfit==='cyberShorts'?'#1c2230':cloth2;
+    ctx.beginPath();
+    ctx.moveTo(x-hipW*s,y-27*s+bob);
+    ctx.quadraticCurveTo(x,y-21*s+bob,x+hipW*s,y-27*s+bob);
+    ctx.lineTo(x+hipW*.92*s,y-16*s+bob);
+    ctx.quadraticCurveTo(x,y-20*s+bob,x-hipW*.92*s,y-16*s+bob);
+    ctx.closePath();ctx.fill();
+    if(outfit==='cyberShorts'){ctx.strokeStyle='#7df9ff';ctx.lineWidth=1.8*s;
+      ctx.beginPath();ctx.moveTo(x-hipW*s,y-17*s+bob);ctx.lineTo(x+hipW*s,y-17*s+bob);ctx.stroke();}
+  }else{
+    ctx.fillStyle=outfit==='knight'?'#5a6068':cloth2;
+    ctx.beginPath();ctx.ellipse(x,y-24*s+bob,hipW*s,10*s,0,0,6.29);ctx.fill();
+  }
+  /* torso */
+  var chestY=y-46*s+bob,waistY=y-33*s+bob;
+  if(outfit==='shirtless'||outfit==='workM'){
+    /* bare muscular torso: broad chest, defined waist */
+    ctx.fillStyle=skin;
+    ctx.beginPath();
+    ctx.moveTo(x-shW*s,chestY+4*s);
+    ctx.quadraticCurveTo(x,chestY-4*s,x+shW*s,chestY+4*s);
+    ctx.lineTo(x+waistW*s,waistY);ctx.lineTo(x-waistW*s,waistY);
+    ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(90,58,36,.55)';ctx.lineWidth=1.3*s;
+    ctx.beginPath();ctx.moveTo(x,chestY+6*s);ctx.lineTo(x,waistY-2*s);
+    ctx.moveTo(x-shW*.55*s,chestY+13*s);ctx.quadraticCurveTo(x,chestY+17*s,x+shW*.55*s,chestY+13*s);
+    ctx.stroke();
+    if(outfit==='workM'){ctx.fillStyle=o.apron||'#5a4030';
+      ctx.beginPath();ctx.ellipse(x,y-26*s+bob,10*s,14*s,0,0,6.29);ctx.fill();}
+  }else if(outfit==='bikini'||outfit==='shorts'||outfit==='cyberShorts'||outfit==='skirtCrop'){
+    /* slim waist, fuller chest, bare midriff (adult leisure only) */
+    ctx.fillStyle=skin;
+    ctx.beginPath();
+    ctx.moveTo(x-shW*s,chestY+4*s);
+    ctx.quadraticCurveTo(x,chestY-3*s,x+shW*s,chestY+4*s);
+    ctx.quadraticCurveTo(x+waistW*s,chestY+14*s,x+waistW*s,waistY+3*s);
+    ctx.lineTo(x-waistW*s,waistY+3*s);
+    ctx.quadraticCurveTo(x-waistW*s,chestY+14*s,x-shW*s,chestY+4*s);
+    ctx.closePath();ctx.fill();
+    ctx.fillStyle=outfit==='cyberShorts'?'#141a26':cloth;
+    var cupR=5.6*body*s;
+    ctx.beginPath();ctx.ellipse(x-5.4*s,chestY+9*s,cupR,cupR*.82,-.2,0,6.29);ctx.fill();
+    ctx.beginPath();ctx.ellipse(x+5.4*s,chestY+9*s,cupR,cupR*.82,.2,0,6.29);ctx.fill();
+    if(outfit==='skirtCrop'||outfit==='shorts')
+      ctx.fillRect(x-shW*.92*s,chestY+3*s,shW*1.84*s,9*s);
+    if(outfit==='cyberShorts'){ctx.strokeStyle='#ff5ac8';ctx.lineWidth=1.8*s;
+      ctx.beginPath();ctx.moveTo(x-shW*s,chestY+14*s);ctx.lineTo(x+shW*s,chestY+14*s);ctx.stroke();}
+  }else{
+    var torsoCol=outfit==='knight'?'#7d848e':outfit==='soldier'?'#3e4a3a':
+      outfit==='cyber'||outfit==='cyberM'?'#1c2230':outfit==='hippie'||outfit==='hippieM'?cloth:cloth;
+    ctx.fillStyle=torsoCol;
+    ctx.beginPath();
+    ctx.moveTo(x-shW*s,chestY+3*s);
+    ctx.quadraticCurveTo(x,chestY-5*s,x+shW*s,chestY+3*s);
+    ctx.quadraticCurveTo(x+waistW*1.15*s,chestY+15*s,x+waistW*s,waistY+4*s);
+    ctx.lineTo(x-waistW*s,waistY+4*s);
+    ctx.quadraticCurveTo(x-waistW*1.15*s,chestY+15*s,x-shW*s,chestY+3*s);
+    ctx.closePath();ctx.fill();
+    if(sex==='f'&&outfit!=='knight'){ /* chest shaping under cloth */
+      ctx.fillStyle='rgba(255,255,255,.13)';
+      ctx.beginPath();ctx.ellipse(x-5*s,chestY+10*s,5*s,4*s,-.2,0,6.29);ctx.fill();
+      ctx.beginPath();ctx.ellipse(x+5*s,chestY+10*s,5*s,4*s,.2,0,6.29);ctx.fill();}
+    if(outfit==='knight'){ /* noble plate: ridge, trim, tabard, pauldrons */
+      ctx.fillStyle='rgba(238,243,247,.5)';
+      ctx.beginPath();ctx.ellipse(x-shW*.4*s,chestY+10*s,4*s,10*s,-.3,0,6.29);ctx.fill();
+      ctx.strokeStyle='#c9a227';ctx.lineWidth=1.8*s;
+      ctx.beginPath();ctx.moveTo(x,chestY);ctx.lineTo(x,waistY+4*s);ctx.stroke();
+      ctx.fillStyle=cloth2;ctx.fillRect(x-4.5*s,chestY+8*s,9*s,22*s);
+      ctx.fillStyle='#ffd76a';ctx.font='900 '+Math.round(11*s)+'px Georgia,serif';
+      ctx.textAlign='center';ctx.fillText('♜',x,chestY+20*s);
+      ctx.fillStyle='#9aa2ac';
+      ctx.beginPath();ctx.ellipse(x-shW*s,chestY+4*s,7*s,6*s,0,0,6.29);ctx.fill();
+      ctx.beginPath();ctx.ellipse(x+shW*s,chestY+4*s,7*s,6*s,0,0,6.29);ctx.fill();
+    }
+    if(outfit==='soldier'){ctx.fillStyle='#2c3628';ctx.fillRect(x-shW*s,chestY+12*s,shW*2*s,4*s);
+      ctx.strokeStyle='#1c211a';ctx.lineWidth=3*s;
+      ctx.beginPath();ctx.moveTo(x-shW*.7*s,chestY+2*s);ctx.lineTo(x+shW*.7*s,waistY+2*s);ctx.stroke();
+      ctx.fillStyle='#c9a227';ctx.fillRect(x-2*s,chestY+12*s,4*s,4*s);}
+    if(outfit==='cyber'||outfit==='cyberM'){
+      ctx.strokeStyle='#7df9ff';ctx.lineWidth=2*s;
+      ctx.beginPath();ctx.moveTo(x-shW*.8*s,chestY+12*s);ctx.lineTo(x+shW*.8*s,chestY+12*s);ctx.stroke();
+      ctx.strokeStyle='#ff5ac8';
+      ctx.beginPath();ctx.moveTo(x,waistY);ctx.lineTo(x,chestY+4*s);ctx.stroke();}
+    if(outfit==='hippie'||outfit==='hippieM'){ /* tie-dye swirls */
+      ['#e85d8a','#e07b39','#5da244','#4a90c2'].forEach(function(c,i){
+        ctx.strokeStyle=c;ctx.lineWidth=2.2*s;ctx.globalAlpha=.75;
+        ctx.beginPath();ctx.arc(x,chestY+12*s,(3+i*3)*s,i,i+4.2);ctx.stroke();});
+      ctx.globalAlpha=1;}
+    if(outfit==='blouseDress'||outfit==='noble'){ /* old-style blouse + lace */
+      ctx.fillStyle='rgba(248,240,220,.85)';
+      ctx.beginPath();ctx.ellipse(x,chestY+6*s,6*s,5*s,0,0,6.29);ctx.fill();
+      ctx.strokeStyle='rgba(248,240,220,.7)';ctx.lineWidth=1.4*s;
+      ctx.beginPath();ctx.moveTo(x-waistW*s,waistY+2*s);ctx.lineTo(x+waistW*s,waistY+2*s);ctx.stroke();}
+  }
+  /* arms */
+  var bareArms=['bikini','shorts','cyberShorts','skirtCrop','sundress','shirtless','hippie','hippieM'].indexOf(outfit)>=0;
+  ctx.strokeStyle=bareArms?skin:outfit==='knight'?'#7d848e':cloth;
+  ctx.lineWidth=(sex==='f'?4.6:6)*s;ctx.lineCap='round';
+  ctx.beginPath();
+  ctx.moveTo(x-shW*s,chestY+5*s);ctx.lineTo(x-(shW+3)*s+armSw,y-22*s+bob);
+  ctx.moveTo(x+shW*s,chestY+5*s);ctx.lineTo(x+(shW+3)*s-armSw,y-22*s+bob);
+  ctx.stroke();
+  ctx.fillStyle=skin;
+  ctx.beginPath();ctx.arc(x-(shW+3)*s+armSw,y-20*s+bob,2.7*s,0,6.29);ctx.fill();
+  ctx.beginPath();ctx.arc(x+(shW+3)*s-armSw,y-20*s+bob,2.7*s,0,6.29);ctx.fill();
+  /* head + hair */
+  ctx.fillStyle=skin;
+  ctx.beginPath();ctx.ellipse(x,y-56*s+bob,7.4*s,9.4*s,0,0,6.29);ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,.18)';
+  ctx.beginPath();ctx.ellipse(x+3.2*s,y-54*s+bob,4*s,7*s,0,0,6.29);ctx.fill();
+  ctx.fillStyle='#241a12';
+  ctx.fillRect(x-4.4*s,y-56.6*s+bob,2.4*s,1.4*s);
+  ctx.fillRect(x+2*s,y-56.6*s+bob,2.4*s,1.4*s);
+  ctx.strokeStyle=sex==='f'?'rgba(160,60,70,.85)':'rgba(120,66,50,.8)';
+  ctx.lineWidth=1.3*s;
+  ctx.beginPath();ctx.moveTo(x-1.9*s,y-48.8*s+bob);ctx.lineTo(x+1.9*s,y-48.8*s+bob);ctx.stroke();
+  if(o.beard){ctx.fillStyle=o.beard;
+    ctx.beginPath();ctx.ellipse(x,y-47*s+bob,6.6*s,7*s,0,0,Math.PI);ctx.fill();}
+  if(outfit==='knight'){ /* helm + plume, upright and noble */
+    ctx.fillStyle='#8a929c';
+    ctx.beginPath();ctx.ellipse(x,y-60*s+bob,8.6*s,8*s,0,Math.PI,0);ctx.fill();
+    ctx.fillRect(x-8.6*s,y-60*s+bob,17.2*s,3*s);
+    ctx.fillStyle=cloth2;
+    ctx.beginPath();ctx.ellipse(x,y-72*s+bob,3.4*s,8*s,.35,0,6.29);ctx.fill();
+  }else if(outfit==='soldier'||outfit==='cyberM'){
+    ctx.fillStyle=outfit==='cyberM'?'#1c2230':'#2c3628';
+    ctx.beginPath();ctx.ellipse(x,y-63*s+bob,9*s,4.4*s,0,Math.PI,0);ctx.fill();
+    ctx.fillRect(x-9*s,y-63*s+bob,18*s,2.6*s);
+    if(outfit==='cyberM'){ctx.strokeStyle='#7df9ff';ctx.lineWidth=2*s;
+      ctx.beginPath();ctx.moveTo(x-7*s,y-57*s+bob);ctx.lineTo(x+7*s,y-57*s+bob);ctx.stroke();}
+    ctx.fillStyle=hair;ctx.fillRect(x-7.4*s,y-62*s+bob,14.8*s,3*s);
+  }else{
+    ctx.fillStyle=hair;
+    ctx.beginPath();ctx.ellipse(x,y-62*s+bob,8*s,5.4*s,0,Math.PI,0);ctx.fill();
+    if(sex==='f'){ctx.fillRect(x-8.4*s,y-62*s+bob,3.4*s,16*s);
+      ctx.fillRect(x+5*s,y-62*s+bob,3.4*s,16*s);}
+    if(outfit==='hippie'||outfit==='hippieM'){ctx.strokeStyle='#e85d8a';ctx.lineWidth=2.6*s;
+      ctx.beginPath();ctx.moveTo(x-8*s,y-61*s+bob);ctx.lineTo(x+8*s,y-61*s+bob);ctx.stroke();
+      ctx.fillStyle='#ffd76a';ctx.beginPath();ctx.arc(x+6*s,y-60*s+bob,2.2*s,0,6.29);ctx.fill();}
+    if(outfit==='cyber'||outfit==='cyberShorts'){
+      ctx.strokeStyle='#7df9ff';ctx.lineWidth=2*s;
+      ctx.beginPath();ctx.moveTo(x-7*s,y-57*s+bob);ctx.lineTo(x+7*s,y-57*s+bob);ctx.stroke();}
+  }
+  if(o.prop==='hammer'){ctx.strokeStyle='#4c3620';ctx.lineWidth=3.4*s;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(x+13*s,y-30*s+bob);ctx.lineTo(x+19*s,y-16*s+bob);ctx.stroke();
+    ctx.fillStyle='#6a6d6e';ctx.fillRect(x+15*s,y-36*s+bob,10*s,6*s)}
+  if(o.prop==='purse'){ctx.fillStyle='#8a6d2f';
+    ctx.beginPath();ctx.ellipse(x+12*s,y-24*s+bob,5.4*s,6.6*s,0,0,6.29);ctx.fill();}
+  if(o.prop==='staff'){ctx.strokeStyle='#4c3620';ctx.lineWidth=3.2*s;
+    ctx.beginPath();ctx.moveTo(x-15*s,y+2*s);ctx.lineTo(x-15*s,y-66*s+bob);ctx.stroke();
+    ctx.fillStyle='#c9a227';ctx.beginPath();ctx.arc(x-15*s,y-68*s+bob,3*s,0,6.29);ctx.fill()}
+  if(o.prop==='bow'){ctx.strokeStyle='#4c3620';ctx.lineWidth=2.8*s;
+    ctx.beginPath();ctx.arc(x-16*s,y-34*s+bob,15*s,-1.1,1.1);ctx.stroke()}
+  if(o.prop==='rod'){ctx.strokeStyle='#5d4426';ctx.lineWidth=2.6*s;
+    ctx.beginPath();ctx.moveTo(x+12*s,y-32*s+bob);ctx.lineTo(x+34*s,y-58*s+bob);ctx.stroke()}
+  /* ally nameplate */
+  ctx.font='800 '+Math.max(11,12*s)+'px Manrope,sans-serif';ctx.textAlign='center';
+  ctx.strokeStyle='rgba(0,0,0,.88)';ctx.lineWidth=4;
+  var plate='◆ '+o.name;
+  if(detailOn()){var pw=ctx.measureText(plate).width+16*s;
+    ctx.fillStyle='rgba(8,12,18,.62)';
+    ctx.beginPath();ctx.ellipse(x,y-80*s,pw/2,10.5*s,0,0,6.29);ctx.fill();
+    ctx.strokeStyle='rgba(140,200,255,.4)';ctx.lineWidth=1.2*s;ctx.stroke();}
+  ctx.strokeText(plate,x,y-76*s);ctx.fillStyle='#bfe3ff';ctx.fillText(plate,x,y-76*s);
+}
+function eraLookFor(v){
+  if(v.outfit)return v;
+  var femaleNames={Hessa:1,Alba:1,Berta:1,Lina:1,Odile:1,Rill:1,'Cook Marta':1};
+  var sex=femaleNames[v.name]?'f':'m';
+  var hx=v.homeX!==undefined?v.homeX:v.x,hy=v.homeY!==undefined?v.homeY:v.y;
+  var formal=hx>CASTLE.x0&&hx<CASTLE.x1&&hy>CASTLE.y0&&hy<CASTLE.y1;
+  var k=eraKAt(hx,hy);
+  var seed=hash2i(hx,hy)*100;
+  v.sex=sex;v.body=sex==='f'?.9+hash2i(seed,3)*.35:1.05+hash2i(3,seed)*.3;
+  v.skin=eraPick(ERA_SKINS,seed);v.hair=eraPick(ERA_HAIRS,seed*2);
+  v.cloth=eraPick(ERA_CLOTH,seed*3);v.cloth2=eraPick(ERA_CLOTH,seed*5);
+  v.outfit=formal?(sex==='f'?'blouseDress':'soldier'):eraOutfit(sex,k>.62?'cyber':'wild',k,seed);
+  return v;
+}
+
 /* ================= THE ENDLESS FRONTIER: chunk engine =================
    Minecraft-style streaming for Emberfall: the world is divided into
    880-unit chunks. Chunks around the player are generated on demand
@@ -24814,12 +25556,21 @@ function genChunk(cx,cy){
     p.ch=key;if(st.deadP[p.id]){p.dead=true;p.hp=0}
     rec.props.push(p);
   }
-  /* frontier places: enemy camps and dungeon mouths grow in the wilds */
+  /* frontier places: ally territories, enemy territories, camps and
+     dungeon mouths grow in the wilds as chunks render — roughly one
+     ally and one enemy territory every few chunks, era-flavoured */
   var placeRoll=cr();
-  if(placeRoll<.30){
-    var plx=bx0+190+cr()*(CHUNK-380),ply=by0+190+cr()*(CHUNK-380);
-    if(!inKnown(plx,ply)&&(!R||dist2(plx,ply,R.px,R.py)>780*780)){ /* camps/dungeons appear at visible distance, never on the player */
-      if(placeRoll<.18){
+  if(placeRoll<.52){
+    var plx=bx0+230+cr()*(CHUNK-460),ply=by0+230+cr()*(CHUNK-460);
+    if(!inKnown(plx,ply)&&(!R||dist2(plx,ply,R.px,R.py)>820*820)){ /* appear at visible distance, never on the player */
+      if(placeRoll<.17){
+        var at=buildAllyTerritory(plx,ply,{id:'ally-'+key.replace(',','_'),chunk:key});
+        if(at){props.forEach(function(pp){if(pp.ch===key&&rec.props.indexOf(pp)<0)rec.props.push(pp)});}
+      }else if(placeRoll<.32){
+        var et=buildEnemyTerritory(plx,ply,{id:'foe-'+key.replace(',','_'),chunk:key});
+        if(et){props.forEach(function(pp){if(pp.ch===key&&rec.props.indexOf(pp)<0)rec.props.push(pp)});
+          et.foes.forEach(function(ee){rec.enemies.push(ee)});}
+      }else if(placeRoll<.43){
         var wc=buildCamp(wildCampDef(key,depth,plx,ply,cr),key);
         wc.props.forEach(function(pp){pp.ch=key;rec.props.push(pp)});
         wc.enemies.forEach(function(ee){rec.enemies.push(ee)});
@@ -24833,11 +25584,11 @@ function genChunk(cx,cy){
     }
   }
   var pool=['wolf','pawn','rat','beetle','spider','boar','bat','spitter','pawn'];
-  var nE=Math.min(8,3+((cr()*3)|0)+depth);
+  var nE=Math.min(6,2+((cr()*3)|0)+depth); /* spaced packs, no crowding */
   for(i=0;i<nE;i++){
     x=bx0+70+cr()*(CHUNK-140);y=by0+70+cr()*(CHUNK-140);if(inKnown(x,y))continue;
     var e=addExpEnemy(pool[(cr()*pool.length)|0],x,y,{pack:true});
-    if(e){var sc=1+depth*.22;e.hp=Math.round(e.hp*sc);e.maxHp=e.hp;
+    if(e){e.cyber=eraKAt(x,y);var sc=1+depth*.22+e.cyber*.7;e.hp=Math.round(e.hp*sc);e.maxHp=e.hp;
       e.dmg=Math.round(e.dmg*(1+depth*.15));e.xp=Math.round(e.xp*(1+depth*.3));
       e.ch=key;rec.enemies.push(e)}
   }
@@ -24855,6 +25606,7 @@ function unloadChunk(key){
   rec.props.forEach(function(p){drop[p.id]=1});
   rec.grass.forEach(function(g){drop[g.gid]=1});
   rec.enemies.forEach(function(e){drop['e'+e.x+','+e.y]=1});
+  for(var ni=NPCS.length-1;ni>=0;ni--)if(NPCS[ni].ch===key)NPCS.splice(ni,1);
   trees=trees.filter(function(t){return t.ch!==key});
   grass=grass.filter(function(g){return g.ch!==key});
   props=props.filter(function(p){return p.ch!==key});
@@ -26036,6 +26788,10 @@ function grandInteract(){
       offer({kind:'flower',prop:p,label:'Pick flower'},dd,1);
     else if(p.kind==='stall')
       offer({kind:'stall',prop:p,label:p.sign==='SWAP'?'Swap · sell':'Shop · '+p.sign.toLowerCase()},dd,2);
+    else if(p.kind==='waypoint')
+      offer({kind:'waypoint',prop:p,label:'Save · Travel'},dd,3);
+    else if(p.kind==='flightsuit'&&!(R&&R.flightSuit))
+      offer({kind:'flightsuit',prop:p,label:'Take flight suit'},dd,3);
   }
   var A=CASTLE.arena;
   if(dist2(R.px,R.py,A.x-A.r,A.y)<95*95||dist2(R.px,R.py,A.x,A.y)<(A.r-30)*(A.r-30))
@@ -26052,6 +26808,10 @@ function grandDoInteract(ni){
     return true}
   if(ni.kind==='flower'){pickFlower(ni.prop);return true}
   if(ni.kind==='stall'){openShop(ni.prop.shopId);return true}
+  if(ni.kind==='waypoint'){openTravel(ni.prop);return true}
+  if(ni.kind==='flightsuit'){R.flightSuit=true;ni.prop.dead=true;
+    toast('<b>Powered Flight Suit</b> — Dash now flies','epic');sfx.quest();buzz(40);
+    syncHud();saveGame(true);return true}
   if(ni.kind==='arena'){startArena();return true}
   if(ni.kind==='inpc'){
     var lines=['Mind the hearth, '+heroName()+'. Rooms are warmer with a hero in them.',
@@ -26335,6 +27095,7 @@ function buildWorld(){
   addExpEnemy('spider',TEMPLES[1].x+130,TEMPLES[1].y+40,{pack:true});
   buildCampsDungeons();
   buildGrandPlaces();
+  buildEraPlaces();ensureEra();
   /* restore destroyed props from save */
   if(R&&R.destroyed){
     props.forEach(function(p){if(R.destroyed[p.id]){p.dead=true;p.hp=0}});
@@ -27445,15 +28206,25 @@ var WPN_NAMES={
   dart:{plain:['Dartcaster','Blowpipe','Temple Needler'],fire:['Ember Dartcaster'],frost:['Numbdart Pipe'],volt:['Static Needler'],venom:['Temple Dartcaster','Widow’s Breath']}
 };
 function rollWeaponFor(x,y,rarity,dmg){
-  var cls='sword',r=Math.random();
-  if(nearCity(x,y))cls=r<.68?'gun':r<.8?'dart':'sword';
+  var cls='sword',r=Math.random(),ek=eraKAt(x,y);
+  if(ek>.62)cls=r<.72?'gun':r<.84?'magic':'sword'; /* cyber: blasters */
+  else if(ek>.38)cls=r<.5?'gun':r<.62?'dart':'sword'; /* iron & smoke */
+  else if(nearCity(x,y))cls=r<.68?'gun':r<.8?'dart':'sword';
   else if(nearTemple(x,y))cls=r<.55?'spear':r<.82?'dart':'sword';
+  else if(ek>.16)cls=r<.55?'sword':r<.72?'spear':r<.86?'gun':'dart';
   else cls=r<.86?'sword':r<.95?'spear':'sword';
   var ech=rarity==='epic'?.72:rarity==='rare'?.38:rarity==='magic'?.16:.04;
   var elem=null;
   if(Math.random()<ech){var ks=Object.keys(ELEM);elem=ks[(Math.random()*ks.length)|0]}
   var pool=(WPN_NAMES[cls]&&(WPN_NAMES[cls][elem]||WPN_NAMES[cls].plain))||WPN_NAMES.sword.plain;
-  return {name:pool[(Math.random()*pool.length)|0],dmg:dmg,rarity:rarity,cls:cls,elem:elem};
+  var w={name:pool[(Math.random()*pool.length)|0],dmg:dmg,rarity:rarity,cls:cls,elem:elem};
+  if(ek>.62&&(cls==='gun'||cls==='magic')){ /* blaster: fast, volt, neon */
+    w.name=['Neon Blaster','Pulse Carbine','Arc Repeater','Voidlance Blaster','Sentry-Bane'][(Math.random()*5)|0];
+    w.elem='volt';w.rate=.09;w.dmgMul=.7;w.dmg=dmg+3;}
+  else if(ek>.38&&cls==='gun'){w.name=['Militia Rifle','Foundry Carbine','Rail Rifle','Powder SMG'][(Math.random()*4)|0];w.dmg=dmg+1;}
+  else if(ek<=.16&&cls==='sword'&&rarity==='common')
+    w.name=['Flint Blade','Bone Sword','Worn Longsword','Stone Axe'][(Math.random()*4)|0];
+  return w;
 }
 function wpnLabel(w){
   if(!w)return'';
@@ -28099,6 +28870,11 @@ function damageEnemy(e,dmg,crit,riposte,noProc){
     var gold=e.type==='elite'?140+((Math.random()*80)|0):8+((Math.random()*20)|0);
   if(R.cls==='gangster')gold=Math.round(gold*1.5); /* Made Man: +50% gold */
     dropLoot(e.x,e.y,'gold',e.type==='elite'?'rare':'common',gold);
+    var _ek=eraKAt(e.x,e.y);
+    if(Math.random()<.16+_ek*.14)dropLoot(e.x+24,e.y+14,'item',_ek>.6?'rare':'common',0,
+      _ek>.62?(Math.random()<.4?'grenade':Math.random()<.6?'cell':'circuit'):
+      _ek>.38?(Math.random()<.35?'grenade':'scrap'):
+      _ek>.16?(Math.random()<.5?'ore':'timber'):'stone');
     R.kills++;
     if(e.warden&&!(R.keys&&R.keys[e.warden])){
       var kd=dropLoot(e.x,e.y,'key','epic',0);kd.region=e.warden;
@@ -28150,7 +28926,7 @@ function damageProp(p){
   if(p.bkind)return; /* your own builds: remove/repair, never slash */
   if(p.kind==='flower'){pickFlower(p);return}
   if(p.kind==='doorleaf'||p.kind==='inpc'||p.kind==='bed'||p.kind==='throne'||
-     p.kind==='shelf'||p.kind==='table'||p.kind==='fountain'||p.kind==='well'||
+     p.kind==='shelf'||p.kind==='table'||p.kind==='fountain'||p.kind==='well'||p.kind==='waypoint'||p.kind==='neon'||p.kind==='flightsuit'||
      p.kind==='dummy')return; /* furniture & doors do not break */
   if(p.hp>900)return; /* thorn walls & region gates do not break */
   p.hp--;markShake(p);
@@ -28294,11 +29070,12 @@ function playerDash(){
   if(P.dashCd>0||P.dashT>0||P.dead>0||sheetOpen())return;
   /* Dash runs on its own cooldown (bubble on the button), never stamina.
      Ninja dashes sooner; Mage blinks farther. */
-  P.dashT=.24;P.dashCd=P.dashCdMax=R.cls==='ninja'?.9:1.6;
-  P.iframes=Math.max(P.iframes,.3);
+  var flying=!!(R&&R.flightSuit);
+  P.dashT=flying?.58:.24;P.dashCd=P.dashCdMax=flying?1.1:R.cls==='ninja'?.9:1.6;
+  P.iframes=Math.max(P.iframes,flying?.65:.3);
   var mv=moveVec();
   var a=(mv.x||mv.y)?Math.atan2(mv.y,mv.x):R.face;
-  var spd=R.cls==='mage'?1180:880;
+  var spd=flying?1320:R.cls==='mage'?1180:880;
   P.vx=Math.cos(a)*spd;P.vy=Math.sin(a)*spd;R.face=a;
   sfx.dash();buzz(14);classAbility();syncHud();
 }
@@ -28420,7 +29197,7 @@ function update(dt){
       arenaRun=null;
       if(dungeon){dungeon=null;R.dungeon=null;R.dungeonDef=null;R.dungeonReturn=null;
         R.px=CAMPFIRE.x+50;R.py=CAMPFIRE.y+30;buildWorld()}
-      if(R.home){R.px=R.home.x;R.py=R.home.y}else{R.px=CAMPFIRE.x+50;R.py=CAMPFIRE.y+30}
+      if(R.savePoint){R.px=R.savePoint.x;R.py=R.savePoint.y+46}else if(R.home){R.px=R.home.x;R.py=R.home.y}else{R.px=CAMPFIRE.x+50;R.py=CAMPFIRE.y+30}
       R.hp=maxHp();R.stam=maxStam();
       cam.x=R.px;cam.y=R.py;grantGodMode(false);P.graceT=35;
       /* respawn is safe: nothing camps the campfire */
@@ -28481,7 +29258,7 @@ function update(dt){
   if(!dungeon)updateFriendly(dt);
   if(!dungeon)buildTick(dt);
   updateShots(dt);
-  if(!dungeon){factionTick(dt);chunkTick(dt);gateTick();arenaTick(dt);
+  if(!dungeon){factionTick(dt);chunkTick(dt);gateTick();arenaTick(dt);eraTick(dt);
     update._placeT=(update._placeT||0)-dt;
     if(update._placeT<=0){update._placeT=.5;placeDiscoveryTick()}}
   if(P.reloadT>0){P.reloadT-=dt;if(P.reloadT<=0){P.ammo=magSize();floater(R.px,R.py-70,'Reloaded','#cfe4ff')}}
@@ -28636,6 +29413,8 @@ var NPC_WANDER={
 var FRIENDLY_CHAT=['Morning.','Mind the road.','Castle shops are open.','Fine day for it.',
   'Heard the arena crowd?','Hay prices are up.','Stay safe out there.','The gardens look well.'];
 function friendlyPois(a){
+  if(a.territory){var hx0=a.homeX!==undefined?a.homeX:a.x,hy0=a.homeY!==undefined?a.homeY:a.y;
+    return [[hx0,hy0],[hx0+120,hy0+60],[hx0-120,hy0+50],[hx0+60,hy0-90],[hx0-70,hy0-80]];}
   if(a.id&&NPC_WANDER[a.id])return NPC_WANDER[a.id];
   var hx=a.homeX!==undefined?a.homeX:a.x,hy=a.homeY!==undefined?a.homeY:a.y;
   if(hx>CASTLE.x0&&hx<CASTLE.x1&&hy>CASTLE.y0&&hy<CASTLE.y1)return FRIENDLY_POIS.castle;
@@ -28652,7 +29431,7 @@ function friendlyInit(a){
 }
 function friendlyPickPoi(a){
   /* friendlies prefer your roads: half the time, stroll to a path tile */
-  if(R&&R.paths&&Math.random()<.5){
+  if(!a.territory&&R&&R.paths&&Math.random()<.5){
     var keys=Object.keys(R.paths);
     for(var t=0;t<8&&keys.length;t++){
       var kk=keys[(Math.random()*keys.length)|0].split(',');
@@ -28749,7 +29528,7 @@ function friendlyStep(a,dt,agents){
   for(var si=0;si<agents.length;si++){var so=agents[si];
     if(so===a)continue;
     var sx=a.x-so.x,sy=a.y-so.y,sd2=sx*sx+sy*sy;
-    if(sd2<34*34&&sd2>.01){var sdd=Math.sqrt(sd2);
+    if(sd2<72*72&&sd2>.01){var sdd=Math.sqrt(sd2); /* wide personal space: no ally crowds */
       _friendlyHolder.x=a.x+sx/sdd*22*dt;_friendlyHolder.y=a.y+sy/sdd*22*dt;
       collideWorld(_friendlyHolder,16);a.x=_friendlyHolder.x;a.y=_friendlyHolder.y;}
   }
@@ -28762,7 +29541,7 @@ function updateFriendly(dt){
   var i,a;
   for(i=0;i<VILLAGERS.length;i++)_friendlyAgents.push(VILLAGERS[i]);
   for(i=0;i<NPCS.length;i++){a=NPCS[i];
-    if(NPC_WANDER[a.id])_friendlyAgents.push(a);
+    if(NPC_WANDER[a.id]||a.territory)_friendlyAgents.push(a);
     else if(a.id!=='bram'){ /* shop/quest folk: stay put, face the player */
       friendlyInit(a);
       if(dist2(a.x,a.y,R.px,R.py)<190*190)a.face=Math.atan2(R.py-a.y,R.px-a.x);
@@ -29465,6 +30244,7 @@ function render(){
   if(!dungeon)drawWeatherFx(vx,vy,vx2,vy2);
   drawLighting(vx,vy,vx2,vy2); /* LIGHTING FIX: never half-rate — skipping frames strobed the whole light field */
   if(autoDegrade<2&&!dungeon)drawFog();
+  if(!dungeon)drawEraOverlay();
   if(vigCanvas)ctx.drawImage(vigCanvas,0,0,VW,VH);
   drawObjectiveArrow();
   drawEliteBar();
@@ -30532,6 +31312,7 @@ function drawBorderProp(p,x,y,s){
 }
 function drawProp(p){
   if(p.bkind){drawBuiltProp(p);return}
+  if(p.kind==='waypoint'||p.kind==='sentry'||p.kind==='neon'||p.kind==='flightsuit'){drawEraProp(p);return}
   var sh=p.shake>0?Math.sin(time*70+p.seed)*3*cam.scale:0;
   var x=w2sX(p.x)+sh,y=w2sY(p.y),s=cam.scale;
   if(p.kind==='regiongate'){
@@ -31744,6 +32525,7 @@ function hpPips(x,y,hp,max,c){
 }
 
 function drawPerson(x,y,s,o){
+  if(o.outfit&&!o.child){drawEraPerson(x,y,s,o);return}
   /* UPSCALE P2: weight-shift sway, breathing bob, swinging sleeves,
      cloth folds and hem trim — villagers idle like people, not statues */
   var sway=Math.sin(time*1.15+(o.ph||0))*1.6*s;
@@ -31886,26 +32668,26 @@ function drawNpc(){
 function drawOtherNpcs(){
   var s=cam.scale;
   var styles={
-    sella:{robe:'#6e4a3a',apron:'#c9b18a',skin:'#ad7d58',hat:'scarf',scarf:'#8a3f34',prop:'purse',ph:1.1},
-    tam:{robe:'#4c4038',apron:'#5a4030',skin:'#8a5f42',beard:'#5c5546',soot:true,prop:'hammer',ph:2.2},
-    marta:{robe:'#3e3a4a',skin:'#bb9878',hat:'scarf',scarf:'#4a4460',prop:'staff',ph:3.3},
+    sella:{robe:'#6e4a3a',skin:'#ad7d58',prop:'purse',ph:1.1,sex:'f',outfit:'blouseDress',hair:'#4a2c17',cloth:'#8a3f34',cloth2:'#c9b18a',body:1},
+    tam:{robe:'#4c4038',apron:'#5a4030',skin:'#8a5f42',beard:'#5c5546',prop:'hammer',ph:2.2,sex:'m',outfit:'workM',hair:'#3a3630',cloth:'#4c4038',cloth2:'#33291a',body:1.3},
+    marta:{robe:'#3e3a4a',skin:'#bb9878',prop:'staff',ph:3.3,sex:'f',outfit:'noble',hair:'#8f8a7c',cloth:'#3e3a4a',cloth2:'#c9a227',body:.95},
     anselm:{robe:'#2e2a33',skin:'#96755e',hat:'hood',ph:4.4},
-    fen:{robe:'#44503c',skin:'#8a6248',hat:'straw',prop:'rod',ph:5.5},
-    wren:{robe:'#3c4a3a',skin:'#a87a56',hat:'hood',prop:'bow',ph:6.6},
+    fen:{robe:'#44503c',skin:'#8a6248',prop:'rod',ph:5.5,sex:'m',outfit:'shirtless',hair:'#5c5546',cloth:'#44503c',cloth2:'#5d4a32',body:1.15},
+    wren:{robe:'#3c4a3a',skin:'#a87a56',prop:'bow',ph:6.6,sex:'f',outfit:'skirtCrop',hair:'#b03a2a',cloth:'#3c4a3a',cloth2:'#5d4a32',body:.92},
     pip:{robe:'#6a5a34',skin:'#c08e64',hat:'cap',ph:7.7,child:true},
-    guns0:{robe:'#4a3b2c',apron:'#2e2a26',skin:'#a87a56',hat:'cap',prop:'purse',ph:8.8},
-    guns1:{robe:'#37424a',apron:'#5a4632',skin:'#8a6248',beard:'#3a3630',hat:'cap',prop:'purse',ph:9.9},
-    arenaMaster:{robe:'#6e2f26',apron:'#3a2c16',skin:'#a87a56',beard:'#2c2118',hat:'cap',ph:1.4},
-    gardener:{robe:'#2e5a34',apron:'#c9b18a',skin:'#bb9878',hat:'straw',ph:2.6},
-    guardCap:{robe:'#27436e',skin:'#96755e',hat:'cap',prop:'staff',ph:3.8},
-    cSmith:{robe:'#4c3428',apron:'#3a2c20',skin:'#8a5f42',beard:'#2c2118',soot:true,prop:'hammer',ph:4.1,stall:1},
-    cPotions:{robe:'#2e5a44',apron:'#c9b18a',skin:'#bb9878',hat:'hood',ph:5.2,stall:1},
-    cGoods:{robe:'#6e5a2a',apron:'#c9b18a',skin:'#ad7d58',hat:'cap',prop:'purse',ph:6.3,stall:1},
-    cSwap:{robe:'#27436e',apron:'#8a9ab0',skin:'#c08e64',hat:'scarf',scarf:'#b98a2e',prop:'purse',ph:7.4,stall:1}
+    guns0:{robe:'#4a3b2c',skin:'#a87a56',prop:'purse',ph:8.8,sex:'f',outfit:'skirtCrop',hair:'#1c1410',cloth:'#c94f6d',cloth2:'#2e2a26',body:1},
+    guns1:{robe:'#37424a',skin:'#8a6248',beard:'#3a3630',prop:'purse',ph:9.9,sex:'m',outfit:'soldier',hair:'#3a3630',cloth:'#37424a',cloth2:'#2c3628',body:1.25},
+    arenaMaster:{robe:'#6e2f26',skin:'#a87a56',beard:'#2c2118',ph:1.4,sex:'m',outfit:'soldier',hair:'#2c2118',cloth:'#6e2f26',cloth2:'#3a2c16',body:1.35},
+    gardener:{robe:'#2e5a34',skin:'#bb9878',ph:2.6,sex:'f',outfit:'sundress',hair:'#c9a24a',cloth:'#5da244',cloth2:'#c9b18a',body:.95},
+    guardCap:{robe:'#27436e',skin:'#96755e',prop:'staff',ph:3.8,sex:'m',outfit:'knight',hair:'#2c2118',cloth:'#8a6d2f',cloth2:'#27436e',body:1.3},
+    cSmith:{robe:'#4c3428',apron:'#3a2c20',skin:'#8a5f42',beard:'#2c2118',prop:'hammer',ph:4.1,stall:1,sex:'m',outfit:'workM',hair:'#2c2118',cloth:'#4c3428',cloth2:'#33291a',body:1.3},
+    cPotions:{robe:'#2e5a44',skin:'#bb9878',ph:5.2,stall:1,sex:'f',outfit:'blouseDress',hair:'#4a2c17',cloth:'#2e5a44',cloth2:'#c9b18a',body:1},
+    cGoods:{robe:'#6e5a2a',skin:'#ad7d58',prop:'purse',ph:6.3,stall:1,sex:'m',outfit:'soldier',hair:'#3a2a1a',cloth:'#6e5a2a',cloth2:'#4a3b2c',body:1.15},
+    cSwap:{robe:'#27436e',skin:'#c08e64',prop:'purse',ph:7.4,stall:1,sex:'f',outfit:'sundress',hair:'#1c1410',cloth:'#4a90c2',cloth2:'#b98a2e',body:1}
   };
   NPCS.forEach(function(n){
     if(n.id==='bram')return;
-    var st=styles[n.id];if(!st)return;
+    var st=styles[n.id]||(n.outfit?n:null);if(!st)return;
     var x=w2sX(n.x),y=w2sY(n.y);
     if(x<-90||x>VW+90||y<-120||y>VH+90)return; /* PERF: cull off-screen folk */
     if(st.child){ /* Pip: the one true child — 4.5 heads, adult-hand height */
@@ -31919,8 +32701,8 @@ function drawOtherNpcs(){
   VILLAGERS.forEach(function(v){
     var x=w2sX(v.x),y=w2sY(v.y);
     if(x<-80||x>VW+80||y<-120||y>VH+80)return;
-    drawPerson(x,y,s,{name:v.name,robe:v.robe||(v.ph<3?'#5a5142':'#54453a'),skin:'#ad7d58',
-      hat:v.ph<3?'scarf':'cap',scarf:'#6a4a5a',ph:v.ph,moving:v.moving,walkPh:v.walkPh});
+    eraLookFor(v);
+    drawPerson(x,y,s,Object.assign({},v,{name:v.name,moving:v.moving,walkPh:v.walkPh}));
   });
 }
 function drawPlayer(){
@@ -33156,6 +33938,7 @@ function drawEnemy(e){
       ctx.lineTo(sxp-7*s,syp);ctx.lineTo(sxp-2.4*s,syp-2.4*s);ctx.closePath();ctx.fill();
     }
   }
+  drawCyberEnemy(e,x,y,s);
   if(e.hp<e.maxHp){
     var bw=((e.type==='elite'||e.type==='captain'||e.boss)?96:52)*s,bx=x-bw/2,
       by=y-((e.type==='elite')?176:(e.type==='captain')?118:e.boss?150:(e.type==='pawn'||e.type==='shieldpawn')?84:62)*s;
@@ -33274,6 +34057,13 @@ function drawFog(){
     wxState==='storm'?.3:wxState==='clouding'?.12:0;
   if(ph.name==='Dawn')target=Math.max(target,.34);
   if(ph.name==='Dusk')target=Math.max(target,.18);
+  /* heavy fog patches biome/chunk/era seams where ages pour together */
+  if(R){var seamD=Math.min(Math.abs(R.px-2800),Math.abs(R.px-5600),
+      Math.abs(R.py-2100),Math.abs(R.py-4400));
+    if(seamD<620)target=Math.max(target,.72*(1-seamD/620)+.18);
+    var ek=eraKAt(R.px,R.py);
+    if(ek>.3&&ek<.72)target=Math.max(target,.42);
+    if(!inKnown(R.px,R.py))target=Math.max(target,.38);}
   var nowMs=performance.now();
   var dtS=drawFog._t?Math.min(.1,(nowMs-drawFog._t)/1000):0;
   drawFog._t=nowMs;
@@ -33722,7 +34512,11 @@ var ITEMS={
   bread:{name:'Bread',val:13,tab:'Food',heal:40},
   omelette:{name:'Omelette',val:16,tab:'Food',heal:50},
   pie:{name:'Berry Pie',val:24,tab:'Food',heal:75},
-  stew:{name:'Herb Stew',val:34,tab:'Food',heal:110}
+  stew:{name:'Herb Stew',val:34,tab:'Food',heal:110},
+  grenade:{name:'Frag Grenade',val:22,tab:'Quest'},
+  cell:{name:'Power Cell',val:16,tab:'Materials'},
+  circuit:{name:'Circuit Board',val:30,tab:'Materials'},
+  scrap:{name:'Iron Scrap',val:10,tab:'Materials'}
 };
 function bagAdd(id,qty){
   qty=qty||1;
@@ -34048,7 +34842,7 @@ function openBag(){
     var it=ITEMS[b.id];if(!it)return;
     if(bagTab!=='All'&&it.tab!==bagTab)return;shown++;
     html+='<div class="rpgItemRow"><div><b>'+it.name+'</b> x'+b.qty+'</div><span class="pr">'+it.val+'g value · '+it.tab+'</span>'+
-      (it.heal?'<button class="rpgTradeBtn" data-eat="'+b.id+'" type="button">Eat +'+it.heal+'</button>':'')+'</div>';
+      (it.heal?'<button class="rpgTradeBtn" data-eat="'+b.id+'" type="button">Eat +'+it.heal+'</button>':'')+(b.id==='grenade'?'<button class="rpgTradeBtn" data-grenade="1" type="button">Throw (F)</button>':'')+'</div>';
   });
   if(!shown)html+='<p>Nothing in this tab yet. Slash grass, fell trees, hunt wolves, fish the lake — the Bag keeps everything.</p>';
   var species=Object.keys(R.fishCaught).length;
@@ -34086,6 +34880,8 @@ function openBag(){
       sfx.pickup('common');buzz(12);
       toast('Ate <b>'+it.name+'</b> · +'+heal+' HP','rare');
       syncHud();saveGame(true);openBag()}});
+  $('rpgBag').querySelectorAll('[data-grenade]').forEach(function(b){
+    b.onclick=function(){$('rpgBagWrap').classList.remove('open');throwGrenade()};});
   $('rpgBagClose').onclick=function(){$('rpgBagWrap').classList.remove('open')};
   var bgBtn=$('rpgBagGear');if(bgBtn)bgBtn.onclick=function(){$('rpgBagWrap').classList.remove('open');openGear()};
 }
@@ -34921,6 +35717,7 @@ function openChat(id){
   $('rpgChatWrap').classList.add('open');
   if(R.name&&greet.indexOf(R.name)<0)greet=R.name+'. '+greet;
   chatPush('npc',greet);
+  if(per&&per.voice)eraSpeak(greet,per);
   var chips=[['Rumours','rumour'],['The road ahead','danger'],['Your work','work'],['This place','place'],['Weather','weather']];
   var chipHtml=chips.map(function(c){return '<button class="rpgChip" data-topic="'+c[1]+'" type="button">'+c[0]+'</button>'}).join('');
   if(n.shop)chipHtml+='<button class="rpgChip shop" id="rpgChipShop" type="button">'+(n.shop==='castleSwap'?'Open swaps — trade & sell':'Open shop — buy & sell')+'</button>';
@@ -35208,6 +36005,8 @@ function openPause(){
         (orientSet===o[0]?';border-color:#ffb36b;color:#ffd9a8':'')+'">'+o[1]+'</button>'}).join('')+'</div>';
   html+='</details><details class="acc" data-cat="gameplay"><summary>Gameplay</summary>';
   html+='<button class="rpgGhost" id="rpgWardBtn" type="button">Wardrobe \u2014 swap armour</button>';
+  ensureEra();
+  html+='<button class="rpgGhost" id="rpgTravelBtn" type="button">Waypoints — save &amp; fast travel ('+Object.keys(R.waypoints).length+' found) · '+eraNameAt(R.px,R.py)+'</button>';
   html+='<button class="rpgGhost" id="rpgSaveBtn" type="button">Save now</button>';
   html+='<button class="rpgGhost" id="rpgExitBtn" type="button">Save &amp; exit to menu</button>';
   html+='<button class="rpgGhost" id="rpgNewBtn" type="button">New character / new world (old hero kept)</button>';
@@ -35243,6 +36042,7 @@ function openPause(){
     toast(n?'Name set — friends will see <b>'+n+'</b>':'Name cleared','rare');
     syncHud();saveGame(true);};
   var wardBtn=$('rpgWardBtn');if(wardBtn)wardBtn.onclick=function(){$('rpgPauseWrap').classList.remove('open');openGear()};
+  var _tb=$('rpgTravelBtn');if(_tb)_tb.onclick=function(){$('rpgPauseWrap').classList.remove('open');openTravel(null)};
   $('rpgSaveBtn').onclick=function(){saveGame(false)};
   $('rpgExitBtn').onclick=function(){closeRpg()};
   var newBtn=$('rpgNewBtn'),armed=false;
@@ -36380,6 +37180,11 @@ function drawRpgMap(cvEl,mode){
     g.fillStyle='#9fe86a';g.beginPath();var X=MX(t.x),Y=MY(t.y),r=big?7:4;
     g.moveTo(X,Y-r);g.lineTo(X+r,Y+r);g.lineTo(X-r,Y+r);g.closePath();g.fill()});
   dot(CAMPFIRE.x,CAMPFIRE.y,'#ffe9a8',big?5:3); /* home village */
+  ensureEra();
+  Object.keys(R.waypoints).forEach(function(wk){var w=R.waypoints[wk];
+    diamond(w.x,w.y,'#7df9ff',big?7:4.4);
+    if(big){g.fillStyle='#bffcff';g.font='700 11px Manrope,sans-serif';g.textAlign='center';
+      g.fillText(w.name,MX(w.x),MY(w.y)-11);}});
   /* friendly core castle + churches + districts + ruins: marked from the start */
   (function(){var cx=(CASTLE.x0+CASTLE.x1)/2,cy=(CASTLE.y0+CASTLE.y1)/2;
     if(cx>=x0&&cx<=x1&&cy>=y0&&cy<=y1){
@@ -36866,6 +37671,7 @@ function init(){
     if(k===' '||k==='shift'){}
     if(k===' ')playerDash();
     if(k==='q')usePotion();
+    if(k==='f')throwGrenade();
     if(k==='b'){if($('rpgBagWrap').classList.contains('open'))$('rpgBagWrap').classList.remove('open');else if(R)openBag()}
     if(k==='e')doInteract();
     if(k==='c'||k==='i'){if(sheetOpen())$('rpgPauseWrap').classList.remove('open');else if(R)openPause()}
@@ -37007,6 +37813,11 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       mapMark:'Emberfall Castle (gold rook + ring, SHOPS at gate, arena + gardens)'};
   },
   startArena:startArena,
+  eraProbe:function(){ensureEra();return{era:eraNameAt(R.px,R.py),k:+eraKAt(R.px,R.py).toFixed(3),
+    waypoints:Object.keys(R.waypoints),savePoint:R.savePoint,flightSuit:!!R.flightSuit,
+    territoryNpcs:NPCS.filter(function(n){return n.territory}).map(function(n){
+      return{name:n.name,sex:n.sex,outfit:n.outfit,place:n.place}}),
+    sentries:props.filter(function(p){return p.kind==='sentry'&&!p.dead}).length};},
   perf:function(){return{fps:Math.round(fpsEMA),ms:+(frame._msEMA||0).toFixed(1),
     dynScale:dynScale,quality:quality,dpr:+DPR.toFixed(2),isPhone:IS_PHONE,
     detail:detailOn(),props:props.length,enemies:enemies.length,
