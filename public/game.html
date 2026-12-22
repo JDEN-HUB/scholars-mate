@@ -24887,7 +24887,39 @@ var GEAR={
   neon_helm:{slot:'helm',name:'Neon Visor',set:'Neon Runner · Cyber',def:4,price:180,vis:{kind:'visor',main:'#141a26',trim:'#7df9ff',pattern:'neon'}},
   neon_chest:{slot:'chest',name:'Neon Runner Jacket',set:'Neon Runner · Cyber',def:6,price:320,vis:{main:'#1c2230',dark:'#0e1220',plate:null,trim:'#ff5ac8',pattern:'neon'}},
   neon_legs:{slot:'legs',name:'Circuit Pants',set:'Neon Runner · Cyber',def:5,price:240,vis:{main:'#141a26',plate:null}},
-  neon_boots:{slot:'boots',name:'Light-Tread Boots',set:'Neon Runner · Cyber',def:4,price:190,vis:{main:'#1c2230'}}
+  neon_boots:{slot:'boots',name:'Light-Tread Boots',set:'Neon Runner · Cyber',def:4,price:190,vis:{main:'#1c2230'}},
+  /* STARTER OUTFITS (owner: more outfit customization at hero selection
+     and creation) — seven more full sets to start in, same defence as
+     Wayfarer so the pick is pure look. starter:1 = chosen at creation /
+     hero selection, never sold in shops, hidden in the wardrobe until owned. */
+  crimson_helm:{slot:'helm',name:'Crimson Hood',set:'Crimson Road · Starter',def:1,price:0,starter:1,vis:{kind:'hood',main:'#6e1f26',trim:'#c9a227',pattern:'medieval'}},
+  crimson_chest:{slot:'chest',name:'Crimson Road Coat',set:'Crimson Road · Starter',def:2,price:0,starter:1,vis:{main:'#7a2430',dark:'#47141c',plate:null,trim:'#c9a227',pattern:'medieval'}},
+  crimson_legs:{slot:'legs',name:'Crimson Hose',set:'Crimson Road · Starter',def:1,price:0,starter:1,vis:{main:'#3a2226',plate:null}},
+  crimson_boots:{slot:'boots',name:'Road Boots',set:'Crimson Road · Starter',def:1,price:0,starter:1,vis:{main:'#2e1c12'}},
+  royal_helm:{slot:'helm',name:'Royal Circlet',set:'Royal Blue · Starter',def:1,price:0,starter:1,vis:{kind:'circlet',main:'#c9a227',trim:'#7df9ff',pattern:'formal'}},
+  royal_chest:{slot:'chest',name:'Royal Blue Doublet',set:'Royal Blue · Starter',def:2,price:0,starter:1,vis:{main:'#27436e',dark:'#16283f',plate:null,trim:'#ffd76a',pattern:'formal'}},
+  royal_legs:{slot:'legs',name:'Royal Hose',set:'Royal Blue · Starter',def:1,price:0,starter:1,vis:{main:'#1d2c47',plate:null}},
+  royal_boots:{slot:'boots',name:'Court Boots',set:'Royal Blue · Starter',def:1,price:0,starter:1,vis:{main:'#1a2436'}},
+  forest_helm:{slot:'helm',name:'Forest Hood',set:'Forest Scout · Starter',def:1,price:0,starter:1,vis:{kind:'hood',main:'#2e4a2a',trim:'#8a6d2f',pattern:'medieval'}},
+  forest_chest:{slot:'chest',name:'Scout Jerkin',set:'Forest Scout · Starter',def:2,price:0,starter:1,vis:{main:'#3f6636',dark:'#243d1f',plate:null,trim:'#d8c690',pattern:'medieval'}},
+  forest_legs:{slot:'legs',name:'Scout Breeches',set:'Forest Scout · Starter',def:1,price:0,starter:1,vis:{main:'#4a3a26',plate:null}},
+  forest_boots:{slot:'boots',name:'Trail Boots',set:'Forest Scout · Starter',def:1,price:0,starter:1,vis:{main:'#3a2a18'}},
+  shadow_helm:{slot:'helm',name:'Shadow Cap',set:'Shadow · Starter',def:1,price:0,starter:1,vis:{kind:'cap',main:'#23232e',trim:'#8a5adf',pattern:'medieval'}},
+  shadow_chest:{slot:'chest',name:'Shadow Wrap',set:'Shadow · Starter',def:2,price:0,starter:1,vis:{main:'#2a2a38',dark:'#14141c',plate:null,trim:'#8a5adf',pattern:'medieval'}},
+  shadow_legs:{slot:'legs',name:'Shadow Hose',set:'Shadow · Starter',def:1,price:0,starter:1,vis:{main:'#1c1c26',plate:null}},
+  shadow_boots:{slot:'boots',name:'Silent Boots',set:'Shadow · Starter',def:1,price:0,starter:1,vis:{main:'#17171f'}},
+  sand_helm:{slot:'helm',name:'Dune Sun Hat',set:'Dune Wanderer · Starter',def:1,price:0,starter:1,vis:{kind:'sunhat',main:'#d8c08a',trim:'#3aa6a0',pattern:'floral'}},
+  sand_chest:{slot:'chest',name:'Dune Shirt',set:'Dune Wanderer · Starter',def:2,price:0,starter:1,vis:{main:'#c9a86a',dark:'#8a6d42',plate:null,trim:'#3aa6a0',pattern:'floral'}},
+  sand_legs:{slot:'legs',name:'Dune Shorts',set:'Dune Wanderer · Starter',def:1,price:0,starter:1,vis:{main:'#8a6d42',plate:null}},
+  sand_boots:{slot:'boots',name:'Dune Sandals',set:'Dune Wanderer · Starter',def:1,price:0,starter:1,vis:{main:'#a8845a'}},
+  rose_helm:{slot:'helm',name:'Rose Flower Crown',set:'Rose Court · Starter',def:1,price:0,starter:1,vis:{kind:'flower',main:'#e85d8a',trim:'#ffd76a',pattern:'formal'}},
+  rose_chest:{slot:'chest',name:'Rose Court Coat',set:'Rose Court · Starter',def:2,price:0,starter:1,vis:{main:'#a92a4e',dark:'#5e1830',plate:null,trim:'#ffd2de',pattern:'formal'}},
+  rose_legs:{slot:'legs',name:'Rose Hose',set:'Rose Court · Starter',def:1,price:0,starter:1,vis:{main:'#4a2436',plate:null}},
+  rose_boots:{slot:'boots',name:'Rose Boots',set:'Rose Court · Starter',def:1,price:0,starter:1,vis:{main:'#38182a'}},
+  frost_helm:{slot:'helm',name:'Frost Cap',set:'Frostbound · Starter',def:1,price:0,starter:1,vis:{kind:'cap',main:'#9fc4e8',trim:'#e8f2fa',pattern:'medieval'}},
+  frost_chest:{slot:'chest',name:'Frostbound Coat',set:'Frostbound · Starter',def:2,price:0,starter:1,vis:{main:'#33506e',dark:'#1d3049',plate:'#9fc4e8',trim:'#e8f2fa',pattern:'medieval'}},
+  frost_legs:{slot:'legs',name:'Frost Greaves',set:'Frostbound · Starter',def:1,price:0,starter:1,vis:{main:'#2a3f57',plate:'#7fa8cc'}},
+  frost_boots:{slot:'boots',name:'Frost Boots',set:'Frostbound · Starter',def:1,price:0,starter:1,vis:{main:'#22344a'}}
 };
 var GEAR_SLOTS=[['helm','Helm'],['chest','Chest'],['legs','Legs'],['boots','Boots']];
 var GEAR_ORDER=['wayfarer_helm','wayfarer_chest','wayfarer_legs','wayfarer_boots',
@@ -24900,7 +24932,14 @@ var GEAR_ORDER=['wayfarer_helm','wayfarer_chest','wayfarer_legs','wayfarer_boots
   'hippie_helm','hippie_chest','hippie_legs','hippie_boots',
   'beach_helm','beach_chest','beach_legs','beach_boots',
   'cleric_helm','cleric_chest','cleric_legs','cleric_boots',
-  'neon_helm','neon_chest','neon_legs','neon_boots'];
+  'neon_helm','neon_chest','neon_legs','neon_boots',
+  'crimson_helm','crimson_chest','crimson_legs','crimson_boots',
+  'royal_helm','royal_chest','royal_legs','royal_boots',
+  'forest_helm','forest_chest','forest_legs','forest_boots',
+  'shadow_helm','shadow_chest','shadow_legs','shadow_boots',
+  'sand_helm','sand_chest','sand_legs','sand_boots',
+  'rose_helm','rose_chest','rose_legs','rose_boots',
+  'frost_helm','frost_chest','frost_legs','frost_boots'];
 /* LADYLIKE WARDROBE (owner): when Woman is chosen, every hero outfit
    is cut for a lady — dresses and gowns instead of tunics and doublets,
    flared or armoured skirts instead of hose and greaves, heeled boots,
@@ -24929,8 +24968,33 @@ var FEM_GEAR_NAMES={
   cleric_helm:'Cleric Veil Cowl',cleric_chest:'Cleric Dress Robe',
   cleric_legs:'Cleric Long Skirt',cleric_boots:'Pilgrim Heeled Shoes',
   neon_helm:'Neon Visor',neon_chest:'Neon Runner Dress',
-  neon_legs:'Circuit Skirt & Tights',neon_boots:'Light-Tread Heeled Boots'
+  neon_legs:'Circuit Skirt & Tights',neon_boots:'Light-Tread Heeled Boots',
+  crimson_helm:'Crimson Shawl Hood',crimson_chest:'Crimson Road Dress',
+  crimson_legs:'Crimson Skirt & Tights',crimson_boots:'Crimson Heeled Boots',
+  royal_helm:'Royal Circlet',royal_chest:'Royal Blue Gown',
+  royal_legs:'Royal Gown Skirt',royal_boots:'Heeled Court Boots',
+  forest_helm:'Forest Shawl Hood',forest_chest:'Scout Dress Jerkin',
+  forest_legs:'Scout Skirt & Leggings',forest_boots:'Trail Heeled Boots',
+  shadow_helm:"Shadow Lady's Cap",shadow_chest:'Shadow Wrap Dress',
+  shadow_legs:'Shadow Skirt & Tights',shadow_boots:'Silent Heeled Boots',
+  sand_helm:'Dune Sun Hat',sand_chest:'Dune Sundress',
+  sand_legs:'Sundress Skirt',sand_boots:'Dune Heeled Sandals',
+  rose_helm:'Rose Flower Crown',rose_chest:'Rose Court Gown',
+  rose_legs:'Rose Gown Skirt',rose_boots:'Rose Heeled Boots',
+  frost_helm:"Frost Lady's Cap",frost_chest:'Frostbound Gown-Coat',
+  frost_legs:'Frost Armoured Skirt',frost_boots:'Frost Heeled Boots'
 };
+/* the eight starting outfits offered at hero selection + creation */
+var STARTER_SETS=[
+  {id:'wayfarer',name:'Wayfarer',gear:{helm:'wayfarer_helm',chest:'wayfarer_chest',legs:'wayfarer_legs',boots:'wayfarer_boots'}},
+  {id:'crimson',name:'Crimson',gear:{helm:'crimson_helm',chest:'crimson_chest',legs:'crimson_legs',boots:'crimson_boots'}},
+  {id:'royal',name:'Royal',gear:{helm:'royal_helm',chest:'royal_chest',legs:'royal_legs',boots:'royal_boots'}},
+  {id:'forest',name:'Forest',gear:{helm:'forest_helm',chest:'forest_chest',legs:'forest_legs',boots:'forest_boots'}},
+  {id:'shadow',name:'Shadow',gear:{helm:'shadow_helm',chest:'shadow_chest',legs:'shadow_legs',boots:'shadow_boots'}},
+  {id:'sand',name:'Dune',gear:{helm:'sand_helm',chest:'sand_chest',legs:'sand_legs',boots:'sand_boots'}},
+  {id:'rose',name:'Rose',gear:{helm:'rose_helm',chest:'rose_chest',legs:'rose_legs',boots:'rose_boots'}},
+  {id:'frost',name:'Frost',gear:{helm:'frost_helm',chest:'frost_chest',legs:'frost_legs',boots:'frost_boots'}}
+];
 function gearName(id){
   var g=GEAR[id];if(!g)return '';
   return (heroFemale()&&FEM_GEAR_NAMES[id])||g.name;
@@ -24977,19 +25041,24 @@ function gearVis(){
   var ch=GEAR[R.gear.chest],lg=GEAR[R.gear.legs],hm=GEAR[R.gear.helm],bt=GEAR[R.gear.boots];
   var skin=(R.look&&R.look.skin)||'#8a5a38';
   var fem=heroFemale();
-  /* her starting Wayfarer Dress wears the colour picked at creation,
-     until she equips another chest piece (equipGear clears look.outfit) */
-  var dressCol=(fem&&R.look&&R.look.outfit&&R.gear.chest==='wayfarer_chest')?R.look.outfit:null;
+  /* outfit customization picked at hero selection / creation:
+     look.outfit = cloth colour over the chest piece (equipGear clears
+     it when a new chest is worn), look.accent = trim colour,
+     look.cape = cape colour, or 'none' for no cape at all */
+  var dressCol=(R.look&&R.look.outfit)?R.look.outfit:null;
+  var accent=(R.look&&R.look.accent)?R.look.accent:null;
+  var capeCol=R.look?R.look.cape:null;
   return {
     fem:fem,
-    tunic:dressCol||(ch?ch.vis.main:skin),cloak:ch?ch.vis.dark:null,hasChest:!!ch,
-    plate:ch?ch.vis.plate:null,trim:ch?ch.vis.trim:'#8a6d2f',
+    tunic:dressCol||(ch?ch.vis.main:skin),
+    cloak:capeCol==='none'?null:(capeCol||(ch?ch.vis.dark:null)),hasChest:!!ch,
+    plate:ch?ch.vis.plate:null,trim:accent||(ch?ch.vis.trim:'#8a6d2f'),
     legs:lg?lg.vis.main:skin,metalLegs:lg?lg.vis.plate:null,hasLegs:!!lg,
     /* ladylike skirt: follows the legs piece (her skirt & tights), or
        the dress bodice when she wears a chest piece alone. Plate legs
        become a segmented armoured skirt. No pieces, no invented skirt. */
     skirt:dressCol||(lg?lg.vis.main:(ch?(ch.vis.dark||ch.vis.main):null)),
-    skirtTrim:(ch&&ch.vis.trim)||(lg&&lg.vis.plate)||'#e8c15a',
+    skirtTrim:accent||(ch&&ch.vis.trim)||(lg&&lg.vis.plate)||'#e8c15a',
     hasSkirt:!!(lg||ch),armouredSkirt:!!(lg&&lg.vis.plate),
     helmKind:hm?hm.vis.kind:'none',helmMain:hm?hm.vis.main:'#2a2521',helmTrim:hm?hm.vis.trim:'#17140f',
     boots:bt?bt.vis.main:skin,hasBoots:!!bt,pattern:ch?(ch.vis.pattern||'medieval'):'none'
@@ -25373,6 +25442,7 @@ function openGear(){
     GEAR_ORDER.forEach(function(id){
       var g=GEAR[id];if(g.slot!==sl[0])return;
       var owned=R.wardrobe.indexOf(id)>=0,eq=R.gear[sl[0]]===id;
+      if(g.starter&&!owned&&!eq)return; /* starter sets: creation / hero selection only */
       if(gearFilter==='owned'&&!owned)return;
       shown++;
       rows+='<div class="gearRow'+(eq?' eq':'')+(gearPreviewId===id?' previewing':'')+
@@ -27466,6 +27536,25 @@ function drawEraPerson(x,y,s,o){
     ctx.lineTo(x-waistW*s,waistY+4*s);
     ctx.quadraticCurveTo(x-waistW*1.15*s,chestY+15*s,x-shW*s,chestY+3*s);
     ctx.closePath();ctx.fill();
+    { /* GRAPHICS PASS: torso volume — warm key light, cool shade, rim */
+      var eg=ctx.createLinearGradient(x-shW*s,chestY,x+shW*s,waistY+6*s);
+      eg.addColorStop(0,'rgba(255,236,200,.30)');
+      eg.addColorStop(.45,'rgba(255,236,200,0)');
+      eg.addColorStop(1,'rgba(6,8,14,.40)');
+      ctx.fillStyle=eg;
+      ctx.beginPath();
+      ctx.moveTo(x-shW*s,chestY+3*s);
+      ctx.quadraticCurveTo(x,chestY-5*s,x+shW*s,chestY+3*s);
+      ctx.quadraticCurveTo(x+waistW*1.15*s,chestY+15*s,x+waistW*s,waistY+4*s);
+      ctx.lineTo(x-waistW*s,waistY+4*s);
+      ctx.quadraticCurveTo(x-waistW*1.15*s,chestY+15*s,x-shW*s,chestY+3*s);
+      ctx.closePath();ctx.fill();
+      ctx.strokeStyle='rgba(255,220,160,.6)';ctx.lineWidth=1.4*s;ctx.lineCap='round';
+      ctx.beginPath();
+      ctx.moveTo(x-shW*s,chestY+3*s);
+      ctx.quadraticCurveTo(x-shW*.4*s,chestY-4*s,x+shW*.2*s,chestY-2*s);
+      ctx.stroke();
+    }
     if(sex==='f'&&outfit!=='knight'){ /* chest shaping under cloth */
       ctx.fillStyle='rgba(255,255,255,.13)';
       ctx.beginPath();ctx.ellipse(x-5*s,chestY+10*s,5*s,4*s,-.2,0,6.29);ctx.fill();
@@ -29297,7 +29386,6 @@ function grandInteract(){
     for(i=0;i<props.length;i++){p=props[i];if(p.dead)continue;
       var d=dist2(R.px,R.py,p.x,p.y);
       if(d>105*105)continue;
-      if(p.kind==='doorleaf')offer({kind:'doorleaf',prop:p,label:p.open?'Close door':'Open door'},d,3);
       else if(p.kind==='inpc')offer({kind:'inpc',prop:p,label:'Talk · '+String(p.npcName||'').split(' ').slice(-1)[0]},d,3);
       else if(p.kind==='bed')offer({kind:'bed',prop:p,label:'Rest'},d,2);
       else if(p.kind==='throne')offer({kind:'throne',prop:p,label:'Sit'},d,2);
@@ -29308,28 +29396,14 @@ function grandInteract(){
     }
     return best;
   }
-  /* every building door */
-  for(i=0;i<HOUSES.length;i++){var h=HOUSES[i];
-    var dx=h.x+h.w/2,dy=h.y+h.h+14,dh=dist2(R.px,R.py,dx,dy);
-    if(dh<105*105)offer({kind:'house',house:h,label:h.bar?'Enter bar':h.brothel?'Enter the Rose':'Enter'},dh,2);
-  }
+  /* every building door is walk-in (autoDoorTick) — no Enter prompt */
   var _gp=nearProps(R.px,R.py);
   for(i=0;i<_gp.length;i++){p=_gp[i];if(p.dead)continue;
     var dd=dist2(R.px,R.py,p.x,p.y);
     if(dd>115*115)continue;
-    if(p.kind==='tent'||p.kind==='shelter'||p.kind==='shrine'||p.kind==='roseTent'||p.kind==='barTent')
-      offer({kind:'propInterior',prop:p,label:p.kind==='barTent'?'Enter bar':'Enter'},dd,2);
-    else if(p.kind==='doorleaf')
-      offer({kind:'doorleaf',prop:p,label:p.open?'Close gate':'Open gate'},dd,2);
-    else if(p.kind==='flower'&&dd<78*78)
-      offer({kind:'flower',prop:p,label:'Pick flower'},dd,1);
-    else if(p.kind==='stall')
-      offer({kind:'stall',prop:p,label:p.sign==='SWAP'?'Swap · sell':p.sign==='BAR'?'Bar · drinks & cocaine':'Shop · '+p.sign.toLowerCase()},dd,2);
-    else if(p.kind==='waypoint')
-      offer({kind:'waypoint',prop:p,label:'Save · Travel'},dd,3);
-    else if(p.kind==='flightsuit'&&!(R&&R.flightSuit))
-      offer({kind:'flightsuit',prop:p,label:'Take flight suit'},dd,3);
-    else if(p.kind==='sentry'&&!p.foe)
+    /* tents/shrines/bars/Rose, gates, stalls, waypoints, flowers and
+       the flight suit are all walk-in / walk-over — no Enter prompt */
+    if(p.kind==='sentry'&&!p.foe)
       offer({kind:'sentry',prop:p,label:'Talk · Sentry'},dd,3);
   }
   return best;
@@ -29435,26 +29509,37 @@ function grandDoInteract(ni){
     syncHud();saveGame(true);return true}
   return false;
 }
-/* ---------------- walk-in doors (owner: no Enter press) ----------------
-   Walking INTO a door does what the Enter prompt used to: building,
-   tent/shrine/bar/Rose doors and dungeon mouths take you inside, the
-   south exit door takes you back out, and a shut room door / gate
-   swings open as you bump it. Direction matters — you must be moving
-   into the door, so strolling past a house or along a wall never
-   triggers it. After a transition the same held push cannot bounce
-   you straight back through: release or turn, then walk in again.
-   E / tapping the prompt still works as a fallback. */
+/* ---------------- walk-in / walk-out EVERYWHERE (owner) ----------------
+   No place asks for an Enter click any more. Walk INTO it and you are
+   in; walk OUT the south door and you are out:
+   - every house/shop/church/bar/Rose/castle-keep door (wide door zone)
+   - tents, shelters, shrines, bar/Rose tents, dungeon mouths
+   - the interior/dungeon south exit door (walk out)
+   - shut room doors and castle gates swing open as you bump them
+   - shop stalls and waypoints open as you walk up to them
+   - built town buildings (your shops/bar/inn/church/house/tower)
+   - flowers, the flight suit and chests trigger as you reach them
+   Direction matters for doors/shops — you must be moving into them, so
+   strolling past never triggers. After a transition or a sheet opens,
+   the same held push cannot bounce you straight back: release or turn,
+   then walk in again. Talk / Fish / furniture still use the prompt. */
 var autoDoorHold=null;
 function autoDoorOpenLeaf(p,mv){
   if(p.open||p.dead)return false;
   var perp=p.vert?R.px-p.x:R.py-p.y;
   var along=p.vert?R.py-p.y:R.px-p.x;
   var toward=p.vert?mv.x:mv.y;
-  if(Math.abs(perp)>60||Math.abs(along)>74)return false;
-  if(perp*toward>=0||Math.abs(toward)<.3)return false; /* moving into the leaf */
+  if(Math.abs(perp)>72||Math.abs(along)>96)return false;
+  if(perp*toward>=0||Math.abs(toward)<.18)return false; /* moving into the leaf */
   p.open=true;sfx.door();buzz(16);
   toast('<b>'+p.doorLabel+'</b> opened');
   return true;
+}
+function autoWalkInto(x,y,mv,maxD,minDot){
+  var dx=x-R.px,dy=y-R.py,d=Math.hypot(dx,dy);
+  if(d>maxD||d<1)return null;
+  if((mv.x*dx+mv.y*dy)/d<minDot)return null; /* heading into it, not past it */
+  return{x:dx/d,y:dy/d};
 }
 function autoDoorTick(mv){
   if(!R||!P||P.dead>0||sheetOpen()||!mv)return false;
@@ -29462,35 +29547,78 @@ function autoDoorTick(mv){
     if(mv.x*autoDoorHold.x+mv.y*autoDoorHold.y<.25)autoDoorHold=null;
     else return false; /* still pushing the way that took you through */
   }
-  if(mv.m<.28)return false; /* actually walk into it */
-  var i,p;
+  if(mv.m<.18)return false; /* actually walk into it */
+  var i,p,hold;
   if(dungeon){
     for(i=0;i<props.length;i++){p=props[i];if(p.dead)continue;
-      if(p.kind==='dexit'&&mv.y>.35&&dist2(R.px,R.py,p.x,p.y)<56*56){
+      if(p.kind==='dexit'&&mv.y>.18&&dist2(R.px,R.py,p.x,p.y)<86*86){
         autoDoorHold={x:0,y:1};exitDungeon();return true;}
       if(p.kind==='doorleaf'&&autoDoorOpenLeaf(p,mv))return true;
+      if(p.kind==='dchest'&&!R.dungeonChests[dungeon.def.id]&&
+         dist2(R.px,R.py,p.x,p.y)<64*64){openDungeonChest();return true;}
+      if(p.kind==='flower'&&dist2(R.px,R.py,p.x,p.y)<46*46){pickFlower(p);return true;}
     }
     return false;
   }
+  /* every building: walk into the south door */
   for(i=0;i<HOUSES.length;i++){var h=HOUSES[i];
-    if(mv.y<-.35&&Math.abs(R.px-(h.x+h.w/2))<50&&
-       R.py>h.y+h.h-8&&R.py<h.y+h.h+68){
+    if(mv.y<-.18&&Math.abs(R.px-(h.x+h.w/2))<86&&
+       R.py>h.y+h.h-30&&R.py<h.y+h.h+104){
       autoDoorHold={x:0,y:-1};
       enterInterior(interiorDefForHouse(h));return true;}
+  }
+  /* your own built town buildings: walk in to shop / rest / pray */
+  if(typeof BLD!=='undefined'&&BLD.props&&!BLD.on){
+    for(i=0;i<BLD.props.length;i++){p=BLD.props[i];
+      if(p.dead||!BUILDS[p.bkind]||!BUILDS[p.bkind].town)continue;
+      hold=autoWalkInto(p.x,p.y,mv,(p.r||56)+52,.35);
+      if(hold){autoDoorHold=hold;
+        builtDoInteract({kind:'built',prop:p,label:null});return true;}
+    }
   }
   var np=nearProps(R.px,R.py);
   for(i=0;i<np.length;i++){p=np[i];if(p.dead)continue;
     if(p.kind==='doorleaf'){if(autoDoorOpenLeaf(p,mv))return true;continue}
+    if(p.kind==='flower'){
+      if(dist2(R.px,R.py,p.x,p.y)<46*46){pickFlower(p);return true;}
+      continue}
+    if(p.kind==='flightsuit'&&!R.flightSuit){
+      if(dist2(R.px,R.py,p.x,p.y)<58*58){
+        R.flightSuit=true;p.dead=true;
+        toast('<b>Powered Flight Suit</b> — Dash now flies','epic');sfx.quest();buzz(40);
+        syncHud();saveGame(true);return true;}
+      continue}
+    if(p.kind==='chest'&&!R.chestOpened){
+      if(dist2(R.px,R.py,p.x,p.y)<62*62){
+        R.chestOpened=true;sfx.pickup('epic');buzz(50);
+        burst(p.x,p.y-20,50,['#ffd76a','#c084fc','#fff3c4'],300,1,4,-60);
+        dropLoot(p.x,p.y+20,'weapon','rare',6+((Math.random()*3)|0));
+        dropLoot(p.x-40,p.y+20,'gold','rare',45);
+        dropLoot(p.x+40,p.y+20,'potion','rare');
+        toast('<b>Ruin chest</b> opened!','epic');
+        grantGear('gild_boots');grantGear('hippie_helm');saveGame(true);
+        return true;}
+      continue}
     var isDoor=p.kind==='tent'||p.kind==='shelter'||p.kind==='shrine'||
       p.kind==='roseTent'||p.kind==='barTent'||p.kind==='dungeon';
-    if(!isDoor)continue;
-    var dx=p.x-R.px,dy=p.y-R.py,d=Math.hypot(dx,dy);
-    if(d>74||d<1)continue;
-    if((mv.x*dx+mv.y*dy)/d<.45)continue; /* heading into it, not past it */
-    autoDoorHold={x:dx/d,y:dy/d};
-    if(p.kind==='dungeon')enterDungeon(p.dungeonDef);
-    else enterInterior(interiorDefForProp(p));
-    return true;
+    if(isDoor){
+      hold=autoWalkInto(p.x,p.y,mv,100,.3);
+      if(!hold)continue;
+      autoDoorHold=hold;
+      if(p.kind==='dungeon')enterDungeon(p.dungeonDef);
+      else enterInterior(interiorDefForProp(p));
+      return true;
+    }
+    if(p.kind==='stall'){
+      hold=autoWalkInto(p.x,p.y,mv,86,.35);
+      if(!hold)continue;
+      autoDoorHold=hold;audioInit();openShop(p.shopId);return true;
+    }
+    if(p.kind==='waypoint'){
+      hold=autoWalkInto(p.x,p.y,mv,80,.35);
+      if(!hold)continue;
+      autoDoorHold=hold;audioInit();openTravel(p);return true;
+    }
   }
   return false;
 }
@@ -29838,10 +29966,10 @@ function renderGround(){
   var g=groundCanvas.getContext('2d'),r2=mulberry(777),i;
   g.scale(groundScale,groundScale);
   var grad=g.createLinearGradient(0,0,WORLD.w,WORLD.h);
-  grad.addColorStop(0,'#3e5331');grad.addColorStop(.5,'#475e34');grad.addColorStop(1,'#36492c');
+  grad.addColorStop(0,'#4c7038');grad.addColorStop(.5,'#5a7f3e');grad.addColorStop(1,'#426434'); /* GRAPHICS PASS: saturated meadow, not olive drab */
   g.fillStyle=grad;g.fillRect(0,0,WORLD.w,WORLD.h);
   /* mottled earth / moss patches */
-  var cols=['rgba(88,104,56,.5)','rgba(60,76,46,.55)','rgba(106,94,60,.35)','rgba(50,66,52,.5)','rgba(122,130,74,.28)'];
+  var cols=['rgba(112,148,66,.5)','rgba(74,106,54,.55)','rgba(140,118,66,.35)','rgba(58,96,64,.5)','rgba(156,168,84,.30)','rgba(88,140,72,.42)'];
   for(i=0;i<1250;i++){
     g.fillStyle=cols[(r2()*cols.length)|0];
     g.beginPath();g.ellipse(r2()*WORLD.w,r2()*WORLD.h,22+r2()*120,14+r2()*64,r2()*3,0,6.29);g.fill();
@@ -29944,7 +30072,7 @@ function renderGround(){
   g.stroke();
   /* river */
   var rg=g.createLinearGradient(RIVER.x0,0,RIVER.x1,0);
-  rg.addColorStop(0,'#16283a');rg.addColorStop(.5,'#1e3a52');rg.addColorStop(1,'#142636');
+  rg.addColorStop(0,'#1d4a63');rg.addColorStop(.5,'#2a6a8a');rg.addColorStop(1,'#1a4258'); /* jewel-teal river */
   g.fillStyle=rg;g.fillRect(RIVER.x0,0,RIVER.x1-RIVER.x0,WORLD.h);
   g.fillStyle='rgba(120,90,55,.5)';
   g.fillRect(RIVER.x0-14,0,14,WORLD.h);g.fillRect(RIVER.x1,0,14,WORLD.h);
@@ -29999,7 +30127,7 @@ function renderGround(){
   g.fillRect(RIVER.x0-26,RIVER.bridgeY1-2,(RIVER.x1-RIVER.x0)+52,10);
   /* Mirror Lake */
   var lg=g.createRadialGradient(LAKE.x,LAKE.y,30,LAKE.x,LAKE.y,LAKE.rx);
-  lg.addColorStop(0,'#274b63');lg.addColorStop(.8,'#1d3a4f');lg.addColorStop(1,'rgba(29,58,79,0)');
+  lg.addColorStop(0,'#2f6a8c');lg.addColorStop(.8,'#255672');lg.addColorStop(1,'rgba(37,86,114,0)');
   g.fillStyle=lg;g.beginPath();g.ellipse(LAKE.x,LAKE.y,LAKE.rx,LAKE.ry,0,0,6.29);g.fill();
   g.strokeStyle='rgba(190,215,235,.3)';g.lineWidth=2;
   for(i=0;i<40;i++){var lx2=LAKE.x+(r2()-.5)*LAKE.rx*1.6,ly2=LAKE.y+(r2()-.5)*LAKE.ry*1.5;
@@ -30265,9 +30393,9 @@ function drawNeonGround(vx,vy,vx2,vy2){
 }
 
 function drawOuterGround(vx,vy,vx2,vy2){
-  var BIOME={core:['#475e34','#3e5331'],ashen:['#5d4e3e','#534638'],drowned:['#3d6055','#35554c'],
-    fens:['#435f34','#3c552f'],steppes:['#526838','#4a6030'],thorn:['#475434','#3f4c2f'],
-    emberwaste:['#624c36','#574331'],boneyards:['#555243','#4c4a3f'],hollow:['#414e5c','#394654'],neon:['#232c3d','#1d2534']};
+  var BIOME={core:['#5a7f3e','#4c7038'],ashen:['#7a5f45','#6a5138'],drowned:['#47806e','#3a6e5e'],
+    fens:['#548040','#487034'],steppes:['#688544','#5a7838'],thorn:['#5a6e3e','#4c6034'],
+    emberwaste:['#7d5c3a','#6c4e30'],boneyards:['#6e6852','#5f5a46'],hollow:['#506478','#43566a'],neon:['#2a364c','#222c40']}; /* GRAPHICS PASS: vibrant biome palette */
   var cell=440,cx0=Math.floor(vx/cell),cy0=Math.floor(vy/cell);
   var cx1=Math.ceil(vx2/cell),cy1=Math.ceil(vy2/cell);
   for(var cx=cx0;cx<cx1;cx++)for(var cy=cy0;cy<cy1;cy++){
@@ -32373,15 +32501,8 @@ function update(dt){
   autoDoorTick(mv); /* walk into a door = go through it, no Enter press */
   /* interact proximity */
   nearInteract=null;
-  if(dungeon){
-    for(i=0;i<props.length;i++){var dp=props[i];if(dp.dead)continue;
-      if(dp.kind==='dexit'&&dist2(R.px,R.py,dp.x,dp.y)<115*115)
-        nearInteract={kind:'dexit',label:'Leave'};
-      else if(dp.kind==='dchest'&&!R.dungeonChests[dungeon.def.id]&&
-        dist2(R.px,R.py,dp.x,dp.y)<110*110)
-        nearInteract={kind:'dchest',label:'Open chest'};
-    }
-  }
+  /* inside: the south exit door walks you out, the chest opens as you
+     reach it — no Leave / Open button (autoDoorTick) */
   var bestNpc=null,bnd=dungeon?0:105*105;
   ensureVillagerIds();
   var _isFollower=function(n){var o=R.npcOrders&&R.npcOrders[n.id];
@@ -32411,18 +32532,7 @@ function update(dt){
   }
   else if(dist2(R.px,R.py,LAKE.dockX+30,LAKE.dockY+20)<95*95)nearInteract={kind:'fish',label:'Fish'};
   else if(dist2(R.px,R.py,SIGN.x,SIGN.y)<80*80)nearInteract={kind:'sign',label:'Read'};
-  else if(!dungeon){
-    var chest=null,door=null;
-    var _np=nearProps(R.px,R.py);
-    for(i=0;i<_np.length;i++){
-      if(_np[i].kind==='chest')chest=_np[i];
-      if(_np[i].kind==='dungeon'&&!_np[i].dead&&
-        dist2(R.px,R.py,_np[i].x,_np[i].y)<125*125)door=_np[i];
-    }
-    if(door)nearInteract={kind:'dungeon',def:door.dungeonDef,label:'Enter dungeon'};
-    else if(chest&&!R.chestOpened&&dist2(R.px,R.py,chest.x,chest.y)<95*95)
-      nearInteract={kind:'chest',label:'Open'};
-  }
+  /* dungeon mouths and the ruin chest are walk-in / walk-over too */
   var _gi=grandInteract();
   /* a person closer than their stall/door wins the prompt: Talk first */
   if(_gi&&(!nearInteract||_gi.pri>=3||
@@ -33482,6 +33592,7 @@ function render(){
   }
   ctx.globalAlpha=1;
   ctx.restore();
+  drawSunDepth(vx,vy,vx2,vy2); /* sun grade, cloud shadows, pollen */
   if(!dungeon)drawWeatherFx(vx,vy,vx2,vy2);
   drawLighting(vx,vy,vx2,vy2); /* LIGHTING FIX: never half-rate — skipping frames strobed the whole light field */
   if(autoDegrade<(IS_PHONE?1:2)&&!dungeon)drawFog(); /* STABILITY: fog veil sheds early on phone, contrast stays clear */
@@ -33526,8 +33637,8 @@ function drawGrass(vx,vy,vx2,vy2,front){
     if(density<1){var hh=Math.abs(Math.sin(g.x*12.9898+g.y*78.233)*43758.5453)%1;if(hh>density)return}
     buckets[g.shade<.33?0:g.shade<.66?1:2].push(g);
   });
-  var cols=['#7a8c38','#9aa84a','#c2b65e']; /* UPSCALE P1: more vibrant blade tones */
-  var tipCols=['#a8b85e','#c4cc78','#e2d488'];
+  var cols=['#6f9c3a','#8fb84a','#c9bd5e']; /* GRAPHICS PASS: saturated blades */
+  var tipCols=['#b8d878','#d8e08a','#f2e29a'];
   var blades=autoDegrade>=2?1:autoDegrade>0?2:(quality==='low'?2:3); /* 7 blades/tuft at full quality, 5 then 3 as auto-tune engages */
   ctx.lineCap='round';
   for(var b=0;b<3;b++){
@@ -34463,10 +34574,10 @@ function drawTree(t){
      dark, classic green, sunlit lime, and the occasional amber
      autumn tree standing out of the wood */
   var _tv=hash2i(t.seed*7,13);
-  var cols=_tv<.16?['#16281c','#1d3624','#26452c']
-        :_tv<.72?['#1e3320','#27452a','#315434']
-        :_tv<.88?['#2c4a24','#3a5f2c','#4a7434']
-        :['#5d3a1c','#7a4a22','#96602c'];
+  var cols=_tv<.16?['#1d3d28','#275234','#326843']
+        :_tv<.72?['#275234','#326843','#3f7d4e']
+        :_tv<.88?['#3a6630','#4c843c','#5fa04a']
+        :['#7a4a20','#9c6228','#c07f36']; /* GRAPHICS PASS: lush, sunlit canopies */
   for(var i=0;i<5;i++){
     var a=t.seed+i*1.7,rr=t.r*(.45+((i*37)%40)/90);
     ctx.fillStyle=cols[i%3];
@@ -34474,7 +34585,7 @@ function drawTree(t){
     ctx.ellipse(x+Math.cos(a)*t.r*.5*s+sway,y-52*s+Math.sin(a)*t.r*.34*s,rr*s,rr*.82*s,0,0,6.29);
     ctx.fill();
   }
-  ctx.fillStyle='rgba(140,180,110,.16)';
+  ctx.fillStyle='rgba(190,230,150,.30)'; /* sunlit crown */
   ctx.beginPath();ctx.ellipse(x-t.r*.3*s+sway,y-66*s,t.r*.5*s,t.r*.3*s,-.5,0,6.29);ctx.fill();
   if(detailOn()){ /* UPSCALE P2 leaf skin: dabs lit top-left, shadow
      pockets, a few falling leaves on the wind */
@@ -36540,6 +36651,18 @@ function drawPlayer(){
   }
   ctx.fillStyle=flash?'#fff':GV.tunic;
   ctx.beginPath();ctx.ellipse(x,ty+16*s,(FEM?9.2:10.5)*s,21*s,0,0,6.29);ctx.fill();
+  if(!flash){ /* GRAPHICS PASS: lit/shaded torso volume + warm rim light */
+    var tg=ctx.createLinearGradient(x-10*s,ty,x+10*s,ty+36*s);
+    tg.addColorStop(0,'rgba(255,236,200,.34)');
+    tg.addColorStop(.45,'rgba(255,236,200,0)');
+    tg.addColorStop(1,'rgba(6,8,14,.42)');
+    ctx.fillStyle=tg;
+    ctx.beginPath();ctx.ellipse(x,ty+16*s,(FEM?9.2:10.5)*s,21*s,0,0,6.29);ctx.fill();
+    ctx.strokeStyle='rgba(255,220,160,.75)';ctx.lineWidth=1.5*s;ctx.lineCap='round';
+    ctx.beginPath();ctx.ellipse(x,ty+16*s,(FEM?9.2:10.5)*s,21*s,0,Math.PI*1.08,Math.PI*1.62);ctx.stroke();
+    ctx.strokeStyle='rgba(10,10,16,.55)';ctx.lineWidth=1.2*s;
+    ctx.beginPath();ctx.ellipse(x,ty+16*s,(FEM?9.2:10.5)*s,21*s,0,Math.PI*.12,Math.PI*.88);ctx.stroke();
+  }
   if(FEM&&!flash){ /* fitted waist, hips and bust under tunic or plate */
     ctx.beginPath();ctx.ellipse(x-6.4*s,ty+29*s,4.6*s,7*s,.25,0,6.29);ctx.fill();
     ctx.beginPath();ctx.ellipse(x+6.4*s,ty+29*s,4.6*s,7*s,-.25,0,6.29);ctx.fill();
@@ -37892,6 +38015,60 @@ function glowSpriteR(rgb){var hit=_glowSprites[rgb];if(hit)return hit;
   var g=c.getContext('2d');var gr=g.createRadialGradient(128,128,0,128,128,128);
   gr.addColorStop(0,'rgba('+rgb+',1)');gr.addColorStop(.45,'rgba('+rgb+',.42)');gr.addColorStop(1,'rgba('+rgb+',0)');
   g.fillStyle=gr;g.fillRect(0,0,256,256);_glowSprites[rgb]=c;return c;}
+/* GRAPHICS PASS — sun & depth: drifting cloud shadows roll over the
+   land, a warm sun grade lifts the top of the frame while the bottom
+   cools, and pollen motes sparkle in daylight. Two gradient fills +
+   three soft ellipses + a handful of dots: phone-stable, sheds with
+   auto-degrade, never touches resolution or telegraphs. */
+function drawSunDepth(vx,vy,vx2,vy2){
+  if(dungeon)return;
+  var ph=dayPhase(),dayK=clamp(1-(ph.dark||0)*1.6,0,1);
+  if(dayK>.04&&autoDegrade<2){
+    /* cloud shadows: world-anchored, slow drift, soft-edged */
+    var cell=1500,drift=time*14;
+    var gx0=Math.floor((vx-drift)/cell),gx1=Math.ceil((vx2-drift)/cell);
+    var gy0=Math.floor(vy/cell),gy1=Math.ceil(vy2/cell);
+    for(var gx=gx0;gx<=gx1;gx++)for(var gy=gy0;gy<=gy1;gy++){
+      var hh=hash2i(gx*7+3,gy*11+5);if(hh<.35)continue;
+      var wx=gx*cell+drift+hh*700,wy=gy*cell+hash2i(gy,gx)*800;
+      var rx=(340+hh*300)*cam.scale,ry=rx*.42;
+      var sx=w2sX(wx),sy=w2sY(wy);
+      if(sx<-rx||sx>VW+rx||sy<-ry||sy>VH+ry)continue;
+      var cg=ctx.createRadialGradient(sx,sy,10,sx,sy,rx);
+      cg.addColorStop(0,'rgba(18,34,26,'+(.16*dayK)+')');
+      cg.addColorStop(.7,'rgba(18,34,26,'+(.09*dayK)+')');
+      cg.addColorStop(1,'rgba(18,34,26,0)');
+      ctx.fillStyle=cg;
+      ctx.beginPath();ctx.ellipse(sx,sy,rx,ry,-.18,0,6.29);ctx.fill();
+    }
+    /* pollen / seed motes sparkling in the sun */
+    if(detailOn()&&!(IS_PHONE&&autoDegrade>=1)){
+      ctx.fillStyle='rgba(255,240,190,.9)';
+      var pn=quality==='high'?34:20;
+      for(var i=0;i<pn;i++){
+        var ph2=hash2i(i*13,7);
+        var px2=cam.x+(ph2-.5)*(VW/cam.scale+160)+Math.sin(time*.5+i*1.9)*36+((time*9+i*47)%120)-60;
+        var py2=cam.y+(hash2i(7,i*13)-.5)*(VH/cam.scale+120)+Math.cos(time*.4+i*2.3)*26;
+        var tw=Math.sin(time*2.4+i*2.7)*.5+.5;if(tw<.45)continue;
+        ctx.globalAlpha=(tw-.45)*.9*dayK;
+        ctx.beginPath();ctx.arc(w2sX(px2),w2sY(py2),1.7*cam.scale,0,6.29);ctx.fill();
+      }
+      ctx.globalAlpha=1;
+    }
+  }
+  /* warm sun grade: gold from the top, cool shade at the foot —
+     full contrast kept, colours pushed vibrant instead of washed */
+  var sg=ctx.createLinearGradient(0,0,VW*.35,VH);
+  if(dayK>.04){
+    sg.addColorStop(0,'rgba(255,196,110,'+(.13*dayK)+')');
+    sg.addColorStop(.45,'rgba(255,196,110,0)');
+    sg.addColorStop(1,'rgba(24,44,66,'+(.12*dayK)+')');
+  }else{
+    sg.addColorStop(0,'rgba(120,150,220,.05)');
+    sg.addColorStop(1,'rgba(6,10,26,.10)');
+  }
+  ctx.fillStyle=sg;ctx.fillRect(0,0,VW,VH);
+}
 function drawLighting(vx,vy,vx2,vy2){
   if(!lightCanvas)return;
   var lc=lightCanvas._lc||(lightCanvas._lc=lightCanvas.getContext('2d')); /* cached: getContext per frame is waste */
@@ -37974,7 +38151,7 @@ function drawLighting(vx,vy,vx2,vy2){
   glow(w2sX(R.px),w2sY(R.py-20),265*cam.scale,'255,176,92',.10*flick);
   for(i=0;i<lights.length;i++){var L2=lights[i];
     if(L2.x<vx-320||L2.x>vx2+320||L2.y<vy-320||L2.y>vy2+320)continue;
-    glow(w2sX(L2.x),w2sY(L2.y),L2.r*.72*cam.scale,L2.c,.16);
+    glow(w2sX(L2.x),w2sY(L2.y),L2.r*.78*cam.scale,L2.c,.21);
   }
   ctx.restore();
 }
@@ -43147,7 +43324,7 @@ function openPause(){
       '<b>Dungeon \u00b7 '+d.name+'</b><br>'+d.sub+' \u2014 warden: '+d.warden+
       '<br><span class="rw">Chest: weapon \u00b7 gold \u00b7 potion \u00b7 ruin-steel \u00b7 +2 Laurels</span></div>';
   });
-  html+='<h3>PLACES</h3><p style="text-align:left">Every building has <b>rooms inside</b> — just walk into the door, no button press. Walk into the south exit door to leave; shut room doors and gates swing open as you bump them. <b>Emberfall town</b> (cobblestone main street): <b>GUN SHOP, SWORD SHOP, WEAPONS SHOP</b>, POTIONS, GOODS and SWAP — every vendor buys everything with <b>unlimited coin</b>, sell prices below buy prices. <b>Emberfall Castle</b> north of town: keep, courtyard and <b>royal gardens</b> (the old arena, planted over) — only two or three folk inside; <b>guards post outside the walls</b> and keep lookout from the four <b>guard towers</b>. <b>Churches</b> dot the whole road — walk in, talk to the priest and congregation, pray at the altar to heal. <b>Abandoned churches/towns</b> bite back. Ammo is <b>∞</b>.</p>';
+  html+='<h3>PLACES</h3><p style="text-align:left">Every building has <b>rooms inside</b> — just walk into the door, no button press, anywhere: houses, shops, churches, bars, tents, shrines and dungeon mouths all take you in as you reach them, shop stalls and waypoints open as you walk up, and your own built town buildings work the same. Walk into the south exit door to leave; shut room doors and gates swing open as you bump them. <b>Emberfall town</b> (cobblestone main street): <b>GUN SHOP, SWORD SHOP, WEAPONS SHOP</b>, POTIONS, GOODS and SWAP — every vendor buys everything with <b>unlimited coin</b>, sell prices below buy prices. <b>Emberfall Castle</b> north of town: keep, courtyard and <b>royal gardens</b> (the old arena, planted over) — only two or three folk inside; <b>guards post outside the walls</b> and keep lookout from the four <b>guard towers</b>. <b>Churches</b> dot the whole road — walk in, talk to the priest and congregation, pray at the altar to heal. <b>Abandoned churches/towns</b> bite back. Ammo is <b>∞</b>.</p>';
   html+='</details><details class="acc" data-cat="hud"><summary>Controls / HUD</summary>';
   html+=hudRowsHtml();
   html+='<h3>BUILD &amp; FARM</h3><p style="text-align:left">Tap <b>Build</b>: <b>Farm</b> (soil plots, seeds, well, scarecrow, chicken coop, fences), <b>Paths</b> (dirt, sidewalk, cobble &amp; brick roads — drag to paint, walk faster on them, villagers prefer them), <b>Decor</b> (flowers, hedges, trees, lamps, benches, signs, banners, fountains, statues), <b>Shelter</b> (tent, campfire, bed = heal + respawn, storage chest, cooking pot, gate) and <b>Defense</b> (walls, spikes, watch post). Tap the ground to place, <b>Rotate</b> to turn, <b>Remove</b> refunds half. Crops grow while you play — water them, guard them from crows, harvest food and healing herbs, eat from your Bag or cook bigger meals. Sell surplus to any vendor. Enemies smash builds; tap a damaged one to repair.</p>';
@@ -43229,14 +43406,133 @@ function openPause(){
   };
 }
 
+
+/* OUTFIT CUSTOMIZATION (owner) — shared by hero creation and hero
+   selection: pick a full starting set, or mix & match helm / chest /
+   legs / boots piece by piece, then cloth colour, trim accent and
+   cape (colour or none). The preview is the real wardrobe renderer,
+   so what you pick is exactly what walks into Emberfall. */
+var OUTFIT_CLOTH=['#6e2f26','#a31621','#27436e','#2e5a34','#1f5a52','#3d2a63','#5a2a6e','#7a2a4a','#c94f6d','#7a5a2e','#23232e','#e8dcc0'];
+var OUTFIT_ACCENT=['#ffd76a','#c9ccca','#7df9ff','#ff8ab0','#c084fc','#9fe86a','#e5484d','#ffffff','#17140f'];
+var OUTFIT_CAPE=['#47141c','#16283f','#243d1f','#3d2a63','#5e1830','#14141c','#e8dcc0','#7a5a2e'];
+function outfitPieceLabel(id,sex){
+  var g=GEAR[id];if(!g)return id;
+  if(g.starter||id.indexOf('wayfarer_')===0){
+    for(var i=0;i<STARTER_SETS.length;i++)
+      if(STARTER_SETS[i].gear[g.slot]===id)return STARTER_SETS[i].name;
+  }
+  return (sex==='f'&&FEM_GEAR_NAMES[id])||g.name;
+}
+function outfitControlsHtml(st,ownedIds){
+  function swatches(id,vals,cur,noneLabel){
+    var h='<div class="ccRow" id="'+id+'">';
+    if(noneLabel)h+='<button type="button" class="ccChip'+(!cur?' on':'')+'" data-v="">'+noneLabel+'</button>';
+    h+=vals.map(function(v){
+      return '<button type="button" class="ccSw'+(v===cur?' on':'')+'" data-v="'+v+
+        '" style="background:'+v+'" aria-label="Colour '+v+'"></button>'}).join('');
+    return h+'</div>';
+  }
+  var html='<div class="ccLab">OUTFIT SET — EIGHT STARTING LOOKS</div><div class="ccRow" id="ocSet">'+
+    STARTER_SETS.map(function(set){
+      var on=GEAR_SLOTS.every(function(sl){return st.gear[sl[0]]===set.gear[sl[0]]});
+      var ch=GEAR[set.gear.chest].vis;
+      return '<button type="button" class="ccChip'+(on?' on':'')+'" data-set="'+set.id+
+        '" style="border-bottom:5px solid '+ch.main+'">'+set.name+'</button>'}).join('')+'</div>';
+  html+='<div class="ccLab">MIX &amp; MATCH — PIECE BY PIECE</div>';
+  GEAR_SLOTS.forEach(function(sl){
+    var ids=STARTER_SETS.map(function(set){return set.gear[sl[0]]});
+    if(ownedIds)ownedIds.forEach(function(id){
+      if(GEAR[id]&&GEAR[id].slot===sl[0]&&ids.indexOf(id)<0)ids.push(id)});
+    html+='<div style="color:#cbbd8f;font:800 11px Manrope,sans-serif;letter-spacing:.14em;margin:8px 0 4px;text-align:left">'+
+      sl[1].toUpperCase()+'</div><div class="ccRow" data-ocslot="'+sl[0]+'">'+
+      ids.map(function(id){
+        return '<button type="button" class="ccChip'+(st.gear[sl[0]]===id?' on':'')+
+          '" data-piece="'+id+'" style="border-bottom:4px solid '+GEAR[id].vis.main+'">'+
+          outfitPieceLabel(id,st.sex)+'</button>'}).join('')+'</div>';
+  });
+  html+='<div class="ccLab">CLOTH COLOUR</div>'+swatches('ocCloth',OUTFIT_CLOTH,st.outfit,'Set colour');
+  html+='<div class="ccLab">TRIM / ACCENT</div>'+swatches('ocAccent',OUTFIT_ACCENT,st.accent,'Set trim');
+  html+='<div class="ccLab">CAPE</div><div class="ccRow" id="ocCape">'+
+    '<button type="button" class="ccChip'+(!st.cape?' on':'')+'" data-v="">Set cape</button>'+
+    '<button type="button" class="ccChip'+(st.cape==='none'?' on':'')+'" data-v="none">No cape</button>'+
+    OUTFIT_CAPE.map(function(v){
+      return '<button type="button" class="ccSw'+(v===st.cape?' on':'')+'" data-v="'+v+
+        '" style="background:'+v+'" aria-label="Cape colour '+v+'"></button>'}).join('')+'</div>';
+  return html;
+}
+function wireOutfitControls(st,render){
+  var sheet=$('rpgStartSheet');if(!sheet)return;
+  sheet.querySelectorAll('#ocSet [data-set]').forEach(function(b){
+    b.onclick=function(){
+      var set=STARTER_SETS.filter(function(x){return x.id===b.getAttribute('data-set')})[0];
+      if(set)st.gear={helm:set.gear.helm,chest:set.gear.chest,legs:set.gear.legs,boots:set.gear.boots};
+      audioInit();sfx.pickup('magic');render()}});
+  sheet.querySelectorAll('[data-ocslot] [data-piece]').forEach(function(b){
+    b.onclick=function(){
+      var id=b.getAttribute('data-piece');
+      if(GEAR[id])st.gear[GEAR[id].slot]=id;
+      render()}});
+  [['ocCloth','outfit'],['ocAccent','accent'],['ocCape','cape']].forEach(function(pair){
+    var row=$(pair[0]);if(!row)return;
+    row.querySelectorAll('[data-v]').forEach(function(b){
+      b.onclick=function(){st[pair[1]]=b.getAttribute('data-v')||null;render()}});});
+}
+function drawOutfitPreview(cv,st,skin,hair,style){
+  if(!cv)return;
+  var savedR=R;
+  R={sex:st.sex,gear:{helm:st.gear.helm,chest:st.gear.chest,legs:st.gear.legs,boots:st.gear.boots},
+     wardrobe:GEAR_SLOTS.map(function(sl){return st.gear[sl[0]]}),
+     look:{skin:skin,hair:hair,style:style,outfit:st.outfit||null,
+       accent:st.accent||null,cape:st.cape||null,sex:st.sex},
+     family:{pregnancies:[],offspring:[],seq:0,shabangs:0}};
+  try{drawGearPreview(cv)}catch(e){}
+  R=savedR;
+}
+/* hero selection: restyle the saved hero without starting over */
+function openOutfitEditor(save){
+  var look=save.look||{};
+  var OC={sex:save.sex||look.sex||'m',
+    gear:{helm:(save.gear&&save.gear.helm)||'wayfarer_helm',
+          chest:(save.gear&&save.gear.chest)||'wayfarer_chest',
+          legs:(save.gear&&save.gear.legs)||'wayfarer_legs',
+          boots:(save.gear&&save.gear.boots)||'wayfarer_boots'},
+    outfit:look.outfit||null,accent:look.accent||null,cape:look.cape||null};
+  function render(){
+    var html='<h2>Outfit</h2><div class="sub">'+
+      String(save.name||'YOUR HERO').toUpperCase()+' · '+
+      ((CLASSES[save.cls]||{}).name||'Hero').toUpperCase()+' · LEVEL '+save.level+'</div>';
+    html+='<div style="text-align:center;margin:8px 0 2px"><canvas id="ocPrev" width="190" height="240" aria-label="Outfit preview"></canvas></div>';
+    html+=outfitControlsHtml(OC,save.wardrobe||[]);
+    html+='<button class="rpgBig" id="ocApply" type="button">Wear this outfit</button>';
+    html+='<button class="rpgGhost" id="ocBack" type="button">Back</button>';
+    $('rpgStartSheet').innerHTML=html;
+    $('rpgStartWrap').classList.add('open');
+    drawOutfitPreview($('ocPrev'),OC,look.skin||'#8a5a38',look.hair||'#4a2c17',look.style||'tail');
+    wireOutfitControls(OC,render);
+    $('ocBack').onclick=function(){openStart()};
+    $('ocApply').onclick=function(){
+      save.gear={helm:OC.gear.helm,chest:OC.gear.chest,legs:OC.gear.legs,boots:OC.gear.boots};
+      if(!Array.isArray(save.wardrobe))save.wardrobe=[];
+      GEAR_SLOTS.forEach(function(sl){
+        if(save.wardrobe.indexOf(OC.gear[sl[0]])<0)save.wardrobe.push(OC.gear[sl[0]])});
+      if(!save.look)save.look={skin:'#8a5a38',hair:'#4a2c17',style:'tail',sex:OC.sex};
+      save.look.outfit=OC.outfit;save.look.accent=OC.accent;save.look.cape=OC.cape;
+      try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}
+      audioInit();sfx.pickup('magic');
+      openStart();
+    };
+  }
+  render();
+}
+
 /* CHARACTER CREATION — name first (friends see it in co-op), then
    class (story + special for the chosen one only), then look. */
 function openCreation(){
-  var CC={cls:'warrior',sex:'m',skin:'#8a5a38',hair:'#4a2c17',style:'ponyhi',outfit:CLASSES.warrior.col};
+  var CC={cls:'warrior',sex:'m',skin:'#8a5a38',hair:'#4a2c17',style:'ponyhi',
+    outfit:null,accent:null,cape:null,
+    gear:{helm:'wayfarer_helm',chest:'wayfarer_chest',legs:'wayfarer_legs',boots:'wayfarer_boots'}};
   var skins=['#f0c8a0','#d9a06b','#b07a4a','#8a5a38','#5d3a22','#3a2415'];
   var hairs=['#1c1410','#4a2c17','#8a5a2a','#c9a24a','#b03a2a','#8f8a7c','#3a4a8a'];
-  var outfits=['#6e2f26','#27436e','#2e5a34','#3d2a63','#7a5a2e','#23232e','#7a2a4a','#e8dcc0'];
-  var outfitsF=['#7a2a4a','#a31621','#5a2a6e','#27436e','#1f5a52','#2e5a34','#c94f6d','#e8dcc0']; /* her dress colours */
   var styles=HAIRSTYLES.map(function(h){return[h[0],h[1]]}); /* 48 styles */
   function swRow(id,vals,cur){
     return '<div class="ccRow" id="'+id+'">'+vals.map(function(v){
@@ -43265,63 +43561,45 @@ function openCreation(){
       '<br><span class="sp">Special:</span> '+c.special+
       '<br><span style="color:#cbbd8f">Starts: '+c.weapon.name+' · '+c.gold+' gold · '+
       c.potions+' potions · Ammo ∞</span></div>';
-    html+='<div style="text-align:center;margin:8px 0 2px"><canvas id="ccPrev" width="150" height="190" aria-label="Hero preview"></canvas></div>';
+    html+='<div style="text-align:center;margin:8px 0 2px"><canvas id="ccPrev" width="190" height="240" aria-label="Hero preview"></canvas></div>';
     html+='<div class="ccLab">SKIN</div>'+swRow('ccSkin',skins,CC.skin);
     html+='<div class="ccLab">HAIR</div>'+swRow('ccHair',hairs,CC.hair);
     html+='<div class="ccRow" id="ccStyle" style="margin-top:8px">'+styles.map(function(st){
       return '<button type="button" class="ccChip'+(st[0]===CC.style?' on':'')+
         '" data-v="'+st[0]+'">'+st[1]+'</button>'}).join('')+'</div>';
-    html+='<div class="ccLab">'+(CC.sex==='f'?'DRESS COLOUR — HER STARTING DRESS':'OUTFIT')+'</div>'+
-      swRow('ccOutfit',CC.sex==='f'?outfitsF:outfits,CC.outfit);
+    html+=outfitControlsHtml(CC,null);
     html+='<button class="rpgBig" id="ccBegin" type="button">Enter Emberfall as the '+c.name+'</button>';
     html+='<button class="rpgGhost" id="ccBack" type="button">Back</button>';
     var keepName=($('ccName')||{}).value;
     $('rpgStartSheet').innerHTML=html;
-    (function(){var cv2=$('ccPrev');if(!cv2)return;var g=cv2.getContext('2d');
-      var x=75;g.clearRect(0,0,150,190);
-      g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(x,178,34,7,0,0,6.29);g.fill();
-      g.strokeStyle=CC.sex==='f'?'#2a2a33':'#3a3f4a';g.lineWidth=9;g.lineCap='round';
-      g.beginPath();g.moveTo(x-8,118);g.lineTo(x-10,168);g.moveTo(x+8,118);g.lineTo(x+10,168);g.stroke();
-      g.fillStyle=CC.outfit;
-      if(CC.sex==='f'){g.beginPath();g.moveTo(x-16,66);g.lineTo(x+16,66);g.lineTo(x+30,132);g.lineTo(x-30,132);g.closePath();g.fill()}
-      else{g.beginPath();g.ellipse(x,94,20,34,0,0,6.29);g.fill()}
-      g.strokeStyle=CC.outfit;g.lineWidth=9;
-      g.beginPath();g.moveTo(x-17,74);g.lineTo(x-26,112);g.moveTo(x+17,74);g.lineTo(x+26,112);g.stroke();
-      g.fillStyle=CC.skin;g.beginPath();g.arc(x-26,114,5,0,6.29);g.arc(x+26,114,5,0,6.29);g.fill();
-      g.beginPath();g.ellipse(x,42,13,17,0,0,6.29);g.fill();
-      g.fillStyle=CC.hair;g.beginPath();g.ellipse(x,32,13,9,0,Math.PI,0);g.fill();
-      var hl=CC.style==='long'?52:CC.style==='braid'?40:CC.style==='shaved'?4:CC.style==='mohawk'?0:22;
-      if(CC.style==='mohawk')g.fillRect(x-3,12,6,20);
-      else if(CC.style==='bun'){g.beginPath();g.arc(x,20,7,0,6.29);g.fill();g.fillRect(x-13,32,4,hl);g.fillRect(x+9,32,4,hl)}
-      else{g.fillRect(x-13,32,4.5,hl);g.fillRect(x+8.5,32,4.5,hl)}
-      g.fillStyle='#1d130c';g.fillRect(x-7,42,4,2.4);g.fillRect(x+3,42,4,2.4);
-      g.fillStyle='#ffd76a';g.font='800 11px Manrope,sans-serif';g.textAlign='center';
-      g.fillText(c.name,x,188);})();
+    drawOutfitPreview($('ccPrev'),CC,CC.skin,CC.hair,CC.style);
     $('rpgStartWrap').classList.add('open');
     if(keepName!==undefined&&keepName!=='')$('ccName').value=keepName;
     $('rpgStartSheet').querySelectorAll('[data-cls]').forEach(function(b){
       b.onclick=function(){CC.cls=b.getAttribute('data-cls');
-        if(CC.sex!=='f'&&outfits.indexOf(CC.outfit)>=0)CC.outfit=CLASSES[CC.cls].col;
         audioInit();sfx.pickup('magic');render()}});
-    [['ccSkin','skin'],['ccHair','hair'],['ccOutfit','outfit']].forEach(function(pair){
+    [['ccSkin','skin'],['ccHair','hair']].forEach(function(pair){
       var row=$(pair[0]);if(!row)return;
       row.querySelectorAll('.ccSw').forEach(function(b){
         b.onclick=function(){CC[pair[1]]=b.getAttribute('data-v');render()}});});
     $('ccSex').querySelectorAll('.ccChip').forEach(function(b){
       b.onclick=function(){CC.sex=b.getAttribute('data-v');
-        if(CC.sex==='f'){if(CC.style==='buzz')CC.style='long';
-          if(outfitsF.indexOf(CC.outfit)<0)CC.outfit='#7a2a4a';}
-        else if(outfits.indexOf(CC.outfit)<0)CC.outfit=CLASSES[CC.cls].col;
-        audioInit();sfx.pickup('magic');render()}}); 
+        if(CC.sex==='f'&&CC.style==='buzz')CC.style='long';
+        audioInit();sfx.pickup('magic');render()}});
     $('ccStyle').querySelectorAll('.ccChip').forEach(function(b){
       b.onclick=function(){CC.style=b.getAttribute('data-v');render()}});
+    wireOutfitControls(CC,render);
     $('ccBack').onclick=function(){openStart()};
     $('ccBegin').onclick=function(){
       archiveSave(); /* old hero kept — restorable from the start screen */
       var name=syncHeroName(($('ccName').value||'').trim());
       var st=applyClass(freshState(),CC.cls,name,
-        {skin:CC.skin,hair:CC.hair,style:CC.style,outfit:CC.outfit,sex:CC.sex});
+        {skin:CC.skin,hair:CC.hair,style:CC.style,outfit:CC.outfit,
+         accent:CC.accent,cape:CC.cape,sex:CC.sex});
       st.sex=CC.sex;
+      st.gear={helm:CC.gear.helm,chest:CC.gear.chest,legs:CC.gear.legs,boots:CC.gear.boots};
+      st.wardrobe=GEAR_SLOTS.map(function(sl){return CC.gear[sl[0]]})
+        .filter(function(id,i,a){return a.indexOf(id)===i});
       $('rpgStartWrap').classList.remove('open');
       startRun(st);
       showPrize('WELCOME, '+(name||CLASSES[CC.cls].name).toUpperCase(),
@@ -43347,6 +43625,7 @@ function openStart(){
   if(save){
     html+='<button class="rpgBig" id="rpgContinue" type="button">Continue — '+((save.name?save.name+' · ':'')+((CLASSES[save.cls]||{}).name||'Hero'))+' · Level '+save.level+
       ' · '+save.gold+' gold</button>'+
+      '<button class="rpgGhost" id="rpgOutfit" type="button">Outfit — change look (sets, mix &amp; match, colours, cape)</button>'+
       '<button class="rpgGhost" id="rpgFresh" type="button">New character / new world (old hero kept)</button>';
   }else{
     html+='<button class="rpgBig" id="rpgBegin" type="button">Create your hero</button>';
@@ -43363,6 +43642,8 @@ function openStart(){
   $('rpgStartWrap').classList.add('open');
   var begin=$('rpgBegin'),cont=$('rpgContinue'),fresh=$('rpgFresh');
   if(begin)begin.onclick=function(){openCreation()};
+  var outfitBtn=$('rpgOutfit');
+  if(outfitBtn&&save)outfitBtn.onclick=function(){openOutfitEditor(save)};
   if(cont)cont.onclick=function(){
     $('rpgStartWrap').classList.remove('open');
     var s=freshState();Object.keys(save).forEach(function(k){s[k]=save[k]});
@@ -43849,11 +44130,8 @@ function builtInteract(){
   else if(p.bkind==='well')label='Drink';
   else if(p.bkind==='bench')label='Rest';
   else if(p.bkind==='sign')label='Read sign';
-  else if(BUILDS[p.bkind]&&BUILDS[p.bkind].town){
-    var tt=BUILDS[p.bkind].town;
-    label=tt==='church'?'Pray · full heal':tt==='inn'?'Rest at the inn · 10g':
-      tt==='house'?'Knock':tt==='gtower'?'Guard tower':tt==='bar'?'Bar · drinks & cocaine':'Shop · '+BUILDS[p.bkind].name.replace(' Shop','').toLowerCase();
-  }
+  /* built town buildings (shops/bar/inn/church/house/tower) are
+     walk-in — no prompt; only a damaged one still offers Repair */
   if(!label&&p.hp<p.maxHp*.98)label='Repair '+BUILDS[p.bkind].name;
   if(!label)return null;
   return{kind:'built',prop:p,label:label,d:Math.sqrt(dist2(R.px,R.py,p.x,p.y))};
@@ -43862,6 +44140,7 @@ function builtDoInteract(ni){
   if(!ni||ni.kind!=='built')return false;
   var p=ni.prop,rec=p.rec||(p.rec={});
   audioInit();
+  if(ni.label&&ni.label.indexOf('Repair ')===0&&p.hp<p.maxHp*.98){repairBuilt(p);return true}
   if(p.bkind==='soil'||p.bkind==='drugplot'){
     if(rec.crop&&rec.grow>=1){harvestCrop(p);return true}
     if(rec.crop){rec.watered=1;sfx.pickup('common');
