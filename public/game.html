@@ -382,6 +382,12 @@
   #audioState{font-size:12px;color:#b9ac84}
   #advShow.unread{box-shadow:0 0 0 3px #e5484d,0 8px 22px rgba(0,0,0,.6)}
   #chatBtn.hidden,#objSheet.hidden,#chatPanel.hidden,#promoBtn.hidden{display:none!important}
+  #talkBtn{position:fixed;z-index:16;left:64px;top:178px;min-height:48px;max-width:46vw;padding:5px 14px;border-radius:999px;border:1.5px solid rgba(159,232,168,.85);background:rgba(14,26,16,.88);color:#d8ffd8;font:800 13px Manrope,system-ui,sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #talkBtn.hidden{display:none!important}
+  body.phone #talkBtn{left:calc(64px + var(--safeL,0px));top:calc(178px + var(--safeT,0px))}
+  body.phone.landscape #talkBtn{top:calc(166px + var(--safeT,0px))}
+  body:not(.phone) #talkBtn{left:12px;top:auto;bottom:calc(348px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));min-height:44px}
+  body.phone.building #talkBtn{display:none!important}
   #promoBtn{position:fixed;z-index:16;left:8px;top:224px;min-height:40px;padding:5px 13px;border-radius:999px;border:1.5px solid #ffd76a;background:rgba(74,56,8,.92);color:#ffe9a8;font:800 13px Manrope,system-ui,sans-serif;cursor:pointer}
   body.phone.landscape #promoBtn{top:170px}
   body:not(.phone) #promoBtn{left:12px;top:auto;bottom:calc(300px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -982,6 +988,7 @@
 
 
 <button id="chatBtn" class="hidden" title="Command the Bishop (Enter)">Chat</button>
+<button id="talkBtn" class="hidden" title="Talk to the nearest person (E)">Talk</button>
 <button id="promoBtn" class="hidden" title="Spend gold on a promotion (G)">Promote</button>
 <div id="chatPanel" class="hidden" aria-live="polite">
   <div id="chatLog"></div>
@@ -1214,7 +1221,7 @@
     </details>
     <p id="rotateHint">Portrait or landscape — play however you hold your phone.<button id="rotateOk">Got it</button></p>
     <details class="acc" id="howAcc"><summary>Controls</summary>
-    <p id="touchHow"><b>Move:</b> left thumb — the joystick appears where it lands. <b>Slash:</b> hold to attack; you auto-face the nearest enemy. <b>Dash:</b> 2 charges, invincible in the middle of the dash. <b>CHECK</b> appears above Slash when your ultimate is ready. <b>Orders</b> opens team stance (Follow / Push / Defend), Ping, Build and Recall. The <b>tracker (top-left)</b> always shows your next job, the King-shield checklist, and a gold arrow to the target — tap it for detail. Push lanes with your creep wave: towers shoot creeps first. Claim new land with a <b>Forward Banner</b> (Build → Support), then build on the gold ground inside the ring. Slash <b>trees</b> for Timber, <b>rocks and enemy structures</b> for Marble, raid <b>villages</b> for all three. The <b>river is bridge-only</b> — cross at the pale ticks on the minimap. <b>Pinch</b> two fingers on empty board to zoom (up to 350%). Weapons and items drop from fights and harvests — walk over them to collect; everything you own lives in your <b>Bag</b> (left rail, no carry limit), with 4 quick slots. Stuck? Tap the <b>Bishop</b> or <b>Chat</b> and type an order like “push mid”. <b>Co-op:</b> Host Co-op on the menu gives a room code; your friend joins with it and plays as a hero companion.</p>
+    <p id="touchHow"><b>Move:</b> left thumb — the joystick appears where it lands. <b>Slash:</b> hold to attack; you auto-face the nearest enemy. <b>Dash:</b> 2 charges, invincible in the middle of the dash. <b>CHECK</b> appears above Slash when your ultimate is ready. <b>Orders</b> opens team stance (Follow / Push / Defend), Ping, Build and Recall. The <b>tracker (top-left)</b> always shows your next job, the King-shield checklist, and a gold arrow to the target — tap it for detail. Push lanes with your creep wave: towers shoot creeps first. Claim new land with a <b>Forward Banner</b> (Build → Support), then build on the gold ground inside the ring. Slash <b>trees</b> for Timber, <b>rocks and enemy structures</b> for Marble, raid <b>villages</b> for all three. The <b>river is bridge-only</b> — cross at the pale ticks on the minimap. <b>Pinch</b> two fingers on empty board to zoom (up to 350%). Weapons and items drop from fights and harvests — walk over them to collect; everything you own lives in your <b>Bag</b> (left rail, no carry limit), with 4 quick slots. Stuck? Tap the <b>Bishop</b> or <b>Chat</b> and type an order like “push mid”. <b>Talk</b> appears near any citizen or companion — chat with them, or tell them “follow me”, “help me fight”, “guard here”, “gather” and they obey. <b>Co-op:</b> Host Co-op on the menu gives a room code; your friend joins with it and plays as a hero companion.</p>
     </details>
     </details>
     <p class="how"><b>Move</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> &nbsp; <b>Aim</b> mouse &nbsp; <b>Slash</b> hold left mouse &nbsp; <b>Dash</b> <kbd>Space</kbd> (2 charges, i-frames mid-dash) &nbsp; <b>CHECK ult</b> <kbd>V</kbd> &nbsp; <b>Recall</b> <kbd>T</kbd> &nbsp; <b>Abilities</b> <kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd><kbd>F</kbd> &nbsp; <b>Team stance</b> <kbd>C</kbd> &nbsp; <b>Build</b> <kbd>B</kbd> &nbsp; <b>Barricade</b> <kbd>X</kbd> &nbsp; <b>Ping</b> <kbd>Alt</kbd>+click &nbsp; <b>Bag</b> <kbd>I</kbd> &nbsp; <b>Quick items</b> <kbd>1</kbd>–<kbd>4</kbd> &nbsp; <b>Zoom</b> <kbd>+</kbd>/<kbd>−</kbd> or pinch (to 350%) &nbsp; <b>Pause</b> <kbd>P</kbd> &nbsp; <b>Mute</b> <kbd>M</kbd> &nbsp; <b>Bishop</b> <kbd>Shift</kbd>+<kbd>B</kbd><br>Every black piece fights the way it moves: knights leap in an <b>L</b>, bishops snipe on <b>diagonals</b>, rooks charge down <b>ranks and files</b>. Watch the telegraphs, dash through the gaps, and push with your creep wave — towers shoot creeps first. <b>The win:</b> kill the <b>Black Queen</b> and both <b>guard towers</b> to break the King’s shield, then checkmate the King. If White Castle falls, the run is over; if you fall, you respawn at the fountain. <b>Build &amp; claim:</b> Timber, Marble and Tribute fund walls, towers and traps on claimed (gold) ground. Plant a <b>Forward Banner</b> (Build → Support) to claim new land instantly — banners are unlimited but Black hunts them and plants their own. Slash <b>trees</b> for Timber, <b>rocks and enemy stone</b> for Marble, raid <b>villages</b> for all three; districts and carts pay income on top. Black’s Siege Director answers at 5:30, 9:00 and 13:00, forecast 75s ahead — turtling starves. <b>The kingdom:</b> the 8×8 board sits in a 4× outer ring of districts, keeps and elite dens. Cobbled <b>King’s Roads</b> run 35% faster; <b>wayshrines</b> carry you around the ring (<kbd>T</kbd>); <kbd>N</kbd> flips the minimap. The <b>river is bridge-only</b> for everyone. <b>Loot:</b> weapons (Common to Legendary) and items — bombs, nets, potions, elixirs, smoke, bridge kits, torches, bait, repair kits, revive feathers, gold magnets — drop from enemies, chests, quests and harvests. Walk up and press <kbd>E</kbd> to compare and collect; your <b>Bag</b> keeps everything, no carry limit. <b>Quests:</b> the Bishop’s chain plus side bounties ride the tracker; the edge arrow points to your objective. <b>Co-op:</b> Host Co-op on the menu makes a room code — your friend joins as a hero companion; Enter opens chat.</p>
@@ -3983,10 +3990,53 @@ function spawnCitizens(x,y,n,white){
 }
 var citizenTick=0;
 function updateCitizens(dt){
-  if(quality==='low')return; /* ambient life off on low — telegraphs/AI never cut */
+  /* ambient life off on low — but a citizen under a chat order
+     (follow/patrol/gather/pose) always obeys, any quality */
+  var ambientOff=quality==='low';
   citizenTick++;
-  if(quality==='medium'&&citizenTick%2===0)dt*=2; else if(quality==='medium')return;
+  if(!ambientOff&&quality==='medium'&&citizenTick%2===0)dt*=2;
+  else if(!ambientOff&&quality==='medium'&&
+    !citizens.some(function(c){return c._follow||c._patrol||c._gather||c._pose}))return;
   citizens.forEach(function(c){
+    if(c._pose){c.face+=c._pose==='dance'?dt*7:0;
+      if(c._pose==='dance'&&Math.random()<dt*2)
+        floater(c.x,c.y-70,'♪','#ffd76a');
+      if(c._pose==='sleep'&&Math.random()<dt*.8)
+        floater(c.x,c.y-70,'Zzz','#bfe3ff');
+      return;}
+    if(c._follow&&P&&state==='playing'){
+      var fdx=P.x-c.x,fdy=P.y-c.y,fd=Math.hypot(fdx,fdy);
+      if(fd>950){c.x=P.x-fdx/(fd||1)*110;c.y=P.y-fdy/(fd||1)*110;
+        floater(c.x,c.y-80,(c._cname||'Citizen')+' catches up','#d8ffd8');}
+      else if(fd>92){var fsp=fd>320?265:205;
+        c.x+=fdx/fd*fsp*dt;c.y+=fdy/fd*fsp*dt;c.face=Math.atan2(fdy,fdx);}
+      else c.face=Math.atan2(fdy,fdx);
+      c.x=clamp(c.x,60,WORLD-60);c.y=clamp(c.y,60,WORLD-60);
+      resolveRiver(c);return;}
+    if(c._patrol&&c._patA){
+      var pt=c._patToB?c._patB:c._patA;
+      var pdx=pt[0]-c.x,pdy=pt[1]-c.y,pd=Math.hypot(pdx,pdy);
+      if(pd<26)c._patToB=!c._patToB;
+      else{c.x+=pdx/pd*78*dt;c.y+=pdy/pd*78*dt;c.face=Math.atan2(pdy,pdx);}
+      resolveRiver(c);return;}
+    if(c._gather){
+      c._gatherT=(c._gatherT||0)-dt;
+      if(!c._gatherTarget||c._gatherTarget.fallen){
+        var gb=null,gbd=900*900;
+        decor.forEach(function(d){if((d.kind!=='tree'&&d.kind!=='rock')||d.fallen)return;
+          var dd=(d.x-c.x)*(d.x-c.x)+(d.y-c.y)*(d.y-c.y);
+          if(dd<gbd){gbd=dd;gb=d;}});
+        c._gatherTarget=gb;}
+      var gt=c._gatherTarget;
+      if(gt){var gdx=gt.x-c.x,gdy=gt.y-c.y,gd=Math.hypot(gdx,gdy);
+        if(gd>64){c.x+=gdx/gd*150*dt;c.y+=gdy/gd*150*dt;c.face=Math.atan2(gdy,gdx);}
+        else{c.face=Math.atan2(gdy,gdx);
+          if(c._gatherT<=0){c._gatherT=4;
+            var res=gt.kind==='tree'?'timber':'marble';
+            if(typeof DEF!=='undefined'&&DEF)DEF[res]=(DEF[res]||0)+2;
+            floater(c.x,c.y-78,'+2 '+(res==='timber'?'Timber':'Marble')+' ('+(c._cname||'citizen')+')','#c9e8a8');}}}
+      resolveRiver(c);return;}
+    if(ambientOff)return;
     c.t-=dt;
     var danger=null;
     if(P&&Math.abs(c.x-P.x)<650&&Math.abs(c.y-P.y)<650){var near=queryUnits(c.x,c.y,200);
@@ -7728,7 +7778,7 @@ function drawTutMarker(vx,vy){
 }
 
 /* ---------- command chat: type orders, the Bishop commands the whole team ---------- */
-var CHAT={open:false,mode:'bishop',log:[],unread:0};
+var CHAT={open:false,mode:'bishop',log:[],unread:0,npc:null,near:null,npcMem:{}};
 function chatLog(who,text,cls){
   if(typeof NET!=='undefined'&&NET.role==='host'&&NET.connected&&!NET._mute&&who==='Bishop')
     coopSendRel({t:'chat',who:'Bishop',text:String(text).slice(0,220),cls:''});
@@ -7902,12 +7952,363 @@ function bishopExecute(raw){
   chatLog('Bishop','I don\u2019t understand that order, sire. Try: push mid · defend castle · follow me · attack queen · build walls here · repair · retreat.');
   return false;
 }
+
+/* ---------- talk to anyone: citizens, companions, guards ----------
+   Every friendly person on the board can hold a conversation and
+   take plain-language orders in chat: follow, fight, stay, go home,
+   guard, patrol, gather, give, trade, heal, dance, sit, sleep,
+   work, go to a place. Only harmful asks are refused, in character.
+   Black-side citizens may demand terms before fighting for White. */
+var CIT_NAMES=['Hessa','Corin','Alba','Berta','Odo','Lina','Maren','Tomas','Elowen','Silas','Rhea','Holt','Odessa','Fenwick','Priya','Alder','Sable','Rurik','Noor','Bramwell'];
+var CIT_JOBS=['baker','farmer','mason','weaver','carter','gardener','miller','fisher',"smith's hand",'scribe'];
+function citizenIdentity(c){
+  if(c._cid)return c;
+  var seed=Math.abs(Math.floor((c.seed||1)*997+c.homeX*.13+c.homeY*.07));
+  c._cname=CIT_NAMES[seed%CIT_NAMES.length];
+  c._cjob=CIT_JOBS[Math.floor(seed/7)%CIT_JOBS.length];
+  c._cid='cit-'+Math.round(c.homeX)+'-'+Math.round(c.homeY)+'-'+seed;
+  return c;
+}
+function talkNpcOf(ref,kind){
+  if(kind==='citizen'){citizenIdentity(ref);
+    return{kind:kind,ref:ref,id:ref._cid,name:ref._cname,
+      role:(ref.white?'White':'Black')+' citizen · '+ref._cjob};}
+  if(kind==='enemy'){
+    var enm=ref.name||('Black '+(ref.type||'pawn'));
+    return{kind:kind,ref:ref,id:'foe-'+ref.id,name:enm,
+      role:'Black '+(ref.type||'piece')+' · hostile'};}
+  var nm=ref.name||('White '+(ref.type||'pawn'));
+  return{kind:kind,ref:ref,id:'ally-'+ref.id,name:nm,
+    role:ref.role==='hero'?'Hero companion · '+ref.type:
+      ref.role==='defender'?'Guard · '+ref.type:
+      ref.role==='creep'?'Lane creep · '+ref.type:
+      ref.role==='cart'?'Supply cart driver':'Ally · '+ref.type};
+}
+function nearestTalkNpc(){
+  if(state!=='playing'||!P||P.dead)return null;
+  var best=null,bd=170*170;
+  if(typeof citizens!=='undefined')citizens.forEach(function(c){
+    var dd=(c.x-P.x)*(c.x-P.x)+(c.y-P.y)*(c.y-P.y);
+    if(dd<bd){bd=dd;best=talkNpcOf(c,'citizen');}});
+  if(typeof allies!=='undefined')allies.forEach(function(a){
+    if(a.dead||a._remote||a.role==='decoy')return;
+    var dd=(a.x-P.x)*(a.x-P.x)+(a.y-P.y)*(a.y-P.y);
+    if(dd<bd){bd=dd;best=talkNpcOf(a,'ally');}});
+  /* hostile pieces talk too — they refuse, mock, or demand terms.
+     A friendly face nearer than the foe wins the prompt. */
+  if(typeof enemies!=='undefined')enemies.forEach(function(e){
+    if(e.dead)return;
+    var dd=(e.x-P.x)*(e.x-P.x)+(e.y-P.y)*(e.y-P.y);
+    if(dd<150*150&&dd<bd*.64){bd=dd;best=talkNpcOf(e,'enemy');}});
+  return best;
+}
+function talkSync(){
+  var btn=dom('talkBtn');if(!btn)return;
+  var near=(state==='playing'&&!CHAT.open&&
+    !(typeof DEF!=='undefined'&&DEF&&DEF.buildMode)&&
+    !(typeof DISCO!=='undefined'&&DISCO.active))?nearestTalkNpc():null;
+  CHAT.near=near;
+  setHidden(btn,!near);
+  if(near)setText(btn,'Talk · '+near.name);
+}
+function npcMemC(id){
+  return CHAT.npcMem[id]||(CHAT.npcMem[id]={met:0,chats:0,lastTopic:'',playerName:'',giveDay:-1,healCd:0,pendingTerms:false});
+}
+function chatChipsSync(){
+  var box=document.getElementById('chatChips');if(!box)return;
+  var chips=CHAT.mode==='npc'
+    ?['How are you?','Follow me','Help me fight','Any rumours?','Stay here','Go home']
+    :['Push mid','Defend castle','Follow me','Attack queen','Focus towers','Build walls here','Harvest resources','Repair','Retreat'];
+  box.innerHTML='';
+  chips.forEach(function(c){
+    var b=document.createElement('button');b.type='button';b.className='chatChip';b.textContent=c;
+    b.onclick=function(){audio();chatLog(playerDisplayName(),c,'me');
+      if(CHAT.mode==='npc'){npcChatDeliver(c);return;}
+      if(CHAT.mode==='friend'){
+        if(typeof NET!=='undefined'&&NET.connected)coopSendRel({t:'chat',text:c,cls:'friend'});
+        else chatLog('','No friend connected yet — host or join from the menu first.','sys');
+        return;}
+      if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected)coopSendAct('order',{text:c});
+      else bishopExecute(c);if(PHONE)chatOpen(false);};
+    box.appendChild(b);
+  });
+}
+function chatModeSync(){
+  var mb=document.getElementById('chatMode'),inp=document.getElementById('chatInput');
+  if(mb)mb.textContent=CHAT.mode==='bishop'?'Bishop':CHAT.mode==='friend'?'Friend'
+    :(CHAT.npc?CHAT.npc.name.split(' ')[0]:'NPC');
+  if(inp)inp.placeholder=CHAT.mode==='npc'&&CHAT.npc
+    ?'Talk to '+CHAT.npc.name+' — try: follow me, help me fight, rumours'
+    :CHAT.mode==='friend'?'Message your friend…':'Order the team: push mid, defend castle…';
+  chatChipsSync();
+}
+function openNpcChat(npc){
+  if(!npc)return;
+  chatInit();
+  CHAT.npc=npc;CHAT.mode='npc';
+  var mem=npcMemC(npc.id);mem.met++;
+  chatModeSync();chatOpen(true);
+  var greet;
+  if(npc.kind==='citizen'){
+    var c=npc.ref;
+    greet=mem.met===1
+      ?(c.white?'Oh — champion. '+npc.name+', '+c._cjob+' of these parts. What do you need?'
+        :'White champion, on Black ground. I am '+npc.name+'. Speak plainly — I am listening, not kneeling.')
+      :'Back again, champion. '+npc.name+' at your service.';
+  }else if(npc.ref.role==='hero'){
+    greet=mem.met===1?'Champion. '+(npc.ref.type==='queen'?'The board is ours to take — say the word.'
+      :npc.ref.type==='knight'?'Horse is ready, lance is ready. Where to?'
+      :npc.ref.type==='bishop'?'I see the diagonals, champion. Ask, or order.'
+      :'Stone does not hurry, but I do — for you. Orders?')
+      :'Still at your side, champion.';
+  }else if(npc.kind==='enemy'){
+    greet=(npc.ref.type==='queen'?'White champion. Come to surrender, or to be checkmated politely?'
+      :npc.ref.type==='king'?'You stand before the Black King. Speak, and be brief.'
+      :'Hold. White champion, talking instead of slashing? State your business — my spear is listening too.');
+  }else if(npc.ref.role==='creep')greet='Lane marching, champion. I can talk on the move — or take an order.';
+  else if(npc.ref.role==='cart')greet='Cart rolling, champion. Supplies do not stop, but I can talk.';
+  else greet=mem.met===1?'Guard post held, champion. '+npc.name+' reporting.':'Post held. Orders?';
+  chatLog(npc.name,greet);
+  if(typeof floater==='function')floater(npc.ref.x,npc.ref.y-84,'Talking…','#d8ffd8');
+}
+function npcChatDeliver(text){
+  var npc=CHAT.npc;if(!npc)return;
+  var reply=npcChatReply(npc,text);
+  setTimeout(function(){chatLog(npc.name,reply);},240);
+}
+function citizenToAlly(c,role){
+  citizenIdentity(c);
+  var a=spawnAlly('pawn',c.x,c.y,role||'hero',-1,{name:c._cname});
+  a._citizenHome={x:c.homeX,y:c.homeY,jobX:c.jobX,jobY:c.jobY,white:c.white,
+    seed:c.seed,name:c._cname,job:c._cjob,id:c._cid};
+  a.formation=3;
+  citizens=citizens.filter(function(o){return o!==c});
+  return a;
+}
+function allyToCitizen(a,x,y){
+  var h=a._citizenHome||{};
+  var c={x:x!==undefined?x:a.x,y:y!==undefined?y:a.y,tx:h.x||a.x,ty:h.y||a.y,t:2,
+    speed:52,white:h.white!==false,face:Math.PI/2,seed:h.seed||1,
+    homeX:h.x!==undefined?h.x:a.x,homeY:h.y!==undefined?h.y:a.y,
+    jobX:h.jobX!==undefined?h.jobX:a.x,jobY:h.jobY!==undefined?h.jobY:a.y,
+    atJob:false,morale:60,_cname:h.name||a.name,_cjob:h.job||'villager',_cid:h.id};
+  citizens.push(c);
+  allies=allies.filter(function(o){return o!==a});
+  return c;
+}
+function npcChatReply(npc,raw){
+  var mem=npcMemC(npc.id);mem.chats++;
+  var t=' '+String(raw||'').toLowerCase().replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ')+' ';
+  var ref=npc.ref,isCit=npc.kind==='citizen';
+  var nameM=String(raw||'').match(/my name is\s+([A-Za-z][A-Za-z' -]{0,24})/i);
+  if(nameM){mem.playerName=nameM[1].trim();
+    return mem.playerName+'. Noted — I do not forget names, champion.';}
+  function has(){for(var i=0;i<arguments.length;i++)if(t.indexOf(arguments[i])>=0)return true;return false}
+  function say(txt){if(typeof floater==='function')floater(ref.x,ref.y-84,txt,'#d8ffd8');}
+  if(has('kill yourself','kill the villager','attack the citizen','burn the town','burn the village','steal','hurt yourself','jump off'))
+    return 'No. I will follow you into a fight, champion, but I will not do harm to our own or to myself. Ask me something I can stand behind.';
+  if(npc.kind==='enemy'){
+    var royal=ref.type==='queen'||ref.type==='king';
+    var price=ref.type==='pawn'?60:ref.type==='knight'||ref.type==='bishop'||ref.type==='rook'?130:200;
+    if(mem.pendingTerms&&has(' yes ',' pay ',' deal ',' agreed ','okay',' ok ')){
+      mem.pendingTerms=false;
+      if(royal)return 'The crown does not defect, champion. Come and take it.';
+      if(typeof xp!=='undefined'&&xp>=price){xp-=price;
+        var da=spawnAlly(ref.type,ref.x,ref.y,'hero',-1,{name:npc.name+' (defected)'});
+        da.formation=3;da.hp=Math.max(40,ref.hp);da.maxHp=Math.max(da.maxHp,ref.maxHp);
+        enemies=enemies.filter(function(o){return o!==ref});
+        CHAT.npc=talkNpcOf(da,'ally');say('Defected!');
+        return price+' gold. Done — I fight for White now, champion. The Queen will call it treason; I call it arithmetic.';}
+      return price+' gold, champion — you do not have it. Earn it and ask again, quickly.';}
+    if(has('follow me','come with me','help me fight','fight for me','protect me','guard here','patrol','gather','join me')){
+      if(royal)return 'I do not take orders from White, champion. I give them. Leave, or fight.';
+      mem.pendingTerms=true;
+      return 'Serve White? I wear Black, champion. '+price+' gold and I defect on the spot — say "deal" and pay. Otherwise, we are enemies who happen to be talking.';}
+    if(has('dance',' sit','sleep','heal me','give me','trade','work','go home','stay here'))
+      return royal?'Amusing. No.':'Ha! No, champion. We are at war — but I will talk, and I will listen to terms.';
+    if(has('rumour','rumor','news'))
+      return 'Black rumour, freely given: the Queen watches the lanes and the King hides behind his shield. Break both, if you can.';
+    if(has('joke'))return 'A White pawn walks into a Black castle… no. You would not survive the punchline.';
+    if(has('your name','who are you'))return 'I am '+npc.name+', Black '+ref.type+'. Remember it when we meet in the lane.';
+    if(has('how are you'))return 'Armed, alert, and talking to the enemy. A strange day, champion.';
+    if(has('hello',' hi ','hey'))return 'Champion. Talk fast — my orders are not to parley forever.';
+    if(has('bye','goodbye'))return 'Go, then. Next time, less talking.';
+    return 'I hear you, champion. Offer terms, ask your question, or draw your weapon — those are the choices between us.';}
+  if(!isCit&&ref.role==='cart'){
+    if(has('follow me','help me fight','fight for me','stay here','go home','guard here','patrol','gather','dance','sleep','work'))
+      return 'Cart rolls its route, champion — district to castle, no detours. I can talk, trade a dressing, or tell you the road news.';
+    if(has('heal me','trade','give me')){/* fall through to shared handling */}
+    else if(has('rumour','rumor','news'))
+      return 'Road news: carts roll, districts pay, and Black raiders watch the crossings. Guard the economy and we all eat.';
+    else if(has('how are you'))return 'Wheels turning, champion. That is a good day for a carter.';
+    else if(has('your name','who are you'))return 'Supply driver, champion. The cart has the name; I have the reins.';
+    else return 'Rolling and listening, champion. Ask about the road, or trade for a dressing.';}
+  if(!isCit&&ref.role==='creep'&&has('follow me','come with me','help me fight','fight for me','protect me')){
+    ref._wasCreep=true;ref.role='hero';ref.formation=3;
+    setTeamStance('follow');say('Fighting for you!');
+    return 'Leaving the lane to fight at your side, champion. Say go home and I march the lane again.';}
+  if(!isCit&&ref._wasCreep&&has('go home','stay here',' peace ','stand down')){
+    ref.role='creep';ref._wasCreep=false;say('Back to the lane');
+    return 'Back to the lane, champion. The wave needs its pawns.';}
+  if(mem.pendingTerms&&has(' yes ',' pay ',' deal ',' agreed ','okay',' ok ')){
+    mem.pendingTerms=false;
+    if(typeof xp!=='undefined'&&xp>=50){xp-=50;
+      var a0=citizenToAlly(ref,'hero');CHAT.npc=talkNpcOf(a0,'ally');
+      say('Fighting for you!');
+      return 'Fifty gold, paid. Then my spear is White until you say peace, stay, or go home. Lead on.';}
+    return 'Fifty gold, champion — you do not have it yet. Earn it in the lanes and ask again.';
+  }
+  if(has('help me fight','fight for me','fight with me','protect me','guard me','defend me','help fight')){
+    if(isCit&&!ref.white){mem.pendingTerms=true;
+      return 'Fight for White? I live under Black banners, champion. Fifty gold and I defect on the spot — say "deal" and pay, or walk on.';}
+    if(isCit){var a1=citizenToAlly(ref,'hero');CHAT.npc=talkNpcOf(a1,'ally');
+      say('Fighting for you!');
+      return 'Then I fight. Spear in hand, at your side — I will hit what hits you. Say peace, stay, or go home when you want me stood down.';}
+    if(ref.role==='defender'){ref._wasDefender=true;ref.role='hero';ref.formation=3;
+      say('Fighting for you!');
+      return 'Leaving the post to fight at your side, champion. Say go home and I return to my guard duty.';}
+    setTeamStance('follow');say('At your side!');
+    return 'Already yours, champion — heroes on follow, fighting whatever you fight. Point me at the Queen when you are ready.';}
+  if(has('follow me','come with me','come along','join me')||t.trim()==='follow'){
+    if(isCit){ref._follow=true;ref._patrol=false;ref._gather=false;ref._pose=null;say('Following you');
+      return 'Right behind you, champion. I will keep up — say stay or go home when you are done with me.';}
+    if(ref.role==='defender'){ref._wasDefender=true;ref.role='hero';ref.formation=3;
+      say('Following you');return 'Post left, champion — I march with you. Say go home to send me back to guard duty.';}
+    setTeamStance('follow');return 'On your heels, champion. Formation set to follow.';}
+  if(has('stop fighting','stand down',' peace ')||t.trim()==='peace'){
+    if(!isCit&&ref._citizenHome){var c1=allyToCitizen(ref);c1._follow=true;
+      CHAT.npc=talkNpcOf(c1,'citizen');say('Peace');
+      return 'Spear down. I will walk with you, but the fighting is done until you ask again.';}
+    if(!isCit&&ref._wasDefender){ref.role='defender';ref._wasDefender=false;
+      return 'Standing down to guard duty, champion.';}
+    return 'Peace, then. I keep my weapon lowered until you say fight.';}
+  if(has('stay here','wait here','stay put','stop following')||t.trim()==='stay'||t.trim()==='stop'){
+    if(isCit){ref._follow=false;ref._patrol=false;ref._gather=false;ref.tx=ref.x;ref.ty=ref.y;ref.t=999;
+      say('Staying here');return 'Here I stay, champion. Shout if you need me.';}
+    if(ref._citizenHome){var c2=allyToCitizen(ref);CHAT.npc=talkNpcOf(c2,'citizen');
+      c2.tx=c2.x;c2.ty=c2.y;c2.t=999;say('Staying here');
+      return 'Here, then. Spear down, feet planted.';}
+    if(ref._wasDefender){ref.role='defender';ref.homeX=ref.x;ref.homeY=ref.y;ref._wasDefender=false;
+      return 'Holding this ground, champion.';}
+    setTeamStance('defend');return 'Heroes hold and defend, champion. Say follow me to move us again.';}
+  if(has('go home','head home','return home','go back home')){
+    if(isCit){ref._follow=false;ref._patrol=false;ref._gather=false;ref._pose=null;
+      ref.tx=ref.homeX;ref.ty=ref.homeY;ref.t=8;say('Heading home');
+      return 'Home it is. Mind the lanes, champion.';}
+    if(ref._citizenHome){var hx=ref._citizenHome.x,hy=ref._citizenHome.y;
+      var c3=allyToCitizen(ref);CHAT.npc=talkNpcOf(c3,'citizen');
+      c3.tx=hx;c3.ty=hy;c3.t=8;say('Heading home');
+      return 'Home, then. It was an honour, champion.';}
+    if(ref._wasDefender){ref.role='defender';ref._wasDefender=false;
+      return 'Back to my post, champion. The guard holds.';}
+    setTeamStance('defend');heroesOrder(WHITE.x,WHITE.y+160,null);
+    return 'Heroes fall back to the castle, champion.';}
+  if(has('guard here','guard this','watch here','hold here')){
+    if(isCit){var a2=citizenToAlly(ref,'defender');a2.homeX=a2.x;a2.homeY=a2.y;
+      CHAT.npc=talkNpcOf(a2,'ally');say('Guarding here');
+      return 'This spot is mine to hold. Anything Black that comes near answers to me.';}
+    ref.role='defender';ref.homeX=ref.x;ref.homeY=ref.y;say('Guarding here');
+    return 'Guarding this ground, champion.';}
+  if(has('patrol')){
+    if(isCit){ref._follow=false;ref._gather=false;ref._patrol=true;
+      ref._patA=[ref.x,ref.y];ref._patB=[ref.x+260,ref.y+120];ref._patToB=true;
+      say('Patrolling');return 'Patrolling this stretch, champion — eyes open, feet moving.';}
+    ref.role='defender';ref.homeX=ref.x;ref.homeY=ref.y;say('Patrolling');
+    return 'Patrolling around this post, champion.';}
+  if(has('gather','harvest','chop wood','collect')){
+    if(isCit){ref._gather=true;ref._follow=false;ref._patrol=false;say('Gathering');
+      return 'Gathering, champion — timber and marble for the war chest. Say stay to stop me.';}
+    return 'My weapon is for the lanes, champion — send a citizen to gather and I will cover them.';}
+  if(has('heal me','heal please','patch me up')){
+    var now=(typeof runTime!=='undefined'?runTime:0);
+    if(P&&P.hp>=P.maxHp)return 'You are whole, champion. Save my bandages for the lane.';
+    if(now<mem.healCd)return 'I just patched you — give the bandage a minute to work.';
+    mem.healCd=now+45;
+    if(P){var heal=Math.round(P.maxHp*.3);P.hp=Math.min(P.maxHp,P.hp+heal);
+      say('+'+heal+' HP');}
+    return 'Hold still… there. Patched and ready, champion.';}
+  if(has('give me gold','give me money','spare some gold','give me coin')){
+    var day=Math.floor((typeof runTime!=='undefined'?runTime:0)/240);
+    if(mem.giveDay===day)return 'I already emptied my purse for you today, champion. The lanes pay better than I do.';
+    mem.giveDay=day;var amt=isCit?18:30;
+    if(typeof xp!=='undefined')xp+=amt;
+    say('+'+amt+' gold');
+    return 'Here — '+amt+' gold, from my own purse. Spend it on the war, champion.';}
+  if(has('give me','hand over')){
+    if(P&&P.hp<P.maxHp){var h2=Math.round(P.maxHp*.18);P.hp=Math.min(P.maxHp,P.hp+h2);
+      say('+'+h2+' HP');return 'Take this — a field dressing. +'+h2+' health, champion.';}
+    return 'All I have to give is my company and my '+(isCit?ref._cjob+' hands':'weapon')+', champion. Ask me to follow or fight.';}
+  if(has('trade','sell me','buy')){
+    if(isCit){if(typeof xp!=='undefined'&&xp>=12&&P&&P.hp<P.maxHp){
+        xp-=12;var h3=Math.round(P.maxHp*.35);P.hp=Math.min(P.maxHp,P.hp+h3);
+        say('Traded · +'+h3+' HP');
+        return 'Deal: 12 gold for a proper meal and dressing. +'+h3+' health, champion.';}
+      return 'I trade in meals and dressings, champion — 12 gold when you are hurt. Come back bleeding and we will deal.';}
+    return 'Heroes do not haggle, champion — but the Bishop can order the whole team from this same chat.';}
+  if(has('open the gate','open gate','open the door','open door')){
+    return isCit?'The White gate stands open for our own, champion — walk through. The Black gate I cannot open; that takes the Queen and her towers down first.'
+      :'Gates open for White and bar Black, champion. The Black gate falls when the Queen and guard towers do.';}
+  if(has('dance')){if(isCit){ref._pose='dance';ref._follow=false;ref.tx=ref.x;ref.ty=ref.y;ref.t=999;}
+    say('♪ ♪');return 'Ha! Fine — one dance, champion. The war can wait eight counts.';}
+  if(has(' sit')||t.trim()==='sit'){if(isCit){ref._pose='sit';ref._follow=false;ref.tx=ref.x;ref.ty=ref.y;ref.t=999;}
+    say('Sitting');return 'Sitting. Feet up, ears open — talk to me.';}
+  if(has('sleep','rest here')){if(isCit){ref._pose='sleep';ref._follow=false;ref.tx=ref.x;ref.ty=ref.y;ref.t=999;}
+    say('Zzz');return 'A short rest, then. Wake me with any order, champion.';}
+  if(has('work','back to work','do your job')){
+    if(isCit){ref._follow=false;ref._patrol=false;ref._gather=false;ref._pose=null;
+      ref.tx=ref.jobX;ref.ty=ref.jobY;ref.t=8;say('Back to work');
+      return 'Back to the '+ref._cjob+' work, champion. The kingdom does not run itself.';}
+    return 'My work is the war, champion — point me at a lane.';}
+  var gotoM=t.match(/go to (?:the )?([a-z ]+?)(?: please)? $/);
+  if(gotoM){
+    var place=gotoM[1].trim(),dest=null,label=place;
+    if(/castle|home|fountain/.test(place)){dest=[WHITE.x,WHITE.y+220];label='White Castle';}
+    else if(/mid/.test(place)){var lp=lanePoint(1,.5,0);dest=[lp.x,lp.y];label='mid lane';}
+    else if(/top|north/.test(place)){var lp2=lanePoint(0,.5,0);dest=[lp2.x,lp2.y];label='top lane';}
+    else if(/bot|south/.test(place)){var lp3=lanePoint(2,.5,0);dest=[lp3.x,lp3.y];label='bottom lane';}
+    else if(/district|village|market/.test(place)&&typeof districts!=='undefined'&&districts.length){
+      var bd2=null,bdd=1e18;districts.forEach(function(d){
+        var dd=dist(ref.x,ref.y,d.x,d.y);if(dd<bdd){bdd=dd;bd2=d;}});
+      if(bd2){dest=[bd2.x,bd2.y];label=bd2.name;}}
+    if(dest){
+      if(isCit){ref._follow=false;ref.tx=dest[0];ref.ty=dest[1];ref.t=60;
+        say('To '+label);return 'To '+label+', then. I know the roads, champion.';}
+      heroesOrder(dest[0],dest[1],null);return 'Heroes to '+label+', champion.';}
+    return 'I do not know that place, champion. Try the castle, a lane, or a district.';}
+  if(has('how are you','how goes','how is it'))
+    return isCit?(ref.morale>62?'Prospering, champion — the district is fed and the carts roll.'
+      :ref.morale<35?'Hard days. Morale is low and the lanes are loud. Win us some ground?'
+      :'Getting by. Work, weather, war — in that order, most days.')
+      :'Ready, champion. '+(ref.hp<ref.maxHp*.5?'Wounded, but standing. A fountain would not go amiss.':'Whole and willing.');
+  if(has('your name','who are you'))
+    return 'I am '+npc.name+' — '+npc.role+'. Remember it; I will remember yours.';
+  if(has('rumour','rumor','news','heard anything')){
+    var o=(typeof objectiveNow==='function')?objectiveNow():null;
+    return 'Word on the road: '+(o?o.title+'. '+o.detail:'the Queen still holds her castle.')
+      +' Push with your creep wave — towers shoot creeps first.';}
+  if(has('war','queen','king','objective','what now','next'))
+    return "The win is plain, champion: kill the Black Queen and both guard towers to break the King's shield, then checkmate the King. Everything else is buying time.";
+  if(has('joke'))
+    return ['Why did the pawn cross the board? To get promoted.',
+      'The rook never lies. He just takes the long way around.',
+      'I told the bishop a joke once. He moved diagonally away.'][mem.chats%3];
+  if(has('thank'))return 'Any time, champion. That is what we are here for.';
+  if(has('bye','goodbye','farewell'))return 'Mind the lanes, champion. I will be here.';
+  if(has('hello',' hi ','hey'))return 'Champion. '+(mem.playerName?mem.playerName+', ':'')+'what do you need — company, a fight, or just talk?';
+  if(has('help','what can you do'))
+    return 'Ask me plainly: follow me, help me fight, stay here, go home, guard here, patrol, gather, heal me, give me gold, trade, dance, sit, sleep, work, or go to the castle. I obey, champion.';
+  mem.lastTopic='chat';
+  return isCit?'Mm. Around here we say the board decides — but people like you change the board, champion. Tell me more, or give me an order: follow, fight, gather, work.'
+    :'Heard, champion. Give me an order — follow, fight, guard, patrol — or ask me about the war.';
+}
+
 function chatSend(){
   var inp=document.getElementById('chatInput');if(!inp)return;
   var text=inp.value.trim();if(!text)return;
   inp.value='';
   audio();
   chatLog(playerDisplayName(),text,'me');
+  if(CHAT.mode==='npc'){npcChatDeliver(text);return;}
   if(CHAT.mode==='friend'){
     if(typeof NET!=='undefined'&&NET.connected)coopSendRel({t:'chat',text:text.slice(0,140),cls:'friend'});
     else chatLog('','No friend connected yet — Host Co-op or Join Friend on the menu, then this channel talks to them. Solo, the Bishop still takes orders.','sys');
@@ -7924,11 +8325,16 @@ function chatInit(){
   document.getElementById('chatSend').onclick=chatSend;
   document.getElementById('chatClose').onclick=function(){chatOpen(false);};
   document.getElementById('chatMode').onclick=function(){
-    CHAT.mode=CHAT.mode==='bishop'?'friend':'bishop';
-    this.textContent=CHAT.mode==='bishop'?'Bishop':'Friend';
+    CHAT.mode=CHAT.mode==='bishop'?'friend':CHAT.mode==='friend'?(CHAT.npc?'npc':'bishop'):'bishop';
+    chatModeSync();
     chatLog('',CHAT.mode==='bishop'?'Bishop command channel. Type an order for the whole team.'
+      :CHAT.mode==='npc'?'Talking to '+CHAT.npc.name+'. Orders work here too: follow me, help me fight, stay, go home.'
       :(typeof NET!=='undefined'&&NET.connected?'Friend channel — talking to '+(NET.peerName||'your friend')+'.':'Friend channel — host or join a co-op game and this talks to your friend.'),'sys');
   };
+  var talkBtn=document.getElementById('talkBtn');
+  if(talkBtn&&!talkBtn._wired){talkBtn._wired=true;
+    talkBtn.onclick=function(){audio();var n=nearestTalkNpc();if(n)openNpcChat(n);};}
+
   var inp=document.getElementById('chatInput');
   if(window.visualViewport&&!window._vvWired){window._vvWired=true;
     window.visualViewport.addEventListener('resize',chatFit);
@@ -7939,19 +8345,7 @@ function chatInit(){
     if(ev.key==='Enter'){ev.preventDefault();chatSend();}
     else if(ev.key==='Escape'){ev.preventDefault();chatOpen(false);inp.blur();}
   });
-  var chips=['Push mid','Defend castle','Follow me','Attack queen','Focus towers','Build walls here','Harvest resources','Repair','Retreat'];
-  var chipBox=document.getElementById('chatChips');
-  chips.forEach(function(c){
-    var b=document.createElement('button');b.type='button';b.className='chatChip';b.textContent=c;
-    b.onclick=function(){audio();chatLog(playerDisplayName(),c,'me');
-      if(CHAT.mode==='friend'){
-        if(typeof NET!=='undefined'&&NET.connected)coopSendRel({t:'chat',text:c,cls:'friend'});
-        else chatLog('','No friend connected yet — host or join from the menu first.','sys');
-        return;}
-      if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected)coopSendAct('order',{text:c});
-      else bishopExecute(c);if(PHONE)chatOpen(false);};
-    chipBox.appendChild(b);
-  });
+  chatChipsSync();
   chatLog('Bishop','Command channel open. Type an order — push mid, defend castle, attack queen — and I will move the whole team.');
 }
 
@@ -17711,6 +18105,7 @@ window.addEventListener('keydown',function(ev){
   if(k==='g'&&state==='playing'){requestPromotion();return;}
   if(k==='o'&&state==='playing'){openObjectiveSheet();return;}
   if(k==='e'&&state==='playing'&&typeof questInteract==='function'&&questInteract())return;
+  if(k==='e'&&state==='playing'&&typeof nearestTalkNpc==='function'){var _tn=nearestTalkNpc();if(_tn){openNpcChat(_tn);return;}}
   if((k==='+'||k==='=')&&state==='playing'){customZoom=clamp(customZoom*1.06,.5,3.5);saveSettings();syncSettingsUI();return;}
   if(k==='-'&&state==='playing'){customZoom=clamp(customZoom/1.06,.5,3.5);saveSettings();syncSettingsUI();return;}
   if(k==='0'&&state==='playing'){customZoom=1;saveSettings();syncSettingsUI();return;}
@@ -22941,6 +23336,7 @@ function frame(now){
   if(state!=='playing'){ /* chrome never bleeds through menu/pause/draft/end */
     if(typeof hideLootCard==='function')hideLootCard();
     setHidden(dom('chatBtn'),true);
+    setHidden(dom('talkBtn'),true);
     if(typeof chatOpen==='function'&&CHAT.open)chatOpen(false);
     setHidden(dom('touchUI'),true);
     if(state==='menu'||state==='paused'||state==='over'||state==='victory'||state==='draft'){
@@ -22956,6 +23352,7 @@ function frame(now){
     if(_cb3){setHidden(_cb3,false);
       setCss(_cb3,PHONE?'display:block':
         'display:block;position:fixed;z-index:16;left:12px;top:auto;bottom:252px;width:64px;height:44px;min-height:44px;border-radius:999px;background:rgba(12,17,10,.85);border:1.5px solid rgba(232,193,90,.8);color:#ffe9a8;font-size:12.5px;font-weight:800;padding:0');}
+    if(typeof talkSync==='function')talkSync();
   }
   setHidden(dom('beginBar'),state!=='menu');
   if(typeof invFrameSync==='function')invFrameSync();
@@ -23071,6 +23468,9 @@ requestAnimationFrame(frame);
   #rpgHp i{background:linear-gradient(90deg,#7d1414,#c92a22 55%,#e8543f)}
   #rpgSt{height:10px} #rpgSt i{background:linear-gradient(90deg,#2e6b34,#57a047 60%,#8fd07a)}
   #rpgXp{height:13px;border-color:rgba(167,139,250,.65)} #rpgXp i{background:linear-gradient(90deg,#6d4fc2,#a78bfa,#d6c6ff)}
+  #rpgFollower{top:calc(92px + var(--safeT,0px));left:calc(12px + var(--safeL,0px));max-width:62vw;
+    background:rgba(14,26,16,.78);border:1.5px solid rgba(159,232,168,.65);border-radius:999px;
+    padding:4px 11px;font-size:12px;font-weight:800;color:#d8ffd8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #rpgPurse{margin-top:5px;font-size:13px;font-weight:800;color:#ffd76a;text-shadow:0 2px 5px #000}
   #rpgPurse .hay{color:#e8d28a;margin-left:10px}
   #rpgTracker{top:calc(112px + var(--safeT,0px));left:calc(12px + var(--safeL,0px));width:min(272px,62vw);
@@ -23638,6 +24038,7 @@ requestAnimationFrame(frame);
   <div id="rpgArrangeBar" role="toolbar" aria-label="Arrange HUD"><span>Drag any outlined piece anywhere — it stays there.</span><button type="button" id="rpgArrangeReset">Reset</button><button type="button" id="rpgArrangeDone">Done</button></div>
   <div class="rpgHud" id="rpgSky"><span class="skyMain">Day 1</span></div>
   <div class="rpgHud" id="rpgGod" aria-live="polite">GOD MODE 15s</div>
+  <div class="rpgHud" id="rpgFollower" aria-live="polite" style="display:none"></div>
   <div class="rpgHud" id="rpgFps"></div>
   <div class="rpgHud" id="rpgToast" aria-live="polite"></div>
   <div id="rpgPrize" aria-live="polite"><div class="card"><div class="kick" id="rpgPrizeKick">PRIZE CLAIMED</div><div class="ttl" id="rpgPrizeTtl"></div><div class="sub" id="rpgPrizeSub"></div></div></div>
@@ -24021,7 +24422,7 @@ function freshState(){
     bag:[],weaponBag:[],laurels:0,
     worldTime:0.30,day:1,weather:'clear',wetness:0,
     fishCaught:{},bestFish:{},fishTotal:0,
-    npcMem:{},kills:0,grassCut:0,
+    npcMem:{},npcOrders:{},kills:0,grassCut:0,
     targets:{millfort:false,captainDead:false},
     faction:{threat:10,level:1,buildT:170,raidT:330,raidWarned:false,raidsBeaten:0,sheltersBuilt:2,
       shelters:[{x:3450,y:1420},{x:1560,y:2760}]},
@@ -24881,6 +25282,7 @@ function ensureEra(){
   if(!R.eraSeen||typeof R.eraSeen!=='object')R.eraSeen={0:1};
   if(!R.waypoints.village)R.waypoints.village={id:'village',name:'Emberfall Village',x:CAMPFIRE.x+60,y:CAMPFIRE.y+40};
   if(!R.waypoints.castle)R.waypoints.castle={id:'castle',name:'Emberfall Castle',x:430,y:1245};
+  if(!R.npcOrders||typeof R.npcOrders!=='object')R.npcOrders={};
 }
 var ERA_FEMALE=['Aveline','Mirela','Sable','Odessa','Liora','Vesper','Calla','Runa','Isolde','Tamsin','Noor','Elowen','Priya','Sorrel','Vanya','Kestrel','Alma','Rhea','Ines','Maren'];
 var ERA_MALE=['Dain','Corv','Holt','Bramwell','Silas','Orin','Tomas','Rurik','Fenwick','Alder'];
@@ -27015,7 +27417,7 @@ function nearProps(x,y){
 function grandInteract(){
   var i,p,best=null,bd=1e18;
   function offer(cand,d,pri){if(d<bd||(pri>=(best?best.pri:0)&&d<bd*1.6)){
-    if(pri>=(best?best.pri:0)){best=cand;best.pri=pri;bd=d}}}
+    if(pri>=(best?best.pri:0)){best=cand;best.pri=pri;best.d=Math.sqrt(d);bd=d}}}
   if(dungeon){
     for(i=0;i<props.length;i++){p=props[i];if(p.dead)continue;
       var d=dist2(R.px,R.py,p.x,p.y);
@@ -27052,6 +27454,8 @@ function grandInteract(){
       offer({kind:'waypoint',prop:p,label:'Save · Travel'},dd,3);
     else if(p.kind==='flightsuit'&&!(R&&R.flightSuit))
       offer({kind:'flightsuit',prop:p,label:'Take flight suit'},dd,3);
+    else if(p.kind==='sentry'&&!p.foe)
+      offer({kind:'sentry',prop:p,label:'Talk'},dd,3);
   }
   return best;
 }
@@ -27068,6 +27472,14 @@ function grandDoInteract(ni){
   if(ni.kind==='flightsuit'){R.flightSuit=true;ni.prop.dead=true;
     toast('<b>Powered Flight Suit</b> — Dash now flies','epic');sfx.quest();buzz(40);
     syncHud();saveGame(true);return true}
+  if(ni.kind==='sentry'){
+    var sp=ni.prop,sid='sentry-'+sp.id;
+    var sentry=NPCS.filter(function(n){return n.id===sid})[0];
+    if(!sentry){sentry={id:sid,x:sp.x,y:sp.y,homeX:sp.x,homeY:sp.y,
+      name:'Town Sentry',role:'Friendly sentry · bolted to its post',shop:null,
+      sentry:1,place:'the town watch'};NPCS.push(sentry);}
+    sentry.x=sp.x;sentry.y=sp.y;
+    openChat(sid);return true}
   if(ni.kind==='inpc'){
     /* interior folk hold a real conversation (chat box, memory) */
     var ip=ni.prop,iid=ip.npcId||('in-'+ip.npcName);
@@ -27075,8 +27487,9 @@ function grandDoInteract(ni){
     if(!entry){
       entry={id:iid,x:ip.x,y:ip.y,homeX:ip.x,homeY:ip.y,name:ip.npcName,
         role:ip.npcRole||'Resident',shop:null,interior:1,
-        sex:ip.clergy&&/Sister/.test(ip.npcName)?'f':undefined,
-        outfit:ip.clergy?'noble':undefined,place:ip.npcRole||''};
+        sex:ip.clergy&&/Sister/.test(ip.npcName)?'f':'m',
+        outfit:ip.clergy?'noble':'townM',place:ip.npcRole||'',
+        skin:'#c08e64',hair:'#4a2c17',cloth:'#5d4a32',cloth2:'#3a2c16',body:1.05,ph:1.7};
       NPCS.push(entry);
     }
     entry.x=ip.x;entry.y=ip.y;
@@ -29369,9 +29782,17 @@ function hurtPlayer(dmg,fromX,fromY){
 function usePotion(){
   if(sheetOpen()||P.dead>0)return;
   if(R.potions<=0){toast('No potions left — smash barrels, finish quests','bad');return}
-  if(R.hp>=maxHp()){toast('Health already full');return}
+  var _ally0=orderedAllyNear(190);
+  if(R.hp>=maxHp()&&!(_ally0&&(_ally0._downed||_ally0._hp<_ally0._maxHp))){
+    toast('Health already full');return}
   R.potions--;var heal=potionHeal();
   R.hp=Math.min(maxHp(),R.hp+heal);sfx.potion();buzz(20);
+  var _ally=orderedAllyNear(190);
+  if(_ally&&(_ally._downed||(_ally._hp!==undefined&&_ally._hp<_ally._maxHp))){
+    _ally._downed=0;_ally._hp=Math.min(_ally._maxHp,(_ally._hp||0)+heal);
+    floater(_ally.x,_ally.y-84,_ally.name+' +'+heal+' HP','#9fe8a8',true);
+    if(R.npcOrders[_ally.id])R.npcOrders[_ally.id].hp=_ally._hp;
+  }
   burst(R.px,R.py-30,24,['#ff9fb8','#ffd2de','#9fe8a8'],170,.8,4,-90);
   floater(R.px,R.py-76,'+'+heal+' HP','#9fe8a8',true);
   syncHud();saveGame(true);
@@ -29593,7 +30014,7 @@ function update(dt){
   for(i=shakeList.length-1;i>=0;i--){var _sp=shakeList[i];
     _sp.shake-=dt;if(_sp.shake<=0)shakeList.splice(i,1)}
   updateEnemies(dt);
-  if(!dungeon)updateFriendly(dt);
+  updateFriendly(dt);
   if(!dungeon)buildTick(dt);
   updateShots(dt);
   if(!dungeon){factionTick(dt);chunkTick(dt);gateTick();eraTick(dt);
@@ -29634,8 +30055,21 @@ function update(dt){
     }
   }
   var bestNpc=null,bnd=dungeon?0:105*105;
-  NPCS.forEach(function(n){var dd=dist2(R.px,R.py,n.x,n.y);if(dd<bnd){bnd=dd;bestNpc=n}});
-  if(bestNpc)nearInteract={kind:'npc',id:bestNpc.id,label:'Talk'};
+  ensureVillagerIds();
+  NPCS.forEach(function(n){if(n.hostile)return;
+    var dd=dist2(R.px,R.py,n.x,n.y);if(dd<bnd){bnd=dd;bestNpc=n}});
+  if(!dungeon)VILLAGERS.forEach(function(n){var dd=dist2(R.px,R.py,n.x,n.y);if(dd<bnd){bnd=dd;bestNpc=n}});
+  if(bestNpc)nearInteract={kind:'npc',id:bestNpc.id,label:'Talk',d:Math.sqrt(bnd)};
+  /* unalerted Black pawns can be talked to — refusal or terms */
+  if(!dungeon&&!bestNpc){
+    var foe=null,fd=105*105;
+    enemies.forEach(function(e){
+      if(e.dead||e.alerted||e.hurt||e.boss||e.campChief)return;
+      if(e.type!=='pawn'&&e.type!=='shieldpawn'&&e.type!=='spitter')return;
+      var dd=dist2(R.px,R.py,e.x,e.y);
+      if(dd<fd){fd=dd;foe=e;}});
+    if(foe)nearInteract={kind:'foe',foe:foe,label:'Talk',d:Math.sqrt(fd)};
+  }
   else if(dist2(R.px,R.py,LAKE.dockX+30,LAKE.dockY+20)<95*95)nearInteract={kind:'fish',label:'Fish'};
   else if(dist2(R.px,R.py,SIGN.x,SIGN.y)<80*80)nearInteract={kind:'sign',label:'Read'};
   else if(!dungeon){
@@ -29651,9 +30085,12 @@ function update(dt){
       nearInteract={kind:'chest',label:'Open'};
   }
   var _gi=grandInteract();
-  if(_gi&&(!nearInteract||_gi.pri>=2))nearInteract=_gi;
+  /* a person closer than their stall/door wins the prompt: Talk first */
+  if(_gi&&(!nearInteract||_gi.pri>=3||
+     (_gi.pri>=2&&!(nearInteract.kind==='npc'&&nearInteract.d<(_gi.d||1e9)))))nearInteract=_gi;
   var _bi=builtInteract();
-  if(_bi&&(!_gi||_gi.pri<2))nearInteract=_bi;
+  if(_bi&&(!nearInteract||!(nearInteract.kind==='npc'&&nearInteract.d<(_bi.d||1e9)))&&
+     (!_gi||_gi.pri<2||nearInteract===_gi))nearInteract=_bi;
   var ib=$('rpgInteract');
   var _ibLab=nearInteract?nearInteract.label:'';
   if(update._ibLab!==_ibLab){update._ibLab=_ibLab;
@@ -29927,11 +30364,25 @@ function guardStep(a,dt){
   a.face=Math.atan2(sd[1],sd[0]);a.walkPh+=dt*9;
 }
 function updateFriendly(dt){
-  if(dungeon)return;
   _friendlyAgents.length=0;
   var i,a;
-  for(i=0;i<VILLAGERS.length;i++)_friendlyAgents.push(VILLAGERS[i]);
+  ensureVillagerIds();
+  /* anyone under a chat order (follow/fight/guard/patrol/gather/…)
+     obeys it first — indoors and in dungeons too */
+  var ordered={};
+  if(R.npcOrders){
+    for(i=0;i<VILLAGERS.length;i++)
+      if(R.npcOrders[VILLAGERS[i].id])ordered[VILLAGERS[i].id]=VILLAGERS[i];
+    for(i=0;i<NPCS.length;i++)
+      if(R.npcOrders[NPCS[i].id])ordered[NPCS[i].id]=NPCS[i];
+  }
+  for(var oid in ordered)npcOrderStep(ordered[oid],dt);
+  if(dungeon)return;
+  for(i=0;i<VILLAGERS.length;i++)
+    if(!ordered[VILLAGERS[i].id])_friendlyAgents.push(VILLAGERS[i]);
   for(i=0;i<NPCS.length;i++){a=NPCS[i];
+    if(ordered[a.id])continue;
+    if(a._returning){npcReturnStep(a,dt);continue;}
     if(a.guardPost)guardStep(a,dt);
     else if(NPC_WANDER[a.id]||a.territory)_friendlyAgents.push(a);
     else if(a.id!=='bram'){ /* shop/quest folk: stay put, face the player */
@@ -29939,7 +30390,9 @@ function updateFriendly(dt){
       if(dist2(a.x,a.y,R.px,R.py)<190*190)a.face=Math.atan2(R.py-a.y,R.px-a.x);
     }
   }
-  for(i=0;i<_friendlyAgents.length;i++)friendlyStep(_friendlyAgents[i],dt,_friendlyAgents);
+  for(i=0;i<_friendlyAgents.length;i++){
+    if(_friendlyAgents[i]._returning)npcReturnStep(_friendlyAgents[i],dt);
+    else friendlyStep(_friendlyAgents[i],dt,_friendlyAgents);}
   /* town vendors call out, rarely, when you are on the main street */
   _vendorCallT-=dt;
   if(_vendorCallT<=0){
@@ -29997,7 +30450,13 @@ function updateEnemies(dt){
       e.tele-=dt;e.face=Math.atan2(dy,dx);
       if(e.tele<=0)enemyStrike(e,dist);
     }else if(pursuing){
-      e.state='pursue';e.face=Math.atan2(dy,dx);
+      e.state='pursue';
+      var _allyT=(e._allyAggro&&R.npcOrders&&R.npcOrders[e._allyAggro])?
+        npcById(e._allyAggro):null;
+      if(_allyT&&!_allyT._downed&&dist2(e.x,e.y,_allyT.x,_allyT.y)<620*620){
+        dx=_allyT.x-e.x;dy=_allyT.y-e.y;dist=Math.hypot(dx,dy)||1;e._tgtAlly=_allyT;
+      }else e._tgtAlly=null;
+      e.face=Math.atan2(dy,dx);
       /* bosses: enrage at half health, and call the wild to them */
       if(e.boss){
         if(!e.enraged&&e.hp<e.maxHp*.5){e.enraged=true;e.spd*=1.28;e.dmg=Math.round(e.dmg*1.2);
@@ -30128,27 +30587,41 @@ function updateShots(dt){
     if(s.t>s.life){eShots.splice(i,1);continue}
     if(dist2(s.x,s.y,R.px,R.py-26)<30*30){
       hurtPlayer(s.dmg,s.x-s.vx*.1,s.y-s.vy*.1);
+      eShots.splice(i,1);continue;
+    }
+    var _sa=orderedAllyNear(1e9);
+    if(_sa&&!_sa._downed&&dist2(s.x,s.y,_sa.x,_sa.y-26)<30*30){
+      hurtAlly(_sa,s.dmg,s.x-s.vx*.1,s.y-s.vy*.1);
       eShots.splice(i,1);
     }
   }
 }
 function enemyStrike(e,dist){
   e.atkCd=(e.type==='elite'||e.type==='captain'||e.boss)?1.7:(e.type==='pawn'||e.type==='shieldpawn')?1.45:1.15;
+  var ally=e._tgtAlly&&!e._tgtAlly._downed?e._tgtAlly:null;
+  function hit(range){
+    if(ally){if(dist<range)hurtAlly(ally,e.dmg,e.x,e.y);}
+    else if(dist<range)hurtPlayer(e.dmg,e.x,e.y);
+    /* a slam catches a companion standing in it too */
+    if(e.teleKind==='slam'){var a2=orderedAllyNear(1e9);
+      if(a2&&a2!==ally&&!a2._downed&&dist2(e.x,e.y,a2.x,a2.y)<150*150)
+        hurtAlly(a2,e.dmg,e.x,e.y);}
+  }
   if(e.teleKind==='slam'){
     sfx.slam();shake=Math.max(shake,7);buzz(50);
     burst(e.x+Math.cos(e.face)*70,e.y+Math.sin(e.face)*70,40,
       ['#8a8f96','#5a5f66','#ffb36b'],330,.8,5);
-    if(dist<(e.boss?175:150))hurtPlayer(e.dmg,e.x,e.y);
+    hit(e.boss?175:150);
   }else if(e.type==='wolf'){
     e.vx+=Math.cos(e.face)*520;e.vy+=Math.sin(e.face)*520;
-    if(dist<96)hurtPlayer(e.dmg,e.x,e.y);
+    hit(96);
   }else if(e.type==='rat'||e.type==='bat'||e.type==='spider'){
     sfx.bite();
     e.vx+=Math.cos(e.face)*380;e.vy+=Math.sin(e.face)*380;
-    if(dist<84)hurtPlayer(e.dmg,e.x,e.y);
+    hit(84);
   }else{ /* pawn spear thrust */
     sfx.slash(false);
-    if(dist<104)hurtPlayer(e.dmg,e.x,e.y);
+    hit(104);
   }
 }
 function doInteract(){
@@ -30158,6 +30631,27 @@ function doInteract(){
   if(grandDoInteract(nearInteract))return;
   if(nearInteract.kind==='npc'){
     if(nearInteract.id==='bram')openDialogue();else openChat(nearInteract.id);
+  }
+  else if(nearInteract.kind==='foe'){
+    var fe=nearInteract.foe;
+    var fid='foe-'+fe.type+'-'+Math.round(fe.homeX)+'-'+Math.round(fe.homeY);
+    var fentry=NPCS.filter(function(n){return n.id===fid})[0];
+    if(!fentry){fentry={id:fid,x:fe.x,y:fe.y,homeX:fe.homeX,homeY:fe.homeY,
+      name:fe.name||'Black Pawn',role:'Black '+fe.type+' · hostile',shop:null,
+      hostile:1,sex:'m',outfit:'soldier',place:'the Black camps',
+      skin:'#8a6248',hair:'#1c1410',cloth:'#2e2a33',cloth2:'#14100c',body:1.15,ph:2.2};
+      NPCS.push(fentry);}
+    fentry.x=fe.x;fentry.y=fe.y;fentry.foeRef=fe;
+    if(!PERSONA[fid])PERSONA[fid]={w:-1,g:0,tick:'keeps his spear between you',
+      greet:['Hold. Hero, talking instead of slashing? State your business — my spear is listening too.',
+             'You walk into a Black camp to chat? Bold. Speak, then.'],
+      rumour:['The Queen pays in fear and the Captain pays in tolls. Neither spends well.'],
+      danger:'You are the danger here, hero. From where I stand, anyway.',
+      work:'I hold this ground for Black. Tolls, patrols, and waiting for heroes to make mistakes.',
+      place:'A Black camp. You should not be standing in it, yet here we are, talking.',
+      weather:'Camp weather. Smoke, mud, and orders.',
+      lore:'Pawns promote or perish. Every pawn knows it. Few say it aloud.'};
+    openChat(fid);
   }
   else if(nearInteract.kind==='fish')openFishing();
   else if(nearInteract.kind==='sign'){
@@ -33253,7 +33747,7 @@ function drawOtherNpcs(){
     clothier:{robe:'#a04a7a',skin:'#bb9878',prop:'purse',ph:8.5,stall:1,sex:'f',outfit:'blouseDress',hair:'#6e3a5a',cloth:'#a04a7a',cloth2:'#e8c8d8',body:1}
   };
   NPCS.forEach(function(n){
-    if(n.id==='bram')return;
+    if(n.id==='bram'||n.hostile)return;
     var st=styles[n.id]||(n.outfit?n:null);if(!st)return;
     var x=w2sX(n.x),y=w2sY(n.y);
     if(n.onTower)y-=178*s; /* lookout on the guard-tower platform */
@@ -33264,13 +33758,24 @@ function drawOtherNpcs(){
     }else if(st.stall){ /* vendor behind the counter: clip below counter top */
       ctx.save();ctx.beginPath();ctx.rect(x-70*s,y-130*s,140*s,66*s);ctx.clip();
       drawPerson(x,y,s,Object.assign({},st,{name:n.name,moving:n.moving,walkPh:n.walkPh}));ctx.restore();
-    }else drawPerson(x,y,s,Object.assign({},st,{name:n.name,moving:n.moving,walkPh:n.walkPh}));
+    }else drawPerson(x,y+(n._pose==='sit'||n._pose==='sleep'?9*s:0),s,
+      Object.assign({},st,{name:n.name,moving:n.moving,walkPh:n.walkPh}));
+    if(R.npcOrders&&R.npcOrders[n.id]&&
+       (R.npcOrders[n.id].mode==='follow'||R.npcOrders[n.id].mode==='fight')){
+      ctx.strokeStyle='rgba(159,232,168,.85)';ctx.lineWidth=2.4*s;
+      ctx.beginPath();ctx.ellipse(x,y+8*s,21*s,8*s,0,0,6.29);ctx.stroke();}
   });
   VILLAGERS.forEach(function(v){
     var x=w2sX(v.x),y=w2sY(v.y);
     if(x<-80||x>VW+80||y<-120||y>VH+80)return;
     eraLookFor(v);
-    drawPerson(x,y,s,Object.assign({},v,{name:v.name,moving:v.moving,walkPh:v.walkPh}));
+    var vy=y+(v._pose==='sit'||v._pose==='sleep'?9*s:
+      v._pose==='dance'?-Math.abs(Math.sin(time*7+(v.ph||0)))*7*s:0);
+    drawPerson(x,vy,s,Object.assign({},v,{name:v.name,moving:v.moving,walkPh:v.walkPh}));
+    if(v.id&&R.npcOrders&&R.npcOrders[v.id]&&
+       (R.npcOrders[v.id].mode==='follow'||R.npcOrders[v.id].mode==='fight')){
+      ctx.strokeStyle='rgba(159,232,168,.85)';ctx.lineWidth=2.4*s;
+      ctx.beginPath();ctx.ellipse(x,y+8*s,21*s,8*s,0,0,6.29);ctx.stroke();}
   });
 }
 function drawPlayer(){
@@ -35162,6 +35667,7 @@ function syncHud(){
     amEl.style.display=ranged?'':'none';
     if(ranged)$('rpgAmmoN').textContent='∞'}
   $('rpgPotN').textContent=R.potions;
+  syncFollowerChip();
   var dot=$('rpgPtsDot');
   dot.style.display=R.points>0?'flex':'none';dot.textContent=R.points;
   syncTracker();
@@ -35404,6 +35910,7 @@ function openShop(shopId){
   var html='<h2>'+(owner?owner.name:'Shop')+'</h2><div class="sub">'+
     (owner?owner.role:'')+' · Your gold: <b style="color:#ffd76a">'+R.gold+
     '</b> · Purse: <b style="color:#9fe8a8">∞ unlimited</b></div>';
+  if(owner)html+='<button class="rpgGhost" id="rpgShopChat" type="button">Chat with '+owner.name+' — talk, or give an order</button>';
   if(sh.swaps){
     html+='<h3>SWAP — no gold needed</h3>';
     sh.swaps.forEach(function(sw,ix){
@@ -35531,6 +36038,10 @@ function openShop(shopId){
       R.gold+=val;sfx.coin();npcRecordTrade(sh.owner,'sell',g.name,val);
       toast('Sold <b>'+g.name+'</b> · +'+val+' gold','rare');
       syncHud();saveGame(true);openShop(shopId)}});
+  var shopChatBtn=$('rpgShopChat');
+  if(shopChatBtn)shopChatBtn.onclick=function(){
+    if(window._tryOn){R.gear[window._tryOn.slot]=window._tryOn.prev;window._tryOn=null;syncHud()}
+    $('rpgShopWrap').classList.remove('open');openChat(sh.owner);};
   $('rpgShopClose').onclick=function(){
     if(window._tryOn){R.gear[window._tryOn.slot]=window._tryOn.prev;window._tryOn=null;syncHud()}
     $('rpgShopWrap').classList.remove('open')};
@@ -35974,10 +36485,616 @@ function npcGain(mem,amt){
   if(amt>0){var room=Math.max(0,6-mem.chatGain);amt=Math.min(amt,room);mem.chatGain+=amt}
   mem.sent=clamp(mem.sent+amt,-100,100);
 }
+
+/* ================= EVERY NPC CHATS + OBEYS =================
+   No friendly person is mute or decorative: named folk, vendors,
+   guards, villagers, interior residents, era-town folk, your own
+   town staff and even the friendly sentry all hold a conversation
+   (persona + memory + relationship) and take plain-language orders
+   in chat — follow, fight, stay, go home, guard, patrol, gather,
+   give, trade, heal, open a door, go to a place, dance, sit,
+   sleep, work. Orders persist in R.npcOrders. Only harmful or
+   self-destructive asks are refused, explained in character. */
+var VILLAGER_ROLES={
+  'Hessa':['Emberfall townswoman · market regular','f','Emberfall town'],
+  'Corin':['Emberfall townsman · cart hand','m','Emberfall town'],
+  'Alba':['Emberfall townswoman · flower picker','f','Emberfall town'],
+  'Berta':['Emberfall townswoman · washerwoman','f','Emberfall town'],
+  'Odo':['Emberfall townsman · woodcutter','m','Emberfall town'],
+  'Lina':['Emberfall townswoman · seamstress helper','f','Emberfall town'],
+  'Squire Tam':['Squire · town square','m','Emberfall town'],
+  'Cook Marta':['Cook · town kitchens','f','Emberfall town'],
+  'Odile':['Baker · Lanternwick','f','Lanternwick'],
+  'Pell':['Innkeeper · Lanternwick','m','Lanternwick'],
+  'Rill':['Watch captain · Lanternwick','m','Lanternwick']};
+function ensureVillagerIds(){
+  VILLAGERS.forEach(function(v){
+    if(!v.id)v.id='villager-'+v.name.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+    var r=VILLAGER_ROLES[v.name];
+    if(!v.role)v.role=r?r[0]:(v.homeX>3000?'Lanternwick villager':'Emberfall villager');
+    if(!v.sex)v.sex=r?r[1]:'f';
+    if(!v.place)v.place=r?r[2]:(v.homeX>3000?'Lanternwick':'Emberfall town');
+  });
+}
+function npcById(id){
+  ensureVillagerIds();
+  return NPCS.filter(function(n){return n.id===id})[0]||
+         VILLAGERS.filter(function(n){return n.id===id})[0]||null;
+}
+var NPC_PERSONA_EXTRA={
+  bram:{w:1,g:0,tick:'wipes flour from his hands before answering',
+    greet:['Mind the mill dust, {name}. Work or talk — I have time for both, in that order.',
+           'Fields treating you fair? Pip says you fight like a knight. Pip exaggerates kindly.'],
+    rumour:['Vex tolls the Millfort road and the Warden stirs in the ruin. Both want stopping, in any order you like.'],
+    danger:'Wolves in the tall grass, Hollow Pawns on the ruin road. Trim the grass, fight in the open.',
+    work:'I mill grain, raise Pip, and hand out work to heroes. Quests are on my board — ask and I will show you.',
+    place:'Emberfall town, by the campfire. Castle north, shops all around, lake east.',
+    weather:'Mill weather. Wind enough to turn the sails is wind enough for me.',
+    lore:'The board broke and the mill kept turning. That is the whole secret of Emberfall: keep turning.'},
+  clothier:{w:1,g:2,tick:'measures you with her eyes while talking',
+    greet:['Darling, that outfit. Come in — medieval to beach, try-ons welcome, judgement free.',
+           'Mabel, clothier. I can dress a hero for a ball or a battlefield. Sometimes both.'],
+    rumour:['Half the town buys armour, the other half buys beachwear. Emberfall contains multitudes.'],
+    danger:'Never fight in your good clothes, {name}. That is my whole battle doctrine.',
+    work:'Clothes Shop — outfits, armour looks, try-ons. I buy your spares too, unlimited coin.',
+    place:'East side of town, past the lake houses. Follow the bright awning.',
+    weather:'Fine weather for linen. Poor weather for wool. I stock both, I am not a fool.',
+    lore:'Every hero who ever saved this town did it in something I hemmed. I keep a list.'},
+  guardNW:{w:0,g:0,tick:'answers like a report, then softens',
+    greet:['North-west tower, Warden Cole. Wall is held, gate is watched. Speak freely, {name}.',
+           'Cole. I walk the outside wall so the town can sleep inside it.'],
+    rumour:['Millfort smoke on clear days. I count their cooking fires from the tower.'],
+    danger:'Roads north bite hardest. Stay where my tower can see you and you are half safe already.',
+    work:'Wall guard. Patrol outside, lookout from the north-west tower, shift change with Ash.',
+    place:'Outside Emberfall Castle walls, north-west. Town south, trouble everywhere else.',
+    weather:'Clear enough to see trouble coming. That is all a guard asks of weather.',
+    lore:'The castle held when the board broke because somebody stood on this wall. I intend to be somebody.'},
+  guardNE:{w:0,g:1,tick:'scans the horizon mid-sentence',
+    greet:['North-east tower, Warden Ash. Eyes up, {name} — the road east is never as empty as it looks.',
+           'Ash. Cole takes the west, I take the east, and the castle sleeps between us.'],
+    rumour:['Something circles the far lake. Fen will not fish it and I will not watch it after dark.'],
+    danger:'Bridge east, ruin beyond. Cross in daylight and keep your shield up.',
+    work:'Wall guard. Patrol outside, lookout from the north-east tower.',
+    place:'Outside Emberfall Castle walls, north-east, watching the lake road.',
+    weather:'Wind from the lake. Rain by nightfall, if Fen is right. Fen is right.',
+    lore:'My mother stood this tower. Her mother too. The wall remembers us kindly.'},
+  guns0:{w:0,g:2,tick:'checks a chamber while she talks',
+    greet:['Ada Voss. Rifles, AKs, ammunition — and yes, I buy. What are you carrying, {name}?',
+           'Mind the counter, mind the muzzle. Everything here is loaded with potential.'],
+    rumour:['Ammo never runs out in Emberfall. Nobody knows why. I stopped asking and started selling.'],
+    danger:'A gun is loud and the road hears you coming. Shoot first or do not shoot at all.',
+    work:'Firearms dealer. Steppe AKs to the Boardbreaker, and I buy ore, ruin-steel and pelts.',
+    place:'The city gun shop. Neon outside, powder inside.',
+    weather:'Good shooting weather. It is always good shooting weather if you dress for it.',
+    lore:'I sold the Tax Collector his first rifle. Everyone in this kingdom has a regret with a serial number.'},
+  guns1:{w:-1,g:0,tick:'speaks in calibres',
+    greet:['Rurik Hale. You want stopping power or conversation? I stock both, one is cheaper.',
+           'Hands where I can see them, {name}. Shop rules. Now — buying or selling?'],
+    rumour:['Dragonbreath AKs walk out of here and legends walk back in. Usually.'],
+    danger:'Close work is sword work. My stock is for problems you can see coming.',
+    work:'Firearms dealer — rifles, AKs, ammunition. I buy ore, ruin-steel and pelts, fair weight.',
+    place:'City gun shop, second counter. Ada runs the first and the better jokes.',
+    weather:'Dry powder weather. Keep it that way.',
+    lore:'Every gun I sell has a name by the time it comes back. Owners name them. I just record it.'}};
+function ensureNpcPersona(n){
+  if(!n||!n.id)return null;
+  if(PERSONA[n.id]&&NPC_AI[n.id])return PERSONA[n.id];
+  var role=n.role||'villager',place=n.place||'Emberfall';
+  var female=n.sex==='f',guard=/guard|warden|knight|watch|captain/i.test(role)||n.outfit==='knight';
+  var clergy=/priest|sister|father|chapel|church|congregation/i.test(role);
+  var merchant=!!n.shop||/shop|merchant|dealer|vendor|clothier/i.test(role);
+  if(!PERSONA[n.id]){
+    PERSONA[n.id]=NPC_PERSONA_EXTRA[n.id]||(n.sentry?{
+      w:0,g:0,tick:'beeps before answering',
+      greet:['BEEP. Friendly sentry. Perimeter calm, {name}. State your business or your gossip — both logged kindly.',
+             'WHIRR. Town watch unit reporting. I see the road, the roofs, and you. Hello.'],
+      rumour:['LOG: sentries past the fog shoot first. I am not past the fog. I am friendly. BEEP.'],
+      danger:'THREAT ASSESSMENT: wolves, pawns, weather. In that order. Stay in my sight-line, {name}.',
+      work:'I watch this post. I cannot leave it — I am bolted here, proudly.',
+      place:'My post. The town behind me, the road ahead. Best seat in Emberfall.',
+      weather:'SENSORS: weather happening. Recommendation: hat.',
+      lore:'MEMORY: a hero once waved at me. I have kept the wave. BEEP.'}:{
+      w:female?1:0,g:female?2:1,
+      tick:guard?'keeps one eye on the road':merchant?'quotes a price for the weather':'watches the road while talking',
+      greet:['Well met, {name}. '+n.name+', '+role.split('·')[0].trim().toLowerCase()+' — stay and talk a while.',
+             'Oh — hello. We do not get a hero through '+place+' every day. What do you need?'],
+      rumour:['They say the farther you walk, the stranger the years get. Fog marks where one age pours into the next.',
+              'Town shops buy everything now, unlimited coin. Even hay. Especially hay.'],
+      danger:'Mind the wilds between territories, {name}. Waypoints are safety: find one, save, and the road home is a breath.',
+      work:'I am '+role.split('·')[0].trim().toLowerCase()+' here in '+place+'. Talk, trade, rest — or give me an order and I will get to it.',
+      place:place+'. Home, for what it is worth — and it is worth a lot.',
+      weather:'Weather rolls through the fog bands first. Watch them and you will never be surprised.',
+      lore:'The board broke, but the folk remained. That is the whole history of '+place+'.'});
+  }
+  if(!NPC_AI[n.id]){
+    NPC_AI[n.id]={warm:clergy?2:guard?0:1,gruff:guard?1:0,humor:1,
+      formal:guard||clergy?2:0,
+      flirt:n.sentry?'professional':clergy?'clergy':guard?'formal':female?'playful':'dry',
+      age:n.id==='pip'?'child':'adult',job:role.split('·')[0].trim().toLowerCase(),
+      likes:{village:1},dislikes:{queen:-1,war:-1},
+      interests:['the road','visitors'],fav:'a slow evening in '+place,
+      fear:'trouble on the road',dream:'a safe road home',
+      jokes:['Why did the pawn cross the board? To get promoted.'],
+      boundary:[n.sentry?'BEEP. Flirting with the sentry is logged and declined, {name}.'
+        :'Easy, {name}. Talk first — I decide the rest.']};
+  }
+  return PERSONA[n.id];
+}
+function syncFollowerChip(){
+  var el=$('rpgFollower');if(!el||!R)return;
+  var best=null;
+  if(R.npcOrders)for(var id in R.npcOrders){
+    var o=R.npcOrders[id];
+    if(o.mode==='follow'||o.mode==='fight'||o.mode==='guard'){best={id:id,o:o};break;}}
+  if(!best){el.style.display='none';return;}
+  var n=npcById(best.id);
+  if(!n){el.style.display='none';return;}
+  var label=best.o.mode==='fight'?'fighting for you':
+    best.o.mode==='guard'?'guarding':'following you';
+  var hp=(n._hp!==undefined&&n._maxHp)?' · '+Math.max(0,Math.ceil(n._hp))+'/'+n._maxHp+' HP':'';
+  var txt='◆ '+n.name+' · '+(n._downed?'DOWN — potion revives':label)+hp;
+  if(el.textContent!==txt)el.textContent=txt;
+  el.style.display='block';
+}
+function orderedAllyNear(maxD){
+  if(!R||!R.npcOrders)return null;
+  var best=null,bd=maxD*maxD;
+  for(var id in R.npcOrders){
+    var o=R.npcOrders[id];
+    if(o.mode!=='follow'&&o.mode!=='fight'&&o.mode!=='guard')continue;
+    var n=npcById(id);if(!n)continue;
+    var dd=dist2(R.px,R.py,n.x,n.y);
+    if(dd<bd){bd=dd;best=n;}}
+  return best;
+}
+function npcOrderSet(n,mode,x,y,extra){
+  if(!R.npcOrders)R.npcOrders={};
+  var o={mode:mode,x:x!==undefined?Math.round(x):Math.round(n.x),
+         y:y!==undefined?Math.round(y):Math.round(n.y)};
+  if(extra)for(var k in extra)o[k]=extra[k];
+  if(n._hp!==undefined)o.hp=n._hp;
+  R.npcOrders[n.id]=o;
+  n._returning=false;n._pose=(mode==='dance'||mode==='sit'||mode==='sleep')?mode:null;
+  if(n.onTower&&mode!=='guard'){n.onTower=false;}
+  floater(n.x,n.y-92,{follow:'Following you',fight:'Fighting for you!',
+    stay:'Staying here',guard:'Guarding here',patrol:'Patrolling',
+    gather:'Gathering',dance:'♪ ♪',sit:'Sitting',sleep:'Zzz',
+    work:'Back to work',goto:'On my way',door:'Opening it'}[mode]||mode,'#d8ffd8');
+  syncFollowerChip();saveGame(true);
+  return o;
+}
+function npcOrderClear(n,goHome){
+  if(R.npcOrders)delete R.npcOrders[n.id];
+  n._pose=null;n._downed=0;
+  if(goHome){n._returning=true;
+    floater(n.x,n.y-92,'Heading home','#d8ffd8');}
+  syncFollowerChip();saveGame(true);
+}
+function npcMoveTo(a,tx,ty,dt,speed,stopDist){
+  friendlyInit(a);
+  var dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy);
+  a.moving=false;
+  if(d<=(stopDist||24)){a.face=Math.atan2(R.py-a.y,R.px-a.x);return d;}
+  var sd=steerDir(a,dx/d,dy/d);
+  var holder=_friendlyHolder;
+  holder.x=a.x+sd[0]*speed*dt;holder.y=a.y+sd[1]*speed*dt;
+  collideWorld(holder,16);
+  var moved=Math.hypot(holder.x-a.x,holder.y-a.y);
+  a.x=holder.x;a.y=holder.y;
+  a.face=Math.atan2(sd[1],sd[0]);a.walkPh+=dt*10;
+  a.moving=moved>speed*dt*.22;
+  /* stuck while far from target: sidestep, then blink to the road */
+  a._ordStuckT=(a._ordStuckT||0)+dt;
+  if(a._ordStuckT>1.1){
+    var prog=Math.hypot(a.x-(a._ordLastX||a.x),a.y-(a._ordLastY||a.y));
+    a._ordLastX=a.x;a._ordLastY=a.y;a._ordStuckT=0;
+    if(prog<8&&d>150){
+      a._ordStuckN=(a._ordStuckN||0)+1;
+      if(a._ordStuckN>=2){a._ordStuckN=0;
+        a.x=tx-Math.cos(Math.atan2(dy,dx))*70;
+        a.y=ty-Math.sin(Math.atan2(dy,dx))*70;
+        burst(a.x,a.y-24,14,['#d8ffd8','#fff3c4'],150,.5,3,-40);}
+    }else a._ordStuckN=0;
+  }
+  if(a.id==='bram'){NPC.x=a.x;NPC.y=a.y;}
+  return d;
+}
+function npcReturnStep(a,dt){
+  var hx=a.homeX!==undefined?a.homeX:a.x,hy=a.homeY!==undefined?a.homeY:a.y;
+  if(Math.hypot(hx-a.x,hy-a.y)>1700){a.x=hx;a.y=hy;a._returning=false;
+    if(a.id==='bram'){NPC.x=a.x;NPC.y=a.y;}return;}
+  if(npcMoveTo(a,hx,hy,dt,190,26)<40){
+    a._returning=false;a._wait=2;
+    if(a.guardPost){a._gState='patrol';a._gT=6;a._tx=a.x;a._ty=a.y;}
+    floater(a.x,a.y-92,'Home','#d8ffd8');}
+}
+function allyStats(a){
+  if(a._allyStats)return a._allyStats;
+  var role=(a.role||'').toLowerCase(),id=a.id;
+  var st={hp:95,dmg:9,range:82,cd:.95,ranged:false,special:'rally',label:'club'};
+  if(/guard|warden|knight|watch|captain|squire/.test(role)||a.outfit==='knight'||id==='arenaMaster')
+    st={hp:175,dmg:15,range:88,cd:.9,ranged:false,special:'slam',label:'sword'};
+  else if(id==='wren')st={hp:105,dmg:13,range:330,cd:1.05,ranged:true,special:'volley',label:'bow'};
+  else if(id==='tam'||id==='cSmith')st={hp:155,dmg:16,range:84,cd:1.1,ranged:false,special:'slam',label:'hammer'};
+  else if(/gun|firearms/.test(role)||id==='cGoods'||id==='guns0'||id==='guns1')
+    st={hp:110,dmg:14,range:360,cd:.8,ranged:true,special:'burst',label:'rifle'};
+  else if(id==='anselm'||/priest|sister|father|chapel|church/.test(role))
+    st={hp:100,dmg:11,range:280,cd:1.15,ranged:true,special:'heal',label:'holy light'};
+  else if(id==='marta')st={hp:90,dmg:12,range:260,cd:1.2,ranged:true,special:'heal',label:'elder staff'};
+  else if(id==='pip')st={hp:70,dmg:7,range:240,cd:.75,ranged:true,special:'volley',label:'sling'};
+  else if(id==='fen')st={hp:115,dmg:11,range:150,cd:1,ranged:false,special:'rally',label:'oar'};
+  else if(a.shop)st={hp:105,dmg:10,range:84,cd:.95,ranged:false,special:'rally',label:'shopkeeper\'s cudgel'};
+  st.hp=Math.round(st.hp*(1+R.level*.04));
+  st.dmg=st.dmg*(1+R.level*.05);
+  a._allyStats=st;
+  if(a._maxHp===undefined){a._maxHp=st.hp;a._hp=st.hp;}
+  return st;
+}
+function hurtAlly(a,dmg,sx,sy){
+  if(!a||a._downed)return;
+  allyStats(a);
+  a._hp-=dmg;a._hurtT=time;
+  burst(a.x,a.y-30,10,['#e8543f','#ffb36b'],190,.45,3.4,-30);
+  floater(a.x,a.y-88,'-'+Math.round(dmg),'#ff9a8a');
+  if(R.npcOrders&&R.npcOrders[a.id])R.npcOrders[a.id].hp=a._hp;
+  if(a._hp<=0){
+    a._hp=0;a._downed=18;a.moving=false;
+    floater(a.x,a.y-96,a.name+' is DOWN!','#ff8a76',true);
+    toast('<b>'+a.name+' is down!</b> A potion near them revives — or they rise in a few breaths.','bad');
+    sfx.hurt();buzz(50);
+  }
+  syncFollowerChip();
+}
+function npcAllyFight(a,dt,guardSpot){
+  var st=allyStats(a);
+  a._atkCd=(a._atkCd||0)-dt;a._specialCd=(a._specialCd||6)-dt;
+  /* nearest enemy threatening the player, the ally, or the guard spot */
+  var best=null,bd=1e18;
+  for(var i=0;i<enemies.length;i++){
+    var e=enemies[i];if(e.dead)continue;
+    var dp=dist2(R.px,R.py,e.x,e.y),da=dist2(a.x,a.y,e.x,e.y);
+    var dg=guardSpot?dist2(guardSpot.x,guardSpot.y,e.x,e.y):1e18;
+    if(dp>600*600&&da>460*460&&dg>460*460)continue;
+    var score=Math.min(dp,da,dg);
+    if(score<bd){bd=score;best=e;}
+  }
+  if(!best)return false;
+  var dx=best.x-a.x,dy=best.y-a.y,d=Math.hypot(dx,dy);
+  a.face=Math.atan2(dy,dx);
+  var want=st.ranged?Math.min(st.range*.82,250):st.range*.82;
+  if(d>want)npcMoveTo(a,best.x,best.y,dt,215,want*.9);
+  else if(st.ranged&&d<110)npcMoveTo(a,a.x-dx,a.y-dy,dt,150,10);
+  else a.moving=false;
+  if(a._specialCd<=0&&d<380){
+    a._specialCd=9+Math.random()*3;
+    if(st.special==='heal'){
+      var heal=Math.round(maxHp()*.16);
+      R.hp=Math.min(maxHp(),R.hp+heal);
+      a._hp=Math.min(a._maxHp,a._hp+heal);
+      floater(R.px,R.py-88,'+'+heal+' HP ('+a.name+')','#9fe8a8',true);
+      burst(R.px,R.py-30,20,['#9fe8a8','#fff3c4'],180,.6,3.4,-70);
+      sfx.potion();
+    }else if(st.special==='slam'){
+      floater(a.x,a.y-96,'SHIELD SLAM!','#ffd76a',true);sfx.slam();
+      enemies.forEach(function(e2){
+        if(!e2.dead&&dist2(a.x,a.y,e2.x,e2.y)<165*165){
+          e2.stagger=Math.max(e2.stagger||0,1.1);e2.tele=0;e2.state='stagger';
+          e2._allyAggro=a.id;
+          var keep=P.slashDir;P.slashDir=Math.atan2(e2.y-a.y,e2.x-a.x);
+          damageEnemy(e2,st.dmg*1.15,false,false,true);P.slashDir=keep;}});
+      burst(a.x,a.y-16,30,['#e8dcc0','#a87e4c'],300,.6,4,-20);
+    }else if(st.special==='volley'||st.special==='burst'){
+      floater(a.x,a.y-96,st.special==='volley'?'VOLLEY!':'BURST FIRE!','#ffd76a',true);
+      var shots=0;
+      enemies.slice().sort(function(x,y){
+        return dist2(a.x,a.y,x.x,x.y)-dist2(a.x,a.y,y.x,y.y);})
+      .forEach(function(e2){
+        if(shots>=3||e2.dead||dist2(a.x,a.y,e2.x,e2.y)>420*420)return;
+        shots++;e2._allyAggro=a.id;
+        tracers.push({x1:a.x,y1:a.y-34,x2:e2.x,y2:e2.y-24,t:0,life:.16,
+          c:'255,215,106',w:2.4});
+        var keep=P.slashDir;P.slashDir=Math.atan2(e2.y-a.y,e2.x-a.x);
+        damageEnemy(e2,st.dmg*.8,false,false,true);P.slashDir=keep;});
+      if(st.label==='rifle')sfx.shoot();else sfx.slash(false);
+    }else{ /* rally: mend self, hit harder next */
+      a._hp=Math.min(a._maxHp,a._hp+a._maxHp*.22);
+      floater(a.x,a.y-96,'RALLY!','#9fe8a8',true);
+      burst(a.x,a.y-30,18,['#9fe8a8','#ffd76a'],190,.55,3.4,-60);
+    }
+    if(R.npcOrders[a.id])R.npcOrders[a.id].hp=a._hp;
+    syncFollowerChip();
+    return true;
+  }
+  if(a._atkCd<=0&&d<=st.range+best.r){
+    a._atkCd=st.cd*(0.9+Math.random()*.25);
+    best._allyAggro=a.id;
+    var keep2=P.slashDir;P.slashDir=Math.atan2(dy,dx);
+    if(st.ranged){
+      tracers.push({x1:a.x,y1:a.y-34,x2:best.x,y2:best.y-24,t:0,life:.15,
+        c:st.label==='rifle'?'255,215,106':'220,240,255',w:2.2});
+      if(st.label==='rifle')sfx.shoot();
+      else if(st.label==='holy light'||st.label==='elder staff')sfx.magic();
+      else sfx.slash(false);
+    }else{
+      sfx.slash(false);
+      burst(best.x,best.y-28,8,['#fff3c4','#ffd76a'],210,.35,3.2,-20);
+    }
+    damageEnemy(best,st.dmg*(0.9+Math.random()*.3),false,false,true);
+    P.slashDir=keep2;
+  }
+  return true;
+}
+function npcOrderStep(a,dt){
+  var o=R.npcOrders[a.id];if(!o)return;
+  friendlyInit(a);
+  allyStats(a);
+  if(o.hp!==undefined&&a._hp===undefined)a._hp=o.hp;
+  if(a._hp===undefined)a._hp=a._maxHp;
+  /* downed: kneel, then rise */
+  if(a._downed>0){
+    a._downed-=dt;a.moving=false;
+    if(Math.random()<dt*.7)floater(a.x,a.y-84,'Down…','#ff9a8a');
+    if(a._downed<=0){a._hp=Math.round(a._maxHp*.45);o.hp=a._hp;
+      floater(a.x,a.y-96,a.name+' rises!','#9fe8a8',true);
+      burst(a.x,a.y-26,20,['#9fe8a8','#fff3c4'],200,.6,3.4,-60);
+      syncFollowerChip();saveGame(true);}
+    return;
+  }
+  /* mend out of combat */
+  if(a._hp<a._maxHp&&time-(a._hurtT||-99)>6){
+    var threat=false;
+    for(var i=0;i<enemies.length;i++)
+      if(!enemies[i].dead&&dist2(a.x,a.y,enemies[i].x,enemies[i].y)<430*430){threat=true;break;}
+    if(!threat){a._hp=Math.min(a._maxHp,a._hp+a._maxHp*.025*dt);o.hp=a._hp;}
+  }
+  var pd=Math.hypot(R.px-a.x,R.py-a.y);
+  switch(o.mode){
+    case 'follow': case 'fight': {
+      if(pd>980){ /* stuck or left behind: catch up visibly */
+        a.x=R.px-Math.cos(R.face)*104;a.y=R.py-Math.sin(R.face)*104;
+        collideWorld(a,16);
+        burst(a.x,a.y-24,16,['#d8ffd8','#fff3c4'],170,.5,3.2,-40);
+        floater(a.x,a.y-92,a.name+' catches up','#d8ffd8');
+        if(a.id==='bram'){NPC.x=a.x;NPC.y=a.y;}
+        pd=Math.hypot(R.px-a.x,R.py-a.y);
+      }
+      if(o.mode==='fight'&&npcAllyFight(a,dt,null))return;
+      if(pd>92)npcMoveTo(a,R.px,R.py,dt,pd>340?moveSpd()*1.32:moveSpd()*.98,88);
+      else{a.moving=false;a.face=Math.atan2(R.py-a.y,R.px-a.x);}
+      return;}
+    case 'guard': {
+      if(npcAllyFight(a,dt,{x:o.x,y:o.y}))return;
+      if(Math.hypot(o.x-a.x,o.y-a.y)>34)npcMoveTo(a,o.x,o.y,dt,195,26);
+      else{a.moving=false;
+        a.face=pd<420?Math.atan2(R.py-a.y,R.px-a.x):Math.sin(time*.4+(a.ph||0))*1.2+Math.PI/2;}
+      return;}
+    case 'stay': case 'dance': case 'sit': case 'sleep': {
+      a._pose=o.mode==='stay'?null:o.mode;
+      if(Math.hypot(o.x-a.x,o.y-a.y)>60)npcMoveTo(a,o.x,o.y,dt,170,24);
+      else{a.moving=false;
+        if(o.mode==='dance'){a.face+=dt*6;
+          a._poseT=(a._poseT||0)-dt;
+          if(a._poseT<=0){a._poseT=1.6;floater(a.x,a.y-88,'♪','#ffd76a');}}
+        else if(o.mode==='sleep'){a._poseT=(a._poseT||0)-dt;
+          a._hp=Math.min(a._maxHp,a._hp+a._maxHp*.05*dt);o.hp=a._hp;
+          if(a._poseT<=0){a._poseT=2.4;floater(a.x,a.y-88,'Zzz','#bfe3ff');}}
+        else if(pd<300)a.face=Math.atan2(R.py-a.y,R.px-a.x);}
+      return;}
+    case 'patrol': {
+      if(npcAllyFight(a,dt,{x:o.x,y:o.y}))return;
+      if(!a._patTx||Math.hypot(a._patTx-a.x,a._patTy-a.y)<34){
+        var pa=Math.random()*6.28,pr=150+Math.random()*150;
+        a._patTx=o.x+Math.cos(pa)*pr;a._patTy=o.y+Math.sin(pa)*pr;
+        a._patWait=1+Math.random()*2;}
+      if(a._patWait>0){a._patWait-=dt;a.moving=false;return;}
+      npcMoveTo(a,a._patTx,a._patTy,dt,118,28);
+      return;}
+    case 'gather': {
+      a._gatherT=(a._gatherT||0)-dt;
+      if(!a._gatherTarget||a._gatherTarget.dead){
+        var gb=null,gbd=850*850;
+        trees.forEach(function(tr){if(tr.dead)return;
+          var dd=dist2(a.x,a.y,tr.x,tr.y);if(dd<gbd){gbd=dd;gb={x:tr.x,y:tr.y,kind:'tree',ref:tr};}});
+        props.forEach(function(pr){if(pr.dead||pr.kind!=='flower')return;
+          var dd=dist2(a.x,a.y,pr.x,pr.y);if(dd<gbd){gbd=dd;gb={x:pr.x,y:pr.y,kind:'flower',ref:pr};}});
+        a._gatherTarget=gb;}
+      var gt=a._gatherTarget;
+      if(gt){
+        if(Math.hypot(gt.x-a.x,gt.y-a.y)>58)npcMoveTo(a,gt.x,gt.y,dt,185,52);
+        else{a.moving=false;a.face=Math.atan2(gt.y-a.y,gt.x-a.x);
+          if(a._gatherT<=0){a._gatherT=3.6;
+            if(gt.kind==='tree'){bagAdd('timber',1);
+              floater(a.x,a.y-90,'+1 Timber ('+a.name+')','#c9e8a8');}
+            else{bagAdd('flower',1);gt.ref.dead=true;a._gatherTarget=null;
+              floater(a.x,a.y-90,'+1 Ember Bloom ('+a.name+')','#ffb8cc');}
+            burst(gt.x,gt.y-24,8,['#a8b45e','#ffd76a'],160,.45,3,-30);
+            syncHud();saveGame(true);}}
+      }else if(a._gatherT<=0){a._gatherT=4;R.hay++;
+        floater(a.x,a.y-90,'+1 Hay ('+a.name+')','#e8d28a');syncHud();saveGame(true);}
+      return;}
+    case 'work': {
+      var hx=a.homeX!==undefined?a.homeX:o.x,hy=a.homeY!==undefined?a.homeY:o.y;
+      if(Math.hypot(hx-a.x,hy-a.y)>1700){a.x=hx;a.y=hy;
+        burst(a.x,a.y-24,14,['#fff3c4','#d8ffd8'],160,.5,3,-40);}
+      else if(Math.hypot(hx-a.x,hy-a.y)>36)npcMoveTo(a,hx,hy,dt,190,28);
+      else{a.moving=false;a.face=pd<260?Math.atan2(R.py-a.y,R.px-a.x):Math.PI/2;
+        a._workT=(a._workT||0)-dt;
+        if(a._workT<=0){a._workT=7+Math.random()*6;
+          floater(a.x,a.y-92,a.shop?'Open for trade!':'Working…','#ffe9a8');}}
+      if(a.id==='bram'){NPC.x=a.x;NPC.y=a.y;}
+      return;}
+    case 'goto': {
+      var gd=Math.hypot(o.x-a.x,o.y-a.y);
+      if(gd>1750){a.x=o.x+40;a.y=o.y+30;collideWorld(a,16);
+        burst(a.x,a.y-24,18,['#fff3c4','#d8ffd8'],190,.55,3.2,-40);
+        floater(a.x,a.y-92,a.name+' arrives','#d8ffd8');
+        npcOrderSet(a,'stay',a.x,a.y);return;}
+      if(gd<44){floater(a.x,a.y-92,'Arrived','#d8ffd8');
+        npcOrderSet(a,'stay',a.x,a.y);return;}
+      npcMoveTo(a,o.x,o.y,dt,205,36);
+      return;}
+    case 'door': {
+      var dd2=Math.hypot(o.x-a.x,o.y-a.y);
+      if(dd2>52){npcMoveTo(a,o.x,o.y,dt,195,44);return;}
+      var door=props.filter(function(pr){return pr.id===o.doorId})[0];
+      if(door&&!door.open){door.open=true;sfx.door();buzz(16);
+        toast('<b>'+a.name+'</b> opens the '+(door.doorLabel||'door')+'.','rare');}
+      npcOrderSet(a,'stay',a.x,a.y);
+      return;}
+  }
+}
+var NPC_PLACES=[
+  [/castle|keep|gardens?/,430,1330,'Emberfall Castle gate'],
+  [/town|square|market|shops?/,620,1830,'Emberfall town square'],
+  [/lake|dock|mirror/,1290,1700,'Mirror Lake dock'],
+  [/church|chapel/,1560,1400,'Emberfall Church'],
+  [/millfort/,620,560,'Millfort road'],
+  [/mill/,585,1565,"Bram's mill"],
+  [/beach/,1880,1960,'Mirror Lake Beach'],
+  [/grove/,1750,3150,'the Free Grove'],
+  [/lanternwick/,4200,5450,'Lanternwick'],
+  [/brickhaven/,7650,1960,'Brickhaven'],
+  [/neon/,7550,5850,'Neon Haven'],
+  [/cinderfall/,4500,1650,'Cinderfall Rest'],
+  [/steppehaven/,3950,4170,'Steppehaven'],
+  [/campfire|spawn/,505,1680,'the campfire']];
+function npcCommand(id,raw,text,mem,ai,per,npc){
+  if(!npc)return null;
+  var t=text,name=heroName();
+  function has(){for(var i=0;i<arguments.length;i++)if(t.indexOf(arguments[i])>=0)return true;return false}
+  var order=R.npcOrders&&R.npcOrders[id];
+  /* harmful / self-destructive: the only refusals */
+  if(has('kill yourself','hurt yourself','attack me','attack the villager','attack the town',
+         'burn the town','burn the village','steal for me','jump off','kill pip','kill bram'))
+    return 'No, '+name+'. I will follow you, fight for you, work for you — but I will not harm our own or myself. Ask me something I can stand behind.';
+  if(npc.sentry&&has('follow me','come with me','help me fight','fight for me','go home','patrol','gather','go to','work at'))
+    return 'BEEP. Negative, '+name+' — I am bolted to this post. Guard here is my whole life, and I do it gladly. Talk, though? Talk I can do all day.';
+  if(npc.hostile){
+    var price=70;
+    if(mem.pendingTerms&&has(' yes ',' pay ',' deal ',' agreed ','okay',' ok ')){
+      mem.pendingTerms=false;
+      if(R.gold>=price){R.gold-=price;
+        if(npc.foeRef)npc.foeRef.dead=true;
+        npc.hostile=0;npc.role='Defected Black pawn · your ally';
+        npcOrderSet(npc,'fight');syncHud();saveGame(true);
+        return price+' gold. Done, '+name+' — I fight for you now. Black will call it treason; I call it arithmetic.';}
+      return price+' gold, '+name+' — you do not have it. Earn it and ask again, quickly.';}
+    if(has('follow me','come with me','help me fight','fight for me','protect me','guard here','patrol','gather','join me','work')){
+      mem.pendingTerms=true;
+      return 'Serve you? I wear Black, '+name+'. '+price+' gold and I defect on the spot — say "deal" and pay. Otherwise we are enemies who happen to be talking.';}
+    if(has('dance',' sit','sleep','heal me','give me','trade','go home','stay here','open the'))
+      return 'Ha! No, '+name+'. We are at war — but I will talk, and I will listen to terms.';
+    return null; /* conversation falls through to the chat engine */
+  }
+  var hostile=mem.sent<=-40;
+  if(hostile&&has('follow me','help me fight','fight for me','protect me'))
+    return 'After how you have treated me? No, '+name+'. Mend it first — kind words, a gift, time — then ask me to risk my skin for you.';
+  if(has('help me fight','fight for me','fight with me','protect me','guard me','defend me','help fight')){
+    npcOrderSet(npc,'fight');
+    var st=allyStats(npc);
+    return 'Then I fight, '+name+' — '+st.label+' in hand, at your side. I will hit what hits you, and my special is ready when the pack closes in. Say peace, stay, or go home to stand me down.';}
+  if(has('follow me','come with me','come along','join me')||t.trim()==='follow'){
+    npcOrderSet(npc,'follow');
+    return 'Right behind you, '+name+'. I will keep up — say stay, go home, or help me fight when you want more from me.';}
+  if(has('stop fighting','stand down',' peace ')||t.trim()==='peace'){
+    if(order&&(order.mode==='fight'||order.mode==='guard')){
+      npcOrderSet(npc,'follow');
+      return 'Weapon down, '+name+'. I will walk with you in peace until you ask otherwise.';}
+    return 'Peace it is, '+name+'. No fighting from me until you ask.';}
+  if(has('stay here','wait here','stay put','stop following')||t.trim()==='stay'||t.trim()==='stop'){
+    npcOrderSet(npc,'stay');
+    return 'Here I stay, '+name+'. Shout — or come back and talk — when you need me.';}
+  if(has('go home','head home','return home','go back home')){
+    npcOrderClear(npc,true);
+    return 'Home it is, '+name+'. Mind the road — and come find me when you need a hand.';}
+  if(has('guard here','guard this','watch here','hold here','guard the')){
+    npcOrderSet(npc,'guard');
+    return 'This spot is mine to hold, '+name+'. Anything hostile that comes near answers to me.';}
+  if(has('patrol')){
+    npcOrderSet(npc,'patrol');
+    return 'Patrolling this stretch, '+name+' — eyes open, feet moving, weapon ready.';}
+  if(has('gather','harvest','chop wood','collect wood','pick flowers')){
+    npcOrderSet(npc,'gather');
+    return 'Gathering, '+name+' — timber, blooms and hay straight into your Bag. Say stay to stop me.';}
+  if(has('heal me','heal please','patch me up')){
+    if(R.hp>=maxHp())return 'You are whole, '+name+'. Save my bandages for the road.';
+    var today=mem.healDay===R.day?(mem.healCount||0):0;
+    if(today>=2)return 'I have patched you twice today, '+name+' — my supplies need restocking. A potion, or Anselm, or sleep.';
+    mem.healDay=R.day;mem.healCount=today+1;
+    var heal=Math.round(maxHp()*(id==='anselm'||id==='cPotions'?.5:.32));
+    R.hp=Math.min(maxHp(),R.hp+heal);sfx.potion();
+    burst(R.px,R.py-30,22,['#9fe8a8','#fff3c4'],190,.6,3.4,-70);
+    floater(R.px,R.py-88,'+'+heal+' HP','#9fe8a8',true);
+    syncHud();saveGame(true);
+    return 'Hold still… there. +'+heal+' health, '+name+'. Try not to spend it all in one field.';}
+  if(has('give me gold','give me money','spare some gold','give me coin','give me some gold')){
+    if(mem.giveDay===R.day)
+      return 'I already emptied my purse for you today, '+name+'. Tomorrow, or earn it on the road like the rest of us.';
+    mem.giveDay=R.day;
+    var amt=Math.max(5,Math.min(40,10+Math.round(mem.sent/4)+(npc.shop?15:0)));
+    R.gold+=amt;sfx.coin();
+    floater(npc.x,npc.y-92,'+'+amt+' gold','#ffd76a',true);
+    syncHud();saveGame(true);
+    return 'Here — '+amt+' gold from my own purse, '+name+'. Spend it on staying alive.';}
+  if(has('give me','hand over','spare a','spare an')){
+    if(mem.giveDay===R.day)
+      return 'I have given what I can today, '+name+'. Ask again tomorrow — or trade with me properly.';
+    mem.giveDay=R.day;
+    var item=/flower|bloom/.test(t)?'flower':/honey/.test(t)?'honey':
+      /meal|bread|food/.test(t)?'meal':'herb';
+    if(!ITEMS[item])item='herb';
+    bagAdd(item,1);
+    floater(npc.x,npc.y-92,'+1 '+ITEMS[item].name,'#c9e8a8',true);
+    syncHud();saveGame(true);
+    return 'Take this — one '+ITEMS[item].name+', '+name+'. Into your Bag it goes.';}
+  if(has('trade','sell me','open shop','open your shop','shop please')){
+    if(npc.shop){
+      setTimeout(function(){$('rpgChatWrap').classList.remove('open');openShop(npc.shop);},650);
+      return 'Trade it is, '+name+' — counter is open, purse unlimited, prices in writing.';}
+    if(R.gold>=10){R.gold-=10;bagAdd('meal',1);sfx.coin();syncHud();saveGame(true);
+      floater(npc.x,npc.y-92,'Traded · +1 Field Meal','#ffd76a');
+      return 'Deal, '+name+': 10 gold for a Field Meal from my pack. Eat well.';}
+    return 'I would trade, '+name+', but a Field Meal is 10 gold and your purse is lighter than that. Vendors in town buy everything — sell something first.';}
+  if(has('open the door','open door','open the gate','open gate','open it')){
+    var door=null,bdd=340*340;
+    props.forEach(function(pr){
+      if(pr.kind!=='doorleaf'||pr.dead||pr.open)return;
+      var dd=Math.min(dist2(R.px,R.py,pr.x,pr.y),dist2(npc.x,npc.y,pr.x,pr.y));
+      if(dd<bdd){bdd=dd;door=pr;}});
+    if(!door)return 'No shut door or gate near us, '+name+'. Stand me by one and ask again — I will work the latch.';
+    npcOrderSet(npc,'door',door.x,door.y,{doorId:door.id});
+    return 'On it, '+name+' — I will open the '+(door.doorLabel||'door')+' for you.';}
+  if(has('dance')){npcOrderSet(npc,'dance');
+    return 'Ha! Fine, '+name+' — one dance. The war can wait eight counts.';}
+  if(has(' sit')||t.trim()==='sit'){npcOrderSet(npc,'sit');
+    return 'Sitting, '+name+'. Feet up, ears open — talk to me.';}
+  if(has('sleep','rest here','take a nap')){npcOrderSet(npc,'sleep');
+    return 'A short rest, then, '+name+'. Wake me with any order — I sleep light.';}
+  if(has('work at','back to work','go to work','work the shop','work the farm')||
+     (has(' work ')&&order)){
+    npcOrderSet(npc,'work');
+    return npc.shop?'Back behind my counter, '+name+' — shop open, purse unlimited. Come trade.'
+      :'Back to work, '+name+'. The place does not run itself.';}
+  var gotoM=t.match(/go to (?:the )?([a-z' ]+?)(?: please)? $/);
+  if(gotoM){
+    var place=gotoM[1].trim();
+    if(/home/.test(place)){npcOrderClear(npc,true);
+      return 'Home it is, '+name+'.';}
+    for(var i=0;i<NPC_PLACES.length;i++){
+      if(NPC_PLACES[i][0].test(place)){
+        npcOrderSet(npc,'goto',NPC_PLACES[i][1],NPC_PLACES[i][2]);
+        return 'To '+NPC_PLACES[i][3]+', '+name+'. I know the road — I will wait there for you.';}}
+    return 'I do not know that place, '+name+'. Try the castle, town square, the lake, the church, Lanternwick — or home.';}
+  if(has('what are you doing','your orders','what is your job right now')){
+    if(!order)return 'No orders, '+name+' — just living my life in '+(npc.place||'Emberfall')+'. Give me one: follow, fight, guard, gather, work.';
+    return 'Your orders, '+name+': '+order.mode+'. Say stay, peace, or go home to change them.';}
+  return null;
+}
+
 function npcAnswer(id,rawText){
-  var per=PERSONA[id];if(!per)return'...';
+  var npc=npcById(id);
+  var per=ensureNpcPersona(npc)||PERSONA[id]||{greet:['Well met.'],rumour:[],danger:'',work:'',place:'',weather:'',lore:''};
   var ai=npcAi(id),mem=npcMem(id);
-  var npc=NPCS.filter(function(n){return n.id===id})[0];
   var raw=String(rawText||'').trim();
   var text=' '+raw.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ')+' ';
   var name=heroName();
@@ -36019,6 +37136,9 @@ function npcAnswer(id,rawText){
     for(var t=0;t<4&&mem.recent.indexOf(npcHash(r))>=0;t++)r=gen();
     return finish(r,topic);
   }
+  /* orders first: NPCs do what you ask in chat */
+  var _cmd=npcCommand(id,raw,text,mem,ai,per,npc);
+  if(_cmd)return finish(_cmd,'command');
   /* spam: same line over and over */
   var msgHash=npcHash(text.trim());
   if(mem.lastMsg===msgHash){mem.spam=(mem.spam||0)+1}else{mem.spam=0;mem.lastMsg=msgHash}
@@ -36411,7 +37531,7 @@ function npcAnswer(id,rawText){
    cloud is offline, rate-limited, slow, or returns nothing usable.
    No UI changes: the reply lands in the same chat bubble area. */
 function npcCloudPayload(id,message,history){
-  var n=NPCS.filter(function(x){return x.id===id})[0]||{};
+  var n=npcById(id)||{};
   var per=PERSONA[id]||{},ai=npcAi(id),mem=npcMem(id);
   var region='';try{region=regionAt(R.px,R.py).name}catch(e){}
   return {
@@ -36429,7 +37549,8 @@ function npcCloudPayload(id,message,history){
     world:{day:R.day,weather:(typeof wxState!=='undefined'?wxState:'clear'),
       threat:(typeof factionLevel==='function'?factionLevel():1),region:region,
       playerName:heroName(),playerClass:classDef().name,playerLevel:R.level,
-      playerKills:R.kills,chapter:(R.chain?R.chain.idx+1:1)},
+      playerKills:R.kills,chapter:(R.chain?R.chain.idx+1:1),
+      currentOrder:(R.npcOrders&&R.npcOrders[id])?R.npcOrders[id].mode:'none'},
     history:history,message:message};
 }
 function npcCloudSend(id,message,history,localReply){
@@ -36471,10 +37592,18 @@ function npcCloudSend(id,message,history,localReply){
   }catch(e){finish(localReply)}
 }
 
+function openChatRefreshChips(id){
+  var box=$('rpgChips');if(!box)return;
+  var ord=R.npcOrders&&R.npcOrders[id];
+  box.querySelectorAll('[data-cmd]').forEach(function(b){
+    if(b.getAttribute('data-cmd')==='Follow me'||b.getAttribute('data-cmd')==='Stay here'){
+      var lbl=ord&&(ord.mode==='follow'||ord.mode==='fight')?'Stay here':'Follow me';
+      b.setAttribute('data-cmd',lbl);b.textContent=lbl;}});
+}
 function openChat(id){
   chatNpc=id;chatLog=[];
-  var n=NPCS.filter(function(x){return x.id===id})[0];if(!n)return;
-  var per=PERSONA[id];var mem=npcMem(id);
+  var n=npcById(id);if(!n)return;
+  var per=ensureNpcPersona(n);var mem=npcMem(id);
   var daysAway=mem.met?R.day-(mem.lastDay||R.day):0;
   mem.met++;mem.lastDay=R.day;
   var first=mem.met===1;
@@ -36494,9 +37623,9 @@ function openChat(id){
     else if(mem.mood<=-3)greet+=' Forgive the mood — '+npcMoodWord(mem.mood)+' day.';
     else if(mem.sent>=45)greet+=' Good to see a friend.';
   }
-  var html='<div id="rpgDlgWho">'+n.name+'</div><div id="rpgDlgRole">'+n.role.toUpperCase()+' · '+sentTier(id)+'</div>'+
+  var html='<div id="rpgDlgWho">'+n.name+'</div><div id="rpgDlgRole">'+(n.role||'Villager').toUpperCase()+' · '+sentTier(id)+'</div>'+
     '<div id="rpgChatLog"></div><div class="rpgChips" id="rpgChips"></div>'+
-    '<div id="rpgChatRow"><input id="rpgChatInput" type="text" placeholder="Type to talk — try: rumours, the road, prices" autocomplete="off">'+
+    '<div id="rpgChatRow"><input id="rpgChatInput" type="text" placeholder="Talk or give an order — follow me, help me fight, rumours" autocomplete="off">'+
     '<button id="rpgChatSend" type="button">Send</button></div>'+
     '<button class="rpgGhost" id="rpgChatClose" type="button">Leave</button>';
   $('rpgChat').innerHTML=html;
@@ -36506,6 +37635,13 @@ function openChat(id){
   if(per&&per.voice)eraSpeak(greet,per);
   var chips=[['Rumours','rumour'],['The road ahead','danger'],['Your work','work'],['This place','place'],['Weather','weather']];
   var chipHtml=chips.map(function(c){return '<button class="rpgChip" data-topic="'+c[1]+'" type="button">'+c[0]+'</button>'}).join('');
+  var _ord=R.npcOrders&&R.npcOrders[id];
+  chipHtml+='<button class="rpgChip shop" data-cmd="'+
+    (_ord&&(_ord.mode==='follow'||_ord.mode==='fight')?'Stay here':'Follow me')+
+    '" type="button">'+(_ord&&(_ord.mode==='follow'||_ord.mode==='fight')?'Stay here':'Follow me')+'</button>';
+  chipHtml+='<button class="rpgChip shop" data-cmd="Help me fight" type="button">Help me fight</button>';
+  if(n.hostile)chipHtml=chipHtml.replace('Follow me','Defect to me').replace('Help me fight','Fight for me — name your price');
+  if(id==='bram')chipHtml+='<button class="rpgChip shop" id="rpgChipQuests" type="button">Quests</button>';
   if(n.shop)chipHtml+='<button class="rpgChip shop" id="rpgChipShop" type="button">'+(n.shop==='castleSwap'?'Open swaps — trade & sell':'Open shop — buy & sell')+'</button>';
   if(id==='fen')chipHtml+='<button class="rpgChip shop" id="rpgChipFish" type="button">Fish from the dock</button>';
   $('rpgChips').innerHTML=chipHtml;
@@ -36515,6 +37651,15 @@ function openChat(id){
       chatPush('me',b.textContent,'me');
       setTimeout(function(){chatPush('npc',npcAnswer(id,tp==='rumour'?'rumour':tp==='danger'?'danger road':tp))},260);
     }});
+  $('rpgChips').querySelectorAll('[data-cmd]').forEach(function(b){
+    b.onclick=function(){
+      var cmd=b.getAttribute('data-cmd');
+      chatPush('me',cmd,'me');
+      setTimeout(function(){chatPush('npc',npcAnswer(id,cmd));openChatRefreshChips(id);},260);
+    }});
+  var questsBtn=$('rpgChipQuests');
+  if(questsBtn)questsBtn.onclick=function(){
+    $('rpgChatWrap').classList.remove('open');openDialogue();};
   var shopBtn=$('rpgChipShop');
   if(shopBtn)shopBtn.onclick=function(){$('rpgChatWrap').classList.remove('open');openShop(n.shop)};
   var fishBtn=$('rpgChipFish');
@@ -36663,6 +37808,7 @@ function openDialogue(){
         _o.kind==='contract'?_o.contract.desc+'<br>Reward: '+chainRewardText(_o.contract.reward):'')+
       '</small></button>';
   }
+  html+='<button class="rpgGhost" id="rpgDlgChat" type="button">Chat with Bram — talk, or give him an order</button>';
   html+='<button class="rpgGhost" id="rpgDlgClose" type="button">Leave</button>';
   $('rpgDlg').innerHTML=html;
   $('rpgDlgWrap').classList.add('open');
@@ -36670,6 +37816,8 @@ function openDialogue(){
     b.onclick=function(){acceptQuest(b.getAttribute('data-accept'));openDialogue()}});
   $('rpgDlg').querySelectorAll('[data-turnin]').forEach(function(b){
     b.onclick=function(){turnInQuest(b.getAttribute('data-turnin'));openDialogue()}});
+  $('rpgDlgChat').onclick=function(){
+    $('rpgDlgWrap').classList.remove('open');openChat('bram');};
   $('rpgDlgClose').onclick=function(){$('rpgDlgWrap').classList.remove('open')};
 }
 var STAT_INFO={
@@ -36774,7 +37922,7 @@ function openPause(){
   html+='</details><details class="acc" data-cat="hud"><summary>Controls / HUD</summary>';
   html+=hudRowsHtml();
   html+='<h3>BUILD &amp; FARM</h3><p style="text-align:left">Tap <b>Build</b>: <b>Farm</b> (soil plots, seeds, well, scarecrow, chicken coop, fences), <b>Paths</b> (dirt, sidewalk, cobble &amp; brick roads — drag to paint, walk faster on them, villagers prefer them), <b>Decor</b> (flowers, hedges, trees, lamps, benches, signs, banners, fountains, statues), <b>Shelter</b> (tent, campfire, bed = heal + respawn, storage chest, cooking pot, gate) and <b>Defense</b> (walls, spikes, watch post). Tap the ground to place, <b>Rotate</b> to turn, <b>Remove</b> refunds half. Crops grow while you play — water them, guard them from crows, harvest food and healing herbs, eat from your Bag or cook bigger meals. Sell surplus to any vendor. Enemies smash builds; tap a damaged one to repair.</p>';
-  html+='<h3>HOW TO FIGHT</h3><p><b>Left thumb</b> joystick moves · <b>Slash</b> trims grass, bursts hay, smashes barrels, crates &amp; fences · hold <b>Block</b> to guard — free, no stamina — tap it the instant a blow lands to <b>parry</b> — next slash ×2 · <b>Dash</b> through danger · <b>Potion</b> heals · <b>Talk</b> appears near Bram.<br>'+
+  html+='<h3>HOW TO FIGHT</h3><p><b>Left thumb</b> joystick moves · <b>Slash</b> trims grass, bursts hay, smashes barrels, crates &amp; fences · hold <b>Block</b> to guard — free, no stamina — tap it the instant a blow lands to <b>parry</b> — next slash ×2 · <b>Dash</b> through danger · <b>Potion</b> heals · <b>Talk</b> appears near <b>anyone</b> — every villager, vendor, guard and resident chats, remembers you, and obeys orders typed in chat: <i>follow me, help me fight, stay, go home, guard here, patrol, gather, heal me, give me gold, trade, open the gate, go to the castle, dance, sit, sleep, work</i>.<br>'+
     'PC: WASD move · mouse aim, click slash · Shift / right-click block · Space dash · Q potion · E talk · C stats.</p>';
   html+='</details><details class="acc" data-cat="display"><summary>Display</summary>';
   html+='<p style="text-align:center;color:#b9ac84">Graphics: <b>'+quality+'</b> · '+Math.round(fpsEMA)+' fps'+
@@ -37390,7 +38538,7 @@ function builtInteract(){
   }
   if(!label&&p.hp<p.maxHp*.98)label='Repair '+BUILDS[p.bkind].name;
   if(!label)return null;
-  return{kind:'built',prop:p,label:label};
+  return{kind:'built',prop:p,label:label,d:Math.sqrt(dist2(R.px,R.py,p.x,p.y))};
 }
 function builtDoInteract(ni){
   if(!ni||ni.kind!=='built')return false;
@@ -38610,6 +39758,14 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
     pending:toastPending.length,
     log:toastLog.slice(-6).map(function(e){return e.text})}},
   state:function(){return R},slash:playerSlash,chat:npcAnswer,npcMem:npcMem,openChat:openChat,
+  orders:function(){return R?R.npcOrders:null},
+  chatProbe:function(){ensureVillagerIds();
+    var all=NPCS.concat(VILLAGERS);
+    all.forEach(function(n){ensureNpcPersona(n)});
+    return{total:all.length,villagers:VILLAGERS.length,
+      withPersona:all.filter(function(n){return !!PERSONA[n.id]}).length,
+      names:all.map(function(n){return n.name}),
+      orders:R?R.npcOrders:null};},
   counts:function(){return{grass:grass.length,props:props.length,enemies:enemies.length}},
   /* automated collision probe: drive a test body at every shut region gate
      (plus Millfort's gate) from 8 angles at walk and dash speed, stepped
