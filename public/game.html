@@ -23497,7 +23497,7 @@ requestAnimationFrame(frame);
      text lives in Pause > Quests > Recent. */
   #rpgToast{left:calc(10px + var(--safeL,0px));right:auto;top:auto;transform:none;
     bottom:calc(152px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    width:max-content;max-width:min(250px,54vw);text-align:left;z-index:8;pointer-events:none;
+    width:max-content;max-width:min(250px,54vw);text-align:left;z-index:30;pointer-events:none;
     display:flex;flex-direction:column;align-items:flex-start;gap:4px}
   #rpgToast .t{display:block;margin:0;padding:4px 9px;border-radius:7px;background:rgba(10,9,8,.78);max-width:100%;
     border:1px solid rgba(232,193,90,.5);color:#ffe9a8;font-size:11.5px;font-weight:800;line-height:1.3;
@@ -23576,7 +23576,7 @@ requestAnimationFrame(frame);
   .ccChip{min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid rgba(232,193,90,.4);cursor:pointer;
     background:rgba(20,16,12,.9);color:#f3ead2;font:800 13px Manrope,sans-serif}
   .ccChip.on{border-color:#ffd76a;color:#ffe9a8}
-  .rpgSheet{width:min(560px,96vw);max-height:92%;overflow-y:auto;border-radius:16px;padding:20px 20px 16px;
+  .rpgSheet{width:min(560px,96vw);max-height:92%;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;border-radius:16px;padding:20px 20px 16px;
     background:linear-gradient(165deg,rgba(28,22,16,.97),rgba(10,9,9,.98));border:2px solid rgba(224,123,57,.65);
     box-shadow:0 30px 80px rgba(0,0,0,.8),inset 0 1px 0 rgba(247,236,208,.16);text-align:center}
   .rpgSheet h2{margin:0;font-family:Cinzel,Georgia,serif;font-size:30px;letter-spacing:.05em;color:#ffd9a8;
@@ -23652,8 +23652,13 @@ requestAnimationFrame(frame);
     background:rgba(247,236,208,.06);border:1.5px solid rgba(232,193,90,.3);font-size:14px;color:#e8dcc0}
   .rpgItemRow b{color:#ffe9a8}
   .rpgItemRow .pr{margin-left:auto;font-weight:800;color:#ffd76a;white-space:nowrap}
-  .rpgTradeBtn{min-width:64px;min-height:44px;border-radius:10px;cursor:pointer;background:rgba(30,26,20,.95);
-    border:1.5px solid #9fe8a8;color:#d9ffd9;font:800 13px Manrope,system-ui,sans-serif}
+  .rpgTradeBtn{min-width:70px;min-height:50px;border-radius:10px;cursor:pointer;background:rgba(30,26,20,.95);
+    border:1.5px solid #9fe8a8;color:#d9ffd9;font:800 13px Manrope,system-ui,sans-serif;
+    touch-action:manipulation;transition:transform .06s,filter .1s,background .1s}
+  .rpgTradeBtn:hover{filter:brightness(1.25)}
+  .rpgTradeBtn:active{transform:scale(.94);background:#2e6b34;filter:brightness(1.5)}
+  .rpgTradeBtn.on{background:#2e6b34;border-color:#d9ffd9;color:#fff;box-shadow:0 0 0 2px rgba(159,232,168,.5)}
+  .rpgTradeBtn:disabled{cursor:default}
   .rpgTradeBtn.sell{border-color:#e8a86a;color:#ffe2c2}
   .rpgTabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
   .rpgTab{min-height:44px;padding:8px 12px;border-radius:10px;cursor:pointer;background:rgba(30,26,20,.95);
@@ -23695,17 +23700,52 @@ requestAnimationFrame(frame);
   .gearSlot .sl{font-size:10.5px;font-weight:800;letter-spacing:.14em;color:#d8a86a}
   .gearSlot .nm{font-size:12.5px;font-weight:800;color:#ffe9a8;line-height:1.25;margin-top:2px;min-height:31px}
   .gearSlot .df{font-size:11.5px;font-weight:800;color:#9fe8a8}
-  .gearRow{display:flex;align-items:center;gap:9px;margin:6px 0;padding:8px 11px;border-radius:11px;text-align:left;
-    background:rgba(247,236,208,.05);border:1.5px solid rgba(232,193,90,.28);font-size:13.5px;color:#e8dcc0}
-  .gearRow.eq{border-color:#9fe8a8;background:rgba(60,110,60,.14)}
-  .gearRow .sw{flex:0 0 26px;width:26px;height:26px;border-radius:8px;border:1.5px solid rgba(0,0,0,.6);box-shadow:inset 0 0 0 2px rgba(255,255,255,.14)}
+  .gearRow{display:flex;align-items:center;gap:10px;margin:6px 0;padding:8px 10px;border-radius:11px;text-align:left;
+    background:rgba(247,236,208,.05);border:1.5px solid rgba(232,193,90,.28);font-size:13.5px;color:#e8dcc0;
+    cursor:pointer;touch-action:manipulation;transition:background .12s,border-color .12s,transform .06s}
+  .gearRow:active{background:rgba(255,215,106,.16);transform:scale(.992)}
+  .gearRow.eq{border-color:#9fe8a8;background:rgba(60,110,60,.18);box-shadow:inset 0 0 0 1px rgba(159,232,168,.45)}
+  .gearRow.previewing{border-color:#7df9ff;background:rgba(40,90,110,.22);box-shadow:0 0 0 2px rgba(125,249,255,.4)}
+  .gearRow.justEq{animation:gearFlash .9s ease}
+  @keyframes gearFlash{0%{background:rgba(159,232,168,.55)}100%{background:rgba(60,110,60,.18)}}
+  @media (prefers-reduced-motion:reduce){.gearRow.justEq{animation:none}.gearRow:active{transform:none}}
+  .gearRow .info{flex:1;min-width:0}
   .gearRow b{color:#ffe9a8}
-  .gearRow .df{margin-left:auto;font-weight:800;color:#9fe8a8;white-space:nowrap}
-  .gearRow .pr{font-weight:800;color:#ffd76a;white-space:nowrap}
-  .gearBtn{min-width:74px;min-height:44px;border-radius:10px;cursor:pointer;background:rgba(30,26,20,.95);
-    border:1.5px solid #ffb36b;color:#ffd9a8;font:800 13px Manrope,system-ui,sans-serif}
+  .gearRow .meta{color:#cbbd8f;font-size:12px;line-height:1.35}
+  .gearRow .meta .df{font-weight:800;color:#9fe8a8}
+  .gearRow .meta .pr{font-weight:800;color:#ffd76a}
+  .wornBadge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;vertical-align:1px;
+    background:#2e6b34;border:1px solid #9fe8a8;color:#d9ffd9;font-size:10px;font-weight:800;letter-spacing:.08em}
+  .gearIco{flex:0 0 46px;width:46px;height:46px;border-radius:10px;background:rgba(0,0,0,.38);
+    border:1.5px solid rgba(232,193,90,.4);display:flex;align-items:center;justify-content:center}
+  .gearIco svg{width:40px;height:40px;display:block}
+  .gearBtn{min-width:86px;min-height:50px;border-radius:10px;cursor:pointer;background:rgba(30,26,20,.95);
+    border:1.5px solid #ffb36b;color:#ffd9a8;font:800 13.5px Manrope,system-ui,sans-serif;
+    touch-action:manipulation;transition:transform .06s,filter .1s,background .1s}
+  .gearBtn:hover{filter:brightness(1.25)}
+  .gearBtn:active{transform:scale(.94);background:#7a4a16;filter:brightness(1.5)}
+  .gearBtn:focus-visible,.gearChip:focus-visible,.rpgTradeBtn:focus-visible{outline:3px solid #7df9ff;outline-offset:2px}
   .gearBtn:disabled{border-color:rgba(159,232,168,.6);color:#9fe8a8;cursor:default}
+  .gearChips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+  .gearChip{min-height:44px;padding:8px 14px;border-radius:999px;cursor:pointer;touch-action:manipulation;
+    background:rgba(20,16,12,.9);border:1.5px solid rgba(232,193,90,.45);color:#e8dcc0;
+    font:800 13px Manrope,system-ui,sans-serif;transition:transform .06s,background .1s,border-color .1s}
+  .gearChip:active{transform:scale(.94);filter:brightness(1.5)}
+  .gearChip.on{background:#7a4a16;border-color:#ffd76a;color:#ffe9a8;box-shadow:0 0 0 2px rgba(255,215,106,.35)}
   @media (max-width:560px){.gearSlots{grid-template-columns:repeat(2,1fr)}}
+  .gearTop{display:flex;gap:12px;align-items:stretch;margin:10px 0 4px;text-align:left}
+  .gearTop .gearSlots{flex:1;margin:0;align-content:start}
+  .gearPrevBox{flex:0 0 118px;border:1.5px solid rgba(232,193,90,.5);border-radius:11px;
+    background:radial-gradient(ellipse at 50% 30%,rgba(88,64,36,.55),rgba(10,9,9,.92) 78%);
+    display:flex;flex-direction:column;align-items:center;padding:6px 4px 4px}
+  .gearPrevBox canvas{width:104px;height:150px;display:block}
+  .gearPrevBox .cap{font-size:10px;font-weight:800;letter-spacing:.14em;color:#d8a86a}
+  .tryOnBox{display:flex;gap:12px;align-items:center;margin:10px 0;padding:10px 12px;border-radius:11px;
+    border:1.5px solid #ffd76a;background:rgba(88,64,20,.28);text-align:left}
+  .tryOnBox canvas{flex:0 0 84px;width:84px;height:122px;display:block;border-radius:9px;
+    background:radial-gradient(ellipse at 50% 30%,rgba(88,64,36,.55),rgba(10,9,9,.92) 78%)}
+  .tryOnBox p{margin:0}
+  @media (max-width:560px){.gearPrevBox{flex-basis:96px}.gearPrevBox canvas{width:86px;height:126px}}
   /* ---- POLISH PASS: menu quick-start strip (3 steps, plain language) ---- */
   #quickStart{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:760px;margin:10px auto 2px;text-align:left}
   #quickStart .qsStep{background:rgba(12,17,10,.72);border:1.5px solid rgba(232,193,90,.4);border-radius:12px;padding:9px 12px 10px}
@@ -24270,11 +24310,33 @@ function ensureGear(){
   if(!R)return;
   if(!R.gear||typeof R.gear!=='object')R.gear={helm:'wayfarer_helm',chest:'wayfarer_chest',legs:'wayfarer_legs',boots:'wayfarer_boots'};
   if(!Array.isArray(R.wardrobe))R.wardrobe=['wayfarer_helm','wayfarer_chest','wayfarer_legs','wayfarer_boots'];
+  /* prune unknown / duplicate wardrobe entries. NEVER auto-add the worn
+     piece here: ensureGear runs every frame via gearVis(), so granting
+     the equipped piece turned a shop TRY-ON into free ownership (the
+     Buy button flipped to "Owned") before the player paid a coin.
+     Ownership only ever comes from buying, loot or boss drops. */
+  var seen={};
+  R.wardrobe=R.wardrobe.filter(function(id){
+    if(!GEAR[id]||seen[id])return false;seen[id]=1;return true});
   GEAR_SLOTS.forEach(function(sl){
     var id=R.gear[sl[0]];
-    if(id&&!GEAR[id])R.gear[sl[0]]=null;
-    if(id&&R.wardrobe.indexOf(id)<0)R.wardrobe.push(id);
+    if(id&&(!GEAR[id]||GEAR[id].slot!==sl[0]))R.gear[sl[0]]=null;
   });
+}
+/* End a shop try-on. restore=true puts the player's own piece back on;
+   restore=false keeps whatever is worn now (they bought / equipped a
+   real piece for that slot, so the borrowed one is simply forgotten). */
+function endTryOn(restore){
+  if(!window._tryOn||!R){window._tryOn=null;return}
+  if(restore)R.gear[window._tryOn.slot]=window._tryOn.prev;
+  window._tryOn=null;
+}
+/* Equip an owned piece for real, resolving any try-on on that slot. */
+function equipGear(id){
+  var g=GEAR[id];if(!g||!R)return;
+  if(window._tryOn&&window._tryOn.slot===g.slot)endTryOn(false);
+  R.gear[g.slot]=id;
+  if(R.look)R.look.outfit=null;
 }
 function gearDefTotal(){
   if(!R||!R.gear)return 0;
@@ -24284,13 +24346,139 @@ function gearDefTotal(){
 function gearVis(){
   ensureGear();
   var ch=GEAR[R.gear.chest],lg=GEAR[R.gear.legs],hm=GEAR[R.gear.helm],bt=GEAR[R.gear.boots];
+  var skin=(R.look&&R.look.skin)||'#8a5a38';
   return {
-    tunic:ch?ch.vis.main:'#2e2a25',cloak:ch?ch.vis.dark:'#17140f',
+    tunic:ch?ch.vis.main:skin,cloak:ch?ch.vis.dark:null,hasChest:!!ch,
     plate:ch?ch.vis.plate:null,trim:ch?ch.vis.trim:'#8a6d2f',
-    legs:lg?lg.vis.main:'#1d1a17',metalLegs:lg?lg.vis.plate:null,
-    helmKind:hm?hm.vis.kind:'hood',helmMain:hm?hm.vis.main:'#2a2521',helmTrim:hm?hm.vis.trim:'#17140f',
-    boots:bt?bt.vis.main:'#241a10',pattern:ch?(ch.vis.pattern||'medieval'):'medieval'
+    legs:lg?lg.vis.main:skin,metalLegs:lg?lg.vis.plate:null,hasLegs:!!lg,
+    helmKind:hm?hm.vis.kind:'none',helmMain:hm?hm.vis.main:'#2a2521',helmTrim:hm?hm.vis.trim:'#17140f',
+    boots:bt?bt.vis.main:skin,hasBoots:!!bt,pattern:ch?(ch.vis.pattern||'medieval'):'none'
   };
+}
+/* Wardrobe / try-on preview: the hero as currently dressed, drawn from
+   the same gearVis() the world uses, so what you see in the sheet is
+   what Emberfall sees. (The sheet itself covers the hero in-world, so
+   without this a try-on was literally invisible until you left the
+   shop — by which time it had been put back on the rail.) */
+function drawGearPreview(cv,previewId){
+  if(!cv||!R)return;
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  var GV;
+  if(previewId&&GEAR[previewId]){
+    var slot=GEAR[previewId].slot,saved=R.gear[slot];
+    R.gear[slot]=previewId;GV=gearVis();R.gear[slot]=saved;
+  }else GV=gearVis();
+  var LOOK=R.look||{},skin=LOOK.skin||'#8a5a38',hair=LOOK.hair||'#4a2c17';
+  var x=W/2,s=H/190;
+  g.clearRect(0,0,W,H);
+  g.fillStyle='rgba(0,0,0,.4)';
+  g.beginPath();g.ellipse(x,H-12*s,34*s,7*s,0,0,6.29);g.fill();
+  var hipY=H-78*s,ty=H-138*s;
+  /* legs + boots */
+  g.strokeStyle=GV.legs;g.lineWidth=9*s;g.lineCap='round';
+  g.beginPath();g.moveTo(x-8*s,hipY);g.lineTo(x-10*s,H-20*s);
+  g.moveTo(x+8*s,hipY);g.lineTo(x+10*s,H-20*s);g.stroke();
+  if(GV.metalLegs){g.fillStyle=GV.metalLegs;
+    g.fillRect(x-14*s,H-52*s,8*s,26*s);g.fillRect(x+6*s,H-52*s,8*s,26*s);
+    g.fillStyle='rgba(238,243,247,.5)';
+    g.fillRect(x-13*s,H-50*s,2.4*s,22*s);g.fillRect(x+7*s,H-50*s,2.4*s,22*s);}
+  g.fillStyle=GV.boots;
+  g.beginPath();g.ellipse(x-10*s,H-14*s,10*s,5*s,0,0,6.29);g.fill();
+  g.beginPath();g.ellipse(x+10*s,H-14*s,10*s,5*s,0,0,6.29);g.fill();
+  /* cloak behind the shoulders, only with a chest piece */
+  if(GV.cloak){g.fillStyle=GV.cloak;g.beginPath();
+    g.moveTo(x-20*s,ty+4*s);g.quadraticCurveTo(x-27*s,ty+44*s,x-19*s,hipY+16*s);
+    g.quadraticCurveTo(x,hipY+6*s,x+19*s,hipY+16*s);
+    g.quadraticCurveTo(x+27*s,ty+44*s,x+20*s,ty+4*s);g.closePath();g.fill();}
+  /* arms: sleeves match the chest piece, bare arms when bare-chested */
+  g.strokeStyle=GV.hasChest?GV.tunic:skin;g.lineWidth=9*s;
+  g.beginPath();g.moveTo(x-16*s,ty+10*s);g.lineTo(x-25*s,hipY-4*s);
+  g.moveTo(x+16*s,ty+10*s);g.lineTo(x+25*s,hipY-4*s);g.stroke();
+  g.fillStyle=skin;
+  g.beginPath();g.arc(x-25*s,hipY-2*s,5*s,0,6.29);g.fill();
+  g.beginPath();g.arc(x+25*s,hipY-2*s,5*s,0,6.29);g.fill();
+  /* torso */
+  g.fillStyle=GV.tunic;
+  g.beginPath();g.ellipse(x,ty+30*s,19*s,36*s,0,0,6.29);g.fill();
+  if(GV.plate){g.fillStyle=GV.plate;
+    g.beginPath();g.ellipse(x,ty+28*s,16*s,28*s,0,0,6.29);g.fill();
+    g.fillStyle='rgba(238,243,247,.4)';
+    g.beginPath();g.ellipse(x-6*s,ty+16*s,5*s,15*s,-.25,0,6.29);g.fill();
+    g.strokeStyle=GV.trim;g.lineWidth=2.4*s;
+    g.beginPath();g.moveTo(x,ty+4*s);g.lineTo(x,ty+52*s);g.stroke();
+    g.fillStyle=GV.trim;
+    [[-9,14],[9,14],[-10,38],[10,38]].forEach(function(rv){
+      g.beginPath();g.arc(x+rv[0]*s,ty+rv[1]*s,1.9*s,0,6.29);g.fill()});}
+  else if(GV.pattern==='tiedye'){['#ffd76a','#3aa6a0','#7a3a8a','#e85d8a'].forEach(function(c,i){
+      g.strokeStyle=c;g.lineWidth=4*s;g.beginPath();
+      g.arc(x+(i%2?6:-6)*s,ty+(16+i*11)*s,(6+i*2)*s,0,6.29);g.stroke()});}
+  else if(GV.pattern==='neon'){g.strokeStyle='#7df9ff';g.lineWidth=3.2*s;
+    g.beginPath();g.moveTo(x-14*s,ty+14*s);g.lineTo(x+14*s,ty+14*s);
+    g.moveTo(x,ty+14*s);g.lineTo(x,ty+54*s);g.stroke();
+    g.strokeStyle='#ff5ac8';g.beginPath();
+    g.moveTo(x-14*s,ty+54*s);g.lineTo(x+14*s,ty+54*s);g.stroke();}
+  else if(GV.pattern==='floral'){['#ffd76a','#ffffff','#ff8ab0'].forEach(function(c,i){
+      g.fillStyle=c;[[-9,18],[7,28],[-5,42],[10,50]].forEach(function(q,j){
+        if((i+j)%3)return;g.beginPath();g.arc(x+q[0]*s,ty+q[1]*s,3*s,0,6.29);g.fill()})});}
+  else if(GV.pattern==='formal'){g.strokeStyle=GV.trim;g.lineWidth=3*s;
+    g.beginPath();g.moveTo(x-12*s,ty+6*s);g.lineTo(x,ty+28*s);g.lineTo(x+12*s,ty+6*s);g.stroke();
+    g.fillStyle=GV.trim;[32,42,52].forEach(function(yy){
+      g.beginPath();g.arc(x,ty+yy*s,2.4*s,0,6.29);g.fill()});}
+  else if(GV.pattern==='modern'){g.strokeStyle='rgba(216,203,176,.85)';g.lineWidth=2.6*s;
+    g.beginPath();g.moveTo(x,ty+4*s);g.lineTo(x,ty+58*s);g.stroke();
+    g.strokeRect(x-15*s,ty+38*s,9*s,9*s);g.strokeRect(x+6*s,ty+38*s,9*s,9*s);}
+  /* belt */
+  g.fillStyle='#33241a';g.fillRect(x-17*s,hipY-12*s,34*s,8*s);
+  g.fillStyle='#c9ccca';g.fillRect(x-4*s,hipY-10.4*s,8*s,5*s);
+  /* head, hair, scars */
+  var hy=ty-16*s;
+  g.fillStyle=skin;g.beginPath();g.ellipse(x,hy,12*s,16*s,0,0,6.29);g.fill();
+  g.fillStyle='rgba(38,29,22,.85)';
+  g.beginPath();g.ellipse(x,hy+9*s,10*s,7*s,0,0,Math.PI);g.fill();
+  g.fillStyle='#1d130c';
+  g.fillRect(x-7.4*s,hy-1.4*s,4.2*s,2.4*s);g.fillRect(x+3.2*s,hy-1.4*s,4.2*s,2.4*s);
+  g.strokeStyle='#8f1414';g.lineWidth=1.8*s;
+  g.beginPath();g.moveTo(x-8.6*s,hy-6*s);g.lineTo(x-4*s,hy-1.6*s);g.stroke();
+  g.fillStyle=hair;
+  g.beginPath();g.ellipse(x,hy-9.4*s,12*s,8*s,0,Math.PI,0);g.fill();
+  g.fillRect(x-12*s,hy-10*s,4.4*s,15*s);g.fillRect(x+7.6*s,hy-10*s,4.4*s,15*s);
+  /* helm / hat, same kinds as the world */
+  if(GV.helmKind==='hood'){g.fillStyle=GV.helmMain;
+    g.beginPath();g.ellipse(x,hy-9*s,13.4*s,9.4*s,0,Math.PI,0);g.fill();
+    g.fillRect(x-13.4*s,hy-10*s,4*s,13*s);g.fillRect(x+9.4*s,hy-10*s,4*s,13*s);}
+  else if(GV.helmKind==='cap'){g.fillStyle=GV.helmMain;
+    g.beginPath();g.ellipse(x,hy-7.6*s,12.6*s,8.6*s,0,Math.PI,0);g.fill();
+    g.fillStyle=GV.helmTrim;g.fillRect(x-12.6*s,hy-8.2*s,25.2*s,2.8*s);}
+  else if(GV.helmKind==='circlet'){g.strokeStyle=GV.helmMain;g.lineWidth=3.6*s;
+    g.beginPath();g.ellipse(x,hy-9.4*s,12*s,6*s,0,Math.PI,0);g.stroke();
+    g.fillStyle=GV.helmTrim;g.beginPath();
+    g.moveTo(x,hy-16.6*s);g.lineTo(x+3.6*s,hy-11*s);g.lineTo(x,hy-6*s);
+    g.lineTo(x-3.6*s,hy-11*s);g.closePath();g.fill();}
+  else if(GV.helmKind==='flatcap'){g.fillStyle=GV.helmMain;
+    g.beginPath();g.ellipse(x,hy-10.8*s,13*s,6.4*s,0,Math.PI,0);g.fill();
+    g.fillRect(x-13*s,hy-11.2*s,26*s,3.2*s);
+    g.fillStyle=GV.helmTrim;g.fillRect(x+4*s,hy-9.4*s,12*s,2.8*s);}
+  else if(GV.helmKind==='flower'){['#e85d8a','#ffd76a','#ffffff','#c94f6d','#ff8ab0'].forEach(function(c,i){
+      var fa=Math.PI*(.12+i*.19);
+      g.fillStyle=c;g.beginPath();
+      g.arc(x-Math.cos(fa)*11.6*s,hy-7.6*s-Math.sin(fa)*6*s,3.6*s,0,6.29);g.fill();
+      g.fillStyle='#ffd76a';g.beginPath();
+      g.arc(x-Math.cos(fa)*11.6*s,hy-7.6*s-Math.sin(fa)*6*s,1.4*s,0,6.29);g.fill()});}
+  else if(GV.helmKind==='sunhat'){g.fillStyle=GV.helmMain;
+    g.beginPath();g.ellipse(x,hy-9.8*s,20*s,5.2*s,0,0,6.29);g.fill();
+    g.beginPath();g.ellipse(x,hy-10.8*s,11.6*s,7.4*s,0,Math.PI,0);g.fill();
+    g.fillStyle=GV.helmTrim;g.fillRect(x-11.6*s,hy-11.8*s,23.2*s,3.2*s);}
+  else if(GV.helmKind==='visor'){g.fillStyle=GV.helmMain;
+    g.beginPath();g.ellipse(x,hy-9.8*s,13*s,7.6*s,0,Math.PI,0);g.fill();
+    g.strokeStyle=GV.helmTrim;g.lineWidth=4.2*s;
+    g.beginPath();g.moveTo(x-11.6*s,hy-2.6*s);g.lineTo(x+11.6*s,hy-2.6*s);g.stroke();
+    g.strokeStyle='#ff5ac8';g.lineWidth=2.4*s;
+    g.beginPath();g.moveTo(x-10.6*s,hy-11.6*s);g.lineTo(x+10.6*s,hy-11.6*s);g.stroke();}
+  else if(GV.helmKind==='helm'){g.fillStyle=GV.helmMain;
+    g.beginPath();g.ellipse(x,hy-7*s,13*s,9.8*s,0,Math.PI,0);g.fill();
+    g.fillRect(x-13*s,hy-8.4*s,3.6*s,14*s);g.fillRect(x+9.4*s,hy-8.4*s,3.6*s,14*s);
+    g.fillStyle=GV.helmTrim;g.fillRect(x-13*s,hy-7.4*s,26*s,3*s);
+    g.fillRect(x-1.4*s,hy-5*s,2.8*s,9.4*s);}
 }
 
 /* ================= CLASSES & CHARACTER CREATION =================
@@ -24359,6 +24547,41 @@ function applyClass(state,clsId,name,look){
   return state;
 }
 
+/* Drawn icon for one piece — same colours, plate, pattern and helm kind
+   as the world sprite, so the menu shows what the item looks like. */
+function gearIconSVG(id){
+  var g=GEAR[id];if(!g)return '';
+  var v=g.vis,main=v.main,trim=v.trim||'#8a6d2f',plate=v.plate,dark=v.dark||main,inner='';
+  if(g.slot==='helm'){
+    if(v.kind==='hood')inner='<path d="M10 38 V22 a14 14 0 0 1 28 0 V38 h-6 V24 a8 9 0 0 0 -16 0 V38 Z" fill="'+main+'"/><path d="M14 14 a12 10 0 0 1 20 0" fill="none" stroke="'+trim+'" stroke-width="2.4"/>';
+    else if(v.kind==='cap')inner='<path d="M9 26 a15 13 0 0 1 30 0 Z" fill="'+main+'"/><rect x="8" y="25" width="32" height="5" rx="2" fill="'+trim+'"/><rect x="17" y="12" width="5" height="9" fill="rgba(238,243,247,.55)"/>';
+    else if(v.kind==='circlet')inner='<path d="M9 24 a15 11 0 0 1 30 0" fill="none" stroke="'+main+'" stroke-width="4"/><path d="M24 7 L29 15 L24 23 L19 15 Z" fill="'+trim+'"/>';
+    else if(v.kind==='flatcap')inner='<path d="M9 24 a15 9 0 0 1 30 0 Z" fill="'+main+'"/><rect x="8" y="23" width="32" height="4.6" rx="2" fill="'+dark+'"/><rect x="26" y="27" width="15" height="4" rx="2" fill="'+trim+'"/>';
+    else if(v.kind==='flower'){inner='<path d="M10 28 a15 12 0 0 1 28 0" fill="none" stroke="#3a5a34" stroke-width="3"/>';
+      ['#e85d8a','#ffd76a','#ffffff','#c94f6d','#ff8ab0'].forEach(function(c,i){
+        var a=Math.PI*(.12+i*.19),cx=24-Math.cos(a)*14,cy=27-Math.sin(a)*12;
+        inner+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="4.6" fill="'+c+'"/><circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="1.7" fill="#ffd76a"/>'});}
+    else if(v.kind==='sunhat')inner='<ellipse cx="24" cy="28" rx="20" ry="5.4" fill="'+main+'"/><path d="M12 27 a12 10 0 0 1 24 0 Z" fill="'+main+'"/><rect x="12" y="23.4" width="24" height="4.4" fill="'+trim+'"/>';
+    else if(v.kind==='visor')inner='<path d="M9 25 a15 12 0 0 1 30 0 Z" fill="'+main+'"/><rect x="9" y="26" width="30" height="5" rx="2.4" fill="'+trim+'"/><rect x="13" y="15" width="22" height="3" fill="#ff5ac8"/>';
+    else inner='<path d="M9 27 a15 14 0 0 1 30 0 V38 h-6 V27 H15 V38 H9 Z" fill="'+main+'"/><rect x="9" y="25.4" width="30" height="4.4" fill="'+trim+'"/><rect x="22.4" y="29" width="3.2" height="10" fill="'+trim+'"/><rect x="15" y="13" width="5" height="9" fill="rgba(238,243,247,.55)"/>';
+  }else if(g.slot==='chest'){
+    inner='<path d="M15 8 L7 14 L11 24 L13 22 V41 H35 V22 L37 24 L41 14 L33 8 Q24 14 15 8 Z" fill="'+main+'"/>';
+    if(plate)inner+='<path d="M16 13 Q24 18 32 13 L33 38 H15 Z" fill="'+plate+'"/><path d="M24 15 V38" stroke="'+trim+'" stroke-width="2.2"/><circle cx="18.6" cy="20" r="1.7" fill="'+trim+'"/><circle cx="29.4" cy="20" r="1.7" fill="'+trim+'"/><circle cx="18.6" cy="33" r="1.7" fill="'+trim+'"/><circle cx="29.4" cy="33" r="1.7" fill="'+trim+'"/>';
+    else if(v.pattern==='tiedye')inner+='<circle cx="19" cy="20" r="5.4" fill="none" stroke="#ffd76a" stroke-width="2.6"/><circle cx="29" cy="29" r="6.4" fill="none" stroke="#3aa6a0" stroke-width="2.6"/><circle cx="20" cy="35" r="4.4" fill="none" stroke="#e85d8a" stroke-width="2.4"/>';
+    else if(v.pattern==='neon')inner+='<path d="M14 18 H34 M24 18 V38 M14 38 H34" stroke="#7df9ff" stroke-width="2.4" fill="none"/><path d="M14 38 H34" stroke="#ff5ac8" stroke-width="2.4"/><circle cx="24" cy="28" r="2.6" fill="#7df9ff"/>';
+    else if(v.pattern==='floral')inner+='<circle cx="18" cy="19" r="2.8" fill="#ffd76a"/><circle cx="29" cy="25" r="2.8" fill="#fff"/><circle cx="20" cy="33" r="2.8" fill="#ff8ab0"/><circle cx="31" cy="36" r="2.4" fill="#ffd76a"/>';
+    else if(v.pattern==='formal')inner+='<path d="M16 11 L24 24 L32 11" fill="none" stroke="'+trim+'" stroke-width="2.6"/><circle cx="24" cy="28" r="2" fill="'+trim+'"/><circle cx="24" cy="34" r="2" fill="'+trim+'"/>';
+    else if(v.pattern==='modern')inner+='<path d="M24 12 V40" stroke="rgba(216,203,176,.9)" stroke-width="2.4"/><rect x="14.6" y="31" width="6.4" height="6.4" fill="none" stroke="rgba(216,203,176,.9)" stroke-width="1.8"/><rect x="27" y="31" width="6.4" height="6.4" fill="none" stroke="rgba(216,203,176,.9)" stroke-width="1.8"/>';
+    else inner+='<path d="M15 12 Q24 17 33 12" fill="none" stroke="'+trim+'" stroke-width="2.4"/><rect x="13" y="36" width="22" height="4.4" fill="'+dark+'"/>';
+  }else if(g.slot==='legs'){
+    inner='<path d="M14 7 H34 L36 41 H27 L24 20 L21 41 H12 Z" fill="'+main+'"/><rect x="14" y="7" width="20" height="5" fill="rgba(0,0,0,.35)"/>';
+    if(plate)inner+='<rect x="13.4" y="26" width="7" height="13" fill="'+plate+'"/><rect x="27.6" y="26" width="7" height="13" fill="'+plate+'"/>';
+  }else{ /* boots: a pair */
+    inner='<path d="M12 8 h9 v18 l11 6 v6 H12 Z" fill="'+main+'"/><path d="M27 8 h9 v18 l8 4.4 V38 H27 Z" fill="'+main+'" opacity=".72"/><rect x="12" y="35" width="20" height="3.6" fill="rgba(0,0,0,.45)"/><rect x="12" y="12" width="9" height="3.4" fill="rgba(216,198,160,.55)"/>';
+  }
+  return '<span class="gearIco" aria-hidden="true"><svg viewBox="0 0 48 48">'+inner+'</svg></span>';
+}
+var gearFilter='all',gearPreviewId=null;
 function grantGear(id){
   ensureGear();if(!GEAR[id])return;
   if(R.wardrobe.indexOf(id)>=0)return;
@@ -24369,42 +24592,92 @@ function grantGear(id){
 function openGear(){
   ensureGear();if(!R)return;
   var def=gearDefTotal();
-  var html='<h2>Wardrobe</h2><div class="sub">OLD ROOK TAM\'S SMITHY · YOUR GOLD: <b style="color:#ffd76a">'+R.gold+'g</b> · DEFENCE '+def+' ('+Math.min(35,def)+'% less damage)</div>';
-  html+='<p style="text-align:left">What you wear is what Emberfall sees — zoom to 350% and check the stitching. Mix and match medieval, formal, modern, hippie, beach and cyber pieces; buy and sell clothes at Mabel the Clothier in town (cyber gear at the gun cities). Weapons and shields still come from loot and the shops.</p>';
-  html+='<div class="gearSlots">'+GEAR_SLOTS.map(function(sl){
+  var sheet=$('rpgGear'),wasOpen=$('rpgGearWrap').classList.contains('open');
+  var keepScroll=wasOpen?sheet.scrollTop:0;
+  var html='<h2>Wardrobe</h2><div class="sub">YOUR GOLD: <b style="color:#ffd76a">'+R.gold+'g</b> · DEFENCE '+def+' ('+Math.min(35,def)+'% less damage)</div>';
+  html+='<p style="text-align:left">Tap any piece to see it on your hero. <b>Wear</b> puts it on for real, <b>Buy</b> buys and wears it. Sell spare clothes at any shop.</p>';
+  html+='<div class="gearTop"><div class="gearPrevBox"><canvas id="gearPrev" width="208" height="300"></canvas><span class="cap" id="gearPrevCap">AS WORN</span></div>'+
+    '<div class="gearSlots">'+GEAR_SLOTS.map(function(sl){
     var g=GEAR[R.gear[sl[0]]];
-    return '<div class="gearSlot"><div class="sl">'+sl[1].toUpperCase()+'</div><div class="nm">'+(g?g.name:'— bare —')+'</div><div class="df">'+(g?'DEF +'+g.def:'DEF +0')+'</div></div>'}).join('')+'</div>';
+    return '<div class="gearSlot"><div class="sl">'+sl[1].toUpperCase()+'</div><div class="nm">'+(g?g.name:'— bare —')+'</div><div class="df">'+(g?'DEF +'+g.def:'DEF +0')+'</div></div>'}).join('')+'</div></div>';
   ensureKeys();
-  html+='<div class="rpgItemRow"><div><b>'+R.weapon.name+'</b> (weapon)<br><span style="color:#cbbd8f;font-size:12.5px">+'+R.weapon.dmg+' damage · '+RARITY[R.weapon.rarity].n+' — from loot &amp; shops'+(R.weaponBag.length?' · '+R.weaponBag.length+' spare weapon'+(R.weaponBag.length>1?'s':'')+' kept in your Bag':'')+'</span></div></div>';
-  html+='<div class="rpgItemRow"><div><b>'+(R.shield?R.shield.name:'Oak Heater Shield')+'</b> (shield)<br><span style="color:#cbbd8f;font-size:12.5px">'+(R.shield?R.shield.mat:'wood')+' — from the smithy</span></div></div>';
+  var chips=[['all','All'],['owned','Owned ('+R.wardrobe.length+')'],
+    ['helm','Helm'],['chest','Chest'],['legs','Legs'],['boots','Boots']];
+  html+='<div class="gearChips" role="group" aria-label="Filter wardrobe">'+chips.map(function(c){
+    return '<button class="gearChip'+(gearFilter===c[0]?' on':'')+'" data-gearfilter="'+c[0]+
+      '" type="button" aria-pressed="'+(gearFilter===c[0])+'">'+c[1]+'</button>'}).join('')+'</div>';
+  html+='<div class="rpgItemRow"><div><b>'+R.weapon.name+'</b> (weapon) · <b>'+(R.shield?R.shield.name:'Oak Heater Shield')+
+    '</b> (shield)<br><span style="color:#cbbd8f;font-size:12.5px">+'+R.weapon.dmg+' damage · '+RARITY[R.weapon.rarity].n+
+    ' — weapons &amp; shields come from loot and the shops'+
+    (R.weaponBag.length?' · '+R.weaponBag.length+' spare weapon'+(R.weaponBag.length>1?'s':'')+' in your Bag':'')+'</span></div></div>';
+  var shown=0;
   GEAR_SLOTS.forEach(function(sl){
-    html+='<h3>'+sl[1].toUpperCase()+'</h3>';
+    if(gearFilter!=='all'&&gearFilter!=='owned'&&gearFilter!==sl[0])return;
+    var rows='';
     GEAR_ORDER.forEach(function(id){
       var g=GEAR[id];if(g.slot!==sl[0])return;
       var owned=R.wardrobe.indexOf(id)>=0,eq=R.gear[sl[0]]===id;
-      var swatch=g.vis.plate||g.vis.main;
-      html+='<div class="gearRow'+(eq?' eq':'')+'"><span class="sw" style="background:'+swatch+'"></span>'+
-        '<div><b>'+g.name+'</b><br><span style="color:#cbbd8f;font-size:12px">'+g.set+'</span></div>'+
-        '<span class="df">DEF +'+g.def+'</span>'+
-        (eq?'<button class="gearBtn" disabled type="button">Worn</button>':
+      if(gearFilter==='owned'&&!owned)return;
+      shown++;
+      rows+='<div class="gearRow'+(eq?' eq':'')+(gearPreviewId===id?' previewing':'')+
+        (window._gearFlash===id?' justEq':'')+'" data-gearrow="'+id+'" role="button" tabindex="0" '+
+        'aria-label="Preview '+g.name+' on your hero">'+gearIconSVG(id)+
+        '<div class="info"><b>'+g.name+'</b>'+(eq?'<span class="wornBadge">WORN</span>':'')+
+        '<div class="meta">'+g.set+' · <span class="df">DEF +'+g.def+'</span> · '+
+        (owned?'Owned':'<span class="pr">'+g.price+'g</span>')+'</div></div>'+
+        (eq?'<button class="gearBtn" data-unequip="'+sl[0]+'" type="button">Take off</button>':
          owned?'<button class="gearBtn" data-equip="'+id+'" type="button">Wear</button>':
-         '<span class="pr">'+g.price+'g</span><button class="gearBtn" data-buygear="'+id+'" type="button">Buy</button>')+
+         '<button class="gearBtn" data-buygear="'+id+'" type="button">Buy '+g.price+'g</button>')+
         '</div>';
     });
+    if(rows)html+='<h3>'+sl[1].toUpperCase()+'</h3>'+rows;
   });
+  if(!shown)html+='<p>Nothing here yet — buy pieces below in <b>All</b>, or loot them from bosses and chests.</p>';
+  window._gearFlash=null;
   html+='<button class="rpgBig" id="rpgGearClose" type="button">Back to Emberfall</button>';
-  $('rpgGear').innerHTML=html;
+  sheet.innerHTML=html;
   $('rpgGearWrap').classList.add('open');
-  $('rpgGear').querySelectorAll('[data-equip]').forEach(function(b){
-    b.onclick=function(){var g=GEAR[b.getAttribute('data-equip')];if(!g)return;
-      R.gear[g.slot]=b.getAttribute('data-equip');if(R.look)R.look.outfit=null;sfx.clang(false);buzz(14);
-      toast('<b>'+g.name+'</b> equipped','rare');syncHud();saveGame(true);openGear()}});
-  $('rpgGear').querySelectorAll('[data-buygear]').forEach(function(b){
+  sheet.scrollTop=keepScroll;
+  drawGearPreview($('gearPrev'),gearPreviewId);
+  var cap=$('gearPrevCap');
+  if(cap)cap.textContent=gearPreviewId?('PREVIEW · '+GEAR[gearPreviewId].name.toUpperCase()):'AS WORN';
+  sheet.querySelectorAll('[data-gearfilter]').forEach(function(b){
+    b.onclick=function(){gearFilter=b.getAttribute('data-gearfilter');buzz(8);openGear();
+      sheet.scrollTop=0}});
+  sheet.querySelectorAll('[data-gearrow]').forEach(function(row){
+    function preview(){
+      var id=row.getAttribute('data-gearrow');
+      gearPreviewId=(gearPreviewId===id)?null:id;
+      sheet.querySelectorAll('.gearRow.previewing').forEach(function(r){r.classList.remove('previewing')});
+      if(gearPreviewId)row.classList.add('previewing');
+      drawGearPreview($('gearPrev'),gearPreviewId);
+      var c=$('gearPrevCap');
+      if(c)c.textContent=gearPreviewId?('PREVIEW · '+GEAR[gearPreviewId].name.toUpperCase()):'AS WORN';
+      buzz(8);
+    }
+    row.onclick=function(e){if(e.target.closest('button'))return;preview()};
+    row.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();preview()}};
+  });
+  sheet.querySelectorAll('[data-equip]').forEach(function(b){
+    b.onclick=function(){var id=b.getAttribute('data-equip'),g=GEAR[id];if(!g)return;
+      if(R.wardrobe.indexOf(id)<0){toast('You do not own that yet','bad');return}
+      equipGear(id);gearPreviewId=null;window._gearFlash=id;sfx.clang(false);buzz(14);
+      toast('<b>'+g.name+'</b> equipped — DEF '+gearDefTotal(),'rare');syncHud();saveGame(true);openGear()}});
+  sheet.querySelectorAll('[data-unequip]').forEach(function(b){
+    b.onclick=function(){var slot=b.getAttribute('data-unequip'),g=GEAR[R.gear[slot]];
+      if(window._tryOn&&window._tryOn.slot===slot)endTryOn(false);
+      R.gear[slot]=null;gearPreviewId=null;sfx.clang(false);buzz(10);
+      toast(g?'<b>'+g.name+'</b> taken off':'Taken off','rare');
+      syncHud();saveGame(true);openGear()}});
+  sheet.querySelectorAll('[data-buygear]').forEach(function(b){
     b.onclick=function(){var id=b.getAttribute('data-buygear'),g=GEAR[id];if(!g)return;
+      if(R.wardrobe.indexOf(id)>=0){equipGear(id);syncHud();saveGame(true);openGear();return}
       if(R.gold<g.price){toast('Not enough gold — that costs '+g.price+'g','bad');return}
-      R.gold-=g.price;R.wardrobe.push(id);R.gear[g.slot]=id;if(R.look)R.look.outfit=null;sfx.pickup('rare');buzz(18);
-      toast('<b>'+g.name+'</b> bought &amp; equipped','rare');syncHud();saveGame(true);openGear()}});
-  $('rpgGearClose').onclick=function(){$('rpgGearWrap').classList.remove('open')};
+      R.gold-=g.price;R.wardrobe.push(id);equipGear(id);
+      gearPreviewId=null;window._gearFlash=id;sfx.pickup('rare');buzz(18);
+      toast('<b>'+g.name+'</b> bought &amp; equipped — DEF '+gearDefTotal(),'rare');
+      syncHud();saveGame(true);openGear()}});
+  $('rpgGearClose').onclick=function(){gearPreviewId=null;$('rpgGearWrap').classList.remove('open')};
 }
 
 function freshState(){
@@ -24454,7 +24727,13 @@ function loadSave(){
 }
 function saveGame(silent){
   if(!R)return;
-  try{localStorage.setItem(SAVE_KEY,JSON.stringify(R));
+  try{
+    var out=R;
+    if(window._tryOn){ /* serialize the hero in their OWN clothes */
+      out=JSON.parse(JSON.stringify(R));
+      out.gear[window._tryOn.slot]=window._tryOn.prev;
+    }
+    localStorage.setItem(SAVE_KEY,JSON.stringify(out));
     if(!silent)toast('Saved — Emberfall Fields','rare');
   }catch(e){}
 }
@@ -33832,7 +34111,6 @@ function drawPlayer(){
   var flash=P.flash>0;
   var GV=gearVis(); /* RPG3: the hero wears the equipped wardrobe */
   var LOOK=(R&&R.look)||{},lookSkin=LOOK.skin||'#8a5a38',lookHair=LOOK.hair||'#4a2c17';
-  if(LOOK.outfit&&!flash){GV.tunic=LOOK.outfit;GV.cloak=classDef().dark}
   /* legs: SKINNY frame (owner spec) — thin dark hose, worn boots,
      contrapposto weight shift; never bulky */
   var lp=moving?Math.sin(P.walkPh)*7*s:1.6*s;
@@ -33862,6 +34140,7 @@ function drawPlayer(){
   var ty=y-52*s-bob*.3;
   /* UPSCALE P2: cloak hem flutters behind the stride; idle, it breathes */
   var flutter=(moving?Math.sin(P.walkPh*1.4)*3.4:Math.sin(time*2.1)*1.4)*s;
+  if(GV.cloak||flash){ /* no chest piece, no cloak */
   ctx.fillStyle=flash?'#eee':GV.cloak;
   ctx.beginPath();
   ctx.moveTo(x-11*s,ty+2*s);
@@ -33874,9 +34153,10 @@ function drawPlayer(){
   [-6,0,6].forEach(function(off){
     ctx.beginPath();ctx.moveTo(x+off*s,ty+6*s);
     ctx.quadraticCurveTo(x+(off-fx*5)*s,ty+24*s,x+(off-fx*7)*s+flutter*(off?0.6:1),ty+38*s);ctx.stroke();});
+  }
   ctx.fillStyle=flash?'#fff':GV.tunic;
   ctx.beginPath();ctx.ellipse(x,ty+16*s,10.5*s,21*s,0,0,6.29);ctx.fill();
-  ctx.fillStyle=flash?'#eee':GV.cloak;
+  ctx.fillStyle=flash?'#eee':(GV.cloak||GV.tunic);
   ctx.beginPath();ctx.ellipse(x,ty+27*s,9.5*s,10*s,0,0,Math.PI);ctx.fill();
   if(GV.plate&&!flash){ /* cuirass: a slim fitted breastplate over the tunic —
        centre ridge, trim edge and rivets; the waist stays narrow */
@@ -33925,10 +34205,12 @@ function drawPlayer(){
   }
   ctx.fillStyle='rgba(30,20,14,.65)';ctx.fillRect(x-9.5*s,ty+33*s,19*s,4*s); /* ground grime */
   ctx.fillStyle='rgba(122,22,20,.4)';ctx.fillRect(x+2*s,ty+30*s,3.4*s,5*s); /* old blood, soaked in */
-  /* mail at the slim neck (ring texture, low contrast) */
-  ctx.fillStyle=flash?'#eee':'#3f4245';ctx.fillRect(x-5*s,ty-3*s,10*s,6*s);
-  ctx.fillStyle='rgba(154,160,162,.6)';
-  for(var mi=0;mi<4;mi++)ctx.fillRect(x-4.4*s+mi*2.8*s,ty-1*s,1.3*s,1.3*s);
+  /* mail at the slim neck (ring texture, low contrast) — armour only */
+  if(GV.hasChest){
+    ctx.fillStyle=flash?'#eee':'#3f4245';ctx.fillRect(x-5*s,ty-3*s,10*s,6*s);
+    ctx.fillStyle='rgba(154,160,162,.6)';
+    for(var mi=0;mi<4;mi++)ctx.fillRect(x-4.4*s+mi*2.8*s,ty-1*s,1.3*s,1.3*s);
+  }
   /* belt, buckle glint, pouch, scabbard at left hip — all scaled to the slim waist */
   ctx.fillStyle='#33241a';ctx.fillRect(x-10*s,ty+24*s,20*s,5*s);
   ctx.fillStyle='#c9ccca';ctx.fillRect(x-2.2*s,ty+25*s,4.4*s,3.2*s);
@@ -33940,12 +34222,14 @@ function drawPlayer(){
   ctx.save();ctx.translate(x-13*s,ty+30*s);ctx.rotate(.5+pouchSw*.7);
   ctx.fillStyle='#201812';ctx.fillRect(-2.6*s,0,5.2*s,19*s);
   ctx.fillStyle='#8f9291';ctx.fillRect(-2.6*s,17*s,5.2*s,2.6*s);ctx.restore();
-  /* single small left pauldron: dull iron, one dent — no bulk */
+  /* single small left pauldron: dull iron, one dent — plate chests only */
+  if(GV.plate||flash){
   ctx.fillStyle=flash?'#fff':'#5b5e5f';
   ctx.beginPath();ctx.ellipse(x-9.5*s,ty+4*s,5.5*s,5*s,0,0,6.29);ctx.fill();
   ctx.fillStyle='rgba(20,20,22,.55)';
   ctx.beginPath();ctx.ellipse(x-11*s,ty+3*s,2.2*s,1.6*s,-.6,0,6.29);ctx.fill();
   ctx.fillStyle='rgba(201,204,202,.8)';ctx.fillRect(x-7.5*s,ty-1*s,2.4*s,1.2*s);
+  }
   /* head: gaunt, weather-beaten — hollow cheeks, heavy stubble, BROWN
      hair tied back, and scars: a brow wound still bleeding, a healed
      cheek scar, a scabbed jaw scar (owner spec: visible scars, blood
@@ -34110,7 +34394,7 @@ function drawPlayer(){
   var wCls=wpnCls(),wElem=wpnElem(),wRarC=(RARITY[R.weapon.rarity]||RARITY.common).c;
   var rarIdx={common:0,magic:1,rare:2,epic:3}[R.weapon.rarity]||0;
   var ax=x+Math.cos(R.face+.9)*11*s,ay=y-38*s+Math.sin(R.face+.9)*9*s;
-  ctx.strokeStyle=flash?'#eee':'#26221e';ctx.lineWidth=5*s;ctx.lineCap='round';
+  ctx.strokeStyle=flash?'#eee':(GV.hasChest?GV.tunic:lookSkin);ctx.lineWidth=5*s;ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(x,ty+8*s);ctx.lineTo(ax,ay);ctx.stroke();
   /* forearm scar, scabbed with a bead of blood (matches the face scars) */
   var amx=(x+ax)/2,amy=(ty+8*s+ay)/2;
@@ -34163,7 +34447,7 @@ function drawPlayer(){
     }
     ctx.restore();
     /* support hand under the forestock */
-    ctx.strokeStyle=flash?'#eee':'#26221e';ctx.lineWidth=4.4*s;
+    ctx.strokeStyle=flash?'#eee':(GV.hasChest?GV.tunic:lookSkin);ctx.lineWidth=4.4*s;
     ctx.beginPath();ctx.moveTo(x-3*s,ty+10*s);
     ctx.lineTo(gx2+Math.cos(gAng)*20*s,gy2+Math.sin(gAng)*16*s+3*s);ctx.stroke();
   }else if(wCls==='spear'){
@@ -34207,7 +34491,7 @@ function drawPlayer(){
     ctx.globalAlpha=1;ctx.fillStyle='#fff3c4';
     ctx.beginPath();ctx.arc(34.4*s,-4.6*s,1.8*s,0,6.29);ctx.fill();
     ctx.restore();
-    ctx.strokeStyle=flash?'#eee':'#26221e';ctx.lineWidth=4.4*s;
+    ctx.strokeStyle=flash?'#eee':(GV.hasChest?GV.tunic:lookSkin);ctx.lineWidth=4.4*s;
     ctx.beginPath();ctx.moveTo(x-3*s,ty+10*s);
     ctx.lineTo(stx+Math.cos(stAng)*18*s,sty+Math.sin(stAng)*14*s+3*s);ctx.stroke();
   }else{
@@ -35905,6 +36189,8 @@ function swapCan(sw){
 function openShop(shopId){
   var sh=SHOPS[shopId];if(!sh)return;
   ensureKeys();ensureGear();
+  var shopSheet=$('rpgShop');
+  var keepShopScroll=$('rpgShopWrap').classList.contains('open')?shopSheet.scrollTop:0;
   var owner=NPCS.filter(function(n){return n.id===sh.owner})[0];
   var mod=priceMod(sh.owner,true),smod=priceMod(sh.owner,false);
   var html='<h2>'+(owner?owner.name:'Shop')+'</h2><div class="sub">'+
@@ -35949,9 +36235,12 @@ function openShop(shopId){
         it.kind==='gear'?GEAR[it.id].set+' · DEF +'+GEAR[it.id].def+' — mix & match in Gear':
         it.kind==='potion'?'Restores health':'Supply';
       var ownedGear=it.kind==='gear'&&R.wardrobe.indexOf(it.id)>=0;
-      html+='<div class="rpgItemRow"><div><b>'+it.name+'</b>'+own+'<br><span style="color:#cbbd8f;font-size:12.5px">'+
+      var trying=it.kind==='gear'&&window._tryOn&&window._tryOn.id===it.id;
+      html+='<div class="rpgItemRow">'+(it.kind==='gear'?gearIconSVG(it.id):'')+
+        '<div style="flex:1;min-width:0"><b>'+it.name+'</b>'+own+'<br><span style="color:#cbbd8f;font-size:12.5px">'+
         desc+'</span></div><span class="pr">'+pr+'g</span>'+
-        (it.kind==='gear'&&!ownedGear?'<button class="rpgTradeBtn" data-tryon="'+it.id+'" type="button">Try on</button>':'')+
+        (it.kind==='gear'&&!ownedGear?'<button class="rpgTradeBtn'+(trying?' on':'')+'" data-tryon="'+it.id+
+          '" type="button" aria-pressed="'+!!trying+'">'+(trying?'Trying on ✓':'Try on')+'</button>':'')+
         '<button class="rpgTradeBtn" data-buy="'+ix+'" type="button"'+
         (ownedGear?' disabled style="opacity:.4"':'')+'>'+(ownedGear?'Owned':'Buy')+'</button></div>';
     });
@@ -35981,15 +36270,23 @@ function openShop(shopId){
   /* sell clothes/armour you own (not the piece on your back): 40% of
      shop price, always below buy — no gold loop. Unlimited purse. */
   R.wardrobe.slice().forEach(function(id){var g=GEAR[id];if(!g||g.price<=0)return;
-    if(R.gear[g.slot]===id)return;soldAny=true;
+    if(R.gear[g.slot]===id)return;
+    /* the piece you took off to try something on is still YOURS to wear
+       home — selling it mid-try-on resurrected it on Leave (gold loop) */
+    if(window._tryOn&&window._tryOn.prev===id)return;soldAny=true;
     var pr=Math.max(1,Math.round(g.price*.4*smod));
-    html+='<div class="rpgItemRow"><div><b>'+g.name+'</b><br><span style="color:#cbbd8f;font-size:12.5px">'+g.set+' · from your Wardrobe</span></div><span class="pr">'+pr+'g</span>'+
+    html+='<div class="rpgItemRow">'+gearIconSVG(id)+'<div style="flex:1;min-width:0"><b>'+g.name+'</b><br><span style="color:#cbbd8f;font-size:12.5px">'+g.set+' · DEF +'+g.def+' · from your Wardrobe</span></div><span class="pr">'+pr+'g</span>'+
       '<button class="rpgTradeBtn sell" data-sellgear="'+id+'" type="button">Sell</button></div>';});
-  if(window._tryOn)html+='<p style="color:#ffd76a">Trying on <b>'+GEAR[window._tryOn.id].name+'</b> — Buy to keep it, or Leave shop and it goes back on the rail.</p>';
+  if(window._tryOn)html+='<div class="tryOnBox"><canvas id="tryPrev" width="168" height="244"></canvas>'+
+    '<p style="color:#ffd76a">Trying on <b>'+GEAR[window._tryOn.id].name+'</b> — that is you in it, DEF +'+
+    GEAR[window._tryOn.id].def+'. <b>Buy</b> above to keep it, or Leave shop and it goes back on the rail. '+
+    'It is not yours until you pay.</p></div>';
   if(!soldAny)html+='<p>Nothing to sell yet — loot, harvest and hunt, then come back. Your equipped weapon stays yours.</p>';
   html+='<button class="rpgGhost" id="rpgShopClose" type="button">Leave shop</button>';
-  $('rpgShop').innerHTML=html;
+  shopSheet.innerHTML=html;
   $('rpgShopWrap').classList.add('open');
+  shopSheet.scrollTop=keepShopScroll;
+  if(window._tryOn)drawGearPreview($('tryPrev'));
   $('rpgShop').querySelectorAll('[data-buy]').forEach(function(b){
     b.onclick=function(){buyItem(shopId,parseInt(b.getAttribute('data-buy'),10))}});
   $('rpgShop').querySelectorAll('[data-sell]').forEach(function(b){
@@ -36032,7 +36329,9 @@ function openShop(shopId){
       toast('Trying on <b>'+g.name+'</b> — zoom in and look','rare');openShop(shopId)}});
   $('rpgShop').querySelectorAll('[data-sellgear]').forEach(function(b){
     b.onclick=function(){var id=b.getAttribute('data-sellgear'),g=GEAR[id];if(!g)return;
-      var ix=R.wardrobe.indexOf(id);if(ix<0||R.gear[g.slot]===id)return;
+      var ix=R.wardrobe.indexOf(id);
+      if(ix<0||R.gear[g.slot]===id)return;
+      if(window._tryOn&&window._tryOn.prev===id)return;
       R.wardrobe.splice(ix,1);
       var val=Math.max(1,Math.round(g.price*.4*priceMod(sh.owner,false)));
       R.gold+=val;sfx.coin();npcRecordTrade(sh.owner,'sell',g.name,val);
@@ -36040,10 +36339,10 @@ function openShop(shopId){
       syncHud();saveGame(true);openShop(shopId)}});
   var shopChatBtn=$('rpgShopChat');
   if(shopChatBtn)shopChatBtn.onclick=function(){
-    if(window._tryOn){R.gear[window._tryOn.slot]=window._tryOn.prev;window._tryOn=null;syncHud()}
+    endTryOn(true);syncHud();
     $('rpgShopWrap').classList.remove('open');openChat(sh.owner);};
   $('rpgShopClose').onclick=function(){
-    if(window._tryOn){R.gear[window._tryOn.slot]=window._tryOn.prev;window._tryOn=null;syncHud()}
+    endTryOn(true);syncHud();
     $('rpgShopWrap').classList.remove('open')};
 }
 function doSwap(shopId,ix){
@@ -36091,8 +36390,7 @@ function buyItem(shopId,ix){
   else if(it.kind==='shield'){R.shield={name:it.name,mat:it.mat,rarity:it.rarity||'magic'};
     toast('<b>'+it.name+'</b> equipped — strong block, rings true','rare')}
   else if(it.kind==='gear'){
-    R.wardrobe.push(it.id);R.gear[GEAR[it.id].slot]=it.id;if(window._tryOn&&window._tryOn.id===it.id)window._tryOn=null;
-    if(R.look)R.look.outfit=null;
+    R.wardrobe.push(it.id);equipGear(it.id);
     toast('<b>'+it.name+'</b> bought &amp; equipped · DEF +'+GEAR[it.id].def,'rare')}
   else if(it.kind==='item'){bagAdd(it.id,1);toast('Bought '+it.name)}
   sfx.pickup('magic');syncHud();saveGame(true);openShop(shopId);
@@ -38108,6 +38406,7 @@ function openStart(){
 }
 function startRun(state){
   R=state;
+  var hadWardrobe=Array.isArray(R.wardrobe);
   /* RPG2 migration: fill new fields on older saves, never wipe progress */
   var d=freshState();
   ['bag','laurels','worldTime','day','weather','wetness','fishCaught','bestFish','fishTotal','npcMem','kills','grassCut','targets','shield','gear','wardrobe','faction','hunts','bossDead','regionsFound','explored','built','paths','home','chestStore','dungeonsCleared','dungeonChests','campsCleared','seenPlaces','chain','dungeon','dungeonDef','dungeonReturn','name','cls','look','flowers','flowersPicked','interiorLoot','arenaWins','arenaBest'].forEach(function(k){
@@ -38115,6 +38414,16 @@ function startRun(state){
   ['mill','fish'].forEach(function(k){if(R.quests[k]===undefined)R.quests[k]='available';
     if(R.questProg[k]===undefined)R.questProg[k]=0});
   Object.keys(HUNTS).forEach(function(k){if(R.hunts[k]===undefined)R.hunts[k]=R.bossDead[k]?'done':'available'});
+  ensureGear();
+  GEAR_SLOTS.forEach(function(sl){
+    var id=R.gear[sl[0]];
+    if(!id||R.wardrobe.indexOf(id)>=0)return;
+    if(!hadWardrobe){R.wardrobe.push(id);return} /* pre-wardrobe save: worn = owned */
+    /* worn but not owned (a try-on saved by an older build): put back
+       the best owned piece for the slot, or go bare — never free gear */
+    var owned=R.wardrobe.filter(function(w){return GEAR[w]&&GEAR[w].slot===sl[0]});
+    R.gear[sl[0]]=owned.length?owned[owned.length-1]:null;
+  });
   if(!R.cls||!CLASSES[R.cls])R.cls='warrior';
   if(!R.look)R.look={skin:'#8a5a38',hair:'#4a2c17',style:'tail',outfit:null};
   if(R.name)syncHeroName(R.name);else if(window.charName)R.name=window.charName;
@@ -39551,6 +39860,7 @@ function openRpg(){
   rafId=requestAnimationFrame(frame);
 }
 function closeRpg(skipSave){
+  endTryOn(true);
   exitHudArrange();
   musicStop();
   if(loadTimer){clearInterval(loadTimer);loadTimer=null;loadReady=true}
@@ -39715,6 +40025,12 @@ function init(){
     if(k==='c'||k==='i'){if(sheetOpen())$('rpgPauseWrap').classList.remove('open');else if(R)openPause()}
     if(k==='escape'){
       if(BLD.on)buildExit();
+      else if($('rpgShopWrap').classList.contains('open')){endTryOn(true);syncHud();$('rpgShopWrap').classList.remove('open')}
+      else if($('rpgGearWrap').classList.contains('open'))$('rpgGearWrap').classList.remove('open');
+      else if($('rpgBagWrap').classList.contains('open'))$('rpgBagWrap').classList.remove('open');
+      else if($('rpgBuildWrap').classList.contains('open'))$('rpgBuildWrap').classList.remove('open');
+      else if($('rpgMapWrapBig').classList.contains('open'))$('rpgMapWrapBig').classList.remove('open');
+      else if($('rpgChatWrap').classList.contains('open'))$('rpgChatWrap').classList.remove('open');
       else if($('rpgDlgWrap').classList.contains('open'))$('rpgDlgWrap').classList.remove('open');
       else if($('rpgPauseWrap').classList.contains('open'))$('rpgPauseWrap').classList.remove('open');
       else if(R&&!$('rpgStartWrap').classList.contains('open'))openPause();
@@ -39758,6 +40074,10 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
     pending:toastPending.length,
     log:toastLog.slice(-6).map(function(e){return e.text})}},
   state:function(){return R},slash:playerSlash,chat:npcAnswer,npcMem:npcMem,openChat:openChat,
+  openGear:openGear,openShop:openShop,
+  gearState:function(){return R?{gear:Object.assign({},R.gear),
+    wardrobe:R.wardrobe.slice(),def:gearDefTotal(),gold:R.gold,
+    tryOn:window._tryOn?Object.assign({},window._tryOn):null}:null},
   orders:function(){return R?R.npcOrders:null},
   chatProbe:function(){ensureVillagerIds();
     var all=NPCS.concat(VILLAGERS);
