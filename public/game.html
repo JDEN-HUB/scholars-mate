@@ -24284,7 +24284,7 @@ requestAnimationFrame(frame);
   <div class="rpgSheetWrap" id="rpgBagWrap"><div class="rpgSheet" id="rpgBag"></div></div>
   <div class="rpgSheetWrap" id="rpgGearWrap"><div class="rpgSheet" id="rpgGear"></div></div>
   <div class="rpgSheetWrap" id="rpgBuildWrap"><div class="rpgSheet" id="rpgBuildSheet"></div></div>
-  <div class="rpgSheetWrap" id="rpgMapWrapBig"><div class="rpgSheet" id="rpgMapSheet"><div class="sheetBar"><span class="sbTitle">Map</span><button class="sheetX" id="rpgMapX" type="button" aria-label="Close map">✕</button></div><h2>Map</h2><div class="sub" id="rpgMapSub">Explored land only — walk to reveal more</div><canvas id="rpgMapBigCv" width="660" height="660"></canvas><div id="rpgMapLegend"><span style="color:#ffd76a">◆ Gate (gold = your key)</span><span style="color:#ffb36b">● City — guns</span><span style="color:#9fe86a">▲ Temple — spears</span><span style="color:#ff9a8a">■ Enemy shelter</span><span style="color:#c084fc">◆ Dungeon</span><span style="color:#ff6a5a">✕ Enemy camp</span><span style="color:#9fe8a8">◆/✕ green = cleared</span><span style="color:#fff">■ Your building</span><span style="color:#ffd76a">♜ Castle + royal gardens (north of town)</span><span style="color:#9fe8a8">SHOPS — Emberfall town main street: GUNS · SWORDS · WEAPONS · CLOTHES · POTIONS · GOODS · SWAP — every ally town has all seven</span><span style="color:#ff8ab0">💊 Drugs + Boner Pills — Potions/Goods shops</span><span style="color:#d8cbb0">🧺 Homeless · 💉 Addicts · 👑 Wealthy — in every town</span><span style="color:#ff8ab0">🌹 The Rose brothel — south Emberfall + every town</span><span style="color:#ff8fab">✿ Flowers to pick</span><span style="color:#ffe9a8">† Church</span><span style="color:#c9a86a">▦ City district</span><span style="color:#9a8f7a">✕ Abandoned town</span><span style="color:#7df9ff">◆ Waypoint — save · fast travel</span><span style="color:#ff5ac8">Farther out = newer ages: towns → iron → neon cyber</span><span style="color:#7df9ff">▦ Neon Haven — cyber mega-city, far south-east (bigger than NYC): Chrome Heights · Voltage Row · Cellworks · Holo Gardens · Skyport</span></div><button class="rpgBig" id="rpgMapClose" type="button">Close map</button></div></div>
+  <div class="rpgSheetWrap" id="rpgMapWrapBig"><div class="rpgSheet" id="rpgMapSheet"><div class="sheetBar"><span class="sbTitle">Map</span><button class="sheetX" id="rpgMapX" type="button" aria-label="Close map">✕</button></div><h2>Map</h2><div class="sub" id="rpgMapSub">Explored land only — walk to reveal more</div><canvas id="rpgMapBigCv" width="660" height="660"></canvas><div id="rpgMapLegend"><span style="color:#ffd76a">◆ Gate (gold = your key)</span><span style="color:#ffb36b">● City — guns</span><span style="color:#9fe86a">▲ Temple — spears</span><span style="color:#ff9a8a">■ Enemy shelter</span><span style="color:#c084fc">◆ Dungeon</span><span style="color:#ff6a5a">✕ Enemy camp</span><span style="color:#9fe8a8">◆/✕ green = cleared</span><span style="color:#fff">■ Your building</span><span style="color:#c084fc">■ Drug farm plot — grow doses, sell to addicts</span><span style="color:#ffd76a">♜ Castle + royal gardens (north of town)</span><span style="color:#9fe8a8">SHOPS — Emberfall town main street: GUNS · SWORDS · WEAPONS · CLOTHES · POTIONS · GOODS · SWAP — every ally town has all seven</span><span style="color:#ff8ab0">💊 Drugs + Boner Pills — Potions/Goods shops</span><span style="color:#d8cbb0">🧺 Homeless · 💉 Addicts · 👑 Wealthy — in every town</span><span style="color:#ff8ab0">🌹 The Rose brothel — south Emberfall + every town</span><span style="color:#ff8fab">✿ Flowers to pick</span><span style="color:#ffe9a8">† Church</span><span style="color:#c9a86a">▦ City district</span><span style="color:#9a8f7a">✕ Abandoned town</span><span style="color:#7df9ff">◆ Waypoint — save · fast travel</span><span style="color:#ff5ac8">Farther out = newer ages: towns → iron → neon cyber</span><span style="color:#7df9ff">▦ Neon Haven — cyber mega-city, far south-east (bigger than NYC): Chrome Heights · Voltage Row · Cellworks · Holo Gardens · Skyport</span></div><button class="rpgBig" id="rpgMapClose" type="button">Close map</button></div></div>
   <div class="rpgSheetWrap" id="rpgFishWrap"><div class="rpgSheet" id="rpgFish"></div></div>
 </div>
 <script>
@@ -38012,6 +38012,11 @@ var ITEMS={
   seed_berry:{name:'Berry Seeds',val:3,tab:'Materials'},
   seed_herb:{name:'Herb Seeds',val:3,tab:'Materials'},
   seed_pumpkin:{name:'Pumpkin Seeds',val:4,tab:'Materials'},
+  seed_moonleaf:{name:'Moonleaf Seeds',val:6,tab:'Materials'},
+  seed_dreamcap:{name:'Dreamcap Spores',val:12,tab:'Materials'},
+  seed_heartbloom:{name:'Heartbloom Seeds',val:14,tab:'Materials'},
+  seed_poppy:{name:'Black Poppy Seeds',val:16,tab:'Materials'},
+  seed_coca:{name:'Coca Seeds',val:21,tab:'Materials'},
   wheat:{name:'Wheat',val:5,tab:'Food',heal:10},
   berry:{name:'Berries',val:6,tab:'Food',heal:16},
   pumpkin:{name:'Pumpkin',val:11,tab:'Food',heal:24},
@@ -38813,6 +38818,20 @@ function serveAtBar(npc,id,mem,name){
   return price+' gold. One '+def.name+', poured proper. Down it goes, '+name+' — you are '+dl.label+' now. '+
     (dl.pts>=5.2?'I am cutting you off after this one. Probably.':dl.pts>=3.2?'Careful, hero — the floor starts moving around here.':'Another? Say the word.');
 }
+/* ---- drug-farm selling: addicts are the cash-out ---- */
+function heldDoses(){
+  return DRUG_IDS.filter(function(id){
+    return !DRUGS[id].alcohol&&bagQty(DRUGS[id].item)>0;
+  }).map(function(id){return{drug:id,item:DRUGS[id].item,
+    qty:bagQty(DRUGS[id].item),price:DRUGS[id].price}});
+}
+function addictPayFor(npc,drugId){
+  return Math.max(1,Math.round(DRUGS[drugId].price*(npc.drug===drugId?1.1:.8)));
+}
+function addictDosesLeft(mem){
+  if(mem.doseDay!==R.day){mem.doseDay=R.day;mem.doseN=0}
+  return Math.max(0,6-(mem.doseN||0));
+}
 function socialChat(npc,t,mem,name){
   if(!npc)return null;
   var d=ensureDrugs();
@@ -38822,6 +38841,9 @@ function socialChat(npc,t,mem,name){
   if(!npc.socialClass&&(drugId||/drug|boner|alcohol|bar|drink|drunk/.test(t))&&
      /(where|buy|get|sell|stock|shop|find|pour)/.test(t))
     return 'Bars, '+name+' — every town has one, signed BAR. The Drunken Pawn is south Emberfall, past the shops. Ale, wine, whiskey, moonshine poured proper, and cocaine under the counter if you ask the bartender quiet. Potions Shop stocks cocaine and boner pills too, Goods shops carry ale and wine.';
+  if(npc.socialClass!=='addict'&&
+     /(drug farm|grow (drugs|moonleaf|poppy|coca|dreamcap)|sell.*(addict|dose)|farm.*(drug|dose))/.test(t))
+    return 'Drug farms, '+name+'? Build, Farm tab, <b>Drug Farm Plot</b> — 6 Timber, 4 Hay, 40 gold. Plant moonleaf, dreamcap, heartbloom, black poppy or coca, water it, wait, harvest the doses. Then find an addict in any town alley and sell: their own drug pays best, six doses a day each before their coin runs out. Slow gold, but it is gold. A scarecrow keeps the crows honest.';
   if(npc.socialClass==='bartender'){
     if(/(how much|prices|price list|menu|what do you (serve|pour|sell|have)|drinks)/.test(t))
       return 'Bar prices, '+name+': <b>Emberfall Ale</b> 12, <b>Queen\'s Red Wine</b> 28, <b>Rook Whiskey</b> 42, <b>Pawn Moonshine</b> 24 — and <b>cocaine</b> 90, under the counter, no shouting. Say "pour me an ale" (or wine, whiskey, moonshine) and I will serve it straight down you. Bottles to take away are in the shop.';
@@ -38925,19 +38947,55 @@ function socialChat(npc,t,mem,name){
       syncHud();saveGame(true);
       return 'Meal eaten, tonic bought, bed tonight. That is step '+npc._clean+' of getting clean, '+name+'. Come back and do it again — apparently it takes three times before it sticks. So the chapel says.';
     }
-    if((giving||/sell you/.test(t))&&(drugId||/fix|hit|dose|stuff|drugs/.test(t))){
-      if(bagQty(wdef.item)<=0)
-        return 'You are not holding any '+wdef.name+', '+name+'. Potions shop sells it like medicine. Bring me one and I will pay over the odds — or just… give it. Please.';
-      bagTake(wdef.item,1);
-      var selling=/sell/.test(t),pay=selling?Math.round(wdef.price*1.1):0;
-      if(pay){R.gold+=pay;sfx.coin();
-        floater(R.px,R.py-84,'+'+pay+' gold','#ffd76a',true);}
-      npc._highT=26;npc._clean=0;mem.sent=clamp(mem.sent+(selling?3:9),-100,100);
-      burst(npc.x,npc.y-50,20,[wdef.color,'#ffffff'],160,.8,3.6,-50);
-      floater(npc.x,npc.y-96,wdef.short+'…','#c9b8e8',true);
+    if(/(how much|what.*pay|price|drug farm|grow)/.test(t)&&!/sell you/.test(t)){
+      var myDef=DRUGS[npc.drug||'moonleaf'];
+      return 'For '+myDef.name+'? '+addictPayFor(npc,npc.drug||'moonleaf')+' gold a dose, '+name+', and I can stretch to '+addictDosesLeft(mem)+' more today before the coin is gone. Other stuff pays less. Grow it yourself if you like — Build, Farm, Drug Farm Plot — then come find me in the alley and say "sell you a dose".';
+    }
+    var sellAll=/(sell (you )?all|all my doses|buy all)/.test(t);
+    if((giving||sellAll||/sell|buy (my|some)/.test(t))&&(drugId||/fix|hit|dose|stuff|drugs|all/.test(t))){
+      if(npc._cleanDone)
+        return 'No. No, '+name+' — I am clean, you helped me get clean. Do not wave that at me. Sell it in another alley.';
+      var selling=sellAll||/sell|buy (my|some)/.test(t);
+      if(!selling){ /* a free dose, the old kindness */
+        if(bagQty(wdef.item)<=0)
+          return 'You are not holding any '+wdef.name+', '+name+'. Potions shop sells it like medicine — or grow it: Build, Farm, Drug Farm Plot. Bring me one and I will pay over the odds. Or just… give it. Please.';
+        bagTake(wdef.item,1);
+        npc._highT=26;npc._clean=0;mem.sent=clamp(mem.sent+9,-100,100);
+        burst(npc.x,npc.y-50,20,[wdef.color,'#ffffff'],160,.8,3.6,-50);
+        floater(npc.x,npc.y-96,wdef.short+'…','#c9b8e8',true);
+        syncHud();saveGame(true);
+        return 'You just… gave it. Oh. Oh, there it is. Level again, '+name+'. You are a saint or a dealer and right now I do not care which.';
+      }
+      var left=addictDosesLeft(mem);
+      if(left<=0)
+        return 'No more today, '+name+'. Six doses and my pockets are lint. Tomorrow I will have coin again — or try the addicts in the next town, they are always thirsty.';
+      var held=heldDoses();
+      if(drugId)held=held.filter(function(h){return h.drug===drugId});
+      held.sort(function(a,b){
+        var am=a.drug===npc.drug?0:1,bm=b.drug===npc.drug?0:1;
+        return am-bm||b.price-a.price});
+      if(!held.length)
+        return drugId?('You are not holding any '+wdef.name+', '+name+'. Grow it on a Drug Farm Plot — Build, Farm — or buy it at the Potions shop, then sell it to me here.')
+          :('You are carrying no doses, '+name+'. Build a Drug Farm Plot, grow a crop, harvest it, then come back and sell to me. I pay best for '+DRUGS[npc.drug||'moonleaf'].name+'.');
+      var wantN=sellAll?left:1,sold=0,pay=0,names={};
+      for(var hi=0;hi<held.length&&sold<wantN;hi++){
+        var take=Math.min(held[hi].qty,wantN-sold);
+        bagTake(held[hi].item,take);
+        pay+=take*addictPayFor(npc,held[hi].drug);sold+=take;
+        names[DRUGS[held[hi].drug].name]=(names[DRUGS[held[hi].drug].name]||0)+take;
+      }
+      mem.doseN=(mem.doseN||0)+sold;
+      R.gold+=pay;sfx.coin();
+      floater(R.px,R.py-84,'+'+pay+' gold','#ffd76a',true);
+      npc._highT=26;npc._clean=0;mem.sent=clamp(mem.sent+3,-100,100);
+      burst(npc.x,npc.y-50,20,[wdef.color,'#ffd76a'],160,.8,3.6,-50);
+      floater(npc.x,npc.y-96,sold>1?sold+' doses…':wdef.short+'…','#c9b8e8',true);
       syncHud();saveGame(true);
-      return (selling?pay+' gold, every coin I had. Worth it. ':'You just… gave it. ')+
-        'Oh. Oh, there it is. Level again, '+name+'. You are a saint or a dealer and right now I do not care which.';
+      var soldTxt=Object.keys(names).map(function(nm){
+        return names[nm]+'× '+nm}).join(', ');
+      return pay+' gold for '+soldTxt+', '+name+'. Every coin I had, worth it. Oh — there it is. Level again. '+
+        (addictDosesLeft(mem)>0?'I could take '+addictDosesLeft(mem)+' more today, if your farm is still producing.'
+          :'That is me tapped out for today. Tomorrow, or the next town.');
     }
     if(/(craving|withdrawal|how bad|addicted|your drug)/.test(t))
       return DRUGS[npc.drug||'moonleaf'].name+' has me, '+name+'. Peak is heaven, comedown is rent, withdrawal is eviction. If you ever want to help properly: meal, 15 gold, tell me to get clean. Three times.';
@@ -40187,7 +40245,7 @@ function openBag(){
       (it.drug?'<button class="rpgTradeBtn" data-drug="'+it.drug+'" type="button">'+(it.drug==='boner'?'Take it':DRUGS[it.drug].alcohol?'Drink':'Use')+'</button>':'')+
       (it.heal?'<button class="rpgTradeBtn" data-eat="'+b.id+'" type="button">Eat +'+(it.heal*(drugActive('moonleaf')?2:1))+'</button>':'')+(b.id==='grenade'?'<button class="rpgTradeBtn" data-grenade="1" type="button">Throw (F)</button>':'')+'</div>';
   });
-  if(!shown)html+='<p>Nothing in this tab yet. '+(bagTab==='Alcohol'?'Bars in every town pour ale, wine, whiskey and moonshine — and keep cocaine under the counter.':bagTab==='Drugs'?'Potions shops stock cocaine and the rest; bars keep cocaine under the counter too.':'Slash grass, fell trees, hunt wolves, fish the lake — the Bag keeps everything.')+'</p>';
+  if(!shown)html+='<p>Nothing in this tab yet. '+(bagTab==='Alcohol'?'Bars in every town pour ale, wine, whiskey and moonshine — and keep cocaine under the counter.':bagTab==='Drugs'?'Potions shops stock cocaine and the rest; bars keep cocaine under the counter too. Or grow your own — Build > Farm > Drug Farm Plot — then sell doses to addicts.':'Slash grass, fell trees, hunt wolves, fish the lake — the Bag keeps everything.')+'</p>';
   var species=Object.keys(R.fishCaught).length;
   if(species)html+='<h3>FISHING JOURNAL</h3><p>'+species+' species recorded.'+
     Object.keys(R.bestFish).map(function(k){return ' Best '+(ITEMS[k]?ITEMS[k].name:k)+': '+R.bestFish[k]+'cm.'}).join('')+'</p>';
@@ -42246,6 +42304,11 @@ function openChat(id){
   if(id==='bram')chipHtml+='<button class="rpgChip shop" id="rpgChipQuests" type="button">Quests</button>';
   if(n.shop)chipHtml+='<button class="rpgChip shop" id="rpgChipShop" type="button">'+(n.shop==='castleSwap'?'Open swaps — trade & sell':'Open shop — buy & sell')+'</button>';
   if(id==='fen')chipHtml+='<button class="rpgChip shop" id="rpgChipFish" type="button">Fish from the dock</button>';
+  if(n.socialClass==='addict'&&!n._cleanDone){
+    chipHtml+='<button class="rpgChip shop" data-cmd="Sell you a dose" type="button">Sell a dose 💊</button>';
+    if(typeof heldDoses==='function'&&heldDoses().length)
+      chipHtml+='<button class="rpgChip shop" data-cmd="Sell you all my doses" type="button">Sell all doses 💊</button>';
+  }
   if(npcFlirtEligible(n,npcAi(id)))
     chipHtml+='<button class="rpgChip shop" data-cmd="Flirt with me — talk dirty, I dare you" type="button">Flirt 💋</button>';
   var _terms=shabangTerms(n,npcMem(id));
@@ -42564,7 +42627,7 @@ function openPause(){
   html+=hudRowsHtml();
   html+='<h3>BUILD &amp; FARM</h3><p style="text-align:left">Tap <b>Build</b>: <b>Farm</b> (soil plots, seeds, well, scarecrow, chicken coop, fences), <b>Paths</b> (dirt, sidewalk, cobble &amp; brick roads — drag to paint, walk faster on them, villagers prefer them), <b>Decor</b> (flowers, hedges, trees, lamps, benches, signs, banners, fountains, statues), <b>Shelter</b> (tent, campfire, bed = heal + respawn, storage chest, cooking pot, gate) and <b>Defense</b> (walls, spikes, watch post). Tap the ground to place, <b>Rotate</b> to turn, <b>Remove</b> refunds half. Crops grow while you play — water them, guard them from crows, harvest food and healing herbs, eat from your Bag or cook bigger meals. Sell surplus to any vendor. Enemies smash builds; tap a damaged one to repair.</p>';
   html+='<h3>HOW TO FIGHT</h3><p><b>Left thumb</b> joystick moves · <b>Slash</b> trims grass, bursts hay, smashes barrels, crates &amp; fences · hold <b>Block</b> to guard — free, no stamina — tap it the instant a blow lands to <b>parry</b> — next slash ×2 · <b>Dash</b> through danger · <b>Potion</b> heals · <b>Talk</b> appears near <b>anyone</b> — every villager, vendor, guard and resident chats, remembers you, and obeys orders typed in chat: <i>follow me, help me fight, stay, go home, guard here, patrol, gather, heal me, give me gold, trade, open the gate, go to the castle, dance, sit, sleep, work</i>.<br>'+
-    '<b>STREET LIFE:</b> Potions shops stock <b>Boner Pills</b> (your wang becomes a thrusting weapon — Attack = THRUST, +55% damage, huge knockback), <b>cocaine</b> and seven other <b>drugs</b> — Moonleaf, Dreamcap, Black Poppy, Crystal, Heartbloom, Void Salt — each with its own onset, peak, comedown, screen effect, addiction and withdrawal. Use them from <b>Bag &gt; Drugs</b>.<br><b>BARS &amp; ALCOHOL:</b> every town has a signed <b>BAR</b> building (The Drunken Pawn in south Emberfall) — walk in, or tap the counter. Bartenders pour <b>ale ~19g, wine ~45g, whiskey ~67g, moonshine ~38g</b> (say "pour me a whiskey") and keep <b>cocaine ~144g under the counter</b> (say "give me cocaine"). Drinks stack: tipsy → drunk → hammered → blind drunk, with sway, double vision and bar-room damage. Bottles ride in <b>Bag &gt; Alcohol</b>. Drunk patrons beg rounds and spill secrets; a cocaine dealer works the bar alley. You can even <b>build your own Bar</b> (Build &gt; Town). Town has <b>homeless</b> folk (give coin or food: "here is 10 gold", "take this meal"), <b>addicts</b> (give or sell them a dose, or help them get clean with a meal + 15 gold, three times) and the <b>wealthy</b> (ask for a loan, invest 100 gold, sell them party drugs, fetch pelts for pay).<br><b>THE ROSE (brothels):</b> red-light houses in south Emberfall, Lanternwick, the city districts and every ally town — walk in, chat with the <b>madam</b> and <b>workers</b> (adults, orderable like all NPCs), ask <b>prices</b>: company 30g, massage 70g, private evening 160g, fade to black, heal + buff. Some workers share the addicts bad habits; rich clients slip in discreetly; guards tolerate the licensed house but raid it now and then.<br>'+
+    '<b>STREET LIFE:</b> Potions shops stock <b>Boner Pills</b> (your wang becomes a thrusting weapon — Attack = THRUST, +55% damage, huge knockback), <b>cocaine</b> and seven other <b>drugs</b> — Moonleaf, Dreamcap, Black Poppy, Crystal, Heartbloom, Void Salt — each with its own onset, peak, comedown, screen effect, addiction and withdrawal. Use them from <b>Bag &gt; Drugs</b>.<br><b>BARS &amp; ALCOHOL:</b> every town has a signed <b>BAR</b> building (The Drunken Pawn in south Emberfall) — walk in, or tap the counter. Bartenders pour <b>ale ~19g, wine ~45g, whiskey ~67g, moonshine ~38g</b> (say "pour me a whiskey") and keep <b>cocaine ~144g under the counter</b> (say "give me cocaine"). Drinks stack: tipsy → drunk → hammered → blind drunk, with sway, double vision and bar-room damage. Bottles ride in <b>Bag &gt; Alcohol</b>. Drunk patrons beg rounds and spill secrets; a cocaine dealer works the bar alley. You can even <b>build your own Bar</b> (Build &gt; Town). Town has <b>homeless</b> folk (give coin or food: "here is 10 gold", "take this meal"), <b>addicts</b> (give or sell them a dose, or help them get clean with a meal + 15 gold, three times) and the <b>wealthy</b> (ask for a loan, invest 100 gold, sell them party drugs, fetch pelts for pay). <b>DRUG FARMS:</b> Build &gt; Farm &gt; <b>Drug Farm Plot</b> (6 Timber, 4 Hay, 40g) — plant moonleaf, dreamcap, heartbloom, black poppy or coca, water it, harvest the doses, then talk to an addict and tap <b>Sell a dose</b> / <b>Sell all doses</b>. Their own drug pays best and each addict buys up to 6 doses a day, so work more than one town. Scarecrows add yield; crows peck unguarded plots.<br><b>THE ROSE (brothels):</b> red-light houses in south Emberfall, Lanternwick, the city districts and every ally town — walk in, chat with the <b>madam</b> and <b>workers</b> (adults, orderable like all NPCs), ask <b>prices</b>: company 30g, massage 70g, private evening 160g, fade to black, heal + buff. Some workers share the addicts bad habits; rich clients slip in discreetly; guards tolerate the licensed house but raid it now and then.<br>'+
     '<b>SHABANG &amp; FAMILY:</b> chat with an adult and tap <b>Shabang 💋</b> (male hero) or <b>Be shabammed 💋</b> (female hero) — or just type <i>shabang</i>. Townsfolk need rapport 25 (flirt, compliment, gift); Rose workers and handsome men name a price. It can cause <b>pregnancy</b> (~3 minutes, belly grows, Boner Pills + Heartbloom raise the odds). <b>Female heroes keep up to 3 offspring; male heroes choose up to 5</b> at birth as followers/fighters (the rest stay with mum, claimable later). Offspring have their own AI chat, obey orders, follow in formation, and <b>grow baby → child → teen → adult fighter</b>. Rename them in their chat.<br>'+
     '<b>YOUR HERO:</b> character creation offers <b>Man or Woman</b> — body, hair (long, braid, ponytail…), ladylike wardrobe for her (dresses, gowns, armoured skirts, heeled boots, ribbons) and her own voice, every class open to both. Towns keep more women than men, with handsome men in the square, castle, shops and Rose to chat and flirt with.<br>'+
     '<b>ONLINE MMO:</b> Emberfall is one shared world — no codes, no hosting. Other players appear with blue nameplates; tap <b>World</b> for global chat (or type <b>/w message</b> in any chat). Your attacks can hit other heroes, and theirs can hit you.<br>'+
@@ -42856,6 +42919,7 @@ var BUILD_CATS=['Farm','Paths','Decor','Shelter','Defense','Town'];
 var BUILDS={
  /* ---- Farm ---- */
  soil:{cat:'Farm',name:'Soil Plot',hp:40,r:30,walk:true,cost:{timber:1},desc:'Plant seeds. Tap it to plant, water, harvest.'},
+ drugplot:{cat:'Farm',name:'Drug Farm Plot',hp:60,r:34,walk:true,cost:{timber:6,hay:4,gold:40},desc:'Grow moonleaf, dreamcap, heartbloom, black poppy or coca. Harvest doses, sell them to addicts for gold.'},
  well:{cat:'Farm',name:'Well',hp:80,r:30,cost:{stone:4,timber:2},desc:'Waters nearby crops. Drink to heal a little.'},
  scarecrow:{cat:'Farm',name:'Scarecrow',hp:50,r:18,cost:{timber:2,hay:3},desc:'Crows leave crops alone. +1 yield nearby.'},
  coop:{cat:'Farm',name:'Chicken Coop',hp:90,r:36,cost:{timber:6,hay:2},desc:'Hens lay eggs. Tap to collect.'},
@@ -42908,6 +42972,21 @@ var CROPS={
  herb:{seed:'seed_herb',food:'herb',name:'Ember Herbs',time:75,yield:2,col:'#7fc96a'},
  pumpkin:{seed:'seed_pumpkin',food:'pumpkin',name:'Pumpkins',time:150,yield:2,col:'#e07b39'}
 };
+/* DRUG FARM (owner): slow, costly crops — the gold is in the selling.
+   Addicts pay ~1.1x base for their own drug, 0.8x for anything else,
+   up to 6 doses each per day, so cashing out means working the alleys
+   of more than one town. Water / rain / a nearby well hurry growth,
+   a scarecrow adds +1 yield, crows peck unguarded plots. */
+var DRUG_CROPS={
+ drug_moonleaf:{seed:'seed_moonleaf',food:'moonleaf',drug:'moonleaf',name:'Moonleaf',time:180,yield:2,col:'#78dc6e',seedPrice:12},
+ drug_dreamcap:{seed:'seed_dreamcap',food:'dreamcap',drug:'dreamcap',name:'Dreamcap',time:240,yield:2,col:'#be78ff',seedPrice:24},
+ drug_heartbloom:{seed:'seed_heartbloom',food:'heartbloom',drug:'heartbloom',name:'Heartbloom',time:270,yield:2,col:'#ff78be',seedPrice:28},
+ drug_poppy:{seed:'seed_poppy',food:'black_poppy',drug:'blackpoppy',name:'Black Poppy',time:300,yield:2,col:'#9a7ac8',seedPrice:32},
+ drug_coca:{seed:'seed_coca',food:'ember_powder',drug:'emberpowder',name:'Coca Leaf',time:360,yield:2,col:'#eef2ff',seedPrice:42}
+};
+function cropDefOf(rec){if(!rec||!rec.crop)return null;
+  return CROPS[rec.crop]||DRUG_CROPS[rec.crop]||null}
+function isDrugCrop(rec){return !!(rec&&DRUG_CROPS[rec.crop])}
 var RECIPES=[
  {name:'Bread',need:{wheat:2},get:'bread',desc:'Heals 40'},
  {name:'Omelette',need:{egg:2},get:'omelette',desc:'Heals 50'},
@@ -43233,10 +43312,10 @@ function builtInteract(){
   if(dungeon||BLD.on)return null;
   var p=nearestBuilt(150);if(!p)return null;
   var rec=p.rec||{},label=null;
-  if(p.bkind==='soil'){
-    if(rec.crop&&rec.grow>=1)label='Harvest '+CROPS[rec.crop].name;
+  if(p.bkind==='soil'||p.bkind==='drugplot'){
+    if(rec.crop&&rec.grow>=1)label='Harvest '+cropDefOf(rec).name;
     else if(rec.crop)label=rec.watered?'Growing…':'Water crops';
-    else label='Plant seeds';
+    else label=p.bkind==='drugplot'?'Plant drug crop':'Plant seeds';
   }
   else if(p.bkind==='coop')label=(rec.eggs>0)?'Collect '+rec.eggs+' eggs':'Check coop';
   else if(p.bkind==='bed')label='Sleep';
@@ -43258,7 +43337,7 @@ function builtDoInteract(ni){
   if(!ni||ni.kind!=='built')return false;
   var p=ni.prop,rec=p.rec||(p.rec={});
   audioInit();
-  if(p.bkind==='soil'){
+  if(p.bkind==='soil'||p.bkind==='drugplot'){
     if(rec.crop&&rec.grow>=1){harvestCrop(p);return true}
     if(rec.crop){rec.watered=1;sfx.pickup('common');
       burst(p.x,p.y-10,12,['#9fd8ff','#cfeaff'],120,.5,3,-60);
@@ -43317,43 +43396,49 @@ function repairBuilt(p){
   sfx.wood();toast('<b>'+d.name+'</b> repaired','rare');syncHud();saveGame(true);
 }
 function harvestCrop(p){
-  var rec=p.rec,c=CROPS[rec.crop];
+  var rec=p.rec,c=cropDefOf(rec),drug=isDrugCrop(rec);
   var bonus=0;
   BLD.props.forEach(function(o){
     if(o.bkind==='scarecrow'&&!o.dead&&dist2(p.x,p.y,o.x,o.y)<340*340)bonus=1});
   var n=c.yield+bonus;
   bagAdd(c.food,n);
   if(Math.random()<.65)bagAdd(c.seed,1);
-  floater(p.x,p.y-64,'+'+n+' '+ITEMS[c.food].name,'#c9f79a',true);
+  floater(p.x,p.y-64,'+'+n+' '+ITEMS[c.food].name,drug?'#e8b8ff':'#c9f79a',true);
   burst(p.x,p.y-18,20,[c.col,'#7fc96a','#fff3c4'],170,.6,3.6,-40);
   sfx.pickup('rare');buzz(18);
   rec.crop=null;rec.grow=0;rec.watered=0;
-  toast('<b>Harvested!</b> Eat from your Bag, cook it, or sell at any shop','rare');
+  toast(drug?'<b>Harvested!</b> Doses in your Bag — talk to an <b>addict</b> and tap <b>Sell a dose</b> (their own drug pays best, 6 a day each). Or use it yourself, no judgement.'
+    :'<b>Harvested!</b> Eat from your Bag, cook it, or sell at any shop','rare');
   syncHud();saveGame(true);
 }
 function openPlant(p){
-  var html='<h2>Plant</h2><div class="sub">SEEDS · GROW WHILE YOU PLAY</div>';
-  Object.keys(CROPS).forEach(function(k){
-    var c=CROPS[k],have=bagQty(c.seed);
-    html+='<div class="buildRow"><div class="bn"><b>'+c.name+'</b> · ready in ~'+c.time+'s'+
-      '<small>Yields '+c.yield+' · you have '+have+' seeds</small></div>'+
+  var drug=p.bkind==='drugplot',set=drug?DRUG_CROPS:CROPS;
+  var html='<h2>'+(drug?'Drug Farm':'Plant')+'</h2><div class="sub">'+
+    (drug?'GROW DOSES · SELL TO ADDICTS · WATER TO HURRY':'SEEDS · GROW WHILE YOU PLAY')+'</div>';
+  if(drug)html+='<p style="text-align:left;margin:4px 0 8px">Slow money, real money. Harvested doses sell to <b>addicts</b> in every town alley — their own drug pays best, up to <b>6 doses each a day</b>. A scarecrow adds +1 yield; crows peck unguarded plots.</p>';
+  Object.keys(set).forEach(function(k){
+    var c=set[k],have=bagQty(c.seed),sp=c.seedPrice||4;
+    var pay=drug&&typeof DRUGS!=='undefined'&&DRUGS[c.drug]?
+      ' · addicts pay ~'+Math.round(DRUGS[c.drug].price*1.1)+'g a dose':'';
+    html+='<div class="buildRow"><div class="bn"><b>'+c.name+'</b> · ready in ~'+Math.round(c.time/60*10)/10+' min'+
+      '<small>Yields '+c.yield+(drug?' doses':'')+pay+' · you have '+have+' seeds</small></div>'+
       (have>0?'<button type="button" data-plant="'+k+'">Plant</button>':
-      '<button type="button" data-buyseed="'+k+'">Buy seed · 4g</button>')+'</div>';
+      '<button type="button" data-buyseed="'+k+'">Buy seed · '+sp+'g</button>')+'</div>';
   });
   html+='<button class="rpgBig" id="rpgBuildClose" type="button">Done</button>';
   $('rpgBuildSheet').innerHTML=html;
   $('rpgBuildWrap').classList.add('open');
   $('rpgBuildSheet').querySelectorAll('[data-plant]').forEach(function(b){
     b.onclick=function(){var k=b.getAttribute('data-plant');
-      bagTake(CROPS[k].seed,1);
+      bagTake(set[k].seed,1);
       p.rec.crop=k;p.rec.grow=0;p.rec.watered=0;
-      burst(p.x,p.y-10,12,['#7fc96a','#5d4426'],110,.5,3,-50);
-      sfx.pickup('common');toast('<b>'+CROPS[k].name+'</b> planted — water it to hurry','rare');
+      burst(p.x,p.y-10,12,[set[k].col,'#5d4426'],110,.5,3,-50);
+      sfx.pickup('common');toast('<b>'+set[k].name+'</b> planted — water it to hurry','rare');
       $('rpgBuildWrap').classList.remove('open');saveGame(true)}});
   $('rpgBuildSheet').querySelectorAll('[data-buyseed]').forEach(function(b){
-    b.onclick=function(){var k=b.getAttribute('data-buyseed');
-      if(R.gold<4){toast('Need 4 gold for a seed','bad');return}
-      R.gold-=4;bagAdd(CROPS[k].seed,1);sfx.coin();syncHud();openPlant(p)}});
+    b.onclick=function(){var k=b.getAttribute('data-buyseed'),sp=set[k].seedPrice||4;
+      if(R.gold<sp){toast('Need '+sp+' gold for a seed','bad');return}
+      R.gold-=sp;bagAdd(set[k].seed,1);sfx.coin();syncHud();openPlant(p)}});
   $('rpgBuildClose').onclick=function(){$('rpgBuildWrap').classList.remove('open')};
 }
 function openCook(){
@@ -43429,16 +43514,16 @@ function buildTick(dt){
     var step=.25;BLD.tickT=step;
     var raining=(R.weather==='rain'||R.weather==='storm');
     for(i=0;i<BLD.props.length;i++){p=BLD.props[i];if(p.dead)continue;rec=p.rec||{};
-      if(p.bkind==='soil'&&rec.crop&&rec.grow<1){
+      if((p.bkind==='soil'||p.bkind==='drugplot')&&rec.crop&&rec.grow<1){
         var mul=1;
         if(rec.watered||raining)mul*=1.8;
         for(var wi=0;wi<BLD.props.length;wi++){var wp=BLD.props[wi];
           if((wp.bkind==='well'||wp.bkind==='fountain')&&!wp.dead&&
              dist2(p.x,p.y,wp.x,wp.y)<320*320){mul*=1.5;break}}
         var before=rec.grow;
-        rec.grow=Math.min(1,rec.grow+step*mul/CROPS[rec.crop].time);
+        rec.grow=Math.min(1,rec.grow+step*mul/cropDefOf(rec).time);
         if(before<1&&rec.grow>=1&&dist2(R.px,R.py,p.x,p.y)<900*900)
-          floater(p.x,p.y-64,CROPS[rec.crop].name+' ready!','#c9f79a',true);
+          floater(p.x,p.y-64,cropDefOf(rec).name+' ready!',isDrugCrop(rec)?'#e8b8ff':'#c9f79a',true);
         /* crows peck unguarded crops */
         if(rec.grow<1&&Math.random()<step*.012){
           var guarded=false;
@@ -43510,30 +43595,43 @@ function drawBuiltProp(p){
   var sh=p.shake>0?Math.sin(time*70+p.seed)*3*cam.scale:0;
   var x=w2sX(p.x)+sh,y=w2sY(p.y),s=cam.scale,k=p.bkind,rec=p.rec||{};
   ctx.save();
-  if(p.rot&&k!=='soil'&&k!=='flowers'){ctx.translate(x,y);ctx.rotate(p.rot*.35);ctx.translate(-x,-y)}
+  if(p.rot&&k!=='soil'&&k!=='drugplot'&&k!=='flowers'){ctx.translate(x,y);ctx.rotate(p.rot*.35);ctx.translate(-x,-y)}
   function R2(a,b,w,h,c){ctx.fillStyle=c;ctx.fillRect(x+a*s,y+b*s,w*s,h*s)}
   function E(a,b,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x+a*s,y+b*s,rx*s,ry*s,0,0,6.29);ctx.fill()}
   function L(a,b,c2,d2,col,w){ctx.strokeStyle=col;ctx.lineWidth=(w||3)*s;ctx.lineCap='round';
     ctx.beginPath();ctx.moveTo(x+a*s,y+b*s);ctx.lineTo(x+c2*s,y+d2*s);ctx.stroke()}
-  if(k==='soil'){
-    E(0,4,44,20,'#4a3421');E(0,2,40,17,rec.watered?'#3a2817':'#5d4426');
-    for(var ri=-2;ri<=2;ri++)L(-34,ri*6,34,ri*6,'rgba(20,12,6,.5)',2.4);
+  if(k==='soil'||k==='drugplot'){
+    var _drug=k==='drugplot';
+    E(0,4,46,21,_drug?'#2e2138':'#4a3421');
+    E(0,2,42,18,rec.watered?(_drug?'#241a30':'#3a2817'):(_drug?'#3d2c4a':'#5d4426'));
+    for(var ri=-2;ri<=2;ri++)L(-36,ri*6,36,ri*6,_drug?'rgba(16,8,24,.55)':'rgba(20,12,6,.5)',2.4);
+    if(_drug){ /* corner posts + string: a plot somebody tends in secret */
+      [[-40,-8],[40,-8],[-40,14],[40,14]].forEach(function(pt){
+        L(pt[0],pt[1]+4,pt[0],pt[1]-16,'#4a3421',3.4);E(pt[0],pt[1]-17,2.6,2.6,'#c084fc')});
+      L(-40,-22,40,-22,'rgba(216,180,254,.5)',1.4);
+      L(-40,8,40,8,'rgba(216,180,254,.35)',1.4);
+      if(!rec.crop&&detailOn()){ctx.font='800 '+Math.max(10,11.5*s)+'px Manrope,sans-serif';
+        ctx.textAlign='center';ctx.strokeStyle='rgba(0,0,0,.85)';ctx.lineWidth=4;
+        ctx.strokeText('DRUG FARM',x,y-30*s);ctx.fillStyle='#d8b4fe';
+        ctx.fillText('DRUG FARM',x,y-30*s)}
+    }
     if(rec.crop){
-      var c=CROPS[rec.crop],g=rec.grow||0;
+      var c=cropDefOf(rec),g=rec.grow||0;
       var stage=g>=1?3:g>.66?2:g>.33?1:0;
       for(var ci=-2;ci<=2;ci++)for(var cj=-1;cj<=1;cj++){
         var cx3=ci*15+(cj%2)*5,cy3=cj*9;
         var hh=(6+stage*9)*(0.8+hash2i(ci*3+cj,p.seed)*.4);
-        L(cx3,cy3,cx3+Math.sin(time*2+ci)*1.6,cy3-hh,'#4a7d3e',2.6);
-        if(stage>=2)E(cx3,cy3-hh,stage===3?6:3.6,stage===3?5:3,c.col);
+        L(cx3,cy3,cx3+Math.sin(time*2+ci)*1.6,cy3-hh,_drug?'#3e6e4a':'#4a7d3e',2.6);
+        if(stage>=2){if(_drug&&stage===3)E(cx3,cy3-hh,9,7,'rgba(192,132,252,.28)');
+          E(cx3,cy3-hh,stage===3?6:3.6,stage===3?5:3,c.col)}
         if(stage===3&&rec.crop==='pumpkin')E(cx3,cy3+2,8,6,'#e07b39');
       }
       if(g>=1){ctx.font='800 '+Math.max(11,13*s)+'px Manrope,sans-serif';ctx.textAlign='center';
         ctx.strokeStyle='rgba(0,0,0,.85)';ctx.lineWidth=4;
         var lab=c.name+' ready';ctx.strokeText(lab,x,y-52*s);
-        ctx.fillStyle='#c9f79a';ctx.fillText(lab,x,y-52*s)}
+        ctx.fillStyle=_drug?'#e8b8ff':'#c9f79a';ctx.fillText(lab,x,y-52*s)}
       else{ /* growth bar */
-        R2(-26,-46,52,6,'rgba(0,0,0,.55)');R2(-25,-45,50*g,4,'#7fc96a')}
+        R2(-26,-46,52,6,'rgba(0,0,0,.55)');R2(-25,-45,50*g,4,_drug?'#c084fc':'#7fc96a')}
     }
   }
   else if(k==='well'){
@@ -44004,7 +44102,7 @@ function drawRpgMap(cvEl,mode){
   if(R.faction&&R.faction.shelters)R.faction.shelters.forEach(function(sh){
     if(R.destroyed&&R.destroyed['shelter-'+R.faction.shelters.indexOf(sh)])return;
     g.fillStyle='#ff9a8a';g.fillRect(MX(sh.x)-gr*.7,MY(sh.y)-gr*.7,gr*1.4,gr*1.4)});
-  if(R.built)R.built.forEach(function(b){g.fillStyle='#ffffff';
+  if(R.built)R.built.forEach(function(b){g.fillStyle=b.kind==='drugplot'?'#c084fc':'#ffffff';
     g.fillRect(MX(b.x)-gr*.6,MY(b.y)-gr*.6,gr*1.2,gr*1.2)});
   ensureDC();
   DUNGEONS.forEach(function(d){
@@ -45002,6 +45100,21 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       devTown:DEV_TOWNS.filter(function(t){return t.id==='neonhaven'})[0]};},
   devSpawn:function(id){var t=DEV_TOWNS.filter(function(x){return x.id===id})[0];
     if(t)devSpawnTo(t);return t?t.name:null;},
+  drugFarmProbe:function(){
+    return{build:BUILDS.drugplot?{name:BUILDS.drugplot.name,cat:BUILDS.drugplot.cat,
+        cost:BUILDS.drugplot.cost}:null,
+      crops:Object.keys(DRUG_CROPS).map(function(k){var c=DRUG_CROPS[k];
+        return{k:k,name:c.name,time:c.time,yield:c.yield,seed:c.seed,
+          seedPrice:c.seedPrice,item:c.food,drug:c.drug,
+          addictPay:Math.round(DRUGS[c.drug].price*1.1)}}),
+      plots:(R&&R.built?R.built.filter(function(b){return b.kind==='drugplot'})
+        .map(function(b){return{crop:b.crop||null,grow:+(b.grow||0).toFixed(2),
+          watered:!!b.watered}}):[]),
+      held:typeof heldDoses==='function'?heldDoses():[],
+      addicts:NPCS.filter(function(n){return n.socialClass==='addict'})
+        .map(function(n){return{name:n.name,drug:n.drug,clean:!!n._cleanDone,
+          left:typeof addictDosesLeft==='function'?addictDosesLeft(npcMem(n.id)):null}})};
+  },
   perf:function(){return{fps:Math.round(fpsEMA),ms:+(frame._msEMA||0).toFixed(1),
     dynScale:dynScale,quality:quality,dpr:+DPR.toFixed(2),isPhone:IS_PHONE,
     detail:detailOn(),props:props.length,enemies:enemies.length,
