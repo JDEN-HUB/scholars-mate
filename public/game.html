@@ -20,7 +20,7 @@
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Great+Vibes&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <title>Scholar's Mate</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -96,6 +96,10 @@
   .overlay{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:16px;background:radial-gradient(ellipse at 72% 16%,rgba(255,196,118,.20),rgba(20,28,18,.42) 46%,rgba(8,12,8,.80));z-index:20;overflow-y:auto}
   .hidden{display:none!important}
   .panel{max-width:880px;width:100%;text-align:center;padding:10px 6px;margin:auto}
+  .creatorSig{font-family:'Great Vibes','Snell Roundhand','Brush Script MT',cursive;
+    font-size:clamp(26px,4.6vw,38px);line-height:1.15;color:#e8c15a;text-align:center;
+    margin:2px 0 0;transform:rotate(-2deg);letter-spacing:.02em;
+    text-shadow:0 2px 10px rgba(201,162,39,.45),0 1px 0 rgba(0,0,0,.7)}
   h1{font-size:clamp(38px,8vw,76px);margin:0;letter-spacing:.04em;color:#f7ecd0;text-shadow:0 3px 0 #6b5320,0 8px 28px rgba(0,0,0,.8);font-variant:small-caps}
   .sub{font-style:italic;color:#d8c690;margin:6px 0 4px;font-size:clamp(14px,2.6vw,18px)}
   .story{max-width:640px;margin:10px auto;color:#f0e6c8;font-size:15px;line-height:1.5;text-shadow:0 1px 6px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.9)}
@@ -1037,6 +1041,7 @@
 <div class="overlay" id="menu">
   <div class="panel">
     <h1>Scholar's Mate</h1>
+    <div class="creatorSig" aria-label="Created by Jaiden Rennie">Jaiden Rennie</div>
     <p class="buildVer"><span id="buildVer">v2026.12.21-frontier1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div class="fsRow hidden" id="installRow"><button class="fsBtn" id="installBtn" type="button"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg><span>Install app — add Scholar's Mate to your home screen</span></button></div>
@@ -1099,22 +1104,10 @@
     </div>
     </details>
     <div class="classes" id="classRow"></div>
-    <details class="acc" id="coopAcc"><summary>Multiplayer — host or join a friend</summary>
+    <details class="acc" id="coopAcc"><summary>Multiplayer — online MMO, one shared world</summary>
     <div id="coopPanel">
-      <h3>Co-op — two champions, one kingdom</h3>
-      <p><b>Host</b> and send your friend the room code, or enter their code to <b>join</b> as a hero companion with your name and piece above. Same seed, same kingdom — the host's board is the real one.</p>
-      <div class="coopRow">
-        <button class="coopBtn" id="hostCoopBtn" type="button">Host Co-op</button>
-        <input id="joinCodeInput" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Friend's room code">
-        <button class="coopBtn" id="joinCoopBtn" type="button">Join Friend</button>
-      </div>
-      <div id="coopCodeBox">
-        <div style="font-size:12px;letter-spacing:.18em;color:#cbbd8f">ROOM CODE — SEND THIS TO YOUR FRIEND</div>
-        <div id="coopCodeBig">------</div>
-        <div id="coopSeedLine"></div>
-        <button class="coopBtn" id="coopCopyBtn" type="button" style="min-height:44px;font-size:15px">Copy code</button>
-      </div>
-      <div id="coopStatus" aria-live="polite"></div>
+      <h3>Emberfall Online — everyone together</h3>
+      <p>No codes, no hosting, no offline: open <b>Emberfall Fields</b> and you are in the <b>same shared world</b> as every other player, on the same fixed world seed. Other heroes show up in town with blue nameplates — tap <b>World</b> in game to chat with everyone.</p>
     </div>
     </details>
     <button class="big" id="startBtn">Begin The Siege</button>
@@ -1221,10 +1214,10 @@
     </details>
     <p id="rotateHint">Portrait or landscape — play however you hold your phone.<button id="rotateOk">Got it</button></p>
     <details class="acc" id="howAcc"><summary>Controls</summary>
-    <p id="touchHow"><b>Move:</b> left thumb — the joystick appears where it lands. <b>Slash:</b> hold to attack; you auto-face the nearest enemy. <b>Dash:</b> 2 charges, invincible in the middle of the dash. <b>CHECK</b> appears above Slash when your ultimate is ready. <b>Orders</b> opens team stance (Follow / Push / Defend), Ping, Build and Recall. The <b>tracker (top-left)</b> always shows your next job, the King-shield checklist, and a gold arrow to the target — tap it for detail. Push lanes with your creep wave: towers shoot creeps first. Claim new land with a <b>Forward Banner</b> (Build → Support), then build on the gold ground inside the ring. Slash <b>trees</b> for Timber, <b>rocks and enemy structures</b> for Marble, raid <b>villages</b> for all three. The <b>river is bridge-only</b> — cross at the pale ticks on the minimap. <b>Pinch</b> two fingers on empty board to zoom (up to 350%). Weapons and items drop from fights and harvests — walk over them to collect; everything you own lives in your <b>Bag</b> (left rail, no carry limit), with 4 quick slots. Stuck? Tap the <b>Bishop</b> or <b>Chat</b> and type an order like “push mid”. <b>Talk</b> appears near any citizen or companion — chat with them, or tell them “follow me”, “help me fight”, “guard here”, “gather” and they obey. <b>Co-op:</b> Host Co-op on the menu gives a room code; your friend joins with it and plays as a hero companion.</p>
+    <p id="touchHow"><b>Move:</b> left thumb — the joystick appears where it lands. <b>Slash:</b> hold to attack; you auto-face the nearest enemy. <b>Dash:</b> 2 charges, invincible in the middle of the dash. <b>CHECK</b> appears above Slash when your ultimate is ready. <b>Orders</b> opens team stance (Follow / Push / Defend), Ping, Build and Recall. The <b>tracker (top-left)</b> always shows your next job, the King-shield checklist, and a gold arrow to the target — tap it for detail. Push lanes with your creep wave: towers shoot creeps first. Claim new land with a <b>Forward Banner</b> (Build → Support), then build on the gold ground inside the ring. Slash <b>trees</b> for Timber, <b>rocks and enemy structures</b> for Marble, raid <b>villages</b> for all three. The <b>river is bridge-only</b> — cross at the pale ticks on the minimap. <b>Pinch</b> two fingers on empty board to zoom (up to 350%). Weapons and items drop from fights and harvests — walk over them to collect; everything you own lives in your <b>Bag</b> (left rail, no carry limit), with 4 quick slots. Stuck? Tap the <b>Bishop</b> or <b>Chat</b> and type an order like “push mid”. <b>Talk</b> appears near any citizen or companion — chat with them, or tell them “follow me”, “help me fight”, “guard here”, “gather” and they obey. <b>Online MMO:</b> Emberfall Fields is one shared world — no codes, everyone plays together; tap <b>World</b> in game for global chat.</p>
     </details>
     </details>
-    <p class="how"><b>Move</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> &nbsp; <b>Aim</b> mouse &nbsp; <b>Slash</b> hold left mouse &nbsp; <b>Dash</b> <kbd>Space</kbd> (2 charges, i-frames mid-dash) &nbsp; <b>CHECK ult</b> <kbd>V</kbd> &nbsp; <b>Recall</b> <kbd>T</kbd> &nbsp; <b>Abilities</b> <kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd><kbd>F</kbd> &nbsp; <b>Team stance</b> <kbd>C</kbd> &nbsp; <b>Build</b> <kbd>B</kbd> &nbsp; <b>Barricade</b> <kbd>X</kbd> &nbsp; <b>Ping</b> <kbd>Alt</kbd>+click &nbsp; <b>Bag</b> <kbd>I</kbd> &nbsp; <b>Quick items</b> <kbd>1</kbd>–<kbd>4</kbd> &nbsp; <b>Zoom</b> <kbd>+</kbd>/<kbd>−</kbd> or pinch (to 350%) &nbsp; <b>Pause</b> <kbd>P</kbd> &nbsp; <b>Mute</b> <kbd>M</kbd> &nbsp; <b>Bishop</b> <kbd>Shift</kbd>+<kbd>B</kbd><br>Every black piece fights the way it moves: knights leap in an <b>L</b>, bishops snipe on <b>diagonals</b>, rooks charge down <b>ranks and files</b>. Watch the telegraphs, dash through the gaps, and push with your creep wave — towers shoot creeps first. <b>The win:</b> kill the <b>Black Queen</b> and both <b>guard towers</b> to break the King’s shield, then checkmate the King. If White Castle falls, the run is over; if you fall, you respawn at the fountain. <b>Build &amp; claim:</b> Timber, Marble and Tribute fund walls, towers and traps on claimed (gold) ground. Plant a <b>Forward Banner</b> (Build → Support) to claim new land instantly — banners are unlimited but Black hunts them and plants their own. Slash <b>trees</b> for Timber, <b>rocks and enemy stone</b> for Marble, raid <b>villages</b> for all three; districts and carts pay income on top. Black’s Siege Director answers at 5:30, 9:00 and 13:00, forecast 75s ahead — turtling starves. <b>The kingdom:</b> the 8×8 board sits in a 4× outer ring of districts, keeps and elite dens. Cobbled <b>King’s Roads</b> run 35% faster; <b>wayshrines</b> carry you around the ring (<kbd>T</kbd>); <kbd>N</kbd> flips the minimap. The <b>river is bridge-only</b> for everyone. <b>Loot:</b> weapons (Common to Legendary) and items — bombs, nets, potions, elixirs, smoke, bridge kits, torches, bait, repair kits, revive feathers, gold magnets — drop from enemies, chests, quests and harvests. Walk up and press <kbd>E</kbd> to compare and collect; your <b>Bag</b> keeps everything, no carry limit. <b>Quests:</b> the Bishop’s chain plus side bounties ride the tracker; the edge arrow points to your objective. <b>Co-op:</b> Host Co-op on the menu makes a room code — your friend joins as a hero companion; Enter opens chat.</p>
+    <p class="how"><b>Move</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> &nbsp; <b>Aim</b> mouse &nbsp; <b>Slash</b> hold left mouse &nbsp; <b>Dash</b> <kbd>Space</kbd> (2 charges, i-frames mid-dash) &nbsp; <b>CHECK ult</b> <kbd>V</kbd> &nbsp; <b>Recall</b> <kbd>T</kbd> &nbsp; <b>Abilities</b> <kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd><kbd>F</kbd> &nbsp; <b>Team stance</b> <kbd>C</kbd> &nbsp; <b>Build</b> <kbd>B</kbd> &nbsp; <b>Barricade</b> <kbd>X</kbd> &nbsp; <b>Ping</b> <kbd>Alt</kbd>+click &nbsp; <b>Bag</b> <kbd>I</kbd> &nbsp; <b>Quick items</b> <kbd>1</kbd>–<kbd>4</kbd> &nbsp; <b>Zoom</b> <kbd>+</kbd>/<kbd>−</kbd> or pinch (to 350%) &nbsp; <b>Pause</b> <kbd>P</kbd> &nbsp; <b>Mute</b> <kbd>M</kbd> &nbsp; <b>Bishop</b> <kbd>Shift</kbd>+<kbd>B</kbd><br>Every black piece fights the way it moves: knights leap in an <b>L</b>, bishops snipe on <b>diagonals</b>, rooks charge down <b>ranks and files</b>. Watch the telegraphs, dash through the gaps, and push with your creep wave — towers shoot creeps first. <b>The win:</b> kill the <b>Black Queen</b> and both <b>guard towers</b> to break the King’s shield, then checkmate the King. If White Castle falls, the run is over; if you fall, you respawn at the fountain. <b>Build &amp; claim:</b> Timber, Marble and Tribute fund walls, towers and traps on claimed (gold) ground. Plant a <b>Forward Banner</b> (Build → Support) to claim new land instantly — banners are unlimited but Black hunts them and plants their own. Slash <b>trees</b> for Timber, <b>rocks and enemy stone</b> for Marble, raid <b>villages</b> for all three; districts and carts pay income on top. Black’s Siege Director answers at 5:30, 9:00 and 13:00, forecast 75s ahead — turtling starves. <b>The kingdom:</b> the 8×8 board sits in a 4× outer ring of districts, keeps and elite dens. Cobbled <b>King’s Roads</b> run 35% faster; <b>wayshrines</b> carry you around the ring (<kbd>T</kbd>); <kbd>N</kbd> flips the minimap. The <b>river is bridge-only</b> for everyone. <b>Loot:</b> weapons (Common to Legendary) and items — bombs, nets, potions, elixirs, smoke, bridge kits, torches, bait, repair kits, revive feathers, gold magnets — drop from enemies, chests, quests and harvests. Walk up and press <kbd>E</kbd> to compare and collect; your <b>Bag</b> keeps everything, no carry limit. <b>Quests:</b> the Bishop’s chain plus side bounties ride the tracker; the edge arrow points to your objective. <b>Online MMO:</b> Emberfall Fields is one shared world — no codes, everyone plays together; tap <b>World</b> in game for global chat.</p>
   </div>
 </div>
 
@@ -1246,9 +1239,7 @@
       <button class="big" id="resumeBtn">Resume</button>
       <button class="ghost" id="quitBtn">Abandon Run</button>
     </div>
-    <div class="row" id="pauseCoop"><span id="pauseCoopLab">Solo</span>
-      <button class="ghost" id="pauseHostBtn" type="button">Host Co-op</button>
-      <button class="ghost hidden" id="pauseCoopOffBtn" type="button">Leave co-op</button></div>
+    <div class="row" id="pauseCoop"><span id="pauseCoopLab">🌐 Online MMO — one shared world, no codes</span></div>
     <div class="row fsPauseRow"><button class="fsBtn" id="pauseFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div class="qrow"><span>Graphics</span>
       <button class="qbtn qsel" data-q="high">High</button>
@@ -8311,7 +8302,7 @@ function chatSend(){
   if(CHAT.mode==='npc'){npcChatDeliver(text);return;}
   if(CHAT.mode==='friend'){
     if(typeof NET!=='undefined'&&NET.connected)coopSendRel({t:'chat',text:text.slice(0,140),cls:'friend'});
-    else chatLog('','No friend connected yet — Host Co-op or Join Friend on the menu, then this channel talks to them. Solo, the Bishop still takes orders.','sys');
+    else chatLog('','Emberfall Fields is the online shared world — tap World there to chat with every player. Here, the Bishop still takes orders.','sys');
     return;
   }
   if(typeof NET!=='undefined'&&NET.role==='guest'&&NET.connected)coopSendAct('order',{text:text.slice(0,140)});
@@ -8329,7 +8320,7 @@ function chatInit(){
     chatModeSync();
     chatLog('',CHAT.mode==='bishop'?'Bishop command channel. Type an order for the whole team.'
       :CHAT.mode==='npc'?'Talking to '+CHAT.npc.name+'. Orders work here too: follow me, help me fight, stay, go home.'
-      :(typeof NET!=='undefined'&&NET.connected?'Friend channel — talking to '+(NET.peerName||'your friend')+'.':'Friend channel — host or join a co-op game and this talks to your friend.'),'sys');
+      :(typeof NET!=='undefined'&&NET.connected?'Friend channel — talking to '+(NET.peerName||'your friend')+'.':'World chat lives in Emberfall Fields — tap World there to talk to every player.'),'sys');
   };
   var talkBtn=document.getElementById('talkBtn');
   if(talkBtn&&!talkBtn._wired){talkBtn._wired=true;
@@ -19502,7 +19493,7 @@ function syncAccordions(){
       blockOf('#zoomRange'),blockOf('#shakeRange'),blockOf('.mapSel')]],
     ['Gameplay',[blockOf('#tutPauseBtn'),blockOf('.gsel'),btnRow(['hapticBtn']),
       panel.querySelector('p.how:not(#pauseStats)')]],
-    ['Multiplayer',[document.getElementById('pauseCoop')]],
+    ['Multiplayer — online MMO shared world',[document.getElementById('pauseCoop')]],
     ['Run',[document.getElementById('pauseStats'),document.getElementById('pauseVer')]]
   ];
   groups.forEach(function(g){
@@ -21298,9 +21289,7 @@ function coopSyncUI(){
     }
   }
   var lab=coopEl('pauseCoopLab'),off=coopEl('pauseCoopOffBtn'),host=coopEl('pauseHostBtn');
-  if(lab)lab.textContent=NET.connected?('Co-op '+NET.code+' with '+(NET.peerName||'friend'))
-    :NET.role==='host'&&NET.code?('Hosting '+NET.code+' — waiting for friend')
-    :NET.role==='guest'?'Joining co-op…':'Solo';
+  if(lab)lab.textContent='🌐 Online MMO — one shared world, no codes';
   if(off)off.classList.toggle('hidden',!NET.role);
   if(host)host.classList.toggle('hidden',!!NET.role);
   var hb=coopEl('hostCoopBtn'),jb=coopEl('joinCoopBtn');
@@ -22691,14 +22680,8 @@ function coopFrameTick(dt){
   var seed=q.get('seed');
   if(seed){var se=coopEl('seedInput');if(se)se.value=seed.toUpperCase().slice(0,18);
     applySeedInput(true);newRun(selClass);}
-  var mode=q.get('mode'),code=q.get('code');
-  if(mode==='host'){
-    if(code)coopStatus('Opening your room on this page — a fresh code will appear big below (the landing-page code expired when the page changed). Send the new code to your friend.','good');
-    setTimeout(coopHostStart,250);
-  }else if(mode==='guest'&&code){
-    if(inp)inp.value=code.toUpperCase().slice(0,6);
-    setTimeout(function(){coopJoinStart(code);},250);
-  }
+  /* MMO: no host/guest codes any more — everyone joins the one
+     shared world automatically when Emberfall Fields opens. */
   coopSyncUI();
 })();
 window.__SM_COOP={NET:NET,host:coopHostStart,join:coopJoinStart,disconnect:coopDisconnect,
@@ -23468,6 +23451,38 @@ requestAnimationFrame(frame);
   #rpgHp i{background:linear-gradient(90deg,#7d1414,#c92a22 55%,#e8543f)}
   #rpgSt{height:10px} #rpgSt i{background:linear-gradient(90deg,#2e6b34,#57a047 60%,#8fd07a)}
   #rpgXp{height:13px;border-color:rgba(167,139,250,.65)} #rpgXp i{background:linear-gradient(90deg,#6d4fc2,#a78bfa,#d6c6ff)}
+  #rpgFade{position:absolute;inset:0;z-index:60;background:#000;opacity:0;pointer-events:none;
+    transition:opacity .7s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:24px}
+  #rpgFade.on{opacity:1;pointer-events:auto}
+  #rpgFade .fadeTitle{font-family:Cinzel,Georgia,serif;font-size:30px;font-weight:800;color:#ffb3c9;letter-spacing:.06em}
+  #rpgFade .fadeSub{margin-top:10px;font-size:15px;color:#e8d8e0;max-width:420px;line-height:1.5}
+  #mmoStatus{left:50%;transform:translateX(-50%);bottom:calc(96px + var(--safeB,0px));z-index:15;
+    padding:4px 12px;border-radius:999px;background:rgba(8,14,20,.82);
+    border:1.5px solid rgba(127,216,255,.6);color:#cfeeff;font-size:12px;font-weight:800;
+    letter-spacing:.04em;pointer-events:none;white-space:nowrap;display:none}
+  #mmoStatus.warn{border-color:rgba(255,183,92,.8);color:#ffd9a8}
+  #mmoStatus.good{border-color:rgba(126,231,135,.7);color:#d8ffd8}
+  #mmoConnect{position:absolute;inset:0;z-index:58;background:rgba(4,8,14,.88);
+    display:none;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:24px;pointer-events:none}
+  #mmoConnect.on{display:flex}
+  #mmoConnect .mcTitle{font-family:Cinzel,Georgia,serif;font-size:30px;font-weight:800;color:#cfeeff}
+  #mmoConnect .mcMsg{margin-top:10px;font-size:15px;color:#d8e8f2;max-width:440px;line-height:1.5}
+  #mmoConnect .mcSpin{margin-top:20px;width:42px;height:42px;border-radius:50%;
+    border:4px solid rgba(127,216,255,.25);border-top-color:#7fd8ff;
+    animation:mmoSpin .9s linear infinite}
+  @keyframes mmoSpin{to{transform:rotate(360deg)}}
+  #mmoChatLog{overflow-y:auto;min-height:120px;max-height:46vh;padding:4px 2px;
+    display:flex;flex-direction:column;gap:5px;text-align:left}
+  .mmoLine{background:rgba(20,34,48,.85);border:1px solid rgba(127,216,255,.35);
+    border-radius:10px;padding:7px 10px;font-size:14px;color:#e6f2fa;line-height:1.4}
+  .mmoLine b{color:#7fd8ff}
+  .mmoLine.sys{color:#b9c9d4;font-style:italic}
+  #rpgHigh{top:calc(196px + var(--safeT,0px));left:50%;transform:translateX(-50%);display:none;
+    max-width:92vw;background:rgba(24,10,28,.85);border:1.5px solid rgba(255,90,200,.65);border-radius:999px;
+    padding:4px 13px;font-size:12px;font-weight:800;color:#ffd7f2;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;text-shadow:0 1px 4px #000;box-shadow:0 0 16px rgba(255,90,200,.35)}
   #rpgFollower{top:calc(92px + var(--safeT,0px));left:calc(12px + var(--safeL,0px));max-width:62vw;
     background:rgba(14,26,16,.78);border:1.5px solid rgba(159,232,168,.65);border-radius:999px;
     padding:4px 11px;font-size:12px;font-weight:800;color:#d8ffd8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -24071,6 +24086,7 @@ requestAnimationFrame(frame);
     <button class="rpgMini" id="rpgBuildBtn" type="button" aria-label="Build"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ffe9a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 4.5l6 6-2.6 2.6-6-6z"/><path d="M11.4 9.1L4.2 16.3a1.9 1.9 0 0 0 2.7 2.7l7.2-7.2"/></svg><span class="miniLab">Build</span></button>
     <button class="rpgMini" id="rpgBagBtn" type="button" aria-label="Bag"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ffe9a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8h13l-1.2 12.5H6.7z"/><path d="M9 10.5V6.8a3 3 0 0 1 6 0v3.7"/></svg><span class="miniLab">Bag</span></button>
     <button class="rpgMini" id="rpgStatsBtn" type="button" aria-label="Stats"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ffe9a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 20v-8M12 20V4.5M18.5 20v-5.5"/></svg><span class="miniLab">Stats</span><span class="dot" id="rpgPtsDot">0</span></button>
+    <button class="rpgMini" id="rpgWorldBtn" type="button" aria-label="World chat"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#7fd8ff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.7 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.7-4-9s1.3-6.4 4-9z"/></svg><span class="miniLab">World</span></button>
     <button class="rpgMini" id="rpgPauseBtn" type="button" aria-label="Pause"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="#ffe9a8"><rect x="6.5" y="4.5" width="4" height="15" rx="1.4"/><rect x="13.5" y="4.5" width="4" height="15" rx="1.4"/></svg><span class="miniLab">Pause</span></button>
   </div>
   <div class="rpgHud" id="rpgXpBar"><div class="rpgBar" id="rpgXp"><i></i><span></span></div><div id="rpgXpLab"></div></div>
@@ -24079,6 +24095,10 @@ requestAnimationFrame(frame);
   <div class="rpgHud" id="rpgSky"><span class="skyMain">Day 1</span></div>
   <div class="rpgHud" id="rpgGod" aria-live="polite">GOD MODE 15s</div>
   <div class="rpgHud" id="rpgFollower" aria-live="polite" style="display:none"></div>
+  <div class="rpgHud" id="rpgHigh" aria-live="polite"></div>
+  <div class="rpgHud" id="mmoStatus" aria-live="polite"></div>
+  <div id="mmoConnect" role="status" aria-live="polite"><div class="mcTitle">🌐 Emberfall Online</div><div class="mcMsg" id="mmoConnectMsg">Connecting to the shared world…</div><div class="mcSpin"></div></div>
+  <div id="rpgFade" aria-live="polite"></div>
   <div class="rpgHud" id="rpgFps"></div>
   <div class="rpgHud" id="rpgToast" aria-live="polite"></div>
   <div id="rpgPrize" aria-live="polite"><div class="card"><div class="kick" id="rpgPrizeKick">PRIZE CLAIMED</div><div class="ttl" id="rpgPrizeTtl"></div><div class="sub" id="rpgPrizeSub"></div></div></div>
@@ -24111,7 +24131,7 @@ requestAnimationFrame(frame);
   <div class="rpgSheetWrap" id="rpgBagWrap"><div class="rpgSheet" id="rpgBag"></div></div>
   <div class="rpgSheetWrap" id="rpgGearWrap"><div class="rpgSheet" id="rpgGear"></div></div>
   <div class="rpgSheetWrap" id="rpgBuildWrap"><div class="rpgSheet" id="rpgBuildSheet"></div></div>
-  <div class="rpgSheetWrap" id="rpgMapWrapBig"><div class="rpgSheet" id="rpgMapSheet"><div class="sheetBar"><span class="sbTitle">Map</span><button class="sheetX" id="rpgMapX" type="button" aria-label="Close map">✕</button></div><h2>Map</h2><div class="sub" id="rpgMapSub">Explored land only — walk to reveal more</div><canvas id="rpgMapBigCv" width="660" height="660"></canvas><div id="rpgMapLegend"><span style="color:#ffd76a">◆ Gate (gold = your key)</span><span style="color:#ffb36b">● City — guns</span><span style="color:#9fe86a">▲ Temple — spears</span><span style="color:#ff9a8a">■ Enemy shelter</span><span style="color:#c084fc">◆ Dungeon</span><span style="color:#ff6a5a">✕ Enemy camp</span><span style="color:#9fe8a8">◆/✕ green = cleared</span><span style="color:#fff">■ Your building</span><span style="color:#ffd76a">♜ Castle + royal gardens (north of town)</span><span style="color:#9fe8a8">SHOPS — Emberfall town main street: GUNS · SWORDS · WEAPONS · CLOTHES · POTIONS · GOODS · SWAP — every ally town has all seven</span><span style="color:#ff8fab">✿ Flowers to pick</span><span style="color:#ffe9a8">† Church</span><span style="color:#c9a86a">▦ City district</span><span style="color:#9a8f7a">✕ Abandoned town</span><span style="color:#7df9ff">◆ Waypoint — save · fast travel</span><span style="color:#ff5ac8">Farther out = newer ages: towns → iron → neon cyber</span></div><button class="rpgBig" id="rpgMapClose" type="button">Close map</button></div></div>
+  <div class="rpgSheetWrap" id="rpgMapWrapBig"><div class="rpgSheet" id="rpgMapSheet"><div class="sheetBar"><span class="sbTitle">Map</span><button class="sheetX" id="rpgMapX" type="button" aria-label="Close map">✕</button></div><h2>Map</h2><div class="sub" id="rpgMapSub">Explored land only — walk to reveal more</div><canvas id="rpgMapBigCv" width="660" height="660"></canvas><div id="rpgMapLegend"><span style="color:#ffd76a">◆ Gate (gold = your key)</span><span style="color:#ffb36b">● City — guns</span><span style="color:#9fe86a">▲ Temple — spears</span><span style="color:#ff9a8a">■ Enemy shelter</span><span style="color:#c084fc">◆ Dungeon</span><span style="color:#ff6a5a">✕ Enemy camp</span><span style="color:#9fe8a8">◆/✕ green = cleared</span><span style="color:#fff">■ Your building</span><span style="color:#ffd76a">♜ Castle + royal gardens (north of town)</span><span style="color:#9fe8a8">SHOPS — Emberfall town main street: GUNS · SWORDS · WEAPONS · CLOTHES · POTIONS · GOODS · SWAP — every ally town has all seven</span><span style="color:#ff8ab0">💊 Drugs + Boner Pills — Potions/Goods shops</span><span style="color:#d8cbb0">🧺 Homeless · 💉 Addicts · 👑 Wealthy — in every town</span><span style="color:#ff8ab0">🌹 The Rose brothel — south Emberfall + every town</span><span style="color:#ff8fab">✿ Flowers to pick</span><span style="color:#ffe9a8">† Church</span><span style="color:#c9a86a">▦ City district</span><span style="color:#9a8f7a">✕ Abandoned town</span><span style="color:#7df9ff">◆ Waypoint — save · fast travel</span><span style="color:#ff5ac8">Farther out = newer ages: towns → iron → neon cyber</span></div><button class="rpgBig" id="rpgMapClose" type="button">Close map</button></div></div>
   <div class="rpgSheetWrap" id="rpgFishWrap"><div class="rpgSheet" id="rpgFish"></div></div>
 </div>
 <script>
@@ -24369,6 +24389,7 @@ function drawGearPreview(cv,previewId){
     R.gear[slot]=previewId;GV=gearVis();R.gear[slot]=saved;
   }else GV=gearVis();
   var LOOK=R.look||{},skin=LOOK.skin||'#8a5a38',hair=LOOK.hair||'#4a2c17';
+  var FEM=heroFemale();
   var x=W/2,s=H/190;
   g.clearRect(0,0,W,H);
   g.fillStyle='rgba(0,0,0,.4)';
@@ -24399,7 +24420,12 @@ function drawGearPreview(cv,previewId){
   g.beginPath();g.arc(x+25*s,hipY-2*s,5*s,0,6.29);g.fill();
   /* torso */
   g.fillStyle=GV.tunic;
-  g.beginPath();g.ellipse(x,ty+30*s,19*s,36*s,0,0,6.29);g.fill();
+  g.beginPath();g.ellipse(x,ty+30*s,(FEM?16.5:19)*s,36*s,0,0,6.29);g.fill();
+  if(FEM){g.beginPath();g.ellipse(x-13*s,hipY+8*s,9*s,14*s,.25,0,6.29);g.fill();
+    g.beginPath();g.ellipse(x+13*s,hipY+8*s,9*s,14*s,-.25,0,6.29);g.fill();
+    g.fillStyle=GV.plate||GV.tunic;
+    g.beginPath();g.ellipse(x-8.6*s,ty+22*s,8*s,11*s,.2,0,6.29);g.fill();
+    g.beginPath();g.ellipse(x+8.6*s,ty+22*s,8*s,11*s,-.2,0,6.29);g.fill();}
   if(GV.plate){g.fillStyle=GV.plate;
     g.beginPath();g.ellipse(x,ty+28*s,16*s,28*s,0,0,6.29);g.fill();
     g.fillStyle='rgba(238,243,247,.4)';
@@ -24433,15 +24459,21 @@ function drawGearPreview(cv,previewId){
   /* head, hair, scars */
   var hy=ty-16*s;
   g.fillStyle=skin;g.beginPath();g.ellipse(x,hy,12*s,16*s,0,0,6.29);g.fill();
-  g.fillStyle='rgba(38,29,22,.85)';
-  g.beginPath();g.ellipse(x,hy+9*s,10*s,7*s,0,0,Math.PI);g.fill();
+  if(!FEM){g.fillStyle='rgba(38,29,22,.85)';
+    g.beginPath();g.ellipse(x,hy+9*s,10*s,7*s,0,0,Math.PI);g.fill();}
+  else{g.fillStyle='rgba(232,130,140,.35)';
+    g.beginPath();g.ellipse(x-7*s,hy+5*s,3.2*s,2.2*s,0,0,6.29);g.fill();
+    g.beginPath();g.ellipse(x+7*s,hy+5*s,3.2*s,2.2*s,0,0,6.29);g.fill();
+    g.strokeStyle='rgba(176,64,84,.95)';g.lineWidth=2.2*s;
+    g.beginPath();g.moveTo(x-3*s,hy+8*s);g.lineTo(x+3*s,hy+8*s);g.stroke();}
   g.fillStyle='#1d130c';
   g.fillRect(x-7.4*s,hy-1.4*s,4.2*s,2.4*s);g.fillRect(x+3.2*s,hy-1.4*s,4.2*s,2.4*s);
   g.strokeStyle='#8f1414';g.lineWidth=1.8*s;
   g.beginPath();g.moveTo(x-8.6*s,hy-6*s);g.lineTo(x-4*s,hy-1.6*s);g.stroke();
   g.fillStyle=hair;
   g.beginPath();g.ellipse(x,hy-9.4*s,12*s,8*s,0,Math.PI,0);g.fill();
-  g.fillRect(x-12*s,hy-10*s,4.4*s,15*s);g.fillRect(x+7.6*s,hy-10*s,4.4*s,15*s);
+  var _hl=(LOOK.style==='long'?44:LOOK.style==='braid'?34:FEM?26:15);
+  g.fillRect(x-12*s,hy-10*s,4.4*s,_hl*s);g.fillRect(x+7.6*s,hy-10*s,4.4*s,_hl*s);
   /* helm / hat, same kinds as the world */
   if(GV.helmKind==='hood'){g.fillStyle=GV.helmMain;
     g.beginPath();g.ellipse(x,hy-9*s,13.4*s,9.4*s,0,Math.PI,0);g.fill();
@@ -24523,6 +24555,8 @@ var CLASSES={
 var CLASS_IDS=['gunner','ninja','warrior','mage','gangster','cop'];
 function classDef(){return CLASSES[(R&&R.cls)||'warrior']||CLASSES.warrior}
 function heroName(){return (R&&R.name)||(typeof window!=='undefined'&&window.charName)||classDef().name}
+function heroFemale(){return !!(R&&(R.sex==='f'||(R.look&&R.look.sex==='f')))}
+function heroVoicePitch(){return heroFemale()?1.35:.85}
 /* Name setting: ONE name everywhere — RPG nameplate, HUD, chat, and
    The Siege co-op (window.charName + the menu name field), so a friend
    always knows who is who. */
@@ -24539,7 +24573,8 @@ function applyClass(state,clsId,name,look){
   var c=CLASSES[clsId]||CLASSES.warrior;
   state.cls=clsId in CLASSES?clsId:'warrior';
   state.name=String(name||'').trim().slice(0,16);
-  state.look=look||{skin:'#8a5a38',hair:'#4a2c17',style:'tail',outfit:c.col};
+  state.look=look||{skin:'#8a5a38',hair:'#4a2c17',style:'tail',outfit:c.col,sex:'m'};
+  state.sex=state.look.sex||'m';
   state.stats={STR:c.stats.STR,DEX:c.stats.DEX,VIT:c.stats.VIT,INT:c.stats.INT};
   state.weapon=JSON.parse(JSON.stringify(c.weapon));
   state.gold=c.gold;state.potions=c.potions;
@@ -24686,7 +24721,7 @@ function freshState(){
     stats:{STR:5,DEX:5,VIT:5,INT:5},gold:25,potions:3,hay:0,
     weapon:{name:'Worn Longsword',dmg:0,rarity:'common',cls:'sword',elem:null},
     keys:{},gateGuide:null,ammo:9999,explored:{},built:[],paths:{},home:null,chestStore:{},
-    name:'',cls:'warrior',look:{skin:'#8a5a38',hair:'#4a2c17',style:'tail',outfit:null},
+    name:'',cls:'warrior',sex:'m',look:{skin:'#8a5a38',hair:'#4a2c17',style:'tail',outfit:null,sex:'m'},
     flowers:0,flowersPicked:{},interiorLoot:{},arenaWins:0,arenaBest:0,worldVer:2,
     gear:{helm:'wayfarer_helm',chest:'wayfarer_chest',legs:'wayfarer_legs',boots:'wayfarer_boots'},
     wardrobe:['wayfarer_helm','wayfarer_chest','wayfarer_legs','wayfarer_boots'],
@@ -24696,6 +24731,7 @@ function freshState(){
     worldTime:0.30,day:1,weather:'clear',wetness:0,
     fishCaught:{},bestFish:{},fishTotal:0,
     npcMem:{},npcOrders:{},kills:0,grassCut:0,
+    drugState:{active:{},addiction:{},uses:{},withdrawal:{},debt:0,invest:0,buff:null},
     targets:{millfort:false,captainDead:false},
     faction:{threat:10,level:1,buildT:170,raidT:330,raidWarned:false,raidsBeaten:0,sheltersBuilt:2,
       shelters:[{x:3450,y:1420},{x:1560,y:2760}]},
@@ -24712,12 +24748,12 @@ function freshState(){
 }
 function maxHp(){return 85+R.stats.VIT*5+(R.charm&&R.charm.stat==='VIT'?R.charm.val*5:0)+(R.cls==='warrior'?25:0)}
 function maxStam(){return 70+R.stats.VIT*4+R.stats.DEX*2}
-function atkDmg(){var b=13+R.stats.STR*1.6+R.weapon.dmg;
+function atkDmg(){var b=13+R.stats.STR*1.6+R.weapon.dmg;b*=drugMods().dmg;
   if(R.cls==='mage')b+=R.stats.INT*1.15;if(R.cls==='warrior')b*=1.12;
   if(R.cls==='gunner')b+=R.stats.DEX*.45;return b}
-function moveSpd(){return 205+R.stats.DEX*4+(R.cls==='ninja'?30:R.cls==='gangster'?10:R.cls==='cop'?6:0)}
-function slashCdMax(){return clamp(.42-R.stats.DEX*.008-(R.cls==='ninja'?.06:0),.2,.42)}
-function critCh(){return .05+R.stats.DEX*.008+(R.cls==='ninja'?.07:R.cls==='gunner'?.05:0)}
+function moveSpd(){return (205+R.stats.DEX*4+(R.cls==='ninja'?30:R.cls==='gangster'?10:R.cls==='cop'?6:0))*drugMods().move}
+function slashCdMax(){return clamp((.42-R.stats.DEX*.008-(R.cls==='ninja'?.06:0))*drugMods().cd,.12,.6)}
+function critCh(){return clamp(.05+R.stats.DEX*.008+(R.cls==='ninja'?.07:R.cls==='gunner'?.05:0)+drugMods().crit,0,.75)}
 function xpNeed(){return 60+(R.level-1)*50}
 function potionHeal(){return Math.round(maxHp()*(.38+R.stats.INT*.012)*(R.cls==='mage'?1.45:1))}
 
@@ -25693,20 +25729,23 @@ function eraStock(type,k,ctx){
       .map(function(id){return{kind:'gear',id:id,name:GEAR[id].name,price:GEAR[id].price}});}
   if(type==='potions')return [{kind:'potion',name:cyber?'Stim Potion':'Healing Potion',price:cyber?26:16},
     {kind:'item',id:'herb',name:'Ember Herb',price:8},{kind:'item',id:'meal',name:'Field Meal',price:12},
-    {kind:'item',id:'honey',name:'Wild Honey',price:12}];
+    {kind:'item',id:'honey',name:'Wild Honey',price:12}].concat(drugStock(cyber?
+      ['boner','moonleaf','emberpowder','dreamcap','blackpoppy','crystal','heartbloom','voidsalt']:
+      ['boner','moonleaf','emberpowder','dreamcap','blackpoppy','heartbloom']));
   if(type==='goods')return cyber?
     [{kind:'item',id:'cell',name:'Power Cell',price:30},{kind:'item',id:'circuit',name:'Circuit Board',price:55},
      {kind:'item',id:'grenade',name:'Frag Grenade',price:45},{kind:'item',id:'meal',name:'Field Meal',price:14},
      {kind:'potion',name:'Stim Potion',price:26}]:
     [{kind:'item',id:'meal',name:'Field Meal',price:14},{kind:'item',id:'honey',name:'Wild Honey',price:12},
      {kind:'item',id:'timber',name:'Timber',price:10},{kind:'item',id:'stone',name:'Stone',price:6},
-     {kind:'item',id:'seed_wheat',name:'Wheat Seeds',price:4},{kind:'potion',name:'Healing Potion',price:18}];
+     {kind:'item',id:'seed_wheat',name:'Wheat Seeds',price:4},{kind:'potion',name:'Healing Potion',price:18}]
+     .concat(drugStock(['boner','moonleaf','heartbloom']));
   return []; /* swap: no stock, trades below */
 }
 function makeTownShop(shopId,ownerId,type,k,ctx){
   if(typeof SHOPS==='undefined'||SHOPS[shopId])return;
   SHOPS[shopId]={owner:ownerId,castle:1,clothes:type==='clothes'?1:0,
-    stock:eraStock(type,k,ctx),
+    stock:eraStock(type,k,ctx).concat(type==='clothes'?drugStock(['boner']):[]),
     buys:['pelt','timber','herb','ore','ruinsteel','sunperch','carp','pike','trout','koi','honey','meal','flower','grenade','cell','circuit','scrap'],
     swaps:type==='swap'?SHOPS.castleSwap.swaps:undefined};
 }
@@ -25788,6 +25827,7 @@ function buildAllyTerritory(cx,cy,opts){
     NPCS.push(npc);made.push(npc);
     eraPersona(nid,nm,sex,outfit,name,k);
   }
+  addSocialTrio(cx,cy,idBase,name,k,ctx,opts.chunk);
   return {name:name,x:cx,y:cy,residents:made,waypoint:wp};
 }
 function buildEnemyTerritory(cx,cy,opts){
@@ -26543,6 +26583,7 @@ function ensureKeys(){
   if(!R.weapon)R.weapon={name:'Worn Longsword',dmg:0,rarity:'common',cls:'sword',elem:null};
   if(!R.weapon.cls){R.weapon.cls='sword';if(R.weapon.elem===undefined)R.weapon.elem=null}
   if(!Array.isArray(R.weaponBag))R.weaponBag=[]; /* spare weapons, old saves included */
+  ensureDrugs();
 }
 var prizeTimer=null;
 /* POPUP DECLUTTER: the old centre-screen prize card is gone. A prize is
@@ -27110,6 +27151,13 @@ var ECAS={name:'The Night Keep',x0:6510,x1:7190,y0:5460,y1:6040,
   gateX:6850};
 var arenaRun=null;
 var grandOnce=false;
+function socialNpc(n){
+  if(NPCS.some(function(m){return m.id===n.id}))return n;
+  n.homeX=n.homeX!==undefined?n.homeX:n.x;n.homeY=n.homeY!==undefined?n.homeY:n.y;
+  if(n.shop===undefined)n.shop=null;
+  n.territory=n.territory||'emberfall-streets';n.ph=n.ph||hash2i(n.x,n.y)*6.28;
+  NPCS.push(n);socialPersona(n);return n;
+}
 function ensureGrandNpcs(){
   if(grandOnce)return;grandOnce=true;
   HOUSES.push(CASTLE.keep);HOUSES.push(ECAS.keep);
@@ -27194,6 +27242,97 @@ function ensureGrandNpcs(){
   VILLAGERS.push({name:'Odile',x:4200,y:5220,homeX:4200,homeY:5220,ph:1.8});
   VILLAGERS.push({name:'Pell',x:4320,y:5300,homeX:4320,homeY:5300,ph:5.6});
   VILLAGERS.push({name:'Rill',x:4140,y:5360,homeX:4140,homeY:5360,ph:3.1});
+  /* STREET LIFE (owner): the homeless, the addicts and the wealthy —
+     named folk with their own corners, habits and chat. They wander
+     their patch, beg / crave / brag, and take orders like everyone. */
+  [
+   {id:'cobb',x:420,y:2190,name:'Old Cobb',socialClass:'homeless',sex:'m',outfit:'townM',
+    role:'Homeless · ex-soldier, sleeps rough by the south road',place:'Emberfall town',
+    skin:'#8a5f42',hair:'#8f8a7c',cloth:'#4c4438',cloth2:'#33291a',body:1.05,ph:1.9,wealth:2},
+   {id:'nanRough',x:1470,y:1500,name:'Nan',socialClass:'homeless',sex:'f',outfit:'blouseDress',
+    role:'Homeless · church steps are her address',place:'Emberfall town',
+    skin:'#bb9878',hair:'#8f8a7c',cloth:'#5d5348',cloth2:'#3e382e',body:.9,ph:3.8,wealth:1},
+   {id:'sef',x:700,y:2250,name:'Sef',socialClass:'homeless',sex:'m',outfit:'hippieM',
+    role:'Homeless · busker without an instrument',place:'Emberfall town',
+    skin:'#b07a4a',hair:'#1c1410',cloth:'#6a5a34',cloth2:'#4c3a24',body:.95,ph:5.4,wealth:3},
+   {id:'jonah',x:1240,y:2060,name:'Jittery Jonah',socialClass:'addict',drug:'crystal',sex:'m',outfit:'townM',
+    role:'Drug addict · crystal shards, alley behind the Swap Shop',place:'Emberfall town',
+    skin:'#d9a06b',hair:'#3a2a1a',cloth:'#3a3f4a',cloth2:'#26262a',body:.82,ph:.7,wealth:6},
+   {id:'vera',x:900,y:2060,name:'Vera',socialClass:'addict',drug:'blackpoppy',sex:'f',outfit:'sundress',
+    role:'Drug addict · black poppy tar, behind the Potions Shop',place:'Emberfall town',
+    skin:'#f0c8a0',hair:'#1c1410',cloth:'#4a2a3a',cloth2:'#2e1a24',body:.8,ph:2.9,wealth:8},
+   {id:'milo',x:380,y:1690,name:'Milo',socialClass:'addict',drug:'moonleaf',sex:'m',outfit:'hippieM',
+    role:'Drug addict · moonleaf, permanently mellow',place:'Emberfall town',
+    skin:'#c08e64',hair:'#8a5a2a',cloth:'#3d5a2a',cloth2:'#5d4a32',body:.92,ph:4.6,wealth:5},
+   {id:'aurelius',x:560,y:1370,name:'Lord Aurelius Goldmane',socialClass:'rich',sex:'m',outfit:'knight',
+    role:'Wealthy lord · owns half the main street',place:'Emberfall town',
+    skin:'#f0c8a0',hair:'#c9a24a',cloth:'#7a1f2b',cloth2:'#c9a227',body:1.22,ph:1.2,wealth:9000},
+   {id:'seraphine',x:1560,y:1680,name:'Lady Seraphine Vault',socialClass:'rich',sex:'f',outfit:'noble',
+    role:'Wealthy lady · banker, gold in every seam',place:'Emberfall town',
+    skin:'#bb9878',hair:'#1c1410',cloth:'#5a1f4a',cloth2:'#c9a227',body:1,ph:3.1,wealth:12000},
+   {id:'opal',x:1050,y:1370,name:'Countess Opal',socialClass:'rich',sex:'f',outfit:'noble',
+    role:'Wealthy countess · heartbloom at parties, allegedly',place:'Emberfall town',
+    skin:'#8a5a38',hair:'#3a2a4a',cloth:'#1f4a5a',cloth2:'#e8c15a',body:.98,ph:5.9,wealth:7500}
+  ].forEach(function(n){
+    n.shop=null;n.homeX=n.x;n.homeY=n.y;n.territory='emberfall-streets';
+    NPCS.push(n);socialPersona(n);});
+  /* ---- brothels: the Rose in Emberfall + city red-light houses ---- */
+  [['The Gilded Rose',900,2280,300,200,'Madam Rosalind','Emberfall'],
+   ['The Lanternwick Rose',4550,5720,300,200,'Madam Faye','Lanternwick'],
+   ['The Brickhaven Rose',7480,2320,320,210,'Madam Brick','Brickhaven'],
+   ['The Concrete Rose',1630,6250,320,210,'Madam Vera-9','Concrete Flats']
+  ].forEach(function(bh){
+    if(!HOUSES.some(function(h){return h.name===bh[0]}))
+      HOUSES.push({x:bh[1],y:bh[2],w:bh[3],h:bh[4],name:bh[0],resident:bh[5],
+        shopSign:'THE ROSE',shopCol:'#7a1f3a',town:bh[6],brothel:1});
+  });
+  socialNpc({id:'madamRose',name:'Madam Rosalind',role:'Madam · The Gilded Rose',socialClass:'madam',
+    x:1045,y:2535,homeX:1045,homeY:2535,shop:'brothelShop',sex:'f',outfit:'noble',
+    cloth:'#7a1f3a',cloth2:'#4a1024',hair:'#2a1a12',skin:'#c08e64',body:1.1,priceMul:1.2,
+    place:'the Gilded Rose, south Emberfall'});
+  [['scarletRose','Scarlet',955,2545,'heartbloom',1],
+   ['velvetRose','Velvet',1140,2545,null,1.15],
+   ['rubyRose','Ruby',1000,2600,'moonleaf',.9],
+   ['pearlRose','Pearl',1100,2600,null,1.3]
+  ].forEach(function(w){
+    socialNpc({id:w[0],name:w[1],role:'Sex worker · The Gilded Rose',socialClass:'sexworker',
+      x:w[2],y:w[3],homeX:w[2],homeY:w[3],shop:null,sex:'f',outfit:'sundress',
+      cloth:'#a92a4e',cloth2:'#5e1830',hair:'#3a2114',skin:'#d9a877',body:1,
+      drug:w[4],priceMul:w[5],place:'the Gilded Rose porch'});
+  });
+  socialNpc({id:'cherryAlley',name:'Cherry',role:'Sex worker · potions alley',socialClass:'sexworker',
+    x:990,y:2115,homeX:990,homeY:2115,shop:null,sex:'f',outfit:'sundress',
+    cloth:'#8a2a4e',cloth2:'#471426',hair:'#1f1410',skin:'#ad7d58',body:.98,
+    drug:'heartbloom',priceMul:.75,place:'the alley behind the Potions Shop'});
+  socialNpc({id:'lolaAlley',name:'Lola',role:'Sex worker · swap-shop alley',socialClass:'sexworker',
+    x:1345,y:2150,homeX:1345,homeY:2150,shop:null,sex:'f',outfit:'sundress',
+    cloth:'#7a2a5e',cloth2:'#3f1530',hair:'#4a2c17',skin:'#c08e64',body:1.02,
+    drug:'crystal',priceMul:.7,place:'the alley behind the Swap Shop'});
+  socialNpc({id:'sirReginald',name:'Sir Reginald',role:'Rich client · discreet',socialClass:'rich',
+    x:1210,y:2555,homeX:1210,homeY:2555,shop:null,sex:'m',outfit:'noble',
+    cloth:'#3a3a5e',cloth2:'#1f1f33',hair:'#5a5a5a',skin:'#d9a877',body:1.12,wealth:9000,
+    place:'outside the Gilded Rose, pretending not to be'});
+  /* HANDSOME MEN (owner): more men to flirt with — same chat/order/
+     flirt depth as the women. Towns stay mostly women (~5:1). */
+  [
+   {id:'rowanKnight',x:430,y:1240,name:'Sir Rowan',sex:'m',outfit:'knight',handsome:1,
+    role:'Handsome knight · castle gate',place:'Emberfall Castle gate',
+    skin:'#d9a06b',hair:'#3a2114',cloth:'#7a2e22',cloth2:'#c9a227',body:1.18,ph:2.2,wealth:900},
+   {id:'darioBard',x:640,y:1780,name:'Dario the Bard',sex:'m',outfit:'hippieM',handsome:1,
+    role:'Handsome bard · town square songs',place:'Emberfall town square',
+    skin:'#b07a4a',hair:'#1c1410',cloth:'#7a2a4a',cloth2:'#c9a227',body:1.02,ph:4.1,wealth:300},
+   {id:'marcoRose',x:1185,y:2595,name:'Marco',sex:'m',outfit:'townM',handsome:1,
+    socialClass:'sexworker',drug:null,priceMul:1,
+    role:'Sex worker · The Gilded Rose',place:'the Gilded Rose porch',
+    skin:'#c08e64',hair:'#241611',cloth:'#5e1830',cloth2:'#2a0f1c',body:1.12,ph:5.2,wealth:500},
+   {id:'felixSmith',x:215,y:1660,name:'Felix',sex:'m',outfit:'townM',handsome:1,
+    role:'Handsome smith · Weapons Shop',place:'Emberfall Weapons Shop',
+    skin:'#8a5a38',hair:'#4a2c17',cloth:'#4a3b2c',cloth2:'#2a2018',body:1.22,ph:1.4,wealth:700},
+   {id:'cassianLord',x:760,y:1330,name:'Lord Cassian',sex:'m',outfit:'noble',handsome:1,
+    socialClass:'rich',role:'Wealthy lord · devastating smile',place:'Emberfall main street',
+    skin:'#f0c8a0',hair:'#8a5a2a',cloth:'#27436e',cloth2:'#c9a227',body:1.1,ph:3.3,wealth:11000}
+  ].forEach(function(n){n.shop=null;n.homeX=n.x;n.homeY=n.y;
+    n.territory='emberfall-streets';NPCS.push(n);handsomePersona(n);});
   if(typeof PERSONA!=='undefined'){
     PERSONA.arenaMaster={greet:['Mind your stance, {name}. Square is for drills now, not duels.','No arena any more — the castle east court is gardens. I teach in the square.'],
       rumour:['Sword Shop west, Gun Shop east, Weapons Shop north-west. Town has everything now.'],
@@ -27482,6 +27621,11 @@ function dressShelter(x,y,ix){
 function interiorDefForHouse(h){
   var theme=h.enemy?'enemykeep':h.castle?'castle':h.ruined?'ruined':h.church?'church':
     h.city!==undefined?'city':h.town?'town':'village';
+  if(h.brothel)return {id:'in-'+Math.round(h.x)+'-'+Math.round(h.y),interior:1,
+    theme:'brothel',brothel:1,tier:2,name:h.name,resident:h.resident||'Madam',
+    sub:'red lanterns, warm rooms, no names asked — door south to leave',
+    floor:'#33202a',accent:'#ff8ab0',iw:1180,ih:820,hostile:0,
+    staff:[h.resident||'Madam','Scarlet','Velvet','Ruby']};
   var tier=theme==='enemykeep'?4:theme==='castle'||theme==='city'||theme==='ruined'?2:1;
   return {id:'in-'+Math.round(h.x)+'-'+Math.round(h.y),interior:1,theme:theme,tier:tier,
     name:h.name||(theme==='city'?'City House':'Village House'),
@@ -27504,6 +27648,11 @@ function interiorDefForProp(p){
   if(p.kind==='shelter')return {id:'in-'+p.id,interior:1,theme:'shelter',tier:2,
     name:'Shelter Hall',resident:'',sub:'the faction sleeps here — wake them gently',
     floor:'#2e2a26',accent:'#ff8a3d',iw:980,ih:700,hostile:1};
+  if(p.kind==='roseTent')return {id:'in-'+p.id,interior:1,theme:'brothel',brothel:1,tier:2,
+    name:p.placeName||'The Rose',resident:(p.staff&&p.staff[0])||'Madam',
+    sub:'red lanterns, warm rooms, no names asked — door south to leave',
+    floor:'#33202a',accent:'#ff8ab0',iw:1020,ih:720,hostile:0,
+    staff:p.staff||['Madam','Scarlet','Velvet']};
   if(p.kind==='shrine')return {id:'in-'+p.id,interior:1,theme:'temple',tier:2,
     name:p.placeName||'Temple Shrine',resident:'Temple Keeper',
     sub:'spear racks, incense, quiet',floor:'#2c3628',accent:'#9fe86a',
@@ -27623,6 +27772,28 @@ function buildInterior(def){
       cn.npcName=congNames[i%congNames.length];
       cn.npcRole=def.name+' · congregation';
       cn.npcId='church-'+def.id+'-'+i;cn.congregation=1;});
+  }else if(def.brothel){
+    /* the Rose inside: salon, private rooms, madam + workers to chat */
+    def.rooms=[{dx:-260,dy:-DUN.h/4,label:'PRIVATE ROOMS'},
+      {dx:300,dy:-DUN.h/4,label:'PRIVATE ROOMS'},
+      {dx:0,dy:DUN.h/4,label:'THE SALON'}];
+    put('bed',-330,northY+50,{hp:999,r:34,id:'iw-rose-bed1'});
+    put('bed',330,northY+50,{hp:999,r:34,id:'iw-rose-bed2'});
+    put('table',0,southY-70,{hp:999,r:36,id:'iw-rose-table'});
+    [[-200,southY-160],[200,southY-160],[0,northY+120]].forEach(function(o,i){
+      put('lantern',o[0],o[1],{hp:999,r:13,id:'iw-rose-lamp'+i});
+      lights.push({x:DUN.cx+o[0],y:DUN.cy+o[1]-34,r:290,c:'255,110,150',flick:1.15});});
+    flowerBed(DUN.cx-380,DUN.cy+southY-40,3,1,40,'iw-rose-flower-'+def.id,0);
+    var staff=def.staff||['Madam','Scarlet','Velvet'];
+    staff.forEach(function(sn,i){
+      var sp2=put('inpc',-240+i*160,southY-210,{hp:999,r:22,id:'iw-rose-staff'+i});
+      sp2.npcName=sn;
+      sp2.npcRole=(i===0?'Madam · ':'Sex worker · ')+def.name;
+      sp2.npcId='rose-'+def.id+'-'+i;
+      sp2.socialClass=i===0?'madam':'sexworker';
+      sp2.priceMul=i===0?1.2:1;
+      sp2.drug=i===1?'heartbloom':null;
+    });
   }else if(def.resident&&!def.hostile){
     var npc=put('inpc',-120,southY-140,{hp:999,r:22,id:'iw-npc'});
     npc.npcName=def.resident;npc.npcRole=def.name;
@@ -27721,7 +27892,7 @@ function grandInteract(){
   for(i=0;i<_gp.length;i++){p=_gp[i];if(p.dead)continue;
     var dd=dist2(R.px,R.py,p.x,p.y);
     if(dd>115*115)continue;
-    if(p.kind==='tent'||p.kind==='shelter'||p.kind==='shrine')
+    if(p.kind==='tent'||p.kind==='shelter'||p.kind==='shrine'||p.kind==='roseTent')
       offer({kind:'propInterior',prop:p,label:'Enter'},dd,2);
     else if(p.kind==='doorleaf')
       offer({kind:'doorleaf',prop:p,label:p.open?'Close gate':'Open gate'},dd,2);
@@ -27766,10 +27937,15 @@ function grandDoInteract(ni){
     if(!entry){
       entry={id:iid,x:ip.x,y:ip.y,homeX:ip.x,homeY:ip.y,name:ip.npcName,
         role:ip.npcRole||'Resident',shop:null,interior:1,
-        sex:ip.clergy&&/Sister/.test(ip.npcName)?'f':'m',
-        outfit:ip.clergy?'noble':'townM',place:ip.npcRole||'',
-        skin:'#c08e64',hair:'#4a2c17',cloth:'#5d4a32',cloth2:'#3a2c16',body:1.05,ph:1.7};
+        sex:ip.socialClass||(ip.clergy&&/Sister/.test(ip.npcName))?'f':'m',
+        outfit:ip.socialClass==='madam'?'noble':ip.socialClass==='sexworker'?'sundress':
+          ip.clergy?'noble':'townM',place:ip.npcRole||'',
+        skin:'#c08e64',hair:'#4a2c17',
+        cloth:ip.socialClass?'#a92a4e':'#5d4a32',
+        cloth2:ip.socialClass?'#5e1830':'#3a2c16',body:1.05,ph:1.7,
+        socialClass:ip.socialClass||null,priceMul:ip.priceMul||1,drug:ip.drug||null};
       NPCS.push(entry);
+      if(entry.socialClass)socialPersona(entry);
     }
     entry.x=ip.x;entry.y=ip.y;
     if(typeof PERSONA!=='undefined'&&!PERSONA[iid]){
@@ -28007,7 +28183,7 @@ function drawGrandGround(vx,vy,vx2,vy2){
 }
 
 function buildWorld(){
-  rng=mulberry(20261221);propSeq=0;ensureKeys();ensureDC();chunks={};
+  rng=mulberry(MMO_WORLD_SEED);propSeq=0; /* one fixed seed: identical world for every player */ensureKeys();ensureDC();chunks={};
   props=[];grass=[];trees=[];lights=[];drops=[];particles=[];floaters=[];enemies=[];BARRIERS=[];bloodDecals=[];crows=[];seededRemains={};
   /* haystacks (burst + loot + ambush) */
   [[1250,700,0],[1750,1380,1],[1560,960,0],[1900,1500,0],[1150,820,1],[1720,1320,0]].forEach(function(h){
@@ -29685,6 +29861,7 @@ function magSize(){var c=R&&R.weapon?R.weapon.cls:'sword';return c==='gun'?30:c=
 function wpnCls(){return (R&&R.weapon&&R.weapon.cls)||'sword'}
 function wpnElem(){return (R&&R.weapon&&R.weapon.elem)||null}
 function fireGun(cls){
+  mmoAct('shoot');
   /* GUN BALANCE (owner: guns auto-locked and killed everything).
      No more 360 lock-on: you shoot where you FACE (touch) or where
      the mouse points (desktop). The only help is a soft nudge toward
@@ -29761,8 +29938,8 @@ function fireGun(cls){
 }
 function playerSlash(){
   if(P.slashCd>0||P.dashT>0||P.dead>0||sheetOpen())return;
-  var cls0=wpnCls();
-  if(cls0==='gun'||cls0==='dart'||cls0==='magic'){fireGun(cls0);return}
+  var cls0=wpnCls(),wang=wangActive();
+  if(!wang&&(cls0==='gun'||cls0==='dart'||cls0==='magic')){fireGun(cls0);return}
   /* auto-face nearest enemy/prop in reach (mobile-first) */
   var best=null,bd=190*190,i,e,p;
   for(i=0;i<enemies.length;i++){e=enemies[i];if(e.dead)continue;
@@ -29773,16 +29950,32 @@ function playerSlash(){
   else if(mouse.seen&&!joy.active&&!btnHeld.slash)
     R.face=Math.atan2(mouse.y-(innerHeight/2),mouse.x-(innerWidth/2));
   P.combo=(P.combo+1)%2;
-  P.slashCd=slashCdMax();P.slashAnim=.2;P.slashDir=R.face;
-  sfx.slash(P.riposte>0,P.combo?1:-1);buzz(8);
-  var isSpear=wpnCls()==='spear';
-  var range=isSpear?166:104,arc=isSpear?.85:2.0,dmg=atkDmg()*(P.riposte>0?2:1);
+  P.slashCd=slashCdMax()*(wang?.8:1);P.slashAnim=.2;P.slashDir=R.face;
+  mmoAct(wang?'thrust':'slash');
+  if(wang){P.wangT=.24;buzz(16);
+    tone({f0:170,f1:560,dur:.16,vol:.14,type:'triangle'});
+    noiseHit({dur:.14,type:'lowpass',f0:520,f1:180,vol:.2,atk:.02});}
+  else{sfx.slash(P.riposte>0,P.combo?1:-1);buzz(8);}
+  var isSpear=!wang&&wpnCls()==='spear';
+  var range=wang?152:isSpear?166:104,arc=wang?.8:isSpear?.85:2.0,
+      dmg=atkDmg()*(P.riposte>0?2:1)*(wang?1.55:1);
   /* weight: every swing carries the body with it — a spear lunges, a
      sword steps in. The snap you feel is this plus the hitstop. */
-  if(isSpear){P.thrustT=.18;P.vx+=Math.cos(R.face)*150;P.vy+=Math.sin(R.face)*150}
+  if(wang){P.thrustT=.2;P.vx+=Math.cos(R.face)*300;P.vy+=Math.sin(R.face)*300;
+    burst(R.px+Math.cos(R.face)*46,R.py-22+Math.sin(R.face)*30,7,
+      ['#ff8ab0','#ffd7e6','#ff5a8a'],190,.4,3.2,-40);}
+  else if(isSpear){P.thrustT=.18;P.vx+=Math.cos(R.face)*150;P.vy+=Math.sin(R.face)*150}
   else{P.vx+=Math.cos(R.face)*64;P.vy+=Math.sin(R.face)*64}
   var wasRiposte=P.riposte>0;P.riposte=0;
   var hitAny=false;
+  /* MMO: hitting another hero sends the hit to the shared world */
+  for(var _mid in MMO.players){var _mp=MMO.players[_mid];
+    var _md=Math.sqrt(dist2(R.px,R.py,_mp.x,_mp.y));
+    if(_md<=range+26&&
+       (Math.abs(angDiff(Math.atan2(_mp.y-R.py,_mp.x-R.px),P.slashDir))<=arc/2||_md<=44)){
+      mmoSend({t:'hit',id:_mp.id,dmg:Math.round(dmg)});
+      floater(_mp.x,_mp.y-96,'hit '+_mp.name+'!','#7fd8ff',true);
+    }}
   /* enemies */
   for(i=0;i<enemies.length;i++){e=enemies[i];if(e.dead)continue;
     var dd=Math.sqrt(dist2(R.px,R.py,e.x,e.y));
@@ -29790,6 +29983,10 @@ function playerSlash(){
     if(Math.abs(angDiff(Math.atan2(e.y-R.py,e.x-R.px),P.slashDir))>arc/2&&dd>44)continue;
     var crit=Math.random()<critCh();
     damageEnemy(e,dmg*(crit?1.8:1)*(0.9+Math.random()*.25),crit,wasRiposte);
+    if(wang&&!e.dead){var _kb=(e.type==='elite'||e.boss)?90:330;
+      e.vx+=Math.cos(P.slashDir)*_kb;e.vy+=Math.sin(P.slashDir)*_kb;
+      e.stagger=Math.max(e.stagger||0,crit?.9:.45);
+      floater(e.x,e.y-e.r-40,crit?'CRITICAL WANG!':'WANG THRUST!','#ff8ab0',crit);}
     hitAny=true;
   }
   /* props: hay / barrels / crates / fences / pots / lanterns / sign */
@@ -30047,8 +30244,10 @@ function hurtPlayer(dmg,fromX,fromY){
     syncHud();return;
   }
   dmg*=1-Math.min(.35,gearDefTotal()*.01); /* RPG3 armour: worn gear really protects */
+  dmg*=drugMods().taken; /* poppy / void numbness, stimulant brittleness */
   if(R.cls==='warrior')dmg*=.82;if(R.cls==='cop')dmg*=.9; /* Bulwark / The Law */
   R.hp-=dmg;P.flash=.25;P.iframes=.45;shake=Math.max(shake,5);
+  tone({f0:heroFemale()?520:300,f1:heroFemale()?300:170,dur:.14,vol:.1,type:'triangle'}); /* her/his hurt voice */
   sfx.hurt();buzz(45);
   bloodSpray(R.px,R.py-28,ang,24,false);addBlood(R.px,R.py+10,24,'pool');
   floater(R.px,R.py-74,'-'+Math.round(dmg),'#ff8a76',true);
@@ -30124,6 +30323,9 @@ function moveVec(){
   if(joy.active&&(Math.abs(joy.dx)>.12||Math.abs(joy.dy)>.12)){x=joy.dx;y=joy.dy}
   var m=Math.hypot(x,y);
   if(m>1){x/=m;y/=m}
+  var _wob=drugMods().wobble;
+  if(_wob&&m>.05){var _wa=Math.sin(time*2.3)*_wob,_wc=Math.cos(_wa),_ws=Math.sin(_wa);
+    var _nx=x*_wc-y*_ws,_ny=x*_ws+y*_wc;x=_nx;y=_ny;}
   return{x:x,y:y,m:Math.min(1,m)};
 }
 function collideWorld(o,r){
@@ -30294,6 +30496,7 @@ function update(dt){
     _sp.shake-=dt;if(_sp.shake<=0)shakeList.splice(i,1)}
   updateEnemies(dt);
   updateFriendly(dt);
+  drugTick(dt);socialTick(dt);brothelTick(dt);mmoTick(dt);
   if(!dungeon)buildTick(dt);
   updateShots(dt);
   if(!dungeon){factionTick(dt);chunkTick(dt);gateTick();eraTick(dt);
@@ -30487,7 +30690,7 @@ function friendlyInit(a){
   a.r=18;a.face=Math.PI/2;a.walkPh=Math.random()*6;a.moving=false;
   a._wait=Math.random()*3;a._tx=a.x;a._ty=a.y;a._think=Math.random()*.5;
   a._stuckT=0;a._lastX=a.x;a._lastY=a.y;a._stuckN=0;a._chatCd=8+Math.random()*20;
-  a._spd=50+Math.random()*16;
+  a._spd=(a.socialClass==='homeless'?34:a.socialClass==='addict'?72:a.socialClass==='rich'?44:50)+Math.random()*16;
 }
 function friendlyPickPoi(a){
   /* friendlies prefer your roads: half the time, stroll to a path tile */
@@ -31016,7 +31219,9 @@ function shadow(x,y,rx,ry){
 function render(){
   if(!ctx||!R)return;
   _placeLabels.length=0; /* stale labels never survive a frame */
+  var _jit=drugMods().jitter||0;
   var shx=shake?(Math.random()-.5)*shake*2:0,shy=shake?(Math.random()-.5)*shake*2:0;
+  if(_jit){shx+=(Math.random()-.5)*_jit;shy+=(Math.random()-.5)*_jit}
   shake*=Math.pow(.001,1/60);if(shake<.1)shake=0;
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.fillStyle='#0a0f14';ctx.fillRect(0,0,VW,VH);
@@ -31350,7 +31555,7 @@ function render(){
     else if(it.k==='npc')drawNpc();
     else drawPlayer();
   }
-  if(!dungeon){drawOtherNpcs();drawFish(vx,vy,vx2,vy2)}
+  if(!dungeon){drawOtherNpcs();drawRemotePlayers();drawFish(vx,vy,vx2,vy2)}
   drawGrass(vx,vy,vx2,vy2,true);
   drawCrows();
   drawBuildGhost();
@@ -31414,6 +31619,7 @@ function render(){
   if(autoDegrade<2&&!dungeon)drawFog();
   if(!dungeon)drawEraOverlay();
   if(vigCanvas)ctx.drawImage(vigCanvas,0,0,VW,VH);
+  drawDrugFx();
   drawObjectiveArrow();
   drawEliteBar();
   /* TEXT CRISP: replay every world label/floater/sign on the native-DPR
@@ -33657,7 +33863,38 @@ function drawProp(p){
     ctx.strokeStyle='#8a2a22';ctx.lineWidth=3*s;
     ctx.beginPath();ctx.arc(x,y-34*s,9*s,0,6.29);ctx.stroke();
     ctx.beginPath();ctx.arc(x,y-34*s,3.4*s,0,6.29);ctx.stroke();
+  }else if(p.kind==='roseTent'){
+    shadow(x,y+10*s,64*s,14*s);
+    ctx.fillStyle='#5e1830';
+    ctx.beginPath();ctx.moveTo(x-72*s,y+6*s);ctx.lineTo(x,y-96*s);
+    ctx.lineTo(x+72*s,y+6*s);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#7a1f3a';
+    ctx.beginPath();ctx.moveTo(x-72*s,y+6*s);ctx.lineTo(x,y-96*s);
+    ctx.lineTo(x,y+6*s);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#1c0a12';ctx.fillRect(x-17*s,y-46*s,34*s,52*s);
+    ctx.strokeStyle='#ff8ab0';ctx.lineWidth=2.6*s;
+    ctx.strokeRect(x-17*s,y-46*s,34*s,52*s);
+    [-52,52].forEach(function(off){
+      ctx.fillStyle='rgba(255,70,110,'+(.85+Math.sin(time*3+off)*.15)+')';
+      ctx.beginPath();ctx.ellipse(x+off*s,y-40*s,7*s,10*s,0,0,6.29);ctx.fill();
+      ctx.strokeStyle='#2a0f1c';ctx.lineWidth=1.6*s;ctx.stroke();});
+    ctx.fillStyle='#ff8ab0';
+    ctx.beginPath();ctx.arc(x,y-104*s,6*s,0,6.29);ctx.fill();
+    ctx.fillStyle='#c92a4a';
+    ctx.beginPath();ctx.arc(x,y-104*s,3.4*s,0,6.29);ctx.fill();
+    if(dist2(R.px,R.py,p.x,p.y)<620*620)
+      placeLabel((p.placeName||'THE ROSE').toUpperCase(),x,y-128*s,p.x,p.y,'#ff8ab0',2);
   }else if(p.kind==='inpc'){
+    if(p.socialClass){
+      drawEraPerson(x,y,s,{name:p.npcName,sex:'f',
+        outfit:p.socialClass==='madam'?'noble':'sundress',
+        cloth:'#a92a4e',cloth2:'#5e1830',hair:'#3a2114',skin:'#d9a877',
+        body:1.05,ph:p.seed},0);
+      ctx.globalAlpha=.2+Math.sin(time*2.6+p.seed)*.06;
+      ctx.fillStyle='#ff3a5a';
+      ctx.beginPath();ctx.ellipse(x,y-36*s,24*s,38*s,0,0,6.29);ctx.fill();
+      ctx.globalAlpha=1;
+    }else
     drawPerson(x,y,s,{name:p.npcName||'Resident',robe:'#3e5a34',apron:'#c9b18a',
       skin:'#ad7d58',hat:'scarf',scarf:'#8a3f34',ph:p.seed});
   }else if(p.kind==='shrine'){
@@ -34037,8 +34274,10 @@ function drawOtherNpcs(){
     }else if(st.stall){ /* vendor behind the counter: clip below counter top */
       ctx.save();ctx.beginPath();ctx.rect(x-70*s,y-130*s,140*s,66*s);ctx.clip();
       drawPerson(x,y,s,Object.assign({},st,{name:n.name,moving:n.moving,walkPh:n.walkPh}));ctx.restore();
-    }else drawPerson(x,y+(n._pose==='sit'||n._pose==='sleep'?9*s:0),s,
+    }else{var _shk=n.socialClass==='addict'&&!n._highT?(Math.random()-.5)*2.4*s:0;
+      drawPerson(x+_shk,y+(n._pose==='sit'||n._pose==='sleep'?9*s:0),s,
       Object.assign({},st,{name:n.name,moving:n.moving,walkPh:n.walkPh}));
+      if(n.socialClass)drawSocialExtras(n,x,y,s);}
     if(R.npcOrders&&R.npcOrders[n.id]&&
        (R.npcOrders[n.id].mode==='follow'||R.npcOrders[n.id].mode==='fight')){
       ctx.strokeStyle='rgba(159,232,168,.85)';ctx.lineWidth=2.4*s;
@@ -34111,6 +34350,7 @@ function drawPlayer(){
   var flash=P.flash>0;
   var GV=gearVis(); /* RPG3: the hero wears the equipped wardrobe */
   var LOOK=(R&&R.look)||{},lookSkin=LOOK.skin||'#8a5a38',lookHair=LOOK.hair||'#4a2c17';
+  var FEM=heroFemale();
   /* legs: SKINNY frame (owner spec) — thin dark hose, worn boots,
      contrapposto weight shift; never bulky */
   var lp=moving?Math.sin(P.walkPh)*7*s:1.6*s;
@@ -34155,7 +34395,19 @@ function drawPlayer(){
     ctx.quadraticCurveTo(x+(off-fx*5)*s,ty+24*s,x+(off-fx*7)*s+flutter*(off?0.6:1),ty+38*s);ctx.stroke();});
   }
   ctx.fillStyle=flash?'#fff':GV.tunic;
-  ctx.beginPath();ctx.ellipse(x,ty+16*s,10.5*s,21*s,0,0,6.29);ctx.fill();
+  ctx.beginPath();ctx.ellipse(x,ty+16*s,(FEM?9.2:10.5)*s,21*s,0,0,6.29);ctx.fill();
+  if(FEM&&!flash){ /* fitted waist, hips and bust under tunic or plate */
+    ctx.beginPath();ctx.ellipse(x-6.4*s,ty+29*s,4.6*s,7*s,.25,0,6.29);ctx.fill();
+    ctx.beginPath();ctx.ellipse(x+6.4*s,ty+29*s,4.6*s,7*s,-.25,0,6.29);ctx.fill();
+    ctx.fillStyle=GV.plate||GV.tunic;
+    ctx.beginPath();ctx.ellipse(x-4.4*s,ty+11*s,4.2*s,5.6*s,.2,0,6.29);ctx.fill();
+    ctx.beginPath();ctx.ellipse(x+4.4*s,ty+11*s,4.2*s,5.6*s,-.2,0,6.29);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.16)';
+    ctx.beginPath();ctx.ellipse(x-5.4*s,ty+8.4*s,1.7*s,2.8*s,-.3,0,6.29);ctx.fill();
+    ctx.strokeStyle='rgba(10,9,8,.45)';ctx.lineWidth=1.2*s;
+    ctx.beginPath();ctx.moveTo(x-7.6*s,ty+21*s);
+    ctx.quadraticCurveTo(x,ty+24.6*s,x+7.6*s,ty+21*s);ctx.stroke();
+  }
   ctx.fillStyle=flash?'#eee':(GV.cloak||GV.tunic);
   ctx.beginPath();ctx.ellipse(x,ty+27*s,9.5*s,10*s,0,0,Math.PI);ctx.fill();
   if(GV.plate&&!flash){ /* cuirass: a slim fitted breastplate over the tunic —
@@ -34242,8 +34494,18 @@ function drawPlayer(){
   ctx.fillStyle='rgba(70,48,30,.55)'; /* hollow cheeks */
   ctx.beginPath();ctx.ellipse(hx2-3.6*s,hy2+3.4*s,2*s,2.8*s,.3,0,6.29);ctx.fill();
   ctx.beginPath();ctx.ellipse(hx2+3.8*s,hy2+3.4*s,1.8*s,2.6*s,-.3,0,6.29);ctx.fill();
-  ctx.fillStyle='rgba(38,29,22,.88)'; /* coarse stubble */
-  ctx.beginPath();ctx.ellipse(hx2,hy2+5.4*s,5.8*s,4*s,0,0,Math.PI);ctx.fill();
+  if(!FEM){ctx.fillStyle='rgba(38,29,22,.88)'; /* coarse stubble */
+    ctx.beginPath();ctx.ellipse(hx2,hy2+5.4*s,5.8*s,4*s,0,0,Math.PI);ctx.fill();}
+  else{ /* softer jaw, blush, lashes, lips */
+    ctx.fillStyle='rgba(232,130,140,.35)';
+    ctx.beginPath();ctx.ellipse(hx2-4.2*s,hy2+3*s,1.9*s,1.3*s,0,0,6.29);ctx.fill();
+    ctx.beginPath();ctx.ellipse(hx2+4.2*s,hy2+3*s,1.9*s,1.3*s,0,0,6.29);ctx.fill();
+    ctx.strokeStyle='rgba(30,18,12,.9)';ctx.lineWidth=1*s;
+    ctx.beginPath();
+    ctx.moveTo(hx2-4.6*s+fx*2*s,hy2-1.1*s);ctx.lineTo(hx2-5.6*s+fx*2*s,hy2-2*s);
+    ctx.moveTo(hx2+4.4*s+fx*2*s,hy2-1.1*s);ctx.lineTo(hx2+5.4*s+fx*2*s,hy2-2*s);
+    ctx.stroke();
+  }
   ctx.fillStyle='#9c5f3d'; /* weather-reddened nose/cheek tops */
   ctx.fillRect(hx2-1.5*s,hy2+1*s,3*s,2*s);
   /* brow scar, still bleeding: pale scar tissue, dark red core, a fresh
@@ -34270,7 +34532,7 @@ function drawPlayer(){
   ctx.moveTo(hx2+1.6*s+fx*1.6*s,hy2-1.5*s);ctx.lineTo(hx2+4.8*s+fx*1.6*s,hy2-2*s);ctx.stroke();
   ctx.fillStyle=flash?'#fff':'#7d4f30';
   ctx.beginPath();ctx.ellipse(hx2-6.8*s,hy2+.6*s,1.6*s,2.6*s,0,0,6.29);ctx.fill();
-  ctx.strokeStyle='rgba(110,58,44,.85)';ctx.lineWidth=1.1*s;
+  ctx.strokeStyle=FEM?'rgba(176,64,84,.95)':'rgba(110,58,44,.85)';ctx.lineWidth=(FEM?1.5:1.1)*s;
   ctx.beginPath();ctx.moveTo(hx2-1.7*s+fx*1.4*s,hy2+4.6*s);ctx.lineTo(hx2+1.7*s+fx*1.4*s,hy2+4.6*s);ctx.stroke();
   if(cam.zoom>=1.6&&!flash){ /* CLOSE-UP face (350%): vector detail, no mush */
     ctx.fillStyle='rgba(240,236,226,.92)';
@@ -34296,7 +34558,14 @@ function drawPlayer(){
   }
   ctx.fillStyle=lookHair; /* hair mass, tied back (creation colour) */
   ctx.beginPath();ctx.ellipse(hx2,hy2-5.6*s,7*s,4.8*s,0,Math.PI,0);ctx.fill();
-  ctx.fillRect(hx2-7*s,hy2-6*s,2.5*s,8.5*s);ctx.fillRect(hx2+4.5*s,hy2-6*s,2.5*s,8.5*s);
+  var hairLen=(LOOK.style==='long'?26:LOOK.style==='braid'?20:FEM?15:8.5);
+  ctx.fillRect(hx2-7*s,hy2-6*s,2.5*s,hairLen*s);ctx.fillRect(hx2+4.5*s,hy2-6*s,2.5*s,hairLen*s);
+  if(LOOK.style==='braid'){ /* segmented braid over one shoulder */
+    for(var bi=0;bi<6;bi++){ctx.beginPath();
+      ctx.ellipse(hx2+6.4*s+(bi%2?1.1:-1.1)*s,hy2+(2+bi*3.6)*s,2.3*s,2.9*s,bi%2?.5:-.5,0,6.29);
+      ctx.fill();}
+    ctx.fillStyle='#c92a4a';ctx.fillRect(hx2+5*s,hy2+23.4*s,3*s,2*s);
+  }
   ctx.strokeStyle='#6b4423';ctx.lineWidth=1.1*s; /* lighter brown strands */
   ctx.beginPath();ctx.moveTo(hx2-4.4*s,hy2-7.6*s);ctx.lineTo(hx2-1*s,hy2-9*s);ctx.stroke();
   ctx.beginPath();ctx.moveTo(hx2+1*s,hy2-9.2*s);ctx.lineTo(hx2+4.6*s,hy2-7.4*s);ctx.stroke();
@@ -34359,6 +34628,25 @@ function drawPlayer(){
       ctx.fillRect(hx2-.8*s,hy2-3*s,1.6*s,5.4*s); /* nasal guard */
       ctx.fillStyle='rgba(238,243,247,.65)';ctx.fillRect(hx2-4.4*s,hy2-9*s,2.2*s,3.6*s);
     }
+  }
+  /* THE WANG (Boner Pill): a proud trouser-tent in the facing
+     direction — it thrusts when you attack and it is the weapon. */
+  if(wangActive()){
+    var wExt=(34+Math.sin(time*7)*2.4+((P.wangT||0)>0?Math.sin((1-P.wangT/.24)*Math.PI)*30:0))*s;
+    var wbx=x+fx*7*s,wby=ty+31*s+fy*4*s;
+    var wtx=wbx+fx*wExt,wty=wby+fy*wExt*.82-4*s;
+    ctx.strokeStyle=flash?'#eee':GV.legs;ctx.lineWidth=9.5*s;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(wbx,wby);
+    ctx.quadraticCurveTo(wbx+fx*wExt*.55,wby+fy*wExt*.4-5*s,wtx,wty);ctx.stroke();
+    ctx.strokeStyle='rgba(255,138,176,.55)';ctx.lineWidth=3*s;
+    ctx.beginPath();ctx.moveTo(wbx,wby-2.4*s);
+    ctx.quadraticCurveTo(wbx+fx*wExt*.55,wby+fy*wExt*.4-7.4*s,wtx,wty-2.4*s);ctx.stroke();
+    ctx.fillStyle=flash?'#eee':GV.legs;
+    ctx.beginPath();ctx.ellipse(wtx,wty,5.6*s,4.8*s,R.face,0,6.29);ctx.fill();
+    if((P.wangT||0)>0){ctx.strokeStyle='rgba(255,180,205,.8)';ctx.lineWidth=2.2*s;
+      for(var _wi=-1;_wi<=1;_wi++){ctx.beginPath();
+        ctx.moveTo(wtx+fx*8*s-fy*_wi*7*s,wty+fy*7*s+fx*_wi*7*s);
+        ctx.lineTo(wtx+fx*20*s-fy*_wi*10*s,wty+fy*17*s+fx*_wi*10*s);ctx.stroke();}}
   }
   /* shield: oak planks, iron boss, chipped white/black heraldry */
   var shAng=R.face+(P.blocking?0:-1.9),shDist=P.blocking?27:21;
@@ -35900,10 +36188,11 @@ var ATK_BTN={
  spear:['Thrust','<svg width="34" height="34" viewBox="0 0 24 24" style="display:block" aria-hidden="true"><path d="M3.5 20.5 15.5 8.5" stroke="#b07a45" stroke-width="2.4" stroke-linecap="round"/><path d="M14.8 9.2 20.8 3.2c.4 2.6-.6 5.2-2.7 7.3z" fill="#e8eef5" stroke="#9fb2c8" stroke-width=".7"/><path d="M12.6 11.4l1.8 1.8" stroke="#d8a84e" stroke-width="2" stroke-linecap="round"/></svg>'],
  gun:['Fire','<svg width="34" height="34" viewBox="0 0 24 24" style="display:block" aria-hidden="true"><path d="M1.8 13.4 6 11.2h4.4v2.6H6.6l-3 2.4z" fill="#b07a45"/><rect x="9.6" y="10.4" width="8.6" height="3.4" rx=".8" fill="#3a3d40"/><rect x="17.6" y="11.3" width="4.6" height="1.6" fill="#17181a"/><path d="M12.4 13.8c.3 2.2 1.2 3.9 2.9 5.1l1.7-1.3c-1.3-1-2-2.3-2.2-3.8z" fill="#26262a"/><path d="M9.8 13.8h2l-.7 3.6H9.2z" fill="#26262a"/><path d="M22.4 8.6l.5 2.2 2 .4-2 .6-.5 2.1-.5-2.1-2-.6 2-.4z" fill="#ffd76a"/></svg>'],
  dart:['Shoot','<svg width="34" height="34" viewBox="0 0 24 24" style="display:block" aria-hidden="true"><path d="M2.6 17.4 13.8 8.2" stroke="#8a6a3e" stroke-width="3" stroke-linecap="round"/><path d="M13.8 8.2 19.6 4.6" stroke="#e8eef5" stroke-width="1.8" stroke-linecap="round"/><path d="M19.6 4.6l2.2-1.8-.4 2.8z" fill="#9fe86a"/><circle cx="8.6" cy="11.4" r="2" fill="#9fe86a" opacity=".85"/></svg>'],
+ wang:['THRUST','<svg width="34" height="34" viewBox="0 0 24 24" style="display:block" aria-hidden="true"><path d="M4 17c5-1 11-6 13-11l3-1-1 3C17 13 12 19 7 20z" fill="#ff8ab0" stroke="#c94f6d" stroke-width="1"/><circle cx="19" cy="5" r="2.6" fill="#ffb3c9" stroke="#c94f6d"/><path d="M3 21l3-3M7 21l2-2" stroke="#ffd76a" stroke-width="2" stroke-linecap="round"/></svg>'],
  magic:['Cast','<svg width="34" height="34" viewBox="0 0 24 24" style="display:block" aria-hidden="true"><path d="M4 20.6 14.6 9.8" stroke="#8a5a2a" stroke-width="2.6" stroke-linecap="round"/><circle cx="17.4" cy="6.6" r="3.6" fill="#c084fc"/><circle cx="16.2" cy="5.4" r="1.2" fill="#fff3c4"/><path d="M21.4 11.4l.4 1.7 1.6.4-1.6.4-.4 1.7-.4-1.7-1.6-.4 1.6-.4z" fill="#ffd76a"/><path d="M11 3.6l.3 1.3 1.3.3-1.3.3L11 6.8l-.3-1.3-1.3-.3 1.3-.3z" fill="#ffe9a8"/></svg>']
 };
 function syncAtkBtn(){
-  var c=wpnCls();if(syncAtkBtn._c===c)return;
+  var c=wangActive()?'wang':wpnCls();if(syncAtkBtn._c===c)return;
   var b=$('rpgSlash');if(!b)return;
   syncAtkBtn._c=c;
   var d=ATK_BTN[c]||ATK_BTN.sword;
@@ -35915,6 +36204,7 @@ function syncAtkBtn(){
 function syncBars(){
   if(!R)return;
   syncAtkBtn(); /* label/icon always match the equipped weapon */
+  syncHighChip();
   var godEl=$('rpgGod');
   if(godEl){
     var godTxt=(P&&P.godT>0)?'GOD '+Math.ceil(P.godT)+'s':'';
@@ -36011,6 +36301,14 @@ var ITEMS={
   omelette:{name:'Omelette',val:16,tab:'Food',heal:50},
   pie:{name:'Berry Pie',val:24,tab:'Food',heal:75},
   stew:{name:'Herb Stew',val:34,tab:'Food',heal:110},
+  boner_pill:{name:'Boner Pill',val:32,tab:'Drugs',drug:'boner'},
+  moonleaf:{name:'Moonleaf Joint',val:18,tab:'Drugs',drug:'moonleaf'},
+  ember_powder:{name:'White Ember Powder',val:64,tab:'Drugs',drug:'emberpowder'},
+  dreamcap:{name:'Dreamcap Shrooms',val:40,tab:'Drugs',drug:'dreamcap'},
+  black_poppy:{name:'Black Poppy Tar',val:50,tab:'Drugs',drug:'blackpoppy'},
+  crystal_shard:{name:'Crystal Shards',val:78,tab:'Drugs',drug:'crystal'},
+  heartbloom:{name:'Heartbloom Tabs',val:46,tab:'Drugs',drug:'heartbloom'},
+  void_salt:{name:'Void Salt',val:56,tab:'Drugs',drug:'voidsalt'},
   grenade:{name:'Frag Grenade',val:22,tab:'Quest'},
   cell:{name:'Power Cell',val:16,tab:'Materials'},
   circuit:{name:'Circuit Board',val:30,tab:'Materials'},
@@ -36028,6 +36326,843 @@ function bagTake(id,qty){
     R.bag[i].qty-=qty;if(R.bag[i].qty<=0)R.bag.splice(i,1);return true}
   return false;
 }
+/* ================= DRUGS, BONER PILLS & STREET LIFE (owner) =================
+   Boner Pills arm the wang as a thrusting melee weapon. Seven drugs,
+   each with its own onset / peak / comedown, stat profile, screen
+   effect, addiction build-up and withdrawal. Sold in the shops,
+   used from Bag > Drugs. The homeless beg and tell stories, addicts
+   crave / dose / can be helped clean, the wealthy brag, lend, invest
+   and buy party drugs at silly prices. All of them chat and obey
+   orders like every other NPC. */
+var DRUGS={
+ boner:{item:'boner_pill',name:'Boner Pill',short:'WANG ARMED',price:45,dur:90,onset:4,comedown:16,
+  rgb:'255,90,138',color:'#ff5a8a',addict:3,move:1.06,dmg:1.10,cd:.92,crit:.05,taken:1,regen:0,
+  desc:'Your wang becomes the weapon: Attack = hip-thrust, +55% damage, longer reach, huge knockback and stagger. Works over any equipped weapon, guns included.',
+  peak:'It stands. It points. It is, legally, a lance now.',
+  crash:'The wang retires. Sore hips, normal weapon, no regrets.'},
+ moonleaf:{item:'moonleaf',name:'Moonleaf Joint',short:'MOONLEAF',price:25,dur:75,onset:7,comedown:20,
+  rgb:'120,220,110',color:'#78dc6e',addict:4,move:.84,dmg:.92,cd:1.12,crit:.04,taken:.92,regen:.35,wobble:.16,
+  desc:'Weed, Emberfall style. Slow, giggly, hungry: -16% speed, gentle regen, food heals double (munchies), steering wobbles, everything is funny.',
+  peak:'The grass is breathing. You are breathing. It is all one big breath, man.',
+  crash:'Munchies fade. Mouth dry as the Ashen Expanse.'},
+ emberpowder:{item:'ember_powder',name:'White Ember Powder',short:'EMBER POWDER',price:90,dur:55,onset:2,comedown:22,
+  rgb:'240,244,255',color:'#eef2ff',addict:9,move:1.28,dmg:1.15,cd:.72,crit:.12,taken:1.08,regen:0,jitter:2.2,
+  desc:'Cocaine. Instant rush: +28% speed, attacks 28% faster, +12% crit, heart hammering, screen jittering — then a hard, grey crash.',
+  peak:'EVERYTHING IS POSSIBLE AND IT IS POSSIBLE RIGHT NOW.',
+  crash:'The crash. Colours leave. Jaw aches. More would fix it. That is the trap.'},
+ dreamcap:{item:'dreamcap',name:'Dreamcap Shrooms',short:'DREAMCAP',price:55,dur:110,onset:12,comedown:30,
+  rgb:'190,120,255',color:'#be78ff',addict:2,move:.95,dmg:1.10,cd:1.0,crit:.10,taken:.95,regen:.2,wobble:.30,
+  desc:'Psychedelic mushrooms. Slow onset, long trip: rainbow edges, breathing ground, steering drifts, +10% damage and crit, deep thoughts about pawns.',
+  peak:'The board is a garden. The Queen is a flower. You are also a flower.',
+  crash:'The colours fold away. You keep the thought about the pawns.'},
+ blackpoppy:{item:'black_poppy',name:'Black Poppy Tar',short:'BLACK POPPY',price:70,dur:100,onset:9,comedown:34,
+  rgb:'90,70,140',color:'#7a5aa8',addict:11,move:.78,dmg:.86,cd:1.22,crit:-.02,taken:.55,regen:.55,wobble:.10,
+  desc:'Opium. Warm numb blanket: take 45% less damage and regen steadily, but -22% speed, slow swings, heavy eyelids, drowsy vignette.',
+  peak:'Nothing hurts. Nothing has ever hurt. The road is a bed.',
+  crash:'The blanket lifts. Every old ache clocks back in, with interest.'},
+ crystal:{item:'crystal_shard',name:'Crystal Shards',short:'CRYSTAL',price:110,dur:85,onset:3,comedown:38,
+  rgb:'125,249,255',color:'#7df9ff',addict:13,move:1.38,dmg:1.22,cd:.60,crit:.08,taken:1.15,regen:-.28,jitter:3.4,
+  desc:'Meth. Terrifying overdrive: +38% speed, attacks 40% faster, +22% damage — but your body burns HP, tunnel vision closes in, hands shake.',
+  peak:'TEETH. SPEED. PLANS. You could rebuild the castle tonight. With your hands.',
+  crash:'Three days of tired in one minute. The shadows keep moving after you stop.'},
+ heartbloom:{item:'heartbloom',name:'Heartbloom Tabs',short:'HEARTBLOOM',price:65,dur:80,onset:10,comedown:28,
+  rgb:'255,120,190',color:'#ff78be',addict:5,move:1.12,dmg:1.05,cd:.9,crit:.06,taken:.9,regen:.45,
+  desc:'Ecstasy. Love and light: +12% speed, strong regen, pink hearts in the air, everyone is beautiful — followed by a flat, grey comedown.',
+  peak:'You love the wolves. You love the Queen. You would hug a rook.',
+  crash:'The love drains out. Tuesday-coloured everything.'},
+ voidsalt:{item:'void_salt',name:'Void Salt',short:'VOID SALT',price:80,dur:65,onset:4,comedown:24,
+  rgb:'110,140,190',color:'#6e8cbe',addict:7,move:.72,dmg:.95,cd:1.15,crit:.03,taken:.68,regen:.15,wobble:.42,
+  desc:'Ketamine. Dissociation: body far away, steering lags and drifts hard, -28% speed, but pain barely reaches you (-32% damage taken).',
+  peak:'You are watching yourself from the castle wall. He seems nice.',
+  crash:'You re-enter your body. It has been making decisions without you.'}
+};
+var DRUG_IDS=Object.keys(DRUGS);
+function ensureDrugs(){
+  if(!R)return null;
+  if(!R.drugState||typeof R.drugState!=='object')
+    R.drugState={active:{},addiction:{},uses:{},withdrawal:{},debt:0,invest:0};
+  var d=R.drugState;
+  ['active','addiction','uses','withdrawal'].forEach(function(k){
+    if(!d[k]||typeof d[k]!=='object')d[k]={};});
+  if(d.debt===undefined)d.debt=0;
+  if(d.invest===undefined)d.invest=0;
+  return d;
+}
+function drugStock(ids){
+  return ids.map(function(id){var d=DRUGS[id];
+    return{kind:'item',id:d.item,name:d.name,price:d.price,desc:d.desc};});
+}
+function drugPhase(id){
+  var d=ensureDrugs();if(!d)return null;
+  var a=d.active[id];if(!a)return null;
+  var def=DRUGS[id];
+  if(a.t<def.onset)return'onset';
+  if(a.t>a.dur-def.comedown)return'comedown';
+  return'peak';
+}
+function drugIntensity(id){
+  var d=ensureDrugs();if(!d)return 0;
+  var a=d.active[id];if(!a)return 0;
+  var def=DRUGS[id],k;
+  if(a.t<def.onset)k=.25+.75*(a.t/def.onset);
+  else if(a.t>a.dur-def.comedown)
+    k=Math.max(.12,1-(a.t-(a.dur-def.comedown))/def.comedown*.88);
+  else k=1;
+  return k;
+}
+function drugActive(id){return drugIntensity(id)>.2}
+function wangActive(){return drugIntensity('boner')>.25}
+function drugMods(){
+  var base={move:1,dmg:1,cd:1,crit:0,taken:1,regen:0,wobble:0,jitter:0};
+  if(!R||typeof DRUGS==='undefined')return base;
+  if(drugMods._c&&drugMods._t===time)return drugMods._c;
+  var d=ensureDrugs(),m={move:1,dmg:1,cd:1,crit:0,taken:1,regen:0,wobble:0,jitter:0};
+  DRUG_IDS.forEach(function(id){
+    var k=drugIntensity(id);if(k<=0)return;
+    var def=DRUGS[id];
+    m.move*=1+(def.move-1)*k;m.dmg*=1+(def.dmg-1)*k;
+    m.cd*=1+(def.cd-1)*k;m.taken*=1+(def.taken-1)*k;
+    m.crit+=def.crit*k;m.regen+=def.regen*k;
+    m.wobble=Math.max(m.wobble,(def.wobble||0)*k);
+    m.jitter=Math.max(m.jitter,(def.jitter||0)*k);
+  });
+  if(d.buff&&d.buff.t>0){m.dmg*=d.buff.dmg;m.move*=d.buff.move;
+    m.crit+=d.buff.crit;m.regen+=d.buff.regen;}
+  var withdrawing=false;
+  for(var wid in d.withdrawal)if(d.withdrawal[wid]>0)withdrawing=true;
+  if(withdrawing){m.move*=.87;m.dmg*=.84;m.cd*=1.2;m.regen-=.2;
+    m.jitter=Math.max(m.jitter,1.7);m.wobble=Math.max(m.wobble,.12);}
+  drugMods._c=m;drugMods._t=time;
+  return m;
+}
+function useDrug(id){
+  var def=DRUGS[id];if(!def||!R)return false;
+  var d=ensureDrugs();
+  if(bagQty(def.item)<=0){toast('No <b>'+def.name+'</b> left — Potions and Goods shops stock them','bad');return false}
+  bagTake(def.item,1);
+  var add=d.addiction[id]||0;
+  var tol=1-Math.min(.35,add/260); /* tolerance: hooked = shorter, weaker */
+  var already=!!d.active[id];
+  var activeN=Object.keys(d.active).length;
+  d.active[id]={t:0,dur:Math.round(def.dur*tol),peakSaid:false,crashSaid:false,lineT:6+Math.random()*8};
+  d.uses[id]=(d.uses[id]||0)+1;
+  d.addiction[id]=clamp(add+def.addict*(1-add/140),0,100);
+  delete d.withdrawal[id];
+  drugMods._t=-999;
+  burst(R.px,R.py-40,30,[def.color,'#ffffff',def.color],220,.8,4,-70);
+  floater(R.px,R.py-92,id==='boner'?'THE WANG AWAKENS':def.short+'…',def.color,true);
+  tone({f0:id==='boner'?220:340,f1:id==='boner'?660:720,dur:.4,vol:.14,type:'triangle'});
+  buzz(24);
+  if(already){R.hp=Math.max(1,R.hp-12);shake=Math.max(shake,5);
+    toast('<b>Double dose!</b> '+def.name+' on top of itself — heart slamming, -12 HP. Careful.','bad');}
+  else if(activeN>=3){R.hp=Math.max(1,R.hp-8);shake=Math.max(shake,4);
+    toast('<b>Mixing everything.</b> '+def.name+' joins '+(activeN)+' other highs — body protesting, -8 HP.','bad');}
+  else if(id==='boner')
+    toast('<b>Boner Pill taken.</b> In a few seconds your <b>wang is the weapon</b> — Attack hip-thrusts for +55% damage and huge knockback, whatever you are holding.','epic');
+  else toast('<b>'+def.name+'</b> — onset now, peak soon. '+def.desc,'rare');
+  if(d.addiction[id]>=55&&!already)
+    setTimeout(function(){toast('Hooked on <b>'+def.name+'</b> ('+Math.round(d.addiction[id])+'% addiction) — stopping will hurt. Food, time and Anselm help.','bad')},2600);
+  syncHud();saveGame(true);
+  return true;
+}
+var DRUG_LINES={
+ moonleaf:['hehe. hehehe.','the clouds are doing a thing','snacks. SNACKS.','what if the board is just… a table'],
+ emberpowder:['GO GO GO','I can hear my own heartbeat in surround','MORE. no. yes. MORE','the Queen fears me specifically'],
+ dreamcap:['the grass has faces and they are kind','time is a puddle','I am the pawn AND the hand','colours have flavours now'],
+ blackpoppy:['so warm…','five more minutes, forever','the pain went on holiday','mmm. blanket world'],
+ crystal:['I have a PLAN and it has SUBPLANS','sleep is a rumour','my teeth are buzzing','faster. FASTER'],
+ heartbloom:['I love this road','everyone here is beautiful','hug a stranger? hug a stranger','the music is inside my ribs'],
+ voidsalt:['where is my body. oh. there','the floor is far and polite','I am a camera now','echo… echo…'],
+ boner:['stand back. he is armed','the trousers have spoken','a lance. a LANCE','mind the swing radius']};
+function drugTick(dt){
+  if(!R)return;
+  var d=ensureDrugs();
+  if(d.buff){d.buff.t-=dt;
+    if(d.buff.t<=0){toast('<b>'+d.buff.name+'</b> fades. The road is just the road again.');
+      d.buff=null;drugMods._t=-999;syncHud();saveGame(true);}}
+  if(P.wangT>0)P.wangT-=dt;
+  var changed=false;
+  DRUG_IDS.forEach(function(id){
+    var a=d.active[id],def=DRUGS[id];
+    if(a){
+      a.t+=dt;changed=true;
+      var k=drugIntensity(id),ph=drugPhase(id);
+      if(ph==='peak'&&!a.peakSaid){a.peakSaid=true;
+        floater(R.px,R.py-96,def.short+' — PEAK',def.color,true);
+        toast('<b>'+def.name+' peak.</b> '+def.peak,'rare');}
+      if(ph==='comedown'&&!a.crashSaid){a.crashSaid=true;
+        floater(R.px,R.py-96,def.short+' — comedown',def.color);}
+      if(def.regen&&P.dead<=0)
+        R.hp=clamp(R.hp+def.regen*k*dt,def.regen<0?1:0,maxHp());
+      a.lineT-=dt;
+      if(a.lineT<=0){a.lineT=9+Math.random()*10;
+        var lines=DRUG_LINES[id];
+        floater(R.px,R.py-88,lines[(Math.random()*lines.length)|0],def.color);}
+      if(Math.random()<dt*7)
+        burst(R.px+(Math.random()-.5)*36,R.py-46-Math.random()*26,1,
+          [def.color],36,.8,3,-46);
+      if(a.t>=a.dur){
+        delete d.active[id];drugMods._t=-999;
+        toast('<b>'+def.name+' wears off.</b> '+def.crash,'bad');
+        floater(R.px,R.py-92,def.short+' — done','#c9c9c9',true);
+        var add=d.addiction[id]||0;
+        if(add>=20){d.withdrawal[id]=Math.round(24+add*.65);
+          setTimeout(function(){toast('<b>Withdrawal — '+def.name+'.</b> Shakes, cravings, everything slower. Ride it out, eat, or dose again and dig deeper.','bad')},1800);}
+        syncHud();saveGame(true);
+      }
+    }else if((d.addiction[id]||0)>0){
+      d.addiction[id]=Math.max(0,d.addiction[id]-dt*.006);
+    }
+    if(d.withdrawal[id]>0){
+      d.withdrawal[id]-=dt;changed=true;
+      if(Math.random()<dt*.14)
+        floater(R.px,R.py-88,'craving '+def.name+'…','#ff9a8a');
+      if(d.withdrawal[id]<=0){delete d.withdrawal[id];drugMods._t=-999;
+        d.addiction[id]=Math.max(0,(d.addiction[id]||0)-16);
+        toast('<b>Withdrawal beaten — '+def.name+'.</b> Clearer head, steadier hands. Addiction eases.','rare');
+        syncHud();saveGame(true);}
+    }
+  });
+  if(changed)drugMods._t=-999;
+}
+function syncHighChip(){
+  var el=$('rpgHigh');if(!el||!R)return;
+  var d=ensureDrugs(),parts=[];
+  DRUG_IDS.forEach(function(id){
+    var a=d.active[id];if(!a)return;
+    var left=Math.max(0,Math.ceil(a.dur-a.t));
+    parts.push(DRUGS[id].short+' '+left+'s · '+drugPhase(id));
+  });
+  for(var wid in d.withdrawal)
+    if(d.withdrawal[wid]>0)parts.push('WITHDRAWAL '+DRUGS[wid].short+' '+Math.ceil(d.withdrawal[wid])+'s');
+  if(d.buff&&d.buff.t>0)parts.push('🌹 '+d.buff.name+' '+Math.ceil(d.buff.t)+'s');
+  var txt=parts.join('  ·  ');
+  if(syncHighChip._t!==txt){syncHighChip._t=txt;
+    el.style.display=txt?'block':'none';el.textContent=txt;}
+}
+function drawDrugFx(){
+  if(!R||typeof DRUGS==='undefined')return;
+  var d=ensureDrugs();
+  DRUG_IDS.forEach(function(id){
+    var k=drugIntensity(id);if(k<=0)return;
+    var def=DRUGS[id],pulse=.85+Math.sin(time*2.4)*.15;
+    var g=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.32,VW/2,VH/2,Math.max(VW,VH)*.72);
+    var dark=(id==='crystal'||id==='blackpoppy'||id==='voidsalt');
+    g.addColorStop(0,'rgba('+def.rgb+',0)');
+    g.addColorStop(1,dark?'rgba(4,4,14,'+(.52*k*pulse)+')'
+                         :'rgba('+def.rgb+','+(.30*k*pulse)+')');
+    ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);
+    if(!dark){ctx.fillStyle='rgba('+def.rgb+','+(.07*k)+')';ctx.fillRect(0,0,VW,VH);}
+    if(id==='dreamcap'){ /* rainbow breathing edges */
+      for(var i=0;i<5;i++){
+        ctx.strokeStyle='hsla('+(((time*36+i*72)%360))+',90%,65%,'+(.20*k)+')';
+        ctx.lineWidth=10+i*7;
+        ctx.strokeRect(i*13,i*13,VW-i*26,VH-i*26);}
+    }
+    if(id==='heartbloom'){ /* floating hearts */
+      ctx.fillStyle='rgba(255,120,190,'+(.55*k)+')';
+      for(var hi=0;hi<14;hi++){
+        var hx=(hash2i(hi,7)*VW+Math.sin(time+hi)*16)%VW;
+        var hy=VH-((time*34+hi*97)%(VH+60));
+        var hs=4+hash2i(hi,13)*5;
+        ctx.beginPath();ctx.moveTo(hx,hy+hs);
+        ctx.bezierCurveTo(hx-hs*1.4,hy-hs*.4,hx-hs*.5,hy-hs*1.4,hx,hy-hs*.4);
+        ctx.bezierCurveTo(hx+hs*.5,hy-hs*1.4,hx+hs*1.4,hy-hs*.4,hx,hy+hs);
+        ctx.fill();}
+    }
+    if(id==='voidsalt'){ /* double-vision ring */
+      ctx.strokeStyle='rgba(160,190,230,'+(.35*k)+')';ctx.lineWidth=2;
+      ctx.beginPath();ctx.ellipse(VW/2+Math.sin(time*1.3)*14,VH/2,
+        Math.min(VW,VH)*.36,Math.min(VW,VH)*.36,0,0,6.29);ctx.stroke();
+    }
+    if(id==='emberpowder'&&Math.sin(time*17)>.92){
+      ctx.fillStyle='rgba(255,255,255,'+(.10*k)+')';ctx.fillRect(0,0,VW,VH);}
+  });
+  var wd=false;for(var wid in d.withdrawal)if(d.withdrawal[wid]>0)wd=true;
+  if(wd){var wg=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.3,VW/2,VH/2,Math.max(VW,VH)*.7);
+    wg.addColorStop(0,'rgba(60,20,20,0)');
+    wg.addColorStop(1,'rgba(40,10,10,'+(.34+Math.sin(time*3)*.07)+')');
+    ctx.fillStyle=wg;ctx.fillRect(0,0,VW,VH);}
+}
+/* ---- street-life NPCs: homeless, addicts, wealthy ---- */
+function handsomePersona(n){
+  if(typeof PERSONA==='undefined')return;
+  PERSONA[n.id]={w:1,g:2,tick:'smiles like he practised in a mirror — he did',
+    greet:['Well met, {name}. Careful — stand that close and the town will talk. Let them.',
+           n.name+', at your service. And I do mean that in every sense the guards allow.'],
+    rumour:['Half the town is in love with someone at the Rose. The other half is lying about it.'],
+    danger:'Stay behind me if it gets ugly, {name}. Or beside me — you look like you can handle yourself.',
+    work:(n.role||'A man about town')+'. Chat, flirt, or give me orders — follow, fight, guard, gather. I obey beautifully.',
+    place:(n.place||'Emberfall')+'. Best view in town, present company included.',
+    weather:'Fine day. Finer company.',
+    lore:'They say Emberfall women outnumber the men five to one. We few have to be worth it.'};
+  if(typeof NPC_AI!=='undefined')NPC_AI[n.id]={warm:2,gruff:0,humor:2,formal:1,
+    flirt:'teasing',age:'adult',job:(n.role||'handsome local').toLowerCase(),
+    likes:{kindness:2,gold:1},dislikes:{rudeness:-2},
+    interests:['good company','heroines and heroes','dancing'],
+    fav:'a compliment delivered with eye contact',fear:'being boring',
+    dream:'someone worth retiring the smile for',
+    jokes:['I asked the mirror who was fairest. It asked for my autograph.'],
+    boundary:['Easy, {name} — buy me a drink first. Company at the Rose is 15 gold, and I am worth every coin.',
+              'Flattery will get you everywhere except past my manners. Keep talking, though.']};
+  if(n.socialClass)socialPersona(n);
+}
+function socialPersona(n){
+  if(typeof PERSONA==='undefined'||!n||!n.id)return;
+  var place=n.place||'Emberfall town',drugName=n.drug?DRUGS[n.drug].name:'the stuff';
+  if(n.socialClass==='homeless'){
+    PERSONA[n.id]={w:0,g:1,tick:'keeps one hand on a bundle of everything they own',
+      greet:['Spare a coin, {name}? Or a meal. Either one is a roof for an hour.',
+             'Mind my corner, friend — it is not much, but it is mine. '+n.name+', since you are standing there.'],
+      rumour:['I see everything from down here. The rich buy heartbloom, the addicts beg crystal, and the guards look at the sky.'],
+      danger:'Cold is the monster here, {name}. Wolves are honest by comparison.',
+      work:'I survive. That is the whole job and it is full-time. Coin, food, or kind words — all spend.',
+      place:place+'. My address is whichever wall stops the wind.',
+      weather:'Rain means the church steps. Snow means praying the chapel door is open.',
+      lore:'I had a house once. The board broke, the rent did not. Do the maths.'};
+    if(typeof NPC_AI!=='undefined')NPC_AI[n.id]={warm:1,gruff:1,humor:2,formal:0,flirt:'dry',
+      age:'adult',job:'homeless survivor',likes:{kindness:2,food:2},dislikes:{rich:-1,cold:-2},
+      interests:['a warm meal','street news'],fav:'a dry night',fear:'winter',
+      dream:'a door that locks from the inside',
+      jokes:['My landlord is the weather. He never fixes anything.'],
+      boundary:['Easy, {name}. I have nothing worth that kind of trouble.']};
+  }else if(n.socialClass==='addict'){
+    PERSONA[n.id]={w:0,g:1,tick:'scratches, glances at the alley, scratches again',
+      greet:['You holding, {name}? '+drugName+'. I can pay. I can almost pay. Please.',
+             n.name+'. Do not look at me like that. Everyone looks at me like that. Got any '+drugName+'?'],
+      rumour:['Potions shop sells everything now. Everything. Mira pretends it is medicine and I pretend to believe her.'],
+      danger:'The crash, {name}. The crash is the danger. Everything else is weather.',
+      work:'I used to work. Now I maintain. There is a difference and I feel it every morning.',
+      place:place+', the alley side. The wall here knows my name.',
+      weather:'Weather is just what the sky is doing while I wait to feel normal.',
+      lore:'First time was a party. Second time was a choice. After that it was rent I pay my own brain.'};
+    if(typeof NPC_AI!=='undefined')NPC_AI[n.id]={warm:0,gruff:1,humor:1,formal:0,flirt:'dry',
+      age:'adult',job:'addict, maintaining',likes:{},dislikes:{judgement:-2},
+      interests:[drugName,'not crashing'],fav:'the first ten minutes',fear:'withdrawal',
+      dream:'waking up not needing anything',
+      jokes:['I am not addicted, I am in a committed relationship.'],
+      boundary:['Not now, {name}. I can barely feel my own face.']};
+  }else if(n.socialClass==='madam'||n.socialClass==='sexworker'){
+    var madam=n.socialClass==='madam';
+    PERSONA[n.id]={w:1,g:2,tick:madam?'counts the house takings while she talks':'fans herself and sizes you up kindly',
+      greet:madam?['Welcome to the Rose, {name}. Adults, agreements and discretion — company 15, massage 35, a private evening 80.',
+                   'Madam of this house, darling. My girls are looked after, my clients behave, and the guards are paid. What is your pleasure?']:
+                  ['Well hello, hero. Company, a massage, or the whole evening? Prices are honest and so am I.',
+                   n.name+', of the Rose. You look like a man carrying the kingdom in his shoulders. I can fix that.'],
+      rumour:['The rich pay double and tip in secrets. The addicts in the alley pay in promises. We take gold.'],
+      danger:'Rude clients meet the door, {name}. Rough ones meet the guards. House rules keep everyone safe.',
+      work:madam?'I run the Rose — rooms, girls, prices, fines when the guards raid. Ask me prices, or trade: I stock boner pills and heartbloom.':
+                 'I work at the Rose. Company, massage, private evenings — agreed, adult, discreet. Some of us have bad habits; the house looks after its own.',
+      place:place+'. Red lanterns, warm rooms, no names asked.',
+      weather:'Rain is good for business, darling. Lonely weather.',
+      lore:'Every town has a Rose, whatever it calls itself. Ours has better curtains.'};
+    if(typeof NPC_AI!=='undefined')NPC_AI[n.id]={warm:2,gruff:0,humor:2,formal:madam?1:0,
+      flirt:'playful',age:'adult',job:madam?'madam of the Rose':'sex worker at the Rose',
+      likes:{gold:1,kindness:2},dislikes:{rudeness:-2},interests:['good tippers','quiet nights'],
+      fav:'a client who listens',fear:'a raid on a slow night',dream:'owning the house outright',
+      jokes:['The third stair complains louder than the guards.'],
+      boundary:['House rules, {name}: agreed, paid, and kind — or the door.']};
+  }else if(n.socialClass==='rich'){
+    PERSONA[n.id]={w:0,g:2,tick:'counts coins that are not there, out of habit',
+      greet:['Ah, the hero. '+n.name+'. Everything you see on this street pays me rent, including, indirectly, you.',
+             'Darling. Do try not to bleed on the cobbles — I had them polished.'],
+      rumour:['Heartbloom at parties, ember powder at board meetings, boner pills everywhere. Wealth is just chemistry with better tailoring.'],
+      danger:'Danger is for people without walls, {name}. I have several. Some have people on them.',
+      work:'I own, I lend, I invest. Ask me for a loan, or put 100 gold in and I will make it sing.',
+      place:place+'. The good end. Obviously.',
+      weather:'I have people for weather.',
+      lore:'The board broke and I bought the pieces. That is the whole family history.'};
+    if(typeof NPC_AI!=='undefined')NPC_AI[n.id]={warm:0,gruff:0,humor:2,formal:2,flirt:'formal',
+      age:'adult',job:'wealthy owner of things',likes:{gold:2,status:1},dislikes:{begging:-1},
+      interests:['rent','rare vintages','being envied'],fav:'a rising market',fear:'being ordinary',
+      dream:'owning the castle and charging the King rent',
+      jokes:['Money cannot buy happiness. It rents a very convincing substitute.'],
+      boundary:['Charming. My accountant handles all my entanglements, {name}.']};
+  }
+}
+function addSocialTrio(cx,cy,idBase,place,k,ctx,chunk){
+  var cyber=k>.62;
+  var defs=[
+   {suf:'homeless',socialClass:'homeless',dx:-300,dy:190,
+    role:'Homeless · sleeps rough in '+place,cloth:'#4c4438',cloth2:'#33291a',wealth:2},
+   {suf:'addict',socialClass:'addict',dx:310,dy:200,
+    drug:cyber?'crystal':k>.34?'emberpowder':(hash2i(cx,cy)>.5?'blackpoppy':'moonleaf'),
+    role:'Drug addict · alley side of '+place,cloth:'#3a3f4a',cloth2:'#26262a',wealth:6},
+   {suf:'rich',socialClass:'rich',dx:40,dy:-300,
+    role:'Wealthy · owns a slice of '+place,cloth:'#7a1f2b',cloth2:'#c9a227',wealth:8000}];
+  defs.forEach(function(df,i){
+    var id=idBase+'-'+df.suf;
+    if(NPCS.some(function(n){return n.id===id}))return;
+    var sex=hash2i(cx+i*17,cy)>.45?'f':'m';
+    var seed=hash2i(cx,cy)*1000+i*31;
+    var nm=sex==='f'?eraPick(ERA_FEMALE,seed+3):eraPick(ERA_MALE,seed+5);
+    if(df.socialClass==='rich')nm=(sex==='f'?'Lady ':'Lord ')+nm+' '+
+      ['Goldmane','Vault','Coinsworth','Gilded','Richmond'][(seed|0)%5];
+    var outfit=df.socialClass==='rich'?(sex==='f'?'noble':'knight'):
+      df.socialClass==='addict'?(sex==='f'?'sundress':'hippieM'):
+      (sex==='f'?'blouseDress':'townM');
+    var npc={id:id,x:cx+df.dx,y:cy+df.dy,homeX:cx+df.dx,homeY:cy+df.dy,
+      name:nm,role:df.role,shop:null,sex:sex,outfit:outfit,
+      socialClass:df.socialClass,drug:df.drug||null,wealth:df.wealth,
+      territory:idBase+'-streets',place:place,
+      skin:eraPick(ERA_SKINS,seed+7),hair:eraPick(ERA_HAIRS,seed+11),
+      cloth:df.cloth,cloth2:df.cloth2,
+      body:df.socialClass==='addict'?.82:df.socialClass==='rich'?1.15:.95,
+      ph:hash2i(i,cx)*6.28,ch:chunk||null};
+    NPCS.push(npc);socialPersona(npc);
+  });
+  /* the Rose: brothel tent + stall, madam, workers, rich client */
+  var madamName='Madam '+eraPick(['Rose','Faye','Lace','Ruby','Pearl','Velvet'],cx*.37+cy*.11);
+  var roseShop=idBase+'-roseShop';
+  if(typeof SHOPS!=='undefined'&&!SHOPS[roseShop])
+    SHOPS[roseShop]={owner:idBase+'-madam',castle:1,
+      stock:[{kind:'potion',name:'Healing Potion',price:20},
+        {kind:'item',id:'meal',name:'Field Meal',price:14}]
+        .concat(drugStock(['boner','heartbloom','moonleaf'])
+          .map(function(it){it.price=Math.round(it.price*1.3);return it})),
+      buys:['pelt','timber','herb','flower','honey','meal']};
+  var roseTent=addProp('roseTent',cx,cy+445,{hp:999,r:52,id:idBase+'-roseTent'});
+  roseTent.placeName='The Rose — '+place;roseTent.staff=[madamName,
+    eraPick(['Scarlet','Velvet','Ruby','Pearl','Cherry','Lola'],cx*.37+cy*.11),
+    eraPick(['Amber','Jade','Opal','Silk','Honey','Clover'],cx*.37+cy*.11)];
+  var roseStall=addProp('stall',cx-150,cy+500,{hp:999,r:34,id:idBase+'-roseStall'});
+  roseStall.shopId=roseShop;roseStall.sign='ROSE';roseStall.col='#7a1f3a';
+  if(chunk){roseStall.ch=chunk;roseTent.ch=chunk;}
+  lights.push({x:cx-90,y:cy+400,r:250,c:'255,90,120',flick:1.1});
+  lights.push({x:cx+90,y:cy+400,r:250,c:'255,90,120',flick:1.1});
+  socialNpc({id:idBase+'-madam',name:madamName,role:'Madam · The Rose, '+place,
+    socialClass:'madam',x:cx-70,y:cy+520,homeX:cx-70,homeY:cy+520,shop:roseShop,
+    sex:'f',outfit:'noble',cloth:'#7a1f3a',cloth2:'#4a1024',hair:'#2a1a12',
+    skin:'#c08e64',body:1.1,priceMul:1.2,place:'the Rose, '+place,ch:chunk||null});
+  socialNpc({id:idBase+'-worker1',name:roseTent.staff[1],role:'Sex worker · The Rose, '+place,
+    socialClass:'sexworker',x:cx+40,y:cy+525,homeX:cx+40,homeY:cy+525,shop:null,
+    sex:'f',outfit:'sundress',cloth:'#a92a4e',cloth2:'#5e1830',hair:'#3a2114',
+    skin:'#d9a877',body:1,drug:cyber?'heartbloom':'moonleaf',priceMul:1,
+    place:'the Rose porch, '+place});
+  socialNpc({id:idBase+'-worker2',name:roseTent.staff[2],role:'Sex worker · The Rose, '+place,
+    socialClass:'sexworker',x:cx+130,y:cy+520,homeX:cx+130,homeY:cy+520,shop:null,
+    sex:'f',outfit:'sundress',cloth:'#8a2a5e',cloth2:'#47142f',hair:'#1f1410',
+    skin:'#ad7d58',body:.98,drug:null,priceMul:1.15,place:'the Rose porch, '+place});
+  socialNpc({id:idBase+'-client',name:'Sir '+eraPick(['Reginald','Percival','Aldous','Barnaby'],cx*.37+cy*.11),
+    role:'Rich client · discreet',socialClass:'rich',x:cx+210,y:cy+500,
+    homeX:cx+210,homeY:cy+500,shop:null,sex:'m',outfit:'noble',
+    cloth:'#3a3a5e',cloth2:'#1f1f33',hair:'#5a5a5a',skin:'#d9a877',body:1.12,
+    wealth:8000,place:'outside the Rose, '+place});
+  /* handsome local man — flirt/chat/order depth, ratio stays ~5:1 women */
+  var handName=eraPick(['Rowan','Dario','Felix','Marco','Cassian','Lucian','Emrys','Silas'],cx*.19+cy*.23);
+  var hand={id:idBase+'-handsome',name:handName,handsome:1,sex:'m',
+    x:cx-210,y:cy+120,homeX:cx-210,homeY:cy+120,shop:null,
+    role:'Handsome local · '+place,outfit:cyber?'soldier':'townM',
+    territory:idBase+'-streets',place:place,
+    skin:eraPick(ERA_SKINS,cx*.31),hair:eraPick(ERA_HAIRS,cy*.17),
+    cloth:'#5e2a3a',cloth2:'#c9a227',body:1.12,ph:hash2i(cx,cy)*6.28,ch:chunk||null};
+  if(!NPCS.some(function(m){return m.id===hand.id})){NPCS.push(hand);handsomePersona(hand);}
+  socialNpc({id:idBase+'-workerM',name:eraPick(['Marco','Dante','Rafael','Enzo'],cx*.41),
+    role:'Sex worker · The Rose, '+place,socialClass:'sexworker',
+    x:cx-150,y:cy+565,homeX:cx-150,homeY:cy+565,shop:null,sex:'m',outfit:'townM',
+    cloth:'#5e1830',cloth2:'#2a0f1c',hair:'#241611',skin:'#c08e64',body:1.12,
+    drug:null,priceMul:1,place:'the Rose porch, '+place});
+}
+var SOCIAL_LINES={
+ homeless:['Spare a coin?','Any food going spare?','Cold one coming. I can smell it.',
+   'I had a door once. Lovely door.','Church steps tonight, if Nan has not claimed them.'],
+ addict:['You holding?','Just need to get level. Just level.','The alley knows. The alley always knows.',
+   'Not crashing. Not today.','Mira sells it like medicine. Medicine!'],
+ sexworker:['Company, hero?','Massage? You look knotted.','Red lanterns, warm rooms.',
+   'Evening, darling. Prices are honest.','Mind the third stair.'],
+ madam:['Girls, smile — hero in the street.','Licensed and taxed, officer.','No names, no trouble.'],
+ rich:['Rent day. My favourite day.','Polish those cobbles, someone.',
+   'I bought a vineyard this morning. For the view.','Poor people are so… outdoors.',
+   'Heartbloom Friday, darling. You are not invited.']};
+function socialTick(dt){
+  if(!R||dungeon)return;
+  for(var i=0;i<NPCS.length;i++){
+    var n=NPCS[i];
+    if(!n.socialClass)continue;
+    var near=dist2(n.x,n.y,R.px,R.py)<640*640;
+    if(n._highT>0)n._highT-=dt;
+    if(!near)continue;
+    var ordered=R.npcOrders&&R.npcOrders[n.id]&&
+      (R.npcOrders[n.id].mode==='follow'||R.npcOrders[n.id].mode==='fight');
+    if(n.socialClass==='homeless'&&!ordered)
+      n._pose=(n._wait>1.4&&!n.moving)?'sit':null;
+    if((n.socialClass==='sexworker'||n.socialClass==='madam')&&n.drug&&!(n._highT>0)&&
+       Math.random()<dt*.03){
+      n._highT=16+Math.random()*20;
+      burst(n.x,n.y-52,8,[DRUGS[n.drug].color,'#ff8ab0'],70,.9,3,-40);
+      floater(n.x,n.y-92,'*a little '+DRUGS[n.drug].short.toLowerCase()+'*','#ff8ab0');
+    }
+    if(n.socialClass==='addict'&&!n._cleanDone){
+      if(!(n._highT>0)&&Math.random()<dt*.05){
+        n._highT=16+Math.random()*22;
+        burst(n.x,n.y-52,10,[DRUGS[n.drug||'moonleaf'].color,'#d8d2c2'],70,.9,3,-40);
+        floater(n.x,n.y-92,'*doses*','#c9b8e8');
+      }
+    }
+    if(n.socialClass==='rich'&&Math.random()<dt*.5)
+      burst(n.x+(Math.random()-.5)*30,n.y-40-Math.random()*30,1,['#ffd76a'],26,.7,2.6,-30);
+    n._socT=(n._socT||4+Math.random()*8)-dt;
+    if(n._socT>0||ordered)continue;
+    n._socT=11+Math.random()*14;
+    var lines=SOCIAL_LINES[n.socialClass];
+    var line=lines[(Math.random()*lines.length)|0];
+    if(n.socialClass==='addict'&&n._cleanDone)line='Clean today. Clean tomorrow too, watch me.';
+    else if(n.socialClass==='addict'&&!(n._highT>0))
+      line='Please — any '+DRUGS[n.drug||'moonleaf'].name+'? I am climbing the walls.';
+    floater(n.x,n.y-92,line,
+      n.socialClass==='rich'?'#ffd76a':n.socialClass==='addict'?'#c9b8e8':'#d8cbb0');
+    if(n.socialClass==='rich'&&R.gold<20&&dist2(n.x,n.y,R.px,R.py)<150*150&&
+       Math.random()<.4){
+      R.gold+=5;sfx.coin();
+      floater(R.px,R.py-84,'+5 gold — tossed, not given','#ffd76a',true);
+      syncHud();saveGame(true);
+    }
+  }
+}
+function drawSocialExtras(n,x,y,s){
+  if(n.socialClass==='homeless'){
+    /* bedroll + bundle + begging cup at their feet */
+    ctx.fillStyle='#5d5348';
+    ctx.beginPath();ctx.ellipse(x-24*s,y+7*s,22*s,6*s,.15,0,6.29);ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=1.4*s;
+    ctx.beginPath();ctx.ellipse(x-24*s,y+7*s,22*s,6*s,.15,0,6.29);ctx.stroke();
+    ctx.fillStyle='#6a5a34';
+    ctx.beginPath();ctx.ellipse(x+20*s,y+4*s,9*s,11*s,0,0,6.29);ctx.fill();
+    ctx.strokeStyle='#4c3a24';ctx.beginPath();
+    ctx.moveTo(x+13*s,y-4*s);ctx.lineTo(x+27*s,y+10*s);ctx.stroke();
+    ctx.fillStyle='#8f9291';ctx.fillRect(x+8*s,y-2*s,7*s,5*s); /* cup */
+    ctx.fillStyle='#ffd76a';ctx.fillRect(x+9.6*s,y-2.8*s,3.6*s,1.6*s);
+    ctx.fillStyle='rgba(90,70,48,.9)'; /* patches */
+    ctx.fillRect(x-9*s,y-30*s,6*s,7*s);ctx.fillRect(x+4*s,y-18*s,5*s,6*s);
+  }else if(n.socialClass==='addict'){
+    if(n._highT>0){ /* high aura + smoke wisps */
+      var dc=DRUGS[n.drug||'moonleaf'].color;
+      ctx.globalAlpha=.30+Math.sin(time*3+(n.ph||0))*.12;
+      ctx.fillStyle=dc;
+      ctx.beginPath();ctx.ellipse(x,y-34*s,24*s,38*s,0,0,6.29);ctx.fill();
+      ctx.globalAlpha=1;
+      ctx.fillStyle='rgba(216,210,194,.6)';
+      for(var wi=0;wi<3;wi++){
+        var wy=y-62*s-((time*16+wi*13)%34)*s;
+        ctx.beginPath();ctx.arc(x+10*s+Math.sin(time*2+wi)*4*s,wy,(2.4+wi)*s,0,6.29);ctx.fill();}
+    }
+    ctx.strokeStyle='rgba(20,16,12,.65)';ctx.lineWidth=1.6*s; /* scratch marks */
+    ctx.beginPath();ctx.moveTo(x-12*s,y-34*s);ctx.lineTo(x-9*s,y-26*s);
+    ctx.moveTo(x+11*s,y-36*s);ctx.lineTo(x+13*s,y-28*s);ctx.stroke();
+    ctx.fillStyle='rgba(30,24,20,.8)'; /* hollow eyes */
+    ctx.beginPath();ctx.ellipse(x-3.6*s,y-55*s,2.6*s,1.8*s,0,0,6.29);
+    ctx.ellipse(x+3.6*s,y-55*s,2.6*s,1.8*s,0,0,6.29);ctx.fill();
+  }else if(n.socialClass==='sexworker'||n.socialClass==='madam'){
+    /* red lantern glow, fan, rose in hair, coin purse */
+    ctx.globalAlpha=.22+Math.sin(time*2.6+(n.ph||0))*.07;
+    ctx.fillStyle='#ff3a5a';
+    ctx.beginPath();ctx.ellipse(x,y-36*s,26*s,40*s,0,0,6.29);ctx.fill();
+    ctx.globalAlpha=1;
+    ctx.fillStyle='#c92a4a';
+    ctx.beginPath();ctx.arc(x+7*s,y-62*s,3.2*s,0,6.29);ctx.fill();
+    ctx.fillStyle='#5da244';ctx.fillRect(x+8.6*s,y-60*s,3.4*s,1.8*s);
+    var fanA=Math.sin(time*3.2+(n.ph||0))*.5;
+    ctx.save();ctx.translate(x+14*s,y-30*s);ctx.rotate(fanA);
+    ctx.fillStyle='#ff8ab0';
+    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,11*s,-2.4,-.7);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(160,40,80,.7)';ctx.lineWidth=1.1*s;
+    for(var fi2=0;fi2<4;fi2++){ctx.beginPath();ctx.moveTo(0,0);
+      ctx.lineTo(Math.cos(-2.4+fi2*.55)*11*s,Math.sin(-2.4+fi2*.55)*11*s);ctx.stroke();}
+    ctx.restore();
+    ctx.fillStyle='#8a6d2f';
+    ctx.beginPath();ctx.ellipse(x-13*s,y-22*s,5.6*s,7*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='#ffd76a';ctx.fillRect(x-15*s,y-30*s,4*s,2.6*s);
+    if(n._highT>0){ctx.fillStyle='rgba(255,183,213,.75)';
+      for(var hi2=0;hi2<3;hi2++){
+        var hy2=y-66*s-((time*14+hi2*11)%30)*s;
+        ctx.beginPath();ctx.arc(x+(hi2-1)*9*s,hy2,2.2*s,0,6.29);ctx.fill();}}
+  }else if(n.socialClass==='rich'){
+    /* gold chain, fat purse, gem, fur collar, sparkle */
+    ctx.strokeStyle='#ffd76a';ctx.lineWidth=2.4*s;
+    ctx.beginPath();ctx.arc(x,y-44*s,8.5*s,.25,Math.PI-.25);ctx.stroke();
+    ctx.fillStyle='#ff5a8a';ctx.beginPath();ctx.arc(x,y-35.6*s,2.8*s,0,6.29);ctx.fill();
+    ctx.fillStyle='#f2e3c9';
+    ctx.beginPath();ctx.ellipse(x,y-50*s,11*s,4.6*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='#8a6d2f';
+    ctx.beginPath();ctx.ellipse(x+14*s,y-24*s,7*s,8.6*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='#ffd76a';ctx.fillRect(x+11.6*s,y-33*s,4.8*s,3*s);
+    if(Math.sin(time*2.6+(n.ph||0))>.55){
+      ctx.strokeStyle='rgba(255,215,106,.95)';ctx.lineWidth=1.4*s;
+      var gx=x+14*s,gy=y-40*s;
+      ctx.beginPath();ctx.moveTo(gx-5*s,gy);ctx.lineTo(gx+5*s,gy);
+      ctx.moveTo(gx,gy-5*s);ctx.lineTo(gx,gy+5*s);ctx.stroke();}
+  }
+}
+function drugFromText(t){
+  if(/boner|wang pill|blue pill/.test(t))return'boner';
+  if(/moonleaf|weed|joint|cannabis/.test(t))return'moonleaf';
+  if(/ember powder|cocaine|coke|white powder/.test(t))return'emberpowder';
+  if(/dreamcap|shroom|mushroom/.test(t))return'dreamcap';
+  if(/poppy|opium|black tar/.test(t))return'blackpoppy';
+  if(/crystal|meth|shard/.test(t))return'crystal';
+  if(/heartbloom|ecstasy|mdma|tabs/.test(t))return'heartbloom';
+  if(/void salt|ketamine|void/.test(t))return'voidsalt';
+  return null;
+}
+function socialChat(npc,t,mem,name){
+  if(!npc)return null;
+  var d=ensureDrugs();
+  var drugId=drugFromText(t);
+  var giving=/(here|take|have|give you|for you)/.test(t)&&!/give me/.test(t);
+  /* anyone: where do I get drugs / boner pills? */
+  if(!npc.socialClass&&(drugId||/drug|boner/.test(t))&&
+     /(where|buy|get|sell|stock|shop)/.test(t))
+    return 'Potions Shop, south-east of the square — Mira stocks the lot now, boner pills included. Goods shops carry moonleaf and heartbloom, and Mabel keeps boner pills by the fitting room. Do not tell her I said that.';
+  if(npc.socialClass==='homeless'){
+    if(/give me (gold|money|coin)/.test(t))
+      return 'Give YOU gold? '+name+', I sleep under a wall. That is the whole of my treasury.';
+    if(giving&&/(gold|coin|change|money)/.test(t)){
+      var amtM=t.match(/(\d+)\s*(gold|coin)/),amt=amtM?parseInt(amtM[1],10):10;
+      amt=clamp(amt,1,500);
+      if(R.gold<amt)return 'Kind thought, '+name+', but your purse says otherwise. A meal spends just as well.';
+      R.gold-=amt;npc.wealth=(npc.wealth||0)+amt;mem.sent=clamp(mem.sent+8,-100,100);
+      sfx.coin();floater(npc.x,npc.y-92,'+'+amt+' gold','#ffd76a',true);
+      gainXp(4);syncHud();saveGame(true);
+      return amt+' gold. A roof, a meal, and a story where you are the hero of it, '+name+'. Street tip, free: the rich pay double for party drugs, and addicts pay anything. I did not say that.';
+    }
+    if(giving&&/(meal|bread|food|honey|pie|stew|eat)/.test(t)){
+      var foods=['meal','bread','pie','stew','honey','omelette'];
+      var got=null;
+      for(var fi=0;fi<foods.length;fi++)if(bagQty(foods[fi])>0){got=foods[fi];break}
+      if(!got)return 'You have no food on you, '+name+'. I checked with my nose. Goods shop, or cook something.';
+      bagTake(got,1);mem.sent=clamp(mem.sent+10,-100,100);
+      floater(npc.x,npc.y-92,'+1 '+ITEMS[got].name,'#c9e8a8',true);
+      gainXp(5);syncHud();saveGame(true);
+      return ITEMS[got].name+'. Hot food and a hero who shares it. I will remember your face on the cold nights, '+name+' — and I see who comes and goes in this town.';
+    }
+    if(/(your story|how did you|why are you homeless|what happened)/.test(t))
+      return 'Short version: the board broke, work dried up, rent did not. Long version needs a fire and a bottle. I am not the only one out here, '+name+' — look at the alleys, then look at the lords. Same town.';
+    if(/get a job|lazy|beggar/.test(t)){mem.sent=clamp(mem.sent-6,-100,100);
+      return 'I had three jobs, '+name+'. The war ate two and the rent ate the third. Walk on.';}
+  }
+  if(npc.socialClass==='addict'){
+    if(/give me (gold|money|coin)/.test(t))
+      return 'Gold? I spend mine before it lands, '+name+'. If you are giving things away, make it '+DRUGS[npc.drug||'moonleaf'].name+'.';
+    var want=drugId||npc.drug||'moonleaf',wdef=DRUGS[want];
+    if(/(get clean|quit|stop using|help you stop|rehab|sober|clean up)/.test(t)){
+      if(npc._cleanDone)return 'Already clean, '+name+'. You helped. I still walk past the alley — but I walk PAST it.';
+      if(bagQty('meal')<1||R.gold<15)
+        return 'Clean. Yeah. I want that — I want it every morning. It takes food in me and 15 gold for Anselm\'s tonic and a bed. Bring a Field Meal and the coin, '+name+', and I will try. Properly try.';
+      bagTake('meal',1);R.gold-=15;npc._clean=(npc._clean||0)+1;npc._highT=0;
+      mem.sent=clamp(mem.sent+14,-100,100);
+      burst(npc.x,npc.y-44,22,['#9fe8a8','#fff3c4'],170,.8,3.6,-60);
+      if(npc._clean>=3){npc._cleanDone=true;
+        npc.role='Recovering addict · clean, thanks to you';
+        gainXp(60);R.gold+=40;
+        floater(npc.x,npc.y-96,'CLEAN!','#9fe8a8',true);
+        syncHud();saveGame(true);
+        return 'That is three times you showed up, '+name+'. Three. Nobody shows up three times. I am done with '+DRUGS[npc.drug||'moonleaf'].name+' — done. Take this 40 gold I was saving for the alley. It spends better on you.';}
+      syncHud();saveGame(true);
+      return 'Meal eaten, tonic bought, bed tonight. That is step '+npc._clean+' of getting clean, '+name+'. Come back and do it again — apparently it takes three times before it sticks. So the chapel says.';
+    }
+    if((giving||/sell you/.test(t))&&(drugId||/fix|hit|dose|stuff|drugs/.test(t))){
+      if(bagQty(wdef.item)<=0)
+        return 'You are not holding any '+wdef.name+', '+name+'. Potions shop sells it like medicine. Bring me one and I will pay over the odds — or just… give it. Please.';
+      bagTake(wdef.item,1);
+      var selling=/sell/.test(t),pay=selling?Math.round(wdef.price*1.6):0;
+      if(pay){R.gold+=pay;sfx.coin();
+        floater(R.px,R.py-84,'+'+pay+' gold','#ffd76a',true);}
+      npc._highT=26;npc._clean=0;mem.sent=clamp(mem.sent+(selling?3:9),-100,100);
+      burst(npc.x,npc.y-50,20,[wdef.color,'#ffffff'],160,.8,3.6,-50);
+      floater(npc.x,npc.y-96,wdef.short+'…','#c9b8e8',true);
+      syncHud();saveGame(true);
+      return (selling?pay+' gold, every coin I had. Worth it. ':'You just… gave it. ')+
+        'Oh. Oh, there it is. Level again, '+name+'. You are a saint or a dealer and right now I do not care which.';
+    }
+    if(/(craving|withdrawal|how bad|addicted|your drug)/.test(t))
+      return DRUGS[npc.drug||'moonleaf'].name+' has me, '+name+'. Peak is heaven, comedown is rent, withdrawal is eviction. If you ever want to help properly: meal, 15 gold, tell me to get clean. Three times.';
+  }
+  if(npc.socialClass==='rich'){
+    if(/(repay|pay back|pay my debt|pay you back)/.test(t)){
+      if(!d.debt)return 'You owe me nothing, '+name+'. A rare and beautiful condition. Keep it that way.';
+      if(R.gold<d.debt)return 'You owe '+d.debt+' gold and carry '+R.gold+'. The maths insults us both. Earn, then return.';
+      R.gold-=d.debt;var paid=d.debt;d.debt=0;mem.sent=clamp(mem.sent+6,-100,100);
+      sfx.coin();syncHud();saveGame(true);
+      return paid+' gold, settled in full. You may borrow again, '+name+' — credit is just reputation with numbers.';
+    }
+    if(/(loan|borrow)/.test(t)){
+      if(d.debt)return 'You already owe me '+d.debt+' gold, '+name+'. Say "repay" when you have it. I do not stack debts, I stack properties.';
+      d.debt=240;R.gold+=200;sfx.coin();
+      floater(R.px,R.py-84,'+200 gold loan','#ffd76a',true);
+      syncHud();saveGame(true);
+      return '200 gold, hero rates. You repay 240 — say "repay" to me when you have it. Spend it on something that earns, not something that glows.';
+    }
+    if(/invest/.test(t)){
+      if(d.invest)return 'Your 100 gold is already working, '+name+'. Come back tomorrow and ask about your investment.';
+      if(R.gold<100)return 'Investments start at 100 gold, '+name+'. Come back heavier.';
+      R.gold-=100;d.invest=100;d.investDay=R.day;sfx.coin();
+      syncHud();saveGame(true);
+      return '100 gold into the Goldmane ventures. Tomorrow, ask me about your investment and I shall make you smile.';
+    }
+    if(/(my investment|investment|returns|profit)/.test(t)&&d.invest){
+      if(R.day<=d.investDay)return 'Patience, '+name+'. Money needs a night to breed. Ask tomorrow.';
+      var back=130+((Math.random()*90)|0);
+      R.gold+=back;d.invest=0;sfx.coin();
+      floater(R.px,R.py-84,'+'+back+' gold','#ffd76a',true);
+      syncHud();saveGame(true);
+      return 'Your investment returns '+back+' gold. See? Wealth is just patience plus other people\'s money.';
+    }
+    if((giving||/sell you/.test(t))&&drugId){
+      var rdef=DRUGS[drugId];
+      if(bagQty(rdef.item)<=0)return 'You carry no '+rdef.name+', '+name+'. Teasing a patron is poor business.';
+      bagTake(rdef.item,1);
+      var rpay=Math.round(rdef.price*2.2);R.gold+=rpay;sfx.coin();
+      mem.sent=clamp(mem.sent+5,-100,100);
+      floater(R.px,R.py-84,'+'+rpay+' gold','#ffd76a',true);
+      syncHud();saveGame(true);
+      return rpay+' gold for the '+rdef.name+'. Discretion included in the price, obviously. Friday will be… luminous.';
+    }
+    if(/(work for you|a job|hire me|employment)/.test(t)){
+      if(bagQty('pelt')>=3){bagTake('pelt',3);R.gold+=150;sfx.coin();
+        floater(R.px,R.py-84,'+150 gold','#ffd76a',true);
+        syncHud();saveGame(true);
+        return 'Three pelts, as ordered. 150 gold. You see, '+name+' — even heroes look good on my payroll.';}
+      return 'Work? Fetch me 3 Wolf Pelts for a new carriage rug — 150 gold on delivery. Tell me "work for you" again when you carry them.';
+    }
+    if(/(give me gold|give me money|spare some gold)/.test(t)){
+      if(mem.giveDay===R.day)return 'I gave today, '+name+'. Generosity, like everything, is budgeted.';
+      mem.giveDay=R.day;R.gold+=60;sfx.coin();
+      floater(npc.x,npc.y-92,'+60 gold','#ffd76a',true);
+      syncHud();saveGame(true);
+      return '60 gold. Pocket change to me, a fortune to the alley. Do not tell the homeless I said that.';
+    }
+    if(/(how rich|your wealth|how much.*worth|brag)/.test(t))
+      return 'Worth? Darling, the tax collector sends me a card at festivals. Half this street, two vineyards, and a vault Lady Seraphine envies. That rich.';
+  }
+  return null;
+}
+
+/* ---- brothels: madams, sex workers, paid companionship ----
+   Adults only, non-graphic: services are company, massage/rest and
+   a private evening that fades to black and returns with healing
+   and a buff. Workers set prices, refuse rudeness, chat and obey
+   orders like every NPC. Some carry the same bad habits as the
+   addicts in the alley. Guards mostly tolerate a licensed house;
+   now and then they raid it and the madam pays the fine. */
+function giveBuff(name,t,mods){
+  var d=ensureDrugs();
+  d.buff={name:name,t:t,dmg:mods.dmg||1,move:mods.move||1,
+    crit:mods.crit||0,regen:mods.regen||0};
+  drugMods._t=-999;syncHud();saveGame(true);
+}
+function fadeEvening(title,sub,apply){
+  var el=$('rpgFade');
+  if(!el){apply();return}
+  el.innerHTML='<div class="fadeTitle">'+title+'</div><div class="fadeSub">'+sub+'</div>';
+  el.classList.add('on');
+  setTimeout(function(){apply();
+    el.innerHTML='<div class="fadeTitle">…later…</div><div class="fadeSub">The lanterns are low. Emberfall feels kinder.</div>';
+  },1500);
+  setTimeout(function(){el.classList.remove('on')},2900);
+}
+function bookService(npc,tier,mem,name){
+  var base=[0,15,35,80][tier];
+  var price=Math.round(base*(npc.priceMul||1)*(mem.sent>=25?.8:1));
+  if(mem.sent<=-25)
+    return 'Not tonight, '+name+'. You have been rude to this house, and my girls choose their company. Mend your manners first.';
+  if(R.gold<price)
+    return 'That is '+price+' gold, '+name+', and your purse is lighter. Company is 15, massage and rest 35, a private evening 80 — come back heavier.';
+  R.gold-=price;mem.sent=clamp(mem.sent+4,-100,100);
+  sfx.coin();syncHud();saveGame(true);
+  var who=npc.name;
+  if(tier===1){
+    fadeEvening('Company at the Rose','Drinks, laughter, and being listened to properly.',function(){
+      R.hp=Math.min(maxHp(),R.hp+Math.round(maxHp()*.25));
+      giveBuff('Good Company',120,{dmg:1.06,crit:.03,regen:.2});
+      toast('<b>Good Company</b> — healed, +6% damage, +3% crit for 2 minutes. '+who+' waves you out smiling.','rare');
+      floater(R.px,R.py-92,'Good Company','#ff8ab0',true);syncHud();});
+    return price+' gold, and worth it. Sit, '+name+'. Tell me about the road — I am an excellent listener, it is most of the job.';
+  }
+  if(tier===2){
+    fadeEvening('Massage & Rest','Warm towels, strong hands, every knot in your shoulders found and forgiven.',function(){
+      R.hp=Math.min(maxHp(),R.hp+Math.round(maxHp()*.6));
+      giveBuff('Loose & Limber',180,{move:1.12,dmg:1.08,regen:.3});
+      toast('<b>Loose &amp; Limber</b> — healed 60%, +12% speed, +8% damage for 3 minutes.','rare');
+      floater(R.px,R.py-92,'Loose & Limber','#ff8ab0',true);syncHud();});
+    return price+' gold. Boots off, hero. You carry the whole kingdom in your shoulders — let me put it down for you.';
+  }
+  fadeEvening('A Private Evening','The door closes. The lantern dims. What happens at the Rose stays at the Rose.',function(){
+    R.hp=maxHp();
+    var d=ensureDrugs();
+    for(var wid in d.withdrawal)d.withdrawal[wid]=Math.max(0,d.withdrawal[wid]-20);
+    giveBuff('Well Loved, Well Rested',300,{dmg:1.15,move:1.1,crit:.06,regen:.45});
+    R.worldTime=((R.worldTime||.3)+.09)%1;
+    toast('<b>Well Loved, Well Rested</b> — full health, +15% damage, +10% speed, +6% crit for 5 minutes. Withdrawal eases.','epic');
+    floater(R.px,R.py-92,'Well Rested','#ff8ab0',true);
+    burst(R.px,R.py-50,26,['#ff8ab0','#ffd7e6','#ffd76a'],190,.9,3.6,-50);
+    syncHud();saveGame(true);});
+  return price+' gold, paid in full, '+name+'. Upstairs, then. Mind the third stair — it complains louder than the guards.';
+}
+function brothelChat(npc,t,mem,name){
+  if(npc.socialClass!=='sexworker'&&npc.socialClass!=='madam')return null;
+  var drugId=drugFromText(t);
+  var giving=/(here|take|have|give you|for you)/.test(t)&&!/give me/.test(t);
+  if(giving&&drugId){
+    var def=DRUGS[drugId];
+    if(bagQty(def.item)<=0)
+      return 'You are not holding any '+def.name+', darling. The Potions shop is. Bring me one and I will make it worth your while.';
+    bagTake(def.item,1);mem.sent=clamp(mem.sent+9,-100,100);
+    npc._highT=24;
+    burst(npc.x,npc.y-50,18,[def.color,'#ff8ab0'],160,.8,3.4,-50);
+    floater(npc.x,npc.y-96,def.short+'…','#ff8ab0',true);
+    syncHud();saveGame(true);
+    return 'Oh, you sweet thing. '+def.name+' and a hero who shares. My prices just got friendlier for you, '+name+' — company, massage, or the whole evening?';
+  }
+  if(/(how much|prices|price list|menu|what do you offer|services)/.test(t))
+    return 'House prices, '+name+': <b>company</b> and drinks 15 gold, <b>massage</b> and rest 35, a <b>private evening</b> 80 — less if we like you. Say the word and pay. Everything here is agreed, adult, and discreet.';
+  if(/(private evening|spend the night|companionship|your services|book you|book a room|a room|upstairs|the evening)/.test(t))
+    return bookService(npc,3,mem,name);
+  if(/(massage|bath|rest with|rub my|shoulders)/.test(t))
+    return bookService(npc,2,mem,name);
+  if(/(company|a drink|drinks|sit with me|keep me company)/.test(t))
+    return bookService(npc,1,mem,name);
+  if(/(guards|raid|legal|licensed|trouble)/.test(t))
+    return 'Licensed, taxed, and tolerated, '+name+'. The guards drink here on Fridays and raid us when the captain needs a headline. Madam pays the fine, the rich clients vanish out the back, life goes on.';
+  if(/(rich client|clients|who comes here)/.test(t))
+    return 'Lords, bankers, a countess who shall remain nameless, and every hero with 80 gold and a story. The wealthy pay double and tip in secrets.';
+  if(/(your story|how did you|why this work)/.test(t))
+    return 'I chose the hours, the house keeps me safe, and the pay beats the mill. Some of us have bad habits — heartbloom, moonleaf, worse — same as the alley. Difference is, here we look after each other.';
+  return null;
+}
+var _raidT=200+Math.random()*160;
+function brothelTick(dt){
+  if(!R)return;
+  var nearHouse=null;
+  if(dungeon&&dungeon.def&&dungeon.def.brothel)nearHouse=dungeon.def;
+  else for(var i=0;i<HOUSES.length;i++){
+    var h=HOUSES[i];
+    if(h.brothel&&dist2(R.px,R.py,h.x+h.w/2,h.y+h.h/2)<900*900){nearHouse=h;break}
+  }
+  if(!nearHouse)return;
+  _raidT-=dt;
+  if(_raidT>0)return;
+  _raidT=300+Math.random()*240;
+  var inside=!!(dungeon&&dungeon.def&&dungeon.def.brothel);
+  toast('<b>Guard raid at the Rose!</b> Whistles, lanterns, rich clients out the back door — the madam pays the fine and the house survives.','bad');
+  sfx.clang(true);buzz(60);
+  NPCS.forEach(function(n){
+    if(dist2(n.x,n.y,R.px,R.py)>900*900)return;
+    if(n.socialClass==='sexworker'||n.socialClass==='madam'){
+      n._tx=n.homeX+(Math.random()-.5)*260;n._ty=n.homeY+(Math.random()-.5)*160;
+      n._wait=0;floater(n.x,n.y-92,'Scatter!','#ff8ab0');
+    }else if(n.socialClass==='rich'){
+      n._tx=n.homeX;n._ty=n.homeY;n._wait=0;
+      floater(n.x,n.y-92,'I was never here!','#ffd76a');
+    }
+  });
+  if(inside){
+    if(R.gold>=30){R.gold-=30;
+      setTimeout(function(){toast('Caught in the raid — 30 gold fine, paid quietly. The madam winks: "Worth it, hero?"','bad');syncHud();saveGame(true)},1200);}
+    else{var d=ensureDrugs();d.debt=(d.debt||0)+30;
+      setTimeout(function(){toast('Caught in the raid with empty pockets — 30 gold added to your debts. The madam covers you, this once.','bad');saveGame(true)},1200);}
+  }
+}
+
 function npcMem(id){
   if(!R.npcMem)R.npcMem={};
   var m=R.npcMem[id];
@@ -36062,7 +37197,7 @@ var SHOPS={
     {kind:'item',id:'seed_herb',name:'Herb Seeds',price:4},
     {kind:'item',id:'seed_pumpkin',name:'Pumpkin Seeds',price:5},
     {kind:'weapon',name:'Soldier Blade',dmg:3,price:65,rarity:'magic'},
-    {kind:'weapon',name:'Knight Edge',dmg:6,price:150,rarity:'rare'}],
+    {kind:'weapon',name:'Knight Edge',dmg:6,price:150,rarity:'rare'}].concat(drugStock(['boner','moonleaf','heartbloom'])),
     buys:['pelt','timber','herb','flower','ore','stone','wheat','berry','pumpkin','egg','bread','omelette','pie','stew','seed_wheat','seed_berry','seed_herb','seed_pumpkin','sunperch','carp','pike','trout','koi','honey','meal']},
   smith:{owner:'tam',purse:300,margin:1.2,stock:[
     {kind:'weapon',name:'Rook-Forged Sword',dmg:4,price:95,rarity:'magic',cls:'sword'},
@@ -36076,7 +37211,7 @@ var SHOPS={
   chapel:{owner:'anselm',purse:90,margin:1.0,stock:[
     {kind:'potion',name:'Healing Potion',price:16},
     {kind:'item',id:'herb',name:'Ember Herb',price:8},
-    {kind:'item',id:'meal',name:'Chapel Meal',price:12}],
+    {kind:'item',id:'meal',name:'Chapel Meal',price:12}].concat(drugStock(['boner','moonleaf'])),
     buys:['herb','flower','trout','honey']},
   fish:{owner:'fen',purse:160,margin:1.1,stock:[
     {kind:'item',id:'meal',name:'Smoked Fish Meal',price:13},
@@ -36111,7 +37246,8 @@ var SHOPS={
     {kind:'item',id:'herb',name:'Ember Herb',price:8},
     {kind:'item',id:'meal',name:'Field Meal',price:12},
     {kind:'item',id:'honey',name:'Wild Honey',price:12},
-    {kind:'item',id:'flower',name:'Ember Bloom',price:18}],
+    {kind:'item',id:'flower',name:'Ember Bloom',price:18}]
+    .concat(drugStock(['boner','moonleaf','emberpowder','dreamcap','blackpoppy','crystal','heartbloom','voidsalt'])),
     buys:['pelt','timber','herb','ore','ruinsteel','sunperch','carp','pike','trout','koi','honey','meal','flower']},
   castleGoods:{owner:'sella',castle:1,stock:[
     {kind:'item',id:'meal',name:'Field Meal',price:14},
@@ -36124,7 +37260,7 @@ var SHOPS={
     {kind:'item',id:'seed_pumpkin',name:'Pumpkin Seeds',price:5},
     {kind:'item',id:'ore',name:'Iron Ore',price:16},
     {kind:'item',id:'pelt',name:'Wolf Pelt',price:18},
-    {kind:'potion',name:'Healing Potion',price:18}],
+    {kind:'potion',name:'Healing Potion',price:18}].concat(drugStock(['boner','moonleaf','heartbloom','dreamcap'])),
     buys:['pelt','timber','herb','ore','ruinsteel','sunperch','carp','pike','trout','koi','honey','meal','flower']},
   /* TOWN WEAPON SHOPS (owner): each its own building + stock. All
      buy everything with unlimited coin; sell stays below buy. */
@@ -36167,8 +37303,14 @@ var SHOPS={
     {kind:'gear',id:'cleric_helm',name:'Cleric Cowl',price:55},{kind:'gear',id:'cleric_chest',name:'Cleric Robe',price:110},
     {kind:'gear',id:'cleric_legs',name:'Cleric Skirt-Hose',price:70},{kind:'gear',id:'cleric_boots',name:'Pilgrim Shoes',price:40},
     {kind:'gear',id:'warden_helm',name:'Warden Helm',price:260},{kind:'gear',id:'warden_chest',name:'Warden Plate',price:420},
-    {kind:'gear',id:'gild_helm',name:'Gilded Helm',price:480},{kind:'gear',id:'gild_chest',name:'Gilded Cuirass',price:700}],
+    {kind:'gear',id:'gild_helm',name:'Gilded Helm',price:480},{kind:'gear',id:'gild_chest',name:'Gilded Cuirass',price:700}].concat(drugStock(['boner'])),
     buys:['pelt','timber','herb','ore','ruinsteel','sunperch','carp','pike','trout','koi','honey','meal','flower']},
+  brothelShop:{owner:'madamRose',castle:1,
+    stock:[{kind:'potion',name:'Healing Potion',price:20},
+      {kind:'item',id:'meal',name:'Field Meal',price:14}]
+      .concat(drugStock(['boner','heartbloom','moonleaf','dreamcap'])
+        .map(function(it){it.price=Math.round(it.price*1.3);return it})),
+    buys:['pelt','timber','herb','flower','honey','meal']},
   castleSwap:{owner:'cSwap',castle:1,stock:[],
     buys:['pelt','timber','herb','ore','ruinsteel','sunperch','carp','pike','trout','koi','honey','meal','flower'],
     swaps:[
@@ -36178,7 +37320,10 @@ var SHOPS={
       {give:{pelt:2},get:{kind:'potion',qty:1},label:'2 Wolf Pelts \u2192 Healing Potion'},
       {give:{flower:2},get:{kind:'item',id:'honey',qty:1},label:'2 Ember Blooms \u2192 Wild Honey'},
       {give:{ore:3},get:{kind:'item',id:'ruinsteel',qty:1},label:'3 Iron Ore \u2192 Ruin-Steel'},
-      {give:{trout:1},get:{kind:'potion',qty:2},label:'Ghost Trout \u2192 2 Healing Potions'}]}
+      {give:{trout:1},get:{kind:'potion',qty:2},label:'Ghost Trout \u2192 2 Healing Potions'},
+      {give:{herb:4},get:{kind:'item',id:'moonleaf',qty:1},label:'4 Ember Herbs \u2192 Moonleaf Joint'},
+      {give:{flower:3},get:{kind:'item',id:'heartbloom',qty:1},label:'3 Ember Blooms \u2192 Heartbloom Tabs'},
+      {give:{pelt:3},get:{kind:'item',id:'boner_pill',qty:1},label:'3 Wolf Pelts \u2192 Boner Pill'}]}
 };
 /* Vendors never run out of coin (owner): no purse limit on selling. */
 function swapHave(id){return id==='hay'?R.hay:bagQty(id)}
@@ -36233,7 +37378,7 @@ function openShop(shopId){
       var desc=it.kind==='weapon'?'Weapon +'+it.dmg+' damage · '+(it.cls||'sword'):
         it.kind==='shield'?'Shield ('+it.mat+') — strong block':
         it.kind==='gear'?GEAR[it.id].set+' · DEF +'+GEAR[it.id].def+' — mix & match in Gear':
-        it.kind==='potion'?'Restores health':'Supply';
+        it.kind==='potion'?'Restores health':(it.desc||'Supply');
       var ownedGear=it.kind==='gear'&&R.wardrobe.indexOf(it.id)>=0;
       var trying=it.kind==='gear'&&window._tryOn&&window._tryOn.id===it.id;
       html+='<div class="rpgItemRow">'+(it.kind==='gear'?gearIconSVG(it.id):'')+
@@ -36392,7 +37537,8 @@ function buyItem(shopId,ix){
   else if(it.kind==='gear'){
     R.wardrobe.push(it.id);equipGear(it.id);
     toast('<b>'+it.name+'</b> bought &amp; equipped · DEF +'+GEAR[it.id].def,'rare')}
-  else if(it.kind==='item'){bagAdd(it.id,1);toast('Bought '+it.name)}
+  else if(it.kind==='item'){bagAdd(it.id,1);
+    toast(ITEMS[it.id]&&ITEMS[it.id].tab==='Drugs'?('Bought <b>'+it.name+'</b> — use it from Bag &gt; Drugs'):('Bought '+it.name))}
   sfx.pickup('magic');syncHud();saveGame(true);openShop(shopId);
 }
 function sellItem(shopId,itemId,n){
@@ -36409,7 +37555,7 @@ function sellItem(shopId,itemId,n){
 var bagTab='All';
 function openBag(){
   ensureKeys();
-  var tabs=['All','Weapons','Materials','Fish','Food','Quest'];
+  var tabs=['All','Weapons','Drugs','Materials','Fish','Food','Quest'];
   var html='<h2>Backpack</h2><div class="sub">UNLIMITED CARRY · '+R.gold+' gold · '+R.laurels+' Laurels · '+
     R.fishTotal+' fish caught · '+R.grassCut+' grass trimmed</div>';
   html+='<div class="rpgItemRow"><div><b>'+R.weapon.name+'</b> (equipped)<br><span style="color:#cbbd8f;font-size:12.5px">Weapon +'+R.weapon.dmg+' damage · '+RARITY[R.weapon.rarity].n+'</span></div></div>';
@@ -36427,11 +37573,25 @@ function openBag(){
         '<button class="rpgTradeBtn sell" data-wsell="'+ix+'" type="button">Sell +'+weaponSellValue(w)+'g</button></div>';
     });
   }
+  var _ds=ensureDrugs(),_act=DRUG_IDS.filter(function(id){return _ds.active[id]});
+  if(_act.length||Object.keys(_ds.withdrawal).length)
+    html+='<div class="rpgItemRow"><div><b>Currently feeling:</b> '+
+      _act.map(function(id){return DRUGS[id].short+' ('+drugPhase(id)+', '+
+        Math.max(0,Math.ceil(_ds.active[id].dur-_ds.active[id].t))+'s)'}).join(' · ')+
+      Object.keys(_ds.withdrawal).map(function(id){
+        return 'WITHDRAWAL '+DRUGS[id].short}).join(' · ')+'</div></div>';
   R.bag.forEach(function(b){
     var it=ITEMS[b.id];if(!it)return;
     if(bagTab!=='All'&&it.tab!==bagTab)return;shown++;
-    html+='<div class="rpgItemRow"><div><b>'+it.name+'</b> x'+b.qty+'</div><span class="pr">'+it.val+'g value · '+it.tab+'</span>'+
-      (it.heal?'<button class="rpgTradeBtn" data-eat="'+b.id+'" type="button">Eat +'+it.heal+'</button>':'')+(b.id==='grenade'?'<button class="rpgTradeBtn" data-grenade="1" type="button">Throw (F)</button>':'')+'</div>';
+    var extra='';
+    if(it.drug){var dd=DRUGS[it.drug],add=Math.round(_ds.addiction[it.drug]||0);
+      extra='<br><span style="color:#e8b8d8;font-size:12.5px">'+dd.desc+
+        '<br>Lasts ~'+dd.dur+'s · addiction '+add+'%'+
+        (add>=55?' — hooked':add>=25?' — habit forming':'')+
+        ' · used '+(_ds.uses[it.drug]||0)+'x</span>';}
+    html+='<div class="rpgItemRow"><div style="flex:1;min-width:0"><b>'+it.name+'</b> x'+b.qty+extra+'</div><span class="pr">'+it.val+'g value · '+it.tab+'</span>'+
+      (it.drug?'<button class="rpgTradeBtn" data-drug="'+it.drug+'" type="button">'+(it.drug==='boner'?'Take it':'Use')+'</button>':'')+
+      (it.heal?'<button class="rpgTradeBtn" data-eat="'+b.id+'" type="button">Eat +'+(it.heal*(drugActive('moonleaf')?2:1))+'</button>':'')+(b.id==='grenade'?'<button class="rpgTradeBtn" data-grenade="1" type="button">Throw (F)</button>':'')+'</div>';
   });
   if(!shown)html+='<p>Nothing in this tab yet. Slash grass, fell trees, hunt wolves, fish the lake — the Bag keeps everything.</p>';
   var species=Object.keys(R.fishCaught).length;
@@ -36465,10 +37625,14 @@ function openBag(){
     b.onclick=function(){var id=b.getAttribute('data-eat'),it=ITEMS[id];
       if(!it||!it.heal||bagQty(id)<=0)return;
       if(R.hp>=maxHp()){toast('Already full health');return}
-      bagTake(id,1);var heal=Math.min(maxHp()-R.hp,it.heal);R.hp+=heal;
+      bagTake(id,1);var heal=Math.min(maxHp()-R.hp,it.heal*(drugActive('moonleaf')?2:1));R.hp+=heal; /* munchies */
       sfx.pickup('common');buzz(12);
       toast('Ate <b>'+it.name+'</b> · +'+heal+' HP','rare');
       syncHud();saveGame(true);openBag()}});
+  $('rpgBag').querySelectorAll('[data-drug]').forEach(function(b){
+    b.onclick=function(){var id=b.getAttribute('data-drug');
+      if(useDrug(id)){$('rpgBagWrap').classList.remove('open');
+        if(id==='boner')floater(R.px,R.py-100,'Attack = WANG THRUST','#ff8ab0',true);}}});
   $('rpgBag').querySelectorAll('[data-grenade]').forEach(function(b){
     b.onclick=function(){$('rpgBagWrap').classList.remove('open');throwGrenade()};});
   $('rpgBagClose').onclick=function(){$('rpgBagWrap').classList.remove('open')};
@@ -37021,6 +38185,11 @@ function allyStats(a){
   else if(id==='marta')st={hp:90,dmg:12,range:260,cd:1.2,ranged:true,special:'heal',label:'elder staff'};
   else if(id==='pip')st={hp:70,dmg:7,range:240,cd:.75,ranged:true,special:'volley',label:'sling'};
   else if(id==='fen')st={hp:115,dmg:11,range:150,cd:1,ranged:false,special:'rally',label:'oar'};
+  else if(a.socialClass==='homeless')st={hp:85,dmg:9,range:84,cd:.9,ranged:false,special:'rally',label:'walking stick'};
+  else if(a.socialClass==='addict')st={hp:78,dmg:12,range:80,cd:.65,ranged:false,special:'rally',label:'alley shank'};
+  else if(a.socialClass==='rich')st={hp:115,dmg:12,range:88,cd:.95,ranged:false,special:'rally',label:'gilded cane'};
+  else if(a.socialClass==='madam')st={hp:120,dmg:13,range:84,cd:.9,ranged:false,special:'rally',label:'house ledger (heavy)'};
+  else if(a.socialClass==='sexworker')st={hp:90,dmg:11,range:82,cd:.75,ranged:false,special:'rally',label:'stiletto heel'};
   else if(a.shop)st={hp:105,dmg:10,range:84,cd:.95,ranged:false,special:'rally',label:'shopkeeper\'s cudgel'};
   st.hp=Math.round(st.hp*(1+R.level*.04));
   st.dmg=st.dmg*(1+R.level*.05);
@@ -37284,6 +38453,10 @@ function npcCommand(id,raw,text,mem,ai,per,npc){
       return 'Ha! No, '+name+'. We are at war — but I will talk, and I will listen to terms.';
     return null; /* conversation falls through to the chat engine */
   }
+  var _bro=brothelChat(npc,t,mem,name);
+  if(_bro)return _bro;
+  var _soc=socialChat(npc,t,mem,name);
+  if(_soc)return _soc;
   var hostile=mem.sent<=-40;
   if(hostile&&has('follow me','help me fight','fight for me','protect me'))
     return 'After how you have treated me? No, '+name+'. Mend it first — kind words, a gift, time — then ask me to risk my skin for you.';
@@ -37564,6 +38737,19 @@ function npcAnswer(id,rawText){
     if(ai.age==='child'){mem.mood=clamp(mem.mood-1,-10,10);
       return finish(npcPick(ai.boundary),'flirt')}
     var warmBack=mem.sent>=45&&ai.flirt!=='clergy'&&ai.flirt!=='elder'&&ai.flirt!=='formal';
+    var spark=!!(npc&&(npc.handsome||npc.socialClass==='sexworker'||
+      (heroFemale()&&npc.sex==='m')||(!heroFemale()&&npc.sex==='f')));
+    if(spark&&ai.flirt!=='clergy'&&ai.flirt!=='elder'&&ai.flirt!=='child'){
+      mem.mood=clamp(mem.mood+1,-10,10);npcGain(mem,2);
+      return varied(function(){return npcPick(warmBack?[
+        'Careful, '+name+'. Talk like that and I might start believing you. ...Not here, though. Not yet.',
+        'You have earned the right to make me blush. Use it sparingly, charmer.',
+        'Say that again when we are not surrounded by witnesses, '+name+'.']:[
+        'Well now. Flattery from a '+classDef().name+' — keep going, I am listening with my whole face.',
+        'Careful, '+name+'. A smile like yours could start rumours. Start one.',
+        'You came all this way to say that to me? ...Worth the walk, then.',
+        'Buy me a drink, tell me about the road, and we will see where the evening goes.'])},'flirt');
+    }
     if(warmBack)mem.mood=clamp(mem.mood+1,-10,10);
     npcGain(mem,warmBack?1:0);
     return varied(function(){
@@ -37965,6 +39151,10 @@ function openChat(id){
   function send(){
     var inp=$('rpgChatInput');var v=inp.value.trim();if(!v)return;
     inp.value='';
+    if(/^\/w(orld)?\s+/i.test(v)){ /* /w = global world chat from any chat */
+      var wt=v.replace(/^\/w(orld)?\s+/i,'');
+      chatPush('me','🌐 '+wt,'me');mmoChatSend(wt);return;
+    }
     var history=chatLog.slice(-10).map(function(m){
       return {role:m.who==='me'?'player':'npc',text:m.text}});
     chatPush('me',v,'me');
@@ -38221,6 +39411,9 @@ function openPause(){
   html+=hudRowsHtml();
   html+='<h3>BUILD &amp; FARM</h3><p style="text-align:left">Tap <b>Build</b>: <b>Farm</b> (soil plots, seeds, well, scarecrow, chicken coop, fences), <b>Paths</b> (dirt, sidewalk, cobble &amp; brick roads — drag to paint, walk faster on them, villagers prefer them), <b>Decor</b> (flowers, hedges, trees, lamps, benches, signs, banners, fountains, statues), <b>Shelter</b> (tent, campfire, bed = heal + respawn, storage chest, cooking pot, gate) and <b>Defense</b> (walls, spikes, watch post). Tap the ground to place, <b>Rotate</b> to turn, <b>Remove</b> refunds half. Crops grow while you play — water them, guard them from crows, harvest food and healing herbs, eat from your Bag or cook bigger meals. Sell surplus to any vendor. Enemies smash builds; tap a damaged one to repair.</p>';
   html+='<h3>HOW TO FIGHT</h3><p><b>Left thumb</b> joystick moves · <b>Slash</b> trims grass, bursts hay, smashes barrels, crates &amp; fences · hold <b>Block</b> to guard — free, no stamina — tap it the instant a blow lands to <b>parry</b> — next slash ×2 · <b>Dash</b> through danger · <b>Potion</b> heals · <b>Talk</b> appears near <b>anyone</b> — every villager, vendor, guard and resident chats, remembers you, and obeys orders typed in chat: <i>follow me, help me fight, stay, go home, guard here, patrol, gather, heal me, give me gold, trade, open the gate, go to the castle, dance, sit, sleep, work</i>.<br>'+
+    '<b>STREET LIFE:</b> Potions shops stock <b>Boner Pills</b> (your wang becomes a thrusting weapon — Attack = THRUST, +55% damage, huge knockback) and seven <b>drugs</b> — Moonleaf, White Ember Powder, Dreamcap, Black Poppy, Crystal, Heartbloom, Void Salt — each with its own onset, peak, comedown, screen effect, addiction and withdrawal. Use them from <b>Bag &gt; Drugs</b>. Town has <b>homeless</b> folk (give coin or food: "here is 10 gold", "take this meal"), <b>addicts</b> (give or sell them a dose, or help them get clean with a meal + 15 gold, three times) and the <b>wealthy</b> (ask for a loan, invest 100 gold, sell them party drugs, fetch pelts for pay).<br><b>THE ROSE (brothels):</b> red-light houses in south Emberfall, Lanternwick, the city districts and every ally town — walk in, chat with the <b>madam</b> and <b>workers</b> (adults, orderable like all NPCs), ask <b>prices</b>: company 15g, massage 35g, private evening 80g, fade to black, heal + buff. Some workers share the addicts bad habits; rich clients slip in discreetly; guards tolerate the licensed house but raid it now and then.<br>'+
+    '<b>YOUR HERO:</b> character creation offers <b>Man or Woman</b> — body, hair (long, braid, ponytail…), fitted wardrobe and voice, every class open to both. Towns keep more women than men, with handsome men in the square, castle, shops and Rose to chat and flirt with.<br>'+
+    '<b>ONLINE MMO:</b> Emberfall is one shared world — no codes, no hosting. Other players appear with blue nameplates; tap <b>World</b> for global chat (or type <b>/w message</b> in any chat). Your attacks can hit other heroes, and theirs can hit you.<br>'+
     'PC: WASD move · mouse aim, click slash · Shift / right-click block · Space dash · Q potion · E talk · C stats.</p>';
   html+='</details><details class="acc" data-cat="display"><summary>Display</summary>';
   html+='<p style="text-align:center;color:#b9ac84">Graphics: <b>'+quality+'</b> · '+Math.round(fpsEMA)+' fps'+
@@ -38287,11 +39480,11 @@ function openPause(){
 /* CHARACTER CREATION — name first (friends see it in co-op), then
    class (story + special for the chosen one only), then look. */
 function openCreation(){
-  var CC={cls:'warrior',skin:'#8a5a38',hair:'#4a2c17',style:'tail',outfit:CLASSES.warrior.col};
+  var CC={cls:'warrior',sex:'m',skin:'#8a5a38',hair:'#4a2c17',style:'tail',outfit:CLASSES.warrior.col};
   var skins=['#f0c8a0','#d9a06b','#b07a4a','#8a5a38','#5d3a22','#3a2415'];
   var hairs=['#1c1410','#4a2c17','#8a5a2a','#c9a24a','#b03a2a','#8f8a7c','#3a4a8a'];
   var outfits=['#6e2f26','#27436e','#2e5a34','#3d2a63','#7a5a2e','#23232e','#7a2a4a','#e8dcc0'];
-  var styles=[['tail','Ponytail'],['mohawk','Mohawk'],['bun','Top bun'],['shaved','Shaved']];
+  var styles=[['tail','Ponytail'],['long','Long & loose'],['braid','Braid'],['mohawk','Mohawk'],['bun','Top bun'],['shaved','Shaved']];
   function swRow(id,vals,cur){
     return '<div class="ccRow" id="'+id+'">'+vals.map(function(v){
       return '<button type="button" class="ccSw'+(v===cur?' on':'')+'" data-v="'+v+
@@ -38300,9 +39493,16 @@ function openCreation(){
   function render(){
     var c=CLASSES[CC.cls];
     var html='<h2>Create your hero</h2><div class="sub">EMBERFALL FIELDS — RPG</div>';
-    html+='<div class="ccLab">YOUR NAME — FRIENDS SEE THIS IN CO-OP</div>'+
+    html+='<div class="ccLab">YOUR NAME — EVERYONE IN THE SHARED WORLD SEES THIS</div>'+
       '<input class="ccName" id="ccName" type="text" maxlength="16" autocomplete="off" '+
       'placeholder="Type your name" value="'+String(window.charName||'').replace(/"/g,'')+'">';
+    html+='<div class="ccLab">BODY</div><div class="ccRow" id="ccSex">'+
+      [['m','♂ Man'],['f','♀ Woman']].map(function(sx){
+        return '<button type="button" class="ccChip'+(sx[0]===CC.sex?' on':'')+
+          '" data-v="'+sx[0]+'" style="flex:1;font-size:16px;padding:12px">'+sx[1]+'</button>'}).join('')+'</div>'+
+      '<p style="color:#cbbd8f;font-size:13px;margin:6px 2px 0">'+
+      (CC.sex==='f'?'She/her — fitted wardrobe, long-hair styles, her own voice. Every class open to her.':
+        'He/him — every class open to him. The wardrobe fits either body.')+'</p>';
     html+='<div class="ccLab">CLASS</div><div class="ccGrid">'+CLASS_IDS.map(function(id){
       var k=CLASSES[id];
       return '<button type="button" class="ccCard'+(id===CC.cls?' on':'')+'" data-cls="'+id+
@@ -38332,6 +39532,10 @@ function openCreation(){
       var row=$(pair[0]);if(!row)return;
       row.querySelectorAll('.ccSw').forEach(function(b){
         b.onclick=function(){CC[pair[1]]=b.getAttribute('data-v');render()}});});
+    $('ccSex').querySelectorAll('.ccChip').forEach(function(b){
+      b.onclick=function(){CC.sex=b.getAttribute('data-v');
+        if(CC.sex==='f'&&(CC.style==='mohawk'||CC.style==='shaved'))CC.style='long';
+        audioInit();sfx.pickup('magic');render()}}); 
     $('ccStyle').querySelectorAll('.ccChip').forEach(function(b){
       b.onclick=function(){CC.style=b.getAttribute('data-v');render()}});
     $('ccBack').onclick=function(){openStart()};
@@ -38339,7 +39543,8 @@ function openCreation(){
       archiveSave(); /* old hero kept — restorable from the start screen */
       var name=syncHeroName(($('ccName').value||'').trim());
       var st=applyClass(freshState(),CC.cls,name,
-        {skin:CC.skin,hair:CC.hair,style:CC.style,outfit:CC.outfit});
+        {skin:CC.skin,hair:CC.hair,style:CC.style,outfit:CC.outfit,sex:CC.sex});
+      st.sex=CC.sex;
       $('rpgStartWrap').classList.remove('open');
       startRun(st);
       showPrize('WELCOME, '+(name||CLASSES[CC.cls].name).toUpperCase(),
@@ -38425,7 +39630,8 @@ function startRun(state){
     R.gear[sl[0]]=owned.length?owned[owned.length-1]:null;
   });
   if(!R.cls||!CLASSES[R.cls])R.cls='warrior';
-  if(!R.look)R.look={skin:'#8a5a38',hair:'#4a2c17',style:'tail',outfit:null};
+  if(!R.look)R.look={skin:'#8a5a38',hair:'#4a2c17',style:'tail',outfit:null,sex:'m'};
+  R.sex=R.sex||R.look.sex||'m';R.look.sex=R.sex;
   if(R.name)syncHeroName(R.name);else if(window.charName)R.name=window.charName;
   R.worldVer=2;
   R.hp=clamp(R.hp,1,maxHp());R.stam=maxStam();
@@ -39844,12 +41050,288 @@ function finishRpgLoad(){
   if(el){el.classList.add('done');setTimeout(function(){el.style.display='none'},650)}
   openStart();
 }
+/* ================= ONLINE MMO (owner) =================
+   Fully online: no offline mode, no friend codes. Everyone playing
+   Emberfall is in ONE shared world — same fixed world seed for all
+   clients (buildWorld reseeds from MMO_WORLD_SEED), remote heroes
+   rendered with nameplates + interpolation, global world chat.
+   Protocol (same-origin WebSocket /ws):
+     send {t:'hello',name,cls,x,y}
+     send {t:'state',x,y,dir,hp,maxHp,weapon,act}  ~10Hz
+     send {t:'chat',text}   send {t:'hit',id,dmg}
+     recv {t:'players',list:[{id,name,cls,x,y,dir,hp,weapon,act}]}
+     recv {t:'chat',name,text}   recv {t:'hit',id,dmg}
+     recv {t:'welcome',id} (optional: our server id)
+   If the socket drops, a connecting screen shows and the client
+   auto-reconnects with backoff until it is back in the world. */
+var MMO_WORLD_SEED=20261221;
+var MMO={ws:null,on:false,me:null,players:{},count:0,retry:0,
+  timer:null,sendT:0,act:'idle',actT:0,chatLog:[],connecting:false,
+  everConnected:false,overlayT:0};
+var MMO_LOOK={warrior:{outfit:'knight',cloth:'#7a2e22',cloth2:'#3a3f4a',sex:'m'},
+  gunner:{outfit:'soldier',cloth:'#4a5a3a',cloth2:'#2e2a22',sex:'m'},
+  ninja:{outfit:'townM',cloth:'#26262e',cloth2:'#14141a',sex:'m'},
+  mage:{outfit:'noble',cloth:'#3a2a6a',cloth2:'#1f1740',sex:'f'},
+  gangster:{outfit:'townM',cloth:'#2a2a2a',cloth2:'#5a1f2b',sex:'m'},
+  cop:{outfit:'soldier',cloth:'#27436e',cloth2:'#16283f',sex:'m'}};
+function mmoUrl(){
+  return (location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws';
+}
+function mmoStatusEl(){return document.getElementById('mmoStatus')}
+function mmoSetStatus(txt,cls){
+  var el=mmoStatusEl();if(!el)return;
+  el.textContent=txt;el.className='rpgHud '+(cls||'');
+  el.style.display=txt?'block':'none';
+}
+function mmoOverlay(show,msg){
+  var el=document.getElementById('mmoConnect');if(!el)return;
+  el.classList.toggle('on',!!show);
+  var m=document.getElementById('mmoConnectMsg');
+  if(m&&msg)m.textContent=msg;
+}
+function mmoSend(obj){
+  if(MMO.ws&&MMO.ws.readyState===1){
+    try{MMO.ws.send(JSON.stringify(obj));return true}catch(e){}
+  }
+  return false;
+}
+function mmoHello(){
+  if(!R)return;
+  mmoSend({t:'hello',name:heroName(),cls:R.cls||'warrior',
+    sex:R.sex||'m',skin:R.look&&R.look.skin,hair:R.look&&R.look.hair,
+    style:R.look&&R.look.style,
+    x:Math.round(R.px),y:Math.round(R.py)});
+}
+function mmoConnect(){
+  if(MMO.ws&&(MMO.ws.readyState===0||MMO.ws.readyState===1))return;
+  MMO.connecting=true;
+  mmoOverlay(true,MMO.everConnected?'Reconnecting to the shared world…':
+    'Connecting to the shared world — everyone plays together here.');
+  mmoSetStatus('🌐 Connecting…','warn');
+  var ws;
+  try{ws=new WebSocket(mmoUrl())}catch(e){mmoScheduleRetry();return}
+  MMO.ws=ws;
+  ws.onopen=function(){
+    MMO.on=true;MMO.connecting=false;MMO.retry=0;MMO.everConnected=true;
+    mmoOverlay(false);
+    mmoHello();
+    mmoSetStatus('🌐 Online · shared world','good');
+    toast('<b>Online</b> — you are in the shared world. Tap <b>World</b> to chat with everyone.','rare');
+  };
+  ws.onmessage=function(ev){
+    var m;try{m=JSON.parse(ev.data)}catch(e){return}
+    if(!m||!m.t)return;
+    if(m.t==='welcome'){MMO.me=m.id;return}
+    if(m.t==='players'&&Array.isArray(m.list)){mmoApplyPlayers(m.list);return}
+    if(m.t==='chat'){mmoChatIn(m.name||'Someone',String(m.text||''));return}
+    if(m.t==='hit'){
+      if(MMO.me!==null&&m.id!==undefined&&String(m.id)!==String(MMO.me))return;
+      var dmg=clamp(+m.dmg||0,0,999);
+      if(dmg>0&&R&&P.iframes<=0&&P.godT<=0){
+        hurtPlayer(dmg,R.px+40,R.py);
+        floater(R.px,R.py-96,'-'+Math.round(dmg)+'  (player hit)','#ff8a8a',true);
+      }
+      return;
+    }
+  };
+  ws.onclose=function(){
+    var was=MMO.on;
+    MMO.on=false;MMO.connecting=false;MMO.ws=null;
+    MMO.players={};MMO.count=0;
+    if(was)toast('<b>Disconnected</b> — reconnecting to the shared world…','bad');
+    mmoSetStatus('🌐 Reconnecting…','warn');
+    mmoScheduleRetry();
+  };
+  ws.onerror=function(){try{ws.close()}catch(e){}};
+  /* connecting screen must never brick the game if the server is
+     unreachable (e.g. preview origin without /ws): after a few
+     seconds it steps aside, the chip keeps showing Reconnecting,
+     and the socket keeps retrying in the background. */
+  clearTimeout(MMO.overlayT);
+  MMO.overlayT=setTimeout(function(){
+    if(!MMO.on){
+      mmoOverlay(false);
+      mmoSetStatus('🌐 Reconnecting… (server unreachable)','warn');
+    }
+  },4500);
+}
+function mmoScheduleRetry(){
+  if(MMO.timer)return;
+  MMO.retry=Math.min(MMO.retry+1,6);
+  var wait=Math.min(15000,800*Math.pow(1.7,MMO.retry));
+  MMO.timer=setTimeout(function(){MMO.timer=null;
+    if(window.__rpgOpen)mmoConnect();},wait);
+}
+function mmoApplyPlayers(list){
+  var seen={},now=performance.now();
+  for(var i=0;i<list.length;i++){
+    var p=list[i];if(!p||p.id===undefined)continue;
+    if(MMO.me!==null&&String(p.id)===String(MMO.me))continue;
+    var id=String(p.id);seen[id]=1;
+    var cur=MMO.players[id];
+    if(!cur){
+      cur=MMO.players[id]={id:id,x:+p.x||0,y:+p.y||0,tx:+p.x||0,ty:+p.y||0,
+        dir:+p.dir||0,name:String(p.name||'Hero').slice(0,24),
+        cls:p.cls||'warrior',hp:+p.hp||100,weapon:p.weapon||'sword',
+        act:'idle',actT:0,walkPh:Math.random()*6,moving:false,seen:now};
+      if(dist2(cur.x,cur.y,R.px,R.py)<900*900)
+        floater(cur.x,cur.y-96,cur.name+' is here','#9fe8ff',true);
+    }
+    cur.tx=+p.x||0;cur.ty=+p.y||0;cur.dir=+p.dir||0;
+    cur.name=String(p.name||cur.name).slice(0,24);
+    cur.cls=p.cls||cur.cls;cur.hp=+p.hp||cur.hp;
+    cur.maxHp=+p.maxHp||cur.maxHp||100;
+    cur.weapon=p.weapon||cur.weapon;cur.seen=now;
+    if(p.sex)cur.sex=p.sex;if(p.skin)cur.skin=p.skin;if(p.hair)cur.hair=p.hair;
+    if(p.act&&p.act!==cur.act){
+      cur.act=p.act;
+      if(p.act==='slash'||p.act==='shoot'||p.act==='thrust')cur.actT=.24;
+    }
+    /* snap on teleport (respawn / fast travel), else interpolate */
+    if(dist2(cur.x,cur.y,cur.tx,cur.ty)>420*420){cur.x=cur.tx;cur.y=cur.ty}
+  }
+  for(var id2 in MMO.players)if(!seen[id2])delete MMO.players[id2];
+  MMO.count=Object.keys(MMO.players).length;
+  if(MMO.on)mmoSetStatus('🌐 Online · '+(MMO.count+1)+' in world','good');
+}
+function mmoAct(act){MMO.act=act;MMO.actT=.3;mmoSendState(true)}
+function mmoSendState(force){
+  if(!MMO.on||!R)return;
+  mmoSend({t:'state',x:Math.round(R.px),y:Math.round(R.py),
+    dir:Math.round(R.face*1000)/1000,hp:Math.round(R.hp),maxHp:maxHp(),
+    weapon:wangActive()?'wang':wpnCls(),sex:R.sex||'m',act:MMO.actT>0?MMO.act:
+      (Math.hypot(P.vx,P.vy)>24?'walk':'idle')});
+}
+function mmoTick(dt){
+  if(!R)return;
+  if(MMO.actT>0)MMO.actT-=dt;
+  MMO.sendT-=dt;
+  if(MMO.sendT<=0){MMO.sendT=.1;mmoSendState()}
+  var k=Math.min(1,dt*10);
+  for(var id in MMO.players){
+    var p=MMO.players[id];
+    var dx=p.tx-p.x,dy=p.ty-p.y;
+    p.moving=Math.hypot(dx,dy)>2;
+    if(p.moving)p.walkPh+=dt*9;
+    p.x+=dx*k;p.y+=dy*k;
+    if(p.actT>0)p.actT-=dt;
+  }
+}
+function drawRemotePlayers(){
+  if(dungeon)return;
+  var s=cam.scale;
+  for(var id in MMO.players){
+    var p=MMO.players[id];
+    if(Math.abs(p.x-cam.x)>innerWidth||Math.abs(p.y-cam.y)>innerHeight)continue;
+    var x=w2sX(p.x),y=w2sY(p.y);
+    var look=MMO_LOOK[p.cls]||MMO_LOOK.warrior;
+    /* attack arc / shot line */
+    if(p.actT>0){
+      ctx.save();ctx.translate(x,y-30*s);
+      if(p.act==='shoot'){
+        ctx.strokeStyle='rgba(255,230,160,.85)';ctx.lineWidth=2.4*s;
+        ctx.beginPath();ctx.moveTo(Math.cos(p.dir)*16*s,Math.sin(p.dir)*16*s);
+        ctx.lineTo(Math.cos(p.dir)*150*s,Math.sin(p.dir)*150*s);ctx.stroke();
+      }else{
+        ctx.fillStyle=p.act==='thrust'?'rgba(255,138,176,.4)':'rgba(205,228,255,.38)';
+        ctx.beginPath();ctx.moveTo(0,0);
+        ctx.arc(0,0,(p.act==='thrust'?118:104)*s,p.dir-.8,p.dir+.8);
+        ctx.closePath();ctx.fill();
+      }
+      ctx.restore();
+    }
+    drawEraPerson(x,y,s,{name:p.name,sex:p.sex||look.sex,outfit:look.outfit,
+      cloth:look.cloth,cloth2:look.cloth2,skin:p.skin||'#c08e64',hair:p.hair||'#3a2114',
+      body:1.05,ph:p.walkPh,moving:p.moving,walkPh:p.walkPh});
+    /* weapon in facing direction */
+    ctx.strokeStyle=p.weapon==='wang'?'#ff8ab0':'#e8eef5';
+    ctx.lineWidth=3*s;ctx.lineCap='round';
+    ctx.beginPath();
+    ctx.moveTo(x+Math.cos(p.dir)*12*s,y-32*s+Math.sin(p.dir)*10*s);
+    ctx.lineTo(x+Math.cos(p.dir)*40*s,y-32*s+Math.sin(p.dir)*30*s);
+    ctx.stroke();
+    /* nameplate + hp */
+    ctx.font='700 '+Math.max(11,13*s)+'px Manrope,sans-serif';
+    ctx.textAlign='center';
+    var label='◆ '+p.name;
+    var tw=ctx.measureText(label).width;
+    ctx.fillStyle='rgba(8,12,16,.72)';
+    ctx.fillRect(x-tw/2-7*s,y-104*s,tw+14*s,20*s);
+    ctx.strokeStyle='rgba(127,216,255,.8)';ctx.lineWidth=1.2*s;
+    ctx.strokeRect(x-tw/2-7*s,y-104*s,tw+14*s,20*s);
+    ctx.fillStyle='#cfeeff';
+    ctx.fillText(label,x,y-89*s);
+    var hpFrac=clamp(p.hp/(p.maxHp||100),0,1);
+    ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-26*s,y-82*s,52*s,5*s);
+    ctx.fillStyle=hpFrac>.35?'#7ee787':'#ff8a8a';
+    ctx.fillRect(x-26*s,y-82*s,52*s*hpFrac,5*s);
+  }
+}
+function mmoChatIn(name,text){
+  if(!text)return;
+  MMO.chatLog.push({name:name,text:text.slice(0,200)});
+  if(MMO.chatLog.length>60)MMO.chatLog.shift();
+  var log=document.getElementById('mmoChatLog');
+  if(log){
+    var div=document.createElement('div');div.className='mmoLine';
+    var b=document.createElement('b');b.textContent=name+': ';
+    div.appendChild(b);div.appendChild(document.createTextNode(text));
+    log.appendChild(div);log.scrollTop=log.scrollHeight;
+  }else{
+    toast('<b>🌐 '+name.replace(/</g,'&lt;')+'</b> '+text.replace(/</g,'&lt;').slice(0,120));
+  }
+  var rp=MMO.players[Object.keys(MMO.players).filter(function(id){
+    return MMO.players[id].name===name})[0]];
+  if(rp)floater(rp.x,rp.y-118,text.slice(0,42),'#cfeeff',true);
+}
+function mmoChatSend(text){
+  text=String(text||'').trim().slice(0,200);if(!text)return false;
+  if(!mmoSend({t:'chat',text:text})){
+    toast('Not connected yet — reconnecting to the shared world…','bad');
+    return false;
+  }
+  mmoChatIn(heroName(),text);
+  return true;
+}
+function openWorldChat(){
+  var html='<div id="rpgDlgWho">🌐 World Chat</div>'+
+    '<div id="rpgDlgRole">EVERYONE IN EMBERFALL · '+
+    (MMO.on?(MMO.count+1)+' ONLINE':'CONNECTING…')+'</div>'+
+    '<div id="mmoChatLog"></div>'+
+    '<div id="rpgChatRow"><input id="mmoChatInput" type="text" maxlength="200" '+
+    'placeholder="Talk to everyone in the world" autocomplete="off">'+
+    '<button id="mmoChatSend" type="button">Send</button></div>'+
+    '<button class="rpgGhost" id="mmoChatClose" type="button">Leave</button>';
+  $('rpgChat').innerHTML=html;
+  $('rpgChatWrap').classList.add('open');
+  var log=$('mmoChatLog');
+  if(!MMO.chatLog.length)
+    log.innerHTML='<div class="mmoLine sys">One shared world, no codes — say hello. Other heroes appear in town with blue nameplates.</div>';
+  MMO.chatLog.forEach(function(m){
+    var div=document.createElement('div');div.className='mmoLine';
+    var b=document.createElement('b');b.textContent=m.name+': ';
+    div.appendChild(b);div.appendChild(document.createTextNode(m.text));
+    log.appendChild(div);
+  });
+  log.scrollTop=log.scrollHeight;
+  function send(){
+    var inp=$('mmoChatInput');var v=inp.value.trim();if(!v)return;
+    inp.value='';mmoChatSend(v);
+  }
+  $('mmoChatSend').onclick=send;
+  $('mmoChatInput').addEventListener('keydown',function(e){
+    e.stopPropagation();if(e.key==='Enter')send()});
+  $('mmoChatClose').onclick=function(){$('rpgChatWrap').classList.remove('open')};
+  setTimeout(function(){var i=$('mmoChatInput');if(i)i.focus()},60);
+}
+
 function openRpg(){
   if(open)return;open=true;window.__rpgOpen=true;
   audioInit();musicStart();
   try{if(window.AU&&AU.master&&window.AC)
     AU.master.gain.setTargetAtTime(0,window.AC.currentTime,.15)}catch(e){}
   $('rpgRoot').classList.remove('hidden');
+  mmoConnect(); /* online MMO: join the one shared world */
   var barEl=$('rpgBar');if(barEl)barEl.classList.add('hidden');
   dynScale=1;autoDegrade=0;frame._badT=0;frame._upT=0; /* sharp first, every session */
   frame._graceUntil=performance.now()+2000; /* world-build hitch must not degrade */
@@ -39929,6 +41411,8 @@ function init(){
   var bagBtn=$('rpgBagBtn');
   if(bagBtn)bagBtn.addEventListener('click',function(){audioInit();if(R)openBag()});
   $('rpgPauseBtn').addEventListener('click',function(){audioInit();if(R)openPause()});
+  var worldBtn=$('rpgWorldBtn');
+  if(worldBtn)worldBtn.addEventListener('click',function(){audioInit();if(R)openWorldChat()});
   var gearBtn=$('rpgGearBtn');if(gearBtn)gearBtn.addEventListener('click',function(){audioInit();if(R)openGear()});
   var buildBtn=$('rpgBuildBtn');if(buildBtn)buildBtn.addEventListener('click',function(){audioInit();if(R)openBuild()});
   var mapWrapEl=$('rpgMapWrap');if(mapWrapEl)mapWrapEl.addEventListener('click',function(){if($('rpgRoot').classList.contains('hudArrange'))return;audioInit();if(R){$('rpgMapWrapBig').classList.add('open');drawRpgMap($('rpgMapBigCv'),'big')}});
