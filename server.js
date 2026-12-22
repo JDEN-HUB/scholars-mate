@@ -128,11 +128,11 @@ function send(conn, obj) {
 
 server.on('upgrade', (req, socket) => {
   const url = new URL(req.url, 'http://x');
-  if (url.pathname !== '/signal' || !req.headers['sec-websocket-key']) return socket.destroy();
+  if (!['/signal','/ws'].includes(url.pathname) || !req.headers['sec-websocket-key']) return socket.destroy();
   socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n' +
     `Sec-WebSocket-Accept: ${acceptKey(req.headers['sec-websocket-key'])}\r\n\r\n`);
   const conn = { socket, ip: req.headers['x-forwarded-for']?.split(',')[0].trim() || socket.remoteAddress,
-    room: null, role: null, buf: Buffer.alloc(0), frag: [] };
+    room: null, role: null, buf: Buffer.alloc(0), frag: [], world: url.pathname === '/ws', pid: null, player: null };
   socket.on('data', chunk => { conn.buf = Buffer.concat([conn.buf, chunk]); drain(conn); });
   socket.on('close', () => leave(conn));
   socket.on('error', () => leave(conn));
@@ -162,6 +162,7 @@ function drain(conn) {
 }
 
 function leave(conn) {
+  if (conn.world) { worldConns.delete(conn); if (conn.pid) { worldPlayers.delete(conn.pid); conn.pid = null; broadcastPlayers(); } }
   if (!conn.room) return;
   const room = rooms.get(conn.room);
   conn.room = null;
@@ -175,7 +176,26 @@ function leave(conn) {
 const cleanName = s => String(s || '').replace(/[^\p{L}\p{N} '\-]/gu, '').trim().slice(0, 16);
 const cleanSeed = s => String(s || '').replace(/[^A-Za-z0-9\-]/g, '').slice(0, 32);
 
+const worldPlayers = new Map();
+function broadcastPlayers(){ const list=[...worldPlayers.values()]; for(const c of worldConns) send(c,{t:'players',list}); }
+const worldConns = new Set();
+setInterval(()=>{ if(worldConns.size) broadcastPlayers(); },100).unref();
 function onMessage(conn, raw) {
+  if (conn.world) {
+    let m; try { m = JSON.parse(raw); } catch { return; }
+    if (!allow(conn.ip, 'world', 600, 60 * 1000)) return;
+    if (m.t === 'hello') {
+      conn.pid = crypto.randomBytes(6).toString('hex'); worldConns.add(conn);
+      conn.player = { id: conn.pid, name: cleanName(m.name) || 'Hero', cls: clip(m.cls,20), x:+m.x||0, y:+m.y||0, dir:0, hp:100, maxHp:100, weapon:'', act:'' };
+      worldPlayers.set(conn.pid, conn.player);
+      send(conn, { t:'welcome', id: conn.pid, seed:'emberfall-shared' }); broadcastPlayers(); return;
+    }
+    if (!conn.player) return;
+    if (m.t === 'state') { Object.assign(conn.player, { x:+m.x||0, y:+m.y||0, dir:+m.dir||0, hp:+m.hp||0, maxHp:+m.maxHp||100, weapon:clip(m.weapon,30), act:clip(m.act,20) }); return; }
+    if (m.t === 'chat') { const msg={t:'chat',name:conn.player.name,text:clip(m.text,200)}; for(const c of worldConns) send(c,msg); return; }
+    if (m.t === 'hit') { for(const c of worldConns) if(c.pid===m.id) send(c,{t:'hit',from:conn.pid,dmg:Math.min(999,+m.dmg||0)}); return; }
+    return;
+  }
   if (!allow(conn.ip, 'msg', 120, 60 * 1000)) return send(conn, { type: 'error', error: 'rate-limited' });
   let m; try { m = JSON.parse(raw); } catch { return send(conn, { type: 'error', error: 'bad-json' }); }
 
