@@ -24439,6 +24439,40 @@ var GEAR_ORDER=['wayfarer_helm','wayfarer_chest','wayfarer_legs','wayfarer_boots
   'beach_helm','beach_chest','beach_legs','beach_boots',
   'cleric_helm','cleric_chest','cleric_legs','cleric_boots',
   'neon_helm','neon_chest','neon_legs','neon_boots'];
+/* LADYLIKE WARDROBE (owner): when Woman is chosen, every hero outfit
+   is cut for a lady — dresses and gowns instead of tunics and doublets,
+   flared or armoured skirts instead of hose and greaves, heeled boots,
+   lace, sash bows and a hair ribbon. Same pieces, same defence, same
+   prices; the name, icon, preview and world sprite all change with her.
+   The male hero's outfits are untouched. */
+var FEM_GEAR_NAMES={
+  wayfarer_helm:'Wayfarer Shawl Hood',wayfarer_chest:'Wayfarer Dress',
+  wayfarer_legs:'Wayfarer Skirt & Tights',wayfarer_boots:'Laced Heeled Boots',
+  ember_helm:"Ember Lady's Cap",ember_chest:'Fitted Ember Cuirass Dress',
+  ember_legs:'Ember Armoured Skirt',ember_boots:'Ember Heeled Sabatons',
+  warden_helm:'Warden Lady Helm',warden_chest:'Warden Plate Gown',
+  warden_legs:'Warden Armoured Skirt',warden_boots:'Warden Heeled Sabatons',
+  gild_helm:'Gilded Lady Helm',gild_chest:'Gilded Gown-Cuirass',
+  gild_legs:'Gilded Armoured Skirt',gild_boots:'Gilded Heeled Sabatons',
+  ranger_helm:'Ranger Shawl Hood',ranger_chest:'Ranger Dress Jerkin',
+  ranger_legs:'Ranger Skirt & Leggings',ranger_boots:'Ranger Heeled Boots',
+  noble_helm:'Gold Circlet',noble_chest:'Velvet Court Gown',
+  noble_legs:'Silk Gown Skirt',noble_boots:'Heeled Court Shoes',
+  town_helm:"Lady's Flat Cap",town_chest:'Denim Dress Jacket',
+  town_legs:'Denim Skirt & Tights',town_boots:'White Heeled Sneakers',
+  hippie_helm:'Flower Crown',hippie_chest:'Tie-Dye Dress',
+  hippie_legs:'Flowing Grove Skirt',hippie_boots:'Grove Heeled Sandals',
+  beach_helm:'Straw Sun Hat',beach_chest:'Floral Sundress',
+  beach_legs:'Sundress Skirt',beach_boots:'Beach Heeled Sandals',
+  cleric_helm:'Cleric Veil Cowl',cleric_chest:'Cleric Dress Robe',
+  cleric_legs:'Cleric Long Skirt',cleric_boots:'Pilgrim Heeled Shoes',
+  neon_helm:'Neon Visor',neon_chest:'Neon Runner Dress',
+  neon_legs:'Circuit Skirt & Tights',neon_boots:'Light-Tread Heeled Boots'
+};
+function gearName(id){
+  var g=GEAR[id];if(!g)return '';
+  return (heroFemale()&&FEM_GEAR_NAMES[id])||g.name;
+}
 function ensureGear(){
   if(!R)return;
   if(!R.gear||typeof R.gear!=='object')R.gear={helm:'wayfarer_helm',chest:'wayfarer_chest',legs:'wayfarer_legs',boots:'wayfarer_boots'};
@@ -24480,10 +24514,21 @@ function gearVis(){
   ensureGear();
   var ch=GEAR[R.gear.chest],lg=GEAR[R.gear.legs],hm=GEAR[R.gear.helm],bt=GEAR[R.gear.boots];
   var skin=(R.look&&R.look.skin)||'#8a5a38';
+  var fem=heroFemale();
+  /* her starting Wayfarer Dress wears the colour picked at creation,
+     until she equips another chest piece (equipGear clears look.outfit) */
+  var dressCol=(fem&&R.look&&R.look.outfit&&R.gear.chest==='wayfarer_chest')?R.look.outfit:null;
   return {
-    tunic:ch?ch.vis.main:skin,cloak:ch?ch.vis.dark:null,hasChest:!!ch,
+    fem:fem,
+    tunic:dressCol||(ch?ch.vis.main:skin),cloak:ch?ch.vis.dark:null,hasChest:!!ch,
     plate:ch?ch.vis.plate:null,trim:ch?ch.vis.trim:'#8a6d2f',
     legs:lg?lg.vis.main:skin,metalLegs:lg?lg.vis.plate:null,hasLegs:!!lg,
+    /* ladylike skirt: follows the legs piece (her skirt & tights), or
+       the dress bodice when she wears a chest piece alone. Plate legs
+       become a segmented armoured skirt. No pieces, no invented skirt. */
+    skirt:dressCol||(lg?lg.vis.main:(ch?(ch.vis.dark||ch.vis.main):null)),
+    skirtTrim:(ch&&ch.vis.trim)||(lg&&lg.vis.plate)||'#e8c15a',
+    hasSkirt:!!(lg||ch),armouredSkirt:!!(lg&&lg.vis.plate),
     helmKind:hm?hm.vis.kind:'none',helmMain:hm?hm.vis.main:'#2a2521',helmTrim:hm?hm.vis.trim:'#17140f',
     boots:bt?bt.vis.main:skin,hasBoots:!!bt,pattern:ch?(ch.vis.pattern||'medieval'):'none'
   };
@@ -24508,8 +24553,8 @@ function drawGearPreview(cv,previewId){
   g.fillStyle='rgba(0,0,0,.4)';
   g.beginPath();g.ellipse(x,H-12*s,34*s,7*s,0,0,6.29);g.fill();
   var hipY=H-78*s,ty=H-138*s;
-  /* legs + boots */
-  g.strokeStyle=GV.legs;g.lineWidth=9*s;g.lineCap='round';
+  /* legs + boots (hers: slim tights under the skirt, heeled shoes) */
+  g.strokeStyle=GV.legs;g.lineWidth=(FEM?7.4:9)*s;g.lineCap='round';
   g.beginPath();g.moveTo(x-8*s,hipY);g.lineTo(x-10*s,H-20*s);
   g.moveTo(x+8*s,hipY);g.lineTo(x+10*s,H-20*s);g.stroke();
   if(GV.metalLegs){g.fillStyle=GV.metalLegs;
@@ -24517,8 +24562,21 @@ function drawGearPreview(cv,previewId){
     g.fillStyle='rgba(238,243,247,.5)';
     g.fillRect(x-13*s,H-50*s,2.4*s,22*s);g.fillRect(x+7*s,H-50*s,2.4*s,22*s);}
   g.fillStyle=GV.boots;
-  g.beginPath();g.ellipse(x-10*s,H-14*s,10*s,5*s,0,0,6.29);g.fill();
-  g.beginPath();g.ellipse(x+10*s,H-14*s,10*s,5*s,0,0,6.29);g.fill();
+  if(FEM&&GV.hasBoots){ /* pointed heeled shoes with a little bow */
+    [-10,10].forEach(function(off){
+      g.beginPath();
+      g.moveTo(x+(off-6)*s,H-22*s);g.quadraticCurveTo(x+(off+2)*s,H-24*s,x+(off+11)*s,H-13*s);
+      g.lineTo(x+(off+11)*s,H-9*s);g.lineTo(x+(off-1)*s,H-9*s);
+      g.lineTo(x+(off-3)*s,H-16*s);g.lineTo(x+(off-6)*s,H-16*s);g.closePath();g.fill();
+      g.fillRect(x+(off-6.4)*s,H-16*s,3.4*s,7*s); /* heel */
+      g.fillStyle=GV.trim;
+      g.beginPath();g.ellipse(x+(off+3)*s,H-20*s,3.4*s,2*s,-.5,0,6.29);g.fill();
+      g.beginPath();g.ellipse(x+(off+7)*s,H-20*s,3.4*s,2*s,.5,0,6.29);g.fill();
+      g.fillStyle=GV.boots;});
+  }else{
+    g.beginPath();g.ellipse(x-10*s,H-14*s,10*s,5*s,0,0,6.29);g.fill();
+    g.beginPath();g.ellipse(x+10*s,H-14*s,10*s,5*s,0,0,6.29);g.fill();
+  }
   /* cloak behind the shoulders, only with a chest piece */
   if(GV.cloak){g.fillStyle=GV.cloak;g.beginPath();
     g.moveTo(x-20*s,ty+4*s);g.quadraticCurveTo(x-27*s,ty+44*s,x-19*s,hipY+16*s);
@@ -24566,9 +24624,68 @@ function drawGearPreview(cv,previewId){
   else if(GV.pattern==='modern'){g.strokeStyle='rgba(216,203,176,.85)';g.lineWidth=2.6*s;
     g.beginPath();g.moveTo(x,ty+4*s);g.lineTo(x,ty+58*s);g.stroke();
     g.strokeRect(x-15*s,ty+38*s,9*s,9*s);g.strokeRect(x+6*s,ty+38*s,9*s,9*s);}
-  /* belt */
-  g.fillStyle='#33241a';g.fillRect(x-17*s,hipY-12*s,34*s,8*s);
-  g.fillStyle='#c9ccca';g.fillRect(x-4*s,hipY-10.4*s,8*s,5*s);
+  if(FEM&&GV.hasSkirt){ /* the ladylike skirt: flared, pleated, lace hem.
+       Formal/cleric sets fall long like a gown; plate legs make a
+       shorter segmented armoured skirt over her tights. */
+    var hemY2=GV.armouredSkirt?H-54*s:(GV.pattern==='formal'?H-27*s:H-38*s);
+    var hemW2=GV.armouredSkirt?25:29;
+    g.fillStyle=GV.skirt;
+    g.beginPath();
+    g.moveTo(x-15*s,hipY-14*s);
+    g.quadraticCurveTo(x-(hemW2+3)*s,hipY+16*s,x-hemW2*s,hemY2);
+    g.quadraticCurveTo(x,hemY2+7*s,x+hemW2*s,hemY2);
+    g.quadraticCurveTo(x+(hemW2+3)*s,hipY+16*s,x+15*s,hipY-14*s);
+    g.quadraticCurveTo(x,hipY-7*s,x-15*s,hipY-14*s);
+    g.closePath();g.fill();
+    g.strokeStyle='rgba(0,0,0,.38)';g.lineWidth=1.8*s; /* pleats */
+    [-18,-9,0,9,18].forEach(function(off){
+      g.beginPath();g.moveTo(x+off*.55*s,hipY-10*s);
+      g.quadraticCurveTo(x+off*.85*s,(hipY+hemY2)/2,x+off*s,hemY2-2*s);g.stroke();});
+    if(GV.armouredSkirt){ /* fauld bands across the armoured skirt */
+      g.strokeStyle=GV.metalLegs||GV.skirtTrim;g.lineWidth=3.4*s;
+      [.34,.62,.88].forEach(function(f){
+        var by=hipY-14*s+(hemY2-hipY+14*s)*f,bw=(15+(hemW2-15)*f)*s;
+        g.beginPath();g.moveTo(x-bw,by);g.quadraticCurveTo(x,by+6*s,x+bw,by);g.stroke();});
+    }
+    g.strokeStyle=GV.skirtTrim;g.lineWidth=3*s; /* trim + lace scallop hem */
+    g.beginPath();g.moveTo(x-hemW2*s,hemY2-3*s);
+    g.quadraticCurveTo(x,hemY2+4*s,x+hemW2*s,hemY2-3*s);g.stroke();
+    g.fillStyle='rgba(247,236,208,.92)';
+    for(var sc2=-5;sc2<=5;sc2++){
+      g.beginPath();g.arc(x+sc2*(hemW2/5.4)*s,hemY2+2.6*s-Math.abs(sc2)*.5*s,2.7*s,0,Math.PI);g.fill();}
+    var _hp3=(typeof heroPregnancy==='function')?heroPregnancy():null;
+    if(_hp3&&_hp3.progress>.15){ /* the dress drapes over her belly */
+      g.fillStyle=GV.skirt;
+      g.beginPath();g.ellipse(x,hipY-8*s,(13+11*_hp3.progress)*s,(15+13*_hp3.progress)*s,0,0,6.29);g.fill();
+      g.fillStyle='rgba(255,255,255,.18)';
+      g.beginPath();g.ellipse(x-5*s,hipY-16*s,4*s,7*s,-.3,0,6.29);g.fill();}
+    /* puff sleeves with trim cuffs, over the arm tops */
+    g.fillStyle=GV.hasChest?GV.tunic:skin;
+    g.beginPath();g.ellipse(x-18*s,ty+13*s,8.5*s,10*s,.35,0,6.29);g.fill();
+    g.beginPath();g.ellipse(x+18*s,ty+13*s,8.5*s,10*s,-.35,0,6.29);g.fill();
+    g.strokeStyle=GV.trim;g.lineWidth=2.6*s;
+    g.beginPath();g.moveTo(x-24*s,ty+20*s);g.quadraticCurveTo(x-18*s,ty+25*s,x-13*s,ty+21*s);g.stroke();
+    g.beginPath();g.moveTo(x+24*s,ty+20*s);g.quadraticCurveTo(x+18*s,ty+25*s,x+13*s,ty+21*s);g.stroke();
+    /* lace neckline across the bodice */
+    g.fillStyle='rgba(247,236,208,.94)';
+    for(var lc=-3;lc<=3;lc++){
+      g.beginPath();g.arc(x+lc*4.6*s,ty+9*s+Math.abs(lc)*1.1*s,3*s,0,Math.PI);g.fill();}
+    g.fillStyle=GV.trim; /* brooch at the throat */
+    g.beginPath();g.arc(x,ty+13*s,3.2*s,0,6.29);g.fill();
+  }
+  /* belt (hers: a sash in the set trim, tied in a bow at her side) */
+  if(FEM&&GV.hasSkirt){
+    g.fillStyle=GV.skirtTrim;g.fillRect(x-16*s,hipY-14*s,32*s,7*s);
+    g.beginPath();g.ellipse(x+19*s,hipY-13*s,7*s,4.4*s,-.55,0,6.29);g.fill();
+    g.beginPath();g.ellipse(x+19*s,hipY-5*s,7*s,4.4*s,.55,0,6.29);g.fill();
+    g.beginPath();g.arc(x+15*s,hipY-9*s,3.4*s,0,6.29);g.fill();
+    g.beginPath();g.moveTo(x+16*s,hipY-6*s);g.lineTo(x+21*s,hipY+8*s);
+    g.lineTo(x+13*s,hipY+7*s);g.closePath();g.fill(); /* sash tail */
+  }
+  if(!FEM||!GV.hasSkirt){
+    g.fillStyle='#33241a';g.fillRect(x-17*s,hipY-12*s,34*s,8*s);
+    g.fillStyle='#c9ccca';g.fillRect(x-4*s,hipY-10.4*s,8*s,5*s);
+  }
   /* head, hair, scars */
   var hy=ty-16*s;
   g.fillStyle=skin;g.beginPath();g.ellipse(x,hy,12*s,16*s,0,0,6.29);g.fill();
@@ -24624,6 +24741,14 @@ function drawGearPreview(cv,previewId){
     g.fillRect(x-13*s,hy-8.4*s,3.6*s,14*s);g.fillRect(x+9.4*s,hy-8.4*s,3.6*s,14*s);
     g.fillStyle=GV.helmTrim;g.fillRect(x-13*s,hy-7.4*s,26*s,3*s);
     g.fillRect(x-1.4*s,hy-5*s,2.8*s,9.4*s);}
+  if(FEM){ /* her ribbon bow, worn with every hat and helm */
+    g.fillStyle='#c94f6d';
+    g.beginPath();g.ellipse(x+13*s,hy-14*s,6.4*s,3.8*s,-.55,0,6.29);g.fill();
+    g.beginPath();g.ellipse(x+13*s,hy-6*s,6.4*s,3.8*s,.55,0,6.29);g.fill();
+    g.fillStyle='#e85d8a';g.beginPath();g.arc(x+10*s,hy-10*s,3.2*s,0,6.29);g.fill();
+    g.strokeStyle='#c94f6d';g.lineWidth=2.6*s;g.lineCap='round';
+    g.beginPath();g.moveTo(x+11*s,hy-7*s);g.quadraticCurveTo(x+15*s,hy+2*s,x+13*s,hy+9*s);g.stroke();
+  }
 }
 
 /* ================= CLASSES & CHARACTER CREATION =================
@@ -24700,6 +24825,7 @@ function applyClass(state,clsId,name,look){
 function gearIconSVG(id){
   var g=GEAR[id];if(!g)return '';
   var v=g.vis,main=v.main,trim=v.trim||'#8a6d2f',plate=v.plate,dark=v.dark||main,inner='';
+  var FEMI=heroFemale(); /* her icons: dress, skirt, heeled shoes, bow */
   if(g.slot==='helm'){
     if(v.kind==='hood')inner='<path d="M10 38 V22 a14 14 0 0 1 28 0 V38 h-6 V24 a8 9 0 0 0 -16 0 V38 Z" fill="'+main+'"/><path d="M14 14 a12 10 0 0 1 20 0" fill="none" stroke="'+trim+'" stroke-width="2.4"/>';
     else if(v.kind==='cap')inner='<path d="M9 26 a15 13 0 0 1 30 0 Z" fill="'+main+'"/><rect x="8" y="25" width="32" height="5" rx="2" fill="'+trim+'"/><rect x="17" y="12" width="5" height="9" fill="rgba(238,243,247,.55)"/>';
@@ -24713,7 +24839,8 @@ function gearIconSVG(id){
     else if(v.kind==='visor')inner='<path d="M9 25 a15 12 0 0 1 30 0 Z" fill="'+main+'"/><rect x="9" y="26" width="30" height="5" rx="2.4" fill="'+trim+'"/><rect x="13" y="15" width="22" height="3" fill="#ff5ac8"/>';
     else inner='<path d="M9 27 a15 14 0 0 1 30 0 V38 h-6 V27 H15 V38 H9 Z" fill="'+main+'"/><rect x="9" y="25.4" width="30" height="4.4" fill="'+trim+'"/><rect x="22.4" y="29" width="3.2" height="10" fill="'+trim+'"/><rect x="15" y="13" width="5" height="9" fill="rgba(238,243,247,.55)"/>';
   }else if(g.slot==='chest'){
-    inner='<path d="M15 8 L7 14 L11 24 L13 22 V41 H35 V22 L37 24 L41 14 L33 8 Q24 14 15 8 Z" fill="'+main+'"/>';
+    inner=FEMI?'<path d="M16 7 L9 12 L13 20 L17 17 L18 25 L11 42 Q24 46 37 42 L30 25 L31 17 L35 20 L39 12 L32 7 Q24 13 16 7 Z" fill="'+main+'"/><path d="M12 39 Q24 43 36 39" fill="none" stroke="'+trim+'" stroke-width="2.2"/><path d="M17 25 H31" stroke="'+trim+'" stroke-width="2.6"/>'
+      :'<path d="M15 8 L7 14 L11 24 L13 22 V41 H35 V22 L37 24 L41 14 L33 8 Q24 14 15 8 Z" fill="'+main+'"/>';
     if(plate)inner+='<path d="M16 13 Q24 18 32 13 L33 38 H15 Z" fill="'+plate+'"/><path d="M24 15 V38" stroke="'+trim+'" stroke-width="2.2"/><circle cx="18.6" cy="20" r="1.7" fill="'+trim+'"/><circle cx="29.4" cy="20" r="1.7" fill="'+trim+'"/><circle cx="18.6" cy="33" r="1.7" fill="'+trim+'"/><circle cx="29.4" cy="33" r="1.7" fill="'+trim+'"/>';
     else if(v.pattern==='tiedye')inner+='<circle cx="19" cy="20" r="5.4" fill="none" stroke="#ffd76a" stroke-width="2.6"/><circle cx="29" cy="29" r="6.4" fill="none" stroke="#3aa6a0" stroke-width="2.6"/><circle cx="20" cy="35" r="4.4" fill="none" stroke="#e85d8a" stroke-width="2.4"/>';
     else if(v.pattern==='neon')inner+='<path d="M14 18 H34 M24 18 V38 M14 38 H34" stroke="#7df9ff" stroke-width="2.4" fill="none"/><path d="M14 38 H34" stroke="#ff5ac8" stroke-width="2.4"/><circle cx="24" cy="28" r="2.6" fill="#7df9ff"/>';
@@ -24722,11 +24849,19 @@ function gearIconSVG(id){
     else if(v.pattern==='modern')inner+='<path d="M24 12 V40" stroke="rgba(216,203,176,.9)" stroke-width="2.4"/><rect x="14.6" y="31" width="6.4" height="6.4" fill="none" stroke="rgba(216,203,176,.9)" stroke-width="1.8"/><rect x="27" y="31" width="6.4" height="6.4" fill="none" stroke="rgba(216,203,176,.9)" stroke-width="1.8"/>';
     else inner+='<path d="M15 12 Q24 17 33 12" fill="none" stroke="'+trim+'" stroke-width="2.4"/><rect x="13" y="36" width="22" height="4.4" fill="'+dark+'"/>';
   }else if(g.slot==='legs'){
-    inner='<path d="M14 7 H34 L36 41 H27 L24 20 L21 41 H12 Z" fill="'+main+'"/><rect x="14" y="7" width="20" height="5" fill="rgba(0,0,0,.35)"/>';
-    if(plate)inner+='<rect x="13.4" y="26" width="7" height="13" fill="'+plate+'"/><rect x="27.6" y="26" width="7" height="13" fill="'+plate+'"/>';
-  }else{ /* boots: a pair */
-    inner='<path d="M12 8 h9 v18 l11 6 v6 H12 Z" fill="'+main+'"/><path d="M27 8 h9 v18 l8 4.4 V38 H27 Z" fill="'+main+'" opacity=".72"/><rect x="12" y="35" width="20" height="3.6" fill="rgba(0,0,0,.45)"/><rect x="12" y="12" width="9" height="3.4" fill="rgba(216,198,160,.55)"/>';
+    if(FEMI){ /* flared skirt over tights; plate = armoured skirt bands */
+      inner='<path d="M16 7 H32 L40 34 Q24 39 8 34 Z" fill="'+main+'"/><rect x="16" y="7" width="16" height="4.6" fill="rgba(0,0,0,.35)"/><path d="M9 31 Q24 36 39 31" fill="none" stroke="'+trim+'" stroke-width="2.2"/><path d="M19 36 L18 44 M29 36 L30 44" stroke="'+main+'" stroke-width="4" stroke-linecap="round"/>';
+      if(plate)inner+='<path d="M12 20 Q24 24 36 20 M10 27 Q24 31 38 27" fill="none" stroke="'+plate+'" stroke-width="3"/>';
+    }else{
+      inner='<path d="M14 7 H34 L36 41 H27 L24 20 L21 41 H12 Z" fill="'+main+'"/><rect x="14" y="7" width="20" height="5" fill="rgba(0,0,0,.35)"/>';
+      if(plate)inner+='<rect x="13.4" y="26" width="7" height="13" fill="'+plate+'"/><rect x="27.6" y="26" width="7" height="13" fill="'+plate+'"/>';
+    }
+  }else{ /* boots: a pair (hers: heeled, with bows) */
+    inner=FEMI?'<path d="M13 10 h7 v14 l12 8 v4 H20 l-2-6 h-5 Z" fill="'+main+'"/><path d="M28 10 h7 v13 l9 6 v4 H30 l-2-5 Z" fill="'+main+'" opacity=".72"/><circle cx="24" cy="24" r="2.4" fill="#c94f6d"/><circle cx="37" cy="23" r="2.2" fill="#c94f6d"/>'
+      :'<path d="M12 8 h9 v18 l11 6 v6 H12 Z" fill="'+main+'"/><path d="M27 8 h9 v18 l8 4.4 V38 H27 Z" fill="'+main+'" opacity=".72"/><rect x="12" y="35" width="20" height="3.6" fill="rgba(0,0,0,.45)"/><rect x="12" y="12" width="9" height="3.4" fill="rgba(216,198,160,.55)"/>';
   }
+  if(FEMI&&g.slot==='helm'&&v.kind!=='flower'&&v.kind!=='circlet')
+    inner+='<ellipse cx="38" cy="13" rx="5" ry="3" fill="#c94f6d" transform="rotate(-30 38 13)"/><ellipse cx="38" cy="20" rx="5" ry="3" fill="#c94f6d" transform="rotate(30 38 13)"/><circle cx="35" cy="16.5" r="2.4" fill="#e85d8a"/>';
   return '<span class="gearIco" aria-hidden="true"><svg viewBox="0 0 48 48">'+inner+'</svg></span>';
 }
 var gearFilter='all',gearPreviewId=null;
@@ -24734,7 +24869,7 @@ function grantGear(id){
   ensureGear();if(!GEAR[id])return;
   if(R.wardrobe.indexOf(id)>=0)return;
   R.wardrobe.push(id);sfx.pickup('epic');
-  toast('<b>'+GEAR[id].name+'</b> added to your Wardrobe — open <b>Gear</b> to wear it','epic');
+  toast('<b>'+gearName(id)+'</b> added to your Wardrobe — open <b>Gear</b> to wear it','epic');
   saveGame(true);
 }
 function openGear(){
@@ -24743,11 +24878,12 @@ function openGear(){
   var sheet=$('rpgGear'),wasOpen=$('rpgGearWrap').classList.contains('open');
   var keepScroll=wasOpen?sheet.scrollTop:0;
   var html='<h2>Wardrobe</h2><div class="sub">YOUR GOLD: <b style="color:#ffd76a">'+R.gold+'g</b> · DEFENCE '+def+' ('+Math.min(35,def)+'% less damage)</div>';
-  html+='<p style="text-align:left">Tap any piece to see it on your hero. <b>Wear</b> puts it on for real, <b>Buy</b> buys and wears it. Sell spare clothes at any shop.</p>';
+  html+='<p style="text-align:left">Tap any piece to see it on your hero. <b>Wear</b> puts it on for real, <b>Buy</b> buys and wears it. Sell spare clothes at any shop.'+
+    (heroFemale()?' Every set is cut <b>ladylike</b> for her — dresses, gowns and armoured skirts, lace, sash bows and heeled boots.':'')+'</p>';
   html+='<div class="gearTop"><div class="gearPrevBox"><canvas id="gearPrev" width="208" height="300"></canvas><span class="cap" id="gearPrevCap">AS WORN</span></div>'+
     '<div class="gearSlots">'+GEAR_SLOTS.map(function(sl){
     var g=GEAR[R.gear[sl[0]]];
-    return '<div class="gearSlot"><div class="sl">'+sl[1].toUpperCase()+'</div><div class="nm">'+(g?g.name:'— bare —')+'</div><div class="df">'+(g?'DEF +'+g.def:'DEF +0')+'</div></div>'}).join('')+'</div></div>';
+    return '<div class="gearSlot"><div class="sl">'+sl[1].toUpperCase()+'</div><div class="nm">'+(g?gearName(R.gear[sl[0]]):'— bare —')+'</div><div class="df">'+(g?'DEF +'+g.def:'DEF +0')+'</div></div>'}).join('')+'</div></div>';
   ensureKeys();
   var chips=[['all','All'],['owned','Owned ('+R.wardrobe.length+')'],
     ['helm','Helm'],['chest','Chest'],['legs','Legs'],['boots','Boots']];
@@ -24769,8 +24905,8 @@ function openGear(){
       shown++;
       rows+='<div class="gearRow'+(eq?' eq':'')+(gearPreviewId===id?' previewing':'')+
         (window._gearFlash===id?' justEq':'')+'" data-gearrow="'+id+'" role="button" tabindex="0" '+
-        'aria-label="Preview '+g.name+' on your hero">'+gearIconSVG(id)+
-        '<div class="info"><b>'+g.name+'</b>'+(eq?'<span class="wornBadge">WORN</span>':'')+
+        'aria-label="Preview '+gearName(id)+' on your hero">'+gearIconSVG(id)+
+        '<div class="info"><b>'+gearName(id)+'</b>'+(eq?'<span class="wornBadge">WORN</span>':'')+
         '<div class="meta">'+g.set+' · <span class="df">DEF +'+g.def+'</span> · '+
         (owned?'Owned':'<span class="pr">'+g.price+'g</span>')+'</div></div>'+
         (eq?'<button class="gearBtn" data-unequip="'+sl[0]+'" type="button">Take off</button>':
@@ -24788,7 +24924,7 @@ function openGear(){
   sheet.scrollTop=keepScroll;
   drawGearPreview($('gearPrev'),gearPreviewId);
   var cap=$('gearPrevCap');
-  if(cap)cap.textContent=gearPreviewId?('PREVIEW · '+GEAR[gearPreviewId].name.toUpperCase()):'AS WORN';
+  if(cap)cap.textContent=gearPreviewId?('PREVIEW · '+gearName(gearPreviewId).toUpperCase()):'AS WORN';
   sheet.querySelectorAll('[data-gearfilter]').forEach(function(b){
     b.onclick=function(){gearFilter=b.getAttribute('data-gearfilter');buzz(8);openGear();
       sheet.scrollTop=0}});
@@ -24800,7 +24936,7 @@ function openGear(){
       if(gearPreviewId)row.classList.add('previewing');
       drawGearPreview($('gearPrev'),gearPreviewId);
       var c=$('gearPrevCap');
-      if(c)c.textContent=gearPreviewId?('PREVIEW · '+GEAR[gearPreviewId].name.toUpperCase()):'AS WORN';
+      if(c)c.textContent=gearPreviewId?('PREVIEW · '+gearName(gearPreviewId).toUpperCase()):'AS WORN';
       buzz(8);
     }
     row.onclick=function(e){if(e.target.closest('button'))return;preview()};
@@ -24810,12 +24946,12 @@ function openGear(){
     b.onclick=function(){var id=b.getAttribute('data-equip'),g=GEAR[id];if(!g)return;
       if(R.wardrobe.indexOf(id)<0){toast('You do not own that yet','bad');return}
       equipGear(id);gearPreviewId=null;window._gearFlash=id;sfx.clang(false);buzz(14);
-      toast('<b>'+g.name+'</b> equipped — DEF '+gearDefTotal(),'rare');syncHud();saveGame(true);openGear()}});
+      toast('<b>'+gearName(id)+'</b> equipped — DEF '+gearDefTotal(),'rare');syncHud();saveGame(true);openGear()}});
   sheet.querySelectorAll('[data-unequip]').forEach(function(b){
-    b.onclick=function(){var slot=b.getAttribute('data-unequip'),g=GEAR[R.gear[slot]];
+    b.onclick=function(){var slot=b.getAttribute('data-unequip'),g=GEAR[R.gear[slot]],nm=gearName(R.gear[slot]);
       if(window._tryOn&&window._tryOn.slot===slot)endTryOn(false);
       R.gear[slot]=null;gearPreviewId=null;sfx.clang(false);buzz(10);
-      toast(g?'<b>'+g.name+'</b> taken off':'Taken off','rare');
+      toast(g?'<b>'+nm+'</b> taken off':'Taken off','rare');
       syncHud();saveGame(true);openGear()}});
   sheet.querySelectorAll('[data-buygear]').forEach(function(b){
     b.onclick=function(){var id=b.getAttribute('data-buygear'),g=GEAR[id];if(!g)return;
@@ -24823,7 +24959,7 @@ function openGear(){
       if(R.gold<g.price){toast('Not enough gold — that costs '+g.price+'g','bad');return}
       R.gold-=g.price;R.wardrobe.push(id);equipGear(id);
       gearPreviewId=null;window._gearFlash=id;sfx.pickup('rare');buzz(18);
-      toast('<b>'+g.name+'</b> bought &amp; equipped — DEF '+gearDefTotal(),'rare');
+      toast('<b>'+gearName(id)+'</b> bought &amp; equipped — DEF '+gearDefTotal(),'rare');
       syncHud();saveGame(true);openGear()}});
   $('rpgGearClose').onclick=function(){gearPreviewId=null;$('rpgGearWrap').classList.remove('open')};
 }
@@ -34665,7 +34801,7 @@ function drawPlayer(){
   /* legs: SKINNY frame (owner spec) — thin dark hose, worn boots,
      contrapposto weight shift; never bulky */
   var lp=moving?Math.sin(P.walkPh)*7*s:1.6*s;
-  ctx.strokeStyle=flash?'#ddd':GV.legs;ctx.lineWidth=4.6*s;ctx.lineCap='round';
+  ctx.strokeStyle=flash?'#ddd':GV.legs;ctx.lineWidth=(FEM?3.9:4.6)*s;ctx.lineCap='round';
   /* UPSCALE P2: two-segment legs — knees bend, feet plant and lift */
   var liftL=moving?Math.max(0,Math.sin(P.walkPh))*3.4*s:0,
       liftR=moving?Math.max(0,-Math.sin(P.walkPh))*3.4*s:0;
@@ -34675,11 +34811,27 @@ function drawPlayer(){
   ctx.moveTo(x+4.5*s,y-16*s);
   ctx.lineTo(x+4.5*s-lp*.55+fx*2*s,y-9*s-liftR*.4);ctx.lineTo(x+4.5*s-lp,y-2*s-liftR);ctx.stroke();
   ctx.fillStyle=flash?'#eee':GV.boots;
-  ctx.beginPath();ctx.ellipse(x-4.5*s+lp+fx*3*s,y-1*s-liftL,5.5*s,3*s,0,0,6.29);ctx.fill();
-  ctx.beginPath();ctx.ellipse(x+4.5*s-lp+fx*3*s,y-1*s-liftR,5.5*s,3*s,0,0,6.29);ctx.fill();
-  if(!flash){ctx.fillStyle='rgba(216,198,160,.5)'; /* boot straps */
-    ctx.fillRect(x-7*s+lp,y-4.6*s-liftL,5*s,1.3*s);
-    ctx.fillRect(x+2*s-lp,y-4.6*s-liftR,5*s,1.3*s);}
+  if(FEM&&GV.hasBoots&&!flash){ /* pointed heeled shoes, bow on top */
+    [[-4.5+lp/s,liftL],[4.5-lp/s,liftR]].forEach(function(ft){
+      var fxp=x+(ft[0]+fx*3)*s,fyp=y-ft[1];
+      ctx.fillStyle=GV.boots;
+      ctx.beginPath();
+      ctx.moveTo(fxp-3.4*s,fyp-5*s);
+      ctx.quadraticCurveTo(fxp+2*s,fyp-5.4*s,fxp+6.4*s,fyp-1.2*s);
+      ctx.lineTo(fxp+6.4*s,fyp+.6*s);ctx.lineTo(fxp-.6*s,fyp+.6*s);
+      ctx.lineTo(fxp-1.8*s,fyp-2.6*s);ctx.lineTo(fxp-3.4*s,fyp-2.6*s);
+      ctx.closePath();ctx.fill();
+      ctx.fillRect(fxp-3.8*s,fyp-2.6*s,2*s,3.2*s); /* heel */
+      ctx.fillStyle=GV.trim;
+      ctx.beginPath();ctx.ellipse(fxp+1*s,fyp-5.4*s,2*s,1.2*s,-.5,0,6.29);ctx.fill();
+      ctx.beginPath();ctx.ellipse(fxp+3.4*s,fyp-5.4*s,2*s,1.2*s,.5,0,6.29);ctx.fill();});
+  }else{
+    ctx.beginPath();ctx.ellipse(x-4.5*s+lp+fx*3*s,y-1*s-liftL,5.5*s,3*s,0,0,6.29);ctx.fill();
+    ctx.beginPath();ctx.ellipse(x+4.5*s-lp+fx*3*s,y-1*s-liftR,5.5*s,3*s,0,0,6.29);ctx.fill();
+    if(!flash){ctx.fillStyle='rgba(216,198,160,.5)'; /* boot straps */
+      ctx.fillRect(x-7*s+lp,y-4.6*s-liftL,5*s,1.3*s);
+      ctx.fillRect(x+2*s-lp,y-4.6*s-liftR,5*s,1.3*s);}
+  }
   if(GV.metalLegs&&!flash){ /* greaves: slim metal shin plates, never bulky */
     ctx.fillStyle=GV.metalLegs;
     ctx.fillRect(x-6.6*s+lp*.6,y-10*s,3.6*s,7*s);ctx.fillRect(x+2.6*s-lp*.6,y-10*s,3.6*s,7*s);
@@ -34773,8 +34925,68 @@ function drawPlayer(){
       ctx.strokeRect(x-8*s,ty+20*s,5*s,5*s);ctx.strokeRect(x+3*s,ty+20*s,5*s,5*s);
       ctx.fillStyle='#c9ccca';[8,14,20].forEach(function(yy){ctx.fillRect(x-1*s,ty+yy*s,2*s,1.6*s)});}
   }
-  ctx.fillStyle='rgba(30,20,14,.65)';ctx.fillRect(x-9.5*s,ty+33*s,19*s,4*s); /* ground grime */
-  ctx.fillStyle='rgba(122,22,20,.4)';ctx.fillRect(x+2*s,ty+30*s,3.4*s,5*s); /* old blood, soaked in */
+  if(FEM&&GV.hasSkirt&&!flash){ /* HER LADYLIKE SKIRT — every outfit she
+       wears flares from a cinched waist: a pleated dress skirt with a
+       lace hem, a long gown skirt on formal sets, or a segmented
+       armoured skirt over tights on plate sets. It sways as she walks. */
+    var skHem=ty+(GV.armouredSkirt?37:(GV.pattern==='formal'?46:42))*s;
+    var skW=(GV.armouredSkirt?14.5:16.5)*s,skSway=flutter*.8;
+    ctx.fillStyle=GV.skirt;
+    ctx.beginPath();
+    ctx.moveTo(x-8.6*s,ty+23*s);
+    ctx.quadraticCurveTo(x-skW-2*s,ty+34*s,x-skW+skSway,skHem);
+    ctx.quadraticCurveTo(x+skSway,skHem+3.4*s,x+skW+skSway,skHem);
+    ctx.quadraticCurveTo(x+skW+2*s,ty+34*s,x+8.6*s,ty+23*s);
+    ctx.quadraticCurveTo(x,ty+27*s,x-8.6*s,ty+23*s);
+    ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,.38)';ctx.lineWidth=1.1*s; /* pleats */
+    [-10,-5,0,5,10].forEach(function(off){
+      ctx.beginPath();ctx.moveTo(x+off*.55*s,ty+25*s);
+      ctx.quadraticCurveTo(x+off*.85*s+skSway*.5,ty+34*s,x+off*s+skSway,skHem-1*s);ctx.stroke();});
+    if(GV.armouredSkirt){ /* fauld bands on the armoured skirt */
+      ctx.strokeStyle=GV.metalLegs||GV.skirtTrim;ctx.lineWidth=2*s;
+      [.36,.64,.9].forEach(function(f){
+        var by=ty+23*s+(skHem-ty-23*s)*f,bw=(8.6+(skW/s-8.6)*f)*s;
+        ctx.beginPath();ctx.moveTo(x-bw+skSway*f,by);
+        ctx.quadraticCurveTo(x+skSway*f,by+3*s,x+bw+skSway*f,by);ctx.stroke();});
+    }
+    ctx.strokeStyle=GV.skirtTrim;ctx.lineWidth=1.7*s; /* trim + lace hem */
+    ctx.beginPath();ctx.moveTo(x-skW+skSway,skHem-1.6*s);
+    ctx.quadraticCurveTo(x+skSway,skHem+1.8*s,x+skW+skSway,skHem-1.6*s);ctx.stroke();
+    ctx.fillStyle='rgba(247,236,208,.92)';
+    for(var sc3=-4;sc3<=4;sc3++){
+      ctx.beginPath();ctx.arc(x+sc3*(skW/4.4)+skSway,skHem+1.2*s-Math.abs(sc3)*.35*s,1.6*s,0,Math.PI);ctx.fill();}
+    var _hp4=heroPregnancy();
+    if(_hp4&&_hp4.progress>.15){ /* the skirt drapes over her belly */
+      ctx.fillStyle=GV.skirt;
+      ctx.beginPath();ctx.ellipse(x,ty+29*s,(6+8*_hp4.progress)*s,(8+10*_hp4.progress)*s,0,0,6.29);ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.18)';
+      ctx.beginPath();ctx.ellipse(x-3*s,ty+24*s,2.6*s,4.6*s,-.3,0,6.29);ctx.fill();}
+    /* puff sleeves with trim cuffs */
+    ctx.fillStyle=GV.hasChest?GV.tunic:lookSkin;
+    ctx.beginPath();ctx.ellipse(x-10*s,ty+7*s,4.8*s,5.6*s,.35,0,6.29);ctx.fill();
+    ctx.beginPath();ctx.ellipse(x+10*s,ty+7*s,4.8*s,5.6*s,-.35,0,6.29);ctx.fill();
+    ctx.strokeStyle=GV.trim;ctx.lineWidth=1.4*s;
+    ctx.beginPath();ctx.moveTo(x-13.6*s,ty+11*s);ctx.quadraticCurveTo(x-10*s,ty+13.6*s,x-6.8*s,ty+11.4*s);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x+13.6*s,ty+11*s);ctx.quadraticCurveTo(x+10*s,ty+13.6*s,x+6.8*s,ty+11.4*s);ctx.stroke();
+    /* lace neckline + brooch on the bodice */
+    ctx.fillStyle='rgba(247,236,208,.94)';
+    for(var lc2=-3;lc2<=3;lc2++){
+      ctx.beginPath();ctx.arc(x+lc2*2.6*s,ty+3.4*s+Math.abs(lc2)*.7*s,1.7*s,0,Math.PI);ctx.fill();}
+    ctx.fillStyle=GV.trim;
+    ctx.beginPath();ctx.arc(x,ty+6.4*s,1.9*s,0,6.29);ctx.fill();
+    /* sash bow at her side (the belt strap draws over the waist next) */
+    ctx.fillStyle=GV.skirtTrim;
+    ctx.beginPath();ctx.ellipse(x-11.4*s,ty+23.4*s,4*s,2.5*s,.55,0,6.29);ctx.fill();
+    ctx.beginPath();ctx.ellipse(x-11.4*s,ty+28*s,4*s,2.5*s,-.55,0,6.29);ctx.fill();
+    ctx.beginPath();ctx.arc(x-9.2*s,ty+25.7*s,2*s,0,6.29);ctx.fill();
+    ctx.beginPath();ctx.moveTo(x-9.6*s,ty+27.4*s);ctx.lineTo(x-12.6*s,ty+35*s);
+    ctx.lineTo(x-8*s,ty+34.4*s);ctx.closePath();ctx.fill();
+  }
+  if(!(FEM&&GV.hasSkirt)){
+    ctx.fillStyle='rgba(30,20,14,.65)';ctx.fillRect(x-9.5*s,ty+33*s,19*s,4*s); /* ground grime */
+    ctx.fillStyle='rgba(122,22,20,.4)';ctx.fillRect(x+2*s,ty+30*s,3.4*s,5*s); /* old blood, soaked in */
+  }
   /* mail at the slim neck (ring texture, low contrast) — armour only */
   if(GV.hasChest){
     ctx.fillStyle=flash?'#eee':'#3f4245';ctx.fillRect(x-5*s,ty-3*s,10*s,6*s);
@@ -34782,8 +34994,13 @@ function drawPlayer(){
     for(var mi=0;mi<4;mi++)ctx.fillRect(x-4.4*s+mi*2.8*s,ty-1*s,1.3*s,1.3*s);
   }
   /* belt, buckle glint, pouch, scabbard at left hip — all scaled to the slim waist */
-  ctx.fillStyle='#33241a';ctx.fillRect(x-10*s,ty+24*s,20*s,5*s);
-  ctx.fillStyle='#c9ccca';ctx.fillRect(x-2.2*s,ty+25*s,4.4*s,3.2*s);
+  if(FEM&&GV.hasSkirt&&!flash){ /* sash in the set trim, gold brooch buckle */
+    ctx.fillStyle=GV.skirtTrim;ctx.fillRect(x-9.4*s,ty+23.6*s,18.8*s,4.4*s);
+    ctx.fillStyle='#ffd76a';ctx.beginPath();ctx.arc(x,ty+25.8*s,2.3*s,0,6.29);ctx.fill();
+  }else{
+    ctx.fillStyle='#33241a';ctx.fillRect(x-10*s,ty+24*s,20*s,5*s);
+    ctx.fillStyle='#c9ccca';ctx.fillRect(x-2.2*s,ty+25*s,4.4*s,3.2*s);
+  }
   var pouchSw=(moving?Math.sin(P.walkPh)*.16:Math.sin(time*2.1)*.05); /* pouch bounce */
   ctx.save();ctx.translate(x+8.5*s,ty+27*s);ctx.rotate(pouchSw);
   ctx.fillStyle='#4e3823';ctx.fillRect(-3*s,0,6*s,7*s);
@@ -34793,7 +35010,7 @@ function drawPlayer(){
   ctx.fillStyle='#201812';ctx.fillRect(-2.6*s,0,5.2*s,19*s);
   ctx.fillStyle='#8f9291';ctx.fillRect(-2.6*s,17*s,5.2*s,2.6*s);ctx.restore();
   /* single small left pauldron: dull iron, one dent — plate chests only */
-  if(GV.plate||flash){
+  if((GV.plate&&!FEM)||flash){
   ctx.fillStyle=flash?'#fff':'#5b5e5f';
   ctx.beginPath();ctx.ellipse(x-9.5*s,ty+4*s,5.5*s,5*s,0,0,6.29);ctx.fill();
   ctx.fillStyle='rgba(20,20,22,.55)';
@@ -35228,6 +35445,15 @@ function drawPlayer(){
       ctx.fillStyle='#c084fc';ctx.beginPath();ctx.arc(ax+11*s,ay-56*s,6*s,0,6.29);ctx.fill();
       ctx.fillStyle='rgba(192,132,252,.4)';
       ctx.beginPath();ctx.arc(ax+11*s,ay-56*s,(10+Math.sin(time*4)*2.4)*s,0,6.29);ctx.fill();
+    }
+    if(FEM){ /* her ribbon bow — in her hair, on her helm, on her class hat */
+      ctx.fillStyle='#c94f6d';
+      ctx.beginPath();ctx.ellipse(hx2+8.6*s,hy2-9.4*s,3.8*s,2.2*s,-.55,0,6.29);ctx.fill();
+      ctx.beginPath();ctx.ellipse(hx2+8.6*s,hy2-4.8*s,3.8*s,2.2*s,.55,0,6.29);ctx.fill();
+      ctx.fillStyle='#e85d8a';ctx.beginPath();ctx.arc(hx2+6.6*s,hy2-7.1*s,1.9*s,0,6.29);ctx.fill();
+      ctx.strokeStyle='#c94f6d';ctx.lineWidth=1.5*s;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(hx2+7.2*s,hy2-5.4*s);
+      ctx.quadraticCurveTo(hx2+9.6*s,hy2+.4*s,hx2+8.4*s,hy2+5*s);ctx.stroke();
     }
     /* nameplate */
     var plate=CD.glyph+' '+heroName();
@@ -38516,7 +38742,7 @@ function openShop(shopId){
       var ownedGear=it.kind==='gear'&&R.wardrobe.indexOf(it.id)>=0;
       var trying=it.kind==='gear'&&window._tryOn&&window._tryOn.id===it.id;
       html+='<div class="rpgItemRow">'+(it.kind==='gear'?gearIconSVG(it.id):'')+
-        '<div style="flex:1;min-width:0"><b>'+it.name+'</b>'+own+'<br><span style="color:#cbbd8f;font-size:12.5px">'+
+        '<div style="flex:1;min-width:0"><b>'+(it.kind==='gear'?gearName(it.id):it.name)+'</b>'+own+'<br><span style="color:#cbbd8f;font-size:12.5px">'+
         desc+'</span></div><span class="pr">'+pr+'g</span>'+
         (it.kind==='gear'&&!ownedGear?'<button class="rpgTradeBtn'+(trying?' on':'')+'" data-tryon="'+it.id+
           '" type="button" aria-pressed="'+!!trying+'">'+(trying?'Trying on ✓':'Try on')+'</button>':'')+
@@ -38554,10 +38780,10 @@ function openShop(shopId){
        home — selling it mid-try-on resurrected it on Leave (gold loop) */
     if(window._tryOn&&window._tryOn.prev===id)return;soldAny=true;
     var pr=Math.max(1,Math.round(g.price*.4*smod));
-    html+='<div class="rpgItemRow">'+gearIconSVG(id)+'<div style="flex:1;min-width:0"><b>'+g.name+'</b><br><span style="color:#cbbd8f;font-size:12.5px">'+g.set+' · DEF +'+g.def+' · from your Wardrobe</span></div><span class="pr">'+pr+'g</span>'+
+    html+='<div class="rpgItemRow">'+gearIconSVG(id)+'<div style="flex:1;min-width:0"><b>'+gearName(id)+'</b><br><span style="color:#cbbd8f;font-size:12.5px">'+g.set+' · DEF +'+g.def+' · from your Wardrobe</span></div><span class="pr">'+pr+'g</span>'+
       '<button class="rpgTradeBtn sell" data-sellgear="'+id+'" type="button">Sell</button></div>';});
   if(window._tryOn)html+='<div class="tryOnBox"><canvas id="tryPrev" width="168" height="244"></canvas>'+
-    '<p style="color:#ffd76a">Trying on <b>'+GEAR[window._tryOn.id].name+'</b> — that is you in it, DEF +'+
+    '<p style="color:#ffd76a">Trying on <b>'+gearName(window._tryOn.id)+'</b> — that is you in it, DEF +'+
     GEAR[window._tryOn.id].def+'. <b>Buy</b> above to keep it, or Leave shop and it goes back on the rail. '+
     'It is not yours until you pay.</p></div>';
   if(!soldAny)html+='<p>Nothing to sell yet — loot, harvest and hunt, then come back. Your equipped weapon stays yours.</p>';
@@ -38605,7 +38831,7 @@ function openShop(shopId){
         window._tryOn={slot:g.slot,prev:R.gear[g.slot],id:id}}
       else window._tryOn.id=id;
       R.gear[g.slot]=id;if(R.look)R.look.outfit=null;sfx.clang(false);
-      toast('Trying on <b>'+g.name+'</b> — zoom in and look','rare');openShop(shopId)}});
+      toast('Trying on <b>'+gearName(id)+'</b> — zoom in and look','rare');openShop(shopId)}});
   $('rpgShop').querySelectorAll('[data-sellgear]').forEach(function(b){
     b.onclick=function(){var id=b.getAttribute('data-sellgear'),g=GEAR[id];if(!g)return;
       var ix=R.wardrobe.indexOf(id);
@@ -38613,8 +38839,8 @@ function openShop(shopId){
       if(window._tryOn&&window._tryOn.prev===id)return;
       R.wardrobe.splice(ix,1);
       var val=Math.max(1,Math.round(g.price*.4*priceMod(sh.owner,false)));
-      R.gold+=val;sfx.coin();npcRecordTrade(sh.owner,'sell',g.name,val);
-      toast('Sold <b>'+g.name+'</b> · +'+val+' gold','rare');
+      R.gold+=val;sfx.coin();npcRecordTrade(sh.owner,'sell',gearName(id),val);
+      toast('Sold <b>'+gearName(id)+'</b> · +'+val+' gold','rare');
       syncHud();saveGame(true);openShop(shopId)}});
   var shopChatBtn=$('rpgShopChat');
   if(shopChatBtn)shopChatBtn.onclick=function(){
@@ -40985,7 +41211,7 @@ function openPause(){
     'placeholder="Type your name" value="'+String(R.name||'').replace(/"/g,'')+'">'+
     '<p style="text-align:center;color:#ffd76a"><b>'+classDef().name+' special:</b> '+classDef().special+'</p>';
   html+='<details class="acc" data-cat="hero"><summary>Hero — stats</summary>';
-  html+='<p style="text-align:center;color:#d8cba4">Armour: '+GEAR_SLOTS.map(function(sl){var gg=GEAR[R.gear[sl[0]]];return gg?gg.name:'\u2014'}).join(' \u00b7 ')+' (DEF '+gearDefTotal()+')</p>';
+  html+='<p style="text-align:center;color:#d8cba4">Armour: '+GEAR_SLOTS.map(function(sl){var gg=GEAR[R.gear[sl[0]]];return gg?gearName(R.gear[sl[0]]):'\u2014'}).join(' \u00b7 ')+' (DEF '+gearDefTotal()+')</p>';
   html+='<p style="text-align:center">'+R.gold+' gold \u00b7 '+R.potions+' potions \u00b7 '+R.hay+
     ' hay · '+R.xp+' / '+xpNeed()+' XP'+
     (R.points>0?'<br><b>'+R.points+' stat point'+(R.points>1?'s':'')+' to allocate!</b>':'')+'</p>';
@@ -41072,7 +41298,7 @@ function openPause(){
   html+='<h3>HOW TO FIGHT</h3><p><b>Left thumb</b> joystick moves · <b>Slash</b> trims grass, bursts hay, smashes barrels, crates &amp; fences · hold <b>Block</b> to guard — free, no stamina — tap it the instant a blow lands to <b>parry</b> — next slash ×2 · <b>Dash</b> through danger · <b>Potion</b> heals · <b>Talk</b> appears near <b>anyone</b> — every villager, vendor, guard and resident chats, remembers you, and obeys orders typed in chat: <i>follow me, help me fight, stay, go home, guard here, patrol, gather, heal me, give me gold, trade, open the gate, go to the castle, dance, sit, sleep, work</i>.<br>'+
     '<b>STREET LIFE:</b> Potions shops stock <b>Boner Pills</b> (your wang becomes a thrusting weapon — Attack = THRUST, +55% damage, huge knockback), <b>cocaine</b> and seven other <b>drugs</b> — Moonleaf, Dreamcap, Black Poppy, Crystal, Heartbloom, Void Salt — each with its own onset, peak, comedown, screen effect, addiction and withdrawal. Use them from <b>Bag &gt; Drugs</b>.<br><b>BARS &amp; ALCOHOL:</b> every town has a signed <b>BAR</b> building (The Drunken Pawn in south Emberfall) — walk in, or tap the counter. Bartenders pour <b>ale 12g, wine 28g, whiskey 42g, moonshine 24g</b> (say "pour me a whiskey") and keep <b>cocaine 90g under the counter</b> (say "give me cocaine"). Drinks stack: tipsy → drunk → hammered → blind drunk, with sway, double vision and bar-room damage. Bottles ride in <b>Bag &gt; Alcohol</b>. Drunk patrons beg rounds and spill secrets; a cocaine dealer works the bar alley. You can even <b>build your own Bar</b> (Build &gt; Town). Town has <b>homeless</b> folk (give coin or food: "here is 10 gold", "take this meal"), <b>addicts</b> (give or sell them a dose, or help them get clean with a meal + 15 gold, three times) and the <b>wealthy</b> (ask for a loan, invest 100 gold, sell them party drugs, fetch pelts for pay).<br><b>THE ROSE (brothels):</b> red-light houses in south Emberfall, Lanternwick, the city districts and every ally town — walk in, chat with the <b>madam</b> and <b>workers</b> (adults, orderable like all NPCs), ask <b>prices</b>: company 15g, massage 35g, private evening 80g, fade to black, heal + buff. Some workers share the addicts bad habits; rich clients slip in discreetly; guards tolerate the licensed house but raid it now and then.<br>'+
     '<b>SHABANG &amp; FAMILY:</b> chat with an adult and tap <b>Shabang 💋</b> (male hero) or <b>Be shabammed 💋</b> (female hero) — or just type <i>shabang</i>. Townsfolk need rapport 25 (flirt, compliment, gift); Rose workers and handsome men name a price. It can cause <b>pregnancy</b> (~3 minutes, belly grows, Boner Pills + Heartbloom raise the odds). <b>Female heroes keep up to 3 offspring; male heroes choose up to 5</b> at birth as followers/fighters (the rest stay with mum, claimable later). Offspring have their own AI chat, obey orders, follow in formation, and <b>grow baby → child → teen → adult fighter</b>. Rename them in their chat.<br>'+
-    '<b>YOUR HERO:</b> character creation offers <b>Man or Woman</b> — body, hair (long, braid, ponytail…), fitted wardrobe and voice, every class open to both. Towns keep more women than men, with handsome men in the square, castle, shops and Rose to chat and flirt with.<br>'+
+    '<b>YOUR HERO:</b> character creation offers <b>Man or Woman</b> — body, hair (long, braid, ponytail…), ladylike wardrobe for her (dresses, gowns, armoured skirts, heeled boots, ribbons) and her own voice, every class open to both. Towns keep more women than men, with handsome men in the square, castle, shops and Rose to chat and flirt with.<br>'+
     '<b>ONLINE MMO:</b> Emberfall is one shared world — no codes, no hosting. Other players appear with blue nameplates; tap <b>World</b> for global chat (or type <b>/w message</b> in any chat). Your attacks can hit other heroes, and theirs can hit you.<br>'+
     'PC: WASD move · mouse aim, click slash · Shift / right-click block · Space dash · Q potion · E talk · C stats.</p>';
   html+='</details><details class="acc" data-cat="display"><summary>Display</summary>';
@@ -41144,6 +41370,7 @@ function openCreation(){
   var skins=['#f0c8a0','#d9a06b','#b07a4a','#8a5a38','#5d3a22','#3a2415'];
   var hairs=['#1c1410','#4a2c17','#8a5a2a','#c9a24a','#b03a2a','#8f8a7c','#3a4a8a'];
   var outfits=['#6e2f26','#27436e','#2e5a34','#3d2a63','#7a5a2e','#23232e','#7a2a4a','#e8dcc0'];
+  var outfitsF=['#7a2a4a','#a31621','#5a2a6e','#27436e','#1f5a52','#2e5a34','#c94f6d','#e8dcc0']; /* her dress colours */
   var styles=[['tail','Ponytail'],['long','Long & loose'],['braid','Braid'],['mohawk','Mohawk'],['bun','Top bun'],['shaved','Shaved']];
   function swRow(id,vals,cur){
     return '<div class="ccRow" id="'+id+'">'+vals.map(function(v){
@@ -41161,8 +41388,8 @@ function openCreation(){
         return '<button type="button" class="ccChip'+(sx[0]===CC.sex?' on':'')+
           '" data-v="'+sx[0]+'" style="flex:1;font-size:16px;padding:12px">'+sx[1]+'</button>'}).join('')+'</div>'+
       '<p style="color:#cbbd8f;font-size:13px;margin:6px 2px 0">'+
-      (CC.sex==='f'?'She/her — fitted wardrobe, long-hair styles, her own voice. Every class open to her.':
-        'He/him — every class open to him. The wardrobe fits either body.')+'</p>';
+      (CC.sex==='f'?'She/her — a ladylike wardrobe in every set: dresses, gowns and armoured skirts, lace, sash bows, heeled boots and a hair ribbon. Long-hair styles, her own voice. Every class open to her.':
+        'He/him — every class open to him. Pick Woman and the same wardrobe is cut ladylike for her.')+'</p>';
     html+='<div class="ccLab">CLASS</div><div class="ccGrid">'+CLASS_IDS.map(function(id){
       var k=CLASSES[id];
       return '<button type="button" class="ccCard'+(id===CC.cls?' on':'')+'" data-cls="'+id+
@@ -41177,7 +41404,8 @@ function openCreation(){
     html+='<div class="ccRow" id="ccStyle" style="margin-top:8px">'+styles.map(function(st){
       return '<button type="button" class="ccChip'+(st[0]===CC.style?' on':'')+
         '" data-v="'+st[0]+'">'+st[1]+'</button>'}).join('')+'</div>';
-    html+='<div class="ccLab">OUTFIT</div>'+swRow('ccOutfit',outfits,CC.outfit);
+    html+='<div class="ccLab">'+(CC.sex==='f'?'DRESS COLOUR — HER STARTING DRESS':'OUTFIT')+'</div>'+
+      swRow('ccOutfit',CC.sex==='f'?outfitsF:outfits,CC.outfit);
     html+='<button class="rpgBig" id="ccBegin" type="button">Enter Emberfall as the '+c.name+'</button>';
     html+='<button class="rpgGhost" id="ccBack" type="button">Back</button>';
     var keepName=($('ccName')||{}).value;
@@ -41186,7 +41414,7 @@ function openCreation(){
     if(keepName!==undefined&&keepName!=='')$('ccName').value=keepName;
     $('rpgStartSheet').querySelectorAll('[data-cls]').forEach(function(b){
       b.onclick=function(){CC.cls=b.getAttribute('data-cls');
-        if(outfits.indexOf(CC.outfit)>=0)CC.outfit=CLASSES[CC.cls].col;
+        if(CC.sex!=='f'&&outfits.indexOf(CC.outfit)>=0)CC.outfit=CLASSES[CC.cls].col;
         audioInit();sfx.pickup('magic');render()}});
     [['ccSkin','skin'],['ccHair','hair'],['ccOutfit','outfit']].forEach(function(pair){
       var row=$(pair[0]);if(!row)return;
@@ -41194,7 +41422,9 @@ function openCreation(){
         b.onclick=function(){CC[pair[1]]=b.getAttribute('data-v');render()}});});
     $('ccSex').querySelectorAll('.ccChip').forEach(function(b){
       b.onclick=function(){CC.sex=b.getAttribute('data-v');
-        if(CC.sex==='f'&&(CC.style==='mohawk'||CC.style==='shaved'))CC.style='long';
+        if(CC.sex==='f'){if(CC.style==='mohawk'||CC.style==='shaved')CC.style='long';
+          if(outfitsF.indexOf(CC.outfit)<0)CC.outfit='#7a2a4a';}
+        else if(outfits.indexOf(CC.outfit)<0)CC.outfit=CLASSES[CC.cls].col;
         audioInit();sfx.pickup('magic');render()}}); 
     $('ccStyle').querySelectorAll('.ccChip').forEach(function(b){
       b.onclick=function(){CC.style=b.getAttribute('data-v');render()}});
