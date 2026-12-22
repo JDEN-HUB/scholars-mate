@@ -1067,6 +1067,41 @@
   #rpgMapLab{font-size:11px}
   #rpgSky,#rpgGod{font-weight:800}
   button{font-weight:700}
+  /* ===== PORTRAIT MENU FILLS THE SCREEN (owner screenshot: card sat
+     low under a huge empty top, signature + LANDSCAPE clipped).
+     Full-height panel, title on top, signature stacked fully inside,
+     art flexes to take every spare pixel, Play + Settings pinned low.
+     Duplicate title inside the art and the ORIENTATION label go —
+     fewer words, nothing clipped. Landscape/desktop untouched. ===== */
+  @media (max-width:640px) and (orientation:portrait){
+    #menu{align-items:stretch;overflow:hidden;
+      padding:calc(10px + var(--safeT,0px)) calc(10px + var(--safeR,0px))
+              10px calc(10px + var(--safeL,0px))}
+    /* panel background runs to the bottom edge; its bottom padding
+       keeps Settings clear of the phone tab bar / safe area */
+    #menu>.panel{margin:0;width:100%;max-width:none;display:flex;flex-direction:column;
+      overflow-y:auto;overscroll-behavior:contain;border-radius:18px;
+      padding:16px 12px calc(14px + var(--safeB,0px))!important}
+    #menu .logoRow{flex:0 0 auto;flex-direction:column;gap:0}
+    #menu .logoRow h1{font-size:clamp(30px,9.4vw,44px)!important;white-space:nowrap;
+      max-width:100%;letter-spacing:.02em;line-height:1.05}
+    #menu .sigWrap{--sigAway:52px;--sigAwayX:8px;width:176px;max-width:72vw;height:46px}
+    #menu .creatorSig{inset:0;font-size:27px}
+    #menu .sigLadder{top:26px}
+    #menu #orientBig{flex:0 0 auto;width:100%;margin:8px auto 0;padding:10px}
+    #menu .orientBigLab{display:none}
+    #menu .orientBigRow{gap:7px}
+    #menu .orientBigRow .orientSel{min-height:56px;padding:8px 0;letter-spacing:0;
+      font-size:clamp(12.5px,3.8vw,16px)}
+    #menu .msRpg{flex:1 1 auto;min-height:280px;width:100%;margin:12px auto 0;
+      padding:12px;display:flex;flex-direction:column}
+    #menu .msRpg .msHead{flex:1 1 auto;min-height:170px;margin:0;padding:10px;
+      display:grid;place-items:center}
+    #menu .msRpg .msHead h2{display:none}
+    #menu #rpgBtn{flex:0 0 auto;align-self:center;width:min(330px,88%);
+      min-height:66px;margin:14px auto 2px}
+    #menu #menuSetAcc{flex:0 0 auto;width:100%;margin-top:12px}
+  }
 </style>
 </head>
 <body>
