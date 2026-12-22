@@ -32,5 +32,18 @@
   "display_override": [
     "fullscreen",
     "standalone"
+  ],
+  "shortcuts": [
+    {
+      "name": "Play Emberfall Fields",
+      "short_name": "Play",
+      "url": "/game.html",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }
