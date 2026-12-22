@@ -23721,6 +23721,14 @@ requestAnimationFrame(frame);
     background:rgba(30,26,20,.92);border:1.5px solid #8a6d2f;color:#ffe9a8;
     font:800 15px Manrope,system-ui,sans-serif}
   .rpgGhost.danger{border-color:#a03a2a;color:#ffb8a8}
+  .devSpawnGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 2px}
+  .devSpawnBtn{min-height:54px;border-radius:12px;cursor:pointer;text-align:left;padding:8px 11px;
+    background:rgba(24,40,34,.92);border:1.5px solid #4f9a72;color:#eafff1;
+    font:800 14px Manrope,system-ui,sans-serif;line-height:1.25;touch-action:manipulation}
+  .devSpawnBtn small{display:block;color:#9fe8a8;font-weight:700;font-size:11.5px;margin-top:2px}
+  .devSpawnBtn:hover{filter:brightness(1.25)} .devSpawnBtn:active{transform:scale(.97);background:#2e6b34}
+  .devSpawnBtn.here{border-color:#ffd76a;box-shadow:0 0 0 2px rgba(255,215,106,.45)}
+  @media (max-width:420px){.devSpawnGrid{grid-template-columns:1fr 1fr}.devSpawnBtn{font-size:13px;padding:8px 9px}}
   .rpgStatRow{display:flex;align-items:center;gap:10px;margin:8px 0;padding:9px 12px;border-radius:12px;text-align:left;
     background:rgba(247,236,208,.06);border:1.5px solid rgba(232,193,90,.35)}
   .rpgStatRow .nm{flex:0 0 132px;font-family:Cinzel,Georgia,serif;font-weight:800;color:#ffe9a8;font-size:16px}
@@ -26198,6 +26206,68 @@ function discoverWaypoint(wpId,name,x,y,quiet){
   R.waypoints[wpId]={id:wpId,name:name,x:Math.round(x),y:Math.round(y)};
   if(isNew&&!quiet)toast('Waypoint · '+name,'rare');
   return isNew;
+}
+/* DEV SPAWN (owner): one-tap spawn in every friendly town, for testing
+   without running across the map. Coordinates are each town's waypoint
+   (spawn lands just south of it, like fast travel); Concrete Flats had
+   no waypoint, so dev spawn registers one at its fountain. */
+var DEV_TOWNS=[
+ {id:'village',name:'Emberfall Village',x:515,y:1725,sub:'home town \u00b7 shops \u00b7 Bram'},
+ {id:'castle',name:'Emberfall Castle',x:430,y:1245,sub:'keep \u00b7 courtyard \u00b7 gardens'},
+ {id:'lakebeach',name:'Mirror Lake Beach',x:1880,y:2110,sub:'beach camp \u00b7 shops'},
+ {id:'hippiegrove',name:'The Free Grove',x:1750,y:3300,sub:'grove camp \u00b7 shops'},
+ {id:'cinderfall',name:'Cinderfall',x:4500,y:1720,sub:'gun-smoke city \u00b7 shops'},
+ {id:'cinder-rest',name:'Cinderfall Rest',x:4500,y:2200,sub:'ally rest \u00b7 shops'},
+ {id:'steppehaven',name:'Steppehaven',x:3950,y:4170,sub:'rail town \u00b7 shops'},
+ {id:'lanternwick',name:'Lanternwick',x:4200,y:5450,sub:'ally town \u00b7 journey 1'},
+ {id:'brickhaven',name:'Brickhaven',x:7650,y:1820,sub:'brick city \u00b7 journey 2'},
+ {id:'brickhaven-rest',name:'Brickhaven Rest',x:7650,y:2200,sub:'ally rest \u00b7 shops'},
+ {id:'concrete-flats',name:'Concrete Flats',x:1800,y:5944,sub:'concrete city \u00b7 journey 2'},
+ {id:'neonhaven',name:'Neon Haven',x:7550,y:6000,sub:'cyber town \u00b7 journey 3'}
+];
+function devSpawnHtml(openByDefault,showDist){
+  var html='<details class="acc" data-cat="devspawn"'+(openByDefault?' open':'')+'>'+
+    '<summary>\uD83D\uDEE0 Dev spawn \u2014 friendly towns</summary>'+
+    '<p style="text-align:left;color:#cbbd8f">Testing shortcut: tap a town to spawn there instantly \u2014 respawn + waypoint set to that town. No running across the map.</p>'+
+    '<div class="devSpawnGrid">';
+  var nearId=null,nearD=700;
+  if(R&&showDist)DEV_TOWNS.forEach(function(t){
+    var d=Math.hypot(t.x-R.px,t.y-R.py);
+    if(d<nearD){nearD=d;nearId=t.id;}});
+  DEV_TOWNS.forEach(function(t){
+    var d=(R&&showDist)?Math.hypot(t.x-R.px,t.y-R.py):1e9;
+    var here=t.id===nearId;
+    html+='<button class="devSpawnBtn'+(here?' here':'')+'" data-dev-spawn="'+t.id+'" type="button">'+
+      t.name+'<small>'+(here?'\u25CF you are here \u00b7 ':'')+t.sub+
+      (showDist&&R&&!here?' \u00b7 '+Math.round(d/10)+'m':'')+'</small></button>';});
+  return html+'</div></details>';
+}
+function devSpawnTo(t){
+  if(!R||!t)return;
+  ensureEra();
+  if(dungeon){dungeon=null;R.dungeon=null;R.dungeonDef=null;R.dungeonReturn=null;buildWorld();}
+  discoverWaypoint(t.id,t.name,t.x,t.y,true);
+  R.savePoint={id:t.id,name:t.name,x:t.x,y:t.y};
+  R.px=t.x;R.py=t.y+46;R.face=Math.PI/2;
+  /* spawn only — no heal / god-mode bonus in the public build.
+     A dead hero respawns here as usual; a living one keeps their HP. */
+  if((P&&P.dead>0)||R.hp<=0)R.hp=maxHp();
+  if(P){P.vx=0;P.vy=0;P.dead=0;P.dashT=0;}
+  cam.x=R.px;cam.y=R.py;
+  burst(R.px,R.py-30,26,['#9fe8a8','#ffd76a','#fff3c4'],240,.6,4,-60);
+  sfx.pickup('epic');buzz(24);
+  toast('\uD83D\uDEE0 Dev spawn \u00b7 <b>'+t.name+'</b> \u2014 respawn set here','rare');
+  syncHud();saveGame(true);
+}
+function wireDevSpawn(root,onPick){
+  if(!root)return;
+  root.querySelectorAll('[data-dev-spawn]').forEach(function(b){
+    b.onclick=function(){
+      var t=null;
+      DEV_TOWNS.forEach(function(d){if(d.id===b.getAttribute('data-dev-spawn'))t=d;});
+      if(!t)return;
+      audioInit();onPick(t);
+    };});
 }
 function openTravel(fromProp){
   ensureEra();if(!R)return;
@@ -41732,6 +41802,7 @@ function openPause(){
     '<input class="ccName" id="rpgNameSet" type="text" maxlength="16" autocomplete="off" '+
     'placeholder="Type your name" value="'+String(R.name||'').replace(/"/g,'')+'">'+
     '<p style="text-align:center;color:#ffd76a"><b>'+classDef().name+' special:</b> '+classDef().special+'</p>';
+  html+=devSpawnHtml(true,true);
   html+='<details class="acc" data-cat="hero"><summary>Hero — stats</summary>';
   html+='<p style="text-align:center;color:#d8cba4">Armour: '+GEAR_SLOTS.map(function(sl){var gg=GEAR[R.gear[sl[0]]];return gg?gearName(R.gear[sl[0]]):'\u2014'}).join(' \u00b7 ')+' (DEF '+gearDefTotal()+')</p>';
   html+='<p style="text-align:center">'+R.gold+' gold \u00b7 '+R.potions+' potions \u00b7 '+R.hay+
@@ -41883,6 +41954,8 @@ function openPause(){
     syncHud();saveGame(true);};
   var wardBtn=$('rpgWardBtn');if(wardBtn)wardBtn.onclick=function(){$('rpgPauseWrap').classList.remove('open');openGear()};
   var _tb=$('rpgTravelBtn');if(_tb)_tb.onclick=function(){$('rpgPauseWrap').classList.remove('open');openTravel(null)};
+  wireDevSpawn($('rpgPauseSheet'),function(t){
+    $('rpgPauseWrap').classList.remove('open');devSpawnTo(t);});
   $('rpgSaveBtn').onclick=function(){saveGame(false)};
   $('rpgExitBtn').onclick=function(){closeRpg()};
   var newBtn=$('rpgNewBtn'),armed=false;
@@ -41993,6 +42066,7 @@ function openStart(){
   }else{
     html+='<button class="rpgBig" id="rpgBegin" type="button">Create your hero</button>';
   }
+  if(save)html+=devSpawnHtml(false,false);
   if(backup)
     html+='<button class="rpgGhost" id="rpgRestore" type="button">Restore previous hero — '+
       ((backup.name?backup.name+' · ':'')+((CLASSES[backup.cls]||{}).name||'Hero'))+
@@ -42016,6 +42090,10 @@ function openStart(){
   var restore=$('rpgRestore');
   if(restore)restore.onclick=function(){swapSaves();openStart();
     toast('Previous hero restored — the other is kept too','rare')};
+  if(save)wireDevSpawn($('rpgStartSheet'),function(t){
+    $('rpgStartWrap').classList.remove('open');
+    var s=freshState();Object.keys(save).forEach(function(k){s[k]=save[k]});
+    startRun(s);devSpawnTo(t);});
   $('rpgBack').onclick=function(){closeRpg(true)};
   /* embedded multiplayer: the game's room-code co-op, started from
      here — hosting/joining closes Emberfall and drops both players
@@ -43989,7 +44067,10 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
     entries:toastFeed.map(function(e){return toastEntryText(e)}),
     pending:toastPending.length,
     log:toastLog.slice(-6).map(function(e){return e.text})}},
-  state:function(){return R},slash:playerSlash,chat:npcAnswer,npcMem:npcMem,openChat:openChat,
+  state:function(){return R},devTowns:DEV_TOWNS,
+  devSpawn:function(id){var t=null;DEV_TOWNS.forEach(function(d){if(d.id===id)t=d;});
+    if(t)devSpawnTo(t);return t?t.name:null;},
+  slash:playerSlash,chat:npcAnswer,npcMem:npcMem,openChat:openChat,
   openGear:openGear,openShop:openShop,
   gearState:function(){return R?{gear:Object.assign({},R.gear),
     wardrobe:R.wardrobe.slice(),def:gearDefTotal(),gold:R.gold,
