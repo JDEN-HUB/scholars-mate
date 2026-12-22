@@ -27467,41 +27467,84 @@ function objectiveTarget(){
 /* ---------------- player combat ---------------- */
 var P={vx:0,vy:0,slashCd:0,slashAnim:0,slashDir:0,combo:0,dashT:0,dashCd:0,
   iframes:0,flash:0,walkPh:0,blocking:false,riposte:0,dead:0,stamDelay:0,godT:0,
-  ammo:30,reloadT:0,recoil:0,flashT:0,thrustT:0};
+  ammo:30,reloadT:0,recoil:0,flashT:0,thrustT:0,bloom:0,burstN:0,lastShotT:-9,aimT:0};
 var tracers=[];
 function magSize(){var c=R&&R.weapon?R.weapon.cls:'sword';return c==='gun'?30:c==='dart'?12:0}
 function wpnCls(){return (R&&R.weapon&&R.weapon.cls)||'sword'}
 function wpnElem(){return (R&&R.weapon&&R.weapon.elem)||null}
 function fireGun(cls){
-  /* AMMO IS UNLIMITED (owner): guns, darts and staffs never reload. */
+  /* GUN BALANCE (owner: guns auto-locked and killed everything).
+     No more 360 lock-on: you shoot where you FACE (touch) or where
+     the mouse points (desktop). The only help is a soft nudge toward
+     the best enemy inside a NARROW cone ahead of you, and even then
+     the aim only leans halfway — spread, bloom and falloff mean
+     bullets genuinely miss, especially held down at range. Slower
+     shots, softer damage, and a rechamber pause after a burst.
+     Ammo stays UNLIMITED forever — the pause is the gun cycling,
+     not a magazine. Firing sets recoil/flash/aim ONLY: P.slashAnim
+     is never touched, so no slash arc or swing ghost can appear. */
   var isGun=cls==='gun',isMagic=cls==='magic';
-  var range=isGun?580:isMagic?540:440,best=null,bd=range*range,i,e;
+  var range=isGun?520:isMagic?500:420,i,e;
+  var aim=R.face;
+  if(mouse.seen&&!joy.active&&!btnHeld.slash) /* touch button = face-aim; a stale touch point must never hijack it */
+    aim=Math.atan2(mouse.y-(innerHeight/2),mouse.x-(innerWidth/2));
+  var cone=isGun?.30:.38,best=null,bestScore=1e9;
   for(i=0;i<enemies.length;i++){e=enemies[i];if(e.dead)continue;
-    var d=dist2(R.px,R.py,e.x,e.y);if(d<bd){bd=d;best=e}}
-  if(best)R.face=Math.atan2(best.y-R.py,best.x-R.px);
-  else if(mouse.seen&&!joy.active&&!btnHeld.slash)
-    R.face=Math.atan2(mouse.y-(innerHeight/2),mouse.x-(innerWidth/2));
-  P.slashCd=((R.weapon&&R.weapon.rate)||(isGun?.13:.34))*(P.rapidT>0?.45:1);
-  P.slashDir=R.face;P.flashT=.05;P.recoil=1;P.slashAnim=.08;
-  var mx=R.px+Math.cos(R.face)*36,my=R.py-30+Math.sin(R.face)*22;
+    var dx=e.x-R.px,dy=e.y-R.py,d=Math.hypot(dx,dy);
+    if(d<24||d>range)continue;
+    var da=Math.abs(angDiff(Math.atan2(dy,dx),aim));
+    if(da>cone)continue;
+    var score=da+d/range*.12;
+    if(score<bestScore){bestScore=score;best=e}}
+  if(best)aim+=angDiff(Math.atan2(best.y-R.py,best.x-R.px),aim)*.5;
+  R.face=aim;
+  /* spread: a tap is honest, holding the trigger blooms wide,
+     firing on the move is worse again */
+  if(time-(P.lastShotT||-9)>1.1){P.burstN=0;P.bloom=0}
+  P.lastShotT=time;
+  var moving=Math.hypot(P.vx,P.vy)>60;
+  var spread=(isGun?.030:isMagic?.012:.020)+(P.bloom||0)+(moving?.028:0);
+  var shotAng=aim+(Math.random()+Math.random()-1)*spread;
+  P.bloom=Math.min(isGun?.105:.05,(P.bloom||0)+(isGun?.016:.008));
+  /* rate: every gun cycles slower than it used to (starter rifles,
+     SMGs, pistols and loot AKs alike — this normalises old saves
+     too), then a rechamber pause after a sustained burst */
+  var baseRate=(R.weapon&&R.weapon.rate)||(isGun?.13:isMagic?.3:.2);
+  var interval=isGun?clamp(baseRate*1.65,.16,.34)
+    :isMagic?clamp(baseRate*1.15,.30,.42):clamp(baseRate*1.5,.24,.40);
+  P.burstN=(P.burstN||0)+1;
+  var pause=0;
+  if(P.burstN>=(isGun?9:7)){P.burstN=0;pause=isGun?.5:.45;P.bloom=0;
+    if(isGun){floater(R.px,R.py-72,'Rechambering\u2026','#cfe4ff');
+      if(sfx.reload)sfx.reload()}}
+  P.slashCd=(interval+pause)*(P.rapidT>0?.65:1);
+  P.slashDir=shotAng;P.flashT=.05;P.recoil=1;P.aimT=.14;
+  var mx=R.px+Math.cos(aim)*36,my=R.py-30+Math.sin(aim)*22;
   if(isMagic){sfx.magic();buzz(8);
     burst(mx,my,10,['#c084fc','#ff9a3d','#fff3c4'],220,.3,3.6,-40);
-  }else if(isGun){sfx.gunshot();shake=Math.max(shake,1.7);buzz(10);
+  }else if(isGun){sfx.gunshot();shake=Math.max(shake,1.4);buzz(10);
     burst(mx,my,7,['#ffd76a','#ff9a3d','#fff3c4'],260,.16,3.4,0);
-    burst(R.px+Math.cos(R.face+1.9)*14,R.py-24,2,['#e8dcc0'],90,.5,2,300);
-    P.vx-=Math.cos(R.face)*38;P.vy-=Math.sin(R.face)*38;
+    burst(R.px+Math.cos(aim+1.9)*14,R.py-24,2,['#e8dcc0'],90,.5,2,300);
+    P.vx-=Math.cos(aim)*26;P.vy-=Math.sin(aim)*26;
   }else{sfx.dart();burst(mx,my,4,['#9fe86a','#c9f79a'],160,.2,2.4,0)}
-  var tx=R.px+Math.cos(R.face)*range,ty=R.py+Math.sin(R.face)*range,hit=null,hd=1e18;
+  /* the bullet flies down shotAng and hits the first body it
+     actually crosses — nothing is homed, nothing is guaranteed */
+  var tx=R.px+Math.cos(shotAng)*range,ty=R.py+Math.sin(shotAng)*range,
+      hit=null,hd=1e18,cs=Math.cos(shotAng),sn=Math.sin(shotAng);
   for(i=0;i<enemies.length;i++){e=enemies[i];if(e.dead)continue;
-    var ex=e.x-R.px,ey=e.y-R.py,along=ex*Math.cos(R.face)+ey*Math.sin(R.face);
+    var ex=e.x-R.px,ey=e.y-R.py,along=ex*cs+ey*sn;
     if(along<10||along>range)continue;
-    var perp=Math.abs(-ex*Math.sin(R.face)+ey*Math.cos(R.face));
-    if(perp<e.r+9&&along<hd){hd=along;hit=e}}
+    var perp=Math.abs(-ex*sn+ey*cs);
+    if(perp<e.r*.85+4&&along<hd){hd=along;hit=e}}
   tracers.push({x1:mx,y1:my,x2:hit?hit.x:tx,y2:hit?hit.y-20:ty-10,t:0,life:isGun?.09:.22,
     c:isMagic?'192,132,252':isGun?'255,214,120':'159,232,106',w:isMagic?3.2:isGun?2.2:1.6});
   if(hit){var crit=Math.random()<critCh();
-    damageEnemy(hit,atkDmg()*((R.weapon&&R.weapon.dmgMul)||(isGun?.55:.85))*(crit?1.8:1)*(0.9+Math.random()*.25),crit,false);
-    if(!isGun&&!hit.dead){hit.poiT=Math.max(hit.poiT||0,2.6);hit.poiD=atkDmg()*.14}
+    /* softer per-shot damage + falloff past 220 paces: a wolf or a
+       pawn now survives several hits unless it is weak or close */
+    var dmgMul=((R.weapon&&R.weapon.dmgMul)||(isGun?.55:.85))*(isGun?.78:.8);
+    var fall=hd<=220?1:clamp(1-(hd-220)/(range-220)*(isGun?.55:.35),isGun?.45:.65,1);
+    damageEnemy(hit,atkDmg()*dmgMul*fall*(crit?1.8:1)*(.9+Math.random()*.25),crit,false);
+    if(cls==='dart'&&!hit.dead){hit.poiT=Math.max(hit.poiT||0,2.6);hit.poiD=atkDmg()*.14}
     hitstop=Math.max(hitstop,.02)}
 }
 function playerSlash(){
@@ -27990,7 +28033,7 @@ function update(dt){
     P.dashT-=dt;
     burst(R.px,R.py-14,2,['rgba(200,220,255,.8)'],40,.35,4,0);
   }else{
-    var spd=moveSpd()*pathSpeedMul(R.px,R.py)*(P.blocking?.42:1)*(P.slashAnim>0?.55:1);
+    var spd=moveSpd()*pathSpeedMul(R.px,R.py)*(P.blocking?.42:1)*(P.slashAnim>0&&wpnCls()==='sword'?.55:1)*((P.recoil||0)>.4?.88:1);
     P.vx=lerp(P.vx,mv.x*spd,1-Math.pow(.0001,dt));
     P.vy=lerp(P.vy,mv.y*spd,1-Math.pow(.0001,dt));
     if(mv.m>.1&&!P.blocking)R.face=Math.atan2(mv.y,mv.x);
@@ -28032,6 +28075,8 @@ function update(dt){
   if(P.reloadT>0){P.reloadT-=dt;if(P.reloadT<=0){P.ammo=magSize();floater(R.px,R.py-70,'Reloaded','#cfe4ff')}}
   if(P.recoil>0)P.recoil=Math.max(0,P.recoil-dt*3.2);
   if(P.flashT>0)P.flashT-=dt;
+  if(P.aimT>0)P.aimT-=dt;
+  if(P.bloom>0&&time-(P.lastShotT||-9)>.4)P.bloom=Math.max(0,P.bloom-dt*.25);
   /* region discovery: the frontier names itself as you enter it */
   update._regT=(update._regT||0)-dt;
   if(update._regT<=0){update._regT=1;
@@ -31147,8 +31192,10 @@ function drawPlayer(){
   shadow(x,y+9*s,18*s,7*s);
   ctx.strokeStyle='rgba(255,215,106,'+(.32+Math.sin(time*3.4)*.1)+')';
   ctx.lineWidth=2.2*s;ctx.beginPath();ctx.ellipse(x,y+8*s,20*s,8*s,0,0,6.29);ctx.stroke();
-  /* slash trail: tapered fading wedge on the true arc (never a solid ring) */
-  if(P.slashAnim>0){
+  /* slash trail: tapered fading wedge on the true arc (never a solid ring).
+     SWORDS ONLY — firing a gun/dart/staff or thrusting a spear must
+     never paint a swing ghost (owner saw one on every shot). */
+  if(P.slashAnim>0&&wpnCls()==='sword'){
     var prog=1-P.slashAnim/.2,dir=P.combo?1:-1;
     var a0=P.slashDir-dir*1.05,cur=lerp(a0,P.slashDir+dir*1.05,prog);
     ctx.save();ctx.translate(x,y-30*s);
@@ -31457,6 +31504,27 @@ function drawPlayer(){
     ctx.strokeStyle='rgba(240,246,250,.9)';ctx.lineWidth=1.2*s;
     ctx.beginPath();ctx.moveTo(hx3,hy3);ctx.lineTo(hx3+sc2*19*s,hy3+ss2*17*s-2.4*s);ctx.stroke();
     if(wElem&&Math.random()<.14)burst(hx3+sc2*18*s,hy3+ss2*16*s,1,[ELEM[wElem].c],36,.4,2.6,-16);
+  }else if(wCls==='magic'){
+    /* ---- STAFF: levelled at the aim, orb flares on cast — no swing ---- */
+    var stAng=R.face,stx=x+Math.cos(stAng)*10*s,sty=y-36*s+Math.sin(stAng)*7*s;
+    ctx.save();ctx.translate(stx,sty);ctx.rotate(stAng);
+    ctx.translate(-P.recoil*4*s,0);
+    ctx.strokeStyle='#4a3421';ctx.lineWidth=4.4*s;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(-20*s,5*s);ctx.lineTo(30*s,-2*s);ctx.stroke();
+    ctx.strokeStyle='rgba(176,138,92,.8)';ctx.lineWidth=1.4*s;
+    [2,16].forEach(function(off){ctx.beginPath();
+      ctx.moveTo(off*s,-4.4*s);ctx.lineTo(off*s+2*s,1.6*s);ctx.stroke()});
+    var orbC=wElem?ELEM[wElem].c:'#c084fc';
+    if(P.flashT>0){ctx.fillStyle='rgba(192,132,252,.35)';
+      ctx.beginPath();ctx.arc(36*s,-3*s,14*s,0,6.29);ctx.fill()}
+    ctx.fillStyle=orbC;ctx.globalAlpha=.85+Math.sin(time*5)*.15;
+    ctx.beginPath();ctx.arc(36*s,-3*s,P.flashT>0?6.4*s:5*s,0,6.29);ctx.fill();
+    ctx.globalAlpha=1;ctx.fillStyle='#fff3c4';
+    ctx.beginPath();ctx.arc(34.4*s,-4.6*s,1.8*s,0,6.29);ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle=flash?'#eee':'#26221e';ctx.lineWidth=4.4*s;
+    ctx.beginPath();ctx.moveTo(x-3*s,ty+10*s);
+    ctx.lineTo(stx+Math.cos(stAng)*18*s,sty+Math.sin(stAng)*14*s+3*s);ctx.stroke();
   }else{
     /* ---- SWORD: snap swing, ghost trail, fullered prize blade ---- */
     var swordAng;
@@ -32781,8 +32849,29 @@ function bar(id,val,max,label){
   el.querySelector('i').style.width=clamp(val/max*100,0,100)+'%';
   el.querySelector('span').textContent=label;
 }
+
+/* Attack button says what it does (owner: it read "Slash" while
+   firing a gun): Slash / Thrust / Fire / Shoot / Cast, icon to match. */
+var ATK_BTN={
+ sword:['Slash','<svg width="34" height="34" viewBox="0 0 24 24" style="display:block" aria-hidden="true"><path d="M5.4 15.2 15.4 5.2c1.4-1.4 3.2-2.2 4.9-2.3-.1 1.7-.9 3.5-2.3 4.9L8 17.8z" fill="#e8eef5" stroke="#9fb2c8" stroke-width=".7"/><path d="M3.2 13.8l6.5 6.5" stroke="#d8a84e" stroke-width="2.2" stroke-linecap="round"/><path d="M13.4 17.2l3 3" stroke="#8a5a2a" stroke-width="2.2" stroke-linecap="round"/><circle cx="3.6" cy="20.4" r="1.5" fill="#d8a84e"/></svg>'],
+ spear:['Thrust','<svg width="34" height="34" viewBox="0 0 24 24" style="display:block" aria-hidden="true"><path d="M3.5 20.5 15.5 8.5" stroke="#b07a45" stroke-width="2.4" stroke-linecap="round"/><path d="M14.8 9.2 20.8 3.2c.4 2.6-.6 5.2-2.7 7.3z" fill="#e8eef5" stroke="#9fb2c8" stroke-width=".7"/><path d="M12.6 11.4l1.8 1.8" stroke="#d8a84e" stroke-width="2" stroke-linecap="round"/></svg>'],
+ gun:['Fire','<svg width="34" height="34" viewBox="0 0 24 24" style="display:block" aria-hidden="true"><path d="M1.8 13.4 6 11.2h4.4v2.6H6.6l-3 2.4z" fill="#b07a45"/><rect x="9.6" y="10.4" width="8.6" height="3.4" rx=".8" fill="#3a3d40"/><rect x="17.6" y="11.3" width="4.6" height="1.6" fill="#17181a"/><path d="M12.4 13.8c.3 2.2 1.2 3.9 2.9 5.1l1.7-1.3c-1.3-1-2-2.3-2.2-3.8z" fill="#26262a"/><path d="M9.8 13.8h2l-.7 3.6H9.2z" fill="#26262a"/><path d="M22.4 8.6l.5 2.2 2 .4-2 .6-.5 2.1-.5-2.1-2-.6 2-.4z" fill="#ffd76a"/></svg>'],
+ dart:['Shoot','<svg width="34" height="34" viewBox="0 0 24 24" style="display:block" aria-hidden="true"><path d="M2.6 17.4 13.8 8.2" stroke="#8a6a3e" stroke-width="3" stroke-linecap="round"/><path d="M13.8 8.2 19.6 4.6" stroke="#e8eef5" stroke-width="1.8" stroke-linecap="round"/><path d="M19.6 4.6l2.2-1.8-.4 2.8z" fill="#9fe86a"/><circle cx="8.6" cy="11.4" r="2" fill="#9fe86a" opacity=".85"/></svg>'],
+ magic:['Cast','<svg width="34" height="34" viewBox="0 0 24 24" style="display:block" aria-hidden="true"><path d="M4 20.6 14.6 9.8" stroke="#8a5a2a" stroke-width="2.6" stroke-linecap="round"/><circle cx="17.4" cy="6.6" r="3.6" fill="#c084fc"/><circle cx="16.2" cy="5.4" r="1.2" fill="#fff3c4"/><path d="M21.4 11.4l.4 1.7 1.6.4-1.6.4-.4 1.7-.4-1.7-1.6-.4 1.6-.4z" fill="#ffd76a"/><path d="M11 3.6l.3 1.3 1.3.3-1.3.3L11 6.8l-.3-1.3-1.3-.3 1.3-.3z" fill="#ffe9a8"/></svg>']
+};
+function syncAtkBtn(){
+  var c=wpnCls();if(syncAtkBtn._c===c)return;
+  var b=$('rpgSlash');if(!b)return;
+  syncAtkBtn._c=c;
+  var d=ATK_BTN[c]||ATK_BTN.sword;
+  var ico=b.querySelector('.ico'),lab=b.querySelector('small');
+  if(ico)ico.innerHTML=d[1];
+  if(lab)lab.textContent=d[0];
+  b.setAttribute('aria-label',d[0]);b.title=d[0];
+}
 function syncBars(){
   if(!R)return;
+  syncAtkBtn(); /* label/icon always match the equipped weapon */
   var godEl=$('rpgGod');
   if(godEl){
     var godTxt=(P&&P.godT>0)?'GOD MODE '+Math.ceil(P.godT)+'s':'';
@@ -33817,7 +33906,7 @@ function startRun(state){
   R.hp=clamp(R.hp,1,maxHp());R.stam=maxStam();
   P={vx:0,vy:0,slashCd:0,slashAnim:0,slashDir:0,combo:0,dashT:0,dashCd:0,
     iframes:0,flash:0,walkPh:0,blocking:false,riposte:0,dead:0,stamDelay:0,godT:0,
-    ammo:(R.ammo!==undefined?R.ammo:30),reloadT:0,recoil:0,flashT:0,thrustT:0};
+    ammo:(R.ammo!==undefined?R.ammo:30),reloadT:0,recoil:0,flashT:0,thrustT:0,bloom:0,burstN:0,lastShotT:-9,aimT:0};
   dungeon=null;
   buildWorld();
   restoreDungeon(); /* a hero who saved inside a dungeon wakes inside it */
