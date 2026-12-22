@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Scholar's Mate">
-<link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#14100c"><link rel="apple-touch-icon" href="/icons/icon-192.png"><title>Scholar's Mate</title>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Emberfall Fields">
+<link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#14100c"><link rel="apple-touch-icon" href="/icons/icon-192.png"><title>Emberfall Fields</title>
 <script>
   window.__installPrompt = null;
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); window.__installPrompt = e; });
@@ -50,7 +50,7 @@
   addEventListener("appinstalled", () => {
     window.__installPrompt = null;
     btn.textContent = "Installed ✓";
-    note.textContent = "Open Scholar's Mate from your home screen.";
+    note.textContent = "Open Emberfall Fields from your home screen.";
   });
   const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   if (isIOS && !standalone) note.textContent = "iPhone: tap Share, then Add to Home Screen.";
