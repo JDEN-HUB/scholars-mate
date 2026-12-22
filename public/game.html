@@ -24455,6 +24455,28 @@ var SHELTER_SITES=[[3450,1420],[1560,2760],[4750,760],[6400,1750],[3550,3050],
   [5050,3950],[6600,2900],[900,5050],[3900,5200],[6900,6100],[2400,1250],[5450,2050]];
 var eShots=[]; /* enemy projectiles (spitters) */
 function hash2i(x,y){var v=Math.sin(x*127.1+y*311.7)*43758.5453;return v-Math.floor(v)}
+/* ORGANIC BORDERS (owner: straight vertical colour cuts are boring):
+   every biome boundary is warped by layered sine noise (~+-150px) and
+   blended across a wide dithered band, so no region, chunk or frontier
+   edge ever reads as a ruler line. Collision lines stay exactly where
+   they were - only the paint wanders. */
+function borderWobble(t,seed){
+  return Math.sin(t*.0038+seed)*92+Math.sin(t*.0107+seed*2.7)*48+Math.sin(t*.026+seed*5.3)*19;
+}
+function warpedRegionAt(x,y){
+  return regionAt(x+borderWobble(y,1.7),y+borderWobble(x,4.2));
+}
+/* each region pair gets its own barrier architecture */
+function borderStyleFor(a,b){
+  var pair=[a,b].sort().join('|');
+  return {
+    'ashen|core':'ruinwall','ashen|drowned':'cliff','core|fens':'river',
+    'fens|steppes':'river','ashen|steppes':'basalt','drowned|thorn':'thornforest',
+    'steppes|thorn':'thornforest','emberwaste|fens':'basalt',
+    'boneyards|steppes':'bonewall','hollow|thorn':'spires',
+    'boneyards|emberwaste':'bonewall','boneyards|hollow':'spires'
+  }[pair]||'thornforest';
+}
 function buildExpansion(){
   var er=mulberry(99173),i,x,y,reg;
   /* outer trees: broken woods thinning toward the wastes */
@@ -24938,7 +24960,9 @@ function buildBorders(){
       if(Math.abs(t-gate)<96)continue; /* the gate frame owns this stretch */
       var x=vert?fixed:t,y=vert?t:fixed;
       if(x>RIVER.x0-70&&x<RIVER.x1+70)continue; /* the river seals its own crossing */
-      addProp('thorn',x,y,{hp:9999,r:30,solid:false,id:'bw-'+si+'-'+t}); /* visual; the barrier volume collides */
+      var bp=addProp('thorn',x,y,{hp:9999,r:30,solid:false,id:'bw-'+si+'-'+t}); /* visual; the barrier volume collides */
+      bp.border=borderStyleFor(regionAt(vert?fixed-200:gate,vert?gate:fixed-200).id,sg[5]);
+      bp.bvert=!!vert;
     }
     /* thorn segments run past both ends (corner/joins overlap the crossing
        border) and stop inside the door frame; the door volume overlaps
@@ -24962,7 +24986,9 @@ function buildBorders(){
     if(Math.abs(x-WORLD.w/2)<86&&(y<60||y>WORLD.h-60))return; /* north & south wild gaps */
     if(Math.abs(y-WORLD.h/2)<86&&(x<60||x>WORLD.w-60))return; /* east & west wild gaps */
     if(x>RIVER.x0-70&&x<RIVER.x1+70&&(y<60||y>WORLD.h-60))return;
-    addProp('thorn',x,y,{hp:9999,r:30,solid:false,id:'rim-'+ix});
+    var rp=addProp('thorn',x,y,{hp:9999,r:30,solid:false,id:'rim-'+ix});
+    rp.border=hash2i(ix,7)>.62?'cliff':'elderwood';
+    rp.bvert=(x<60||x>WORLD.w-60);
   });
   var hw=WORLD.w/2,hh=WORLD.h/2;
   barrierSeg(0,26,-34,hw-104,30);barrierSeg(0,26,hw+104,WORLD.w+34,30);
@@ -26469,6 +26495,16 @@ function renderGround(){
   g.fillStyle=rg;g.fillRect(RIVER.x0,0,RIVER.x1-RIVER.x0,WORLD.h);
   g.fillStyle='rgba(120,90,55,.5)';
   g.fillRect(RIVER.x0-14,0,14,WORLD.h);g.fillRect(RIVER.x1,0,14,WORLD.h);
+  /* scalloped banks: sand/grass lobes bite into the water and slack
+     pools bite into the land, so the river meanders instead of running
+     ruler-straight (collision edge unchanged, masked by foam/reeds) */
+  for(i=0;i<150;i++){
+    var by2=r2()*WORLD.h,bside=r2()<.5?RIVER.x0:RIVER.x1,br2=16+r2()*42;
+    g.fillStyle=r2()<.55?'rgba(122,104,66,.75)':'rgba(70,96,52,.8)';
+    g.beginPath();g.ellipse(bside+(r2()-.5)*16,by2,br2,br2*.55,r2()*3,0,6.29);g.fill();
+    g.fillStyle='rgba(30,58,82,.8)';
+    g.beginPath();g.ellipse(bside+(bside===RIVER.x0?-1:1)*(10+r2()*26),by2+30+r2()*50,14+r2()*30,10+r2()*18,r2()*3,0,6.29);g.fill();
+  }
   g.strokeStyle='rgba(170,205,235,.28)';g.lineWidth=2.5;
   for(i=0;i<130;i++){var rx=RIVER.x0+8+r2()*(RIVER.x1-RIVER.x0-16),ry=r2()*WORLD.h;
     g.beginPath();g.moveTo(rx,ry);g.lineTo(rx+10+r2()*22,ry+2);g.stroke()}
@@ -26605,10 +26641,27 @@ function renderGround(){
   }
   g.fillStyle='rgba(232,206,140,.5)';
   for(i=0;i<750;i++){g.beginPath();g.ellipse(r2()*WORLD.w,r2()*WORLD.h,1.6,2.6,r2()*.8-.4,0,6.29);g.fill();}
-  /* world edge: dark treeline vignette */
+  /* world edge: a whisper of shade only - the old .88 vignette painted
+     the core rim near-black and hard-cut against the teal frontier
+     (owner screenshot). The bake now feathers out through wavy
+     destination-out bites along all four edges, dissolving into the
+     warped outer ground underneath: no straight seam anywhere. */
   var eg=g.createRadialGradient(WORLD.w/2,WORLD.h/2,WORLD.h*.42,WORLD.w/2,WORLD.h/2,WORLD.w*.72);
-  eg.addColorStop(0,'rgba(0,0,0,0)');eg.addColorStop(1,'rgba(2,6,4,.88)');
+  eg.addColorStop(0,'rgba(0,0,0,0)');eg.addColorStop(1,'rgba(2,6,4,.30)');
   g.fillStyle=eg;g.fillRect(0,0,WORLD.w,WORLD.h);
+  g.globalCompositeOperation='destination-out';
+  for(var fe=0;fe<260;fe++){
+    var ft=fe/260,fr=90+r2()*190;
+    var fpts=[[ft*WORLD.w,-fr*.25],[ft*WORLD.w,WORLD.h+fr*.25],
+              [-fr*.25,ft*WORLD.h],[WORLD.w+fr*.25,ft*WORLD.h]];
+    for(var fp=0;fp<4;fp++){
+      var fg2=g.createRadialGradient(fpts[fp][0],fpts[fp][1],fr*.15,fpts[fp][0],fpts[fp][1],fr);
+      fg2.addColorStop(0,'rgba(0,0,0,.85)');fg2.addColorStop(1,'rgba(0,0,0,0)');
+      g.fillStyle=fg2;
+      g.beginPath();g.arc(fpts[fp][0],fpts[fp][1],fr,0,6.29);g.fill();
+    }
+  }
+  g.globalCompositeOperation='source-over';
   WORLD=_bakedWORLD;
 }
 /* Procedural frontier ground: painted only for the visible rect, in
@@ -26616,9 +26669,9 @@ function renderGround(){
    Also paints the river's full southern run, its extra bridges, and
    the fen/coast pools. */
 function drawOuterGround(vx,vy,vx2,vy2){
-  var BIOME={core:['#475e34','#3e5331'],ashen:['#594a3b','#504234'],drowned:['#36554b','#304c43'],
-    fens:['#405b31','#39512c'],steppes:['#4e6432','#465a2d'],thorn:['#445031','#3c472c'],
-    emberwaste:['#5d4833','#53402d'],boneyards:['#504e41','#47453b'],hollow:['#343d46','#2e363f']};
+  var BIOME={core:['#475e34','#3e5331'],ashen:['#5d4e3e','#534638'],drowned:['#3d6055','#35554c'],
+    fens:['#435f34','#3c552f'],steppes:['#526838','#4a6030'],thorn:['#475434','#3f4c2f'],
+    emberwaste:['#624c36','#574331'],boneyards:['#555243','#4c4a3f'],hollow:['#414e5c','#394654']};
   var cell=440,cx0=Math.floor(vx/cell),cy0=Math.floor(vy/cell);
   var cx1=Math.ceil(vx2/cell),cy1=Math.ceil(vy2/cell);
   for(var cx=cx0;cx<cx1;cx++)for(var cy=cy0;cy<cy1;cy++){
@@ -26627,8 +26680,54 @@ function drawOuterGround(vx,vy,vx2,vy2){
        fully-core cells skip — boundary cells paint under the baked
        canvas so no dark seam band opens at the core edge */
     var reg=regionAt(wx+cell/2,wy+cell/2),cols=BIOME[reg.biomeId||reg.id]||BIOME.core;
-    ctx.fillStyle=hash2i(cx,cy)>.5?cols[0]:cols[1];
-    ctx.fillRect(w2sX(wx),w2sY(wy),cell*cam.scale+1,cell*cam.scale+1);
+    /* ORGANIC GROUND: the 440 cell is painted as 110px sub-tiles whose
+       biome is sampled through the border warp, so region/frontier
+       boundaries meander ~+-150px instead of cutting straight; sub-tiles
+       near a true boundary then dither in the far side's colours and
+       accent flecks across a ~480px transition band (props from both
+       lands mingling), never a hard colour edge. */
+    var sub=110;
+    for(var sx2=0;sx2<4;sx2++)for(var sy2=0;sy2<4;sy2++){
+      var tx=wx+sx2*sub,ty=wy+sy2*sub,tcx=tx+sub/2,tcy=ty+sub/2;
+      var treg=warpedRegionAt(tcx,tcy),tcols=BIOME[treg.biomeId||treg.id]||BIOME.core;
+      ctx.fillStyle=hash2i(cx*4+sx2,cy*4+sy2)>.5?tcols[0]:tcols[1];
+      ctx.fillRect(w2sX(tx),w2sY(ty),sub*cam.scale+1,sub*cam.scale+1);
+      /* distance to the nearest true boundary line (region grid inside
+         the known lands, 2640 marches on the frontier) */
+      var bd=1e9,bnx=0,bny=0;
+      [2800,5600].forEach(function(L){if(tcy>-200&&tcy<WORLD.h+200&&Math.abs(tcx-L)<bd){bd=Math.abs(tcx-L);bnx=tcx<L?1:-1;bny=0}});
+      [2100,4400].forEach(function(L){if(tcx>-200&&tcx<WORLD.w+200&&Math.abs(tcy-L)<bd){bd=Math.abs(tcy-L);bny=tcy<L?1:-1;bnx=0}});
+      if(tcx<0||tcx>WORLD.w||tcy<0||tcy>WORLD.h){
+        var fx=((tcx%2640)+2640)%2640,fy=((tcy%2640)+2640)%2640;
+        if(Math.min(fx,2640-fx)<bd){bd=Math.min(fx,2640-fx);bnx=fx<1320?-1:1;bny=0}
+        if(Math.min(fy,2640-fy)<bd){bd=Math.min(fy,2640-fy);bny=fy<1320?-1:1;bnx=0}
+      }
+      if(bd<250&&detailOn()){
+        var oreg=regionAt(tcx+bnx*340,tcy+bny*340);
+        var ocols=BIOME[oreg.biomeId||oreg.id]||BIOME.core;
+        var dn=quality==='high'?5:3;
+        for(var di2=0;di2<dn;di2++){
+          var dh=hash2i(cx*16+sx2*4+di2,cy*16+sy2*4+di2*3);
+          if(dh>1-bd/280)continue; /* denser at the line, thinning out */
+          var dpx=tx+hash2i(di2,cx*4+sx2)*sub,dpy=ty+hash2i(cy*4+sy2,di2)*sub;
+          ctx.globalAlpha=.34*(1-bd/300)+.1;
+          ctx.fillStyle=di2%2?ocols[0]:ocols[1];
+          ctx.beginPath();
+          ctx.ellipse(w2sX(dpx),w2sY(dpy),(20+dh*44)*cam.scale,(12+dh*26)*cam.scale,dh*3,0,6.29);
+          ctx.fill();
+          /* accent fleck from the far land: ember, bone, reed, seed */
+          ctx.globalAlpha=.5;
+          ctx.fillStyle=(oreg.biomeId||oreg.id)==='ashen'||(oreg.biomeId||oreg.id)==='emberwaste'?'rgba(255,150,80,.8)':
+            (oreg.biomeId||oreg.id)==='boneyards'?'rgba(236,232,220,.8)':
+            (oreg.biomeId||oreg.id)==='hollow'?'rgba(150,220,230,.75)':
+            (oreg.biomeId||oreg.id)==='drowned'||(oreg.biomeId||oreg.id)==='fens'?'rgba(120,190,170,.75)':'rgba(196,178,110,.8)';
+          ctx.beginPath();
+          ctx.ellipse(w2sX(dpx+14),w2sY(dpy-8),3.4*cam.scale,2*cam.scale,dh*3,0,6.29);
+          ctx.fill();
+        }
+        ctx.globalAlpha=1;
+      }
+    }
     /* seeded speckle: pebbles, ash, reed shadow, bone flecks by biome.
        UPSCALE P1: 7->16 flecks per cell + a soft value patch so frontier
        cells stop reading as flat checker squares (few cells on screen) */
@@ -26707,10 +26806,21 @@ function drawOuterGround(vx,vy,vx2,vy2){
           }
           ctx.stroke();
         }else if(bid==='hollow'){
-          /* pale mist pool + cold stone flecks */
-          ctx.fillStyle='rgba(170,190,215,.10)';
+          /* pale mist pool, cold stone slabs, glowing fungi - the dark
+             is textured and alive, never flat black */
+          ctx.fillStyle='rgba(170,190,215,.12)';
           ctx.beginPath();ctx.ellipse(bsx,bsy,44*bsc,17*bsc,bhx*2,0,6.29);ctx.fill();
-          ctx.fillStyle='rgba(190,205,225,.4)';
+          ctx.fillStyle='rgba(96,110,128,.55)';
+          ctx.beginPath();ctx.ellipse(bsx-10*bsc,bsy+6*bsc,17*bsc,8*bsc,bhx*2,0,6.29);ctx.fill();
+          ctx.strokeStyle='rgba(20,26,36,.6)';ctx.lineWidth=Math.max(1,1.6*bsc);
+          ctx.beginPath();ctx.moveTo(bsx-24*bsc,bsy+8*bsc);ctx.lineTo(bsx-6*bsc,bsy+3*bsc);
+          ctx.lineTo(bsx+6*bsc,bsy+9*bsc);ctx.stroke();
+          ctx.fillStyle='rgba(140,230,220,'+(.55+.35*Math.sin(time*2+bhx*40))+')';
+          ctx.beginPath();
+          ctx.arc(bsx+14*bsc,bsy-4*bsc,2.6*bsc,0,6.29);
+          ctx.arc(bsx+20*bsc,bsy+1*bsc,1.9*bsc,0,6.29);
+          ctx.arc(bsx+9*bsc,bsy+3*bsc,1.6*bsc,0,6.29);ctx.fill();
+          ctx.fillStyle='rgba(190,205,225,.45)';
           ctx.beginPath();ctx.ellipse(bsx+8*bsc,bsy+4*bsc,5*bsc,2.6*bsc,.4,0,6.29);ctx.fill();
         }else{ /* steppes / core fringe: seed heads + flower dots */
           ctx.strokeStyle='rgba(196,178,110,.8)';ctx.lineWidth=Math.max(1,1.6*bsc);
@@ -26800,6 +26910,21 @@ function drawOuterGround(vx,vy,vx2,vy2){
     ctx.fillStyle='rgba(120,90,55,.5)';
     if(ry1>ry0){ctx.fillRect(w2sX(RIVER.x0-14),w2sY(ry0),14*cam.scale,(ry1-ry0)*cam.scale);
       ctx.fillRect(w2sX(RIVER.x1),w2sY(ry0),14*cam.scale,(ry1-ry0)*cam.scale)}
+    if(ry1>ry0&&detailOn()){
+      for(var bs3=Math.floor(ry0/74);bs3*74<ry1;bs3++){
+        var bh3=hash2i(bs3,83),bside3=bh3<.5?RIVER.x0:RIVER.x1;
+        ctx.fillStyle=bh3<.28?'rgba(122,104,66,.75)':'rgba(70,96,52,.8)';
+        ctx.beginPath();
+        ctx.ellipse(w2sX(bside3+(hash2i(83,bs3)-.5)*16),w2sY(bs3*74+bh3*60),
+          (16+bh3*40)*cam.scale,(10+bh3*22)*cam.scale,bh3*3,0,6.29);
+        ctx.fill();
+        ctx.fillStyle='rgba(30,58,82,.8)';
+        ctx.beginPath();
+        ctx.ellipse(w2sX(bside3+(bside3===RIVER.x0?-1:1)*(12+bh3*24)),w2sY(bs3*74+44),
+          (13+bh3*26)*cam.scale,(9+bh3*15)*cam.scale,bh3*2,0,6.29);
+        ctx.fill();
+      }
+    }
     /* UPSCALE P3 southern river: wet waterline, foam lace, seeded
        reed beds and current streaks — the frontier run matches the
        baked core instead of reading as a flat blue band */
@@ -29253,8 +29378,10 @@ function render(){
     pushIt(CAMPFIRE.y+16,'fire',CAMPFIRE);
   }
   for(i2=0;i2<props.length;i2++){var pp=props[i2];
-    if(pp.x<=vx-90||pp.x>=vx2+90||pp.y<=vy-120||pp.y>=vy2+90)continue;
+    var _mg=(pp.border||pp.kind==='regiongate')?380:90;
+    if(pp.x<=vx-_mg||pp.x>=vx2+_mg||pp.y<=vy-_mg-160||pp.y>=vy2+_mg)continue;
     if(!pp.dead)pushIt(pp.y,'prop',pp);
+    else if(pp.kind==='regiongate')pushIt(pp.y,'prop',pp); /* opened gate: frame stands */
     else if(pp.kind==='hay'||pp.kind==='fence')pushIt(pp.y-4,'ruin-prop',pp);
   }
   for(i2=0;i2<trees.length;i2++){var tt=trees[i2];
@@ -30117,58 +30244,398 @@ function drawTree(t){
     }
   }
 }
+/* ================= ORGANIC BORDER BARRIERS (5x) =================
+   The old border was one repeating 82x65 hedge stamp in a straight row.
+   Now every region pair is sealed by its own monumental natural barrier
+   at ~5x visual scale: layered thorn forest, cliff spires, deep river
+   with reed walls, basalt + ember, ruined/bone walls, elderwood roots
+   and giant mushrooms. Three depth layers (dark back silhouettes, main
+   mass, lit front detail), seeded variation with occasional giants and
+   broken stretches, litter/rocks/roots scattered to both sides so the
+   barrier grows out of the land instead of sitting on a line.
+   Collision is untouched: the same sealed barrier volumes + gate doors.
+   Detail sheds with quality/auto-degrade before it can cost a frame. */
+function drawBorderProp(p,x,y,s){
+  var style=p.border||'thornforest',vert=!!p.bvert;
+  var h=function(n){return hash2i(p.x*.37+n*13.7,p.y*.53+n*7.1)};
+  var det=quality==='high'&&autoDegrade<1?2:(detailOn()?1:0);
+  var giant=h(2)>.88,broken=h(3)<.13;
+  var H=(225+h(1)*95)*(giant?1.38:broken?.6:1);
+  var ax=vert?0:1,ay=vert?1:0,px=vert?1:0,py=vert?0:1;
+  function P(along,up,perp){return[x+(ax*along+px*(perp||0))*s,y+(ay*along+py*(perp||0)-up)*s]}
+  function blob(along,up,r,perp,ryF){var q=P(along,up,perp);
+    ctx.moveTo(q[0]+r*s,q[1]);ctx.ellipse(q[0],q[1],r*s,r*(ryF||.78)*s,0,0,6.29)}
+  function spike(along,up,w,hh,perp){var q=P(along,up,perp);
+    ctx.moveTo(q[0]-w*s,q[1]);ctx.lineTo(q[0]+(h(along)-.5)*6*s,q[1]-hh*s);
+    ctx.lineTo(q[0]+w*s,q[1]);ctx.closePath()}
+  /* ground footprint: deep cast shadow + litter band bleeding both ways */
+  shadow(x,y+16*s,vert?64*s:158*s,vert?158*s:30*s);
+  ctx.fillStyle=style==='river'?'rgba(16,34,44,.55)':'rgba(18,24,14,.42)';
+  ctx.beginPath();ctx.ellipse(x,y+8*s,vert?62*s:152*s,vert?152*s:34*s,0,0,6.29);ctx.fill();
+  ctx.fillStyle=style==='basalt'?'rgba(30,22,18,.5)':style==='bonewall'?'rgba(52,48,38,.45)':'rgba(26,36,20,.45)';
+  ctx.beginPath();ctx.ellipse(x,y+4*s,vert?44*s:112*s,vert?112*s:25*s,0,0,6.29);ctx.fill();
+  /* scattered base litter on BOTH sides: rocks, roots, bones, reeds */
+  var ln=det===2?12:det===1?8:4;
+  ctx.fillStyle=style==='bonewall'?'rgba(226,222,210,.75)':style==='river'?'rgba(96,140,66,.9)':'rgba(90,84,72,.8)';
+  ctx.beginPath();
+  for(var li=0;li<ln;li++){
+    var la=(h(li+20)-.5)*300,lp=(li%2?1:-1)*(42+h(li+30)*95);
+    blob(la,2,4+h(li+40)*8,lp,.55);
+  }
+  ctx.fill();
+  if(style==='thornforest'||style==='elderwood'){
+    var dark=style==='elderwood'?'#1a2a16':'#1d2c17',mid='#2c4420',lit='#55763a';
+    /* back canopy: tall dark silhouettes with sky gaps */
+    ctx.fillStyle=dark;ctx.beginPath();
+    blob(-78,H*.72,58+h(4)*18,-16);blob(0,H*.86,66+h(5)*20,-20);blob(78,H*.7,56+h(6)*18,-14);
+    if(det>0){blob(-38,H*.95,44,-24);blob(42,H*.92,46,-22)}
+    ctx.fill();
+    /* massive trunks / limbs weaving up into the canopy */
+    ctx.strokeStyle='#3a2a1a';ctx.lineCap='round';
+    for(var ti=0;ti<(det===2?5:3);ti++){
+      var ta=(ti-2)*44+(h(ti+50)-.5)*22,q0=P(ta,0,6),q1=P(ta*.72,H*.5,-6),q2=P(ta*.5,H*.82,-14);
+      ctx.lineWidth=(19-ti*2.4)*s;ctx.beginPath();ctx.moveTo(q0[0],q0[1]);
+      ctx.quadraticCurveTo(q1[0],q1[1],q2[0],q2[1]);ctx.stroke();
+    }
+    ctx.strokeStyle='rgba(216,188,132,.30)';ctx.lineWidth=2.2*s;ctx.beginPath();
+    for(var tj=0;tj<3;tj++){var tb=(tj-1)*52,q3=P(tb-7,2,4),q4=P(tb*.6-7,H*.6,-8);
+      ctx.moveTo(q3[0],q3[1]);ctx.quadraticCurveTo(q4[0],q4[1],q4[0],q4[1]-H*.22*s)}
+    ctx.stroke();
+    /* main hedge mass */
+    ctx.fillStyle=mid;ctx.beginPath();
+    blob(-84,H*.34,52);blob(-30,H*.46,58);blob(28,H*.44,56);blob(84,H*.32,50);blob(0,H*.3,62,10);
+    ctx.fill();
+    ctx.fillStyle='#38542a';ctx.beginPath();
+    blob(-52,H*.5,34);blob(8,H*.58,38);blob(58,H*.48,32);ctx.fill();
+    /* lit crest + pale thorn spikes: the unmistakable barrier read */
+    ctx.fillStyle=lit;ctx.beginPath();
+    blob(-66,H*.52,17);blob(-14,H*.68,19);blob(38,H*.62,17);blob(80,H*.44,14);ctx.fill();
+    ctx.fillStyle='#ecdfb4';ctx.beginPath();
+    for(var si=0;si<(det===2?11:7);si++)
+      spike(-96+si*19+(h(si+60)-.5)*8,H*(.5+h(si+70)*.24),4.6,15+h(si+80)*13);
+    ctx.fill();
+    if(det>0){ /* hanging vines + bruise-berries + leaf dabs */
+      ctx.strokeStyle='rgba(70,104,50,.85)';ctx.lineWidth=2.4*s;ctx.beginPath();
+      for(var vi=0;vi<6;vi++){var va=-90+vi*36+(h(vi+90)-.5)*14,vq=P(va,H*.55,16);
+        ctx.moveTo(vq[0],vq[1]);
+        ctx.quadraticCurveTo(vq[0]+Math.sin(time*1.3+vi+p.seed)*5*s,vq[1]+H*.2*s,vq[0]+(h(vi+95)-.5)*16*s,vq[1]+H*.38*s)}
+      ctx.stroke();
+      ctx.fillStyle='#7c2d4e';ctx.beginPath();
+      for(var bi=0;bi<7;bi++)blob((h(bi+100)-.5)*180,H*(.16+h(bi+110)*.3),3.6,20,1);
+      ctx.fill();
+      ctx.fillStyle='rgba(150,190,96,.5)';ctx.beginPath();
+      for(var di=0;di<(det===2?16:9);di++)blob((h(di+120)-.5)*210,H*(.3+h(di+130)*.45),4+h(di+140)*5,8,.7);
+      ctx.fill();
+    }
+    if(style==='elderwood'){ /* giant roots + mushrooms at the foot */
+      ctx.strokeStyle='#4c3a24';ctx.lineCap='round';
+      for(var ri=0;ri<5;ri++){var ra2=(ri-2)*58,rq=P(ra2,H*.3,4),rq2=P(ra2*1.7,0,(ri%2?1:-1)*64);
+        ctx.lineWidth=11*s;ctx.beginPath();ctx.moveTo(rq[0],rq[1]);
+        ctx.quadraticCurveTo(rq[0],rq[1]+H*.2*s,rq2[0],rq2[1]);ctx.stroke()}
+      for(var mi=0;mi<3;mi++){var ma=(h(mi+150)-.5)*190,mp=(mi%2?1:-1)*(34+h(mi+160)*30),mq=P(ma,0,mp),mh=(26+h(mi+170)*22)*(giant?1.5:1);
+        ctx.fillStyle='#d8cbb2';ctx.fillRect(mq[0]-4*s,mq[1]-mh*s,8*s,mh*s);
+        ctx.fillStyle=mi%2?'#8a4a3a':'#6a5a8a';ctx.beginPath();
+        ctx.ellipse(mq[0],mq[1]-mh*s,17*s,10*s,0,Math.PI,0);ctx.fill();
+        ctx.fillStyle='rgba(240,230,210,.8)';ctx.beginPath();
+        ctx.arc(mq[0]-6*s,mq[1]-(mh+4)*s,2.4*s,0,6.29);ctx.arc(mq[0]+7*s,mq[1]-(mh+2)*s,1.9*s,0,6.29);ctx.fill()}
+    }
+  }else if(style==='cliff'||style==='spires'||style==='basalt'){
+    var rockD=style==='basalt'?'#241d1a':style==='spires'?'#232c38':'#2e3438';
+    var rockM=style==='basalt'?'#3a2f28':style==='spires'?'#39465a':'#454e52';
+    var rockL=style==='basalt'?'#57463a':style==='spires'?'#5a6c84':'#6a7478';
+    function spire(along,hh,w,perp,fill){
+      var b0=P(along-w,0,perp),b1=P(along+w,0,perp),tp=P(along+(h(along+hh)-.5)*w*.7,hh,perp);
+      ctx.fillStyle=fill;ctx.beginPath();
+      ctx.moveTo(b0[0],b0[1]);ctx.lineTo(tp[0],tp[1]);ctx.lineTo(b1[0],b1[1]);ctx.closePath();ctx.fill();
+      /* lit facet */
+      ctx.fillStyle='rgba(255,246,220,.14)';ctx.beginPath();
+      ctx.moveTo(tp[0],tp[1]);ctx.lineTo(b1[0],b1[1]);
+      var md=P(along+w*.25,0,perp);ctx.lineTo(md[0],md[1]);ctx.closePath();ctx.fill();
+    }
+    /* back spires: tallest, darkest */
+    spire(-84,H*.92,42,-26,rockD);spire(6,H*1.08,50,-30,rockD);spire(88,H*.88,40,-24,rockD);
+    if(det>0){spire(-40,H*1.18,34,-34,rockD);spire(52,H*1.12,36,-32,rockD)}
+    /* main crags */
+    spire(-96,H*.55,48,-4,rockM);spire(-34,H*.72,54,0,rockM);
+    spire(34,H*.68,52,2,rockM);spire(96,H*.52,46,-2,rockM);
+    spire(0,H*.44,58,14,rockL);
+    if(det>0){ /* strata lines + scree */
+      ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=2*s;ctx.beginPath();
+      for(var st=0;st<7;st++){var sa=-110+st*36,sq=P(sa,H*(.18+h(st+180)*.4),16);
+        ctx.moveTo(sq[0]-20*s,sq[1]);ctx.lineTo(sq[0]+20*s,sq[1]-6*s)}
+      ctx.stroke();
+      ctx.fillStyle=rockL;ctx.beginPath();
+      for(var sc2=0;sc2<9;sc2++)blob((h(sc2+190)-.5)*230,4+h(sc2+200)*10,6+h(sc2+210)*10,(sc2%2?1:-1)*36,.6);
+      ctx.fill();
+    }
+    if(style==='basalt'){ /* ember cracks breathing in the black rock */
+      ctx.strokeStyle='rgba(255,120,50,'+(.5+.3*Math.sin(time*1.7+p.seed))+')';
+      ctx.lineWidth=2.4*s;ctx.lineCap='round';ctx.beginPath();
+      for(var ei=0;ei<5;ei++){var ea=-88+ei*44,eq=P(ea,H*.1,18);
+        ctx.moveTo(eq[0],eq[1]);ctx.lineTo(eq[0]+8*s,eq[1]-H*.16*s);ctx.lineTo(eq[0]-4*s,eq[1]-H*.3*s)}
+      ctx.stroke();
+      ctx.fillStyle='rgba(255,190,110,.85)';ctx.beginPath();
+      for(var ej=0;ej<5;ej++)blob(-88+ej*44+4,H*.24,2.6,18,1);
+      ctx.fill();
+    }else if(style==='spires'){ /* glowing fungi + roots in the cold dark */
+      ctx.fillStyle='rgba(140,230,220,'+(.6+.3*Math.sin(time*2+p.seed))+')';ctx.beginPath();
+      for(var fi=0;fi<(det===2?12:7);fi++)blob((h(fi+220)-.5)*210,H*(.08+h(fi+230)*.4),2.8,20,1);
+      ctx.fill();
+      for(var mj=0;mj<2;mj++){var ma2=(h(mj+240)-.5)*170,mq2=P(ma2,0,mj?44:-40),mh2=34+h(mj+250)*26;
+        ctx.fillStyle='#cbbfa8';ctx.fillRect(mq2[0]-5*s,mq2[1]-mh2*s,10*s,mh2*s);
+        ctx.fillStyle='#4a5a7a';ctx.beginPath();ctx.ellipse(mq2[0],mq2[1]-mh2*s,21*s,12*s,0,Math.PI,0);ctx.fill();
+        ctx.fillStyle='rgba(150,230,220,.9)';ctx.beginPath();
+        ctx.arc(mq2[0]-8*s,mq2[1]-(mh2+5)*s,2.6*s,0,6.29);ctx.arc(mq2[0]+9*s,mq2[1]-(mh2+3)*s,2*s,0,6.29);ctx.fill()}
+    }else{ /* cliff: moss + black pool sheen at the foot */
+      ctx.fillStyle='rgba(96,138,72,.55)';ctx.beginPath();
+      for(var mo=0;mo<8;mo++)blob((h(mo+260)-.5)*200,H*(.2+h(mo+270)*.45),9+h(mo+280)*10,14,.6);
+      ctx.fill();
+      ctx.fillStyle='rgba(24,44,52,.65)';ctx.beginPath();
+      blob(-60,2,52,52,.32);blob(70,2,44,-52,.32);ctx.fill();
+      ctx.strokeStyle='rgba(190,225,240,.4)';ctx.lineWidth=1.8*s;ctx.beginPath();
+      var pq=P(-84,4,52);ctx.moveTo(pq[0],pq[1]);ctx.lineTo(pq[0]+44*s,pq[1]-2*s);ctx.stroke();
+    }
+  }else if(style==='river'){
+    /* deep water band with wavy banks, reed walls, log jam: the gate
+       is the only dry crossing */
+    ctx.fillStyle='#142636';ctx.beginPath();
+    ctx.ellipse(x,y,vert?74*s:158*s,vert?158*s:74*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='#1e3a52';ctx.beginPath();
+    ctx.ellipse(x,y-2*s,vert?56*s:142*s,vert?142*s:56*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='rgba(70,130,170,.35)';ctx.beginPath();
+    blob(-50,6,58,0,.4);blob(62,2,48,8,.4);ctx.fill();
+    /* current streaks + foam lace on both banks */
+    ctx.strokeStyle='rgba(190,220,245,.5)';ctx.lineWidth=2*s;ctx.lineCap='round';ctx.beginPath();
+    for(var ci=0;ci<(det===2?9:5);ci++){
+      var ca2=-130+ci*32+((time*26+ci*47)%30),cq=P(ca2,2,(h(ci+290)-.5)*70);
+      ctx.moveTo(cq[0]-13*s,cq[1]);ctx.lineTo(cq[0]+13*s,cq[1]-2*s);
+    }
+    ctx.stroke();
+    /* foam lace: short broken strokes hugging both banks (never a
+       repeating oval ring) */
+    ctx.strokeStyle='rgba(238,250,252,.5)';ctx.lineWidth=2*s;ctx.beginPath();
+    for(var fm=0;fm<10;fm++){
+      if(hash2i(fm,p.x)<.35)continue;
+      var fa=-140+fm*30+(hash2i(p.y,fm)-.5)*14,fp=fm%2?62:-62;
+      var fq=P(fa,2,fp),fq2=P(fa+18,2,fp+(fm%2?5:-5));
+      ctx.moveTo(fq[0],fq[1]);ctx.lineTo(fq2[0],fq2[1]);
+    }
+    ctx.stroke();
+    /* fallen logs jammed across the flow */
+    ctx.strokeStyle='#4c3a24';ctx.lineCap='round';
+    for(var gi=0;gi<3;gi++){var ga=-84+gi*80+(h(gi+300)-.5)*20;
+      var g0=P(ga-34,4,-30),g1=P(ga+30,10,34);
+      ctx.lineWidth=13*s;ctx.beginPath();ctx.moveTo(g0[0],g0[1]);ctx.lineTo(g1[0],g1[1]);ctx.stroke();
+      ctx.strokeStyle='rgba(216,188,132,.35)';ctx.lineWidth=2.4*s;ctx.beginPath();
+      ctx.moveTo(g0[0],g0[1]-4*s);ctx.lineTo(g1[0],g1[1]-4*s);ctx.stroke();ctx.strokeStyle='#4c3a24'}
+    /* reed walls: back rank tall and dark, front rank lit */
+    function reeds(perp,hh,fill,n){
+      ctx.strokeStyle=fill;ctx.lineCap='round';ctx.beginPath();
+      for(var rd=0;rd<n;rd++){
+        if(h(rd+perp*3)<.3)continue; /* clumps with sky gaps, not a fence */
+        var ra3=-140+rd*(280/Math.max(1,n-1))+(h(rd+perp)-.5)*20,rq3=P(ra3,0,perp);
+        for(var rb2=-1;rb2<=1;rb2++){
+          ctx.moveTo(rq3[0]+rb2*4*s,rq3[1]);
+          ctx.quadraticCurveTo(rq3[0]+rb2*6*s+Math.sin(time*1.2+rd)*4*s,rq3[1]-hh*.6*s,
+            rq3[0]+rb2*9*s+(h(rd+310)-.5)*26*s,rq3[1]-hh*(.75+h(rd+320+rb2)*.45)*s);
+        }
+      }
+      ctx.lineWidth=3.6*s;ctx.stroke();
+    }
+    reeds(-58,H*.62,'#2c4a2a',det===2?15:10);
+    reeds(58,H*.42,'#4a7040',det===2?13:9);
+    if(det>0){ /* cattails + lily pads */
+      ctx.fillStyle='#6a4a2a';ctx.beginPath();
+      for(var ct=0;ct<7;ct++)blob(-120+ct*40+(h(ct+330)-.5)*14,H*.5,3.4,58,2.2);
+      ctx.fill();
+      ctx.fillStyle='rgba(70,130,80,.8)';ctx.beginPath();
+      for(var lp=0;lp<6;lp++)blob((h(lp+340)-.5)*240,2,10+h(lp+350)*8,(h(lp+360)-.5)*70,.45);
+      ctx.fill();
+    }
+  }else{ /* ruinwall / bonewall: monumental broken stonework */
+    var stoneD=style==='bonewall'?'#3a382f':'#3d4045',stoneM=style==='bonewall'?'#55524a':'#565b60',
+        stoneL=style==='bonewall'?'#716c5e':'#767c82';
+    /* back towers, broken at seeded heights */
+    [-88,0,88].forEach(function(off,ix){
+      var th=H*(.82+h(ix+370)*.3),tq=P(off,0,-22);
+      ctx.fillStyle=stoneD;ctx.fillRect(tq[0]-30*s,tq[1]-th*s,60*s,th*s);
+      ctx.fillStyle=stoneM;ctx.fillRect(tq[0]-30*s,tq[1]-th*s,16*s,th*s);
+      ctx.fillStyle=stoneD;
+      for(var cr=0;cr<3;cr++)if(h(ix*3+cr+380)>.3)
+        ctx.fillRect(tq[0]+(-28+cr*20)*s,tq[1]-(th+14)*s,14*s,16*s);
+    });
+    /* main wall mass: coursed blocks, arched niches, rubble foot */
+    var wh=H*.58,wq=P(0,0,8);
+    ctx.fillStyle=stoneM;ctx.fillRect(wq[0]-118*s,wq[1]-wh*s,236*s,wh*s);
+    ctx.fillStyle=stoneL;ctx.fillRect(wq[0]-118*s,wq[1]-wh*s,236*s,10*s);
+    ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(wq[0]-118*s,wq[1]-16*s,236*s,16*s);
+    if(det>0){
+      ctx.strokeStyle='rgba(16,18,20,.55)';ctx.lineWidth=1.8*s;ctx.beginPath();
+      for(var rw=1;rw<6;rw++){ctx.moveTo(wq[0]-118*s,wq[1]-wh*rw/6*s);ctx.lineTo(wq[0]+118*s,wq[1]-wh*rw/6*s)}
+      for(var cl=0;cl<8;cl++){var cx3=wq[0]+(-104+cl*30+(cl%2)*12)*s;
+        ctx.moveTo(cx3,wq[1]-wh*s);ctx.lineTo(cx3,wq[1])}
+      ctx.stroke();
+      /* dark arched niches */
+      ctx.fillStyle='rgba(8,9,12,.8)';
+      [-72,0,72].forEach(function(off){
+        var nq=P(off,0,10);
+        ctx.beginPath();ctx.moveTo(nq[0]-15*s,nq[1]);
+        ctx.lineTo(nq[0]-15*s,nq[1]-wh*.42*s);
+        ctx.quadraticCurveTo(nq[0],nq[1]-wh*.66*s,nq[0]+15*s,nq[1]-wh*.42*s);
+        ctx.lineTo(nq[0]+15*s,nq[1]);ctx.closePath();ctx.fill();
+      });
+    }
+    /* overgrowth: thorn + ivy reclaiming the stone */
+    ctx.fillStyle='#2c4420';ctx.beginPath();
+    blob(-96,wh*.96,30,10);blob(-20,wh*1.02,36,8);blob(64,wh*.94,30,10);blob(108,wh*.6,22,12);
+    ctx.fill();
+    ctx.fillStyle='#55763a';ctx.beginPath();
+    blob(-70,wh*1.06,15,8);blob(22,wh*1.1,17,8);blob(88,wh*.98,13,8);ctx.fill();
+    ctx.fillStyle='#ecdfb4';ctx.beginPath();
+    for(var sp2=0;sp2<(det===2?9:6);sp2++)spike(-104+sp2*26,wh*(.98+h(sp2+390)*.1),4.2,14+h(sp2+400)*10,8);
+    ctx.fill();
+    if(det>0){ /* ivy strands down the face */
+      ctx.strokeStyle='rgba(70,104,50,.8)';ctx.lineWidth=2.4*s;ctx.beginPath();
+      for(var iv=0;iv<6;iv++){var iq=P(-100+iv*40+(h(iv+410)-.5)*16,wh,14);
+        ctx.moveTo(iq[0],iq[1]);
+        ctx.quadraticCurveTo(iq[0]+8*s,iq[1]+wh*.3*s,iq[0]-4*s,iq[1]+wh*(.45+h(iv+420)*.3)*s)}
+      ctx.stroke();
+    }
+    if(style==='bonewall'){ /* ribs + skulls set into the wall foot */
+      ctx.strokeStyle='rgba(226,222,210,.85)';ctx.lineWidth=4*s;ctx.lineCap='round';ctx.beginPath();
+      for(var rb=0;rb<4;rb++){var bq=P(-84+rb*54,0,26);
+        ctx.moveTo(bq[0]-16*s,bq[1]);ctx.quadraticCurveTo(bq[0],bq[1]-52*s,bq[0]+18*s,bq[1]-8*s)}
+      ctx.stroke();
+      ctx.fillStyle='#e6e0d0';ctx.beginPath();
+      for(var sk=0;sk<4;sk++)blob(-96+sk*62+(h(sk+430)-.5)*18,10,8,30,.9);
+      ctx.fill();
+      ctx.fillStyle='#17140f';ctx.beginPath();
+      for(var sk2=0;sk2<4;sk2++){var sq2=P(-96+sk2*62+(h(sk2+430)-.5)*18,12,30);
+        ctx.arc(sq2[0]-3*s,sq2[1],1.9*s,0,6.29);ctx.arc(sq2[0]+3*s,sq2[1],1.9*s,0,6.29)}
+      ctx.fill();
+    }else if(h(440)>.55){ /* tattered banner on the ruinwall */
+      var bq2=P(44,wh,12),sway=Math.sin(time*2.2+p.seed)*5*s;
+      ctx.strokeStyle='#2c2620';ctx.lineWidth=4*s;ctx.beginPath();
+      ctx.moveTo(bq2[0],bq2[1]);ctx.lineTo(bq2[0],bq2[1]-64*s);ctx.stroke();
+      ctx.fillStyle='#5a2a3a';ctx.beginPath();
+      ctx.moveTo(bq2[0],bq2[1]-64*s);ctx.lineTo(bq2[0]+40*s,bq2[1]-58*s+sway);
+      ctx.lineTo(bq2[0]+34*s,bq2[1]-22*s+sway);ctx.lineTo(bq2[0],bq2[1]-28*s);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#c9a24a';ctx.beginPath();
+      ctx.arc(bq2[0]+16*s,bq2[1]-44*s+sway*.6,5*s,0,6.29);ctx.fill();
+    }
+    /* rubble at the foot, both sides */
+    ctx.fillStyle=stoneL;ctx.beginPath();
+    for(var ru=0;ru<(det===2?10:6);ru++)blob((h(ru+450)-.5)*250,3,5+h(ru+460)*9,(ru%2?1:-1)*40,.55);
+    ctx.fill();
+  }
+  if(p.hp<p.maxHp)hpPips(x,y-(H+26)*s,p.hp,p.maxHp,'#c9a24a');
+}
 function drawProp(p){
   if(p.bkind){drawBuiltProp(p);return}
   var sh=p.shake>0?Math.sin(time*70+p.seed)*3*cam.scale:0;
   var x=w2sX(p.x)+sh,y=w2sY(p.y),s=cam.scale;
   if(p.kind==='regiongate'){
-    /* REGION GATE: stone posts, an iron-bound door, and a keyhole that
-       glows gold for the hand that holds its key */
+    /* REGION GATE, monumental: twin towers + arch at barrier scale,
+       iron-bound leaf, braziers, banners, and a keyhole medallion that
+       glows gold for the hand that holds its key. The leaf still fills
+       exactly the collision volume (-56..56); the frame towers overlap
+       the barrier mass either side. An opened gate keeps its frame
+       standing as a landmark arch (leaf gone, way clear). */
     var reg=regionById(p.needKey),hasKey=!!(R&&R.keys&&R.keys[p.needKey]);
-    /* the drawn gate IS the collision volume: posts at +-56..84 overlap the
-       thorn border, leaf fills -56..56; vertical-border gates turn side-on */
     if(p.vert){ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/2);ctx.translate(-x,-y)}
-    shadow(x,y+12*s,86*s,13*s);
-    ctx.fillStyle='#4c4f52';ctx.fillRect(x-84*s,y-92*s,28*s,96*s);ctx.fillRect(x+56*s,y-92*s,28*s,96*s);
-    ctx.fillStyle='#5d6165';ctx.fillRect(x-84*s,y-92*s,10*s,96*s);ctx.fillRect(x+56*s,y-92*s,10*s,96*s);
-    ctx.fillStyle='#3a3d40';ctx.fillRect(x-90*s,y-104*s,180*s,15*s);
-    ctx.fillStyle='#2e2118';ctx.fillRect(x-56*s,y-88*s,112*s,92*s);
-    ctx.fillStyle='#453322';
-    [-42,-14,14,42].forEach(function(off){ctx.fillRect(x+(off-9)*s,y-88*s,18*s,92*s)});
-    ctx.strokeStyle='#1c1e20';ctx.lineWidth=4.4*s;
-    [-64,-34].forEach(function(off){ctx.beginPath();ctx.moveTo(x-56*s,y+off*s);ctx.lineTo(x+56*s,y+off*s);ctx.stroke()});
-    if(detailOn()){ /* UPSCALE P2: ashlar joints, moss, door grain, studs */
-      ctx.strokeStyle='rgba(18,20,22,.65)';ctx.lineWidth=1.8*s;
-      for(var gji=1;gji<5;gji++){
-        ctx.beginPath();ctx.moveTo(x-84*s,y-92*s+gji*19*s);ctx.lineTo(x-56*s,y-92*s+gji*19*s);
-        ctx.moveTo(x+56*s,y-92*s+gji*19*s);ctx.lineTo(x+84*s,y-92*s+gji*19*s);ctx.stroke();}
-      ctx.fillStyle='rgba(96,138,72,.45)';
-      for(var gmi=0;gmi<5;gmi++){
-        ctx.beginPath();ctx.ellipse(x+(gmi<3?-70:70)*s,y-(8+gmi*16)*s,6*s,3*s,0,0,6.29);ctx.fill();}
-      ctx.strokeStyle='rgba(20,12,6,.6)';ctx.lineWidth=1.2*s;
-      [-42,-21,0,21,42].forEach(function(off){
-        ctx.beginPath();ctx.moveTo(x+off*s,y-86*s);
-        ctx.quadraticCurveTo(x+(off+1.6)*s,y-44*s,x+off*s,y-2*s);ctx.stroke();});
-      ctx.fillStyle='#9aa0a2';
-      [-42,42].forEach(function(off){[-64,-34].forEach(function(off2){
-        ctx.beginPath();ctx.arc(x+off*s,y+off2*s,1.9*s,0,6.29);ctx.fill();});});
-      ctx.fillStyle='rgba(255,246,220,.4)';ctx.fillRect(x-90*s,y-104*s,180*s,2.4*s);
+    shadow(x,y+16*s,150*s,18*s);
+    /* approach slabs worn into the ground both sides */
+    ctx.fillStyle='rgba(120,110,92,.4)';
+    ctx.beginPath();ctx.ellipse(x,y+34*s,64*s,26*s,0,0,6.29);ctx.fill();
+    ctx.beginPath();ctx.ellipse(x,y-40*s,64*s,26*s,0,0,6.29);ctx.fill();
+    /* twin towers */
+    [-104,56].forEach(function(off){
+      ctx.fillStyle='#43464a';ctx.fillRect(x+off*s,y-212*s,48*s,216*s);
+      ctx.fillStyle='#5d6165';ctx.fillRect(x+off*s,y-212*s,15*s,216*s);
+      ctx.fillStyle='#33363a';ctx.fillRect(x+(off+38)*s,y-212*s,10*s,216*s);
+      ctx.fillStyle='#2e3134';ctx.fillRect(x+(off-6)*s,y-228*s,60*s,18*s); /* cap */
+      ctx.fillStyle='#6a7076';ctx.fillRect(x+(off-6)*s,y-228*s,60*s,4*s);
+      ctx.fillStyle='#22252a'; /* slit window, warm when key held */
+      ctx.fillStyle=hasKey?'rgba(255,190,90,.9)':'#1a1d22';
+      ctx.fillRect(x+(off+19)*s,y-182*s,10*s,30*s);
+      if(detailOn()){
+        ctx.strokeStyle='rgba(14,16,18,.6)';ctx.lineWidth=1.8*s;ctx.beginPath();
+        for(var gj=1;gj<8;gj++){ctx.moveTo(x+off*s,y-212*s+gj*27*s);ctx.lineTo(x+(off+48)*s,y-212*s+gj*27*s)}
+        ctx.stroke();
+        ctx.fillStyle='rgba(96,138,72,.5)';
+        for(var gm=0;gm<4;gm++){ctx.beginPath();
+          ctx.ellipse(x+(off+8+gm*11)*s,y-(14+gm*22)*s,7*s,3.4*s,0,0,6.29);ctx.fill()}
+      }
+    });
+    /* arch lintel + keystone + gold trim */
+    ctx.fillStyle='#3a3d40';ctx.fillRect(x-112*s,y-238*s,224*s,30*s);
+    ctx.fillStyle='#565b60';ctx.fillRect(x-112*s,y-238*s,224*s,7*s);
+    ctx.fillStyle='#c9a24a';ctx.fillRect(x-112*s,y-212*s,224*s,3.4*s);
+    ctx.fillStyle='#6a7076';
+    ctx.beginPath();ctx.moveTo(x-17*s,y-244*s);ctx.lineTo(x+17*s,y-244*s);
+    ctx.lineTo(x+11*s,y-206*s);ctx.lineTo(x-11*s,y-206*s);ctx.closePath();ctx.fill();
+    ctx.fillStyle=hasKey?'#ffd76a':'#8a8f96';
+    ctx.beginPath();ctx.arc(x,y-226*s,6*s,0,6.29);ctx.fill();
+    /* banners hanging from the arch */
+    [-78,78].forEach(function(off,bi){
+      var bsw=Math.sin(time*2.1+bi*2+p.seed)*4*s;
+      ctx.fillStyle=bi?'#2a3a5a':'#5a2a3a';ctx.beginPath();
+      ctx.moveTo(x+(off-15)*s,y-208*s);ctx.lineTo(x+(off+15)*s,y-208*s);
+      ctx.lineTo(x+(off+12)*s,y-142*s+bsw);ctx.lineTo(x+off*s,y-154*s+bsw);
+      ctx.lineTo(x+(off-12)*s,y-142*s+bsw);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#c9a24a';ctx.beginPath();
+      ctx.arc(x+off*s,y-182*s+bsw*.5,6*s,0,6.29);ctx.fill();
+    });
+    if(!p.dead){
+      /* the leaf: exactly the sealed volume, iron-bound oak */
+      ctx.fillStyle='#2e2118';ctx.fillRect(x-56*s,y-168*s,112*s,172*s);
+      ctx.fillStyle='#453322';
+      [-42,-14,14,42].forEach(function(off){ctx.fillRect(x+(off-9)*s,y-168*s,18*s,172*s)});
+      ctx.strokeStyle='#1c1e20';ctx.lineWidth=6*s;
+      [-138,-88,-38].forEach(function(off){ctx.beginPath();ctx.moveTo(x-56*s,y+off*s);ctx.lineTo(x+56*s,y+off*s);ctx.stroke()});
+      ctx.strokeStyle='#26292c';ctx.lineWidth=5*s;ctx.beginPath();
+      ctx.moveTo(x-56*s,y-162*s);ctx.lineTo(x+56*s,y-44*s);
+      ctx.moveTo(x+56*s,y-162*s);ctx.lineTo(x-56*s,y-44*s);ctx.stroke();
+      if(detailOn()){
+        ctx.strokeStyle='rgba(20,12,6,.6)';ctx.lineWidth=1.4*s;
+        [-42,-21,0,21,42].forEach(function(off){
+          ctx.beginPath();ctx.moveTo(x+off*s,y-164*s);
+          ctx.quadraticCurveTo(x+(off+2)*s,y-84*s,x+off*s,y-4*s);ctx.stroke();});
+        ctx.fillStyle='#9aa0a2';
+        [-42,42].forEach(function(off){[-138,-88,-38].forEach(function(off2){
+          ctx.beginPath();ctx.arc(x+off*s,y+off2*s,2.6*s,0,6.29);ctx.fill();});});
+      }
+      /* keyhole medallion */
+      var pulse=.6+Math.sin(time*3.2)*.25;
+      ctx.fillStyle='#1c1e20';ctx.beginPath();ctx.arc(x,y-88*s,17*s,0,6.29);ctx.fill();
+      ctx.strokeStyle=hasKey?'rgba(255,215,106,'+pulse+')':'#6a6f75';ctx.lineWidth=3*s;
+      ctx.beginPath();ctx.arc(x,y-88*s,17*s,0,6.29);ctx.stroke();
+      ctx.fillStyle=hasKey?'rgba(255,215,106,'+pulse+')':'#6a6f75';
+      ctx.beginPath();ctx.arc(x,y-93*s,6*s,0,6.29);ctx.fill();
+      ctx.fillRect(x-2.4*s,y-93*s,4.8*s,13*s);
+      if(hasKey){ctx.strokeStyle='rgba(255,215,106,'+(.35+Math.sin(time*3.2)*.15)+')';ctx.lineWidth=2.4*s;
+        ctx.beginPath();ctx.arc(x,y-88*s,26*s+Math.sin(time*3.2)*3*s,0,6.29);ctx.stroke()}
     }
-    var pulse=.6+Math.sin(time*3.2)*.25;
-    ctx.fillStyle=hasKey?'rgba(255,215,106,'+pulse+')':'#6a6f75';
-    ctx.beginPath();ctx.arc(x,y-46*s,5.4*s,0,6.29);ctx.fill();
-    ctx.fillRect(x-1.8*s,y-46*s,3.6*s,9*s);
-    if(hasKey){ctx.strokeStyle='rgba(255,215,106,'+(.35+Math.sin(time*3.2)*.15)+')';ctx.lineWidth=2*s;
-      ctx.beginPath();ctx.arc(x,y-46*s,13*s+Math.sin(time*3.2)*2*s,0,6.29);ctx.stroke()}
+    /* braziers flanking the approach */
+    [-132,132].forEach(function(off,bi){
+      ctx.fillStyle='#33363a';ctx.fillRect(x+(off-4)*s,y-44*s,8*s,46*s);
+      ctx.fillStyle='#4c4f52';ctx.beginPath();
+      ctx.ellipse(x+off*s,y-46*s,17*s,7*s,0,0,6.29);ctx.fill();
+      var fl=1+Math.sin(time*11+bi*3+p.seed)*.16;
+      ctx.fillStyle='rgba(255,140,50,.92)';ctx.beginPath();
+      ctx.ellipse(x+off*s,y-58*s,8*s,13*fl*s,0,0,6.29);ctx.fill();
+      ctx.fillStyle='rgba(255,215,120,.95)';ctx.beginPath();
+      ctx.ellipse(x+off*s,y-54*s,4*s,7*fl*s,0,0,6.29);ctx.fill();
+    });
     if(p.vert)ctx.restore();
-    if(dist2(R.px,R.py,p.x,p.y)<560*560){
-      ctx.font='800 '+Math.max(11,13.5*s)+'px Cinzel,Georgia,serif';ctx.textAlign='center';
+    if(dist2(R.px,R.py,p.x,p.y)<620*620){
+      ctx.font='800 '+Math.max(12,15*s)+'px Cinzel,Georgia,serif';ctx.textAlign='center';
       ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=4;
       var gl='GATE OF '+reg.name.toUpperCase();
-      ctx.strokeText(gl,x,y-122*s);ctx.fillStyle=hasKey?'#ffd76a':'#d8d2c2';ctx.fillText(gl,x,y-122*s);
+      ctx.strokeText(gl,x,y-262*s);ctx.fillStyle=hasKey||p.dead?'#ffd76a':'#d8d2c2';ctx.fillText(gl,x,y-262*s);
       ctx.font='700 '+Math.max(10,11.5*s)+'px Manrope,sans-serif';
-      var gs=hasKey?'Your key fits — walk through':'Sealed — the Gate Warden holds its key';
-      ctx.strokeText(gs,x,y-106*s);ctx.fillStyle=hasKey?'#ffe9a8':'#ffb8a8';ctx.fillText(gs,x,y-106*s);
+      var gs=p.dead?'Open — the way is yours':hasKey?'Your key fits — walk through':'Sealed — the Gate Warden holds its key';
+      ctx.strokeText(gs,x,y-244*s);ctx.fillStyle=hasKey||p.dead?'#ffe9a8':'#ffb8a8';ctx.fillText(gs,x,y-244*s);
     }
     return;
   }
@@ -30620,8 +31087,10 @@ function drawProp(p){
     ctx.strokeText(fortLab,x,y-126*s);
     ctx.fillStyle=p.enemyBanner?'#e9d5ff':'#ffd76a';
     ctx.fillText(fortLab,x,y-126*s);
+  }else if(p.kind==='thorn'&&p.border){
+    drawBorderProp(p,x,y,s);
   }else if(p.kind==='thorn'){
-    /* REGION BORDER WALL — must read instantly as a SOLID BARRIER, never as
+    /* cuttable Thornwild thicket / REGION BORDER WALL — must read instantly as a SOLID BARRIER, never as
        water or a fence: a deep cast shadow gives it height, chunky stone
        blocks foot it, a dense hedge mass fills one unbroken silhouette
        (segments sit 52px apart and overlap into a continuous wall), thick
@@ -35832,30 +36301,70 @@ function drawRpgMap(cvEl,mode){
   var sc=Math.min(W/(x1-x0),H/(y1-y0));
   var ox=(W-(x1-x0)*sc)/2,oy=(H-(y1-y0)*sc)/2;
   function MX(wx){return ox+(wx-x0)*sc} function MY(wy){return oy+(wy-y0)*sc}
-  /* explored chunks: flat modern biome tiles + hairline grid */
+  /* explored land: biome sampled through the same border warp as the
+     world itself, so the map's regions meander and blend exactly like
+     the ground does - no chunk squares, no ruler-straight edges */
   if(R.explored){
+    var _sub=mode==='big'?3:4,_ss=CHUNK/_sub;
     Object.keys(R.explored).forEach(function(k){
       var p=k.split(','),cx=+p[0],cy=+p[1];
       var wx=cx*CHUNK,wy=cy*CHUNK;
       if(wx+CHUNK<x0||wx>x1||wy+CHUNK<y0||wy>y1)return;
-      var reg=regionAt(clamp(wx+CHUNK/2,0,WORLD.w),clamp(wy+CHUNK/2,0,WORLD.h));
-      g.fillStyle=MAP_BIOME[reg.biomeId||reg.id]||'#3f5a36';
-      g.fillRect(MX(wx),MY(wy),CHUNK*sc+1,CHUNK*sc+1);
+      for(var i2=0;i2<_sub;i2++)for(var j2=0;j2<_sub;j2++){
+        var tx2=wx+i2*_ss,ty2=wy+j2*_ss;
+        var reg=warpedRegionAt(tx2+_ss/2,ty2+_ss/2);
+        g.fillStyle=MAP_BIOME[reg.biomeId||reg.id]||'#3f5a36';
+        g.fillRect(MX(tx2),MY(ty2),_ss*sc+1,_ss*sc+1);
+      }
+      /* soft value blobs so tiles read as land, not graph paper */
+      for(var b2=0;b2<3;b2++){
+        var bh=hash2i(cx*7+b2,cy*11+b2);
+        g.fillStyle=bh>.5?'rgba(255,244,200,.05)':'rgba(0,0,0,.07)';
+        g.beginPath();
+        g.ellipse(MX(wx+bh*CHUNK),MY(wy+hash2i(cy*7+b2,cx*11+b2)*CHUNK),
+          CHUNK*.34*sc,CHUNK*.22*sc,bh*3,0,6.29);
+        g.fill();
+      }
     });
-    g.strokeStyle='rgba(255,255,255,.055)';g.lineWidth=1;g.beginPath();
-    for(var gx2=Math.floor(x0/CHUNK);gx2<=Math.ceil(x1/CHUNK);gx2++){g.moveTo(MX(gx2*CHUNK),MY(Math.max(y0,0)));g.lineTo(MX(gx2*CHUNK),MY(Math.min(y1,WORLD.h)))}
-    for(var gy2=Math.floor(y0/CHUNK);gy2<=Math.ceil(y1/CHUNK);gy2++){g.moveTo(MX(Math.max(x0,0)),MY(gy2*CHUNK));g.lineTo(MX(Math.min(x1,WORLD.w)),MY(gy2*CHUNK))}
-    g.stroke();
   }
-  /* river: one clean band */
-  g.fillStyle='#2e5f7d';
-  g.fillRect(MX(RIVER.x0),MY(Math.max(y0,0)),(RIVER.x1-RIVER.x0)*sc,(Math.min(y1,WORLD.h)-Math.max(y0,0))*sc);
-  /* region borders + gates */
-  g.strokeStyle='rgba(255,215,106,.28)';g.lineWidth=Math.max(1,2*sc*8);g.beginPath();
-  BORDER_SEGS.forEach(function(sg){
-    if(sg[0]){g.moveTo(MX(sg[1]),MY(sg[2]));g.lineTo(MX(sg[1]),MY(sg[3]))}
-    else{g.moveTo(MX(sg[2]),MY(sg[1]));g.lineTo(MX(sg[3]),MY(sg[1]))}});
-  g.stroke();
+  /* river: a meandering band with soft banks, not a blue ruler */
+  (function(){
+    var ry0=Math.max(y0,0),ry1=Math.min(y1,WORLD.h);
+    if(ry1<=ry0||RIVER.x1<x0||RIVER.x0>x1)return;
+    g.fillStyle='rgba(46,95,125,.35)';g.beginPath();
+    for(var t2=ry0;t2<=ry1;t2+=160){
+      var wob=borderWobble(t2,8.8)*.32;
+      if(t2===ry0)g.moveTo(MX(RIVER.x0-46+wob),MY(t2));else g.lineTo(MX(RIVER.x0-46+wob),MY(t2));
+    }
+    for(var t3=ry1;t3>=ry0;t3-=160)g.lineTo(MX(RIVER.x1+46+borderWobble(t3,8.8)*.32),MY(t3));
+    g.closePath();g.fill();
+    g.fillStyle='#2e5f7d';g.beginPath();
+    for(var t4=ry0;t4<=ry1;t4+=160){
+      var wob2=borderWobble(t4,8.8)*.32;
+      if(t4===ry0)g.moveTo(MX(RIVER.x0+wob2),MY(t4));else g.lineTo(MX(RIVER.x0+wob2),MY(t4));
+    }
+    for(var t5=ry1;t5>=ry0;t5-=160)g.lineTo(MX(RIVER.x1+borderWobble(t5,8.8)*.32),MY(t5));
+    g.closePath();g.fill();
+  })();
+  /* region borders: the barrier lines themselves, drawn as the wavy
+     living walls they are - dark mass with a gold thread, gate gap */
+  BORDER_SEGS.forEach(function(sg,si){
+    function segPath(){
+      g.beginPath();
+      for(var t=sg[2];t<=sg[3];t+=110){
+        if(Math.abs(t-sg[4])<120){continue}
+        var wob=borderWobble(t,si*3.1+2)*.55;
+        var X=sg[0]?MX(sg[1]+wob):MX(t),Y=sg[0]?MY(t):MY(sg[1]+wob);
+        if(t===sg[2]||Math.abs(t-110-sg[4])<120)g.moveTo(X,Y);else g.lineTo(X,Y);
+      }
+    }
+    g.strokeStyle='rgba(16,24,14,.85)';g.lineWidth=Math.max(2.4,150*sc);
+    g.lineCap='round';segPath();g.stroke();
+    g.strokeStyle='rgba(120,160,90,.8)';g.lineWidth=Math.max(1.2,64*sc);
+    segPath();g.stroke();
+    g.strokeStyle='rgba(255,215,106,.4)';g.lineWidth=Math.max(1,18*sc);
+    segPath();g.stroke();
+  });
   function dot(wx,wy,c,r){if(wx<x0||wx>x1||wy<y0||wy>y1)return;
     g.fillStyle=c;g.beginPath();g.arc(MX(wx),MY(wy),r,0,6.29);g.fill()}
   function diamond(wx,wy,c,r){if(wx<x0||wx>x1||wy<y0||wy>y1)return;
