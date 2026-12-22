@@ -23479,22 +23479,123 @@ requestAnimationFrame(frame);
   @keyframes rpgPtsPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
   #rpgPtsDot{animation:rpgPtsPulse 1.6s ease-in-out infinite}
   @media (prefers-reduced-motion:reduce){#rpgPtsDot{animation:none}}
+  /* ===== TIDY TOP HUD (owner): one compact top-centre stack —
+     name·Lv small, HP bar, thin XP bar under it, then ONE merged
+     chip (chapter + Day + Threat; tap expands quest/world detail).
+     Currencies stack vertically as tiny icon+number rows under MAP.
+     Left rail slims to icon+label. Top chrome ends ~88px down
+     (was ~155px) so the world stays visible. Free-roam positions
+     saved in Arrange HUD still win over these defaults. ===== */
+  #rpgBars{top:calc(8px + var(--safeT,0px));width:min(280px,44vw)}
+  #rpgName{font-size:12.5px;line-height:16px;gap:6px;letter-spacing:.04em;justify-content:center}
+  #rpgName .lvl{font-size:11.5px}
+  #rpgHp{height:17px;margin-top:3px;border-radius:9px}
+  #rpgHp span{font-size:11.5px;letter-spacing:.05em}
+  #rpgXpBar{top:calc(47px + var(--safeT,0px));width:min(280px,44vw)}
+  #rpgXpBar #rpgXp{height:11px;margin-top:0;border-radius:6px}
+  #rpgXp span{font-size:9.5px;letter-spacing:.05em}
+  /* merged chip */
+  #rpgTracker{top:calc(62px + var(--safeT,0px));max-width:min(340px,62vw);
+    padding:4px 11px;border-radius:999px}
+  #rpgTracker .q{display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+    font-size:12px;line-height:18px;white-space:normal}
+  #rpgTracker .qMain{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #rpgTracker .qMeta{flex:0 0 auto;font-size:11px;font-weight:800;color:#cbbd8f;white-space:nowrap}
+  #rpgTracker .qMeta .thr{color:#ff9a7a}
+  #rpgTracker .chev{flex:0 0 auto;font-size:10px;color:#d8a86a;transition:transform .18s ease}
+  #rpgTracker.expanded{border-radius:16px;padding:7px 12px;width:min(320px,calc(100vw - 128px))}
+  #rpgTracker.expanded .chev{transform:rotate(180deg)}
+  #rpgTracker .qDetail{display:none;flex:1 1 100%;font-size:11.5px;line-height:1.4;color:#d8cba4}
+  #rpgTracker.expanded .qDetail{display:block}
+  #rpgTracker .chipQuests{margin-top:5px;min-height:30px;padding:3px 12px;border-radius:999px;cursor:pointer;
+    background:rgba(232,193,90,.14);border:1px solid rgba(232,193,90,.6);color:#ffe9a8;
+    font:800 11.5px Manrope,system-ui,sans-serif}
+  /* day/weather/region + threat: the chip's expanded detail panel,
+     hidden until the chip is tapped (JS pins it under the chip) */
+  #rpgSky{display:none;top:calc(92px + var(--safeT,0px));left:50%;right:auto;flex-wrap:nowrap;
+    transform:translateX(-50%);justify-content:center;max-width:min(340px,62vw)}
+  #rpgTracker.expanded ~ #rpgSky{display:flex}
+  #rpgRoot.hudArrange #rpgSky{display:flex}
+  /* currencies: vertical tiny rows under MAP, top-right */
+  #rpgPurse{top:calc(176px + var(--safeT,0px));right:calc(12px + var(--safeR,0px));
+    width:64px;display:flex;flex-direction:column;gap:3px;z-index:6;pointer-events:none}
+  .purseRow{display:flex;align-items:center;justify-content:center;gap:5px;height:20px;
+    padding:0 6px;border-radius:999px;background:rgba(8,8,10,.62);
+    border:1px solid rgba(232,193,90,.4);font-size:11.5px;font-weight:800;color:#ffd76a;
+    font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000;white-space:nowrap}
+  .purseRow.hay{color:#e8d28a}
+  .purseRow.ammo{color:#ffd9a8;font-size:10.5px}
+  /* slim icon+label buttons (rail on narrow, row on wide) */
+  .rpgMini{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    width:54px;min-width:54px;height:48px;min-height:48px;padding:3px 2px;border-radius:12px}
+  .rpgMini svg{display:block}
+  .rpgMini .miniLab{font-size:9.5px;font-weight:800;letter-spacing:.03em;line-height:1.1}
+  .rpgMini .dot{min-width:18px;height:18px;top:-5px;right:-5px;font-size:11px}
+  @media (max-width:900px){
+    #rpgTopBtns{top:calc(8px + var(--safeT,0px));left:calc(8px + var(--safeL,0px));gap:5px}
+    .rpgMini{width:46px;min-width:46px;height:46px;min-height:46px}
+  }
+  /* portrait phone: stack fits between rail (46px) and MAP/purse (60px) */
+  @media (orientation:portrait) and (max-width:700px){
+    #rpgBars{width:min(210px,54vw)}
+    #rpgXpBar{width:min(210px,54vw)}
+    #rpgTracker{max-width:calc(100vw - 140px)}
+    #rpgTracker.expanded{width:calc(100vw - 140px)}
+    #rpgSky{max-width:calc(100vw - 116px);left:50%;right:auto;transform:translateX(-50%);flex-wrap:nowrap}
+    #rpgSky .skyMain{font-size:11px;padding:3px 7px}
+    #rpgSky .skyThreat{font-size:10.5px;padding:2px 6px}
+    #rpgMapWrap{width:60px;height:40px;top:calc(8px + var(--safeT,0px));
+      right:calc(8px + var(--safeR,0px))}
+    #rpgPurse{top:calc(52px + var(--safeT,0px));right:calc(8px + var(--safeR,0px));width:60px}
+    #rpgRoot.hudMini-map #rpgMapWrap{width:52px;height:36px}
+  }
+  /* landscape phone: minimap shrinks, purse under it, clear of Dash */
+  @media (orientation:landscape) and (max-height:520px){
+    #rpgBars{width:min(260px,40vw)}
+    #rpgXpBar{width:min(260px,40vw)}
+    #rpgTracker{max-width:54vw}
+    #rpgTracker.expanded{width:min(320px,54vw)}
+    #rpgSky{max-width:54vw}
+    #rpgMapWrap{width:84px;height:84px;top:calc(8px + var(--safeT,0px));
+      right:calc(8px + var(--safeR,0px))}
+    #rpgMapCv{display:block}
+    #rpgPurse{top:calc(96px + var(--safeT,0px));right:calc(8px + var(--safeR,0px));width:64px}
+    .rpgMini{width:44px;min-width:44px;height:44px;min-height:44px}
+    #rpgTopBtns{gap:4px}
+  }
+  /* mini HUD shrinks by layout, never transform scale (sharp text) */
+  #rpgRoot.hudMini-top #rpgTopBtns{transform:none}
+  #rpgRoot.hudMini-top .rpgMini{width:40px;min-width:40px;height:40px;min-height:40px}
+  #rpgRoot.hudMini-top .rpgMini .miniLab{font-size:8.5px}
+  #rpgRoot.hudMini-quest #rpgTracker{transform:translateX(-50%);padding:2px 9px}
+  #rpgRoot.hudMini-quest #rpgTracker .q{font-size:11px;line-height:16px}
+  #rpgRoot.hudMini-hp #rpgBars{width:min(200px,40vw)}
+  #rpgRoot.hudMini-xp #rpgXpBar{width:min(200px,40vw)}
+  /* transient chips sit under the stack, never over the name */
+  #rpgZoom{top:calc(94px + var(--safeT,0px))}
+  #rpgGod{top:calc(248px + var(--safeT,0px));left:auto;right:calc(12px + var(--safeR,0px));
+    transform:none;width:64px;padding:3px 0;text-align:center;font-size:10.5px;letter-spacing:.04em}
+  @media (orientation:portrait) and (max-width:700px){
+    #rpgGod{top:calc(122px + var(--safeT,0px));right:calc(8px + var(--safeR,0px));width:60px}}
+  @media (orientation:landscape) and (max-height:520px){
+    #rpgGod{top:calc(166px + var(--safeT,0px));right:calc(8px + var(--safeR,0px))}}
+  @media (prefers-reduced-motion:reduce){#rpgTracker .chev{transition:none}}
 </style>
 <div id="rpgRoot" class="hidden" role="dialog" aria-label="RPG mode: Emberfall Fields">
   <canvas id="rpgCanvas"></canvas>
   <div class="rpgHud" id="rpgBars">
     <div id="rpgName">Emberfall Fields <span class="lvl" id="rpgLvl">Lv 1</span></div>
     <div class="rpgBar" id="rpgHp"><i></i><span></span></div>
-    <div id="rpgPurse"><svg width="15" height="15" viewBox="0 0 24 24" style="vertical-align:-2px" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#f5c542" stroke="#a87b1e" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#a87b1e" stroke-width="1.6"/></svg> <span id="rpgGold">0</span><span class="hay"><svg width="15" height="15" viewBox="0 0 24 24" style="vertical-align:-2px" aria-hidden="true"><g stroke="#d9b84a" stroke-width="2.1" stroke-linecap="round" fill="none"><path d="M12 21v-9"/><path d="M12 12C9.2 10.2 7.6 7.2 7.1 3.6"/><path d="M12 12c2.8-1.8 4.4-4.8 4.9-8.4"/><path d="M12 10.5C10.4 8.9 9.6 6.8 9.4 4"/><path d="M12 10.5c1.6-1.6 2.4-3.7 2.6-6.5"/></g><path d="M8.6 21h6.8" stroke="#a87b1e" stroke-width="2.1" stroke-linecap="round"/></svg> Hay <span id="rpgHay">0</span></span><span class="hay" id="rpgAmmo" style="display:none;color:#ffd9a8">Ammo <span id="rpgAmmoN">∞</span></span></div>
   </div>
-  <div class="rpgHud" id="rpgTracker"><h4>QUESTS</h4><div id="rpgQuestList"></div></div>
+  <div class="rpgHud" id="rpgTracker" role="button" aria-expanded="false" aria-label="Quest and world details — tap to expand"><h4>QUESTS</h4><div id="rpgQuestList"></div></div>
   <div class="rpgHud" id="rpgMapWrap" title="Map — tap for the big map"><canvas id="rpgMapCv" width="212" height="212"></canvas><div id="rpgMapLab">MAP</div></div>
+  <div class="rpgHud" id="rpgPurse" aria-label="Gold and hay"><span class="purseRow" title="Gold"><svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-2px" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#f5c542" stroke="#a87b1e" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#a87b1e" stroke-width="1.6"/></svg><span id="rpgGold">0</span></span><span class="purseRow hay" title="Hay"><svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-2px" aria-hidden="true"><g stroke="#d9b84a" stroke-width="2.1" stroke-linecap="round" fill="none"><path d="M12 21v-9"/><path d="M12 12C9.2 10.2 7.6 7.2 7.1 3.6"/><path d="M12 12c2.8-1.8 4.4-4.8 4.9-8.4"/><path d="M12 10.5C10.4 8.9 9.6 6.8 9.4 4"/><path d="M12 10.5c1.6-1.6 2.4-3.7 2.6-6.5"/></g><path d="M8.6 21h6.8" stroke="#a87b1e" stroke-width="2.1" stroke-linecap="round"/></svg><span id="rpgHay">0</span></span><span class="purseRow ammo" id="rpgAmmo" style="display:none">Ammo <span id="rpgAmmoN">∞</span></span></div>
   <div class="rpgHud" id="rpgTopBtns">
-    <button class="rpgMini" id="rpgGearBtn" type="button">Gear</button>
-    <button class="rpgMini" id="rpgBuildBtn" type="button">Build</button>
-    <button class="rpgMini" id="rpgBagBtn" type="button">Bag</button>
-    <button class="rpgMini" id="rpgStatsBtn" type="button">Stats<span class="dot" id="rpgPtsDot">0</span></button>
-    <button class="rpgMini" id="rpgPauseBtn" type="button" aria-label="Pause"><span style="display:inline-flex;gap:5px;align-items:center"><i style="display:block;width:5px;height:16px;border-radius:2px;background:#ffe9a8"></i><i style="display:block;width:5px;height:16px;border-radius:2px;background:#ffe9a8"></i></span></button>
+    <button class="rpgMini" id="rpgGearBtn" type="button" aria-label="Gear"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ffe9a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.6V11c0 4.6-3 7.8-7 9.4C8 18.8 5 15.6 5 11V5.6z"/><path d="M9 11.5l2.2 2.2L15.5 9.4"/></svg><span class="miniLab">Gear</span></button>
+    <button class="rpgMini" id="rpgBuildBtn" type="button" aria-label="Build"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ffe9a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 4.5l6 6-2.6 2.6-6-6z"/><path d="M11.4 9.1L4.2 16.3a1.9 1.9 0 0 0 2.7 2.7l7.2-7.2"/></svg><span class="miniLab">Build</span></button>
+    <button class="rpgMini" id="rpgBagBtn" type="button" aria-label="Bag"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ffe9a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8h13l-1.2 12.5H6.7z"/><path d="M9 10.5V6.8a3 3 0 0 1 6 0v3.7"/></svg><span class="miniLab">Bag</span></button>
+    <button class="rpgMini" id="rpgStatsBtn" type="button" aria-label="Stats"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ffe9a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 20v-8M12 20V4.5M18.5 20v-5.5"/></svg><span class="miniLab">Stats</span><span class="dot" id="rpgPtsDot">0</span></button>
+    <button class="rpgMini" id="rpgPauseBtn" type="button" aria-label="Pause"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="#ffe9a8"><rect x="6.5" y="4.5" width="4" height="15" rx="1.4"/><rect x="13.5" y="4.5" width="4" height="15" rx="1.4"/></svg><span class="miniLab">Pause</span></button>
   </div>
   <div class="rpgHud" id="rpgXpBar"><div class="rpgBar" id="rpgXp"><i></i><span></span></div><div id="rpgXpLab"></div></div>
   <div id="rpgArrangeBar" role="toolbar" aria-label="Arrange HUD"><span>Drag any outlined piece anywhere — it stays there.</span><button type="button" id="rpgArrangeReset">Reset</button><button type="button" id="rpgArrangeDone">Done</button></div>
@@ -27573,8 +27674,11 @@ function bumpQuest(id,n){
   }
   syncTracker();saveGame(true);
 }
+var QUEST_NPC={fish:'fen',hay:'bram',pack:'wren',ruin:'marta',mill:'guardCap'};
 function acceptQuest(id){
   R.quests[id]='active';
+  npcRecordQuest('bram',QUESTS[id].title,false);
+  if(QUEST_NPC[id]&&QUEST_NPC[id]!=='bram')npcRecordQuest(QUEST_NPC[id],QUESTS[id].title,false);
   if(id==='hay')R.questProg.hay=Math.min(R.hay,QUESTS.hay.need);
   if(R.questProg[id]>=QUESTS[id].need)R.quests[id]='ready';
   sfx.quest();toast('Quest accepted: <b>'+QUESTS[id].title+'</b>');
@@ -27582,6 +27686,8 @@ function acceptQuest(id){
 }
 function turnInQuest(id){
   var q=QUESTS[id];R.quests[id]='done';sfx.quest();buzz(40);
+  npcRecordQuest('bram',q.title,true);
+  if(QUEST_NPC[id]&&QUEST_NPC[id]!=='bram')npcRecordQuest(QUEST_NPC[id],q.title,true);
   burst(R.px,R.py-30,36,['#ffd76a','#9fe8a8','#fff3c4'],220,.9,4,-40);
   toast('<b>'+q.title+'</b> — reward claimed!','rare');
   R.gold+=q.reward.gold||0;
@@ -33029,7 +33135,7 @@ function syncBars(){
   syncAtkBtn(); /* label/icon always match the equipped weapon */
   var godEl=$('rpgGod');
   if(godEl){
-    var godTxt=(P&&P.godT>0)?'GOD MODE '+Math.ceil(P.godT)+'s':'';
+    var godTxt=(P&&P.godT>0)?'GOD '+Math.ceil(P.godT)+'s':'';
     if(syncBars._god!==godTxt){syncBars._god=godTxt;
       godEl.style.display=godTxt?'block':'none';
       if(godTxt)godEl.textContent=godTxt;}
@@ -33045,14 +33151,17 @@ function syncBars(){
       amEl2.style.display=rg2?'':'none';
       if(rg2)$('rpgAmmoN').textContent='∞'}}
   bar('rpgHp',R.hp,maxHp(),'HP '+Math.ceil(R.hp)+' / '+maxHp());
-  bar('rpgXp',R.xp,xpNeed(),'Lv '+R.level+' · '+R.xp+' / '+xpNeed()+' XP');
+  bar('rpgXp',R.xp,xpNeed(),R.xp+' / '+xpNeed()+' XP'); /* Lv lives in the name line */
   /* no EXPERIENCE label — the XP bar text says it all */
 }
 function syncHud(){
   if(!R)return;syncBars();
   var _nm=$('rpgName');
-  if(_nm&&_nm.childNodes[0])_nm.childNodes[0].nodeValue=heroName()+' · '+classDef().name+' ';
-  $('rpgLvl').textContent='Lv '+R.level+(R.points>0?' · '+R.points+' pts':'');
+  /* name · class · Lv, small — no duplicate when hero and class share
+     a name ("Ninja · Ninja"), no pts here (the Stats badge shows them) */
+  if(_nm&&_nm.childNodes[0]){var _hn=heroName(),_cn=classDef().name;
+    _nm.childNodes[0].nodeValue=(_hn.toLowerCase()===_cn.toLowerCase()?_hn:_hn+' · '+_cn)+' ';}
+  $('rpgLvl').textContent='Lv '+R.level;
   $('rpgGold').textContent=R.gold;
   $('rpgHay').textContent=R.hay;
   var amEl=$('rpgAmmo');
@@ -33072,12 +33181,22 @@ function syncTracker(){
   var o=currentObjective();
   var label=o.kind==='chapter'?('Ch. '+(R.chain.idx+1)+' · '):
             o.kind==='contract'?'Contract · ':'';
+  /* ONE merged chip: chapter/objective + Day + Threat on a single
+     line; tap expands the quest detail here and the day/weather/
+     region panel (#rpgSky) under it. */
+  var desc=(o.ch&&o.ch.desc)||(o.contract&&o.contract.desc)||
+    (o.ready?'Return to Bram to claim your reward.':'Follow the gold arrow to your objective.');
   var html='<div class="q'+(o.main?' main':'')+(o.ready?' ready':'')+'">'+
-    label+'<b>'+o.title+'</b>'+
+    '<span class="qMain">'+label+'<b>'+o.title+'</b>'+
     (o.ready?' — return to Bram':
      o.need>1?' <span class="prog">'+o.prog+' / '+o.need+'</span>':'')+
     (R.faction&&R.faction.raidT<45&&factionLevel()>=2&&!R.faction.raidActive?
-      ' · <b style="color:#ff9a8a">RAID SOON</b>':'')+'</div>';
+      ' · <b style="color:#ff9a8a">RAID SOON</b>':'')+'</span>'+
+    '<span class="qMeta">Day '+R.day+
+    (R.faction?' · <span class="thr">Threat '+factionLevel()+'</span>':'')+'</span>'+
+    '<span class="chev" aria-hidden="true">\u25be</span>'+
+    '<span class="qDetail">'+desc+
+    '<br><button class="chipQuests" type="button">All quests \u203a</button></span></div>';
   if(syncTracker._h!==html){syncTracker._h=html;$('rpgQuestList').innerHTML=html}
 }
 
@@ -33123,11 +33242,22 @@ function bagTake(id,qty){
   return false;
 }
 function npcMem(id){
-  if(!R.npcMem[id])R.npcMem[id]={met:0,sent:0,topics:{},lastDay:0};
-  return R.npcMem[id];
+  if(!R.npcMem)R.npcMem={};
+  var m=R.npcMem[id];
+  if(!m)m=R.npcMem[id]={met:0,sent:0,topics:{},lastDay:0};
+  /* chat-AI memory (saved with the game in R.npcMem): mood, facts and
+     preferences shared, past topics, gifts, trades, quests, opinions,
+     world events already noticed. Filled in on old saves. */
+  var d={mood:0,moodDay:0,chats:0,chatGain:0,chatGainDay:0,facts:[],opinions:{},
+    recent:[],lastTopics:[],lastTopic:'',pending:'',playerName:'',
+    trades:{buys:0,sells:0,swaps:0,spent:0,earned:0,lastItem:'',lastDay:0},
+    gifts:{given:0,last:'',lastDay:0},quests:{accepted:0,turned:0,last:''},
+    seen:{kills:0,level:1,camps:0,chain:0,threat:1,regions:1}};
+  for(var k in d)if(m[k]===undefined)m[k]=d[k];
+  if(!m.topics)m.topics={};
+  return m;
 }
-function sentTier(id){var s=npcMem(id).sent;
-  return s>=60?'Trusted':s>=25?'Friendly':s<=-25?'Wary':'Neutral'}
+function sentTier(id){return npcRelWord(npcMem(id).sent)}
 function priceMod(id,buying){
   var s=npcMem(id).sent;
   if(buying)return s>=60?.9:s>=25?.95:s<=-25?1.1:1;
@@ -33318,6 +33448,7 @@ function openShop(shopId){
       var ix=parseInt(b.getAttribute('data-wsell2'),10),w=R.weaponBag[ix];if(!w)return;
       R.weaponBag.splice(ix,1);
       var val=weaponSellValue(w);R.gold+=val;sfx.coin();
+      npcRecordTrade(sh.owner,'sell',w.name,val);
       floater(R.px,R.py-58,'+'+val+' gold','#ffd76a');
       toast('Sold <b>'+w.name+'</b> · +'+val+' gold','rare');
       syncHud();saveGame(true);openShop(shopId);}});
@@ -33325,10 +33456,12 @@ function openShop(shopId){
   if(sp)sp.onclick=function(){
     if(R.potions<=0)return;R.potions--;
     var gain=Math.max(1,Math.round(6*priceMod(sh.owner,false)));
-    R.gold+=gain;sfx.coin();syncHud();saveGame(true);openShop(shopId)};
+    R.gold+=gain;sfx.coin();npcRecordTrade(sh.owner,'sell','Healing Potion',gain);
+    syncHud();saveGame(true);openShop(shopId)};
   var sh2=$('rpgShop').querySelector('[data-sellhay]');
   if(sh2)sh2.onclick=function(){
     var gain=R.hay;R.hay=0;R.gold+=gain;sfx.coin();
+    npcRecordTrade(sh.owner,'sell','Hay',gain);
     floater(R.px,R.py-58,'+'+gain+' gold','#ffd76a');
     syncHud();saveGame(true);openShop(shopId)};
   $('rpgShopClose').onclick=function(){$('rpgShopWrap').classList.remove('open')};
@@ -33341,6 +33474,7 @@ function doSwap(shopId,ix){
   var got='';
   if(sw.get.kind==='potion'){R.potions+=sw.get.qty;got=sw.get.qty+' Healing Potion'+(sw.get.qty>1?'s':'')}
   else{bagAdd(sw.get.id,sw.get.qty);got=ITEMS[sw.get.id].name}
+  npcRecordTrade(sh.owner,'swap',got,0);
   sfx.coin();buzz(16);
   toast('Swapped — <b>'+got+'</b> is yours','rare');
   syncHud();saveGame(true);openShop(shopId);
@@ -33353,6 +33487,7 @@ function swapWeaponKind(shopId,ix,cls){
   var nw={name:names[cls]||'Castle Blade',dmg:w.dmg,rarity:w.rarity,cls:cls,
     elem:w.elem||null,rate:cls==='gun'?.13:cls==='magic'?.3:cls==='dart'?.16:undefined,
     dmgMul:undefined};
+  npcRecordTrade(SHOPS[shopId].owner,'swap',nw.name,0);
   var res=receiveWeapon(nw);
   if(res!=='sold')toast('Swapped <b>'+w.name+'</b> → <b>'+nw.name+'</b> · '+wpnLabel(nw),'rare');
   sfx.clang(false);buzz(16);
@@ -33366,6 +33501,7 @@ function buyItem(shopId,ix){
   if(R.gold<pr){toast('Not enough gold — that costs '+pr+'g','bad');return}
   R.gold-=pr;
   var mem=npcMem(sh.owner);mem.sent=clamp(mem.sent+1,-100,100);
+  npcRecordTrade(sh.owner,'buy',it.name,pr);
   if(it.kind==='potion'){R.potions++;toast('Bought a Healing Potion')}
   else if(it.kind==='weapon'){
     var buyRes=receiveWeapon({name:it.name,dmg:it.dmg,rarity:it.rarity||'magic',cls:it.cls||'sword',elem:it.elem||null,rate:it.rate,dmgMul:it.dmgMul});
@@ -33387,6 +33523,7 @@ function sellItem(shopId,itemId,n){
   var pr=Math.max(1,Math.round(it.val*.5*priceMod(sh.owner,false)));
   var count=Math.min(n,have); /* unlimited purse: vendor always pays */
   bagTake(itemId,count);R.gold+=count*pr;
+  npcRecordTrade(sh.owner,'sell',it.name,count*pr);
   sfx.coin();floater(R.px,R.py-58,'+'+(count*pr)+' gold','#ffd76a');
   syncHud();saveGame(true);openShop(shopId);
 }
@@ -33516,19 +33653,6 @@ var PERSONA={
     weather:'When it snows, your footprints tell stories. I follow them and make up the endings.',
     lore:'When I am a Knight I will leap over the Queen herself. Do not tell her. It is a surprise.'}
 };
-var INTENTS=[
-  {id:'rumour',keys:['rumour','rumor','gossip','news','heard','whisper']},
-  {id:'danger',keys:['danger','road','safe','wolf','wolves','pawn','warden','enemy','enemies','millfort','ruin','castle']},
-  {id:'work',keys:['work','trade','job','sell','buy','shop','wares','stock','price','prices']},
-  {id:'place',keys:['place','village','town','pawnbrook','emberfall','lake','here']},
-  {id:'weather',keys:['weather','rain','snow','storm','sky','night','stars']},
-  {id:'lore',keys:['queen','king','bishop','seal','tax','lore','story','history']},
-  {id:'thanks',keys:['thank','thanks','ta']},
-  {id:'insult',keys:['stupid','idiot','useless','shut','hate']},
-  {id:'fish',keys:['fish','fishing','trout','carp','pike','koi','rod']},
-  {id:'name',keys:['your name','who are you','you called']},
-  {id:'help',keys:['help','what can','topics','ask']}
-];
 var chatNpc=null,chatLog=[];
 function chatPush(who,text,cls){
   text=String(text).replace(/\{name\}/g,heroName());
@@ -33544,59 +33668,686 @@ function pickLine(arr,mem,topic){
   mem.topics[topic]=(mem.topics[topic]||0)+1;
   return arr[(mem.topics[topic]+mem.met)%arr.length];
 }
+/* ================= NPC CHAT AI (local, offline, no API) =================
+   Friendly/allied NPCs hold a real conversation in the existing chat
+   box: greetings, jokes, questions, compliments and flirting answered
+   in character with boundaries. Each NPC has a distinct personality,
+   opinions on classes/places/enemies/the world, a mood that drifts
+   with days/weather/threat, and a relationship level. Per-NPC memory
+   (player name, facts and preferences shared, past topics, gifts,
+   trades, quests, world events seen) lives in R.npcMem, so it saves
+   with the game. Opinions firm up the more a topic is discussed and
+   NPCs notice world events between chats. Money NEVER moves from
+   typed text — buying/selling stays on the shop buttons; typed
+   haggling only gets banter. A typed gift of a Bag item is the one
+   exception (item, not coin). */
+/* NPC-AI-START */
+var NPC_AI={
+  sella:{warm:1,gruff:0,humor:2,formal:0,flirt:'playful',age:'adult',job:'merchant',
+    likes:{gold:2,village:1,castle:1,gangster:1,food:1},dislikes:{wolves:-1,queen:-2,war:-1},
+    interests:['gold','castle','food'],fav:'a full purse and a fuller market',fear:'empty shelves in winter',
+    dream:'a stall in the castle market with my name painted gold',
+    jokes:['Why did the pawn cross the board? Rent was cheaper on the other side.','I sold a wolf a muzzle once. Best customer I ever had — never complained.'],
+    boundary:['Flattery is lovely, {name}, but my heart is spoken for by the ledger.','Careful — charm like that usually means someone wants a discount.']},
+  tam:{warm:-1,gruff:2,humor:0,formal:0,flirt:'dry',age:'elder',job:'blacksmith',
+    likes:{swords:2,shield:2,warrior:1,castle:1},dislikes:{guns:-1,queen:-2,magic:-1,vex:-2},
+    interests:['swords','shield','warrior'],fav:'steel that rings true',fear:'a blade I made used badly',
+    dream:'one last masterwork, signed inside the fuller',
+    jokes:['A sword walks into my forge. I say: you look drawn. Clang.','That was the joke. The clang is punctuation.'],
+    boundary:['I am old enough to be your grandfather and twice as blunt. Mind the sparks.','Romance? I courted a woman once. She married a miller. Steel stayed.']},
+  marta:{warm:2,gruff:0,humor:1,formal:1,flirt:'elder',age:'elder',job:'village elder',
+    likes:{village:2,chess:2,flowers:1,ninja:1},dislikes:{queen:-2,war:-2,warden:-1},
+    interests:['chess','village','queen'],fav:'the village at lantern-light',fear:'the board being overturned again',
+    dream:'Pip reading his first letter aloud',
+    jokes:['Why does the bishop never hurry? He moves diagonally through life, dear.','The king asked for a shorter war. The queen moved him one square and said: there.'],
+    boundary:['Oh, child. I have buried two husbands and outlived a queen. Flirt with someone your own century.','Sweet of you. Now sit, have tea, and tell me something true instead.']},
+  anselm:{warm:1,gruff:0,humor:1,formal:1,flirt:'clergy',age:'adult',job:'chapel keeper',
+    likes:{flowers:1,village:1,mage:1,night:1},dislikes:{war:-2,pawns:-1,queen:-1},
+    interests:['night','flowers','mage'],fav:'a quiet graveyard at dawn',fear:'burying friends with no names',
+    dream:'the chapel bell ringing for a wedding instead of a funeral',
+    jokes:['Why did the pawn visit the chapel? He wanted to be promoted to something kinder.','I told the crows a joke once. They are still laughing. Or warning me. Hard to tell.'],
+    boundary:['I took vows, {name}. Kind ones, but vows all the same.','Flattered, truly — but my heart is promised elsewhere. Tea, though? Tea I can do.']},
+  fen:{warm:0,gruff:1,humor:1,formal:0,flirt:'dry',age:'elder',job:'ferryman',
+    likes:{fishing:2,lake:2,night:1,weather:1},dislikes:{wolves:-1,war:-1,guns:-1},
+    interests:['fishing','lake','weather'],fav:'still water before dawn',fear:'the thing that circles Ashmere',
+    dream:'one Ghost Trout, weighed and witnessed',
+    jokes:['Why do fish never argue? They know when to let it flow.','I caught a boot once. Best fight of the season.'],
+    boundary:['The lake is my sweetheart, {name}. Jealous, too.','At my age flirting is just weather talk with extra steps.']},
+  wren:{warm:1,gruff:0,humor:2,formal:0,flirt:'teasing',age:'adult',job:'scout',
+    likes:{ninja:2,grass:1,night:1,crows:1},dislikes:{vex:-2,queen:-2,castle:-1},
+    interests:['grass','crows','ninja'],fav:'a road nobody watches',fear:'being the one who did not see it coming',
+    dream:'a map with no lying places left on it',
+    jokes:['Why did the scout bring string? To tie up loose ends on the road.','My bow told a joke once. She is still laughing. I am still confused.'],
+    boundary:['Smooth. My bow is blushing, but I am on duty, {name}.','Buy me a victory first, charmer. Then we will see.']},
+  pip:{warm:2,gruff:0,humor:2,formal:0,flirt:'child',age:'child',job:'errand boy',
+    likes:{chess:2,warrior:1,food:2,flowers:1},dislikes:{wolves:-2,queen:-2,night:-1},
+    interests:['chess','food','warrior'],fav:'honey cakes and being timed',fear:'the haystack moving',
+    dream:'being a Knight and leaping the Queen',
+    jokes:['Why did the knight bring a ladder? To leap higher! Bram laughed. Bram never laughs.','What does Bishop the goat eat? Everything. That is not a joke, that is a warning.'],
+    boundary:['Ew! Grown-up talk. Do you want to hear about Bishop the goat instead?','No thank you! I am saving my heart for being a Knight.']},
+  arenaMaster:{warm:1,gruff:1,humor:1,formal:0,flirt:'boastful',age:'adult',job:'arena master',
+    likes:{warrior:2,arena:2,swords:1,cop:1},dislikes:{magic:-1,queen:-1},
+    interests:['arena','warrior','swords'],fav:'a clean parry in wave three',fear:'an empty ring',
+    dream:'a champion the bards bother naming',
+    jokes:['Why did the champion bring a towel? Sweat happens. Glory too.','Wave three walks into a bar. The bar ducks.'],
+    boundary:['Ha! Win the ring first, then talk like that.','Flattery will not soften wave three, {name}.']},
+  gardener:{warm:2,gruff:0,humor:1,formal:0,flirt:'shy',age:'adult',job:'gardener',
+    likes:{flowers:2,garden:2,farming:1,weather:1},dislikes:{war:-2,wolves:-1,grass:-1},
+    interests:['flowers','garden','farming'],fav:'ember blooms after rain',fear:'frost on the beds',
+    dream:'a garden the whole castle eats from',
+    jokes:['Why did the flower go to the chapel? It wanted to be a late bloomer.','I told the roses a secret. Now the whole bed knows.'],
+    boundary:['Oh — um. The roses heard that. Let us talk about the roses instead?','You are kind. I am... better with plants than people, {name}.']},
+  guardCap:{warm:0,gruff:1,humor:0,formal:2,flirt:'formal',age:'adult',job:'guard captain',
+    likes:{castle:2,cop:2,shield:1,warrior:1},dislikes:{queen:-2,vex:-2,gangster:-1},
+    interests:['castle','shield','cop'],fav:'a gate shut on time',fear:'the night the watch sleeps',
+    dream:'a guard of twelve, not three and a cook',
+    jokes:['Why did the guard bring a ladder to the wall? To rise in the ranks.','That is the only joke I know. It is regulation.'],
+    boundary:['That is not regulation, {name}. Stand easy and speak plain.','Flattering. The watch does not fraternise on duty.']},
+  cSmith:{warm:0,gruff:1,humor:0,formal:0,flirt:'professional',age:'adult',job:'castle smith',
+    likes:{swords:2,shield:2,castle:1},dislikes:{queen:-1,magic:-1},
+    interests:['swords','shield','castle'],fav:'good ore, honest weight',fear:'brittle steel in a friend hand',
+    dream:'the castle armoury full again',
+    jokes:['Why did the sword go to school? To get sharper.','I do not tell jokes. The anvil laughs enough.'],
+    boundary:['Buy steel, not sweet talk. The forge is listening.','Flattered. Now — weapons or armour?']},
+  cPotions:{warm:1,gruff:0,humor:1,formal:0,flirt:'professional',age:'adult',job:'alchemist',
+    likes:{magic:1,flowers:1,mage:1,food:1},dislikes:{war:-1,pawns:-1},
+    interests:['magic','flowers','mage'],fav:'a potion that bubbles the right colour',fear:'labelling the wrong bottle',
+    dream:'a cure for Hollow-sickness',
+    jokes:['Why did the potion blush? It saw the salad dressing.','Never trust a smiling mushroom. That is not a joke, that is training.'],
+    boundary:['Careful, {name} — half these bottles are love potions and none of them work.','Sweet, but I am working. Potions first.']},
+  cGoods:{warm:1,gruff:0,humor:1,formal:0,flirt:'playful',age:'adult',job:'castle trader',
+    likes:{gold:2,hay:1,farming:1,gangster:1},dislikes:{queen:-1,war:-1},
+    interests:['gold','hay','farming'],fav:'hay at harvest prices',fear:'a road with no travellers',
+    dream:'a warehouse with my name over the door',
+    jokes:['Why is hay never lonely? It is always in a stack.','I bought a joke once. Sold it twice.'],
+    boundary:['Charm is free, {name}. Everything else has a price tag.','Flattery noted and filed under: no discount.']},
+  cSwap:{warm:1,gruff:0,humor:2,formal:0,flirt:'playful',age:'adult',job:'swap trader',
+    likes:{guns:1,swords:1,gold:1,ninja:1},dislikes:{queen:-1},
+    interests:['guns','swords','gold'],fav:'a trade both sides brag about',fear:'being stuck with the same pelt forever',
+    dream:'swapping my way to a castle of my own',
+    jokes:['Why did the rifle swap with the sword? It wanted a closer relationship.','Everything here belonged to someone else. Including that joke.'],
+    boundary:['Trade you a compliment for a compliment — mine is: nice try.','No coin, no romance, {name}. Swaps only.']}
+};
+var NPC_TOPICS={
+  gunner:['gunner','rifle','deadeye'],ninja:['ninja','katana','shadowstep'],
+  warrior:['warrior','greatsword','bulwark'],mage:['mage','staff','magic user','wizard'],
+  gangster:['gangster','smg','steppehaven'],cop:['cop','police','badge','the law'],
+  wolves:['wolf','wolves','pack alpha'],pawns:['hollow pawn','pawns','pawn'],
+  warden:['warden'],queen:['queen'],king:['king'],vex:['vex','captain vex'],
+  crows:['crow','crows','raven'],castle:['castle','keep','courtyard'],
+  village:['village','pawnbrook','emberfall village'],lake:['lake','mirror lake'],
+  millfort:['millfort'],ruin:['ruin'],dungeon:['dungeon','dungeons'],
+  arena:['arena','ring'],garden:['garden','gardens'],
+  gold:['gold','money','coin','coins','rich'],war:['war','fighting','battle'],
+  chess:['chess','the board'],fishing:['fishing','fish','trout','koi'],
+  farming:['farming','farm','crops','wheat'],magic:['magic','spells','potion','potions'],
+  guns:['gun','guns','rifle','pistol','shooting'],swords:['sword','swords','blade','blades'],
+  shield:['shield','shields','blocking'],weather:['weather','rain','storm','snow'],
+  food:['food','eat','eating','meal','bread','honey'],music:['music','song','singing'],
+  flowers:['flower','flowers','bloom','blooms'],hay:['hay','haystack'],
+  grass:['grass','tall grass'],night:['night','dark','stars','moon']};
+var NPC_TOPIC_WHY={
+  gunner:['a steady hand at range settles arguments early','all that noise, and the grass still hides things'],
+  ninja:['crossing a courtyard unseen is real craft','vanishing is fine until someone needs you standing there'],
+  warrior:['someone has to hold the road, and they do','brave, yes. Subtle, never'],
+  mage:['borrowed fire is still fire, and it helps','power with a price tag written in someone else hand'],
+  gangster:['coin moves and so do they — useful, watch your purse','Steppehaven manners do not travel well'],
+  cop:['a badge and a spine. Rare combination','law is a fine thing until it meets a wolf'],
+  wolves:['honest hunger, at least. You know where you stand','they nest in the grass and wait for ankles'],
+  pawns:['poor hollow things. Someone emptied them on purpose','they carry their heads like lanterns. Wrong on every level'],
+  warden:['whatever he guards, the Queen wants it kept','a door with a temper'],
+  queen:['she overturned the board rather than lose. Remember that','every toll, tax and hollow thing traces back to her'],
+  king:['one square at a time, and the whole war bends around him','protected, distant, and not innocent'],
+  vex:['polished armour, starving men. That tells you everything','a toll with a moustache'],
+  crows:['they watch, they warn, they remember faces','too clever by half, and they know it'],
+  castle:['walls that held when the board broke','safe, mostly. Safe makes people soft'],
+  village:['small, stubborn, and still standing','everyone knows your business by breakfast'],
+  lake:['it holds more stars than the sky some nights','beautiful, and it keeps what it takes'],
+  millfort:['a toll-keep squatting on our road','theirs, for now'],
+  ruin:['old stones, older grudges','nothing good sleeps there'],
+  dungeon:['dark rooms, honest loot, dishonest teeth','every chest down there cost somebody something'],
+  arena:['the ring teaches faster than any lecture','blood for applause. At least it is honest about it'],
+  garden:['things grow there on purpose. Rare, these days','pretty, and half of it is medicine'],
+  gold:['coin is just stored choices','it makes friends and targets in equal measure'],
+  war:['it eats villages and calls it strategy','someone always profits. Rarely the bleeding'],
+  chess:['the board explains more than people admit','pieces move how they are made. People too'],
+  fishing:['patience you can eat','wet, cold, and somehow peaceful'],
+  farming:['feeding people is the oldest heroism','back-breaking, weather-ruled, essential'],
+  magic:['useful, borrowed, and never free','sparks and consequences'],
+  guns:['range changes every argument','loud, hungry for ammo, and the grass still hides things'],
+  swords:['honest work at arm length','a blade is a promise you keep up close'],
+  shield:['the half of fighting nobody sings about','wood or metal, it is time bought with your arm'],
+  weather:['it decides more days than kings do','read it right and it works for you'],
+  food:['a full belly makes brave people braver','half of morale is lunch'],
+  music:['a song carries further than a shout','the Queen Choir ruined storms for everyone'],
+  flowers:['small brave colours in a hard country','medicine, luck, and graveyard manners'],
+  hay:['gold that smells better, come winter','stacks hide things. Check before you nap'],
+  grass:['cut it and the road gets honest','it listens. I swear it listens'],
+  night:['lanterns earn their keep after dark','stars, crows gone quiet, and things moving']
+};
+function npcAi(id){return NPC_AI[id]||{warm:0,gruff:0,humor:1,formal:0,flirt:'professional',age:'adult',job:'villager',likes:{},dislikes:{},interests:['village'],fav:'a quiet day',fear:'trouble',dream:'better days',jokes:['Why did the pawn cross the board? To get promoted.'],boundary:['Let us keep it friendly, {name}.']}}
+function npcHash(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)}
+function npcPick(arr){return arr[(Math.random()*arr.length)|0]}
+function npcLine(v){if(!v)return'';return Array.isArray(v)?npcPick(v):v}
+function npcRelWord(sent){return sent>=70?'Close':sent>=45?'Trusted':sent>=25?'Friendly':sent>=10?'Acquainted':sent<=-50?'Hostile':sent<=-25?'Wary':'Neutral'}
+function npcMoodWord(m){return m>=5?'bright':m>=2?'good':m<=-5?'sour':m<=-2?'low':'steady'}
+function npcRecordTrade(id,kind,item,gold){
+  if(!R||!id)return;var mem=npcMem(id);
+  if(kind==='buy'){mem.trades.buys++;mem.trades.spent+=gold||0}
+  else if(kind==='sell'){mem.trades.sells++;mem.trades.earned+=gold||0}
+  else mem.trades.swaps=(mem.trades.swaps||0)+1;
+  mem.trades.lastItem=item||'';mem.trades.lastDay=R.day;
+}
+function npcRecordQuest(id,title,done){
+  if(!R||!id)return;var mem=npcMem(id);
+  if(done)mem.quests.turned++;else mem.quests.accepted++;
+  mem.quests.last=title||'';
+}
+function npcFact(mem,key,val){
+  val=String(val||'').trim().replace(/\s+/g,' ').slice(0,60);
+  if(!val)return null;
+  for(var i=0;i<mem.facts.length;i++)if(mem.facts[i].k===key){mem.facts[i].v=val;mem.facts[i].day=R.day;return mem.facts[i]}
+  var f={k:key,v:val,day:R.day};mem.facts.push(f);
+  if(mem.facts.length>24)mem.facts.splice(0,mem.facts.length-24);
+  return f;
+}
+function npcFactGet(mem,key){for(var i=0;i<mem.facts.length;i++)if(mem.facts[i].k===key)return mem.facts[i].v;return ''}
+function npcStance(id,mem,topic){
+  var ai=npcAi(id);
+  if(mem.opinions[topic])return mem.opinions[topic].s;
+  var s=0;
+  if(ai.likes[topic])s=ai.likes[topic]>1?2:1;
+  else if(ai.dislikes[topic])s=ai.dislikes[topic]<-1?-2:-1;
+  else s=(npcHash(id+':'+topic)%3)-1;
+  mem.opinions[topic]={s:s,n:0};
+  return s;
+}
+function npcOpinionLine(id,mem,topic,label){
+  if(['queen','king','warden','village','lake','castle','ruin','arena','garden','millfort'].indexOf(topic)>=0)label='the '+label;
+  if(['gunner','ninja','warrior','mage','gangster','cop'].indexOf(topic)>=0)label=label.charAt(0).toUpperCase()+label.slice(1)+'s';
+  var ai=npcAi(id),s=npcStance(id,mem,topic),op=mem.opinions[topic];
+  op.n++;
+  var why=NPC_TOPIC_WHY[topic];
+  var core;
+  if(s>=2)core=npcPick(['I would defend ','Nothing but respect for ','Ask me and I will praise '])+label+' — '+(why?why[0]:'it earns its keep')+'.';
+  else if(s===1)core=npcPick(['I am fond of ','I have time for ','Count me for '])+label+': '+(why?why[0]:'it does more good than harm')+'.';
+  else if(s===0)core=npcPick(['Mixed feelings on ','I go back and forth on ','No strong song about '])+label+' — '+(why?why[0]:'some good, some trouble')+', but '+(why?why[1]:'it cuts both ways')+'.';
+  else if(s===-1)core=npcPick(['I keep my distance from ','Not a fan of ','Wary of '])+label+': '+(why?why[1]:'it costs more than it gives')+'.';
+  else core=npcPick(['I will say it plain: I hate ','No love lost for ','Do not get me started on '])+label+' — '+(why?why[1]:'trouble, start to finish')+'.';
+  if(op.n>=3&&Math.random()<.5)core+=' We keep coming back to this — my mind is made up, '+heroName()+'.';
+  else if(op.n===2&&Math.random()<.4)core+=' You asked before, too. I have thought about it since.';
+  if(topic===R.cls)core+=' And yes, that includes you, '+classDef().name+'.';
+  return core;
+}
+function npcEventNote(id,mem){
+  var camps=Object.keys(R.campsCleared||{}).length;
+  var regions=Object.keys(R.regionsFound||{}).length;
+  var seen=mem.seen,notes=[];
+  if(seen.level&&R.level>seen.level)notes.push('Level '+R.level+' now, I hear. The village talks, {name}.');
+  if(camps>(seen.camps||0))notes.push('Word reached us about the camp you cleared. Fewer tents, better sleep.');
+  if(R.chain&&seen.chain!==undefined&&R.chain.idx>seen.chain)notes.push('Another chapter closed, they say. Bram is insufferably proud.');
+  if(factionLevel()>(seen.threat||1))notes.push('Threat is rising out there — level '+factionLevel()+' now. We feel it here.');
+  if(regions>(seen.regions||1))notes.push('You have seen '+regions+' regions now. Most of us never leave the fields.');
+  if(R.kills>=(seen.kills||0)+25&&R.kills>=25)notes.push('Your blade has been busy — '+R.kills+' kills, if the tally is true.');
+  mem.seen={kills:R.kills,level:R.level,camps:camps,chain:R.chain?R.chain.idx:0,threat:factionLevel(),regions:regions};
+  return notes.length?npcPick(notes):'';
+}
+function npcGain(mem,amt){
+  if(mem.chatGainDay!==R.day){mem.chatGainDay=R.day;mem.chatGain=0}
+  if(amt>0){var room=Math.max(0,6-mem.chatGain);amt=Math.min(amt,room);mem.chatGain+=amt}
+  mem.sent=clamp(mem.sent+amt,-100,100);
+}
 function npcAnswer(id,rawText){
   var per=PERSONA[id];if(!per)return'...';
-  var mem=npcMem(id);
-  var text=' '+(rawText||'').toLowerCase()+' ';
-  var best=null,bs=0;
-  INTENTS.forEach(function(it){
-    var sc=0;it.keys.forEach(function(k){if(text.indexOf(k)>=0)sc+=k.length>4?2:1});
-    if(sc>bs){bs=sc;best=it.id}
-  });
-  /* appraisal: naming a Bag item in a shop quotes the live price */
-  if(chatNpc&&NPCS.filter(function(n){return n.id===chatNpc&&n.shop})[0]){
-    for(var iid in ITEMS){if(text.indexOf(ITEMS[iid].name.toLowerCase().split(' ').pop())>=0&&bagQty(iid)>0){
-      var shopId=NPCS.filter(function(n){return n.id===chatNpc})[0].shop;
-      if(SHOPS[shopId].buys.indexOf(iid)>=0){
-        var pr=Math.max(1,Math.round(ITEMS[iid].val*.5*priceMod(chatNpc,false)));
-        return 'Your '+ITEMS[iid].name+'? I will give you '+pr+' gold each for those, here and now. Open the shop and see it in writing.';}
-      return 'I do not buy '+ITEMS[iid].name+' here. Try '+(iid==='ore'||iid==='ruinsteel'?'Old Rook Tam.':'Sella, or Fen for fish.')}}
+  var ai=npcAi(id),mem=npcMem(id);
+  var npc=NPCS.filter(function(n){return n.id===id})[0];
+  var raw=String(rawText||'').trim();
+  var text=' '+raw.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ')+' ';
+  var name=heroName();
+  mem.chats++;
+  /* mood drifts with the day, weather and threat */
+  if(mem.moodDay!==R.day){
+    var base=ai.warm*2;
+    mem.mood=clamp(Math.round(mem.mood+(base-mem.mood)*.5)+
+      (wxState==='storm'||wxState==='rain'?-1:wxState==='clear'?1:0)+
+      (factionLevel()>=3?-1:0),-10,10);
+    mem.moodDay=R.day;
   }
-  if(bs===0||!best){
-    var defs=['Words are not my trade — ask me about rumours, the road, my work, or the weather.',
-      'You have lost me, traveller. Rumours, the road, my work — those I know.',
-      'Ask me plain: rumours, danger, trade, this place, the weather. I answer true on all five.'];
-    return pickLine(defs,mem,'deflect');
+  var eventNote=npcEventNote(id,mem);
+  var topicHit='',topicLabel='';
+  for(var tk in NPC_TOPICS){
+    var keys=NPC_TOPICS[tk];
+    for(var ki=0;ki<keys.length;ki++){
+      if(text.indexOf(' '+keys[ki]+' ')>=0||text.indexOf(' '+keys[ki]+'s ')>=0||text.indexOf(' '+keys[ki]+'es ')>=0){
+        if(!topicHit||keys[ki].length>topicLabel.length){topicHit=tk;topicLabel=keys[ki]}
+      }
+    }
   }
-  if(best==='thanks'){mem.sent=clamp(mem.sent+1,-100,100);
-    return pickLine(['Kind words are currency too. Spend them anywhere.','Well. Thank you, traveller.'],mem,'thanks')}
-  if(best==='insult'){mem.sent=clamp(mem.sent-4,-100,100);
-    return pickLine(['Careful. Swords are not the only sharp things in this village.','Noted. My prices have long memories too.'],mem,'insult')}
-  if(best==='name'){var nn=NPCS.filter(function(n){return n.id===id})[0];
-    return 'I am '+(nn?nn.name:'no one you need')+'. '+(nn?nn.role:'')+'. Ask me about rumours, the road, or my work.'}
-  if(best==='help')return 'Ask me about: rumours, the road ahead, my work, this place, the weather — or tap a topic below.';
-  if(best==='fish'){
-    if(id==='fen')return pickLine(['Stand at the dock, cast, and wait for the bobber to dip. Rain and dusk shorten the wait. Tap when it bites, then keep the tension in the green.','Fourteen species in these waters, if you count the one we do not discuss.'],mem,'fish');
-    return 'Fen at Mirror Lake is your teacher for fish. I would only drown the bait.'}
-  if(best==='weather'){
-    var wx=wxState==='clear'?'The sky is clear':wxState==='storm'?'A storm is on us':wxState==='snow'?'Snow is falling':wxState==='rain'?'Rain is falling':'The sky is turning ('+wxState+')';
-    return wx+'. '+per.weather}
-  if(best==='rumour')return pickLine(per.rumour,mem,'rumour');
-  if(best==='danger')return per.danger;
-  if(best==='work')return per.work;
-  if(best==='place')return per.place;
-  if(best==='lore')return per.lore;
-  return pickLine(per.greet,mem,'greet');
+  function has(){for(var i=0;i<arguments.length;i++){var a=arguments[i];
+    if(a.length<4){if(text.indexOf(' '+a.trim()+' ')>=0)return true}
+    else if(text.indexOf(' '+a)>=0||text.indexOf(a)>=0&&a.indexOf(' ')>=0)return true}return false}
+  function finish(reply,topic){
+    mem.lastTopic=topic||mem.lastTopic||'chat';
+    mem.topics[mem.lastTopic]=(mem.topics[mem.lastTopic]||0)+1;
+    mem.lastTopics.push(mem.lastTopic);if(mem.lastTopics.length>12)mem.lastTopics.splice(0,mem.lastTopics.length-12);
+    if(eventNote&&Math.random()<.65)reply=eventNote+' '+reply;
+    reply=reply.replace(/\{name\}/g,mem.playerName||name);
+    mem.recent.push(npcHash(reply));if(mem.recent.length>14)mem.recent.splice(0,mem.recent.length-14);
+    mem.lastDay=R.day;
+    saveGame(true);
+    return reply;
+  }
+  function varied(gen,topic){
+    var r=gen();
+    for(var t=0;t<4&&mem.recent.indexOf(npcHash(r))>=0;t++)r=gen();
+    return finish(r,topic);
+  }
+  /* spam: same line over and over */
+  var msgHash=npcHash(text.trim());
+  if(mem.lastMsg===msgHash){mem.spam=(mem.spam||0)+1}else{mem.spam=0;mem.lastMsg=msgHash}
+  if(mem.spam>=2){
+    if(mem.spamMoodDay!==R.day){mem.spamMoodDay=R.day;mem.mood=clamp(mem.mood-1,-10,10)}
+    return varied(function(){return npcPick([
+      'You said that. Twice. The words are wearing out, '+name+'.',
+      'Again? Even the crows vary it a little.',
+      ai.gruff>=2?'Echoes. Ask something new or let me work.':'I heard you the first time, love. New topic?'])},'spam');
+  }
+  /* ---- facts the player shares: remember them ---- */
+  var m;
+  if((m=raw.match(/(?:my name is|call me|i'?m called|name'?s)\s+([A-Za-z][A-Za-z' -]{0,24}?)(?:\s+and\b|\s+but\b|[.!?,]|$)/i))&&!has('your name','what is my name',"what's my name")){
+    var told=m[1].trim();
+    mem.playerName=told;npcFact(mem,'name',told);npcGain(mem,1);
+    var alsoLike=raw.match(/\bi (?:really )?(like|love|enjoy|prefer)\s+([A-Za-z][A-Za-z' -]{1,30})/i);
+    if(alsoLike&&!/^(you|this|that|it)\b/i.test(alsoLike[2].trim()))
+      npcFact(mem,'likes:'+alsoLike[2].trim().toLowerCase(),alsoLike[2].trim());
+    return varied(function(){return npcPick([
+      told+'. Noted, and I do not forget names. Mine is '+(npc?npc.name:'—')+', in case the road scrambled it.',
+      'Pleased properly, '+told+'. Names matter here — the Queen collects the other kind.',
+      told+' it is. Say it at my door and I will know the voice.'])},'name');
+  }
+  if((m=raw.match(/my favou?rite\s+([a-z ]{2,20}?)\s+is\s+([A-Za-z][A-Za-z' -]{0,30})/i))){
+    npcFact(mem,'fav:'+m[1].trim().toLowerCase(),m[2].trim());npcGain(mem,1);
+    return varied(function(){return npcPick([
+      'Your favourite '+m[1].trim()+': '+m[2].trim()+'. Filed away, '+name+'. I remember such things.',
+      m[2].trim()+' — good taste or honest taste? Either way, noted.'])},'fact');
+  }
+  if((m=raw.match(/\bi (?:really )?(like|love|enjoy|prefer|hate|dislike|can'?t stand)\s+([A-Za-z][A-Za-z' -]{1,34})/i))&&!/^(you|this|that|it|here|them|him|her)\b/i.test(m[2].trim())){
+    var verb=m[1].toLowerCase(),thing=m[2].trim().replace(/\s+(and|but|because|so|when|if)\b.*$/i,'');
+    var neg=/hate|dislike|stand/.test(verb);
+    npcFact(mem,(neg?'hates:':'likes:')+thing.toLowerCase(),thing);npcGain(mem,1);
+    var agree='';
+    if(topicHit){var st=npcStance(id,mem,topicHit);
+      agree=(!neg&&st>0)||(neg&&st<0)?' On that, we agree completely.':(!neg&&st<0)||(neg&&st>0)?' Hm. There we part ways — '+npcOpinionLine(id,mem,topicHit,topicLabel):'';}
+    return varied(function(){return npcPick([
+      (neg?'Noted: no love for ':'Noted: you '+(verb==='love'?'love':'like')+' ')+thing+'. I will remember that.'+agree,
+      thing.charAt(0).toUpperCase()+thing.slice(1)+' — '+(neg?'avoided, understood.':'a person of taste, then.')+agree,
+      'I will keep that in mind, '+name+'. '+(neg?'No ':'More ')+thing+' around you, understood.'+agree])},'fact');
+  }
+  if((m=raw.match(/\bi(?:'m| am) from\s+([A-Za-z][A-Za-z' -]{1,30})/i))||(m=raw.match(/\bi live in\s+([A-Za-z][A-Za-z' -]{1,30})/i))){
+    npcFact(mem,'from',m[1].trim());npcGain(mem,1);
+    return varied(function(){return npcPick([
+      m[1].trim()+'. Long road from there to Emberfall, I wager. What drove you this way?',
+      'From '+m[1].trim()+' — noted. Home is a place or a person, for you?'])},'fact');
+  }
+  if((m=raw.match(/(?:my|a|an) (dog|cat|turtle|horse|goat|pet)(?:'s name is| is called| is named| named| called)\s+([A-Za-z][A-Za-z']{0,20})/i))){
+    npcFact(mem,'pet',m[1]+' named '+m[2]);npcGain(mem,1);
+    return varied(function(){return npcPick([
+      'A '+m[1]+' called '+m[2]+'. Animals named are family. I will ask after '+m[2]+' again.',
+      m[2]+' the '+m[1]+' — noted. Pip will demand a full report.'])},'fact');
+  }
+  if((m=raw.match(/remember (?:that\s+)?(.{3,70})/i))&&!has('do you remember','you remember','remember me')){
+    npcFact(mem,'note:'+npcHash(m[1].toLowerCase()),m[1].trim());npcGain(mem,1);
+    return varied(function(){return npcPick([
+      'Remembered: '+m[1].trim()+'. It stays with me.',
+      'Written in the part of my head that does not leak. '+m[1].trim()+'.'])},'fact');
+  }
+  /* ---- recall ---- */
+  if(has('what is my name',"what's my name",'do you know my name','remember my name')){
+    var known=mem.playerName||npcFactGet(mem,'name');
+    return finish(known?npcPick(['You told me yourself: '+known+'. I do not forget.',''+known+', of course. Names are sacred here.'])
+      :'You are '+name+' to the whole village. If you go by another name, tell me and I will keep it.','recall');
+  }
+  if(has('what do you remember','remember me','what did i tell you','what do you know about me','remember about me','do you remember me')){
+    var bits=[];
+    if(mem.playerName)bits.push('your name is '+mem.playerName);
+    mem.facts.forEach(function(f){
+      if(f.k.indexOf('likes:')===0)bits.push('you like '+f.v);
+      else if(f.k.indexOf('hates:')===0)bits.push('you cannot stand '+f.v);
+      else if(f.k.indexOf('fav:')===0)bits.push('your favourite '+f.k.slice(4)+' is '+f.v);
+      else if(f.k==='from')bits.push('you are from '+f.v);
+      else if(f.k==='pet')bits.push('you have a '+f.v);
+      else if(f.k.indexOf('note:')===0)bits.push(f.v);
+    });
+    if(mem.trades.buys+mem.trades.sells>0)bits.push('we have traded '+(mem.trades.buys+mem.trades.sells)+' times'+(mem.trades.lastItem?', last was '+mem.trades.lastItem:''));
+    if(mem.gifts.given>0)bits.push('you gave me '+mem.gifts.last+' — I have not forgotten');
+    if(mem.quests.turned>0)bits.push('you finished '+mem.quests.turned+' quest'+(mem.quests.turned>1?'s':'')+' I know of');
+    if(mem.lastTopics.length)bits.push('last we talked about '+mem.lastTopics[mem.lastTopics.length-1]);
+    if(!bits.length)return finish('Little yet — we have met '+mem.met+' time'+(mem.met===1?'':'s')+'. Tell me something true and I will keep it.','recall');
+    npcGain(mem,1);
+    return finish(npcPick(['Let me see. ','Oh, I keep accounts. ',''])+'I remember: '+bits.slice(0,5).join('; ')+'.','recall');
+  }
+  /* ---- money by typed text: never. Shop buttons only. ---- */
+  if(has('give me gold','give me money','free gold','free money','discount','cheaper','lower the price','pay you','buy it for','for free','lend me','loan')||
+     (has('give me','hand over','spare')&&has('gold','money','coin','coins'))){
+    return varied(function(){return npcPick([
+      'Coin moves over the counter, '+name+', not through sweet talk. Open the shop and we will do it properly.',
+      'Ha. Typed words do not open my purse. The shop button does — fair prices, in writing.',
+      ai.flirt==='playful'?'Charm noted, price unchanged. Shop button, love.':'No. Trade is trade: use the shop, see the price, decide.'])},'money');
+  }
+  /* ---- typed gift of a Bag item (never coin) ---- */
+  if(has('give you','gift','present for you','take this','here, take','i brought you')||has('for you')){
+    var giftId='',giftName='';
+    var GIFT_ALIAS={flower:'flower',flowers:'flower',bloom:'flower',herb:'herb',pelt:'pelt',honey:'honey',meal:'meal',bread:'bread',egg:'egg',ore:'ore',timber:'timber',stone:'stone',fish:'sunperch'};
+    for(var ga in GIFT_ALIAS){if(text.indexOf(' '+ga+' ')>=0&&ITEMS[GIFT_ALIAS[ga]]){giftId=GIFT_ALIAS[ga];giftName=ITEMS[giftId].name;break}}
+    if(!giftId)for(var iid in ITEMS){
+      var iname=ITEMS[iid].name.toLowerCase(),last=iname.split(' ').pop();
+      if(text.indexOf(iname)>=0||text.indexOf(' '+last+' ')>=0||text.indexOf(' '+last+'s ')>=0){giftId=iid;giftName=ITEMS[iid].name;break}
+    }
+    if(!giftId&&!has('give you','gift','present for you','take this','here, take','i brought you')){/* 'for you' with no item: not a gift */}
+    else if(giftId){
+      if(bagQty(giftId)<=0)return finish('A '+giftName+'? Your hands look empty, '+name+'. Bring one for real and I will treasure it.','gift');
+      if(mem.giftDay===R.day&&(mem.giftCount||0)>=2)
+        return finish('Two gifts in a day is showing off. Keep the '+giftName+' — bring it tomorrow and I will fuss properly.','gift');
+      bagTake(giftId,1);
+      if(mem.giftDay!==R.day){mem.giftDay=R.day;mem.giftCount=0}
+      mem.giftCount++;mem.gifts.given++;mem.gifts.last=giftName;mem.gifts.lastDay=R.day;
+      mem.mood=clamp(mem.mood+2,-10,10);npcGain(mem,3);syncHud();
+      var loved=(id==='gardener'||id==='marta')&&giftId==='flower'||id==='fen'&&ITEMS[giftId].tab==='Fish'||
+        (id==='tam'||id==='cSmith')&&(giftId==='ore'||giftId==='ruinsteel')||id==='pip'&&ITEMS[giftId].tab==='Food';
+      return varied(function(){return npcPick([
+        'For me? A '+giftName+'. '+(loved?'You remembered what I love. That counts double.':'I will keep it where I can see it.')+' Thank you, '+name+'.',
+        'Well now. A '+giftName+', given freely. The village will hear of this kindness.',
+        ai.gruff>=2?'Hm. A '+giftName+'. ...Thank you. Clang.':'A '+giftName+'! You did not have to. I am glad you did.'])},'gift');
+    }
+    if(has('give you','gift','present for you','take this','here, take','i brought you'))
+      return finish(npcPick(['A gift? Show me the thing itself, '+name+' — name it and hand it over.','Kind thought. What exactly are you giving me?']),'gift');
+  }
+  /* ---- flirting, compliments, romance: in character, with boundaries ---- */
+  var flirt=has('hey baby','baby','beautiful','gorgeous','handsome','sexy','cute','pretty','kiss','marry','date me','be my','girlfriend','boyfriend','i love you','love you','hot','darling','sweetheart','cutie','fine looking','good looking');
+  var compliment=has('i like you','you are great','youre great',"you're great",'you are kind',"you're kind",'you are smart',"you're smart",'you are strong',"you're strong",'nice shop','nice forge','good work','well done','amazing','wonderful','brilliant','best ','i admire','respect you','you are brave',"you're brave",'lovely');
+  if(flirt){
+    if(ai.age==='child'){mem.mood=clamp(mem.mood-1,-10,10);
+      return finish(npcPick(ai.boundary),'flirt')}
+    var warmBack=mem.sent>=45&&ai.flirt!=='clergy'&&ai.flirt!=='elder'&&ai.flirt!=='formal';
+    if(warmBack)mem.mood=clamp(mem.mood+1,-10,10);
+    npcGain(mem,warmBack?1:0);
+    return varied(function(){
+      if(warmBack)return npcPick([
+        'Careful, '+name+'. Talk like that and I might start believing you. ...Not here, though. Not yet.',
+        'You have earned the right to make me blush. Use it sparingly, charmer.']);
+      return npcPick(ai.boundary)},'flirt');
+  }
+  if(compliment){
+    mem.mood=clamp(mem.mood+1,-10,10);npcGain(mem,2);
+    return varied(function(){return npcPick([
+      ai.gruff>=2?'Hm. ...Thank you. Do not spread it around. Clang.':'Well. That landed kindly, '+name+'. Thank you.',
+      'Flattery from a '+classDef().name+' — I will take it and treasure it.',
+      ai.formal>=2?'Noted with appreciation. The watch thanks you.':'You say that to all the '+(ai.job)+'s, or am I special? Either way — thank you.'])},'compliment');
+  }
+  /* ---- insults, threats, profanity ---- */
+  if(has('kill you','i will kill','die ','murder you','attack you')){
+    mem.mood=clamp(mem.mood-3,-10,10);npcGain(mem,-6);
+    return finish(npcPick([
+      'Threaten me again and the whole village hears of it. We protect our own, '+name+'.',
+      'Careful. Friends here, enemies out there — choose which side of my door you stand on.']),'threat');
+  }
+  if(has('stupid','idiot','useless','shut up','hate you','ugly','boring','pathetic','fool','coward','worthless','dumb')){
+    mem.mood=clamp(mem.mood-2,-10,10);npcGain(mem,-4);
+    return varied(function(){return npcPick([
+      'Careful. Swords are not the only sharp things in this village.',
+      'Noted. My memory for insults is as good as my memory for kindness.',
+      ai.age==='child'?'That was mean. I am telling Bram. ...Okay, maybe not. But it was mean.':'Words like that cost more than gold, '+name+'.'])},'insult');
+  }
+  if(has('sorry','apolog','my bad','forgive')){
+    mem.mood=clamp(mem.mood+1,-10,10);npcGain(mem,2);
+    return varied(function(){return npcPick([
+      'Apology accepted. We start clean, '+name+'.',
+      'It takes spine to say sorry. Consider it mended.'])},'apology');
+  }
+  /* ---- jokes ---- */
+  if(has('tell me a joke','tell a joke','make me laugh','joke please','another joke','funny joke')){
+    mem.mood=clamp(mem.mood+1,-10,10);npcGain(mem,1);
+    return varied(function(){return npcPick(ai.jokes)},'joke');
+  }
+  if(has('why did the','why do ','knock knock','what do you call','did you hear the one')){
+    mem.mood=clamp(mem.mood+1,-10,10);npcGain(mem,1);
+    return varied(function(){return npcPick([
+      ai.humor>=2?'Ha! That one I will steal. The crows will hear it by dusk.':'...I laughed on the inside. Deep inside.',
+      'Terrible. Wonderful. Tell Pip — he collects those.',
+      ai.gruff>=2?'Hmph. Clang. That was almost a laugh.':'You have been saving that one up, have you not?'])},'joke');
+  }
+  if(has('haha','lol','lmao','funny','hilarious')){
+    return varied(function(){return npcPick([
+      'Glad something in Emberfall still makes people laugh.',
+      'Keep that sound. The village needs more of it.'])},'laugh');
+  }
+  /* ---- greetings, farewells, how-are-you ---- */
+  if(/^\s*(hi|hey|hello|yo|hiya|morning|afternoon|evening|greetings|sup|howdy)\b/.test(raw.toLowerCase())&&raw.length<40){
+    npcGain(mem,1);
+    var tod=R.worldTime<.35?'Morning':R.worldTime<.7?'Afternoon':'Evening';
+    return varied(function(){
+      var base=npcPick([tod+', '+name+'. ','Well met, '+name+'. ','Hey yourself. ','']);
+      var tail=mem.sent>=45?npcPick(['Good to see you standing.','Your face improves the day.']):
+        mem.mood<=-2?'Forgive the mood — '+npcMoodWord(mem.mood)+' day here.':
+        npcPick(['What brings you by?','Road treating you fair?','Mind the '+(id==='fen'?'dock boards.':id==='tam'?'sparks.':'grass.')]);
+      return base+tail},'greet');
+  }
+  if(has('bye','goodbye','see you','farewell','got to go','leaving now')){
+    npcGain(mem,1);
+    return varied(function(){return npcPick([
+      'Walk safe, '+name+'. The road bites the careless.',
+      'Until next time. I will keep your place in the conversation.',
+      ai.age==='child'?'Bye! Come back and tell me a story!':'Go well. Come back standing.'])},'bye');
+  }
+  if(has('how are you','how is it going',"how's it going",'how do you feel','are you ok','are you okay','how are things')){
+    npcGain(mem,1);
+    return varied(function(){
+      var wx=wxState==='storm'?'storm overhead':wxState==='rain'?'rain in the air':wxState==='snow'?'snow falling':wxState==='clear'?'clear sky':'turning sky';
+      return npcPick([
+        'Honestly? '+npcMoodWord(mem.mood)+' — '+wx+', threat level '+factionLevel()+', and '+(mem.sent>=25?'good company.':'work waiting.'),
+        'Standing, breathing, '+(mem.mood>=2?'almost cheerful':'holding together')+'. That counts as well here. And you, '+name+'?',
+        'Ask my '+ai.job+' hands: busy. Ask me: '+npcMoodWord(mem.mood)+'.'])},'howareyou');
+  }
+  if(has('what are you doing','what you doing','busy?','up to')){
+    return varied(function(){return npcPick([
+      'Working, mostly. A '+ai.job+' day does not pause for heroes — though I make exceptions.',
+      'Thinking about '+ai.fav+', if I am honest. And watching the road.',
+      'Mending, counting, worrying in rotation. Village life.'])},'doing');
+  }
+  /* ---- player feelings ---- */
+  var feeling=has('i am sad',"i'm sad",'i feel sad','lonely')?'sad':
+    has('i am tired',"i'm tired",'exhausted','sleepy')?'tired':
+    has('i am hungry',"i'm hungry",'starving')?'hungry':
+    has('i am bored',"i'm bored")?'bored':
+    has('i am happy',"i'm happy",'great day','feeling good')?'happy':
+    has('i am scared',"i'm scared",'afraid','frightened')?'scared':
+    has('i am angry',"i'm angry",'furious','so mad')?'angry':
+    has('i am sick',"i'm sick",'hurt bad','in pain')?'sick':'';
+  if(feeling){
+    npcFact(mem,'mood',feeling);npcGain(mem,1);
+    var care={sad:'Then sit a while. Nobody here will rush you. Tea, talk, or silence — your pick.',
+      tired:'Rest, '+name+'. Even heroes run on sleep. The village will keep watch.',
+      hungry:'Eat something before the road eats you. Sella and the castle stalls sell meals — Bram too, if you ask nice.',
+      bored:'Bored? There is a whole kingdom misbehaving out there. Or ask me for a joke — I keep a few.',
+      happy:'Good. Hold onto that and spend it slowly. Happy days are currency here.',
+      scared:'Fear is information, not shame. Tell me what scared you and we will name it smaller.',
+      angry:'Breathe first, blade second. Angry swings miss. What happened?',
+      sick:'Potions, rest, and no heroics. Anselm and Mira keep the good bottles.'}[feeling];
+    return finish(care,'feeling');
+  }
+  /* ---- short answers to a question we asked ---- */
+  if(mem.pending&&/^\s*(yes|yeah|yep|no|nope|nah|maybe|dunno|not sure|sure|ok|okay)\b/.test(raw.toLowerCase())&&raw.length<24){
+    var pend=mem.pending;mem.pending='';
+    npcGain(mem,1);
+    return varied(function(){return npcPick([
+      'Fair answer. I will hold you to it, '+name+'.',
+      'Noted. You are easier to talk to than most heroes.',
+      'Hm. We will see if the road agrees with you.'])},pend);
+  }
+  /* ---- who / what / where about the NPC ---- */
+  if(has('your name','who are you','you called')){
+    return finish('I am '+(npc?npc.name:'no one you need')+' — '+(npc?npc.role.toLowerCase():'')+'. '+
+      npcPick(['Ask me anything; I answer true.','We have met '+mem.met+' times now, by my count.']),'name');
+  }
+  if(has('how old','your age')){
+    return finish(ai.age==='child'?'Old enough to run errands and too young for your nonsense.':
+      ai.age==='elder'?'Old enough that the village asks me what things used to be called.':
+      'Old enough to know better, young enough to do it anyway.','age');
+  }
+  if(has('married','single','wife','husband','partner','family','children','kids')){
+    return finish(ai.age==='child'?'Family is Bram and Bishop the goat. That is plenty.':
+      id==='anselm'?'The chapel is my family. The graveyard, my neighbours.':
+      id==='marta'?'Two husbands buried, one village raised. That is family enough.':
+      npcPick(['No ring, if that is the question. The work keeps me.','Family scattered by the war, like everyone. We write when we can.','Ask me when the threat level drops, '+name+'.']),'family');
+  }
+  if(has('favourite','favorite','what do you like','what do you love')){
+    return finish('Easy: '+ai.fav+'. And I dream of '+ai.dream+'. What about you — what do you like?','favourite');
+  }
+  if(has('dream','wish','hope for','want most')){
+    return finish('I dream of '+ai.dream+'. Small dream, maybe. It keeps me standing.','dream');
+  }
+  if(has('afraid','fear','scared of')){
+    return finish('Honestly? '+ai.fear+'. We all carry one. What is yours?','fear');
+  }
+  if(has('thank','thanks','ta ')){
+    mem.mood=clamp(mem.mood+1,-10,10);npcGain(mem,1);
+    return varied(function(){return npcPick([
+      'Kind words are currency too. Spend them anywhere.',
+      'You are welcome, '+name+'. Come back standing.',
+      'Any time. That is what neighbours are for.'])},'thanks');
+  }
+  /* ---- appraisal: naming a Bag item quotes the live price (info only) ---- */
+  if(npc&&npc.shop){
+    for(var iid2 in ITEMS){
+      var nm2=ITEMS[iid2].name.toLowerCase(),lw=nm2.split(' ').pop();
+      if((text.indexOf(nm2)>=0||text.indexOf(' '+lw+' ')>=0)&&bagQty(iid2)>0&&has('worth','price','sell','much','value','buy')){
+        var shopId=npc.shop;
+        if(SHOPS[shopId].buys.indexOf(iid2)>=0||SHOPS[shopId].castle){
+          var pr=Math.max(1,Math.round(ITEMS[iid2].val*.5*priceMod(id,false)));
+          return finish('Your '+ITEMS[iid2].name+'? '+pr+' gold each over the counter. Open the shop and sell it there — coin only moves on the button.','price');
+        }
+        return finish('I do not buy '+ITEMS[iid2].name+' here. Try '+(iid2==='ore'||iid2==='ruinsteel'?'Old Rook Tam.':'Sella, or Fen for fish.'),'price');
+      }
+    }
+  }
+  /* ---- opinions: asked directly, or a topic mentioned with feeling ---- */
+  var chipTopic=/^(rumour|danger road|work|place|weather)$/.test(raw.toLowerCase());
+  var asksOpinion=!chipTopic&&has('what do you think','think about','think of','opinion','how do you feel about','do you like','do you hate','your thoughts','thoughts on');
+  if(asksOpinion||(topicHit&&!chipTopic)){
+    var label=topicLabel,topic=topicHit;
+    if(!topic){
+      var mm=raw.match(/(?:think (?:about|of)|opinion (?:on|about)|feel about|like|hate|thoughts on)\s+([A-Za-z][A-Za-z' -]{1,34})/i);
+      if(mm){label=mm[1].trim().replace(/[?.!]+$/,'');topic='x:'+label.toLowerCase()}
+    }
+    if(topic){
+      if(asksOpinion)mem.pending='';
+      npcGain(mem,1);
+      return varied(function(){
+        var line=topic.indexOf('x:')===0?
+          (function(){var s=npcStance(id,mem,topic);mem.opinions[topic].n++;
+            return npcPick(s>0?['I have time for '+label+'. More than most, maybe.',''+label.charAt(0).toUpperCase()+label.slice(1)+'? Count me in favour.']:
+              s<0?[''+label.charAt(0).toUpperCase()+label.slice(1)+'? Not for me. I keep my distance.','I will pass on '+label+', thanks.']:
+              ['Mixed feelings on '+label+'. Ask me after a better day.',''+label.charAt(0).toUpperCase()+label.slice(1)+' — neither song nor warning. Yet.'])})():
+          npcOpinionLine(id,mem,topic,label);
+        if(Math.random()<.3){mem.pending='opinion';
+          line+=' '+npcPick(['What do you make of it, '+name+'?','And you — for or against?','Tell me your side.'])}
+        return line},topic);
+    }
+  }
+  /* ---- classic topics, persona lines with fresh framing ---- */
+  var intent='';
+  if(has('rumour','rumor','gossip','news','heard','whisper'))intent='rumour';
+  else if(has('danger','road','safe','enemy','enemies','millfort','ruin','castle')&&!topicHit)intent='danger';
+  else if(has('work','trade','job','shop','wares','stock','price','prices','sell','buy'))intent='work';
+  else if(has('place','village','town','pawnbrook','here'))intent='place';
+  else if(has('weather','rain','snow','storm','sky','night','stars'))intent='weather';
+  else if(has('queen','king','bishop','seal','tax','lore','story','history'))intent='lore';
+  else if(has('fish','fishing','trout','carp','pike','koi','rod'))intent='fish';
+  else if(has('help','what can','topics','ask you'))intent='help';
+  else if(/ (quest|quests|mission|task|objective) /.test(text)||has('what should i do','where do i go'))intent='quest';
+  if(intent==='help')
+    return finish('Talk to me like a person, '+name+' — greetings, jokes, opinions, your day. Or ask about rumours, the road, my work, this place, the weather. I remember what you tell me.','help');
+  if(intent==='quest'){
+    var o=null;try{o=currentObjective()}catch(e){}
+    return finish(o?'Your road points at: '+o.title+(o.need>1?' ('+o.prog+' / '+o.need+')':'')+'. Follow the gold arrow — and come back and tell me how it went.'
+      :'Bram keeps the quest board. Start there, hero.','quest');
+  }
+  if(intent==='fish'){
+    if(id==='fen')return varied(function(){return npcPick([
+      'Stand at the dock, cast, wait for the bobber to dip. Rain and dusk shorten the wait. Tap when it bites, keep the tension in the green.',
+      'Fourteen species in these waters, if you count the one we do not discuss. You have caught '+(R.fishTotal||0)+' so far, by village count.'])},'fish');
+    return finish('Fen at Mirror Lake is your teacher for fish. I would only drown the bait.','fish');
+  }
+  if(intent){
+    npcGain(mem,1);
+    return varied(function(){
+      var core='';
+      if(intent==='rumour')core=npcLine(per.rumour);
+      else if(intent==='danger')core=npcLine(per.danger);
+      else if(intent==='work')core=npcLine(per.work);
+      else if(intent==='place')core=npcLine(per.place);
+      else if(intent==='lore')core=npcLine(per.lore);
+      else if(intent==='weather'){
+        var wx2=wxState==='clear'?'The sky is clear':wxState==='storm'?'A storm is on us':wxState==='snow'?'Snow is falling':wxState==='rain'?'Rain is falling':'The sky is turning';
+        core=wx2+' over '+regionAt(R.px,R.py).name+'. '+npcLine(per.weather);
+      }
+      var frame=npcPick(['','','Listen — ','Truth? ','']);
+      var tail=Math.random()<.35?' '+npcPick(['Ask me another.','That is the shape of it.','Mark that, '+name+'.']):'';
+      return frame+core+tail},intent);
+  }
+  /* ---- any other question: answer like a person, not a menu ---- */
+  var salient=raw.replace(/[^A-Za-z' -]/g,' ').split(/\s+/).filter(function(w){
+    return w.length>3&&['what','when','where','which','there','their','about','would','could','should','really','think','going','gonna','wanna','please','thanks','hello'].indexOf(w.toLowerCase())<0});
+  var echo=salient.length?salient.sort(function(a,b){return b.length-a.length})[0].toLowerCase():'that';
+  if(raw.indexOf('?')>=0||/^(what|why|when|where|who|how|can|could|do|does|did|is|are|will|would)\b/i.test(raw)){
+    npcGain(mem,1);
+    return varied(function(){return npcPick([
+      'Honest answer? I know my corner of Emberfall better than the whole board. On '+echo+', I would ask '+(id==='marta'?'no one — I am the memory here.':'Elder Marta. She keeps the village memory.'),
+      'Hm. '+echo.charAt(0).toUpperCase()+echo.slice(1)+'... '+(mem.sent>=25?'Between us: ':'')+npcPick(['the road decides most things before we do.','ask me after I have seen more of this war.','I have opinions, but that one is still forming.']),
+      'Good question, '+name+'. Short answer: '+(ai.gruff>=2?'work first, wonder later.':'it depends who you ask — and you asked a '+ai.job+'.'),
+      'I could pretend to know. Instead: tell me what you have seen of '+echo+', and I will match it with what I know.'])},'question');
+  }
+  /* ---- plain random chat: reflect, react, steer to an interest ---- */
+  npcGain(mem,1);
+  return varied(function(){
+    var interest=npcPick(ai.interests);
+    var lines=[
+      'Mm. '+echo.charAt(0).toUpperCase()+echo.slice(1)+' — go on, I am listening.',
+      'You talk, I listen. It beats the crows. What else is on your mind, '+name+'?',
+      'Noted. Around here we say: '+(per.tick?per.tick+'. ':'')+'Anyway — how is the road treating you?',
+      'Ha. Only you would bring up '+echo+' to a '+ai.job+'. Tell me more.',
+      'I have been thinking about '+interest+' myself. '+npcOpinionLine(id,mem,interest,interest),
+      mem.facts.length?'That reminds me — I still remember what you told me. Test me sometime.':'Tell me something about yourself, '+name+'. I keep what I am told.'];
+    if(mem.sent>=45)lines.push('I like these talks, '+name+'. Do not tell the others.');
+    if(mem.mood<=-3)lines.push('Forgive me — '+npcMoodWord(mem.mood)+' mood today. Keep talking; it helps.');
+    if(Math.random()<.3)mem.pending='chat';
+    return npcPick(lines)},'chat');
 }
+/* NPC-AI-END */
+
 function openChat(id){
   chatNpc=id;chatLog=[];
   var n=NPCS.filter(function(x){return x.id===id})[0];if(!n)return;
-  var per=PERSONA[id];var mem=npcMem(id);mem.met++;mem.lastDay=R.day;
+  var per=PERSONA[id];var mem=npcMem(id);
+  var daysAway=mem.met?R.day-(mem.lastDay||R.day):0;
+  mem.met++;mem.lastDay=R.day;
   var first=mem.met===1;
   var greet=first?pickLine(per.greet,mem,'greet0'):
-    (R.day-mem.lastDay>1?'Back after days away. The village noticed.':pickLine(per.greet,mem,'greet'));
-  if(mem.met>1&&R.kills>0&&!mem.topics.deed){mem.topics.deed=1;
-    greet+=' Word is, you have been busy with that blade of yours.'}
+    (daysAway>1?'Back after '+daysAway+' days away. The village noticed.':pickLine(per.greet,mem,'greet'));
+  if(!first){
+    var ev=npcEventNote(id,mem);
+    if(ev)greet+=' '+ev;
+    else if(mem.facts.length&&Math.random()<.5){
+      var f=mem.facts[(Math.random()*mem.facts.length)|0];
+      if(f.k.indexOf('likes:')===0)greet+=' Still keen on '+f.v+', I hope?';
+      else if(f.k==='pet')greet+=' How is '+f.v.split(' named ')[1]+' the '+f.v.split(' named ')[0]+'?';
+      else if(f.k.indexOf('fav:')===0)greet+=' I still remember your favourite '+f.k.slice(4)+': '+f.v+'.';
+    }
+    else if(mem.gifts.given>0&&Math.random()<.4)
+      greet+=' I still have that '+mem.gifts.last+' you gave me.';
+    else if(mem.mood<=-3)greet+=' Forgive the mood — '+npcMoodWord(mem.mood)+' day.';
+    else if(mem.sent>=45)greet+=' Good to see a friend.';
+  }
   var html='<div id="rpgDlgWho">'+n.name+'</div><div id="rpgDlgRole">'+n.role.toUpperCase()+' · '+sentTier(id)+'</div>'+
     '<div id="rpgChatLog"></div><div class="rpgChips" id="rpgChips"></div>'+
     '<div id="rpgChatRow"><input id="rpgChatInput" type="text" placeholder="Type to talk — try: rumours, the road, prices" autocomplete="off">'+
@@ -35146,7 +35897,7 @@ function applyHudCfg(){
 }
 function hudRowsHtml(){
   var c=hudCfg();
-  var names={hp:'HP bar (top)',xp:'XP bar (top)',quest:'Quest chip',map:'Mini-map',top:'Top buttons',act:'Action buttons',sky:'Region / day chip'};
+  var names={hp:'HP bar (top)',xp:'XP bar (top)',quest:'Quest / world chip',map:'Mini-map',top:'Top buttons',act:'Action buttons',sky:'Day / region detail'};
   var h='<p style="text-align:left">Tap to cycle <b>On · Mini · Off</b>. <b>Arrange HUD</b> = drag pieces anywhere.</p>';
   HUDKEYS.forEach(function(k){
     h+='<div class="hudRow"><span class="hn">'+names[k]+'</span>'+
@@ -35297,6 +36048,9 @@ function frame(ts){
         'Day '+R.day+' · '+(WX_LBL[wxState]||'Clear')+' · '+regionAt(R.px,R.py).name)+'</span>'+
         (R.faction?'<span class="skyThreat">Threat Lv '+factionLevel()+'</span>':'');
       if(skyEl._h!==skyHtml){skyEl._h=skyHtml;skyEl.innerHTML=skyHtml}
+      var trkEl=$('rpgTracker');
+      if(trkEl&&trkEl.classList.contains('expanded')&&!skyEl.classList.contains('hudFree'))
+        skyEl.style.top=Math.round(trkEl.getBoundingClientRect().bottom+4)+'px';
     }
   }
 }
@@ -35418,7 +36172,11 @@ function init(){
   var mapWrapEl=$('rpgMapWrap');if(mapWrapEl)mapWrapEl.addEventListener('click',function(){if($('rpgRoot').classList.contains('hudArrange'))return;audioInit();if(R){$('rpgMapWrapBig').classList.add('open');drawRpgMap($('rpgMapBigCv'),'big')}});
   var mapCloseEl=$('rpgMapClose');if(mapCloseEl)mapCloseEl.addEventListener('click',function(){$('rpgMapWrapBig').classList.remove('open')});
   var mapXEl=$('rpgMapX');if(mapXEl)mapXEl.addEventListener('click',function(){$('rpgMapWrapBig').classList.remove('open')});
-  var trackerEl=$('rpgTracker');if(trackerEl)trackerEl.addEventListener('click',function(){if($('rpgRoot').classList.contains('hudArrange'))return;audioInit();if(R)openPause()});
+  var trackerEl=$('rpgTracker');if(trackerEl)trackerEl.addEventListener('click',function(e){
+    if($('rpgRoot').classList.contains('hudArrange'))return;audioInit();if(!R)return;
+    if(e.target&&e.target.closest&&e.target.closest('.chipQuests')){openPause();return}
+    var ex=trackerEl.classList.toggle('expanded');
+    trackerEl.setAttribute('aria-expanded',ex?'true':'false');buzz(8)});
   var mapWrapGuard=$('rpgMapWrap');
   applyHudCfg();bindHudDrag();
   window.addEventListener('resize',function(){if(open)applyHudCfg()});
@@ -35531,7 +36289,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
     entries:toastFeed.map(function(e){return toastEntryText(e)}),
     pending:toastPending.length,
     log:toastLog.slice(-6).map(function(e){return e.text})}},
-  state:function(){return R},slash:playerSlash,
+  state:function(){return R},slash:playerSlash,chat:npcAnswer,npcMem:npcMem,openChat:openChat,
   counts:function(){return{grass:grass.length,props:props.length,enemies:enemies.length}},
   /* automated collision probe: drive a test body at every shut region gate
      (plus Millfort's gate) from 8 angles at walk and dash speed, stepped
