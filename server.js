@@ -73,7 +73,7 @@ async function npcChat(req, res) {
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.GROQ_API_KEY}` },
         body: JSON.stringify({ model: process.env.GROQ_MODEL || 'openai/gpt-oss-20b',
           messages: [{ role: 'system', content: system }, ...history, { role: 'user', content: message }],
-          max_tokens: 140, temperature: 0.85 }),
+          max_tokens: 500, temperature: 0.85, reasoning_effort: 'low' }),
         signal: AbortSignal.timeout(12000)
       });
       if (!r.ok) return json(503, { error: 'upstream' });
