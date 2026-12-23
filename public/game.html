@@ -51394,9 +51394,9 @@ function w3MakeAssets(){
     rock:std(stoneTex,0x9aa0a4,1), /* smooth-shaded: flat facets = poly style, out */
     sand:std(dirtTex,0xd8c090,1),
     glass:new THREE.MeshStandardMaterial({color:0x9fd4e8,roughness:.12,
-      metalness:.25,transparent:true,opacity:.72,emissive:0x224455}),
+      metalness:.25,transparent:true,opacity:.72,emissive:0x224455,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),
     window:new THREE.MeshStandardMaterial({color:0xffd98a,roughness:.25,
-      emissive:0xffaa33,emissiveIntensity:.85}),
+      emissive:0xffaa33,emissiveIntensity:.85,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),
     neon:new THREE.MeshStandardMaterial({color:0x22304a,roughness:.35,
       metalness:.35,emissive:0x113355,emissiveIntensity:.7}),
     tower:new THREE.MeshStandardMaterial({map:towerTex,roughness:.32,
@@ -53564,16 +53564,16 @@ function w3House(h){
       w3Cone(g,_w3.mat.roof,dx,130,h.h/2+20,16,18);});
   }
   [-.34,.34].forEach(function(f){
-    w3Box(g,_w3.mat.darkWood,f*h.w,wallH*.58,h.h/2+2,50,64,5); /* frame */
+    w3Box(g,_w3.mat.darkWood,f*h.w,wallH*.58,h.h/2+5,50,64,6); /* frame proud of wall: no z-fight jump */
     w3Box(g,hash2i(h.x+f*40,h.y)>.72?_w3.mat.glass:_w3.mat.window,
-      f*h.w,wallH*.58,h.h/2+4,38,52,5);
-    w3Box(g,_w3.mat.darkWood,f*h.w,wallH*.58,h.h/2+7,44,6,4);
-    w3Box(g,_w3.mat.darkWood,f*h.w,wallH*.58,h.h/2+7,6,58,4);
-    w3Box(g,_w3.mat.stone,f*h.w,wallH*.58-36,h.h/2+6,56,8,12); /* sill */
+      f*h.w,wallH*.58,h.h/2+9,38,52,5);
+    w3Box(g,_w3.mat.darkWood,f*h.w,wallH*.58,h.h/2+13,44,6,4);
+    w3Box(g,_w3.mat.darkWood,f*h.w,wallH*.58,h.h/2+13,6,58,4);
+    w3Box(g,_w3.mat.stone,f*h.w,wallH*.58-36,h.h/2+10,56,8,14); /* sill */
     if(!castle&&!church)[-1,1].forEach(function(sd){ /* shutters */
       var sh=w3Box(g,paintMat,
-        f*h.w+sd*36,wallH*.58,h.h/2+4,20,58,4);
-      sh.rotation.y=sd*.16;});
+        f*h.w+sd*36,wallH*.58,h.h/2+10,20,58,4);
+      sh.rotation.y=sd*.08; /* shallow: shutter never clips wall/pane */});
     /* flower box under the sill */
     w3Box(g,_w3.mat.darkWood,f*h.w,wallH*.58-44,h.h/2+12,48,10,16);
     [-16,0,16].forEach(function(dx,i){
@@ -53582,7 +53582,7 @@ function w3House(h){
   });
   [-1,1].forEach(function(side){
     [-.24,.24].forEach(function(f){
-      var win=w3Box(g,_w3.mat.window,side*(h.w/2+3),wallH*.58,f*h.h,5,48,34);
+      var win=w3Box(g,_w3.mat.window,side*(h.w/2+7),wallH*.58,f*h.h,6,48,34);
       win.castShadow=false;
     });
   });
@@ -55872,7 +55872,7 @@ function w3Camera(dt){
     cam3.lookAt(R.px-_osx*(28+46*wide),gy+42,R.py-_osy*(28+46*wide));
     cam3.fov=aspect<.72?78:68;
   }
-  cam3.aspect=aspect;cam3.near=5;cam3.far=dungeon?5200:23000; /* keeps, peaks and skyscrapers to the horizon */
+  cam3.aspect=aspect;cam3.near=10;cam3.far=dungeon?5200:23000; /* near 10: trim stops z-fight jumping */ /* keeps, peaks and skyscrapers to the horizon */
   cam3.updateProjectionMatrix();
 }
 /* WORLD 2 SKY BRIDGES IN 3D: glass decks linking the Quantum towers
@@ -63875,7 +63875,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
     bottom:calc(-46px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
 @media (max-height:500px){
   #fpWeapon[data-cls="sword"]{width:min(520px,62vw);right:-44px}}
-/* FP GUN REAL+BIG / FIRE BIG (owner screenshot: cartoon, small) */
+/* FP GUN COD VIEWMODEL + WINDOW ZFIGHT FIX / FIRE BIG (owner screenshot: cartoon, small) */
 #fpWeapon[data-cls="gun"],#fpWeapon[data-cls="gunPistol"]{width:min(780px,78vw);right:-86px;bottom:calc(-78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 @media (orientation:portrait) and (max-width:700px){
   #fpWeapon[data-cls="gun"],#fpWeapon[data-cls="gunPistol"]{width:min(560px,128vw);right:-118px;bottom:calc(-92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
@@ -64003,104 +64003,99 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
   }
   var ART={
     gun:'<defs>'+
-      '<linearGradient id="fpGunMetal" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#9aa3ab"/><stop offset=".18" stop-color="#565e66"/><stop offset=".42" stop-color="#2b3036"/><stop offset=".72" stop-color="#171a1e"/><stop offset="1" stop-color="#3a4047"/></linearGradient>'+
-      '<linearGradient id="fpGunMetal2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c7ced4"/><stop offset=".35" stop-color="#6b747d"/><stop offset=".7" stop-color="#22262b"/><stop offset="1" stop-color="#454d55"/></linearGradient>'+
-      '<linearGradient id="fpGunWood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c08a52"/><stop offset=".35" stop-color="#8a5a30"/><stop offset=".72" stop-color="#5b3719"/><stop offset="1" stop-color="#2f1c0c"/></linearGradient>'+
-      '<linearGradient id="fpSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9976b"/><stop offset=".45" stop-color="#9c6a42"/><stop offset="1" stop-color="#68401f"/></linearGradient>'+
-      '<radialGradient id="fpLens" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#31586b"/><stop offset=".35" stop-color="#102633"/><stop offset=".78" stop-color="#050b10"/><stop offset="1" stop-color="#000"/></radialGradient>'+
-      '<pattern id="fpMetalTex" width="170" height="170" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)"><image href="assets/tex/metal-c.webp" width="170" height="170" preserveAspectRatio="xMidYMid slice" opacity=".5"/></pattern>'+
-      '<pattern id="fpWoodTex" width="190" height="190" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)"><image href="assets/tex/wood-c.webp" width="190" height="190" preserveAspectRatio="xMidYMid slice" opacity=".55"/></pattern>'+
-      '<pattern id="fpLeatherTex" width="150" height="150" patternUnits="userSpaceOnUse"><image href="assets/tex/leather-c.webp" width="150" height="150" preserveAspectRatio="xMidYMid slice" opacity=".45"/></pattern>'+
-      '<filter id="fpSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>'+
-      /* PHOTOREAL VIEWMODEL: real PBR metal/wood/leather texture
-         overlays, thin machined edges (no cartoon outline), screws,
-         rails, vents, magazine ribs, dark glass scope, shaded hands.
-         Muzzle small toward crosshair, receiver/grip large lower right. */
-      '<ellipse cx="205" cy="252" rx="128" ry="24" fill="rgba(0,0,0,.38)" filter="url(#fpSoft)"/>'+
-      /* barrel + muzzle brake */
-      '<path d="M66 22 L98 34 L106 50 L80 48 L70 38 Z" fill="url(#fpGunMetal2)"/>'+
-      '<path d="M66 22 L98 34 L106 50 L80 48 L70 38 Z" fill="url(#fpMetalTex)"/>'+
-      '<path d="M74 27 L76 42 M84 31 L87 46 M94 35 L98 49" stroke="rgba(0,0,0,.65)" stroke-width="2.4"/>'+
-      '<path d="M68 24 L98 36" stroke="rgba(230,238,244,.75)" stroke-width="1.6"/>'+
-      '<path d="M84 34 L158 78 L152 96 L90 54 Z" fill="url(#fpGunMetal)"/>'+
-      '<path d="M84 34 L158 78 L152 96 L90 54 Z" fill="url(#fpMetalTex)"/>'+
-      '<path d="M86 37 L154 79" stroke="rgba(225,234,242,.55)" stroke-width="1.5"/>'+
-      /* wood handguard with grain + vents */
-      '<path d="M100 50 L176 96 L164 126 L108 78 Z" fill="url(#fpGunWood)"/>'+
-      '<path d="M100 50 L176 96 L164 126 L108 78 Z" fill="url(#fpWoodTex)"/>'+
-      '<path d="M112 62 L168 98 M116 74 L168 108 M122 86 L166 116" stroke="rgba(38,20,8,.55)" stroke-width="2" fill="none"/>'+
-      '<path d="M108 56 L172 94" stroke="rgba(255,214,160,.5)" stroke-width="1.6"/>'+
-      '<g fill="rgba(12,8,4,.72)"><ellipse cx="126" cy="78" rx="7" ry="3" transform="rotate(32 126 78)"/><ellipse cx="140" cy="88" rx="7" ry="3" transform="rotate(32 140 88)"/><ellipse cx="154" cy="98" rx="7" ry="3" transform="rotate(32 154 98)"/></g>'+
-      /* receiver: layered plates, rail, ejection port, pins/screws */
-      '<path d="M150 76 L244 132 L260 180 L198 196 L158 122 Z" fill="url(#fpGunMetal)"/>'+
-      '<path d="M150 76 L244 132 L260 180 L198 196 L158 122 Z" fill="url(#fpMetalTex)"/>'+
-      '<path d="M164 92 L234 138 L228 158 L170 116 Z" fill="url(#fpGunMetal2)" opacity=".92"/>'+
-      '<path d="M164 92 L234 138 L228 158 L170 116 Z" fill="url(#fpMetalTex)"/>'+
-      '<path d="M152 80 L242 134" stroke="rgba(235,242,248,.65)" stroke-width="1.8"/>'+
-      '<path d="M158 122 L198 196 L260 180" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="2"/>'+
-      '<path d="M176 104 L214 128 L208 142 L176 122 Z" fill="#0d0f12"/>'+
-      '<path d="M180 108 L210 127" stroke="rgba(190,202,212,.5)" stroke-width="1.4"/>'+
-      '<g fill="#111418" stroke="rgba(210,220,228,.45)" stroke-width=".8"><circle cx="184" cy="132" r="3.2"/><circle cx="218" cy="150" r="3.2"/><circle cx="202" cy="168" r="2.8"/><circle cx="232" cy="166" r="2.8"/></g>'+
-      '<path d="M182 132 L186 132 M216 150 L220 150" stroke="rgba(220,230,238,.7)" stroke-width="1"/>'+
-      '<g stroke="rgba(0,0,0,.6)" stroke-width="2"><path d="M196 100 L190 112 M208 108 L202 120 M220 116 L214 128 M232 124 L226 136"/></g>'+
-      /* stock wood + butt pad */
-      '<path d="M198 190 L260 176 L302 228 L342 292 L266 292 L228 234 Z" fill="url(#fpGunWood)"/>'+
-      '<path d="M198 190 L260 176 L302 228 L342 292 L266 292 L228 234 Z" fill="url(#fpWoodTex)"/>'+
-      '<path d="M228 202 L286 252 M244 192 L306 250" stroke="rgba(38,20,8,.45)" stroke-width="2.2"/>'+
-      '<path d="M300 226 L342 292 L318 292 L282 238 Z" fill="#15171a"/>'+
-      '<path d="M300 226 L342 292 L318 292 L282 238 Z" fill="url(#fpLeatherTex)"/>'+
-      /* curved magazine with ribs */
-      '<path d="M184 148 L228 176 L218 232 Q200 246 184 228 L172 176 Z" fill="url(#fpGunMetal)"/>'+
-      '<path d="M184 148 L228 176 L218 232 Q200 246 184 228 L172 176 Z" fill="url(#fpMetalTex)"/>'+
-      '<path d="M180 176 L220 198 M178 198 L216 218 M182 218 L212 234" stroke="rgba(0,0,0,.62)" stroke-width="3" fill="none"/>'+
-      '<path d="M188 154 L196 226" stroke="rgba(225,234,242,.38)" stroke-width="1.6"/>'+
-      '<path d="M236 166 Q258 188 244 212" fill="none" stroke="#0c0e11" stroke-width="4"/>'+
-      '<path d="M242 184 L236 200" stroke="#22262c" stroke-width="4" stroke-linecap="round"/>'+
-      /* scope: dark glass, turrets, mounts — no cyan cartoon lens */
-      '<path d="M124 54 L202 102 L192 122 L118 74 Z" fill="url(#fpGunMetal)"/>'+
-      '<path d="M124 54 L202 102 L192 122 L118 74 Z" fill="url(#fpMetalTex)"/>'+
-      '<ellipse cx="122" cy="64" rx="8" ry="12" transform="rotate(-38 122 64)" fill="url(#fpLens)" stroke="#050708" stroke-width="2"/>'+
-      '<ellipse cx="119" cy="59" rx="2.4" ry="4.5" transform="rotate(-38 119 59)" fill="rgba(190,225,240,.55)"/>'+
-      '<path d="M146 72 L158 62 L168 70 L156 82 Z M172 88 L184 78 L194 86 L182 98 Z" fill="#1b1f24"/>'+
-      '<path d="M150 88 L162 106 M180 104 L190 120" stroke="#101317" stroke-width="6"/>'+
-      '<path d="M92 28 L98 12 L104 30 Z" fill="#14171b"/>'+
-      /* support forearm + shaded fingers under handguard */
-      '<path d="M126 292 L140 154 Q144 134 164 138 L184 144 Q198 150 192 170 L178 292 Z" fill="url(#fpSkin)"/>'+
-      '<path d="M126 292 L140 154 Q144 134 164 138 L184 144 Q198 150 192 170 L178 292 Z" fill="url(#fpLeatherTex)" opacity=".28"/>'+
-      '<path d="M140 170 L132 292 M178 170 L168 292" stroke="rgba(70,40,18,.45)" stroke-width="5" fill="none"/>'+
-      '<g fill="none" stroke-linecap="round"><path d="M128 130 L170 104" stroke="rgba(70,40,18,.75)" stroke-width="13"/><path d="M128 128 L170 102" stroke="#a9764b" stroke-width="9"/><path d="M138 144 L178 118" stroke="rgba(70,40,18,.75)" stroke-width="13"/><path d="M138 142 L178 116" stroke="#9d6c43" stroke-width="9"/><path d="M150 156 L186 132" stroke="rgba(70,40,18,.75)" stroke-width="12"/><path d="M150 154 L186 130" stroke="#8f5f36" stroke-width="8"/></g>'+
-      '<g fill="rgba(226,190,158,.75)"><ellipse cx="168" cy="103" rx="4" ry="2.6" transform="rotate(-32 168 103)"/><ellipse cx="176" cy="117" rx="4" ry="2.6" transform="rotate(-32 176 117)"/><ellipse cx="184" cy="131" rx="3.6" ry="2.4" transform="rotate(-32 184 131)"/></g>'+
-      /* firing hand on grip + leather cuff */
-      '<path d="M252 292 L264 214 Q268 196 290 200 L308 206 Q322 212 316 234 L304 292 Z" fill="url(#fpSkin)"/>'+
-      '<path d="M252 262 L310 272 L306 292 L250 292 Z" fill="#3d2a18"/>'+
-      '<path d="M252 262 L310 272 L306 292 L250 292 Z" fill="url(#fpLeatherTex)"/>'+
-      '<g fill="none" stroke-linecap="round"><path d="M238 198 L284 178" stroke="rgba(70,40,18,.78)" stroke-width="14"/><path d="M238 196 L284 176" stroke="#a9764b" stroke-width="10"/><path d="M248 214 L290 194" stroke="rgba(70,40,18,.78)" stroke-width="14"/><path d="M248 212 L290 192" stroke="#9d6c43" stroke-width="10"/><path d="M256 230 L294 212" stroke="rgba(70,40,18,.78)" stroke-width="13"/><path d="M256 228 L294 210" stroke="#8f5f36" stroke-width="9"/></g>'+
-      '<g fill="rgba(226,190,158,.72)"><ellipse cx="282" cy="177" rx="4.2" ry="2.7" transform="rotate(-24 282 177)"/><ellipse cx="288" cy="193" rx="4.2" ry="2.7" transform="rotate(-24 288 193)"/><ellipse cx="292" cy="211" rx="3.8" ry="2.5" transform="rotate(-24 292 211)"/></g>'+
-      '<g class="muzzle"><path d="M72 30 L34 4 L50 30 L14 26 L46 42 L22 66 L56 50 L54 82 L68 50 L88 68 L78 40 L102 36 L76 30 Z" fill="rgba(255,176,64,.92)"/><path d="M70 32 L48 16 L58 32 L38 32 L58 42 L46 56 L64 46 L66 64 L72 46 L84 54 L76 38 L90 36 Z" fill="#ffe9a8"/><circle cx="70" cy="38" r="9" fill="#fffdf2"/></g>'+
-      '<g class="smoke"><ellipse cx="56" cy="26" rx="17" ry="9" fill="rgba(210,214,220,.5)"/><ellipse cx="38" cy="16" rx="12" ry="7" fill="rgba(190,196,205,.4)"/></g>'+
-      '<rect class="shell" x="228" y="126" width="7" height="13" rx="2" fill="#d9ad45" stroke="#7a5c14" stroke-width="1.2"/>'
-,
+      '<linearGradient id="fpGunMetal" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#8b939c"/><stop offset=".22" stop-color="#4a5158"/><stop offset=".5" stop-color="#23272c"/><stop offset=".8" stop-color="#121417"/><stop offset="1" stop-color="#333a41"/></linearGradient>'+
+      '<linearGradient id="fpGunTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#767f88"/><stop offset=".45" stop-color="#3d444b"/><stop offset="1" stop-color="#1e2227"/></linearGradient>'+
+      '<linearGradient id="fpGunSide" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#565e66"/><stop offset=".4" stop-color="#2e3339"/><stop offset="1" stop-color="#15181c"/></linearGradient>'+
+      '<linearGradient id="fpGlove" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5c5546"/><stop offset=".45" stop-color="#3a362b"/><stop offset="1" stop-color="#1e1c16"/></linearGradient>'+
+      '<linearGradient id="fpSleeve" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4d5340"/><stop offset=".5" stop-color="#333829"/><stop offset="1" stop-color="#1c2016"/></linearGradient>'+
+      '<radialGradient id="fpLens" cx=".4" cy=".35" r=".9"><stop offset="0" stop-color="#3d6a80"/><stop offset=".4" stop-color="#12242f"/><stop offset="1" stop-color="#02070a"/></radialGradient>'+
+      '<pattern id="fpMetalTex" width="150" height="150" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><image href="assets/tex/metal-c.webp" width="150" height="150" preserveAspectRatio="xMidYMid slice" opacity=".42"/></pattern>'+
+      '<pattern id="fpLeatherTex" width="130" height="130" patternUnits="userSpaceOnUse"><image href="assets/tex/leather-c.webp" width="130" height="130" preserveAspectRatio="xMidYMid slice" opacity=".4"/></pattern>'+
+      '<filter id="fpSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter></defs>'+
+      '<ellipse cx="238" cy="252" rx="130" ry="20" fill="rgba(0,0,0,.42)" filter="url(#fpSoft)"/>'+
+      '<path d="M292 196 L360 172 L360 260 L306 260 L282 224 Z" fill="url(#fpGunSide)"/>'+
+      '<path d="M292 196 L360 172 L360 260 L306 260 L282 224 Z" fill="url(#fpMetalTex)"/>'+
+      '<path d="M294 198 L358 176" stroke="rgba(230,238,244,.5)" stroke-width="2"/>'+
+      '<path d="M338 182 L360 176 L360 260 L344 260 Z" fill="#101215"/>'+
+      '<path d="M104 62 L150 78 L146 94 L100 78 Z" fill="url(#fpGunMetal)"/>'+
+      '<path d="M96 56 L116 62 L112 80 L92 74 Z" fill="url(#fpGunTop)"/>'+
+      '<path d="M100 58 L98 74 M107 60 L105 77" stroke="rgba(0,0,0,.7)" stroke-width="2.2"/>'+
+      '<ellipse cx="94" cy="65" rx="4" ry="8" transform="rotate(-18 94 65)" fill="#050607"/>'+
+      '<path d="M126 58 L131 44 L136 60 Z" fill="#14171b"/>'+
+      '<path d="M146 76 L222 104 L214 122 L140 94 Z" fill="url(#fpGunTop)"/>'+
+      '<path d="M140 94 L214 122 L206 150 L136 118 Z" fill="url(#fpGunSide)"/>'+
+      '<path d="M140 94 L214 122 L206 150 L136 118 Z" fill="url(#fpMetalTex)"/>'+
+      '<path d="M148 78 L220 105" stroke="rgba(238,244,248,.7)" stroke-width="1.8"/>'+
+      '<g fill="rgba(8,10,12,.8)"><ellipse cx="158" cy="112" rx="8" ry="3.4" transform="rotate(20 158 112)"/><ellipse cx="178" cy="120" rx="8" ry="3.4" transform="rotate(20 178 120)"/><ellipse cx="198" cy="128" rx="8" ry="3.4" transform="rotate(20 198 128)"/></g>'+
+      '<g stroke="rgba(0,0,0,.55)" stroke-width="2.4"><path d="M160 84 L156 96 M178 91 L174 103 M196 98 L192 110 M214 105 L210 117"/></g>'+
+      '<path d="M212 102 L338 140 L330 196 L222 172 L206 128 Z" fill="url(#fpGunTop)"/>'+
+      '<path d="M206 128 L222 172 L330 196 L322 222 L216 196 L200 148 Z" fill="url(#fpGunSide)"/>'+
+      '<path d="M206 128 L222 172 L330 196 L322 222 L216 196 L200 148 Z" fill="url(#fpMetalTex)"/>'+
+      '<path d="M214 105 L336 142" stroke="rgba(240,246,250,.75)" stroke-width="2.2"/>'+
+      '<path d="M238 140 L292 156 L288 174 L236 160 Z" fill="#0b0d10"/>'+
+      '<path d="M244 146 L286 158" stroke="rgba(200,212,222,.55)" stroke-width="1.6"/>'+
+      '<g fill="#0e1114" stroke="rgba(215,224,232,.5)" stroke-width=".9"><circle cx="252" cy="178" r="4"/><circle cx="300" cy="190" r="4"/><circle cx="276" cy="198" r="3.4"/></g>'+
+      '<path d="M306 168 L322 176 L316 186 L302 178 Z" fill="#191d21"/>'+
+      '<g stroke="rgba(0,0,0,.6)" stroke-width="2.6"><path d="M248 116 L242 130 M268 122 L262 136 M288 128 L282 142 M308 134 L302 148"/></g>'+
+      '<path d="M194 100 L216 107 L212 130 L192 122 Z" fill="#15181c"/>'+
+      '<path d="M182 66 L228 78 L226 112 L184 102 Z" fill="url(#fpGunMetal)"/>'+
+      '<path d="M182 66 L228 78 L226 112 L184 102 Z" fill="url(#fpMetalTex)"/>'+
+      '<ellipse cx="186" cy="84" rx="9" ry="17" transform="rotate(-14 186 84)" fill="url(#fpLens)" stroke="#050708" stroke-width="2.4"/>'+
+      '<circle cx="187" cy="84" r="2.6" fill="#ff3b2f"/>'+
+      '<ellipse cx="182" cy="74" rx="2.6" ry="5" transform="rotate(-14 182 74)" fill="rgba(200,232,245,.6)"/>'+
+      '<path d="M206 62 L222 66 L220 78 L205 74 Z" fill="#1b1f24"/>'+
+      '<path d="M236 184 L284 197 L270 258 L228 252 L224 206 Z" fill="url(#fpGunSide)"/>'+
+      '<path d="M236 184 L284 197 L270 258 L228 252 L224 206 Z" fill="url(#fpMetalTex)"/>'+
+      '<path d="M232 214 L276 226 M230 232 L272 244" stroke="rgba(0,0,0,.65)" stroke-width="3.4" fill="none"/>'+
+      '<path d="M244 198 L238 250" stroke="rgba(230,238,244,.35)" stroke-width="1.8"/>'+
+      '<path d="M292 206 Q312 224 300 242" fill="none" stroke="#0b0d10" stroke-width="5"/>'+
+      '<path d="M300 216 L294 232" stroke="#22262c" stroke-width="5" stroke-linecap="round"/>'+
+      '<path d="M306 204 L336 214 L330 260 L298 258 L296 226 Z" fill="#1d2126"/>'+
+      '<path d="M306 204 L336 214 L330 260 L298 258 L296 226 Z" fill="url(#fpLeatherTex)"/>'+
+      '<path d="M132 260 L150 176 Q153 158 170 160 L186 165 Q198 170 194 188 L180 260 Z" fill="url(#fpSleeve)"/>'+
+      '<path d="M136 238 L188 245 L182 260 L130 260 Z" fill="#22261c"/>'+
+      '<path d="M138 168 Q136 138 162 132 L196 140 Q210 146 204 164 Q198 182 172 182 L152 180 Q140 178 138 168 Z" fill="url(#fpGlove)"/>'+
+      '<path d="M138 168 Q136 138 162 132 L196 140 Q210 146 204 164 Q198 182 172 182 L152 180 Q140 178 138 168 Z" fill="url(#fpLeatherTex)"/>'+
+      '<g stroke-linecap="round" fill="none"><path d="M146 142 L188 152" stroke="#241f16" stroke-width="15"/><path d="M146 142 L188 152" stroke="#4a4436" stroke-width="11"/><path d="M144 158 L192 167" stroke="#241f16" stroke-width="15"/><path d="M144 158 L192 167" stroke="#443e30" stroke-width="11"/><path d="M148 174 L190 180" stroke="#241f16" stroke-width="14"/><path d="M148 174 L190 180" stroke="#3d372a" stroke-width="10"/></g>'+
+      '<g fill="rgba(214,220,200,.28)"><ellipse cx="168" cy="140" rx="10" ry="4" transform="rotate(14 168 140)"/><ellipse cx="172" cy="156" rx="10" ry="4" transform="rotate(14 172 156)"/></g>'+
+      '<path d="M196 146 Q214 152 210 168 Q206 180 192 176" fill="none" stroke="#2e2a20" stroke-width="13" stroke-linecap="round"/>'+
+      '<path d="M316 260 L330 214 Q334 198 352 202 L360 206 L360 260 Z" fill="url(#fpSleeve)"/>'+
+      '<path d="M292 224 Q290 200 312 196 L338 204 Q352 210 348 232 Q344 254 320 256 L306 254 Q294 248 292 224 Z" fill="url(#fpGlove)"/>'+
+      '<path d="M292 224 Q290 200 312 196 L338 204 Q352 210 348 232 Q344 254 320 256 L306 254 Q294 248 292 224 Z" fill="url(#fpLeatherTex)"/>'+
+      '<g stroke-linecap="round" fill="none"><path d="M300 210 L338 220" stroke="#241f16" stroke-width="16"/><path d="M300 210 L338 220" stroke="#4a4436" stroke-width="12"/><path d="M300 228 L340 236" stroke="#241f16" stroke-width="16"/><path d="M300 228 L340 236" stroke="#443e30" stroke-width="12"/><path d="M304 245 L336 250" stroke="#241f16" stroke-width="15"/><path d="M304 245 L336 250" stroke="#3d372a" stroke-width="11"/></g>'+
+      '<g fill="rgba(214,220,200,.26)"><ellipse cx="318" cy="210" rx="11" ry="4.4" transform="rotate(12 318 210)"/><ellipse cx="320" cy="226" rx="11" ry="4.4" transform="rotate(12 320 226)"/></g>'+
+      '<path d="M300 204 Q286 214 292 228" fill="none" stroke="#2e2a20" stroke-width="12" stroke-linecap="round"/>'+
+      '<g class="muzzle"><path d="M94 64 L56 38 L72 62 L38 58 L70 72 L46 96 L80 80 L78 112 L92 80 L112 98 L102 72 L126 68 L98 62 Z" fill="rgba(255,176,64,.92)"/><path d="M92 64 L68 48 L80 64 L58 64 L80 74 L66 90 L86 78 L88 98 L94 78 L108 88 L98 70 L114 68 Z" fill="#ffe9a8"/><circle cx="92" cy="68" r="9" fill="#fffdf2"/></g>'+
+      '<g class="smoke"><ellipse cx="78" cy="54" rx="17" ry="9" fill="rgba(210,214,220,.5)"/><ellipse cx="58" cy="44" rx="12" ry="7" fill="rgba(190,196,205,.4)"/></g>'+
+      '<rect class="shell" x="262" y="150" width="7" height="13" rx="2" fill="#d9ad45" stroke="#7a5c14" stroke-width="1.2"/>',
     gunPistol:'<defs>'+
-      '<linearGradient id="fpPisMetal" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#9aa3ab"/><stop offset=".35" stop-color="#454d55"/><stop offset=".72" stop-color="#171a1e"/><stop offset="1" stop-color="#3a4047"/></linearGradient>'+
-      '<linearGradient id="fpPisSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9976b"/><stop offset=".5" stop-color="#9c6a42"/><stop offset="1" stop-color="#68401f"/></linearGradient>'+
-      '<pattern id="fpPisTex" width="160" height="160" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)"><image href="assets/tex/metal-c.webp" width="160" height="160" preserveAspectRatio="xMidYMid slice" opacity=".5"/></pattern>'+
-      '<pattern id="fpPisLeather" width="140" height="140" patternUnits="userSpaceOnUse"><image href="assets/tex/leather-c.webp" width="140" height="140" preserveAspectRatio="xMidYMid slice" opacity=".45"/></pattern></defs>'+
-      '<path d="M88 36 L120 48 L126 66 L98 62 Z" fill="url(#fpPisMetal)"/><path d="M88 36 L120 48 L126 66 L98 62 Z" fill="url(#fpPisTex)"/>'+
-      '<path d="M98 44 L232 114 L248 150 L198 170 L110 80 Z" fill="url(#fpPisMetal)"/><path d="M98 44 L232 114 L248 150 L198 170 L110 80 Z" fill="url(#fpPisTex)"/>'+
-      '<path d="M126 66 L216 118 L208 138 L132 90 Z" fill="rgba(210,220,228,.28)"/>'+
-      '<path d="M100 48 L228 118" stroke="rgba(235,242,248,.6)" stroke-width="1.7"/>'+
-      '<g stroke="rgba(0,0,0,.65)" stroke-width="2.4"><path d="M196 104 L188 118 M208 112 L200 126 M220 120 L212 134"/></g>'+
-      '<path d="M102 38 L108 22 L114 42 Z" fill="#14171b"/>'+
-      '<path d="M198 168 L244 150 L288 228 Q282 262 242 258 L214 248 L196 196 Z" fill="#1d2126"/><path d="M198 168 L244 150 L288 228 Q282 262 242 258 L214 248 L196 196 Z" fill="url(#fpPisLeather)"/>'+
-      '<path d="M216 190 L260 214 M224 212 L266 234" stroke="rgba(0,0,0,.6)" stroke-width="3"/>'+
-      '<path d="M240 160 Q262 182 248 206" fill="none" stroke="#0c0e11" stroke-width="4"/>'+
-      '<path d="M240 292 L252 220 Q256 202 278 206 L296 212 Q310 218 304 240 L294 292 Z" fill="url(#fpPisSkin)"/>'+
-      '<path d="M242 264 L298 274 L294 292 L240 292 Z" fill="#3d2a18"/><path d="M242 264 L298 274 L294 292 L240 292 Z" fill="url(#fpPisLeather)"/>'+
-      '<g fill="none" stroke-linecap="round"><path d="M224 198 L272 178" stroke="rgba(70,40,18,.78)" stroke-width="14"/><path d="M224 196 L272 176" stroke="#a9764b" stroke-width="10"/><path d="M234 216 L276 196" stroke="rgba(70,40,18,.78)" stroke-width="14"/><path d="M234 214 L276 194" stroke="#9d6c43" stroke-width="10"/><path d="M244 234 L282 216" stroke="rgba(70,40,18,.78)" stroke-width="13"/><path d="M244 232 L282 214" stroke="#8f5f36" stroke-width="9"/></g>'+
-      '<g class="muzzle"><path d="M92 44 L54 18 L68 44 L34 40 L66 56 L42 80 L76 64 L74 96 L88 64 L106 82 L98 54 L120 50 L96 44 Z" fill="rgba(255,176,64,.92)"/><circle cx="88" cy="50" r="9" fill="#fffdf2"/></g>'+
-      '<g class="smoke"><ellipse cx="72" cy="38" rx="15" ry="9" fill="rgba(210,214,220,.5)"/><ellipse cx="54" cy="28" rx="11" ry="7" fill="rgba(190,196,205,.4)"/></g>'+
-      '<rect class="shell" x="216" y="110" width="7" height="13" rx="2" fill="#d9ad45" stroke="#7a5c14" stroke-width="1.2"/>'
-,
+      '<linearGradient id="fpPisMetal" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#8b939c"/><stop offset=".35" stop-color="#3c434a"/><stop offset=".75" stop-color="#15181c"/><stop offset="1" stop-color="#333a41"/></linearGradient>'+
+      '<linearGradient id="fpPisGlove" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5c5546"/><stop offset=".5" stop-color="#38342a"/><stop offset="1" stop-color="#1e1c16"/></linearGradient>'+
+      '<linearGradient id="fpPisSleeve" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4d5340"/><stop offset="1" stop-color="#1c2016"/></linearGradient>'+
+      '<pattern id="fpPisTex" width="140" height="140" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><image href="assets/tex/metal-c.webp" width="140" height="140" preserveAspectRatio="xMidYMid slice" opacity=".42"/></pattern>'+
+      '<pattern id="fpPisLeather" width="120" height="120" patternUnits="userSpaceOnUse"><image href="assets/tex/leather-c.webp" width="120" height="120" preserveAspectRatio="xMidYMid slice" opacity=".4"/></pattern></defs>'+
+      '<path d="M112 66 L238 104 L244 132 L128 100 Z" fill="url(#fpPisMetal)"/>'+
+      '<path d="M112 66 L238 104 L244 132 L128 100 Z" fill="url(#fpPisTex)"/>'+
+      '<path d="M116 69 L236 106" stroke="rgba(240,246,250,.7)" stroke-width="2"/>'+
+      '<path d="M104 60 L124 66 L120 84 L100 78 Z" fill="#20242a"/><ellipse cx="102" cy="69" rx="3.6" ry="7" transform="rotate(-16 102 69)" fill="#050607"/>'+
+      '<path d="M132 62 L137 48 L142 64 Z" fill="#14171b"/>'+
+      '<path d="M222 92 L242 98 L240 112 L220 106 Z" fill="#15181c"/>'+
+      '<g stroke="rgba(0,0,0,.65)" stroke-width="2.6"><path d="M204 104 L198 118 M218 110 L212 124 M232 116 L226 130"/></g>'+
+      '<path d="M128 100 L244 132 L238 152 L140 126 Z" fill="#1d2126"/>'+
+      '<path d="M226 146 L268 158 L282 232 Q276 258 244 254 L222 244 L214 182 Z" fill="#191d21"/>'+
+      '<path d="M226 146 L268 158 L282 232 Q276 258 244 254 L222 244 L214 182 Z" fill="url(#fpPisLeather)"/>'+
+      '<path d="M214 160 Q236 182 222 206" fill="none" stroke="#0b0d10" stroke-width="5"/>'+
+      '<path d="M222 174 L216 190" stroke="#22262c" stroke-width="5" stroke-linecap="round"/>'+
+      '<path d="M176 260 L196 206 Q200 190 220 194 L240 200 Q254 206 248 228 L234 260 Z" fill="url(#fpPisSleeve)"/>'+
+      '<path d="M204 214 Q202 190 226 186 L254 194 Q268 200 264 222 Q260 244 236 246 L220 244 Q206 238 204 214 Z" fill="url(#fpPisGlove)"/>'+
+      '<path d="M204 214 Q202 190 226 186 L254 194 Q268 200 264 222 Q260 244 236 246 L220 244 Q206 238 204 214 Z" fill="url(#fpPisLeather)"/>'+
+      '<g fill="none" stroke-linecap="round"><path d="M210 202 L254 212" stroke="rgba(12,10,6,.65)" stroke-width="4.2"/><path d="M210 218 L256 226" stroke="rgba(12,10,6,.65)" stroke-width="4.2"/><path d="M214 234 L250 240" stroke="rgba(12,10,6,.6)" stroke-width="4.2"/></g>'+
+      '<path d="M262 260 L272 220 Q276 204 294 208 L306 214 Q318 220 312 242 L302 260 Z" fill="url(#fpPisSleeve)"/>'+
+      '<path d="M248 228 Q246 206 266 202 L290 210 Q302 216 298 236 Q294 254 274 254 L260 252 Q250 246 248 228 Z" fill="url(#fpPisGlove)"/>'+
+      '<g fill="none" stroke-linecap="round"><path d="M254 218 L292 226" stroke="rgba(12,10,6,.65)" stroke-width="4"/><path d="M254 234 L292 240" stroke="rgba(12,10,6,.6)" stroke-width="4"/></g>'+
+      '<g class="muzzle"><path d="M102 68 L64 42 L80 66 L46 62 L78 76 L54 100 L88 84 L86 116 L100 84 L120 102 L110 76 L134 72 L106 66 Z" fill="rgba(255,176,64,.92)"/><circle cx="100" cy="72" r="9" fill="#fffdf2"/></g>'+
+      '<g class="smoke"><ellipse cx="86" cy="58" rx="15" ry="9" fill="rgba(210,214,220,.5)"/><ellipse cx="66" cy="48" rx="11" ry="7" fill="rgba(190,196,205,.4)"/></g>'+
+      '<rect class="shell" x="232" y="118" width="7" height="13" rx="2" fill="#d9ad45" stroke="#7a5c14" stroke-width="1.2"/>',
     sword:'<defs>'+
       '<linearGradient id="fpBlade" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7e93a6"/><stop offset=".38" stop-color="#dfeaf2"/><stop offset=".55" stop-color="#f4fafc"/><stop offset="1" stop-color="#9db2c2"/></linearGradient>'+
       '<linearGradient id="fpBladeShade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".0"/><stop offset="1" stop-color="#33424f" stop-opacity=".45"/></linearGradient>'+
@@ -64331,7 +64326,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       rot+=rk*7.5;                    /* muzzle climb around the grip */
       sc*=1+Math.max(0,rk)*.035;      /* toward the camera */
       /* settle into the aim pose while firing: up and toward centre */
-      tx-=aimBlend*52;ty-=aimBlend*34;rot-=aimBlend*5; /* sights rise to crosshair */
+      tx-=aimBlend*74;ty-=aimBlend*52;rot-=aimBlend*4;sc*=1+aimBlend*.13; /* ADS: red-dot rises onto crosshair */
     }else if(p.recoil>0){tx+=p.recoil*17;ty+=p.recoil*11;rot+=p.recoil*4.5;
       prevRecoil=p.recoil||0;}
     if(p.blocking){ty+=16;rot+=4}
