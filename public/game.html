@@ -24240,7 +24240,7 @@ requestAnimationFrame(frame);
     background:linear-gradient(180deg,#3a2c16,#20180c);color:#ffe9a8;font-size:30px;font-weight:800;line-height:1}
   .pickArrow:active{transform:scale(.95);background:#5a431c}
   .pickMid{text-align:center;min-width:0}
-  .pickLab{font:800 11px Manrope,sans-serif;letter-spacing:.18em;color:#ffb36b}
+  .pickLab{font:800 10px Manrope,sans-serif;letter-spacing:.1em;color:#ffb36b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pickVal{font:800 19px Manrope,sans-serif;color:#fff3d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pickDots{text-align:center;color:#8a7a55;font-size:13px;letter-spacing:6px;margin:2px 0 6px}
   .pickDots b{color:#ffd76a}
@@ -26837,7 +26837,11 @@ var QUESTS={
 var propSeq=0;
 function addProp(kind,x,y,o){
   o=o||{};var p={id:o.id||(kind+'-'+(propSeq++)),kind:kind,x:x,y:y,
-    hp:o.hp||1,maxHp:o.hp||1,r:o.r||26,solid:o.solid!==false,dead:false,
+    hp:o.hp||1,maxHp:o.hp||1,r:o.r||26,
+    /* nameplate banners are signs, not walls: the castle gate plate
+       sat dead-centre in the gate mouth, solid, blocking the door */
+    solid:o.solid!==undefined?!!o.solid:(kind!=='banner'&&kind!=='cbanner'),
+    dead:false,
     rot:o.rot||0,seed:rng()*10,ambush:!!o.ambush,shake:0};
   props.push(p);return p;
 }
@@ -30840,7 +30844,7 @@ function flowerBed(cx,cy,cols,rows,gap,prefix,dark){
    aside; tall grass in the doorway is cut back. Structural and
    functional props (walls, gate posts, stalls, waypoints, banks, the
    door itself) and the player's own builds are never touched. */
-var ENTRANCE_CLUTTER={hedge:1,bench:1,barrel:1,crate:1,pot:1,fence:1,hay:1,
+var ENTRANCE_CLUTTER={hedge:1,bench:1,barrel:1,crate:1,pot:1,fence:1,hay:1,fountain:1,well:1,
   sign:1,statue:1,bones:1,toadstool:1,lantern:1,efire:1,nest:1,thorn:1,
   oreRock:1,table:1,bed:1,shelf:1,pew:1,altar:1,throne:1,dummy:1};
 function clearBuildingEntrances(){
@@ -31004,20 +31008,23 @@ function buildGrandPlaces(){
   castleWalls(CASTLE,false);
   castleWalls(ECAS,true);
   /* ---- Emberfall Castle courtyard ---- */
-  addProp('fountain',430,1046,{hp:999,r:34,id:'castle-fountain'});
-  lights.push({x:430,y:1020,r:300,c:'255,196,120',flick:1});
+  /* the gate lane stays EMPTY (owner: something blocked the castle
+     door): fountain, statue, benches and lamps flank the promenade,
+     nothing solid stands between the gate and the keep door */
+  addProp('fountain',548,1052,{hp:999,r:34,id:'castle-fountain'});
+  lights.push({x:548,y:1026,r:300,c:'255,196,120',flick:1});
   flowerBed(268,1092,6,2,42,'castle-flower-a',0);
   flowerBed(592,1092,6,2,42,'castle-flower-b',0);
   /* castle detail: statues, benches, hedges, gatehouse lanterns */
-  addProp('statue',430,960,{hp:999,r:24,id:'castle-statue'});
-  [[330,1010],[530,1010],[255,1160],[605,1160]].forEach(function(o,i){
+  addProp('statue',318,958,{hp:999,r:24,id:'castle-statue'});
+  [[330,1010],[530,1010],[150,1160],[605,1160]].forEach(function(o,i){
     addProp('bench',o[0],o[1],{hp:999,r:22,id:'castle-bench'+i})});
   [[180,985],[680,985],[180,1140],[680,1140]].forEach(function(o,i){
     addProp('hedge',o[0],o[1],{hp:999,r:26,id:'castle-hedge'+i})});
-  [[352,1196],[508,1196]].forEach(function(o,i){
+  [[338,1196],[522,1196]].forEach(function(o,i){
     addProp('pillar',o[0],o[1],{hp:999,r:30,id:'castle-gatepost'+i});
     lights.push({x:o[0],y:o[1]-70,r:240,c:'255,196,120',flick:1});});
-  [[180,1030],[680,1030],[382,1168],[478,1168]].forEach(function(o,i){
+  [[180,1030],[680,1030],[338,1152],[522,1152]].forEach(function(o,i){
     addProp('lantern',o[0],o[1],{hp:1,r:13,id:'castle-lamp'+i});
     lights.push({x:o[0],y:o[1]-30,r:220,c:'255,176,92',flick:1});});
   /* ROYAL GARDENS where the battle arena stood (owner: arena out) —
@@ -31660,8 +31667,9 @@ function autoDoorTick(mv){
   }
   /* every building: walk into the south door */
   if(!_atBlocked('house'))for(i=0;i<HOUSES.length;i++){var h=HOUSES[i];
-    if(mv.y<-.55&&Math.abs(mv.x)<.62&&Math.abs(R.px-(h.x+h.w/2))<34&&
-       R.py>h.y+h.h-8&&R.py<h.y+h.h+36){
+    if(mv.y<-.55&&Math.abs(mv.x)<.62&&
+       Math.abs(R.px-(h.x+h.w/2))<(h.castle?58:34)&&
+       R.py>h.y+h.h-8&&R.py<h.y+h.h+42){
       autoDoorHold={x:0,y:-1};
       enterInterior(interiorDefForHouse(h));return true;}
   }
@@ -39750,11 +39758,13 @@ function drawOtherNpcs(){
     cSwap:{robe:'#27436e',skin:'#c08e64',prop:'purse',ph:7.4,stall:1,sex:'f',outfit:'sundress',hair:'#1c1410',cloth:'#4a90c2',cloth2:'#b98a2e',body:1},
     clothier:{robe:'#a04a7a',skin:'#bb9878',prop:'purse',ph:8.5,stall:1,sex:'f',outfit:'blouseDress',hair:'#6e3a5a',cloth:'#a04a7a',cloth2:'#e8c8d8',body:1}
   };
-  var MODEL_BY_ID={sella:'courtLady',tam:'blacksmith',marta:'swampWitch',
-    anselm:'fireMage',fen:'elfRanger',wren:'archer',guns0:'thief',
-    guns1:'trooper',arenaMaster:'barbarian',gardener:'herbalist',
-    guardCap:'castleGuard',cSmith:'blacksmith',cPotions:'herbalist',
-    cGoods:'squire',cSwap:'courtLady',clothier:'courtLady'};
+  /* realistic tier wherever the identity fits (owner: NPCs at the
+     Night Gardener standard or better); fetched on first sight */
+  var MODEL_BY_ID={sella:'queen',tam:'welder',marta:'iceWitch',
+    anselm:'fireMage',fen:'sniper',wren:'sniper',guns0:'boxer',
+    guns1:'asteroidMiner',arenaMaster:'gladiator',gardener:'herbalist',
+    guardCap:'bombTech',cSmith:'welder',cPotions:'iceWitch',
+    cGoods:'sheriff',cSwap:'queen',clothier:'queen'};
   NPCS.forEach(function(n){
     if(n.id==='bram'||n.hostile)return;
     var st=styles[n.id]||(n.outfit?n:null);if(!st)return;
@@ -46697,7 +46707,7 @@ function openPause(openCat){
   html+='<h3>HOW TO FIGHT</h3><p><b>Left thumb</b> joystick moves · <b>Slash</b> trims grass, bursts hay, smashes barrels, crates &amp; fences · hold <b>Block</b> to guard — free, no stamina — tap it the instant a blow lands to <b>parry</b> — next slash ×2 · <b>Dash</b> through danger · <b>Potion</b> heals · <b>Talk</b> appears near <b>anyone</b> — every villager, vendor, guard and resident chats, remembers you, and obeys orders typed in chat: <i>follow me, help me fight, stay, go home, guard here, patrol, gather, heal me, give me gold, trade, open the gate, go to the castle, dance, sit, sleep, work</i>.<br>'+
     '<b>STREET LIFE:</b> Potions shops stock <b>Boner Pills</b> (your wang becomes a thrusting weapon — Attack = THRUST, +55% damage, huge knockback), <b>cocaine</b> and seven other <b>drugs</b> — Moonleaf, Dreamcap, Black Poppy, Crystal, Heartbloom, Void Salt — each with its own onset, peak, comedown, screen effect, addiction and withdrawal. Use them from <b>Bag &gt; Drugs</b>.<br><b>BARS &amp; ALCOHOL:</b> every town has a signed <b>BAR</b> building (The Drunken Pawn in south Emberfall) — walk in, or tap the counter. Bartenders pour <b>ale ~19g, wine ~45g, whiskey ~67g, moonshine ~38g</b> (say "pour me a whiskey") and keep <b>cocaine ~144g under the counter</b> (say "give me cocaine"). Drinks stack: tipsy → drunk → hammered → blind drunk, with sway, double vision and bar-room damage. Bottles ride in <b>Bag &gt; Alcohol</b>. Drunk patrons beg rounds and spill secrets; a cocaine dealer works the bar alley. You can even <b>build your own Bar</b> (Build &gt; Town). Town has <b>homeless</b> folk (give coin or food: "here is 10 gold", "take this meal"), <b>addicts</b> (give or sell them a dose, or help them get clean with a meal + 15 gold, three times) and the <b>wealthy</b> (ask for a loan, invest 100 gold, sell them party drugs, fetch pelts for pay). <b>DRUG FARMS:</b> Build &gt; Farm &gt; <b>Drug Farm Plot</b> (6 Timber, 4 Hay, 40g) — plant moonleaf, dreamcap, heartbloom, black poppy or coca, water it, harvest the doses, then talk to an addict and tap <b>Sell a dose</b> / <b>Sell all doses</b>. Their own drug pays best and each addict buys up to 6 doses a day, so work more than one town. Scarecrows add yield; crows peck unguarded plots.<br><b>THE ROSE (brothels):</b> red-light houses in south Emberfall, Lanternwick, the city districts and every ally town — walk in, chat with the <b>madam</b> and <b>workers</b> (adults, orderable like all NPCs), ask <b>prices</b>: company 30g, massage 70g, private evening 160g, fade to black, heal + buff. Some workers share the addicts bad habits; rich clients slip in discreetly; guards tolerate the licensed house but raid it now and then.<br>'+
     '<b>SHABANG &amp; FAMILY:</b> chat with an adult and tap <b>Shabang 💋</b> (male hero) or <b>Be shabammed 💋</b> (female hero) — or just type <i>shabang</i>. Townsfolk need rapport 25 (flirt, compliment, gift); Rose workers and handsome men name a price. It can cause <b>pregnancy</b> (~3 minutes, belly grows, Boner Pills + Heartbloom raise the odds). <b>Female heroes keep up to 3 offspring; male heroes choose up to 5</b> at birth as followers/fighters (the rest stay with mum, claimable later). Offspring have their own AI chat, obey orders, follow in formation, and <b>grow baby → child → teen → adult fighter</b>. Rename them in their chat.<br>'+
-    '<b>YOUR HERO:</b> character creation offers <b>Man or Woman</b> — body, hair (long, braid, ponytail…), ladylike wardrobe for her (dresses, gowns, armoured skirts, heeled boots, ribbons) and her own voice, every class open to both. Towns keep more women than men, with handsome men in the square, castle, shops and Rose to chat and flirt with.<br>'+
+    '<b>YOUR HERO — THE CHIMERA FORGE:</b> character creation steals a <b>head, torso, legs and boots</b> from anyone in the game — cyborg head, the King\'s body, the Warden\'s legs, cyborg shoes, 160,000 mixes — and every stolen part grants its donor\'s trait (+1 STR/DEX/VIT/INT), so your look is your build. Man or Woman, every class open to both; re-stitch any time from <b>Change outfit</b> on the start screen. Towns keep more women than men, with handsome men in the square, castle, shops and Rose to chat and flirt with.<br>'+
     '<b>ONLINE MMO:</b> Emberfall is one shared world — no codes, no hosting. Other players appear with blue nameplates; tap <b>World</b> for global chat (or type <b>/w message</b> in any chat). Your attacks can hit other heroes, and theirs can hit you.<br>'+
     'PC: WASD move · mouse aim, click slash · Shift / right-click block · Space dash · Q potion · E talk · C stats · <b>X / Ctrl crouch &amp; hide</b> in hay or long grass (you fade; stealth strike crits). Lantern roads between friendly territories are faster to walk — road trials and ambushes wait along them. Every friendly territory has a <b>bank vault</b> for gold, items and weapons, shared everywhere.</p>';
   html+='</details><details class="acc" data-cat="display"><summary>Display</summary>';
@@ -46866,6 +46876,52 @@ function wireOutfitControls(st,render){
       b.onclick=function(){st[pair[1]]=b.getAttribute('data-v')||null;render()}});});
 }
 
+
+/* Chimera Forge controls: four donor pickers, one per stolen part.
+   Shared by hero creation and hero selection (outfit editor). */
+function chimeraControlsHtml(st){
+  var parts=chimeraParts(st);
+  var html='<div class="ccLab">CHIMERA FORGE — STEAL A PART FROM ANYONE</div>';
+  PART_SLOTS.forEach(function(sl){
+    var d=partDonor(parts[sl[0]]);
+    html+='<div class="pickRow"><button type="button" class="pickArrow" '+
+      'data-part="'+sl[0]+'" data-dir="-1" aria-label="Previous '+sl[1]+
+      ' donor">&#9664;</button><div class="pickMid"><div class="pickLab">'+
+      sl[1]+' · +1 '+d.stat+' '+d.trait+'</div><div class="pickVal">'+
+      d.name+'</div></div><button type="button" class="pickArrow" '+
+      'data-part="'+sl[0]+'" data-dir="1" aria-label="Next '+sl[1]+
+      ' donor">&#9654;</button></div>';
+  });
+  var stats=chimeraStats(parts);
+  html+='<div class="formTag">Your mix: '+
+    Object.keys(stats).filter(function(k){return stats[k]})
+      .map(function(k){return '+'+stats[k]+' '+k}).join(' · ')+
+    '<small>Every stolen part grants its donor trait. A full set stacks one stat.</small></div>';
+  html+='<div class="sexRow"><button type="button" class="sexBtn" id="chimeraRandom">🎲 Random chimera</button>'+
+    '<button type="button" class="sexBtn" id="chimeraFullSet">Full set (head donor)</button></div>';
+  return html;
+}
+function wireChimeraControls(st,render){
+  var sheet=$('rpgStartSheet');if(!sheet)return;
+  if(!st.parts)st.parts=chimeraParts(st);
+  sheet.querySelectorAll('[data-part]').forEach(function(btn){
+    btn.onclick=function(){
+      var slot=btn.getAttribute('data-part'),dir=+btn.getAttribute('data-dir');
+      var i=PART_DONOR_IDS.indexOf(st.parts[slot]);
+      st.parts[slot]=PART_DONOR_IDS[(i+dir+PART_DONOR_IDS.length)%PART_DONOR_IDS.length];
+      audioInit();sfx.pickup('magic');render()}});
+  var rnd=sheet.querySelector('#chimeraRandom');
+  if(rnd)rnd.onclick=function(){
+    PART_SLOTS.forEach(function(sl){
+      st.parts[sl[0]]=PART_DONOR_IDS[(Math.random()*PART_DONOR_IDS.length)|0]});
+    audioInit();sfx.pickup('magic');render()};
+  var full=sheet.querySelector('#chimeraFullSet');
+  if(full)full.onclick=function(){
+    var d=st.parts.head;
+    PART_SLOTS.forEach(function(sl){st.parts[sl[0]]=d});
+    audioInit();sfx.pickup('magic');render()};
+}
+
 /* LOOK DEPTH (owner): build, face shape, eye colour, facial hair or
    makeup, face marking and a hair-streak colour — shared by hero
    creation and hero selection, saved in look.*, drawn everywhere. */
@@ -46973,21 +47029,29 @@ function openOutfitEditor(save){
     build:look.build||'classic',faceShape:look.faceShape||'classic',
     eye:look.eye||'#3a2413',facial:look.facial||'stubble',
     makeup:look.makeup||'natural',marking:look.marking||'none',hair2:look.hair2||null,
+    parts:chimeraParts(look), /* old heroes adopt the Forge on first stitch */
     style:look.style||'ponyhi'};
   function render(){
-    var html='<h2>Outfit</h2><div class="sub">'+
+    var html='<h2>Chimera Forge</h2><div class="sub">'+
       String(save.name||'YOUR HERO').toUpperCase()+' · '+
       ((CLASSES[save.cls]||{}).name||'Hero').toUpperCase()+' · LEVEL '+save.level+'</div>';
     html+='<div class="spinWrap"><canvas id="ocPrev" width="520" height="600" aria-label="Your hero in 3D — drag to turn"></canvas><div class="spinHint">DRAG TO TURN YOUR HERO</div></div>';
-    html+=presetControlsHtml();
-    html+=lookControlsHtml(OC);
-    html+=outfitControlsHtml(OC,save.wardrobe||[]);
-    html+='<button class="rpgBig" id="ocApply" type="button">Wear this outfit</button>';
+    html+='<div class="sexRow">'+[['m','&#9794; Man'],['f','&#9792; Woman']].map(function(sx){
+      return '<button type="button" class="sexBtn'+(sx[0]===OC.sex?' on':'')+
+        '" data-ocsex="'+sx[0]+'">'+sx[1]+'</button>'}).join('')+'</div>';
+    html+=chimeraControlsHtml(OC);
+    html+='<p style="text-align:center;font-size:14px;margin:8px 10px;color:#cbbd8f">'+
+      'Your body is the mix. Armour defence still comes from your '+
+      '<b>Gear</b> in game.</p>';
+    html+='<button class="rpgBig" id="ocApply" type="button">Stitch it on</button>';
     html+='<button class="rpgGhost" id="ocBack" type="button">Back</button>';
     $('rpgStartSheet').innerHTML=html;
     $('rpgStartWrap').classList.add('open');
     spinAvatar($('ocPrev'),OC,look.skin||'#8a5a38',look.hair||'#4a2c17',OC.style||look.style||'tail');
-    wireOutfitControls(OC,render);wireLookControls(OC,render);wirePresetControls(OC,render);
+    wireChimeraControls(OC,render);
+    $('rpgStartSheet').querySelectorAll('[data-ocsex]').forEach(function(btn){
+      btn.onclick=function(){OC.sex=btn.getAttribute('data-ocsex');
+        audioInit();sfx.pickup('magic');render()}});
     $('ocBack').onclick=function(){openStart()};
     $('ocApply').onclick=function(){
       save.gear={helm:OC.gear.helm,chest:OC.gear.chest,legs:OC.gear.legs,boots:OC.gear.boots};
@@ -46995,11 +47059,18 @@ function openOutfitEditor(save){
       GEAR_SLOTS.forEach(function(sl){
         if(OC.gear[sl[0]]&&save.wardrobe.indexOf(OC.gear[sl[0]])<0)save.wardrobe.push(OC.gear[sl[0]])});
       if(!save.look)save.look={skin:'#8a5a38',hair:'#4a2c17',style:'tail',sex:OC.sex};
-      save.look.outfit=OC.outfit;save.look.accent=OC.accent;save.look.cape=OC.cape;
-      save.look.build=OC.build;save.look.faceShape=OC.faceShape;save.look.eye=OC.eye;
-      save.look.facial=OC.facial;save.look.makeup=OC.makeup;save.look.marking=OC.marking;
-      save.look.hair2=OC.hair2;if(OC.style)save.look.style=OC.style;
-      save.look.form=OC.form||'human';
+      save.sex=OC.sex;save.look.sex=OC.sex;
+      save.look.form='human';
+      /* re-stealing parts re-stitches the build: swap the old donor
+         traits out, the new ones in — never double-counted */
+      if(OC.parts&&save.stats){
+        var oldStats=save.look.partStats||{STR:0,DEX:0,VIT:0,INT:0};
+        var newStats=chimeraStats(chimeraParts(OC));
+        Object.keys(newStats).forEach(function(k){
+          save.stats[k]=Math.max(1,(save.stats[k]||0)-oldStats[k]+newStats[k])});
+        save.look.parts=chimeraParts(OC);
+        save.look.partStats=newStats;
+      }
       try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}
       audioInit();sfx.pickup('magic');
       openStart();
@@ -47096,6 +47167,24 @@ var M3_MODELS={
   vampire:{file:'vampire',proc:1},blacksmith:{file:'blacksmith',proc:1},
   archer:{file:'archer',proc:1},swampWitch:{file:'swamp-witch',proc:1},
   troll:{file:'troll',proc:1},samurai:{file:'samurai',proc:1},
+  /* REALISTIC tier (owner: hero needs a way better 3D base, AAA
+     target, best free-licensed): the same library's realistic line —
+     ~110k-triangle PBR characters with 2K colour/normal/roughness
+     maps on a 65-bone Mixamo rig, optimised for phone delivery
+     (meshopt + texture resize + simplify to ~55k tris, still 5-20x
+     the stylized cast). Same free commercial licence, no credit
+     required; see assets/models/LICENSES.txt. */
+  gladiator:{file:'gladiator',proc:1,real:1},
+  queen:{file:'queen',proc:1,real:1},
+  iceWitch:{file:'ice-witch',proc:1,real:1},
+  werewolf:{file:'werewolf',proc:1,real:1},
+  sniper:{file:'sniper',proc:1,real:1},
+  sheriff:{file:'sheriff',proc:1,real:1},
+  asteroidMiner:{file:'asteroid-miner',proc:1,real:1},
+  boxer:{file:'boxer',proc:1,real:1},
+  welder:{file:'welder',proc:1,real:1},
+  cryoSleeper:{file:'cryo-sleeper',proc:1,real:1},
+  bombTech:{file:'bomb-tech',proc:1,real:1},
   /* creatures (Quaternius CC0, baked animation clips) */
   wolf:{file:'wolf',idle:'Idle',walk:'Walk',attack:'Attack',quad:1},
   bull:{file:'bull',idle:'Idle_2',walk:'Walk',attack:'Attack_Headbutt',quad:1},
@@ -47112,10 +47201,10 @@ var M3_BOSS={
   mire:{m:'crab',tint:'#9fd97a',h:1.9},
   cinder:{m:'golem',tint:'#ffb37a',h:2.5},
   drowned:{m:'ghost',tint:'#8fe8dc',h:2.5},
-  alpha:{m:'wolf',tint:'#b8bdd0',h:2.1},
+  alpha:{m:'werewolf',tint:null,h:2.3},
   thorn:{m:'spider',tint:'#d8a8ff',h:2.2},
   hollowking:{m:'oldKing',tint:'#9a8ac8',h:2.7},
-  reedqueen:{m:'swampWitch',tint:'#a8e8a0',h:2.5},
+  reedqueen:{m:'iceWitch',tint:'#d8f0e0',h:2.5},
   stormshep:{m:'troll',tint:'#a8c8ff',h:2.7},
   briarsaint:{m:'fireMage',tint:'#b8e8a8',h:2.5},
   glasswyrm:{m:'dragon',tint:'#a8ecff',h:2.6},
@@ -47155,7 +47244,7 @@ function m3Ensure(){
       preserveDrawingBuffer:true,powerPreference:'high-performance'});
     r.outputColorSpace=THREE.SRGBColorSpace;
     r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.12;
-    r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;
+    r.shadowMap.enabled=true;r.localClippingEnabled=true;r.shadowMap.type=THREE.PCFShadowMap;
     _m3.renderer=r;
     _m3.scene=new THREE.Scene();
     try{ /* environment reflections: armour reads as metal, not grey */
@@ -47231,25 +47320,7 @@ function m3Instance(key,tint,targetH){
   var mats=[];
   inner.traverse(function(o){
     if(M3_HIDE[o.name])o.visible=false;
-    if(o.isMesh){o.castShadow=true;o.frustumCulled=false;
-      if(o.material){o.material=o.material.clone();
-        o.material.flatShading=false; /* smooth shading, never faceted */
-        if(o.material.map){ /* the model's real texture, kept crisp:
-           sRGB colour + anisotropic filtering at glancing angles */
-          if(THREE.SRGBColorSpace)o.material.map.colorSpace=THREE.SRGBColorSpace;
-          try{o.material.map.anisotropy=Math.min(8,
-            _m3.renderer.capabilities.getMaxAnisotropy())}catch(e){}}
-        if(o.material.envMapIntensity!==undefined)
-          o.material.envMapIntensity=.55;
-        if(tint&&o.material.color)o.material.color.multiply(new THREE.Color(tint));
-        if(o.material.roughness!==undefined)
-          o.material.roughness=Math.min(.88,Math.max(.34,o.material.roughness));
-        if(!proc){ /* creature packs ship near-black + metallic: lift them */
-          if(o.material.metalness!==undefined)o.material.metalness=0;
-          if(o.material.color){var c=o.material.color;
-            c.setRGB(Math.min(1,c.r*2.6),Math.min(1,c.g*2.6),
-              Math.min(1,c.b*2.6))}}
-        mats.push(o.material)}}
+    if(o.isMesh)m3PrepMesh(o,tint,proc,mats,!!M3_MODELS[key].real);
   });
   var group=new THREE.Group();group.add(inner);
   _m3.scene.add(group);
@@ -47306,9 +47377,12 @@ function m3Play(inst,slot){
    breathes, walk swings arms/legs, attack raises and chops the
    weapon arm. Bone rotations are applied over the rest pose. */
 function m3SetBone(inst,name,x,y,z){
-  var b=inst.bones[name];if(!b)return;
-  var q=new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z));
-  b.quaternion.copy(inst.rest[name]).multiply(q);
+  var subs=inst.subs||[inst];
+  for(var si=0;si<subs.length;si++){var sub=subs[si];
+    var b=sub.bones[name];if(!b)continue;
+    var q=new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z));
+    b.quaternion.copy(sub.rest[name]).multiply(q);
+  }
 }
 function m3Pose(inst,dt){
   inst.poseT=(inst.poseT||0)+dt;
@@ -47342,8 +47416,9 @@ function m3Pose(inst,dt){
   m3SetBone(inst,'RightUpLeg',rlX,0,0);
   m3SetBone(inst,'LeftLeg',lkX,0,0);
   m3SetBone(inst,'RightLeg',rkX,0,0);
-  if(inst.bones.Hips&&inst.hipsRest)
-    inst.bones.Hips.position.y=inst.hipsRest.y+hipsY;
+  (inst.subs||[inst]).forEach(function(sub){
+    if(sub.bones.Hips&&sub.hipsRest)
+      sub.bones.Hips.position.y=sub.hipsRest.y+hipsY;});
 }
 function m3Animate(inst,dt){
   if(inst.proc)m3Pose(inst,dt);else inst.mixer.update(dt);
@@ -47359,6 +47434,243 @@ function m3Render(w,h,camY,lookY,dist){
   r.render(_m3.scene,_m3.cam);
   return r.domElement;
 }
+
+/* ===== THE CHIMERA FORGE (owner: "stealing the cyborg head, then the
+   user can use the king's body... or the warden's head and king's body
+   but cyborg shoes — completely change character selection to
+   something we haven't tried yet. Steal the best idea referencing
+   others online") =====
+   Stolen from the best: SoulCalibur's Create-a-Soul part tabs,
+   Franken-Lab's "the combination IS the build — every part grants a
+   named trait", and Exquisite Corpse's "your character is your
+   inventory". Emberfall's version: every character in the game is a
+   donor. Steal a HEAD, a TORSO, LEGS and BOOTS from any of the 20
+   real 3D characters — cyborg head, king's robe, warden's hose,
+   cyborg boots — and the hero is literally composited from those
+   model files' own meshes (they share one rig, so the parts stitch
+   and animate together). Each stolen part also grants +1 to its
+   donor's stat, so the mix is a build, not just a look: a full set
+   stacks one stat, a chimera spreads them. 20^4 = 160,000 heroes. */
+var PART_DONORS={
+  /* realistic tier first: the hero's base quality */
+  asteroidMiner:{name:'★ Asteroid Miner',stat:'VIT',trait:'Pressure-Sealed'},
+  gladiator:{name:'★ Gladiator',stat:'STR',trait:'Arena Muscle'},
+  queen:{name:'★ The Queen',stat:'INT',trait:'Regal Command'},
+  iceWitch:{name:'★ Ice Witch',stat:'INT',trait:'Frost Hexes'},
+  werewolf:{name:'★ Werewolf',stat:'STR',trait:'Moon Muscle'},
+  sniper:{name:'★ Sniper',stat:'DEX',trait:'Deadeye'},
+  sheriff:{name:'★ Sheriff',stat:'DEX',trait:'The Law'},
+  boxer:{name:'★ Boxer',stat:'STR',trait:'Heavy Hands'},
+  welder:{name:'★ Welder',stat:'STR',trait:'Forge Grip'},
+  cryoSleeper:{name:'★ Cryo Sleeper',stat:'VIT',trait:'Cold Blood'},
+  bombTech:{name:'★ Bomb Tech',stat:'VIT',trait:'Steady Nerves'},
+  trooper:{name:'Neon Cyborg',stat:'DEX',trait:'Chrome Reflexes'},
+  oldKing:{name:'The Old King',stat:'STR',trait:'Royal Might'},
+  castleGuard:{name:'Castle Warden',stat:'VIT',trait:'Warden Stamina'},
+  royalKnight:{name:'Royal Knight',stat:'STR',trait:'Knightly Arms'},
+  paladin:{name:'Paladin',stat:'VIT',trait:'Oathbound Heart'},
+  troll:{name:'Night Gardener',stat:'STR',trait:'Pruning Strength'},
+  courtLady:{name:'Court Lady',stat:'INT',trait:'Courtly Cunning'},
+  miller:{name:'Miller Bram',stat:'VIT',trait:'Millstone Back'},
+  herbalist:{name:'Herbalist',stat:'INT',trait:'Herb Lore'},
+  elfRanger:{name:'Forest Elf',stat:'DEX',trait:'Thornwild Grace'},
+  fireMage:{name:'Fire Mage',stat:'INT',trait:'Borrowed Fire'},
+  swampWitch:{name:'Swamp Witch',stat:'INT',trait:'Reed Hexes'},
+  vampire:{name:'Vampire Count',stat:'DEX',trait:'Night Speed'},
+  skeleton:{name:'Hollow Skeleton',stat:'DEX',trait:'Deathless Joints'},
+  barbarian:{name:'Barbarian',stat:'STR',trait:'Wild Muscle'},
+  blacksmith:{name:'Blacksmith',stat:'STR',trait:'Forge Arms'},
+  archer:{name:'Archer',stat:'DEX',trait:'Eagle Eye'},
+  thief:{name:'Thief',stat:'DEX',trait:'Light Fingers'},
+  samurai:{name:'Street Samurai',stat:'DEX',trait:'Iaido Calm'},
+  squire:{name:'Emberfall Squire',stat:'VIT',trait:'Road Legs'}
+};
+var PART_DONOR_IDS=Object.keys(PART_DONORS);
+var PART_SLOTS=[['head','HEAD'],['torso','TORSO'],['legs','LEGS'],['boots','BOOTS']];
+function partDonor(id){return PART_DONORS[id]||PART_DONORS.squire}
+function chimeraParts(st){
+  var p=(st&&st.parts)||{};
+  return {head:PART_DONORS[p.head]?p.head:'bombTech',
+    torso:PART_DONORS[p.torso]?p.torso:'gladiator',
+    legs:PART_DONORS[p.legs]?p.legs:'sheriff',
+    boots:PART_DONORS[p.boots]?p.boots:'asteroidMiner'};
+}
+function chimeraKey(parts,sex){
+  return 'chimera:'+parts.head+'|'+parts.torso+'|'+parts.legs+'|'+
+    parts.boots+'|'+(sex==='f'?'f':'m');}
+function chimeraStats(parts){
+  var out={STR:0,DEX:0,VIT:0,INT:0};
+  PART_SLOTS.forEach(function(sl){out[partDonor(parts[sl[0]]).stat]++});
+  return out;
+}
+function chimeraSummary(parts){
+  var st=chimeraStats(parts);
+  return PART_SLOTS.map(function(sl){
+    var d=partDonor(parts[sl[0]]);
+    return sl[1]+' · '+d.name+' (+1 '+d.stat+' '+d.trait+')';
+  }).join('  ·  ')+'  —  '+
+    Object.keys(st).filter(function(k){return st[k]})
+      .map(function(k){return '+'+st[k]+' '+k}).join(' ');
+}
+/* which slot a donor mesh belongs to, by its part name in the file.
+   three.js strips '.' and ':' from node names on load
+   ('old-king.crown' arrives as 'old-kingcrown'), so match on the
+   cleaned suffix, longest tail first. */
+var _PART_TAILS=[
+  /* head */
+  ['headband','head'],['hairtie','head'],['helmet','head'],['crown','head'],
+  ['brows','head'],['teeth','head'],['mouth','head'],['beard','head'],
+  ['visor','head'],['bandana','head'],['collar','head'],['ribbon','head'],
+  ['tusks','head'],['coif','head'],['hood','head'],['mask','head'],
+  ['face','head'],['hair','head'],['head','head'],['helm','head'],
+  ['eyes','head'],['iris','head'],['pupils','head'],['corneas','head'],
+  ['lips','head'],['nostrils','head'],['creases','head'],['scar','head'],
+  ['hat','head'],['cap','head'],['neck','head'],
+  /* legs */
+  ['stockings','legs'],['trousers','legs'],['leggings','legs'],
+  ['overalls','legs'],['greaves','legs'],['loincloth','legs'],
+  ['bottoms','legs'],['shorts','legs'],['skirts','legs'],['skirt','legs'],
+  ['jeans','legs'],['pants','legs'],['legs','legs'],['kilt','legs'],
+  ['hose','legs'],
+  /* boots */
+  ['sabatons','boots'],['boots','boots'],['shoes','boots'],['boot','boots'],
+  /* never worn: held props */
+  ['prop','hide'],['outline','hide'],['wand','hide'],['drill','hide'],
+  ['net','hide'],['quiver','hide']
+].sort(function(a,b){return b[0].length-a[0].length});
+function m3PartTail(meshName){
+  var clean=String(meshName||'').toLowerCase().replace(/[^a-z]/g,'');
+  for(var i=0;i<_PART_TAILS.length;i++)
+    if(clean.slice(-_PART_TAILS[i][0].length)===_PART_TAILS[i][0])
+      return _PART_TAILS[i];
+  return [clean,'torso'];
+}
+function m3PartSlot(meshName){return m3PartTail(meshName)[1]}
+/* torso donors whose body mesh carries no head skin (head is its own
+   mesh): a skin layer under the stolen head keeps the face real */
+var _PART_NO_HEAD_SKIN={courtLady:1,miller:1,fireMage:1,troll:1,trooper:1};
+function m3PrepMesh(o,tint,proc,mats,real){
+  o.castShadow=true;o.frustumCulled=false;
+  if(!o.material)return;
+  o.material=o.material.clone();
+  o.material.flatShading=false;
+  if(o.material.map){
+    if(THREE.SRGBColorSpace)o.material.map.colorSpace=THREE.SRGBColorSpace;
+    try{o.material.map.anisotropy=Math.min(real?16:8,
+      _m3.renderer.capabilities.getMaxAnisotropy())}catch(e){}}
+  if(o.material.envMapIntensity!==undefined)
+    o.material.envMapIntensity=real?.85:.55;
+  if(tint&&o.material.color)o.material.color.multiply(new THREE.Color(tint));
+  if(o.material.roughness!==undefined&&!real)
+    o.material.roughness=Math.min(.88,Math.max(.34,o.material.roughness));
+  if(!proc){
+    if(o.material.metalness!==undefined)o.material.metalness=0;
+    if(o.material.color){var c=o.material.color;
+      c.setRGB(Math.min(1,c.r*2.6),Math.min(1,c.g*2.6),
+        Math.min(1,c.b*2.6))}}
+  mats.push(o.material);
+}
+/* Build the composite hero: one clone per donor, each showing only
+   its stolen slot, all posed as one body. Cached by part signature. */
+function m3Composite(parts,sex,targetH){
+  var id=chimeraKey(parts,sex)+'|'+targetH;
+  if(_m3.cur&&_m3.curKey===id)return _m3.cur;
+  var donors=PART_SLOTS.map(function(sl){return parts[sl[0]]});
+  if(_PART_NO_HEAD_SKIN[parts.torso])
+    donors.push(sex==='f'?'herbalist':'squire'); /* skin layer */
+  for(var di=0;di<donors.length;di++)
+    if(!_m3.cache[donors[di]])return null; /* still streaming */
+  if(_m3.instances[id]){
+    if(_m3.cur)_m3.cur.group.visible=false;
+    _m3.cur=_m3.instances[id];_m3.curKey=id;_m3.cur.group.visible=true;
+    return _m3.cur}
+  if(_m3.cur)_m3.cur.group.visible=false;
+  var group=new THREE.Group(),subs=[],mats=[];
+  PART_SLOTS.forEach(function(sl,si){
+    var key=parts[sl[0]],gltf=_m3.cache[key];
+    var inner=THREE.SkeletonUtils?THREE.SkeletonUtils.clone(gltf.scene)
+      :gltf.scene.clone(true);
+    /* fit by the donor's true body height (props hidden first) */
+    inner.traverse(function(o){
+      if(o.isMesh&&m3PartSlot(o.name)==='hide')o.visible=false;});
+    inner.updateMatrixWorld(true);
+    var box=new THREE.Box3().setFromObject(inner,true);
+    var size=new THREE.Vector3();box.getSize(size);
+    var fit=Math.min(targetH/Math.max(.001,size.y),
+      (targetH*1.55)/Math.max(.001,size.x,size.z));
+    inner.traverse(function(o){
+      if(!o.isMesh)return;
+      o.visible=(m3PartSlot(o.name)===sl[0]);
+      if(o.visible){m3PrepMesh(o,null,true,mats,!!M3_MODELS[key].real);
+        var clean=String(o.name||'').toLowerCase().replace(/[^a-z]/g,'');
+        if(clean.slice(-4)==='body'&&o.material&&THREE.Plane){
+          var band={head:[.78,1.2],torso:[.38,.88],legs:[.06,.54],
+            boots:[-.05,.18]}[sl[0]];
+          o.material.clippingPlanes=[
+            new THREE.Plane(new THREE.Vector3(0,1,0),-band[0]*targetH),
+            new THREE.Plane(new THREE.Vector3(0,-1,0),band[1]*targetH)];
+          o.material.clipShadows=true}}
+    });
+    inner.scale.setScalar(fit);
+    inner.position.set(-(box.min.x+box.max.x)/2*fit,-box.min.y*fit,
+      -(box.min.z+box.max.z)/2*fit);
+    group.add(inner);
+    var bones={},rest={},hipsRest=null;
+    inner.traverse(function(o){
+      var nm=String(o.name||'').replace(/^mixamorig:?/,'');
+      if(nm&&!bones[nm]){bones[nm]=o;rest[nm]=o.quaternion.clone();
+        if(nm==='Hips')hipsRest=o.position.clone()}});
+    subs.push({bones:bones,rest:rest,hipsRest:hipsRest});
+  });
+  if(_PART_NO_HEAD_SKIN[parts.torso]){
+    var skinKey=sex==='f'?'herbalist':'squire';
+    var skinInner=THREE.SkeletonUtils
+      ?THREE.SkeletonUtils.clone(_m3.cache[skinKey].scene)
+      :_m3.cache[skinKey].scene.clone(true);
+    skinInner.traverse(function(o){
+      if(o.isMesh&&m3PartSlot(o.name)==='hide')o.visible=false;});
+    skinInner.updateMatrixWorld(true);
+    var sbox=new THREE.Box3().setFromObject(skinInner,true);
+    var ssize=new THREE.Vector3();sbox.getSize(ssize);
+    var sfit=targetH/Math.max(.001,ssize.y);
+    skinInner.traverse(function(o){
+      if(!o.isMesh)return;
+      var clean=String(o.name||'').toLowerCase().replace(/[^a-z]/g,'');
+      o.visible=(clean.slice(-4)==='body'); /* head + arms skin only */
+      if(o.visible){m3PrepMesh(o,null,true,mats);
+        if(o.material&&THREE.Plane){
+          o.material.clippingPlanes=[
+            new THREE.Plane(new THREE.Vector3(0,1,0),-.38*targetH)];
+          o.material.clipShadows=true}}
+    });
+    skinInner.scale.setScalar(sfit);
+    skinInner.position.set(-(sbox.min.x+sbox.max.x)/2*sfit,
+      -sbox.min.y*sfit,-(sbox.min.z+sbox.max.z)/2*sfit);
+    group.add(skinInner);
+    var sb={},sr={},sh=null;
+    skinInner.traverse(function(o){
+      var nm=String(o.name||'').replace(/^mixamorig:?/,'');
+      if(nm&&!sb[nm]){sb[nm]=o;sr[nm]=o.quaternion.clone();
+        if(nm==='Hips')sh=o.position.clone()}});
+    subs.push({bones:sb,rest:sr,hipsRest:sh});
+  }
+  _m3.scene.add(group);
+  var inst={group:group,inner:group,mixer:null,actions:{},mats:mats,
+    slot:'idle',h:targetH,proc:true,subs:subs,poseT:Math.random()*4,
+    bones:subs[0].bones,rest:subs[0].rest,hipsRest:subs[0].hipsRest};
+  m3Pose(inst,0);
+  _m3.cur=inst;_m3.curKey=id;_m3.instances[id]=inst;
+  return inst;
+}
+function m3FetchChimera(parts,sex,cb){
+  var need=PART_SLOTS.map(function(sl){return parts[sl[0]]});
+  if(_PART_NO_HEAD_SKIN[parts.torso])
+    need.push(sex==='f'?'herbalist':'squire');
+  var left=need.length,done=false;
+  need.forEach(function(k){
+    m3Fetch(k,function(){if(--left<=0&&!done){done=true;cb()}})});
+}
+
 /* which model a creation state wears */
 function m3HeroModel(st){
   var form=heroForm(st.form||'human');
@@ -47399,10 +47711,11 @@ function spinAvatar(cv,st,skin,hair,style){
   if(!cv)return;
   var gen=++_m3.heroGen;
   var key=m3HeroModel(st),tint=m3HeroTint(st);
+  var parts=st.parts?chimeraParts(st):null; /* Chimera Forge preview */
   var g2=cv.getContext('2d');
   function fallback(){if(gen===_m3.heroGen&&cv.isConnected)
     spinAvatarCode(cv,st,skin,hair,style)}
-  if(_m3.failed[key]||_m3.failed.__gl){fallback();return}
+  if(_m3.failed.__gl||(!parts&&_m3.failed[key])){fallback();return}
   /* loading card while the model streams in — never a blank sheet */
   g2.clearRect(0,0,cv.width,cv.height);
   g2.fillStyle='rgba(10,8,6,.35)';
@@ -47414,15 +47727,20 @@ function spinAvatar(cv,st,skin,hair,style){
   cv.onpointermove=function(e){if(!dragging)return;
     rotY+=(e.clientX-lastX)*.012;lastX=e.clientX;idleT=0};
   cv.onpointerup=cv.onpointercancel=function(){dragging=false};
-  m3Fetch(key,function(gltf){
+  var fetchIt=parts
+    ?function(cb){m3FetchChimera(parts,st.sex,cb)}
+    :function(cb){m3Fetch(key,cb)};
+  fetchIt(function(gltf){
     if(gen!==_m3.heroGen||!cv.isConnected)return;
-    if(!gltf||!m3Ensure()){fallback();return}
-    var inst=m3Instance(key,tint,2.05);
+    if((!parts&&!gltf)||!m3Ensure()){fallback();return}
+    var inst=parts?m3Composite(parts,st.sex,2.05)
+      :m3Instance(key,tint,2.05);
     if(!inst){fallback();return}
     _m3.pedestal.visible=true;_m3.shadowCatcher.visible=true;
     m3Play(inst,'idle');
     function frame(now){
       if(gen!==_m3.heroGen||!cv.isConnected)return;
+      if(now-lastT<30){_spinRaf=requestAnimationFrame(frame);return}
       var dt=Math.min(.05,(now-lastT)/1000);lastT=now;idleT+=dt;
       if(!dragging&&idleT>1.6)rotY+=dt*.45; /* slow turntable */
       inst.group.rotation.y=rotY;
@@ -47486,26 +47804,59 @@ function drawBossModel(e){
    per character after the bake, a small bake budget per frame so a
    new town never hitches, an LRU cap on sprite memory, and the old
    2D art as the instant fallback while a model streams in. */
-var _m3spr={map:{},order:[],clock:0,budget:0,lastT:-1,preloaded:false};
+var _m3spr={map:{},order:[],clock:0,budget:0,lastT:-1,preloaded:false,byModel:{}};
 function m3PreloadWorld(){
   if(_m3spr.preloaded)return;_m3spr.preloaded=true;
-  ['squire','herbalist','courtLady','miller','blacksmith','castleGuard',
-   'wolf','skeleton'].forEach(function(k){m3Fetch(k,function(){})});
+  /* hero's stolen donors first, then every character in the game,
+     one at a time so a phone never janks on a download burst —
+     nobody stays flat 2D while their model is still streaming */
+  var queue=[];
+  try{
+    var hp=(typeof R!=='undefined'&&R&&R.look&&R.look.parts)
+      ?chimeraParts(R.look):null;
+    if(hp)PART_SLOTS.forEach(function(sl){
+      if(queue.indexOf(hp[sl[0]])<0)queue.push(hp[sl[0]])});
+  }catch(e){}
+  Object.keys(M3_MODELS).forEach(function(k){
+    if(M3_MODELS[k].real&&queue.indexOf(k)<0)return;
+    if(queue.indexOf(k)<0)queue.push(k)});
+  (function next(){
+    var k=queue.shift();if(!k)return;
+    m3Fetch(k,function(){setTimeout(next,60)});
+  })();
 }
-function m3Sprite(model,tint,h,slot,frame,dir,big){
-  if(!M3_MODELS[model])return null;
-  var key=model+'|'+(tint||'')+'|'+h+'|'+slot+'|'+frame+'|'+dir+'|'+(big?1:0);
+function m3Sprite(model,tint,h,slot,frame,dir,big,priority){
+  var isChimera=!!(model&&model.chimera);
+  var modelKey=isChimera?chimeraKey(model.chimera,model.sex):model;
+  if(!isChimera&&!M3_MODELS[model])return null;
+  var key=modelKey+'|'+(tint||'')+'|'+h+'|'+slot+'|'+frame+'|'+dir+'|'+(big?1:0);
   var hit=_m3spr.map[key];
   if(hit){hit._t=++_m3spr.clock;return hit.cv}
-  if(typeof _spinRaf!=='undefined'&&_spinRaf)return null; /* creation owns the renderer */
-  if(_m3.failed[model]||_m3.failed.__gl||_m3.failed.__three)return null;
-  if(!_m3.cache[model]){m3Fetch(model,function(){});return null}
+  /* a baked cousin (other frame/facing of the same character) beats
+     dropping to flat 2D circles while the exact frame bakes */
+  var cousin=_m3spr.byModel[modelKey+'|'+(tint||'')+'|'+h];
+  var cousinCv=cousin&&_m3spr.map[cousin]?_m3spr.map[cousin].cv:null;
+  if(typeof _spinRaf!=='undefined'&&_spinRaf)return cousinCv;
+  if(_m3.failed.__gl||_m3.failed.__three)return null;
+  if(isChimera){
+    var need=PART_SLOTS.map(function(sl){return model.chimera[sl[0]]});
+    if(_PART_NO_HEAD_SKIN[model.chimera.torso])
+      need.push(model.sex==='f'?'herbalist':'squire');
+    var missing=need.filter(function(k){return !_m3.cache[k]});
+    if(missing.length){missing.forEach(function(k){m3Fetch(k,function(){})});
+      return cousinCv}
+  }else{
+    if(_m3.failed[model])return null;
+    if(!_m3.cache[model]){m3Fetch(model,function(){});return cousinCv}
+  }
   if(time!==_m3spr.lastT){_m3spr.lastT=time;
-    _m3spr.budget=(typeof IS_PHONE!=='undefined'&&IS_PHONE)?3:5}
-  if(_m3spr.budget<=0)return null;
+    _m3spr.budget=(typeof IS_PHONE!=='undefined'&&IS_PHONE)?6:10}
+  if(_m3spr.budget<=0&&!priority)return cousinCv; /* hero never waits */
   _m3spr.budget--;
-  if(!m3Ensure())return null;
-  var inst=m3Instance(model,tint,h);if(!inst)return null;
+  if(!m3Ensure())return cousinCv;
+  var inst=isChimera?m3Composite(model.chimera,model.sex,h)
+    :m3Instance(model,tint,h);
+  if(!inst)return cousinCv;
   _m3.pedestal.visible=false;_m3.shadowCatcher.visible=true;
   inst.mats.forEach(function(m){if(m.emissive)m.emissive.setHex(0x000000)});
   if(inst.proc){
@@ -47524,14 +47875,15 @@ function m3Sprite(model,tint,h,slot,frame,dir,big){
     inst.mixer.update(0);
   }
   inst.group.rotation.y=dir*Math.PI/4;
-  var W=big?224:160,H=big?256:184;
+  var W=big?320:192,H=big?366:220; /* hero gets the crispest bake */
   var el=m3Render(W,H,h*.80,h*.45,h*2.02);
   if(!el)return null;
   var cv=document.createElement('canvas');cv.width=W;cv.height=H;
   cv.getContext('2d').drawImage(el,0,0,W,H);
   _m3spr.map[key]={cv:cv,_t:++_m3spr.clock};
+  _m3spr.byModel[modelKey+'|'+(tint||'')+'|'+h]=key;
   _m3spr.order.push(key);
-  while(_m3spr.order.length>640){ /* LRU: sprite memory stays phone-safe */
+  while(_m3spr.order.length>400){ /* LRU: sprite memory stays phone-safe */
     var oldI=0,oldT=1e18;
     for(var oi=0;oi<_m3spr.order.length;oi++){
       var oc=_m3spr.map[_m3spr.order[oi]];
@@ -47552,7 +47904,7 @@ function m3DrawSprite(model,tint,h,face,slot,walkPh,x,y,s,opts){
     if(frame<0)frame+=6;
   }else if(slot==='attack')frame=Math.floor(time*7+(opts.ph||0))%4;
   else frame=Math.floor(time*.55+(opts.ph||0))%2;
-  var cv=m3Sprite(model,tint,h,slot,frame,dir,opts.big);
+  var cv=m3Sprite(model,tint,h,slot,frame,dir,opts.big,opts.priority);
   if(!cv)return false;
   var dispH=(opts.dispH||86)*s,dispW=dispH*(cv.width/cv.height);
   ctx.save();
@@ -47570,7 +47922,7 @@ function m3TintFrom(hex){
   var r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),
       b=parseInt(hex.slice(5,7),16);
   if(isNaN(r)||isNaN(g)||isNaN(b))return null;
-  function q(v){v=v+(255-v)*.52;return Math.min(255,Math.round(v/36)*36)}
+  function q(v){v=v+(255-v)*.52;return Math.min(255,Math.round(v/52)*52)}
   function hx(v){return ('0'+v.toString(16)).slice(-2)}
   return '#'+hx(q(r))+hx(q(g))+hx(q(b));
 }
@@ -47593,28 +47945,28 @@ function m3Nameplate(x,y,s,o){
 }
 function m3PersonModel(o){
   if(o.model)return o.model;
-  var by={knight:'castleGuard',soldier:'castleGuard',noble:'courtLady',
-    blouseDress:'courtLady',sundress:'herbalist',skirtCrop:'herbalist',
-    fionaGown:'courtLady',bikini:'herbalist',shorts:'elfRanger',
-    cyber:'trooper',cyberM:'trooper',cyberShorts:'trooper',
-    workM:'blacksmith',shirtless:'barbarian',hippie:'elfRanger',
-    hippieM:'elfRanger',townM:'squire'};
+  var by={knight:'bombTech',soldier:'sheriff',noble:'queen',
+    blouseDress:'queen',sundress:'herbalist',skirtCrop:'herbalist',
+    fionaGown:'queen',bikini:'herbalist',shorts:'boxer',
+    cyber:'asteroidMiner',cyberM:'asteroidMiner',cyberShorts:'asteroidMiner',
+    workM:'welder',shirtless:'gladiator',hippie:'elfRanger',
+    hippieM:'elfRanger',townM:'sheriff'};
   if(o.outfit&&by[o.outfit])return by[o.outfit];
-  if(o.prop==='bow')return 'archer';
-  if(o.prop==='hammer')return 'blacksmith';
-  if(o.prop==='staff')return 'fireMage';
+  if(o.prop==='bow')return 'sniper';
+  if(o.prop==='hammer')return 'welder';
+  if(o.prop==='staff')return 'iceWitch';
   if(o.apron)return 'miller';
-  return o.sex==='f'?'herbalist':'squire';
+  return o.sex==='f'?'herbalist':'sheriff';
 }
 /* one adult person as a real 3D model; false = use the 2D fallback.
    Children and dome/thruster folk keep their drawn bodies (no adult
    model is ever shrunk onto a child). */
 function drawPersonModel(x,y,s,o){
   if(!o||o.child||o.pose==='sleep')return false;
-  if(o.bot&&o.bot!=='cyborg')return false;
   m3PreloadWorld();
-  var model=o.bot==='cyborg'?'trooper':m3PersonModel(o);
-  var tint=o.tint||m3TintFrom(o.cloth||o.robe);
+  var model=o.bot?'trooper':m3PersonModel(o);
+  var tint=o.bot==='dome'?'#b8c8e8':o.bot==='thruster'?'#ffc8a8'
+    :(o.tint||m3TintFrom(o.cloth||o.robe));
   var body=o.body?Math.min(1.18,Math.max(.88,o.body)):1;
   var ok=m3DrawSprite(model,tint,1.92,
     o.face!==undefined?o.face:Math.PI/2,
@@ -47627,19 +47979,19 @@ function drawPersonModel(x,y,s,o){
 var M3_ENEMY={
   wolf:{m:'wolf',tint:'#c8ccd8',h:1.05,dispH:72},
   pawn:{m:'skeleton',tint:'#b8b0a0',h:1.95,dispH:88},
-  captain:{m:'royalKnight',tint:'#8a94b8',h:2.25,dispH:102},
+  captain:{m:'gladiator',tint:'#c8b8a8',h:2.25,dispH:102},
   elite:{m:'troll',tint:'#a88a7a',h:2.5,dispH:118},
   rat:{m:'wolf',tint:'#a88a6a',h:.62,dispH:46},
   beetle:{m:'crab',tint:'#d8a85a',h:.78,dispH:54},
   spider:{m:'spider',tint:'#c8a8e8',h:.95,dispH:66},
   boar:{m:'bull',tint:'#b89a7a',h:1.05,dispH:72},
   bat:{m:'demon',tint:'#b8a8e8',h:1.0,dispH:68,lift:-26},
-  spitter:{m:'swampWitch',tint:'#a8d88a',h:1.92,dispH:88},
+  spitter:{m:'iceWitch',tint:'#a8d88a',h:1.92,dispH:88},
   shieldpawn:{m:'castleGuard',tint:'#7a8296',h:2.0,dispH:92},
   raptor:{m:'raptor',tint:'#c8d89a',h:1.2,dispH:80},
   trike:{m:'bull',tint:'#d8c8a8',h:1.55,dispH:104},
   rex:{m:'raptor',tint:'#e8b89a',h:2.2,dispH:138},
-  sentinel:{m:'trooper',tint:'#a8d8e8',h:2.0,dispH:92},
+  sentinel:{m:'asteroidMiner',tint:'#a8d8e8',h:2.0,dispH:92},
   biohound:{m:'wolf',tint:'#8ae8f8',h:1.08,dispH:74}
 };
 function drawEnemyModel(e,x,y,s){
@@ -47652,16 +48004,24 @@ function drawEnemyModel(e,x,y,s){
 }
 function drawPlayerModel(x,y,s){
   m3PreloadWorld();
-  var st={form:(R.look&&R.look.form)||'human',
-    sex:heroFemale()?'f':'m',gear:R.gear||{}};
-  var model=m3HeroModel(st),tint=m3HeroTint(st);
-  if(!tint&&R.look&&R.look.outfit)tint=m3TintFrom(R.look.outfit);
+  var sex=heroFemale()?'f':'m';
   var moving=Math.hypot(P.vx,P.vy)>24;
   var slot=P.slashAnim>0?'attack':(moving?'walk':'idle');
   var frame=P.slashAnim>0?
     Math.min(3,Math.floor((1-P.slashAnim/.2)*4)):undefined;
+  /* the hero is the best-looking thing on screen: real donor meshes,
+     priority baking, the biggest sprite — never the circle-shoulder
+     2D fallback while a model streams */
+  if(R.look&&R.look.parts){
+    return m3DrawSprite({chimera:chimeraParts(R.look),sex:sex},null,2.05,
+      R.face,slot,P.walkPh,x,y,s,
+      {big:1,dispH:94,flash:P.flash>0,frame:frame,priority:1});
+  }
+  var st={form:(R.look&&R.look.form)||'human',sex:sex,gear:R.gear||{}};
+  var model=m3HeroModel(st),tint=m3HeroTint(st);
+  if(!tint&&R.look&&R.look.outfit)tint=m3TintFrom(R.look.outfit);
   return m3DrawSprite(model,tint,2.05,R.face,slot,P.walkPh,x,y,s,
-    {big:1,dispH:92,flash:P.flash>0,frame:frame});
+    {big:1,dispH:94,flash:P.flash>0,frame:frame,priority:1});
 }
 
 /* STATUES FROM REAL MODELS (owner: the giant grey statue looks bad —
@@ -48549,10 +48909,27 @@ function spinAvatarCode(cv,st,skin,hair,style){
 }
 
 function openCreation(){
+  /* warm the realistic donor shelf in the background so cycling
+     parts is instant; respect data-saver */
+  try{
+    if(!(navigator.connection&&navigator.connection.saveData)){
+      var rq=PART_DONOR_IDS.filter(function(k){
+        return M3_MODELS[k]&&M3_MODELS[k].real&&!_m3.cache[k]});
+      setTimeout(function nextReal(){
+        var k=rq.shift();if(!k)return;
+        m3Fetch(k,function(){setTimeout(nextReal,350)});
+      },2500);
+    }
+  }catch(e){}
+  /* CHIMERA FORGE (owner): no more picking a whole character or an
+     outfit set — steal the head, torso, legs and boots from anyone
+     in the game. Starts on the owner's own example: cyborg head,
+     the King's body, the Warden's legs, cyborg boots. */
   var CC={cls:'warrior',form:'human',sex:'m',skin:'#d9a06b',hair:'#4a2c17',style:'sidepart',
     outfit:null,accent:null,cape:'none',
     build:'classic',faceShape:'classic',eye:'#3a2413',facial:'none',
     makeup:'natural',marking:'none',hair2:null,
+    parts:{head:'bombTech',torso:'gladiator',legs:'sheriff',boots:'asteroidMiner'},
     gear:{helm:null,chest:'town_chest',legs:'town_legs',boots:'town_boots'}};
   var skins=[['#f0c8a0','Pale'],['#d9a06b','Tan'],['#b07a4a','Bronze'],
     ['#8a5a38','Brown'],['#5d3a22','Deep'],['#3a2415','Richest']];
@@ -48588,38 +48965,19 @@ function openCreation(){
     var i=idxOf(list,cur);
     return list[(i+dir+list.length)%list.length][0];
   }
-  /* ---- step 1: make your hero ---- */
+  /* ---- step 1: the Chimera Forge ---- */
   function stepLook(keepScroll){
-    var setOpts=[[null,'Plain — blank start']].concat(
-      STARTER_SETS.map(function(set){return[set.id,set.name+' outfit']}));
-    var curSet=null;
-    STARTER_SETS.forEach(function(set){
-      if(GEAR_SLOTS.every(function(sl){return CC.gear[sl[0]]===set.gear[sl[0]]}))curSet=set.id});
-    var form=heroForm(CC.form),creature=form.body!=='human';
     var html='<h2>Make your hero</h2>'+dots(1);
     html+='<div class="spinWrap"><canvas id="ccSpin" width="520" height="600" '+
       'aria-label="Your hero in 3D — drag to turn"></canvas>'+
       '<div class="spinHint">DRAG TO TURN</div></div>';
-    html+='<div class="formTag">'+form.name+'<small>'+form.tag+'</small></div>';
-    html+=pickRow('form','CHARACTER',form.name);
-    if(!creature){
-      html+='<div class="sexRow">'+[['m','&#9794; Man'],['f','&#9792; Woman']].map(function(sx){
-        return '<button type="button" class="sexBtn'+(sx[0]===CC.sex?' on':'')+
-          '" data-sex="'+sx[0]+'">'+sx[1]+'</button>'}).join('')+'</div>';
-      html+=pickRow('set','OUTFIT',setOpts[idxOf(setOpts,curSet)][1]);
-      html+=pickRow('chest','TOP',outfitPieceLabel(CC.gear.chest,CC.sex));
-      html+=pickRow('legs','LEGS',outfitPieceLabel(CC.gear.legs,CC.sex));
-      html+=pickRow('boots','BOOTS',outfitPieceLabel(CC.gear.boots,CC.sex));
-      html+=pickRow('helm','HAT',CC.gear.helm?outfitPieceLabel(CC.gear.helm,CC.sex):'No hat');
-      html+=pickRow('style','HAIR',hairStyle(CC.style)[1]);
-      html+=pickRow('hair','HAIR COLOUR',hairs[idxOf(hairs,CC.hair)][1]);
-      html+=pickRow('skin','SKIN',skins[idxOf(skins,CC.skin)][1]);
-      html+=pickRow('face','FACE',faces[idxOf(faces,CC.faceShape)][1]);
-    }else{
-      html+='<p style="text-align:center;font-size:15px;margin:6px 10px;color:#cbbd8f">'+
-        'You will walk Emberfall as this creature — same world, same quests, '+
-        'your class and name are still yours.</p>';
-    }
+    html+='<div class="formTag">The Chimera Forge'+
+      '<small>Steal a head, torso, legs and boots from anyone in Emberfall — '+
+      'cyborg helmet, King\'s body, Warden\'s legs, your call. &#9733; donors are the realistic tier — the best 3D base in the game.</small></div>';
+    html+='<div class="sexRow">'+[['m','&#9794; Man'],['f','&#9792; Woman']].map(function(sx){
+      return '<button type="button" class="sexBtn'+(sx[0]===CC.sex?' on':'')+
+        '" data-sex="'+sx[0]+'">'+sx[1]+'</button>'}).join('')+'</div>';
+    html+=chimeraControlsHtml(CC);
     html+='<div class="ccFoot"><button class="rpgBig" id="ccNext" type="button" style="min-height:62px;font-size:21px">Next &#9654;</button>';
     html+='<button class="rpgGhost" id="ccBack" type="button" style="min-height:44px">Back</button></div>';
     sheet(html,keepScroll);
@@ -48629,40 +48987,7 @@ function openCreation(){
         if(CC.sex==='f'&&CC.style==='buzz')CC.style='long';
         if(CC.sex==='m'&&CC.style==='long')CC.style='sidepart';
         audioInit();sfx.pickup('magic');stepLook(true)}});
-    $('rpgStartSheet').querySelectorAll('[data-pick]').forEach(function(btn){
-      btn.onclick=function(){
-        var id=btn.getAttribute('data-pick'),dir=+btn.getAttribute('data-dir');
-        audioInit();sfx.pickup('magic');
-        if(id==='form'){
-          var forms=HERO_FORMS.map(function(f){return[f.id,f.name]});
-          CC.form=cycle(forms,CC.form,dir);
-          var nf=heroForm(CC.form);
-          if(nf.gear)CC.gear={helm:nf.gear.helm,chest:nf.gear.chest,
-            legs:nf.gear.legs,boots:nf.gear.boots};
-          if(nf.sex)CC.sex=nf.sex;
-          if(nf.skin)CC.skin=nf.skin;
-          if(nf.hair)CC.hair=nf.hair;
-          if(nf.style)CC.style=nf.style;
-          if(nf.build)CC.build=nf.build;
-          if(nf.facial!==undefined)CC.facial=nf.facial;
-        }
-        else if(id==='set'){
-          var nxt=cycle(setOpts,curSet,dir);
-          if(!nxt)CC.gear={helm:null,chest:'town_chest',legs:'town_legs',boots:'town_boots'};
-          else{var set=STARTER_SETS.filter(function(x){return x.id===nxt})[0];
-            CC.gear={helm:set.gear.helm,chest:set.gear.chest,legs:set.gear.legs,boots:set.gear.boots}}
-        }
-        else if(id==='helm'||id==='chest'||id==='legs'||id==='boots')
-          CC.gear[id]=cycle(pieceOpts(id,id==='helm'),CC.gear[id],dir);
-        else if(id==='style'){
-          var styles=HAIRSTYLES.map(function(h){return[h[0],h[1]]});
-          CC.style=cycle(styles,CC.style,dir);
-        }
-        else if(id==='hair')CC.hair=cycle(hairs,CC.hair,dir);
-        else if(id==='skin')CC.skin=cycle(skins,CC.skin,dir);
-        else if(id==='face')CC.faceShape=cycle(faces,CC.faceShape,dir);
-        stepLook(true);
-      }});
+    wireChimeraControls(CC,function(){stepLook(true)});
     $('ccNext').onclick=function(){audioInit();sfx.pickup('magic');stepClass()};
     $('ccBack').onclick=function(){openStart()};
   }
@@ -48670,9 +48995,9 @@ function openCreation(){
   function stepClass(keepScroll){
     var c=CLASSES[CC.cls];
     var preview=CC;
-    if(CC.cls==='ninja'&&heroForm(CC.form).body==='human'){ /* the one class that dresses you: ninja suit */
-      preview=Object.assign({},CC,{gear:{helm:'shadow_helm',chest:'shadow_chest',
-        legs:'shadow_legs',boots:'shadow_boots'}});
+    if(CC.cls==='ninja'){ /* the one class that dresses you: samurai set */
+      preview=Object.assign({},CC,{parts:{head:'samurai',torso:'samurai',
+        legs:'samurai',boots:'samurai'}});
     }
     var html='<h2>Pick a class</h2>'+dots(2);
     html+='<div class="spinWrap"><canvas id="ccSpin" width="520" height="600" '+
@@ -48680,9 +49005,8 @@ function openCreation(){
       '<div class="spinHint">DRAG TO TURN YOUR HERO</div></div>';
     html+=pickRow('cls','CLASS',c.glyph+' '+c.name);
     html+='<p style="text-align:center;font-size:17px;margin:4px 8px">'+c.tag+
-      (heroForm(CC.form).body!=='human'?'<br><span style="color:#cbbd8f">Your form stays yours.</span>':
-       CC.cls==='ninja'?'<br><b style="color:#ffe9a8">You wear the ninja suit.</b>':
-       '<br><span style="color:#cbbd8f">Your outfit stays yours.</span>')+'</p>';
+      (CC.cls==='ninja'?'<br><b style="color:#ffe9a8">You wear the samurai set.</b>':
+       '<br><span style="color:#cbbd8f">Your stolen parts stay yours.</span>')+'</p>';
     html+='<div class="ccFoot"><button class="rpgBig" id="ccNext" type="button" style="min-height:62px;font-size:21px">Next &#9654;</button>';
     html+='<button class="rpgGhost" id="ccBack" type="button">Back</button></div>';
     sheet(html,keepScroll);
@@ -48716,13 +49040,23 @@ function openCreation(){
       if(_spinRaf)cancelAnimationFrame(_spinRaf);
       archiveSave(); /* old hero kept — restorable from the start screen */
       var name=syncHeroName(($('ccName').value||'').trim());
+      var parts=CC.cls==='ninja'
+        ?{head:'samurai',torso:'samurai',legs:'samurai',boots:'samurai'}
+        :chimeraParts(CC);
+      var partStats=chimeraStats(parts);
       var st=applyClass(freshState(),CC.cls,name,
-        {skin:CC.skin,hair:CC.hair,style:CC.style,form:CC.form,outfit:null,
+        {skin:CC.skin,hair:CC.hair,style:CC.style,form:'human',outfit:null,
          accent:null,cape:'none',sex:CC.sex,build:CC.build,
          faceShape:CC.faceShape,eye:CC.eye,facial:CC.facial,
-         makeup:CC.makeup,marking:'none',hair2:null});
+         makeup:CC.makeup,marking:'none',hair2:null,
+         parts:parts,partStats:partStats});
       st.sex=CC.sex;
-      st.gear=(CC.cls==='ninja'&&heroForm(CC.form).body==='human')
+      /* the combination IS the build: every stolen part's trait is a
+         real stat point, baked into the hero from birth */
+      Object.keys(partStats).forEach(function(k){
+        st.stats[k]+=partStats[k]});
+      st.hp+=partStats.VIT*5;
+      st.gear=CC.cls==='ninja'
         ?{helm:'shadow_helm',chest:'shadow_chest',legs:'shadow_legs',boots:'shadow_boots'}
         :{helm:CC.gear.helm,chest:CC.gear.chest,legs:CC.gear.legs,boots:CC.gear.boots};
       st.wardrobe=GEAR_SLOTS.map(function(sl){return st.gear[sl[0]]})
@@ -53735,6 +54069,26 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       inInterior:!!(dungeon&&dungeon.def.interior),
       interiorName:dungeon?dungeon.def.name:null,
       arenaWins:R.arenaWins||0,ammo:'unlimited'};
+  },
+  chimeraProbe:function(){
+    var parts=(R&&R.look&&R.look.parts)?chimeraParts(R.look):chimeraParts({});
+    return{parts:parts,summary:chimeraSummary(parts),
+      stats:chimeraStats(parts),donors:PART_DONOR_IDS.length,
+      combos:Math.pow(PART_DONOR_IDS.length,4),
+      modelsCached:Object.keys(_m3.cache).length,
+      modelsTotal:Object.keys(M3_MODELS).length,
+      sprites:Object.keys(_m3spr.map).length};
+  },
+  castleLaneProbe:function(){
+    function lane(x0,x1,y0,y1){
+      return props.filter(function(p){
+        return !p.dead&&p.solid&&p.x>x0&&p.x<x1&&p.y>y0&&p.y<y1;})
+        .map(function(p){return{id:p.id,kind:p.kind,x:Math.round(p.x),y:Math.round(p.y)}});}
+    var gate=props.filter(function(p){return p.id==='castle-gate'})[0];
+    return{gateOpen:gate?!!gate.open:null,
+      gateLaneBlockers:lane(384,476,900,1330),
+      keepDoorBlockers:lane(209,301,950,1130),
+      plateSolid:(props.filter(function(p){return /-plate$/.test(p.id)})[0]||{}).solid};
   },
   autoDoor:autoDoorTick,
   clearEntrances:clearBuildingEntrances,
