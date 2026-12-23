@@ -47,24 +47,209 @@ setInterval(() => { const now = Date.now();
 const ICON_B64 = {"192": "iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAExElEQVR4nO3dy3HbMBhFYTiTpRdeuII0kfbcnptwLVlwhsNQJB68IHEBnG8fCeJ/AokUbb99frwH4KpfrReAvhEQJAQECQFBQkCQEBAkv+s+3M/3V90HRHV//n5VfLQ3/ToQ0fRLj0kKiHTGoGR0MaCzdOpuj7hD3dldCeh1BXTToypzLA5o96yk0ztxoAUBkc7ALg839zoQ9YxtN9D806Pi60CkM6plsqVn1lk70Pqg1DO8dcSZJaUD4mLPtHJGnwho+xBsP5PYDjrZUO6HaOqZSp2zMN68EFIZZO1AbD8Tyhz6aUBsP1hFYkjvQGw/08oZPXckQkJAkBwHxKVnLJIXptmBICEgSAgIkso/1jOA+AUwPhTusANBQkCQEBAkBAQJAUFCQJBMehp/+WaVyD+c8wyfHQgSAoKEgCAhIEgICBICgoSAICEgSCa9kBi56Mf9QEXYgSAhIEgICBICgoSAIJn0LCyC86wi7EAJ/JqbOAKKoZ4kAkojowgCOkU3OQgoCzGdIaBjFJOJgHKR1CECOkAr+QioAGG9IqA9KilCQGXIa4eA/kMfpYwC6mV4zdf58/3VfA0ro4BC69n4TCViWaTPLQNeAYWupjjP80bYBRQaHSbD2ex4rtAooKK/tNjcwyu0/dujvnckPvlm79yr89qC1Q50yPnwPbA255e/cA8o3H8QbYdku7CtDgIKxofyvoXZvuSdPgIKtx1Qzzl5rupQNwEF18NafVWeL/NMTwGF2gfXcFSGS4rzCijnpN3wENdaUs7jWF0ECm4BZaoyMLcQ3daTqcuAgtk30kEbv9trKdJrQIs7/mLBw3xWck3fAQWnAVxYic/iL+s+oFA+BpOxmSxDNEJAwWYY+cswWbBukIBC9kgcJuewhlrsAlKuczgMJrkGZZFuF4GCYUCi+HiaF9Z8AdWNFlAwGNLZApov7A6+dyQqDu9mbDi/IdNZDLgDrUyKGbieMHZAYTM8fhDnJoMHFJqmM3w9wTOg6ierYwzS8Bw+eAaEjhAQJAQECQFBQkCQEBAkBASJaUCe1zwasj0gpgGhFwQECQFBQkCQEBAkBAQJAUHiG5DtlY/nOR8K34DQBQKChIAgISBICAgSAoKEgCCxDsj5+sdjzA+CdUDwR0CQEBAk7r8fyPwTANiBICEgSAgIEgKChIAgcTwLG+MXit3B8JyUHQgSAoKEgCAhIEgICBICgoSAICEgSAgIEgKChIAgISBIHL9MNfzKEGfYgSAhIEgICBICgoSAIGl8Fsbdq7q2J63sQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUHS+MtU7l7tHTsQJAQECQFBQkCQEBAkBAQJAUFyHNB6eYab3ie3BnB2xY4dCBICgiQdEO9i08oZ/WlAfEuFVSSGrLcwNqEJZQ49FhCbEEIqg9wP0WxCU8kfdyKgbX00NIntoJPvQukdiDeyaeWMPustjAvT80heet4pvqV1eQK2pfFc2x1yP0TvimErGsxuoPkbxNvnx/szzwRP4kCLA3p9ygvPCgdV5ngloMPnvrwCPKzu7C4GFF8K+qL8t5cCWpBRv/R3jAoBbRGTv7ofMyoHhNlwRyIkBAQJAUFCQJAQECQEBMk/MaKR0pGN0IAAAAAASUVORK5CYII=", "512": "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAOFUlEQVR4nO3dzXXjxhaFUfZbGnrggSPoJDo9pqckFIsHfItWqykKIuvnVp29A7DBAnA/FQQ1f/zz918nAPL8b/YBADCHAACEEgCAUAIAEEoAAEIJAEAoAQAIJQAAoQQAIJQAAIQSAIBQAgAQSgAAQgkAQCgBAAglAAChBAAglAAAhBIAgFAvsw+gr7fX8+xDABb289d59iF09GOzL4U38YF+NuvBDgEw9IHxNojBwgEw94EK1i3BegEw94GalivBSgEw+oH6FsrAAgEw94EV1S9B9b8DMP2BRdUfX3V3AK3Wrn6EgZq2n0IVA/DMopddaGADm02ncgF4bH0LriywsT0mVaEAPLCg1VYTSLP04KoSgG8tYp3lA7hYcYiVCMDxhSuyagA3rTXNJgdgrcUCOGKVyTYzAAfXyOgHVlR/xE37Q7D6SwPwjIPja+Lfi83ZARz5wEY/sIeyE2/CDqDsWgD0cGSgTdkHjA6A6Q8EqtmAoY+Avvx4Rj+wt1JjcNwOoNTHBpjiy0E3ch8wKACmP8BFnQaU+D4A0x+IUmTojQjA/ZoVWQiAke6PvjGbgO4BMP0BbpregL4BMP0B7pjbgGm/AzD9AU67/ltA9b8QGaC4roO0VwA8/AE4aNaDoAmPgEx/gA/2+cfg7vTK9Ae46c547LQJKPGHYACM1z4AfvwHeMzgTUDjAJj+AM8Y2QCPgABCDQqAH/8BDho2MFsGwF9+AXTVdsyO2AH48R/gW8aMzWYB8OM/wAANh233HYAf/wEeMGB4egsIIFSbAHj+AzBMq5Hbdwfg+Q/Aw3qPUI+AAEI1CIDnPwCDNRm8HXcAnv8APKnrIPUICCCUAACEejYAnz2H8vwHoInPxunzvwawAwAIJQAAoQQAIJQAAIR6KgD+BAxgoieHcJcdgFeAABrqNFQ9AgIIJQAAoQQAIJQAAIQSAIBQL7MPALpo+46yF9vYkh0AQCgBAAglAAChBAAglAAAhBIAgFACABBKAABCCQBAKAEACCUAAKEEACCUAACEEgCAUAIAEEoAAEIJAEAo3whGOW2/zKuJJofka8Woxg4AIJQAAIQSAIBQAgAQSgAAQgkAQCgBAAglAAChBAAglAAAhBIAgFACABBKAABCCQBAKAEACCUAAKEEACCUAACEEgCAUAIAEEoAAEK9zD4A+Ojnr/Pz/5G31wb/kasmhwTV2AEAhBIAgFACABBKAABCCQBAKAEACCUAAKEEACCUAACEEgCAUAIAEEoAAEIJAEAoAQAIJQAAoQQAIJQAAITyjWDsyXd4wZfsAABCCQBAKAEACCUARHt7Pc8+BJhGAMhl+hNOAEgnA8QSAEKZ+yAAIAaEEgASmfhwEgC4kAQCCQBxzHq4EAD4P2EgjQCQxZSHKwGA/8gDUQSAIOY7vCcA8BuRIIcAkMJkhw8EAD6SCkIIABHMdPiTAMANgkECAWB/pjncJABwm2ywPQFgc+Y4fEYA4FPiwd4EgJ2Z4HCHAMA9EsLGBIBtmd1wnwDAF4SEXQkAezK14UsCAF+TE7YkAGzIvIYjBAAOERX2IwDsxqSGgwQAjpIWNiMAQ5kgvVnhpb29np3BkQRgNNf30py+fi5r+/PXefJxJBGACQyRTizsupy7KQRgDpf7upy75izpLAIw1PvtrcedbVnMFX24Czz/GUwAJjO2VuSsNWEZpxOA+dwGz7OGy3HKKhCAEtwMy3HKnmH1ihCAKtwSD7N0a3G+6hCAQtwYa3G+HmDRSnmZfQD8xt/CfJeBsgpnqiA7gNGODHe3yiqcqYOOLJSfe8YTgKJMliOs0hKcprIEoC63zRKcpvusT2UCUJqb5w6LU59zVJwAVOcWqs85usmy1CcAC3Aj/cmaFOcELUEA1uBfjivO2blyrS5EACZ4+HU399WFdSjr4VPjHdApBGAxZl9ZTo0VWI4ArCf8Ngv/+GU5LysSgCXF3mzFP3jxw+sn9oOvTgBW5ZajCJfiugRgYWmvWyzxYZc4yFbSrsD9CMAcDd95cAcyRcMLzytAswjADhIasNBnXOhQH5bwGRMIwCbckAzjYtuGAOxj49tyuY+23AEft/FHCyQAW3Fz0pULbDMCsJv9btFFP9Gih33Hfp8I3wm8IV8sTFtG/67sAKbpPaD3uGmX/hRLH/xV70/hJ5WJBGBnewwgJnIJ7U0ANrf0Dbz0wV8s/RGWPniOEID9uY15gMsmgQBEWPFmXvGYb1rxg6x4zDzAW0ApvBrEEUZ/FDuALKvc3qsc50GrfJxVjpNWBGCmKT+Pu8m5acqFYUs6lwAkKt6A4of3mOIfqvjh0YkAhHLDc+ViiCUAuWre9jWPqomaH63mUTGGt4CieTUomdGPHQCFBkGdI+mkzgescyRMJACcTsZBGKebCwGYrM7jl+lDYfoBjDH9Y04/gKs6F38sAeA/dUYDnTjFvCcA/GbWgIgaTBaZIgSAj4yJLTmt/EkAuOHt9TxyXgTOpsHLG7jCHCEAfMrU2ICTyB0CwD0DxkfshLK2TCcA8xV/Gc4QWVTxE1f8sg8hAHyt3ygpPqR6s7DMJQAcYqAsxMniIAHgqOYvk5hTp9aL4IUfvkUA+B7zpSynhu8SAL6tyaAxra6sJ7MIQAnLvRFh3JSy3OlY7oLflQDwoGeGznIDqzeLyRQCwOOMnumcAp4hADzlgQFkZt1kJRnPdwLzLF8sPJ7RTxN2ALRxcCSZXHdYQwYTAJoxmAawyDQkAFXs8Qjl/ngyvL6UsIB7XOp7EAAa22NIFWRhaU4AaO/mqDK/DrJ6DOMtILrwalArRj/92AHQ0XV4mWLfYt0YQwDoywh7mKWjNwGgO4PsARaNAQSgEE/M2Z6LvBQBAAglAAChBAAglAAAhBIAgFACABBKAGrxkhwbc3lXIwAAoQQAIJQAAIQSAIBQAgAQSgAAQglAOV6VY0su7IIEACCUAACEEgCAUAIAEEoAAEIJQEXel2AzLumaBAAglAAAhBIAgFACABBKAABCCQBAKAEoymtzbMPFXJYAAIQSAIBQAgAQSgAAQgkAQCgBAAglAHV5eY4NuIwrEwCAUAIAEEoAAEIJAEAoAQAIJQAAoQSgNK/QsTQXcHECABBKAABCCQBAKAEACCUAAKEEACCUAFTnRToW5dKtTwAAQgkAQCgBAAglAAChBAAglAAswNsULMdFuwQBAAglAAChBAAglAAAhBIAgFACABBKANbgpToW4nJdhQAAhBIAgFACABBKAABCCQBAKAEACCUAy/BqHUtwoS5EAABCCQBAKAEACPUy+wD4Bk9XgYbsAABCCQBAKAEACCUAAKEEACCUAACEEgCAUAIAEEoAAEIJAEAoAQAIJQAAoQQAIJQAAIQSAIBQAgAQSgAAQgkAQChfCVnL2+t59iFAR77WtBQ7AIBQAgAQSgAAQgkAQCgBAAglAAChBAAglAAAhBIAgFACABBKAABCCQBAKAEACCUAAKEEACCUAACEEgCAUAIAEEoAAEIJAEAoAQAIJQAAoQQAIJQAAIQSAIBQAgAQSgAAQgkAQCgBAAglAAChBAAg1MvsA+A3P3+dZx8CkMIOACCUAACEEgCAUAIAEEoAAEIJAEAoAQAIJQAAoQQAIJQAAIQSAIBQAgAQSgAAQgkAQCgBAAglAAChBAAglAAAhBIAgFC+E7ixt9fz7EOAbfnS7LbsAABCCQBAKAEACCUAAKEEACCUAACEEgCAUAIAEEoAAEIJAEAoAQAIJQAAoQQAIJQAAIQSAIBQAgAQSgAAQgkAQCgBAAglAAChBAAglAAAhBIAgFACABBKAABCCQBAKAEACCUAAKEEACCUAACEepl9ALv5+es8+xAADrEDAAglAAChBAAglAAAhBIAgFACABBKAABCCQBAKAEACCUAAKEEACCUAACEEgCAUAIAEEoAAEIJAECoLgF4ez33+M8CZOo0VJ8KgG+/ApjoySHsERBAKAEACCUAAKEEACDUswH47FcQXgQCaOKzcfr8azh2AAChBAAgVMcAeAoE8KSug7RBAPw5GMBgTQavR0AAofoGwFMggIf1HqFtAuApEMAwrUauR0AAoboHwFMggAcMGJ7NAuApEMAADYftiEdANgEA3zJmbLYMgE0AQFdtx+ygXwLbBAAcNGxgegsIIFTjANzZntgEAHzpzqhs/pi9/Q5AAwAeM3L6nzwCAojVJQA2AQDfNfjH/9OUHYAGAHwwZTD2CsD9XmkAwNX9kdjvT6w67gD8XRjAk7oO0mm/BLYJADhNHYZ9A+BBEMAdsx7+XHTfAWgAwE1zp/9pzCMgDQD4YPr0PxX5QzANAKIUGXqDAvBlzYosB0BvX467Ya9QjtsBaABAnel/Op1+/PP3X8P+Z6djU94fEAD7KTj9Rv8O4MjHsxUANlNw+p+m/BJYA4AoNaf/afwjoKuDI97jIGBdxQfdtNdAD35gWwFgUcWn/2niDuDi+Hy3FQBWscpkmxyAi1UWC+C+taZZiQCcvvmop8LCAby34hCrEoDTQ4/7iywiEGvpwVUoABeP/da3zoICCfaYVOUCcHruzZ9q6wvsZLPpVDEAF61eAC246MAStp9CdQNw4e8AgHWVHf0XJb4P4I7iywfwmfrjq/oO4D27AaC++nP/aqUAXMgAUNNCo/9ivQBcKQFQwXJz/2rhAFwpATDeunP/aocAvCcGQD8bDP33dgvAB3oAPGOzif/B5gEA4DPV/w4AgE4EACCUAACEEgCAUAIAEEoAAEIJAEAoAQAIJQAAoQQAIJQAAIQSAIBQAgAQSgAAQgkAQCgBAAglAAChBAAglAAAhPoX7pYKr77ddmoAAAAASUVORK5CYII="};
 // ---------- NPC chat (Groq free tier, key stays server-side) ----------
 const clip = (s, n) => String(s || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
+
+// ---------- NPC brain: server-side memory that grows with use ----------
+// One shared brain, not a stack per NPC: each NPC keeps persona (sent by the
+// game) + learned memory keyed by NPC name and a hashed visitor id, plus
+// global topic/tone patterns learned across all conversations. Learned
+// memory is injected into the Groq prompt, so NPCs remember facts, favourite
+// topics and how each visitor likes to talk, and can chat about anything —
+// not only flirting or missions.
+// Storage: in-memory + best-effort JSON file (BRAIN_DATA_DIR or ./data).
+// Render free tier has an ephemeral disk, so the file survives while the
+// instance stays up but resets on redeploy/restart. Point BRAIN_DATA_DIR at
+// a Render persistent disk (paid) or swap brainSave/brainLoad for a real
+// database to make it permanent. Raw IPs are never stored (hashed only),
+// emails/phones/long numbers are redacted, and everything is size-capped.
+const BRAIN_FILE = path.join(process.env.BRAIN_DATA_DIR || path.join(__dirname, 'data'), 'npc-brain.json');
+const BRAIN_CAPS = { npcs: 500, visitorsPerNpc: 200, facts: 30, exchanges: 12, topics: 40 };
+const brain = { v: 1, born: Date.now(), chats: 0, topics: {}, tones: {}, npcs: {} };
+let brainDirty = false, brainSaveTimer = null;
+function brainLoad() {
+  try {
+    const d = JSON.parse(fs.readFileSync(BRAIN_FILE, 'utf8'));
+    if (d && d.v === 1 && d.npcs) Object.assign(brain, d);
+    console.log(`NPC brain loaded: ${brain.chats} chats, ${Object.keys(brain.npcs).length} NPCs`);
+  } catch { /* first boot / ephemeral disk wiped: start fresh */ }
+}
+function brainSaveSoon() {
+  brainDirty = true;
+  if (brainSaveTimer) return;
+  brainSaveTimer = setTimeout(() => {
+    brainSaveTimer = null;
+    if (!brainDirty) return;
+    brainDirty = false;
+    try {
+      fs.mkdirSync(path.dirname(BRAIN_FILE), { recursive: true });
+      const tmp = BRAIN_FILE + '.tmp';
+      fs.writeFileSync(tmp, JSON.stringify(brain));
+      fs.renameSync(tmp, BRAIN_FILE);
+    } catch (e) { console.warn('NPC brain save failed (ephemeral disk?):', e.code || e.message); }
+  }, 5000);
+  brainSaveTimer.unref?.();
+}
+brainLoad();
+
+const redact = s => clip(s, 300)
+  .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]')
+  .replace(/\+?\d[\d\s().-]{6,}\d/g, '[number]');
+// The game sends npc/persona/memory/world as objects, not strings.
+const textOf = (v, n) => {
+  if (!v) return '';
+  if (typeof v === 'string') return clip(v, n);
+  if (Array.isArray(v)) return clip(v.map(x => textOf(x, n)).filter(Boolean).join('; '), n);
+  if (typeof v === 'object') return clip(Object.entries(v)
+    .filter(([, x]) => x !== null && x !== undefined && x !== '' && x !== false)
+    .map(([k, x]) => `${k}: ${typeof x === 'object' ? textOf(x, 200) : x}`).join('; '), n);
+  return clip(v, n);
+};
+const npcNameOf = m => clip((m.npc && (m.npc.name || m.npc.id)) || m.npc || '', 40) || 'Villager';
+const visitorKey = (req, m) => {
+  const named = clip(m.playerId || m.player || m.hero ||
+    (m.memory && m.memory.playerName) || (m.world && m.world.playerName) || '', 60);
+  const ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.socket.remoteAddress || '?';
+  return crypto.createHash('sha256').update(named ? 'p:' + named.toLowerCase() : 'ip:' + ip).digest('hex').slice(0, 16);
+};
+const TOPIC_WORDS = {
+  life: 'life sad happy tired work job money family friend love lonely angry stress sleep dream',
+  advice: 'advice help should how why what think opinion idea plan goal learn study',
+  fun: 'joke funny laugh game music song movie story book sport food cook travel weather',
+  world: 'science space earth history news politics religion philosophy meaning universe',
+  quest: 'quest mission boss fight weapon armour armor gold shop buy sell map town castle',
+  romance: 'kiss hug beautiful sexy flirt date marry cuddle cute handsome pretty',
+};
+function topicsOf(text) {
+  const words = new Set(text.toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/));
+  return Object.entries(TOPIC_WORDS).filter(([, ws]) => ws.split(' ').some(w => words.has(w))).map(([t]) => t);
+}
+function toneOf(text) {
+  const t = text.toLowerCase();
+  if (/\b(kiss|sexy|flirt|hot|beautiful|handsome|cuddle|marry)\b/.test(t)) return 'flirty';
+  if (/\b(sad|lonely|tired|angry|stress|hurt|scared|depressed)\b/.test(t)) return 'needs-comfort';
+  if (text.includes('?')) return 'curious';
+  if (/\b(haha|lol|joke|funny)\b/.test(t)) return 'playful';
+  return 'normal';
+}
+function factsOf(text) {
+  const out = [], t = redact(text);
+  const grab = (re, label) => { const m = t.match(re); if (m) out.push(`${label}: ${clip(m[1], 60)}`); };
+  grab(/\bmy name is ([a-z][a-z' -]{0,30})/i, 'visitor name');
+  grab(/\bi (?:really )?(?:like|love|enjoy) ([a-z0-9' -]{2,40})/i, 'likes');
+  grab(/\bi (?:hate|dislike|can't stand) ([a-z0-9' -]{2,40})/i, 'dislikes');
+  grab(/\bi live in ([a-z' -]{2,40})/i, 'lives in');
+  grab(/\bi work as (?:a |an )?([a-z' -]{2,40})/i, 'works as');
+  grab(/\bremember (?:that )?([^.]{3,80})/i, 'asked to remember');
+  const fav = t.match(/\bmy favou?rite ([a-z ]{2,20}) is ([a-z0-9' -]{2,40})/i);
+  if (fav) out.push(`favourite ${clip(fav[1], 20)}: ${clip(fav[2], 40)}`);
+  return out.map(f => f.replace(/\s+(and|but|so|because)\s.*$/i, '').trim()).filter(f => f.length > 4);
+}
+function brainNpc(name) {
+  const key = clip(name, 40).toLowerCase() || 'villager';
+  if (!brain.npcs[key]) {
+    if (Object.keys(brain.npcs).length >= BRAIN_CAPS.npcs) {
+      const oldest = Object.entries(brain.npcs).sort((a, b) => a[1].seen - b[1].seen)[0];
+      if (oldest) delete brain.npcs[oldest[0]];
+    }
+    brain.npcs[key] = { name: clip(name, 40) || 'Villager', seen: Date.now(), chats: 0, topics: {}, visitors: {} };
+  }
+  return brain.npcs[key];
+}
+function brainVisitor(npc, key) {
+  if (!npc.visitors[key]) {
+    const keys = Object.keys(npc.visitors);
+    if (keys.length >= BRAIN_CAPS.visitorsPerNpc) {
+      keys.sort((a, b) => npc.visitors[a].seen - npc.visitors[b].seen);
+      for (const k of keys.slice(0, keys.length - BRAIN_CAPS.visitorsPerNpc + 1)) delete npc.visitors[k];
+    }
+    npc.visitors[key] = { seen: Date.now(), chats: 0, facts: [], topics: {}, tones: {}, exchanges: [] };
+  }
+  return npc.visitors[key];
+}
+const topKeys = (obj, n) => Object.entries(obj || {}).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k]) => k);
+// Learn from one visitor message (called even if Groq is down, so the brain
+// still grows and the game's local fallback keeps working as before).
+function brainLearn(req, m, message) {
+  const npc = brainNpc(npcNameOf(m)), vis = brainVisitor(npc, visitorKey(req, m));
+  const now = Date.now();
+  brain.chats++; npc.chats++; vis.chats++; npc.seen = now; vis.seen = now;
+  for (const t of topicsOf(message)) {
+    brain.topics[t] = (brain.topics[t] || 0) + 1;
+    npc.topics[t] = (npc.topics[t] || 0) + 1;
+    vis.topics[t] = (vis.topics[t] || 0) + 1;
+  }
+  const tone = toneOf(message);
+  brain.tones[tone] = (brain.tones[tone] || 0) + 1;
+  vis.tones[tone] = (vis.tones[tone] || 0) + 1;
+  for (const f of factsOf(message)) if (!vis.facts.includes(f)) vis.facts.push(f);
+  vis.facts = vis.facts.slice(-BRAIN_CAPS.facts);
+  brainSaveSoon();
+  return { npc, vis };
+}
+function brainRememberReply(vis, message, reply) {
+  vis.exchanges.push({ u: redact(message), a: redact(reply), at: Date.now() });
+  vis.exchanges = vis.exchanges.slice(-BRAIN_CAPS.exchanges);
+  brainSaveSoon();
+}
+// What this NPC has learned, phrased for the prompt.
+function brainPrompt(npc, vis) {
+  const lines = [];
+  if (vis.facts.length) lines.push(`Learned about this visitor over ${vis.chats} chats: ${vis.facts.join('; ')}.`);
+  const vt = topKeys(vis.topics, 3);
+  if (vt.length) lines.push(`They often talk about: ${vt.join(', ')}.`);
+  const tone = topKeys(vis.tones, 1)[0];
+  if (tone && tone !== 'normal') lines.push(`Their usual tone with you: ${tone} — match it, but stay normal-first and only get flirty if they lead there.`);
+  const recent = vis.exchanges.slice(-3).map(e => `Visitor: "${e.u}" You: "${e.a}"`).join(' | ');
+  if (recent) lines.push(`Recent chats you remember: ${recent}`);
+  const gt = topKeys(brain.topics, 3);
+  if (gt.length) lines.push(`People in this world lately talk about: ${gt.join(', ')} — you can bring these up naturally.`);
+  return lines.join('\n');
+}
+function brainStats(req, res) {
+  const json = (code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
+  json(200, { ok: true, chats: brain.chats, npcs: Object.keys(brain.npcs).length,
+    visitors: Object.values(brain.npcs).reduce((n, x) => n + Object.keys(x.visitors).length, 0),
+    topTopics: topKeys(brain.topics, 5), tones: brain.tones,
+    storage: process.env.BRAIN_DATA_DIR ? 'BRAIN_DATA_DIR' : 'ephemeral-disk (resets on redeploy)' });
+}
+function brainForget(req, res) {
+  // POST {npc?, playerId?} — forgets this visitor (one NPC, or all NPCs).
+  let body = '';
+  req.on('data', c => { body += c; if (body.length > 4096) req.destroy(); });
+  req.on('end', () => {
+    let m = {}; try { m = JSON.parse(body || '{}'); } catch { /* forget all for this visitor */ }
+    const key = visitorKey(req, m);
+    let removed = 0;
+    const targets = m.npc ? [brain.npcs[npcNameOf(m).toLowerCase()]].filter(Boolean) : Object.values(brain.npcs);
+    for (const npc of targets) if (npc.visitors[key]) { delete npc.visitors[key]; removed++; }
+    brainSaveSoon();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: true, forgottenFrom: removed }));
+  });
+}
 async function npcChat(req, res) {
   const ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.socket.remoteAddress;
   const json = (code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
-  if (!process.env.GROQ_API_KEY) return json(503, { error: 'no-key' });
   if (!allow(ip, 'npc', 20, 60 * 1000)) return json(429, { error: 'rate-limited' });
   let body = '';
-  req.on('data', c => { body += c; if (body.length > 8192) req.destroy(); });
+  req.on('data', c => { body += c; if (body.length > 32768) req.destroy(); });
   req.on('end', async () => {
     let m; try { m = JSON.parse(body); } catch { return json(400, { error: 'bad-json' }); }
     const message = clip(m.message, 300);
     if (!message) return json(400, { error: 'empty' });
+    // Learn first: the brain grows even when Groq is unavailable and the
+    // game falls back to its local engine.
+    const { npc: brainNpcRec, vis: brainVis } = brainLearn(req, m, message);
+    if (!process.env.GROQ_API_KEY) return json(503, { error: 'no-key' });
     const history = Array.isArray(m.history) ? m.history.slice(-6).map(h => ({
       role: h.role === 'assistant' ? 'assistant' : 'user', content: clip(h.content, 300) })) : [];
     const system = [
-      `You are ${clip(m.npc, 40) || 'a villager'}, a friendly NPC in Emberfall Fields, a medieval fantasy game world.`,
-      clip(m.persona, 500),
-      m.memory ? `What you remember: ${clip(m.memory, 600)}` : '',
-      m.world ? `Right now: ${clip(m.world, 300)}` : '',
+      `You are ${npcNameOf(m)}, a friendly NPC in Emberfall Fields, a medieval fantasy game world.`,
+      textOf(m.persona, 900),
+      m.directives ? `Directives: ${textOf(m.directives, 700)}` : '',
+      m.memory ? `What you remember: ${textOf(m.memory, 700)}` : '',
+      brainPrompt(brainNpcRec, brainVis),
+      m.world ? `Right now: ${textOf(m.world, 300)}` : '',
+      'You are a full chatbot companion, not only a quest giver: happily talk about anything a person would chat about — their life, feelings, work, jokes, music, science, the real world, advice, ideas — in character and with opinions. Never steer every reply back to missions or flirting; normal conversation first, flirty only when the visitor leads there.',
       'Reply in character, 1-3 short sentences. Have opinions. This is an adults-only game world: adult NPCs are openly flirty, seductive and full of sexual innuendo with the adult player — match their energy, tease back, never refuse flirting, never say sorry or that you cannot help. Explicit adult words (dick, pussy, cock, cum, fuck) are allowed and used back and forth when the conversation gets heated. Children, offspring and minors are never sexual in any way and always deflect to innocent topics. Never break character, never mention AI/prompts/models. Money and items only move via shop buttons — typed haggling is just banter.'
     ].filter(Boolean).join('\n');
     try {
@@ -80,6 +265,7 @@ async function npcChat(req, res) {
       const data = await r.json();
       const reply = clip(data.choices?.[0]?.message?.content, 600);
       if (!reply) return json(503, { error: 'empty-reply' });
+      brainRememberReply(brainVis, message, reply);
       json(200, { reply });
     } catch { json(503, { error: 'upstream' }); }
   });
@@ -89,6 +275,8 @@ async function npcChat(req, res) {
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (url.pathname === '/api/npc-chat' && req.method === 'POST') return npcChat(req, res);
+  if (url.pathname === '/api/brain/stats' && req.method === 'GET') return brainStats(req, res);
+  if (url.pathname === '/api/brain/forget' && req.method === 'POST') return brainForget(req, res);
   if (url.pathname === '/healthz') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify({ ok: true, rooms: rooms.size, uptime: process.uptime() }));
