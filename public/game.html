@@ -25068,11 +25068,11 @@ function fpFovDeg(){ /* FIRST-PERSON FOV (owner: bigger FOV): vertical
      it from the aspect's default eye zoom. One helper so the camera
      and the mouse-aim focal length can never disagree again. */
   var asp=innerWidth/Math.max(1,innerHeight);
-  var base=asp<.6?94:asp<.85?88:asp<1.2?80:asp<1.7?74:70;
+  var base=asp<.6?104:asp<.85?98:asp<1.2?90:asp<1.7?84:80; /* owner: wider FOV */
   var setOff={close:-9,standard:-4,wide:0,max:6}[fovSet]||0;
   var defEff=asp>1.15?1.48:asp>.8?1.38:1.28;
   var zoomNarrow=(cam.base*cam.zoom-defEff)*26;
-  return clamp(base+setOff-zoomNarrow,52,102);
+  return clamp(base+setOff-zoomNarrow,52,112);
 }
 function fpAimAngle(){ /* mouse offset from centre -> world aim, forward = up */
   var yaw=(fpYaw===null?(R?R.face:0):fpYaw);
@@ -55835,7 +55835,7 @@ function w3Camera(dt){
     cam3.lookAt(look);
     var _spd=Math.hypot(P.vx||0,P.vy||0);
     var _kick=clamp((_spd-320)/900,0,1)*5+(P.dashT>0?3:0);
-    cam3.fov=clamp(fpFovDeg()+_kick,52,106); /* wide eye, speed widens it a touch more */
+    cam3.fov=clamp(fpFovDeg()+_kick,52,116); /* wide eye, speed widens it a touch more */
   }else{
     /* TRUE ZOOM (owner: full zoom-out wasn't working): distance is
        simply proportional to zoom — 20% really is 5x farther than
@@ -55870,7 +55870,7 @@ function w3Camera(dt){
     cam3.position.set(R.px+_osx*back,gy+hgt,R.py+_osy*back);
     cam3.up.set(0,1,0);
     cam3.lookAt(R.px-_osx*(28+46*wide),gy+42,R.py-_osy*(28+46*wide));
-    cam3.fov=aspect<.72?70:60;
+    cam3.fov=aspect<.72?78:68;
   }
   cam3.aspect=aspect;cam3.near=5;cam3.far=dungeon?5200:23000; /* keeps, peaks and skyscrapers to the horizon */
   cam3.updateProjectionMatrix();
@@ -63875,6 +63875,18 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
     bottom:calc(-46px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
 @media (max-height:500px){
   #fpWeapon[data-cls="sword"]{width:min(520px,62vw);right:-44px}}
+/* FP GUN REAL+BIG / FIRE BIG (owner screenshot: cartoon, small) */
+#fpWeapon[data-cls="gun"],#fpWeapon[data-cls="gunPistol"]{width:min(780px,78vw);right:-86px;bottom:calc(-78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media (orientation:portrait) and (max-width:700px){
+  #fpWeapon[data-cls="gun"],#fpWeapon[data-cls="gunPistol"]{width:min(560px,128vw);right:-118px;bottom:calc(-92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
+@media (max-height:500px){
+  #fpWeapon[data-cls="gun"],#fpWeapon[data-cls="gunPistol"]{width:min(620px,66vw);right:-64px;bottom:calc(-58px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
+#rpgSlash{width:88px;height:88px;right:calc(10px + var(--safeR,0px));bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#rpgSlash .ico{font-size:31px}
+#rpgSlash .ico svg{width:42px;height:42px}
+#rpgSlash small{font-size:11px}
+#rpgPotion{right:calc(104px + var(--safeR,0px));bottom:calc(82px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#rpgTrack{right:calc(106px + var(--safeR,0px));bottom:calc(132px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 </style>
 <div id="w3Compass" aria-hidden="true"><div id="w3CompassIn"></div><div id="w3QuestTick"></div><div id="w3CompassTick"></div></div>
 <div id="fpView" aria-hidden="true">
@@ -63990,49 +64002,105 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
     },130);
   }
   var ART={
-    gun:'<defs><linearGradient id="fpGunMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a727c"/><stop offset=".45" stop-color="#33383f"/><stop offset="1" stop-color="#14171b"/></linearGradient><linearGradient id="fpGunWood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a97443"/><stop offset=".55" stop-color="#7c4e28"/><stop offset="1" stop-color="#4e2c10"/></linearGradient><linearGradient id="fpSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b57f4e"/><stop offset="1" stop-color="#7d512c"/></linearGradient></defs>'+
-      /* perspective viewmodel: muzzle small toward crosshair (upper
-         left), receiver/grip large at shoulder (lower right) — the
-         barrel line IS the aim line, not a flat side profile */
-      '<path d="M78 30 L96 38 L104 52 L88 52 Z" fill="#22262c" stroke="#0b0d10" stroke-width="3"/>' +
-      '<path d="M88 36 L150 78 L146 94 L92 54 Z" fill="url(#fpGunMetal)" stroke="#0b0d10" stroke-width="3"/>' +
-      '<path d="M104 52 L168 96 L158 122 L112 78 Z" fill="url(#fpGunWood)" stroke="#2c1a0a" stroke-width="3.5"/>' +
-      '<path d="M118 66 L162 100 M126 78 L168 110" stroke="#4a2c14" stroke-width="3.5"/>' +
-      '<path d="M150 78 L238 132 L252 176 L196 190 L158 122 Z" fill="url(#fpGunMetal)" stroke="#0b0d10" stroke-width="4"/>' +
-      '<path d="M168 96 L228 140 L222 158 L172 118 Z" fill="#454c55"/>' +
-      '<path d="M196 190 L252 176 L292 226 L330 292 L262 292 L226 232 Z" fill="url(#fpGunWood)" stroke="#2c1a0a" stroke-width="4"/>' +
-      '<path d="M186 150 L224 176 L214 228 Q196 240 182 224 L172 176 Z" fill="#20242a" stroke="#0b0d10" stroke-width="3.5"/>' +
-      '<path d="M182 178 L218 198 M180 200 L212 218" stroke="#454c55" stroke-width="4"/>' +
-      '<path d="M232 168 Q252 188 240 208" fill="none" stroke="#0b0d10" stroke-width="5"/>' +
-      /* scope aligned on the barrel line toward the crosshair */
-      '<path d="M128 58 L196 104 L188 120 L122 76 Z" fill="#1d2126" stroke="#0b0d10" stroke-width="3.5"/>' +
-      '<ellipse cx="126" cy="67" rx="7" ry="10" transform="rotate(-38 126 67)" fill="#8fd8ec" stroke="#0b0d10" stroke-width="3"/>' +
-      '<path d="M150 88 L160 104 M178 104 L186 118" stroke="#14171b" stroke-width="7"/>' +
-      '<path d="M96 30 L100 16 L106 32 Z" fill="#14171b"/>' +
-      /* support hand under handguard, forearm out of frame bottom */
-      '<path d="M132 292 L146 150 Q150 132 168 136 L184 142 Q196 148 190 166 L176 292 Z" fill="url(#fpSkin)" stroke="#5e3a20" stroke-width="4"/>' +
-      '<g stroke-linecap="round" fill="none"><path d="M132 128 L168 104" stroke="#5e3a20" stroke-width="14"/><path d="M132 128 L168 104" stroke="#a06a3e" stroke-width="10"/><path d="M140 142 L176 118" stroke="#5e3a20" stroke-width="14"/><path d="M140 142 L176 118" stroke="#9a683f" stroke-width="10"/><path d="M150 154 L184 132" stroke="#5e3a20" stroke-width="13"/><path d="M150 154 L184 132" stroke="#8f5f36" stroke-width="9"/></g>' +
-      /* firing hand wrapped on grip, forearm + cuff from bottom right */
-      '<path d="M252 292 L262 214 Q266 196 286 200 L304 206 Q318 212 312 232 L300 292 Z" fill="url(#fpSkin)" stroke="#5e3a20" stroke-width="4"/>' +
-      '<path d="M254 262 L306 272 L302 292 L250 292 Z" fill="#4c3620" stroke="#2e1f10" stroke-width="3"/>' +
-      '<g stroke-linecap="round" fill="none"><path d="M238 196 L282 178" stroke="#5e3a20" stroke-width="15"/><path d="M238 196 L282 178" stroke="#a06a3e" stroke-width="11"/><path d="M246 212 L288 194" stroke="#5e3a20" stroke-width="15"/><path d="M246 212 L288 194" stroke="#9a683f" stroke-width="11"/><path d="M254 228 L292 212" stroke="#5e3a20" stroke-width="14"/><path d="M254 228 L292 212" stroke="#8f5f36" stroke-width="10"/></g>' +
-      '<g class="muzzle"><path d="M84 38 L48 12 L62 38 L28 34 L58 50 L36 72 L68 58 L66 88 L80 58 L98 76 L90 48 L112 44 L88 38 Z" fill="#ffd76a" stroke="#ff9a33" stroke-width="3"/><circle cx="80" cy="44" r="10" fill="#fff8dc"/></g>' +
-      '<g class="smoke"><ellipse cx="66" cy="34" rx="16" ry="9" fill="rgba(210,214,220,.55)"/><ellipse cx="48" cy="24" rx="12" ry="7" fill="rgba(190,196,205,.45)"/></g>' +
-      '<rect class="shell" x="226" y="128" width="7" height="13" rx="2" fill="#e8c15a" stroke="#8a6d1f" stroke-width="1.6"/>',
-    gunPistol:'<defs><linearGradient id="fpPisMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a727c"/><stop offset=".5" stop-color="#33383f"/><stop offset="1" stop-color="#14171b"/></linearGradient><linearGradient id="fpPisSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b57f4e"/><stop offset="1" stop-color="#7d512c"/></linearGradient></defs>'+
-      '<path d="M96 42 L118 52 L122 68 L102 64 Z" fill="#22262c" stroke="#0b0d10" stroke-width="3"/>' +
-      '<path d="M104 48 L226 116 L240 150 L196 168 L116 84 Z" fill="url(#fpPisMetal)" stroke="#0b0d10" stroke-width="4"/>' +
-      '<path d="M132 72 L214 122 L206 140 L138 94 Z" fill="#454c55"/>' +
-      '<path d="M108 40 L114 26 L120 44 Z" fill="#14171b"/>' +
-      '<path d="M196 168 L240 150 L282 226 Q276 258 240 254 L214 246 L196 196 Z" fill="#20242a" stroke="#0b0d10" stroke-width="4"/>' +
-      '<path d="M216 190 L258 214 M224 212 L264 234" stroke="#454c55" stroke-width="4"/>' +
-      '<path d="M238 160 Q258 180 246 202" fill="none" stroke="#0b0d10" stroke-width="5"/>' +
-      '<path d="M238 292 L250 220 Q254 202 274 206 L292 212 Q306 218 300 238 L290 292 Z" fill="url(#fpPisSkin)" stroke="#5e3a20" stroke-width="4"/>' +
-      '<path d="M240 264 L294 274 L290 292 L238 292 Z" fill="#4c3620" stroke="#2e1f10" stroke-width="3"/>' +
-      '<g stroke-linecap="round" fill="none"><path d="M222 196 L268 178" stroke="#5e3a20" stroke-width="15"/><path d="M222 196 L268 178" stroke="#a06a3e" stroke-width="11"/><path d="M232 214 L274 196" stroke="#5e3a20" stroke-width="15"/><path d="M232 214 L274 196" stroke="#9a683f" stroke-width="11"/><path d="M242 232 L280 216" stroke="#5e3a20" stroke-width="14"/><path d="M242 232 L280 216" stroke="#8f5f36" stroke-width="10"/></g>' +
-      '<g class="muzzle"><path d="M100 50 L64 24 L78 50 L44 46 L74 62 L52 84 L84 70 L82 100 L96 70 L114 88 L106 60 L128 56 L104 50 Z" fill="#ffd76a" stroke="#ff9a33" stroke-width="3"/><circle cx="96" cy="56" r="10" fill="#fff8dc"/></g>' +
-      '<g class="smoke"><ellipse cx="82" cy="46" rx="15" ry="9" fill="rgba(210,214,220,.55)"/><ellipse cx="64" cy="36" rx="11" ry="7" fill="rgba(190,196,205,.45)"/></g>' +
-      '<rect class="shell" x="214" y="112" width="7" height="13" rx="2" fill="#e8c15a" stroke="#8a6d1f" stroke-width="1.6"/>',
+    gun:'<defs>'+
+      '<linearGradient id="fpGunMetal" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#9aa3ab"/><stop offset=".18" stop-color="#565e66"/><stop offset=".42" stop-color="#2b3036"/><stop offset=".72" stop-color="#171a1e"/><stop offset="1" stop-color="#3a4047"/></linearGradient>'+
+      '<linearGradient id="fpGunMetal2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c7ced4"/><stop offset=".35" stop-color="#6b747d"/><stop offset=".7" stop-color="#22262b"/><stop offset="1" stop-color="#454d55"/></linearGradient>'+
+      '<linearGradient id="fpGunWood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c08a52"/><stop offset=".35" stop-color="#8a5a30"/><stop offset=".72" stop-color="#5b3719"/><stop offset="1" stop-color="#2f1c0c"/></linearGradient>'+
+      '<linearGradient id="fpSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9976b"/><stop offset=".45" stop-color="#9c6a42"/><stop offset="1" stop-color="#68401f"/></linearGradient>'+
+      '<radialGradient id="fpLens" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#31586b"/><stop offset=".35" stop-color="#102633"/><stop offset=".78" stop-color="#050b10"/><stop offset="1" stop-color="#000"/></radialGradient>'+
+      '<pattern id="fpMetalTex" width="170" height="170" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)"><image href="assets/tex/metal-c.webp" width="170" height="170" preserveAspectRatio="xMidYMid slice" opacity=".5"/></pattern>'+
+      '<pattern id="fpWoodTex" width="190" height="190" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)"><image href="assets/tex/wood-c.webp" width="190" height="190" preserveAspectRatio="xMidYMid slice" opacity=".55"/></pattern>'+
+      '<pattern id="fpLeatherTex" width="150" height="150" patternUnits="userSpaceOnUse"><image href="assets/tex/leather-c.webp" width="150" height="150" preserveAspectRatio="xMidYMid slice" opacity=".45"/></pattern>'+
+      '<filter id="fpSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>'+
+      /* PHOTOREAL VIEWMODEL: real PBR metal/wood/leather texture
+         overlays, thin machined edges (no cartoon outline), screws,
+         rails, vents, magazine ribs, dark glass scope, shaded hands.
+         Muzzle small toward crosshair, receiver/grip large lower right. */
+      '<ellipse cx="205" cy="252" rx="128" ry="24" fill="rgba(0,0,0,.38)" filter="url(#fpSoft)"/>'+
+      /* barrel + muzzle brake */
+      '<path d="M66 22 L98 34 L106 50 L80 48 L70 38 Z" fill="url(#fpGunMetal2)"/>'+
+      '<path d="M66 22 L98 34 L106 50 L80 48 L70 38 Z" fill="url(#fpMetalTex)"/>'+
+      '<path d="M74 27 L76 42 M84 31 L87 46 M94 35 L98 49" stroke="rgba(0,0,0,.65)" stroke-width="2.4"/>'+
+      '<path d="M68 24 L98 36" stroke="rgba(230,238,244,.75)" stroke-width="1.6"/>'+
+      '<path d="M84 34 L158 78 L152 96 L90 54 Z" fill="url(#fpGunMetal)"/>'+
+      '<path d="M84 34 L158 78 L152 96 L90 54 Z" fill="url(#fpMetalTex)"/>'+
+      '<path d="M86 37 L154 79" stroke="rgba(225,234,242,.55)" stroke-width="1.5"/>'+
+      /* wood handguard with grain + vents */
+      '<path d="M100 50 L176 96 L164 126 L108 78 Z" fill="url(#fpGunWood)"/>'+
+      '<path d="M100 50 L176 96 L164 126 L108 78 Z" fill="url(#fpWoodTex)"/>'+
+      '<path d="M112 62 L168 98 M116 74 L168 108 M122 86 L166 116" stroke="rgba(38,20,8,.55)" stroke-width="2" fill="none"/>'+
+      '<path d="M108 56 L172 94" stroke="rgba(255,214,160,.5)" stroke-width="1.6"/>'+
+      '<g fill="rgba(12,8,4,.72)"><ellipse cx="126" cy="78" rx="7" ry="3" transform="rotate(32 126 78)"/><ellipse cx="140" cy="88" rx="7" ry="3" transform="rotate(32 140 88)"/><ellipse cx="154" cy="98" rx="7" ry="3" transform="rotate(32 154 98)"/></g>'+
+      /* receiver: layered plates, rail, ejection port, pins/screws */
+      '<path d="M150 76 L244 132 L260 180 L198 196 L158 122 Z" fill="url(#fpGunMetal)"/>'+
+      '<path d="M150 76 L244 132 L260 180 L198 196 L158 122 Z" fill="url(#fpMetalTex)"/>'+
+      '<path d="M164 92 L234 138 L228 158 L170 116 Z" fill="url(#fpGunMetal2)" opacity=".92"/>'+
+      '<path d="M164 92 L234 138 L228 158 L170 116 Z" fill="url(#fpMetalTex)"/>'+
+      '<path d="M152 80 L242 134" stroke="rgba(235,242,248,.65)" stroke-width="1.8"/>'+
+      '<path d="M158 122 L198 196 L260 180" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="2"/>'+
+      '<path d="M176 104 L214 128 L208 142 L176 122 Z" fill="#0d0f12"/>'+
+      '<path d="M180 108 L210 127" stroke="rgba(190,202,212,.5)" stroke-width="1.4"/>'+
+      '<g fill="#111418" stroke="rgba(210,220,228,.45)" stroke-width=".8"><circle cx="184" cy="132" r="3.2"/><circle cx="218" cy="150" r="3.2"/><circle cx="202" cy="168" r="2.8"/><circle cx="232" cy="166" r="2.8"/></g>'+
+      '<path d="M182 132 L186 132 M216 150 L220 150" stroke="rgba(220,230,238,.7)" stroke-width="1"/>'+
+      '<g stroke="rgba(0,0,0,.6)" stroke-width="2"><path d="M196 100 L190 112 M208 108 L202 120 M220 116 L214 128 M232 124 L226 136"/></g>'+
+      /* stock wood + butt pad */
+      '<path d="M198 190 L260 176 L302 228 L342 292 L266 292 L228 234 Z" fill="url(#fpGunWood)"/>'+
+      '<path d="M198 190 L260 176 L302 228 L342 292 L266 292 L228 234 Z" fill="url(#fpWoodTex)"/>'+
+      '<path d="M228 202 L286 252 M244 192 L306 250" stroke="rgba(38,20,8,.45)" stroke-width="2.2"/>'+
+      '<path d="M300 226 L342 292 L318 292 L282 238 Z" fill="#15171a"/>'+
+      '<path d="M300 226 L342 292 L318 292 L282 238 Z" fill="url(#fpLeatherTex)"/>'+
+      /* curved magazine with ribs */
+      '<path d="M184 148 L228 176 L218 232 Q200 246 184 228 L172 176 Z" fill="url(#fpGunMetal)"/>'+
+      '<path d="M184 148 L228 176 L218 232 Q200 246 184 228 L172 176 Z" fill="url(#fpMetalTex)"/>'+
+      '<path d="M180 176 L220 198 M178 198 L216 218 M182 218 L212 234" stroke="rgba(0,0,0,.62)" stroke-width="3" fill="none"/>'+
+      '<path d="M188 154 L196 226" stroke="rgba(225,234,242,.38)" stroke-width="1.6"/>'+
+      '<path d="M236 166 Q258 188 244 212" fill="none" stroke="#0c0e11" stroke-width="4"/>'+
+      '<path d="M242 184 L236 200" stroke="#22262c" stroke-width="4" stroke-linecap="round"/>'+
+      /* scope: dark glass, turrets, mounts — no cyan cartoon lens */
+      '<path d="M124 54 L202 102 L192 122 L118 74 Z" fill="url(#fpGunMetal)"/>'+
+      '<path d="M124 54 L202 102 L192 122 L118 74 Z" fill="url(#fpMetalTex)"/>'+
+      '<ellipse cx="122" cy="64" rx="8" ry="12" transform="rotate(-38 122 64)" fill="url(#fpLens)" stroke="#050708" stroke-width="2"/>'+
+      '<ellipse cx="119" cy="59" rx="2.4" ry="4.5" transform="rotate(-38 119 59)" fill="rgba(190,225,240,.55)"/>'+
+      '<path d="M146 72 L158 62 L168 70 L156 82 Z M172 88 L184 78 L194 86 L182 98 Z" fill="#1b1f24"/>'+
+      '<path d="M150 88 L162 106 M180 104 L190 120" stroke="#101317" stroke-width="6"/>'+
+      '<path d="M92 28 L98 12 L104 30 Z" fill="#14171b"/>'+
+      /* support forearm + shaded fingers under handguard */
+      '<path d="M126 292 L140 154 Q144 134 164 138 L184 144 Q198 150 192 170 L178 292 Z" fill="url(#fpSkin)"/>'+
+      '<path d="M126 292 L140 154 Q144 134 164 138 L184 144 Q198 150 192 170 L178 292 Z" fill="url(#fpLeatherTex)" opacity=".28"/>'+
+      '<path d="M140 170 L132 292 M178 170 L168 292" stroke="rgba(70,40,18,.45)" stroke-width="5" fill="none"/>'+
+      '<g fill="none" stroke-linecap="round"><path d="M128 130 L170 104" stroke="rgba(70,40,18,.75)" stroke-width="13"/><path d="M128 128 L170 102" stroke="#a9764b" stroke-width="9"/><path d="M138 144 L178 118" stroke="rgba(70,40,18,.75)" stroke-width="13"/><path d="M138 142 L178 116" stroke="#9d6c43" stroke-width="9"/><path d="M150 156 L186 132" stroke="rgba(70,40,18,.75)" stroke-width="12"/><path d="M150 154 L186 130" stroke="#8f5f36" stroke-width="8"/></g>'+
+      '<g fill="rgba(226,190,158,.75)"><ellipse cx="168" cy="103" rx="4" ry="2.6" transform="rotate(-32 168 103)"/><ellipse cx="176" cy="117" rx="4" ry="2.6" transform="rotate(-32 176 117)"/><ellipse cx="184" cy="131" rx="3.6" ry="2.4" transform="rotate(-32 184 131)"/></g>'+
+      /* firing hand on grip + leather cuff */
+      '<path d="M252 292 L264 214 Q268 196 290 200 L308 206 Q322 212 316 234 L304 292 Z" fill="url(#fpSkin)"/>'+
+      '<path d="M252 262 L310 272 L306 292 L250 292 Z" fill="#3d2a18"/>'+
+      '<path d="M252 262 L310 272 L306 292 L250 292 Z" fill="url(#fpLeatherTex)"/>'+
+      '<g fill="none" stroke-linecap="round"><path d="M238 198 L284 178" stroke="rgba(70,40,18,.78)" stroke-width="14"/><path d="M238 196 L284 176" stroke="#a9764b" stroke-width="10"/><path d="M248 214 L290 194" stroke="rgba(70,40,18,.78)" stroke-width="14"/><path d="M248 212 L290 192" stroke="#9d6c43" stroke-width="10"/><path d="M256 230 L294 212" stroke="rgba(70,40,18,.78)" stroke-width="13"/><path d="M256 228 L294 210" stroke="#8f5f36" stroke-width="9"/></g>'+
+      '<g fill="rgba(226,190,158,.72)"><ellipse cx="282" cy="177" rx="4.2" ry="2.7" transform="rotate(-24 282 177)"/><ellipse cx="288" cy="193" rx="4.2" ry="2.7" transform="rotate(-24 288 193)"/><ellipse cx="292" cy="211" rx="3.8" ry="2.5" transform="rotate(-24 292 211)"/></g>'+
+      '<g class="muzzle"><path d="M72 30 L34 4 L50 30 L14 26 L46 42 L22 66 L56 50 L54 82 L68 50 L88 68 L78 40 L102 36 L76 30 Z" fill="rgba(255,176,64,.92)"/><path d="M70 32 L48 16 L58 32 L38 32 L58 42 L46 56 L64 46 L66 64 L72 46 L84 54 L76 38 L90 36 Z" fill="#ffe9a8"/><circle cx="70" cy="38" r="9" fill="#fffdf2"/></g>'+
+      '<g class="smoke"><ellipse cx="56" cy="26" rx="17" ry="9" fill="rgba(210,214,220,.5)"/><ellipse cx="38" cy="16" rx="12" ry="7" fill="rgba(190,196,205,.4)"/></g>'+
+      '<rect class="shell" x="228" y="126" width="7" height="13" rx="2" fill="#d9ad45" stroke="#7a5c14" stroke-width="1.2"/>'
+,
+    gunPistol:'<defs>'+
+      '<linearGradient id="fpPisMetal" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#9aa3ab"/><stop offset=".35" stop-color="#454d55"/><stop offset=".72" stop-color="#171a1e"/><stop offset="1" stop-color="#3a4047"/></linearGradient>'+
+      '<linearGradient id="fpPisSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9976b"/><stop offset=".5" stop-color="#9c6a42"/><stop offset="1" stop-color="#68401f"/></linearGradient>'+
+      '<pattern id="fpPisTex" width="160" height="160" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)"><image href="assets/tex/metal-c.webp" width="160" height="160" preserveAspectRatio="xMidYMid slice" opacity=".5"/></pattern>'+
+      '<pattern id="fpPisLeather" width="140" height="140" patternUnits="userSpaceOnUse"><image href="assets/tex/leather-c.webp" width="140" height="140" preserveAspectRatio="xMidYMid slice" opacity=".45"/></pattern></defs>'+
+      '<path d="M88 36 L120 48 L126 66 L98 62 Z" fill="url(#fpPisMetal)"/><path d="M88 36 L120 48 L126 66 L98 62 Z" fill="url(#fpPisTex)"/>'+
+      '<path d="M98 44 L232 114 L248 150 L198 170 L110 80 Z" fill="url(#fpPisMetal)"/><path d="M98 44 L232 114 L248 150 L198 170 L110 80 Z" fill="url(#fpPisTex)"/>'+
+      '<path d="M126 66 L216 118 L208 138 L132 90 Z" fill="rgba(210,220,228,.28)"/>'+
+      '<path d="M100 48 L228 118" stroke="rgba(235,242,248,.6)" stroke-width="1.7"/>'+
+      '<g stroke="rgba(0,0,0,.65)" stroke-width="2.4"><path d="M196 104 L188 118 M208 112 L200 126 M220 120 L212 134"/></g>'+
+      '<path d="M102 38 L108 22 L114 42 Z" fill="#14171b"/>'+
+      '<path d="M198 168 L244 150 L288 228 Q282 262 242 258 L214 248 L196 196 Z" fill="#1d2126"/><path d="M198 168 L244 150 L288 228 Q282 262 242 258 L214 248 L196 196 Z" fill="url(#fpPisLeather)"/>'+
+      '<path d="M216 190 L260 214 M224 212 L266 234" stroke="rgba(0,0,0,.6)" stroke-width="3"/>'+
+      '<path d="M240 160 Q262 182 248 206" fill="none" stroke="#0c0e11" stroke-width="4"/>'+
+      '<path d="M240 292 L252 220 Q256 202 278 206 L296 212 Q310 218 304 240 L294 292 Z" fill="url(#fpPisSkin)"/>'+
+      '<path d="M242 264 L298 274 L294 292 L240 292 Z" fill="#3d2a18"/><path d="M242 264 L298 274 L294 292 L240 292 Z" fill="url(#fpPisLeather)"/>'+
+      '<g fill="none" stroke-linecap="round"><path d="M224 198 L272 178" stroke="rgba(70,40,18,.78)" stroke-width="14"/><path d="M224 196 L272 176" stroke="#a9764b" stroke-width="10"/><path d="M234 216 L276 196" stroke="rgba(70,40,18,.78)" stroke-width="14"/><path d="M234 214 L276 194" stroke="#9d6c43" stroke-width="10"/><path d="M244 234 L282 216" stroke="rgba(70,40,18,.78)" stroke-width="13"/><path d="M244 232 L282 214" stroke="#8f5f36" stroke-width="9"/></g>'+
+      '<g class="muzzle"><path d="M92 44 L54 18 L68 44 L34 40 L66 56 L42 80 L76 64 L74 96 L88 64 L106 82 L98 54 L120 50 L96 44 Z" fill="rgba(255,176,64,.92)"/><circle cx="88" cy="50" r="9" fill="#fffdf2"/></g>'+
+      '<g class="smoke"><ellipse cx="72" cy="38" rx="15" ry="9" fill="rgba(210,214,220,.5)"/><ellipse cx="54" cy="28" rx="11" ry="7" fill="rgba(190,196,205,.4)"/></g>'+
+      '<rect class="shell" x="216" y="110" width="7" height="13" rx="2" fill="#d9ad45" stroke="#7a5c14" stroke-width="1.2"/>'
+,
     sword:'<defs>'+
       '<linearGradient id="fpBlade" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7e93a6"/><stop offset=".38" stop-color="#dfeaf2"/><stop offset=".55" stop-color="#f4fafc"/><stop offset="1" stop-color="#9db2c2"/></linearGradient>'+
       '<linearGradient id="fpBladeShade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".0"/><stop offset="1" stop-color="#33424f" stop-opacity=".45"/></linearGradient>'+
