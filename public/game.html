@@ -24846,7 +24846,7 @@ requestAnimationFrame(frame);
       <p class="rlLore">Dusk never quite lifts here. Wolves nest in the tall grass, Captain Vex tolls the Millfort road — and something armoured waits in the ruin across the river.</p>
       <div class="rlBar"><i id="rpgLoadFill"></i></div>
       <div class="rlRow"><span id="rpgLoadTip">Sharpening the longsword…</span><b id="rpgLoadPct">0%</b></div>
-      <div class="rlHint">Pinch or scroll to zoom — right in to 750% · NPC names appear at 250% zoom · Swap armour in <b>Gear</b> · Your scars come free · Tap anywhere to skip the wait</div>
+      <div class="rlHint">Pinch or scroll to zoom — 20% (500% out) to 750% in · drag right side or twist two fingers to spin the camera around corners · NPC names appear at 250% zoom · Swap armour in <b>Gear</b> · Your scars come free · Tap anywhere to skip the wait</div>
     </div>
   </div>
   <div class="rpgHud" id="rpgZoom">100%</div>
@@ -24999,7 +24999,7 @@ function detailOn(){return quality!=='low'&&autoDegrade<2&&cam.zoom>=.8}
    garnish, grass density and entity detail scale down so the wide
    view stays smooth instead of drawing 4x the world at full cost */
 function zoomShed(){return cam.zoom<.62?2:cam.zoom<.8?1:0}
-var cam={x:760,y:1865,scale:1,base:1,baseTarget:1,zoom:1,zoomTarget:1,leadX:0,leadY:0,offX:0,offY:0};
+var cam={x:760,y:1865,scale:1,base:1,baseTarget:1,zoom:1,zoomTarget:1,leadX:0,leadY:0,offX:0,offY:0,yaw:0,tilt:0}; /* yaw: top-down orbit around hero (0 = camera south, looking north); tilt: drag up = higher/more top-down */
 var zoomChipT=null;
 /* ===== FIRST PERSON (QA rebuild) =====
    Same game, same world, same controls underneath — only the camera
@@ -25047,7 +25047,7 @@ function fpAimAngle(){ /* mouse offset from centre -> world aim, forward = up */
   }
   return yaw+angDiff(Math.atan2(mouse.y-innerHeight/2,mouse.x-innerWidth/2),-Math.PI/2);
 }
-function setZoom(z,instant){ /* pinch / wheel / keys: 50% out to 750% in
+function setZoom(z,instant){ /* pinch / wheel / keys: 20% (500% zoomed OUT, 5x wider) to 750% in
    (owner). Pinch tracks fingers 1:1; wheel/keys ease toward the
    target in update() so zooming feels smooth, never steppy. HUD and
    buttons are DOM — zoom never touches them. At 750% the view rect
@@ -25055,7 +25055,7 @@ function setZoom(z,instant){ /* pinch / wheel / keys: 50% out to 750% in
   /* first person keeps a sane eye zoom: 50% would show the ground
      behind your own head, 750% is a microscope, neither is an eye */
   cam.zoomTarget=fpOn()?clamp(z,.98/cam.base,1.82/cam.base)
-                       :clamp(z,.5,7.5);
+                       :clamp(z,.2,7.5);
   if(instant)cam.zoom=cam.zoomTarget;
   cam.scale=cam.base*cam.zoom;
   if(R){cam.x=R.px;cam.y=R.py;cam.offX=0;cam.offY=0;} /* zoom never moves the hero off centre */
@@ -25063,13 +25063,26 @@ function setZoom(z,instant){ /* pinch / wheel / keys: 50% out to 750% in
   if(_zr&&document.activeElement!==_zr)_zr.value=Math.round(cam.zoomTarget*100);
   var _zl=$('rpgZoomLab');if(_zl)_zl.textContent=Math.round(cam.zoomTarget*100)+'%';
   var chip=$('rpgZoom');
-  if(chip){chip.textContent=Math.round(cam.zoomTarget*100)+'% zoom';chip.classList.add('show');
+  if(chip){chip.textContent=Math.round(cam.zoomTarget*100)+'% zoom'+(cam.zoomTarget<.99?' · '+Math.round(100/cam.zoomTarget)+'% out':'');chip.classList.add('show');
     if(zoomChipT)clearTimeout(zoomChipT);
     zoomChipT=setTimeout(function(){chip.classList.remove('show')},900);}
 }
+/* SPIN CAMERA (owner: see around corners, both views): one gesture
+   everywhere — right-side drag / two-finger twist / hold \u27f2\u27f3 /
+   middle-drag / , . keys. Top-down orbits around the hero (movement
+   and mouse aim rotate with it, so up is always screen-up); first
+   person turns your head. Drag up = higher, more top-down / look up. */
+function spinCamera(dYaw,dTilt){
+  if(fpOn()){if(R)R.face+=dYaw;fpPitch=clamp(fpPitch+(dTilt||0)*128,-58,58);}
+  else{cam.yaw+=dYaw;cam.tilt=clamp((cam.tilt||0)+(dTilt||0),-.28,.38);}
+}
+function resetCameraNorth(){
+  if(fpOn()){fpPitch=0;if(R)R.face=-Math.PI/2;}
+  else{cam.yaw=0;cam.tilt=0;}
+}
 var keys={},mouse={x:0,y:0,down:false,seen:false};
 var joy={active:false,id:null,ox:0,oy:0,dx:0,dy:0};
-var ptrs={},pinch={active:false,d0:0,z0:1,wmx:0,wmy:0}; /* pinch-to-zoom (50%\u2013750%) */
+var ptrs={},pinch={active:false,d0:0,z0:1,wmx:0,wmy:0,a0:0,yaw0:0}; /* pinch zoom 20%\u2013750% + two-finger twist spins the camera */
 var btnHeld={slash:false,block:false};
 /* TRIGGER-LOOK (owner): press Fire/Shoot/Cast and DRAG to look
    around without using the weapon — finger stays on the trigger.
@@ -34289,7 +34302,7 @@ function fireGun(cls){
   var range=isGun?520:isMagic?500:420,i,e;
   var aim=R.face;
   if(mouse.seen&&!joy.active&&!btnHeld.slash) /* touch button = face-aim; a stale touch point must never hijack it */
-    aim=fpOn()?fpAimAngle():Math.atan2(mouse.y-(innerHeight/2),mouse.x-(innerWidth/2));
+    aim=fpOn()?fpAimAngle():Math.atan2(mouse.y-(innerHeight/2),mouse.x-(innerWidth/2))-cam.yaw;
   var cone=isGun?.30:.38,best=null,bestScore=1e9;
   for(i=0;i<enemies.length;i++){e=enemies[i];if(e.dead)continue;
     var dx=e.x-R.px,dy=e.y-R.py,d=Math.hypot(dx,dy);
@@ -34369,7 +34382,7 @@ function playerSlash(opts){ var autoOnly=!!(opts&&opts.autoOnly);
     if(_hd<175*175&&_hd<bd){bd=_hd;best={x:_nx,y:_ny};}}
   if(best)R.face=Math.atan2(best.y-R.py,best.x-R.px);
   else if(mouse.seen&&!joy.active&&!btnHeld.slash)
-    R.face=fpOn()?fpAimAngle():Math.atan2(mouse.y-(innerHeight/2),mouse.x-(innerWidth/2));
+    R.face=fpOn()?fpAimAngle():Math.atan2(mouse.y-(innerHeight/2),mouse.x-(innerWidth/2))-cam.yaw;
   P.combo=(P.combo+1)%2;
   P.slashCd=slashCdMax()*(wang?.8:1);P.slashAnim=.2;P.slashDir=R.face;
   mmoAct(wang?'thrust':'slash');
@@ -34935,6 +34948,10 @@ function moveVec(){
   if(joy.active&&(Math.abs(joy.dx)>.12||Math.abs(joy.dy)>.12)){x=joy.dx;y=joy.dy}
   var m=Math.hypot(x,y);
   if(m>1){x/=m;y/=m}
+  if(!fpOn()&&m>.01&&cam.yaw){ /* orbited top-down: stick-up is screen-up,
+       wherever the camera has spun to */
+    var _cy=Math.cos(cam.yaw),_sy=Math.sin(cam.yaw);
+    var _wx=x*_cy+y*_sy,_wy=-x*_sy+y*_cy;x=_wx;y=_wy;}
   if(fpOn()&&m>.01&&R){ /* first person: stick-up is where you FACE,
        left/right strafe, down backpedals — looking stays yours */
     var _th=R.face+Math.PI/2,_tc=Math.cos(_th),_ts=Math.sin(_th);
@@ -36402,6 +36419,10 @@ function render(){
      their own dark floor over this immediately below) */
   ctx.fillStyle=dungeon?'#07080c':'#33482a';ctx.fillRect(0,0,VW,VH);
   ctx.save();
+  if(!fpOn()&&cam.yaw){ /* orbited top-down (2D fallback): spin the
+       whole ground plane around the hero at screen centre */
+    ctx.translate(VW/2,VH/2);ctx.rotate(cam.yaw);ctx.translate(-VW/2,-VH/2);
+  }
   if(fpOn()){ /* rotate the ground plane: facing becomes screen-up.
        Death tilts the fallen view. Billboards counter-rotate inside. */
     ctx.translate(VW/2,VH/2+fpBobY);
@@ -36410,7 +36431,7 @@ function render(){
   }
   ctx.translate(shx,shy);
   var viewW=VW/cam.scale,viewH=VH/cam.scale;
-  if(fpOn()){ /* rotated corners see past the axis-aligned rect:
+  if(fpOn()||cam.yaw){ /* rotated corners see past the axis-aligned rect:
        cull against the screen diagonal or corners show void */
     var _diag=Math.hypot(VW,VH)/cam.scale;viewW=viewH=_diag;}
   var vx=cam.x-viewW/2-80,vy=cam.y-viewH/2-80,vx2=cam.x+viewW/2+80,vy2=cam.y+viewH/2+80;
@@ -47551,13 +47572,18 @@ function openPause(openCat){
       return '<button class="rpgGhost" data-fp="'+o[0]+'" type="button" style="flex:1'+
         ((window.__FP?1:0)===o[0]?';border-color:#ffb36b;color:#ffd9a8':'')+'">'+o[1]+'</button>'}).join('')+'</div>';
   html+='<p style="text-align:center;color:#b9ac84;margin:12px 0 6px">Camera zoom · <b id="rpgZoomLab">'+Math.round((cam.zoomTarget||cam.zoom)*100)+'%</b></p>';
-  var _zMin=window.__FP?Math.round(98/cam.base):50,
+  var _zMin=window.__FP?Math.round(98/cam.base):20,
       _zMax=window.__FP?Math.round(182/cam.base):750,
       _zDef=window.__FP?Math.round(100*(VW/VH>1.15?1.48:VW/VH>.8?1.38:1.28)/cam.base):100;
   html+='<div style="display:flex;gap:8px;align-items:center"><span style="color:#b9ac84;font-size:12px">'+_zMin+'%</span>'+
     '<input type="range" id="rpgZoomRange" min="'+_zMin+'" max="'+_zMax+'" step="1" value="'+Math.round((cam.zoomTarget||cam.zoom)*100)+'" aria-label="Camera zoom" style="flex:1;min-height:44px;accent-color:#ffb36b">'+
     '<span style="color:#b9ac84;font-size:12px">'+_zMax+'%</span>'+
     '<button class="rpgGhost" id="rpgZoomReset" type="button">'+_zDef+'%</button></div>';
+  html+='<p style="text-align:center;color:#b9ac84;margin:10px 0 6px">Spin camera — see around corners, both views<br>'+
+    '<span style="font-size:12.5px">Drag the right side of the screen, twist two fingers, hold \u27f2 \u27f3, middle-drag, or <b>,</b> <b>.</b> keys. Drag up/down tilts. Zoom runs 20% (500% out) to 750% in.</span></p>'+
+    '<div style="display:flex;gap:8px"><button class="rpgGhost" id="rpgSpinL" type="button" style="flex:1">\u27f2 Spin</button>'+
+    '<button class="rpgGhost" id="rpgSpinN" type="button" style="flex:1">Reset north</button>'+
+    '<button class="rpgGhost" id="rpgSpinR" type="button" style="flex:1">Spin \u27f3</button></div>';
   html+='<p style="text-align:center;color:#b9ac84;margin:10px 0 6px">Orientation</p>';
   html+='<div style="display:flex;gap:8px">'+
     [['auto','Auto'],['portrait','Portrait'],['landscape','Landscape']].map(function(o){
@@ -47614,6 +47640,10 @@ function openPause(openCat){
     b.onclick=function(){if(window.setFirstPerson)setFirstPerson(b.getAttribute('data-fp')==='1');openPause('display')}});
   var _zrg=$('rpgZoomRange');
   if(_zrg)_zrg.oninput=function(){setZoom(parseInt(this.value,10)/100,true)}; /* direct drag, previewed live */
+  var _spL=$('rpgSpinL'),_spR=$('rpgSpinR'),_spN=$('rpgSpinN');
+  if(_spL)_spL.onclick=function(){spinCamera(-Math.PI/4,0)};
+  if(_spR)_spR.onclick=function(){spinCamera(Math.PI/4,0)};
+  if(_spN)_spN.onclick=function(){resetCameraNorth();openPause('display')};
   var _zrs=$('rpgZoomReset');
   if(_zrs)_zrs.onclick=function(){setZoom(window.__FP?(VW/VH>1.15?1.48:VW/VH>.8?1.38:1.28)/cam.base:1);openPause('display')}; /* eased back, no snap */
   $('rpgResume').onclick=function(){$('rpgPauseWrap').classList.remove('open')};
@@ -53423,7 +53453,7 @@ function w3SyncWorld(dt){
   /* zoomed-out shed: at 50% the wide view draws the near town
      cleanly instead of every roof/sign to the horizon */
   var shed=zoomShed();
-  var maxDist=fpOn()?2850:(shed===2?1680:shed===1?2050:2400);
+  var maxDist=fpOn()?2850:clamp(1900/Math.sqrt(Math.max(.2,cam.zoom)),2400,4300); /* wide zoom streams houses to match what the camera can see */
   /* generated-city plazas: same cobbled disc + avenues as spawn */
   if(!dungeon&&typeof TOWN_PLAZAS!=='undefined')
     TOWN_PLAZAS.forEach(function(pl){
@@ -53457,7 +53487,8 @@ function w3SyncWorld(dt){
          stay readable at any zoom */
       var inside=R.px>h.x-26&&R.px<h.x+h.w+26&&
                  R.py>h.y-26&&R.py<h.y+h.h+26;
-      var southBlock=cy>R.py+10&&Math.abs(cx-R.px)<h.w/2+132&&hd<620;
+      var _cdx=cx-R.px,_cdy=cy-R.py,_csx=Math.sin(cam.yaw||0),_csy=Math.cos(cam.yaw||0);
+      var southBlock=(_cdx*_csx+_cdy*_csy)>10&&Math.abs(_cdx*_csy-_cdy*_csx)<Math.max(h.w,h.h)/2+132&&hd<620; /* between orbited camera and hero */
       w3RoofFade(hobj,inside?.10:southBlock?(cam.zoom<.85?.30:.55):1);
       w3SignCull(hobj,hd);
     }
@@ -53503,7 +53534,7 @@ function w3SyncWorld(dt){
       w3SignCull(obj,pd);
       if(p.kind==='tent'||p.kind==='shelter'||p.kind==='stall'||
          p.kind==='roseTent'||p.kind==='barTent')
-        w3RoofFade(obj,(pd<270&&p.y>R.py-24)?.32:1);
+        w3RoofFade(obj,(pd<270&&((p.x-R.px)*Math.sin(cam.yaw||0)+(p.y-R.py)*Math.cos(cam.yaw||0))>-24)?.32:1);
     }
     /* place plate only where no physical banner sign already says it */
     if(p.placeName&&p.kind!=='banner'&&p.kind!=='cbanner'&&pd<1050)
@@ -53804,8 +53835,9 @@ function w3Lighting(){
   _w3.sky.material.uniforms.time.value=time;
   _w3.sky.position.set(R.px,0,R.py);
   _w3.scene.fog.color.copy(horizon);
-  _w3.scene.fog.density=wxState==='fog'?.0005:
-    (wxState==='rain'||wxState==='storm')?.0003:.000135; /* Diablo air: depth eats the distance */
+  _w3.scene.fog.density=(wxState==='fog'?.0005:
+    (wxState==='rain'||wxState==='storm')?.0003:.000135)*
+    (fpOn()?1:clamp(cam.zoom,.22,1)); /* zoomed out, air clears so the wide view actually reads */
   _w3.hemi.intensity=.60-dark*.30;
   _w3.hemi.color.copy(top).lerp(new THREE.Color(0xffffff),.55);
   _w3.sun.intensity=2.45-dark*1.95;
@@ -53852,13 +53884,20 @@ function w3Camera(dt){
     var _kick=clamp((_spd-320)/900,0,1)*5+(P.dashT>0?3:0);
     cam3.fov=clamp(fpFovDeg()+_kick,52,106); /* wide eye, speed widens it a touch more */
   }else{
-    var dist=clamp(1080/Math.pow(Math.max(.5,cam.zoom),.72),285,dungeon?980:1520);
+    /* TRUE ZOOM (owner: full zoom-out wasn't working): distance is
+       simply proportional to zoom — 20% really is 5x farther than
+       100% (500% out), 500% really is 5x closer. The old power curve
+       + tight clamp ate most of both ends. */
+    var dist=clamp(1080/Math.max(.2,cam.zoom),170,dungeon?2600:5400);
+    _w3._camDist=dist;
+    var _oyaw=cam.yaw||0,_osx=Math.sin(_oyaw),_osy=Math.cos(_oyaw);
     var nearHouses=HOUSES.filter(function(hh){
       return Math.abs(hh.x+hh.w/2-R.px)<1700&&
         Math.abs(hh.y+hh.h/2-R.py)<1700;});
-    /* pull in rather than clip through a house behind the hero */
+    /* pull in rather than clip through a house behind the hero —
+       behind = wherever the orbited camera currently sits */
     for(var t=.18;t<=1;t+=.09){
-      var hx=R.px,hy=R.py+dist*.74*t,inside=false;
+      var hx=R.px+_osx*dist*.74*t,hy=R.py+_osy*dist*.74*t,inside=false;
       for(var hi=0;hi<nearHouses.length;hi++){var hh=nearHouses[hi];
         if(hx>hh.x-14&&hx<hh.x+hh.w+14&&hy>hh.y-14&&hy<hh.y+hh.h+14){
           inside=true;break}}
@@ -53869,14 +53908,18 @@ function w3Camera(dt){
        camera was near top-down, so the screen was all roofs. Ease
        to a more oblique angle as zoom drops — streets, walls and
        folk read again; roof fade covers what stands south. */
-    var wide=clamp((1.05-cam.zoom)/.55,0,1);
-    var hgt=dist*(.82-.17*wide),back=dist*(.74+.15*wide);
-    cam3.position.set(R.px,gy+hgt,R.py+back);
+    var wide=clamp((1.05-cam.zoom)/.85,0,1);
+    var _tilt=cam.tilt||0;
+    var hgt=dist*clamp(.82-.17*wide+_tilt,.34,1.25),
+        back=dist*clamp(.74+.15*wide-_tilt*.8,.30,1.05);
+    /* ORBIT: camera swings around the hero so you can look around
+       corners and behind buildings at any zoom */
+    cam3.position.set(R.px+_osx*back,gy+hgt,R.py+_osy*back);
     cam3.up.set(0,1,0);
-    cam3.lookAt(R.px,gy+42,R.py-28-46*wide);
+    cam3.lookAt(R.px-_osx*(28+46*wide),gy+42,R.py-_osy*(28+46*wide));
     cam3.fov=aspect<.72?66:58;
   }
-  cam3.aspect=aspect;cam3.near=5;cam3.far=dungeon?5200:9800;
+  cam3.aspect=aspect;cam3.near=5;cam3.far=dungeon?5200:Math.max(9800,(_w3._camDist||1080)*2.4);
   cam3.updateProjectionMatrix();
 }
 /* WORLD 2 SKY BRIDGES IN 3D: glass decks linking the Quantum towers
@@ -55578,6 +55621,8 @@ function screenToWorld(cx,cy){
   var dx=cx-VW/2,dy=cy-VH/2-fpBobY;
   if(fpOn()&&fpRot){var c=Math.cos(-fpRot),sn=Math.sin(-fpRot);
     var ux=dx*c-dy*sn,uy=dx*sn+dy*c;dx=ux;dy=uy;}
+  else if(cam.yaw){var _c2=Math.cos(cam.yaw),_s2=Math.sin(cam.yaw);
+    var _ux=dx*_c2+dy*_s2,_uy=-dx*_s2+dy*_c2;dx=_ux;dy=_uy;}
   return{x:cam.x+dx/cam.scale,y:cam.y+dy/cam.scale};
 }
 function placeValid(kind,x,y){
@@ -59506,6 +59551,8 @@ function init(){
       var _pids=Object.keys(ptrs);
       pinch.d0=Math.max(48,Math.hypot(ptrs[_pids[0]].x-ptrs[_pids[1]].x,ptrs[_pids[0]].y-ptrs[_pids[1]].y));
       pinch.z0=cam.zoomTarget||cam.zoom;pinch.active=true;
+      pinch.a0=Math.atan2(ptrs[_pids[1]].y-ptrs[_pids[0]].y,ptrs[_pids[1]].x-ptrs[_pids[0]].x);
+      pinch.yaw0=cam.yaw||0; /* twist two fingers = spin around the hero */
       /* no finger anchor: pinch zooms around the player, who stays
          locked at screen centre (owner P0) */
       joy.active=false;joy.dx=0;joy.dy=0;mouse.down=false;fpLook.id=null;
@@ -59514,6 +59561,9 @@ function init(){
     }
     if(pinch.active)return;
     if(e.pointerType==='mouse'){
+      if(e.button===1||(e.button===0&&e.altKey)){ /* middle-drag / Alt-drag: spin camera, both views, no firing */
+        fpLook.id=e.pointerId;fpLook.x=e.clientX;fpLook.y=e.clientY;
+        mouse.down=false;try{cv.setPointerCapture(e.pointerId)}catch(_e){}return}
       if(fpOn()&&(e.button===0||e.button===1)){ /* drag to look while WASD-moving; left button still fires */
         fpLook.id=e.pointerId;fpLook.x=e.clientX;fpLook.y=e.clientY;
         if(e.button===0)mouse.down=true;return}
@@ -59542,9 +59592,9 @@ function init(){
       st.style.display='block';
       st.style.left=(e.clientX-62)+'px';st.style.top=(e.clientY-62)+'px';
       $('rpgNub').style.transform='translate(-50%,-50%)';
-    }else if(fpOn()&&fpLook.id===null){
-      /* FIRST PERSON look: right half of the screen turns your head,
-         up/down tilts the eye — while the left thumb keeps moving */
+    }else if(fpLook.id===null){
+      /* SPIN: right side drag — first person turns your head,
+         top-down orbits around your hero to see around corners */
       fpLook.id=e.pointerId;fpLook.x=e.clientX;fpLook.y=e.clientY;
       try{cv.setPointerCapture(e.pointerId)}catch(_e){}
       fpLookNub(e.clientX,e.clientY,true);
@@ -59563,17 +59613,49 @@ function init(){
     n.style.display=show?'block':'none';
     if(show){n.style.left=(x-37)+'px';n.style.top=(y-37)+'px';}
   }
+  /* SPIN BUTTONS (owner): hold \u27f2/\u27f3 to swing the camera around
+     your hero (top-down) or turn your head (first person); N resets
+     north. Right edge, thumb reach, clear of minimap + abilities. */
+  (function(){
+    if(document.getElementById('rpgSpinBtns'))return;
+    var box=document.createElement('div');box.id='rpgSpinBtns';
+    box.style.cssText='position:absolute;right:calc(10px + var(--safeR,0px));top:36%;'+
+      'display:flex;flex-direction:column;gap:8px;z-index:7';
+    function mk(label,aria,fn,hold){
+      var b=document.createElement('button');b.type='button';b.textContent=label;
+      b.setAttribute('aria-label',aria);
+      b.style.cssText='width:46px;height:46px;border-radius:50%;font-size:19px;font-weight:800;'+
+        'color:#ffe9a8;background:radial-gradient(circle at 35% 30%,rgba(52,40,24,.88),rgba(10,9,8,.92) 72%);'+
+        'border:1.5px solid rgba(216,178,90,.8);box-shadow:0 4px 14px rgba(0,0,0,.55);touch-action:none';
+      var iv=null;
+      b.addEventListener('pointerdown',function(e){
+        e.preventDefault();e.stopPropagation();audioInit();
+        try{b.setPointerCapture(e.pointerId)}catch(_e){}
+        fn();if(hold)iv=setInterval(fn,50);});
+      ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+        b.addEventListener(ev,function(){if(iv){clearInterval(iv);iv=null}});});
+      b.addEventListener('contextmenu',function(e){e.preventDefault()});
+      box.appendChild(b);return b;
+    }
+    mk('\u27f2','Spin camera left',function(){spinCamera(-.14,0)},true);
+    mk('N','Reset camera north',function(){resetCameraNorth();buzz(8)},false);
+    mk('\u27f3','Spin camera right',function(){spinCamera(.14,0)},true);
+    document.getElementById('rpgRoot').appendChild(box);
+    setInterval(function(){
+      box.style.display=(open&&R&&!sheetOpen())?'flex':'none';
+    },300);
+  })();
   /* twin-stick backup: thumbs that start on empty HUD chrome (bars,
      purse, compass…) still move/look; real buttons and sheets win.
      Window move/end guarantee neither thumb ever drops mid-drag. */
   document.getElementById('rpgRoot').addEventListener('pointerdown',
     function(e){
-      if(!fpOn()||e.pointerType==='mouse'||sheetOpen())return;
+      if(e.pointerType==='mouse'||sheetOpen())return;
       if(e.target===cv)return; /* canvas handler owns it */
       if(e.target.closest&&e.target.closest(
         'button,a,input,textarea,select,.rpgSheetWrap,#rpgTracker,#rpgMapWrap'))
         return;
-      if(e.clientX<innerWidth*.5&&!joy.active){
+      if(fpOn()&&e.clientX<innerWidth*.5&&!joy.active){
         joy.active=true;joy.id=e.pointerId;
         joy.ox=e.clientX;joy.oy=e.clientY;joy.dx=0;joy.dy=0;
         var st=$('rpgStick');st.style.display='block';
@@ -59586,9 +59668,8 @@ function init(){
     },true);
   window.addEventListener('pointermove',function(e){
     if(e._twinDone)return;
-    if(fpOn()&&fpLook.id===e.pointerId&&R&&!sheetOpen()){
-      R.face+=(e.clientX-fpLook.x)*.0075;
-      fpPitch=clamp(fpPitch-(e.clientY-fpLook.y)*.45,-58,58);
+    if(fpLook.id===e.pointerId&&R&&!sheetOpen()&&e.target!==cv){
+      spinCamera((e.clientX-fpLook.x)*.0075,-(e.clientY-fpLook.y)*.0035);
       fpLook.x=e.clientX;fpLook.y=e.clientY;
       fpLookNub(e.clientX,e.clientY,true);
     }
@@ -59619,15 +59700,16 @@ function init(){
       var _pids2=Object.keys(ptrs);
       if(_pids2.length===2){
         var _pd=Math.max(24,Math.hypot(ptrs[_pids2[0]].x-ptrs[_pids2[1]].x,ptrs[_pids2[0]].y-ptrs[_pids2[1]].y));
-        setZoom(pinch.z0*_pd/pinch.d0,true); /* scale only — camera stays locked on the player */
+        setZoom(pinch.z0*_pd/pinch.d0,true); /* zoom around the player, locked at centre */
+        var _pa=Math.atan2(ptrs[_pids2[1]].y-ptrs[_pids2[0]].y,ptrs[_pids2[1]].x-ptrs[_pids2[0]].x);
+        cam.yaw=pinch.yaw0+angDiff(_pa,pinch.a0); /* twist spins, pinch zooms, same gesture */
         if(R){cam.x=R.px;cam.y=R.py;}
       }
       return;
     }
-    if(fpOn()&&fpLook.id===e.pointerId&&R&&!sheetOpen()){
+    if(fpLook.id===e.pointerId&&R&&!sheetOpen()){
       e._twinDone=true;
-      R.face+=(e.clientX-fpLook.x)*.0075;
-      fpPitch=clamp(fpPitch-(e.clientY-fpLook.y)*.45,-58,58);
+      spinCamera((e.clientX-fpLook.x)*.0075,-(e.clientY-fpLook.y)*.0035);
       fpLook.x=e.clientX;fpLook.y=e.clientY;
       if(typeof fpLookNub==='function')fpLookNub(e.clientX,e.clientY,true);
     }
@@ -59669,7 +59751,7 @@ function init(){
     keys[k]=true;
     if([' ','arrowup','arrowdown','arrowleft','arrowright','tab'].indexOf(k)>=0)e.preventDefault();
     e.stopPropagation();
-    if(e.repeat&&k!=='='&&k!=='+'&&k!=='-')return; /* held zoom keys keep zooming smoothly */
+    if(e.repeat&&k!=='='&&k!=='+'&&k!=='-'&&k!==','&&k!=='.'&&k!=='['&&k!==']')return; /* held zoom/spin keys keep going smoothly */
     if(k===' '||k==='shift'){}
     if(k===' ')playerDash();
     if(k==='q')usePotion();
@@ -59694,6 +59776,8 @@ function init(){
     if(k==='='||k==='+')setZoom((cam.zoomTarget||cam.zoom)*1.18);
     if(k==='-')setZoom((cam.zoomTarget||cam.zoom)/1.18);
     if(k==='0')setZoom(1);
+    if(k===','||k==='[')spinCamera(-.16,0);
+    if(k==='.'||k===']')spinCamera(.16,0);
     if(k==='g'){if($('rpgGearWrap').classList.contains('open'))$('rpgGearWrap').classList.remove('open');else if(R)openGear()}
     if(k==='m'){var _mw=$('rpgMapWrapBig');if(_mw.classList.contains('open'))_mw.classList.remove('open');else if(R){_mw.classList.add('open');drawRpgMap($('rpgMapBigCv'),'big')}}
     if(k==='n'){if($('rpgBuildWrap').classList.contains('open'))$('rpgBuildWrap').classList.remove('open');else if(R)openBuild()}
@@ -61788,12 +61872,13 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
         !root.classList.contains('hidden')&&!sheetIsOpen());
       w3Comp.classList.toggle('on',show);
       if(!show)return;
-      var heading=((r.face+Math.PI/2)*180/Math.PI%360+360)%360;
+      var _yaw=(b.cam&&b.cam.yaw)||0;
+      var heading=((-_yaw)*180/Math.PI%360+360)%360; /* camera heading: orbit spins the compass */
       w3CompIn.style.transform='translateX('+(105-(heading+360)*2)+'px)';
       var shown=false;
       try{var t=b.objective();
         if(t&&!b.dungeon()){
-          var qa=Math.atan2(t.y-r.py,t.x-r.px)-r.face;
+          var qa=Math.atan2(t.y-r.py,t.x-r.px)-(-Math.PI/2-_yaw);
           while(qa>Math.PI)qa-=Math.PI*2;
           while(qa<-Math.PI)qa+=Math.PI*2;
           var qd=qa*180/Math.PI;
