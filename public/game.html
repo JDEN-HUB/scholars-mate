@@ -61539,13 +61539,16 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
 #rpgRoot .rpgMini svg{width:14px;height:14px}
 #rpgRoot .rpgMini .miniLab{font-size:6.8px}
 #rpgTopBtns{gap:3px!important}
+/* FIRE ABOVE DASH (owner): the attack button (Slash/Fire) sits
+   above Dash in the right thumb column; Dash takes the old bottom
+   spot. Same cluster footprint: Dash 16–62, Fire 70–134. */
 #rpgSlash{width:64px;height:64px;right:calc(12px + var(--safeR,0px));
-  bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  bottom:calc(70px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #rpgSlash .ico{font-size:23px}
 #rpgBlock{width:50px;height:50px;right:calc(84px + var(--safeR,0px));
   bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #rpgDash{width:46px;height:46px;right:calc(20px + var(--safeR,0px));
-  bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #rpgPotion{width:42px;height:42px;right:calc(80px + var(--safeR,0px));
   bottom:calc(72px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #rpgTrack{width:42px;height:42px;right:calc(82px + var(--safeR,0px));
