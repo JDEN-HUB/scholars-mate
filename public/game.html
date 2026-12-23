@@ -24744,7 +24744,9 @@ requestAnimationFrame(frame);
   #rpgRoot:has(.rpgSheetWrap.open) #rpgGod,
   #rpgRoot:has(.rpgSheetWrap.open) #rpgXpBar,
   #rpgRoot:has(.rpgSheetWrap.open) #rpgZoom,
-  #rpgRoot:has(.rpgSheetWrap.open) #mmoStatus{visibility:hidden!important}
+  #rpgRoot:has(.rpgSheetWrap.open) #mmoStatus,
+  #rpgRoot:has(.rpgSheetWrap.open) #balBtn,
+  #rpgRoot:has(.rpgSheetWrap.open) #balPanel{visibility:hidden!important}
   #mmoStatus{pointer-events:none;max-width:44vw;overflow:hidden;text-overflow:ellipsis}
   #mmoStatus{left:calc(10px + var(--safeL,0px));right:auto;transform:none;
     bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -24812,6 +24814,28 @@ requestAnimationFrame(frame);
     <button type="button" data-track="waypoint">◆ <b>Nearest waypoint</b><small data-tm-sub="waypoint"></small></button>
     <button type="button" data-track="pin">📍 <b>Map pin</b><small data-tm-sub="pin"></small></button>
     <button type="button" data-track="stop">✕ <b>Stop tracking</b><small data-tm-sub="stop"></small></button>
+  </div>
+  <button id="balBtn" type="button" aria-label="Balance assistant — tap for help (K)" aria-expanded="false" title="Balance assistant (K) — pops up when you look stuck or outmatched">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#f7ecd0"/><path d="M50 2a48 48 0 0 1 0 96 24 24 0 0 1 0-48 24 24 0 0 0 0-48z" fill="#14100c"/><circle cx="50" cy="26" r="8.5" fill="#14100c"/><circle cx="50" cy="74" r="8.5" fill="#f7ecd0"/></svg>
+    <span class="balDot" aria-hidden="true">!</span>
+  </button>
+  <div id="balPanel" role="dialog" aria-label="Balance assistant" aria-live="polite">
+    <div class="balHead">
+      <span class="balIco" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#f7ecd0"/><path d="M50 2a48 48 0 0 1 0 96 24 24 0 0 1 0-48 24 24 0 0 0 0-48z" fill="#14100c"/><circle cx="50" cy="26" r="8.5" fill="#14100c"/><circle cx="50" cy="74" r="8.5" fill="#f7ecd0"/></svg></span>
+      <div><div class="balName">Balance</div><div class="balSub" id="balSub">watching the road for you</div></div>
+      <div class="balHeadBtns">
+        <button id="balQuiet" type="button" title="No auto pop-ups for 10 minutes">Quiet</button>
+        <button id="balClose" type="button" aria-label="Close assistant">✕</button>
+      </div>
+    </div>
+    <div id="balStatus"></div>
+    <p id="balText"></p>
+    <div id="balActions"></div>
+    <div id="balAskRow">
+      <input id="balAsk" type="text" maxlength="120" autocomplete="off" spellcheck="false"
+        placeholder="Ask: where next? ready for this boss?" aria-label="Ask Balance">
+      <button id="balAskBtn" type="button">Ask</button>
+    </div>
   </div>
   <div id="rpgLoad" role="status" aria-label="Loading Emberfall Fields">
     <img class="art" src="assets/extimg/16090e7f3f1c.jpeg" alt="The Emberfall hero — a scarred, brown-haired swordsman in dark clothes — standing in tall grass above the village, bridge and ruin at dusk">
@@ -35057,7 +35081,8 @@ function collideWorld(o,r){
 var nearInteract=null;
 var talkLock=null; /* clicked NPC owns Talk until it expires */
 function sheetOpen(){
-  return $('rpgStartWrap').classList.contains('open')||
+  return ($('balPanel')&&$('balPanel').classList.contains('open'))||
+         $('rpgStartWrap').classList.contains('open')||
          $('rpgPauseWrap').classList.contains('open')||
          $('rpgDlgWrap').classList.contains('open')||
          $('rpgChatWrap').classList.contains('open')||
@@ -47483,7 +47508,7 @@ function openPause(openCat){
   html+='</details><details class="acc" data-cat="hud"><summary>Controls / HUD</summary>';
   html+=hudRowsHtml();
   html+='<h3>BUILD &amp; FARM</h3><p style="text-align:left">Tap <b>Build</b>: <b>Farm</b> (soil plots, seeds, well, scarecrow, chicken coop, fences), <b>Paths</b> (dirt, sidewalk, cobble &amp; brick roads — drag to paint, walk faster on them, villagers prefer them), <b>Decor</b> (flowers, hedges, trees, lamps, benches, signs, banners, fountains, statues), <b>Shelter</b> (tent, campfire, bed = heal + respawn, storage chest, cooking pot, gate) and <b>Defense</b> (walls, spikes, watch post). Tap the ground to place, <b>Rotate</b> to turn, <b>Remove</b> refunds half. Crops grow while you play — water them, guard them from crows, harvest food and healing herbs, eat from your Bag or cook bigger meals. Sell surplus to any vendor. Enemies smash builds; tap a damaged one to repair.</p>';
-  html+='<h3>HOW TO FIGHT</h3><p><b>Left thumb</b> joystick moves · <b>Slash</b> trims grass, bursts hay, smashes barrels, crates &amp; fences · with a gun, <b>hold Fire still to shoot — drag on Fire to look around without firing</b> (finger stays on the trigger; slide back to centre to shoot again, tap Fire for one shot) · <b>Punch</b> lives alone on the right edge, mid-screen, out of the way of both thumbs · hold <b>Block</b> to guard — free, no stamina — tap it the instant a blow lands to <b>parry</b> — next slash ×2 · <b>Dash</b> through danger · <b>Potion</b> heals · <b>Talk</b> appears near <b>anyone</b> — every villager, vendor, guard and resident chats, remembers you, and obeys orders typed in chat: <i>follow me, help me fight, stay, go home, guard here, patrol, gather, heal me, give me gold, trade, open the gate, go to the castle, dance, sit, sleep, work</i>.<br>'+
+  html+='<h3>HOW TO FIGHT</h3><p><b>Balance</b> — the yin-yang tucked in the bottom-left corner (<b>K</b> on PC) is your assistant: it pops up on its own when you look stuck, when a boss outmatches you, or when your health is nearly gone mid-fight, and tapping it anytime gives where-next, a boss-readiness check and one-tap help (track the objective, track to a shop, drink a potion). <b>Quiet</b> in its panel snoozes the auto pop-ups for 10 minutes.<br><b>Left thumb</b> joystick moves · <b>Slash</b> trims grass, bursts hay, smashes barrels, crates &amp; fences · with a gun, <b>hold Fire still to shoot — drag on Fire to look around without firing</b> (finger stays on the trigger; slide back to centre to shoot again, tap Fire for one shot) · <b>Punch</b> lives alone on the right edge, mid-screen, out of the way of both thumbs · hold <b>Block</b> to guard — free, no stamina — tap it the instant a blow lands to <b>parry</b> — next slash ×2 · <b>Dash</b> through danger · <b>Potion</b> heals · <b>Talk</b> appears near <b>anyone</b> — every villager, vendor, guard and resident chats, remembers you, and obeys orders typed in chat: <i>follow me, help me fight, stay, go home, guard here, patrol, gather, heal me, give me gold, trade, open the gate, go to the castle, dance, sit, sleep, work</i>.<br>'+
     '<b>STREET LIFE:</b> Potions shops stock <b>Boner Pills</b> (your wang becomes a thrusting weapon — Attack = THRUST, +55% damage, huge knockback), <b>cocaine</b> and seven other <b>drugs</b> — Moonleaf, Dreamcap, Black Poppy, Crystal, Heartbloom, Void Salt — each with its own onset, peak, comedown, screen effect, addiction and withdrawal. Use them from <b>Bag &gt; Drugs</b>.<br><b>BARS &amp; ALCOHOL:</b> every town has a signed <b>BAR</b> building (The Drunken Pawn in south Emberfall) — walk in, or tap the counter. Bartenders pour <b>ale ~19g, wine ~45g, whiskey ~67g, moonshine ~38g</b> (say "pour me a whiskey") and keep <b>cocaine ~144g under the counter</b> (say "give me cocaine"). Drinks stack: tipsy → drunk → hammered → blind drunk, with sway, double vision and bar-room damage. Bottles ride in <b>Bag &gt; Alcohol</b>. Drunk patrons beg rounds and spill secrets; a cocaine dealer works the bar alley. You can even <b>build your own Bar</b> (Build &gt; Town). Town has <b>homeless</b> folk (give coin or food: "here is 10 gold", "take this meal"), <b>addicts</b> (give or sell them a dose, or help them get clean with a meal + 15 gold, three times) and the <b>wealthy</b> (ask for a loan, invest 100 gold, sell them party drugs, fetch pelts for pay). <b>DRUG FARMS:</b> Build &gt; Farm &gt; <b>Drug Farm Plot</b> (6 Timber, 4 Hay, 40g) — plant moonleaf, dreamcap, heartbloom, black poppy or coca, water it, harvest the doses, then talk to an addict and tap <b>Sell a dose</b> / <b>Sell all doses</b>. Their own drug pays best and each addict buys up to 6 doses a day, so work more than one town. Scarecrows add yield; crows peck unguarded plots.<br><b>THE ROSE (brothels):</b> red-light houses in south Emberfall, Lanternwick, the city districts and every ally town — walk in, chat with the <b>madam</b> and <b>workers</b> (adults, orderable like all NPCs), ask <b>prices</b>: company 30g, massage 70g, private evening 160g, fade to black, heal + buff. Some workers share the addicts bad habits; rich clients slip in discreetly; guards tolerate the licensed house but raid it now and then.<br>'+
     '<b>SHABANG &amp; FAMILY:</b> chat with an adult and tap <b>Shabang 💋</b> (male hero) or <b>Be shabammed 💋</b> (female hero) — or just type <i>shabang</i>. Townsfolk need rapport 25 (flirt, compliment, gift); Rose workers and handsome men name a price. It can cause <b>pregnancy</b> (~3 minutes, belly grows, Boner Pills + Heartbloom raise the odds). <b>Female heroes keep up to 3 offspring; male heroes choose up to 5</b> at birth as followers/fighters (the rest stay with mum, claimable later). Offspring have their own AI chat, obey orders, follow in formation, and <b>grow baby → child → teen → adult fighter</b>. Rename them in their chat.<br>'+
     '<b>YOUR HERO — THE CHIMERA FORGE:</b> character creation steals a <b>head, torso, legs and boots</b> from anyone in the game — cyborg head, the King\'s body, the Warden\'s legs, cyborg shoes, 160,000 mixes — and every stolen part grants its donor\'s trait (+1 STR/DEX/VIT/INT), so your look is your build. Re-stitch any time from <b>Change outfit</b> on the start screen. Towns keep more women than men, with handsome men in the square, castle, shops and Rose to chat and flirt with.<br>'+
@@ -56699,6 +56724,7 @@ function frame(ts){
   var _w0=performance.now();
   if(R&&!sheetOpen())update(dt);
   else if(R){time+=dt*.25;updateFx(dt*.25)}
+  if(R&&typeof balanceTick==='function')balanceTick(rawDt);
   render();
   frame._workEMA=lerp(frame._workEMA||8,Math.min(performance.now()-_w0,40),.12);
   var fpsEl=$('rpgFps');
@@ -59585,6 +59611,7 @@ function init(){
       else if($('rpgChatWrap').classList.contains('open'))$('rpgChatWrap').classList.remove('open');
       else if($('rpgDlgWrap').classList.contains('open'))$('rpgDlgWrap').classList.remove('open');
       else if($('rpgPauseWrap').classList.contains('open'))$('rpgPauseWrap').classList.remove('open');
+      else if(balanceOpen())balClose();
       else if(R&&!$('rpgStartWrap').classList.contains('open'))openPause();
     }
     if(k==='='||k==='+')setZoom((cam.zoomTarget||cam.zoom)*1.18);
@@ -59599,6 +59626,7 @@ function init(){
     else if(k==='y'){autoTrackMenu(false);
       if(AUTO.track)stopAutoTrack('Auto-track off');else startAutoTrack();}
     if(k==='h')toggleShield();
+    if(k==='k'&&R)balanceToggle();
     if(k==='x'&&P){P.crouchToggle=!P.crouchToggle;floater(R.px,R.py-84,P.crouchToggle?'Crouching — hide in hay or long grass':'Standing tall','#c9f79a',true)}
   },true);
   window.addEventListener('keyup',function(e){
@@ -60073,6 +60101,501 @@ function fairyBossDeath(){
   }
   saveGame(true);
 }
+
+/* ================= BALANCE — the yin-yang assistant (owner) =================
+   Tucked in the bottom-left corner. It watches three things and
+   pops a small card on its own (never pausing a fight):
+     1. STUCK — no objective progress, no kills, no XP for a long
+        stretch while idle, circling, or wandering without getting
+        closer to the objective.
+     2. OUTMATCHED — a boss / warden / chief is close and the
+        readiness maths (recommended level vs yours, time-to-kill
+        at your damage, clean hits you can survive, potions,
+        unspent stat points) says you are underpowered for it.
+     3. DYING — health nearly gone mid-boss-fight, or low with no
+        potions while something alerted is on you.
+   Tap the yin-yang (or press K) to call it on command: status,
+   where-next, a boss-readiness check, one-tap actions (track the
+   objective, track to a shop, drink a potion, spend points) and
+   an ask box answered from live game state. The manual panel
+   pauses the game while you read (sheetOpen); the auto card
+   does not. Quiet snoozes auto pop-ups for 10 minutes of play. */
+var BAL={now:0,checkT:0,peekT:0,prio:0,snoozeUntil:0,cool:{},
+  win:null,path:0,lastX:0,lastY:0,alertKey:''};
+function balEsc(s){return String(s==null?'':s)
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+  .replace(/"/g,'&quot;')}
+function balanceOpen(){var p=$('balPanel');
+  return !!(p&&p.classList.contains('open'))}
+function balClose(){var p=$('balPanel'),b=$('balBtn');
+  if(p)p.classList.remove('peek','open','warn');
+  if(b)b.setAttribute('aria-expanded','false');
+  BAL.prio=0;BAL.peekT=0;}
+function balReady(key){return BAL.now>=(BAL.cool[key]||0)}
+function balCool(key,sec){BAL.cool[key]=BAL.now+sec}
+function balStatusHtml(){
+  if(!R)return '';
+  var o=null;try{o=currentObjective()}catch(e){}
+  var hpPct=Math.max(0,Math.round(R.hp/Math.max(1,maxHp())*100));
+  return '<span>Lv '+R.level+'</span>'+
+    '<span>HP '+Math.ceil(R.hp)+' / '+maxHp()+' ('+hpPct+'%)</span>'+
+    '<span>'+balEsc(R.weapon.name)+' +'+R.weapon.dmg+'</span>'+
+    '<span>DEF '+gearDefTotal()+'</span>'+
+    '<span>🧪 '+R.potions+'</span><span>🪙 '+R.gold+'</span>'+
+    (R.points>0?'<span>'+R.points+' pts to spend</span>':'')+
+    (o?'<span>➤ '+balEsc(o.title)+
+      (o.need>1?' '+o.prog+' / '+o.need:'')+'</span>':'');
+}
+function balShow(html,actions,mode,warn,sub){
+  var p=$('balPanel'),b=$('balBtn');if(!p||!R)return;
+  p.classList.remove('peek','open');
+  p.classList.add(mode==='open'?'open':'peek');
+  p.classList.toggle('warn',!!warn);
+  var s=$('balSub');if(s)s.textContent=sub||
+    (warn?'careful — read this':'watching the road for you');
+  var st=$('balStatus');if(st)st.innerHTML=balStatusHtml();
+  var t=$('balText');if(t)t.innerHTML=html;
+  var box=$('balActions');box.innerHTML='';
+  (actions||[]).forEach(function(a){
+    var btn=document.createElement('button');
+    btn.type='button';btn.textContent=a.label;
+    if(a.primary)btn.className='primary';
+    btn.onclick=function(){audioInit();a.fn()};
+    box.appendChild(btn);
+  });
+  if(b)b.setAttribute('aria-expanded','true');
+  BAL.peekT=mode==='peek'?11:0;
+}
+function balAuto(html,actions,warn,prio){
+  if(!R||P.dead>0||balanceOpen())return false;
+  if(BAL.now<BAL.snoozeUntil)return false;
+  var p=$('balPanel');
+  if(p&&p.classList.contains('peek')&&prio<=BAL.prio)return false;
+  BAL.prio=prio;
+  balShow(html,actions,'peek',warn);
+  buzz(12);
+  return true;
+}
+/* ---- one-tap actions ---- */
+function balActTrack(){balClose();startAutoTrack('quest')}
+function balActShop(){balClose();startAutoTrack('shop')}
+function balActPotion(){balClose();usePotion();syncHud()}
+function balActPoints(){balClose();openPause('hero')}
+function balActGear(){balClose();openGear()}
+function balDismiss(sec,key){return function(){
+  if(key)balCool(key,sec||180);balClose()};}
+/* ---- boss readiness ---- */
+function balIsBossLike(e){return !!(e&&!e.dead&&(e.boss||e.type==='elite'||
+  e.type==='captain'||e.dungeonWarden||e.campChief))}
+function balBossName(e){return e.name||
+  (e.type==='elite'?'The Ruin Warden':
+   e.type==='captain'?'Captain Vex of Millfort':'The Warden')}
+function balBossKey(e){return e.bossKind||
+  (e.type+'@'+Math.round(e.homeX||e.x)+','+Math.round(e.homeY||e.y))}
+function balBossNear(maxD){
+  var best=null,bd=1e18;
+  enemies.forEach(function(e){
+    if(!balIsBossLike(e))return;
+    var d=Math.hypot(e.x-R.px,e.y-R.py);
+    if(d<bd){bd=d;best=e}});
+  return best&&bd<=maxD?{e:best,d:bd}:null;
+}
+function balBossRec(e){
+  if(e.bossKind&&HUNTS[e.bossKind])
+    return HUNTS[e.bossKind].rec||5; /* the Mire Mother: first hunt */
+  if(e.type==='elite')return 6;
+  if(e.type==='captain')return 5;
+  if(e.campChief)return 4+(e.tier||0);
+  if(e.dungeonWarden)return 6+(e.tier||0)*2;
+  return 8;
+}
+function balReadiness(e){
+  var rec=balBossRec(e),gap=rec-R.level;
+  var cls=wpnCls();
+  var dps=atkDmg()*(cls==='gun'?1.7:cls==='dart'?1.5:2.0);
+  var ttk=e.hp/Math.max(1,dps*.45); /* dodging eats half your uptime */
+  var effDmg=Math.max(1,(e.dmg||20)*
+    (1-Math.min(.35,gearDefTotal()*.01))*
+    (R.cls==='warrior'?.82:R.cls==='cop'?.9:1));
+  var hpFrac=R.hp/Math.max(1,maxHp());
+  var hits=(R.hp+R.potions*potionHeal())/effDmg;
+  var losses=(e.bossKind&&R.bossLosses&&R.bossLosses[e.bossKind])||0;
+  var score=0,reasons=[];
+  if(gap>=3){score+=3;reasons.push('recommended Lv '+rec+
+    ', you are Lv '+R.level)}
+  else if(gap===2){score+=2;reasons.push('recommended Lv '+rec+
+    ', you are Lv '+R.level)}
+  else if(gap===1){score+=1;reasons.push('recommended Lv '+rec+
+    ', you are Lv '+R.level)}
+  if(ttk>70){score+=2;reasons.push('~'+Math.round(ttk)+
+    's of clean hits to bring it down')}
+  else if(ttk>45){score+=1;reasons.push('~'+Math.round(ttk)+
+    's of clean hits to bring it down')}
+  if(hits<3.5){score+=2;reasons.push('about '+
+    Math.max(1,Math.floor(hits))+' clean hits end you')}
+  else if(hits<5){score+=1;reasons.push('about '+
+    Math.floor(hits)+' clean hits end you')}
+  if(hpFrac<.45){score+=1;reasons.push('your health is at '+
+    Math.round(hpFrac*100)+'%')}
+  if(R.potions<=0&&hpFrac<.85){score+=1;
+    reasons.push('no potions in your bag')}
+  if(R.points>=3)reasons.push(R.points+' stat points sitting unspent');
+  if(losses>=5){score-=2;
+    reasons.push('the tale has softened it after five falls')}
+  else if(losses>=2)reasons.push('it has dropped you '+
+    losses+' times already');
+  return{rec:rec,gap:gap,ttk:ttk,hits:hits,hpFrac:hpFrac,
+    losses:losses,reasons:reasons,
+    verdict:score>=3?'under':score>=1?'risky':'ready'};
+}
+function balBossText(e,r,d){
+  var name='<b>'+balEsc(balBossName(e))+'</b>';
+  var where=d>420?' ('+compassTo(e.x,e.y)+')':'';
+  var why=r.reasons.length?' '+r.reasons.join(' · ')+'.':'';
+  if(r.verdict==='under')
+    return '<span class="balBad">⚠ '+name+' is above your weight'+
+      ' right now.</span>'+where+why+
+      ' Fall back, gain a level or two, gear up, carry potions —'+
+      ' then come back and finish it.';
+  if(r.verdict==='risky')
+    return '<span class="balBad">You can take '+name+', but it will'+
+      ' be close.</span>'+where+why+
+      ' Dodge the telegraphed slam, strike while it recovers,'+
+      ' and keep a potion finger ready'+
+      (e.boss?' — it enrages and calls help at half health':'')+'.';
+  return '<span class="balGood">You are ready for '+name+'.</span>'+
+    where+' About '+Math.max(5,Math.round(r.ttk))+
+    's of clean hits, and you can survive roughly '+
+    Math.max(1,Math.floor(r.hits))+' of its blows'+
+    (R.potions>0?' with your potions counted':'')+
+    '. Dodge the slam, strike in the recovery'+
+    (e.boss?', and expect it to enrage at half health':'')+'.';
+}
+function balBossActions(e,r,auto){
+  var acts=[];
+  if(r.verdict==='under'||r.verdict==='risky'){
+    acts.push({label:'🛒 Track me to a shop',primary:true,fn:balActShop});
+    if(R.points>0)acts.push({label:'Spend '+R.points+' pts',
+      fn:balActPoints});
+    if(R.potions>0&&r.hpFrac<.6)
+      acts.push({label:'🧪 Drink a potion',fn:balActPotion});
+  }else{
+    acts.push({label:'➤ Track to the boss',primary:true,fn:function(){
+      balClose();
+      startAutoTrack('pin',{x:e.x,y:e.y,label:balBossName(e)});}});
+  }
+  acts.push({label:auto?'Fight anyway':'Got it',
+    fn:balDismiss(180,'boss:'+balBossKey(e))});
+  return acts;
+}
+/* ---- answers (manual panel + ask box) ---- */
+function balDefaultActions(){
+  var acts=[
+    {label:'Where next?',fn:balAnswerWhere},
+    {label:'Boss check',fn:balAnswerBoss},
+    {label:'➤ Track objective',primary:true,fn:balActTrack}];
+  if(R.hp<maxHp()*.7&&R.potions>0)
+    acts.push({label:'🧪 Drink a potion',fn:balActPotion});
+  else if(R.potions<=0)
+    acts.push({label:'🛒 Nearest shop',fn:balActShop});
+  return acts;
+}
+function balAnswerWhere(){
+  var o=currentObjective(),t=null;
+  try{t=objectiveTarget()}catch(e){}
+  var desc=(o.ch&&o.ch.desc)||(o.contract&&o.contract.desc)||
+    (o.id&&QUESTS[o.id]&&QUESTS[o.id].desc)||
+    (o.ready?'Return to Miller Bram to claim your reward.':
+     'Follow the gold track arrow — or let me walk you there.');
+  balShow('<b>'+balEsc(o.title)+'</b>'+
+    (o.need>1?' — '+o.prog+' / '+o.need:'')+'. '+balEsc(desc)+
+    (t?' It lies <b>'+compassTo(t.x,t.y)+'</b>'+
+      (t.label&&t.label!==o.title?' ('+balEsc(t.label)+')':'')+'.':''),
+    [{label:'➤ Track it for me',primary:true,fn:balActTrack},
+     {label:'Boss check',fn:balAnswerBoss},
+     {label:'Got it',fn:balDismiss(0)}],'open',false);
+}
+function balAnswerBoss(){
+  var near=balBossNear(1e9);
+  if(!near){
+    balShow('No boss, warden or chief is standing anywhere in the '+
+      'fields. Whatever you hunted, you finished it.',
+      balDefaultActions(),'open',false);return;
+  }
+  var r=balReadiness(near.e);
+  balShow(balBossText(near.e,r,near.d),
+    balBossActions(near.e,r,false),'open',r.verdict==='under');
+}
+function balGreeting(){
+  var near=balBossNear(860);
+  if(near){
+    var r=balReadiness(near.e);
+    if(r.verdict!=='ready'){
+      balShow(balBossText(near.e,r,near.d),
+        balBossActions(near.e,r,false),'open',r.verdict==='under');
+      return;
+    }
+  }
+  var o=currentObjective(),t=null;
+  try{t=objectiveTarget()}catch(e){}
+  var extra='';
+  if(R.points>=3)extra=' You have <b>'+R.points+
+    ' stat points</b> unspent — spend them before the next big fight.';
+  else if(R.hp<maxHp()*.45)
+    extra=' Your health is low'+(R.potions>0?
+      ' — a potion would set you right.':
+      ' and you carry no potions. A shop run would be wise.');
+  else if(R.potions<=0)
+    extra=' You carry no potions — worth fixing before a boss.';
+  balShow('Balance here, <b>'+balEsc(heroName())+'</b>. Next job: <b>'+
+    balEsc(o.title)+'</b>'+(o.need>1?' ('+o.prog+' / '+o.need+')':'')+
+    (t?', '+compassTo(t.x,t.y):'')+'.'+extra+
+    ' Ask me where next, or whether you are ready for a boss.',
+    balDefaultActions(),'open',false);
+}
+function balAsk(q){
+  if(!R)return;
+  q=String(q||'').toLowerCase().trim();
+  if(!q)return;
+  if(/quiet|shut up|stop popping|snooze/.test(q)){balQuiet();return}
+  if(/^(track|go there|take me|walk me|lead)/.test(q)){balActTrack();return}
+  if(/heal|potion|health|hurt|dying/.test(q)){
+    if(R.hp>=maxHp()*.95)
+      balShow('Your health is full'+(R.potions>0?
+        ' — save the potions for a boss.':
+        ', but you carry <span class="balBad">no potions</span> for'+
+        ' when it is not. A shop run would fix that.'),
+        balDefaultActions(),'open',false);
+    else if(R.potions>0)
+      balShow('You are at <b>'+Math.ceil(R.hp)+' / '+maxHp()+
+        ' HP</b> with '+R.potions+' potion'+(R.potions>1?'s':'')+
+        '. One heals about '+potionHeal()+' HP.',
+        [{label:'🧪 Drink one now',primary:true,fn:balActPotion},
+         {label:'Not yet',fn:balDismiss(0)}],'open',false);
+    else
+      balShow('You are at <b>'+Math.ceil(R.hp)+' / '+maxHp()+
+        ' HP</b> and carry <span class="balBad">no potions</span>.'+
+        ' Potions shops sell them; barrels and quests drop them too.',
+        [{label:'🛒 Track me to a shop',primary:true,fn:balActShop},
+         {label:'Got it',fn:balDismiss(0)}],'open',true);
+    return;
+  }
+  if(/boss|ready|beat|fight|strong enough|warden|chief|king|gardener/.test(q)){
+    balAnswerBoss();return}
+  if(/gold|money|shop|buy|sell|rich/.test(q)){
+    balShow('You carry <b>'+R.gold+' gold</b>, '+R.hay+' hay and '+
+      R.potions+' potions. Quests, camps and boss hunts pay best;'+
+      ' every ally town has all seven shops on its main street.',
+      [{label:'🛒 Nearest shop',primary:true,fn:balActShop},
+       {label:'Where next?',fn:balAnswerWhere}],'open',false);
+    return;
+  }
+  if(/weapon|gear|armou?r|stronger|damage|sword|gun/.test(q)){
+    balShow('You swing <b>'+balEsc(R.weapon.name)+'</b> (+'+
+      R.weapon.dmg+'), about '+Math.round(atkDmg())+
+      ' damage a hit, with DEF '+gearDefTotal()+' from your armour.'+
+      (R.weapon.dmg<5&&R.level>=4?
+        ' That weapon is behind your level — a shop upgrade would'+
+        ' change every fight.':''),
+      [{label:'🛒 Track me to a shop',primary:true,fn:balActShop},
+       {label:'Open Gear',fn:balActGear},
+       {label:'Boss check',fn:balAnswerBoss}],'open',false);
+    return;
+  }
+  if(/level|xp|points|stats|strong/.test(q)){
+    balShow('Level <b>'+R.level+'</b>, '+R.xp+' / '+xpNeed()+' XP'+
+      (R.points>0?', with <b>'+R.points+' stat points</b> unspent'+
+        ' — STR hits harder, VIT lives longer.':
+        '. Every skill also levels 1–99 by doing it (Pause → Skills).'),
+      R.points>0?
+        [{label:'Spend points',primary:true,fn:balActPoints},
+         {label:'Where next?',fn:balAnswerWhere}]:
+        balDefaultActions(),'open',false);
+    return;
+  }
+  if(/control|how do i play|keys|buttons/.test(q)){
+    balShow('Left thumb moves, <b>Slash</b> attacks, <b>Dash</b> '+
+      'dodges through danger, hold <b>Block</b> to guard, tap it '+
+      'as a blow lands to parry. <b>➤ track</b> walks you to your '+
+      'objective; hold it for destinations. PC: WASD, mouse slash, '+
+      'Space dash, Q potion, E talk, K calls me.',
+      balDefaultActions(),'open',false);
+    return;
+  }
+  if(/where|quest|objective|next|lost|stuck|help|what do i do/.test(q)){
+    balAnswerWhere();return}
+  if(/^(hi|hello|hey|yo)\b/.test(q)){balGreeting();return}
+  if(/thank/.test(q)){
+    balShow('Anytime. I will be in the corner — and I will speak up '+
+      'if a boss outmatches you or the road stops making sense.',
+      balDefaultActions(),'open',false);
+    return;
+  }
+  balShow('I watch the road, your quest and the big fights. Ask me '+
+    '<b>where next</b>, <b>am I ready for this boss</b>, or about '+
+    'healing, gold, gear and levels — or tap a button below.',
+    balDefaultActions(),'open',false);
+}
+function balQuiet(){
+  BAL.snoozeUntil=BAL.now+600;balClose();
+  toast('☯ Balance will stay quiet for 10 minutes — tap the '+
+    'yin-yang anytime to call it back','rare');
+}
+function balanceToggle(){
+  if(!R)return;
+  var p=$('balPanel');
+  if(p&&p.classList.contains('open')){balClose();return}
+  audioInit();buzz(10);
+  balGreeting();
+}
+/* ---- the watch: stuck / outmatched / dying ---- */
+function balanceTick(dt){
+  if(!R||!open)return;
+  var p=$('balPanel'),btn=$('balBtn');
+  if(!p||!btn)return;
+  if(p.classList.contains('peek')){
+    BAL.peekT-=dt;
+    if(BAL.peekT<=0||sheetOpen())balClose();
+  }
+  if(sheetOpen()||P.dead>0){BAL.win=null;return}
+  BAL.now+=dt;
+  if(BAL.lastX||BAL.lastY){
+    var step=Math.hypot(R.px-BAL.lastX,R.py-BAL.lastY);
+    if(step<400)BAL.path+=step;
+  }
+  BAL.lastX=R.px;BAL.lastY=R.py;
+  BAL.checkT-=dt;
+  if(BAL.checkT>0)return;
+  BAL.checkT=.5;
+  /* boss danger glow on the corner button, even when snoozed */
+  var near=balBossNear(860),nearR=near?balReadiness(near.e):null;
+  var alert=!!(near&&nearR.verdict==='under'&&near.d<860);
+  btn.classList.toggle('alert',alert);
+  /* 1) dying mid-boss-fight outranks the readiness warning */
+  if(near&&near.d<780&&(near.e.alerted||near.e.hurt||near.d<560)){
+    /* dying: potion / retreat, right now */
+    if(near.d<560&&near.e.alerted&&nearR.hpFrac<.28){
+      var hkey='bosshp:'+balBossKey(near.e);
+      if(balReady(hkey)){
+        balCool(hkey,50);
+        if(R.potions>0){
+          balAuto('<span class="balBad">Your health is nearly gone</span>'+
+            ' — '+Math.ceil(R.hp)+' / '+maxHp()+' HP against <b>'+
+            balEsc(balBossName(near.e))+'</b>. Potion now, or dash '+
+            'out and reset the fight.',
+            [{label:'🧪 Drink a potion',primary:true,fn:balActPotion},
+             {label:'Keep fighting',fn:balDismiss(50,hkey)}],true,3);
+        }else{
+          balAuto('<span class="balBad">Your health is nearly gone</span>'+
+            ' and you carry <b>no potions</b>. Break off, restock,'+
+            ' and come back for <b>'+balEsc(balBossName(near.e))+
+            '</b> properly.',
+            [{label:'🛒 Retreat to a shop',primary:true,fn:balActShop},
+             {label:'Fight anyway',fn:balDismiss(60,hkey)}],true,3);
+        }
+        return;
+      }
+    }
+    /* 2) outmatched by a boss that is close / engaged */
+    var key='boss:'+balBossKey(near.e);
+    if(nearR.verdict==='under'||
+       (nearR.verdict==='risky'&&nearR.hpFrac<.4)){
+      if(balReady(key)){
+        balCool(key,120);
+        balAuto(balBossText(near.e,nearR,near.d),
+          balBossActions(near.e,nearR,true),true,3);
+        return;
+      }
+    }
+  }
+  /* 3) low health, no potions, something alerted is on you */
+  if(R.hp<maxHp()*.25&&R.potions<=0&&balReady('danger')){
+    var danger=false;
+    for(var i=0;i<enemies.length;i++){
+      var en=enemies[i];
+      if(!en.dead&&en.alerted&&
+         dist2(R.px,R.py,en.x,en.y)<460*460){danger=true;break}
+    }
+    if(danger){
+      balCool('danger',120);
+      balAuto('<span class="balBad">You are hurt, out of potions,'+
+        ' and being hunted.</span> Break line of sight, dash away,'+
+        ' and restock before the next fight.',
+        [{label:'🛒 Track me to a shop',primary:true,fn:balActShop},
+         {label:'I have got this',fn:balDismiss(120,'danger')}],true,2);
+      return;
+    }
+  }
+  /* 4) stuck: no progress while idle / circling / not closing in */
+  var o=null,t=null;
+  try{o=currentObjective();t=objectiveTarget()}catch(e){}
+  if(!o||!t){BAL.win=null;return}
+  var targetDist=Math.hypot(t.x-R.px,t.y-R.py);
+  var combat=(P.lastFoeT&&time-P.lastFoeT<6);
+  if(!combat)for(var j=0;j<enemies.length;j++){
+    var foe=enemies[j];
+    if(!foe.dead&&foe.alerted&&
+       dist2(R.px,R.py,foe.x,foe.y)<520*520){combat=true;break}
+  }
+  var sig=[o.kind,o.id||'',o.title,o.prog,o.need,R.kills,R.level,
+    R.xp,R.hay,R.grassCut,R.gold].join('|');
+  if((typeof AUTO!=='undefined'&&AUTO.track)||combat||nearInteract||
+     targetDist<260||!BAL.win||BAL.win.sig!==sig){
+    BAL.win={t:BAL.now,x:R.px,y:R.py,sig:sig,path0:BAL.path,
+      targetDist:targetDist,face:R.face};
+    return;
+  }
+  var elapsed=BAL.now-BAL.win.t;
+  var path=BAL.path-BAL.win.path0;
+  var net=Math.hypot(R.px-BAL.win.x,R.py-BAL.win.y);
+  var closing=BAL.win.targetDist-targetDist;
+  var inputActive=joy.active||btnHeld.slash||mouse.down;
+  if(path<60&&(inputActive||
+     Math.abs(angDiff(R.face,BAL.win.face))>1.4)){
+    /* slashing in place or looking around: not stuck, restart */
+    BAL.win={t:BAL.now,x:R.px,y:R.py,sig:sig,path0:BAL.path,
+      targetDist:targetDist,face:R.face};
+    return;
+  }
+  var idle=elapsed>=40&&path<60;
+  var looping=elapsed>=70&&((net<240&&path<900)||
+    (path>1100&&closing<120));
+  if((idle||looping)&&balReady('stuck')){
+    balCool('stuck',180);
+    BAL.win=null;
+    var acts=[{label:'➤ Track it for me',primary:true,fn:balActTrack}];
+    if(R.points>=3)acts.push({label:'Spend '+R.points+' pts',
+      fn:balActPoints});
+    acts.push({label:'I have got it',fn:balDismiss(180,'stuck')});
+    balAuto((idle?
+      'You have been still a while — lost, or just enjoying the view?':
+      'You have been circling without getting closer.')+
+      ' Next job: <b>'+balEsc(o.title)+'</b>'+
+      (o.need>1?' ('+o.prog+' / '+o.need+')':'')+', <b>'+
+      compassTo(t.x,t.y)+'</b>.'+
+      (R.points>=3?' You also have '+R.points+
+        ' stat points unspent.':''),
+      acts,false,1);
+  }
+}
+/* wire the corner button + panel (DOM is already parsed) */
+(function(){
+  var btn=$('balBtn'),close=$('balClose'),quiet=$('balQuiet'),
+      ask=$('balAsk'),askBtn=$('balAskBtn');
+  if(btn)btn.addEventListener('click',function(){balanceToggle()});
+  if(close)close.addEventListener('click',function(){balClose()});
+  if(quiet)quiet.addEventListener('click',function(){balQuiet()});
+  function submit(){
+    if(!ask)return;
+    var q=ask.value;ask.value='';
+    if(q.trim())balAsk(q);
+  }
+  if(askBtn)askBtn.addEventListener('click',submit);
+  if(ask)ask.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){e.preventDefault();submit()}
+    e.stopPropagation();
+  });
+})();
 /* ---------- road trials & ambushes: challenges along the way ---------- */
 var ROAD_TRIALS=[
  {id:'lake-road',x:1080,y:2260,name:'Lake Road Trial',foes:['wolf','wolf','rat','rat']},
@@ -60711,6 +61234,19 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
         x:Math.round(h.x),y:Math.round(h.y)}}),
       routeLen:Math.round(AUTO.routeLen),eta:Math.round(AUTO.eta),
       px:R?Math.round(R.px):null,py:R?Math.round(R.py):null}}},
+  balance:{toggle:function(){balanceToggle()},
+    ask:function(q){balAsk(q)},
+    state:function(){var p=$('balPanel'),b=$('balBtn');
+      var near=R?balBossNear(1e9):null;
+      return{mode:p?(p.classList.contains('open')?'open':
+        p.classList.contains('peek')?'peek':'closed'):'missing',
+        alert:!!(b&&b.classList.contains('alert')),
+        text:$('balText')?$('balText').textContent:'',
+        snoozed:BAL.now<BAL.snoozeUntil,
+        boss:near?{name:balBossName(near.e),
+          dist:Math.round(near.d),
+          verdict:balReadiness(near.e).verdict,
+          rec:balReadiness(near.e).rec}:null}}},
   perf:function(){return{fps:Math.round(fpsEMA),ms:+(frame._msEMA||0).toFixed(1),
     dynScale:dynScale,quality:quality,dpr:+DPR.toFixed(2),isPhone:IS_PHONE,
     detail:detailOn(),props:props.length,enemies:enemies.length,
@@ -60981,6 +61517,82 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
   #rpgMapWrap{width:52px;height:34px}
   #rpgPurse{top:calc(46px + var(--safeT,0px));width:50px}
 }
+</style>
+
+<style>
+/* ===== BALANCE ASSISTANT (owner): a yin-yang tucked in the
+   bottom-left corner, above the online pill and clear of the
+   right-side combat cluster. It pops a small card on its own
+   when you look stuck or outmatched by a boss; tapping it (or
+   pressing K) opens the full panel, which pauses the game
+   while you read. The auto card never pauses a fight. ===== */
+#balBtn{position:absolute;z-index:34;
+  left:calc(10px + var(--safeL,0px));
+  bottom:calc(42px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:46px;height:46px;min-height:46px;padding:3px;border-radius:50%;cursor:pointer;
+  background:rgba(10,9,8,.72);border:1.5px solid rgba(216,178,90,.75);
+  box-shadow:0 6px 18px rgba(0,0,0,.6);opacity:.92;touch-action:manipulation}
+#balBtn svg{display:block;width:100%;height:100%;animation:balSpin 26s linear infinite}
+@keyframes balSpin{to{transform:rotate(360deg)}}
+#balBtn:active{transform:scale(.94);opacity:1}
+#balBtn.alert{border-color:#ff8a76;opacity:1;
+  box-shadow:0 0 0 3px rgba(232,84,63,.45),0 6px 18px rgba(0,0,0,.6)}
+#balBtn .balDot{position:absolute;top:-5px;right:-5px;width:19px;height:19px;
+  border-radius:50%;background:#e8543f;color:#fff;display:none;
+  font:900 12px/17px Manrope,system-ui,sans-serif;text-align:center;
+  border:2px solid #1d1208;pointer-events:none}
+#balBtn.alert .balDot{display:block}
+#balPanel{position:absolute;z-index:35;display:none;
+  left:calc(10px + var(--safeL,0px));
+  bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:min(330px,calc(100vw - 20px));max-height:min(64dvh,540px);overflow-y:auto;
+  background:linear-gradient(165deg,rgba(22,19,14,.97),rgba(9,8,7,.98));
+  border:1.5px solid rgba(216,178,90,.8);border-radius:16px;padding:12px 14px;
+  box-shadow:0 18px 50px rgba(0,0,0,.75);color:#f3ead2;touch-action:pan-y}
+#balPanel.peek,#balPanel.open{display:block;animation:balIn .24s ease}
+#balPanel.warn{border-color:rgba(255,138,118,.92)}
+@keyframes balIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.balHead{display:flex;align-items:center;gap:10px}
+.balIco{width:34px;height:34px;flex:0 0 34px}
+.balIco svg{display:block;width:100%;height:100%;animation:balSpin 26s linear infinite}
+.balName{font-family:Cinzel,Georgia,serif;font-weight:800;font-size:16px;
+  letter-spacing:.1em;text-transform:uppercase;color:#f0d9a0;line-height:1.1}
+.balSub{font-size:11.5px;color:#cbbd8f;font-style:italic}
+.balHeadBtns{margin-left:auto;display:flex;gap:6px;flex:0 0 auto}
+.balHeadBtns button{min-height:40px;padding:4px 11px;border-radius:10px;cursor:pointer;
+  background:rgba(247,236,208,.07);border:1.5px solid rgba(216,178,90,.55);
+  color:#ffe9a8;font:800 12.5px Manrope,system-ui,sans-serif}
+#balStatus{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 0}
+#balStatus span{padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:800;
+  background:rgba(247,236,208,.07);border:1px solid rgba(216,178,90,.4);
+  color:#e8dcc0;white-space:nowrap}
+#balPanel.peek #balStatus,#balPanel.peek #balAskRow,#balPanel.peek #balQuiet{display:none}
+#balText{font-size:14.5px;line-height:1.5;margin:9px 0 11px;color:#f3ead2}
+#balText b{color:#ffe9a8}
+#balText .balBad{color:#ff9a8a;font-weight:800}
+#balText .balGood{color:#9fe8a8;font-weight:800}
+#balActions{display:flex;flex-wrap:wrap;gap:7px}
+#balActions button{flex:1 1 auto;min-height:44px;padding:8px 12px;border-radius:11px;
+  cursor:pointer;font:800 13px Manrope,system-ui,sans-serif;color:#ffe9a8;
+  background:rgba(232,193,90,.13);border:1.5px solid rgba(232,193,90,.65)}
+#balActions button.primary{background:linear-gradient(180deg,#f2d98a,#c9a227);
+  color:#2a1c05;border-color:#ffe9a8}
+#balActions button:active{filter:brightness(1.25)}
+#balAskRow{display:flex;gap:7px;margin-top:10px}
+#balAsk{flex:1;min-width:0;min-height:44px;border-radius:11px;
+  border:1.5px solid rgba(232,193,90,.5);background:rgba(247,236,208,.07);
+  color:#f7ecd0;padding:8px 11px;font:600 16px Manrope,system-ui,sans-serif;outline:none}
+#balAsk:focus{border-color:#e8c15a}
+#balAsk::placeholder{color:rgba(216,198,144,.6);font-size:13px}
+#balAskBtn{flex:0 0 auto;min-height:44px;padding:8px 16px;border-radius:11px;cursor:pointer;
+  font:800 13.5px Manrope,system-ui,sans-serif;color:#2a1c05;
+  background:linear-gradient(180deg,#f2d98a,#c9a227);border:1.5px solid #ffe9a8}
+#rpgRoot.hudArrange #balBtn,#rpgRoot.hudArrange #balPanel{display:none!important}
+@media (orientation:landscape) and (max-height:520px){
+  #balPanel{max-height:calc(100dvh - 112px)}}
+@media (prefers-reduced-motion:reduce){
+  #balBtn svg,.balIco svg{animation:none}
+  #balPanel.peek,#balPanel.open{animation:none}}
 </style>
 <div id="w3Compass" aria-hidden="true"><div id="w3CompassIn"></div><div id="w3QuestTick"></div><div id="w3CompassTick"></div></div>
 <div id="fpView" aria-hidden="true">
