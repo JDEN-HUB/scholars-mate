@@ -23228,6 +23228,29 @@ window.__smChat={reply:npcChatReply,bishop:bishopExecute,kind:romanceKindOf,
   romanceReply:campaignRomanceReply,tone:npcToneOf,mild:romanceMildOf};
 /* automated door probe: Black body vs White's door and (while sealed) White
    body vs Black's gate, 8 angles x walk/dash speeds, swept like real moves */
+window.__horizonProbe=function(){
+  var out={chain:[],fog:_w3&&_w3.scene&&_w3.scene.fog?_w3.scene.fog.density:null,
+    far:_w3&&_w3.camera?_w3.camera.far:null,
+    farField:_w3?_w3.farCounts||null:null,horizonBuilt:0,horizonVisible:0};
+  if(typeof CASTLE_CHAIN!=='undefined')CASTLE_CHAIN.forEach(function(e){
+    var keep=null;HOUSES.forEach(function(h){
+      if(h.keepH&&Math.hypot(h.x+h.w/2-e.kx,h.y+h.h/2-e.ky)<420)keep=h;});
+    var near=1e9,nearName=null;
+    CASTLE_CHAIN.forEach(function(o){if(o!==e){
+      var d=Math.hypot(o.kx-e.kx,o.ky-e.ky);
+      if(d<near){near=d;nearName=o.name;}}});
+    out.chain.push({name:e.name,style:e.style,keepH:e.h,
+      keepHouse:!!keep,nearestKeep:Math.round(near),nearestName:nearName,
+      distFromHero:R?Math.round(Math.hypot(e.cx-R.px,e.cy-R.py)):null});
+  });
+  if(_w3&&_w3.horizon)for(var k in _w3.horizon){
+    out.horizonBuilt++;
+    if(_w3.horizon[k].group.visible)out.horizonVisible++;}
+  out.landmarks=props.filter(function(pp){return pp.kind==='landmark'}).length;
+  out.landmarkMountains=props.filter(function(pp){
+    return pp.kind==='landmark'&&pp.style==='mountain'}).length;
+  return out;
+};
 window.__smDoorProbe=function(){
   var fails=[],runs=0;
   function trial(team,gx,gy,name){
@@ -24858,7 +24881,7 @@ requestAnimationFrame(frame);
   <div class="rpgSheetWrap" id="rpgBagWrap"><div class="rpgSheet" id="rpgBag"></div></div>
   <div class="rpgSheetWrap" id="rpgGearWrap"><div class="rpgSheet" id="rpgGear"></div></div>
   <div class="rpgSheetWrap" id="rpgBuildWrap"><div class="rpgSheet" id="rpgBuildSheet"></div></div>
-  <div class="rpgSheetWrap" id="rpgMapWrapBig"><div class="rpgSheet" id="rpgMapSheet"><div class="sheetBar"><span class="sbTitle">Map</span><button class="sheetX" id="rpgMapX" type="button" aria-label="Close map">✕</button></div><h2>Map</h2><div class="sub" id="rpgMapSub">Explored land only — walk to reveal more · tap anywhere to drop a 📍 pin and auto-track there</div><canvas id="rpgMapBigCv" width="660" height="660"></canvas><div id="rpgMapLegend"><span style="color:#cbbd9a">▲ Landmark — mountain / elder tree / statue (no borders, no keys)</span><span style="color:#c084fc">◆ ⚛ Arc Particle Reactor — free · World 2</span><span style="color:#c084fc">▦ Quantum City (World 2) — sky bridges · hotels · cafeterias · dome folk</span><span style="color:#ffb36b">● City — guns</span><span style="color:#9fe86a">▲ Temple — spears</span><span style="color:#ff9a8a">■ Enemy shelter</span><span style="color:#c084fc">◆ Dungeon</span><span style="color:#ff6a5a">✕ Enemy camp</span><span style="color:#9fe8a8">◆/✕ green = cleared</span><span style="color:#fff">■ Your building</span><span style="color:#c084fc">■ Drug farm plot — grow doses, sell to addicts</span><span style="color:#ffd76a">♜ Castle + royal gardens (north of town)</span><span style="color:#9fe8a8">SHOPS — Emberfall town main street: GUNS · SWORDS · WEAPONS · CLOTHES · POTIONS · GOODS · SWAP — every ally town has all seven</span><span style="color:#ff8ab0">💊 Drugs + Boner Pills — Potions/Goods shops</span><span style="color:#d8cbb0">🧺 Homeless · 💉 Addicts · 👑 Wealthy — in every town</span><span style="color:#ff8ab0">🌹 The Rose brothel — south Emberfall + every town</span><span style="color:#ff8fab">✿ Flowers to pick</span><span style="color:#ffe9a8">† Church</span><span style="color:#c9a86a">▦ City district</span><span style="color:#9a8f7a">✕ Abandoned town</span><span style="color:#7df9ff">◆ Waypoint — save · fast travel</span><span style="color:#ff5ac8">Travel through the ages: Age I primal &amp; medieval + dinosaurs → market towns → iron &amp; smoke → neon frontier → cyber deep → reactor → World 2 biotech → cyborg → beyond chrome</span><span style="color:#7df9ff">▦ Neon Haven — cyber mega-city, far south-east (bigger than NYC): Chrome Heights · Voltage Row · Cellworks · Holo Gardens · Skyport</span></div><button class="rpgBig" id="rpgMapClose" type="button">Close map</button></div></div>
+  <div class="rpgSheetWrap" id="rpgMapWrapBig"><div class="rpgSheet" id="rpgMapSheet"><div class="sheetBar"><span class="sbTitle">Map</span><button class="sheetX" id="rpgMapX" type="button" aria-label="Close map">✕</button></div><h2>Map</h2><div class="sub" id="rpgMapSub">Explored land only — walk to reveal more · tap anywhere to drop a 📍 pin and auto-track there</div><canvas id="rpgMapBigCv" width="660" height="660"></canvas><div id="rpgMapLegend"><span style="color:#cbbd9a">▲ Landmark — mountain / elder tree / statue (no borders, no keys)</span><span style="color:#c084fc">◆ ⚛ Arc Particle Reactor — free · World 2</span><span style="color:#c084fc">▦ Quantum City (World 2) — sky bridges · hotels · cafeterias · dome folk</span><span style="color:#ffb36b">● City — guns</span><span style="color:#9fe86a">▲ Temple — spears</span><span style="color:#ff9a8a">■ Enemy shelter</span><span style="color:#c084fc">◆ Dungeon</span><span style="color:#ff6a5a">✕ Enemy camp</span><span style="color:#9fe8a8">◆/✕ green = cleared</span><span style="color:#fff">■ Your building</span><span style="color:#c084fc">■ Drug farm plot — grow doses, sell to addicts</span><span style="color:#ffd76a">♜ Castle-settlement keep / spire — every friendly settlement has one, tall enough to see from the next friendly castle (and back), with the full settlement around it</span><span style="color:#7df9ff">♜ Cyan = futuristic skyline spire — visible really far off, resolves into skyscrapers as you approach</span><span style="color:#cbbd9a">▲ Mountains are real climbable ground, snowcaps and all</span><span style="color:#9fe8a8">SHOPS — Emberfall town main street: GUNS · SWORDS · WEAPONS · CLOTHES · POTIONS · GOODS · SWAP — every ally town has all seven</span><span style="color:#ff8ab0">💊 Drugs + Boner Pills — Potions/Goods shops</span><span style="color:#d8cbb0">🧺 Homeless · 💉 Addicts · 👑 Wealthy — in every town</span><span style="color:#ff8ab0">🌹 The Rose brothel — south Emberfall + every town</span><span style="color:#ff8fab">✿ Flowers to pick</span><span style="color:#ffe9a8">† Church</span><span style="color:#c9a86a">▦ City district</span><span style="color:#9a8f7a">✕ Abandoned town</span><span style="color:#7df9ff">◆ Waypoint — save · fast travel</span><span style="color:#ff5ac8">Travel through the ages: Age I primal &amp; medieval + dinosaurs → market towns → iron &amp; smoke → neon frontier → cyber deep → reactor → World 2 biotech → cyborg → beyond chrome</span><span style="color:#7df9ff">▦ Neon Haven — cyber mega-city, far south-east (bigger than NYC): Chrome Heights · Voltage Row · Cellworks · Holo Gardens · Skyport</span></div><button class="rpgBig" id="rpgMapClose" type="button">Close map</button></div></div>
   <div class="rpgSheetWrap" id="rpgFishWrap"><div class="rpgSheet" id="rpgFish"></div></div>
 </div>
 <script>
@@ -26892,19 +26915,22 @@ var HOUSES=[ /* EMBERFALL EXPANDED (owner: village way too small/tight):
    an 840-wide main avenue (facades x390 / x1230), big 370x240 houses
    on 440 row spacing, an outer cottage row west, church + lookout
    east, south rows for bar/swap/rose — footprint ~2530 x 2860 */
-  {x:-570,y:1760,w:370,h:240,name:"Bram's Mill House",resident:'Miller Bram'},
-  {x:1230,y:900,w:370,h:240,name:"Elder Marta's Cottage",resident:'Elder Marta'},
-  {x:1680,y:460,w:280,h:240,name:"Wren's Lookout",resident:'Wren'},
-  {x:20,y:1760,w:370,h:240,name:'Emberfall Sword Shop',resident:'Old Rook Tam',shopSign:'SWORDS',shopCol:'#7a2e22'},
-  {x:1230,y:1760,w:370,h:240,name:"Sella's Goods Shop",resident:'Sella',shopSign:'GOODS',shopCol:'#b98a2e'},
-  {x:-570,y:1320,w:370,h:240,name:"Pip's House",resident:'Pip'},
-  {x:-570,y:2200,w:370,h:240,name:"Anselm's Chapel House",resident:'Brother Anselm'},
-  {x:1230,y:3080,w:370,h:240,name:"Fen's Lake House",resident:'Old Fen'},
-  {x:1230,y:2200,w:370,h:240,name:"Mabel's Clothes Shop",resident:'Mabel the Clothier',shopSign:'CLOTHES',shopCol:'#a04a7a'},
-  {x:-570,y:900,w:370,h:240,name:"Weaver's Cottage",resident:'Sister Weaver'},
-  {x:-570,y:3080,w:370,h:240,name:"Cooper's Cottage",resident:'Cooper Bramwell'},
-  {x:20,y:3080,w:370,h:240,name:'Emberfall Stables',resident:'Stablemaster Holt'},
-  {x:20,y:2200,w:370,h:240,name:"Mira's Potions Shop",resident:'Mira',shopSign:'POTIONS',shopCol:'#3d6b4f'}
+  /* ORGANIC EMBERFALL (owner: barracks rows): cottages curve
+     around the avenue and green at varied setbacks, sizes and
+     facing, gardens and trees between — a village that grew. */
+  {x:-652,y:1668,w:402,h:258,rot:.10,name:"Bram's Mill House",resident:'Miller Bram'},
+  {x:1306,y:822,w:338,h:226,rot:-.12,name:"Elder Marta's Cottage",resident:'Elder Marta'},
+  {x:1680,y:460,w:280,h:240,rot:.08,name:"Wren's Lookout",resident:'Wren'},
+  {x:8,y:1778,w:386,h:232,rot:.04,name:'Emberfall Sword Shop',resident:'Old Rook Tam',shopSign:'SWORDS',shopCol:'#7a2e22'},
+  {x:1218,y:1748,w:396,h:252,rot:-.05,name:"Sella's Goods Shop",resident:'Sella',shopSign:'GOODS',shopCol:'#b98a2e'},
+  {x:-768,y:1232,w:326,h:218,rot:-.16,name:"Pip's House",resident:'Pip'},
+  {x:-508,y:2264,w:392,h:244,rot:.13,name:"Anselm's Chapel House",resident:'Brother Anselm'},
+  {x:1336,y:3124,w:344,h:224,rot:.15,name:"Fen's Lake House",resident:'Old Fen'},
+  {x:1222,y:2216,w:382,h:236,rot:.06,name:"Mabel's Clothes Shop",resident:'Mabel the Clothier',shopSign:'CLOTHES',shopCol:'#a04a7a'},
+  {x:-828,y:852,w:348,h:222,rot:.17,name:"Weaver's Cottage",resident:'Sister Weaver'},
+  {x:-706,y:3016,w:404,h:256,rot:-.11,name:"Cooper's Cottage",resident:'Cooper Bramwell'},
+  {x:2,y:3098,w:398,h:238,rot:-.04,name:'Emberfall Stables',resident:'Stablemaster Holt'},
+  {x:34,y:2186,w:352,h:248,rot:-.07,name:"Mira's Potions Shop",resident:'Mira',shopSign:'POTIONS',shopCol:'#3d6b4f'}
 ];
 var LAKE={x:1820,y:2080,rx:205,ry:100,dockX:1612,dockY:2080}; /* water kept well east of spawn; dock on the west bank, no building on the shore */
 var MILL={x:620,y:430};
@@ -27895,6 +27921,95 @@ function townShopSet(cx,cy,idBase,name,ctx,types,chunk,ring){ ring=ring||1;
     makeTownShop(shopId,oid,st[0],k,ctx);
   });
 }
+
+/* ================= CASTLE CHAIN (owner) =================
+   "When I say Castle I mean full settlements": every friendly
+   settlement is a castle-settlement — shops, houses, folk AND a
+   tall keep (or, as the ages turn, a skyscraper spire) high
+   enough to see from the friendly settlement behind it and the
+   next one farther on. Keeps are real enterable houses; the 3D
+   horizon layer streams them (and a rooftop/skyline cluster for
+   the whole settlement) from ~15,000 units, so neighbouring
+   castles are intervisible even when the next leg is farther
+   than the last. cx,cy = settlement centre, kx,ky = keep centre,
+   h = total keep/spire height. */
+var CASTLE_CHAIN=[
+ {id:'emberfall',name:'Emberfall Castle',cx:430,cy:1245,kx:255,ky:837,h:1120,style:'stone',main:1,existing:1},
+ {id:'lakebeach',name:'Mirror Lake Beach',cx:1650,cy:2450,kx:810,ky:3200,h:800,style:'stone'},
+ {id:'hippiegrove',name:'The Free Grove',cx:750,cy:3800,kx:-130,ky:2920,h:780,style:'grove'},
+ {id:'x-marches',name:'Emberfall Marches',cx:1250,cy:-1760,kx:370,ky:-2640,h:860,style:'stone'},
+ {id:'cinderfall',name:'Cinderfall',cx:4500,cy:1500,kx:4500,ky:620,h:880,style:'iron'},
+ {id:'x-market',name:'Market Towns Reach',cx:4200,cy:2810,kx:3320,ky:1930,h:860,style:'brick'},
+ {id:'steppehaven',name:'Steppehaven',cx:3950,cy:3950,kx:3070,ky:3070,h:860,style:'brick'},
+ {id:'lanternwick',name:'Lanternwick',cx:4200,cy:5450,kx:3320,ky:4570,h:900,style:'stone'},
+ {id:'concrete-flats',name:'Concrete Flats',cx:1800,cy:5900,kx:920,ky:5020,h:880,style:'iron'},
+ {id:'x-iron',name:'Iron & Smoke Yards',cx:6300,cy:1180,kx:5420,ky:300,h:900,style:'iron'},
+ {id:'brickhaven',name:'Brickhaven',cx:7650,cy:1960,kx:7650,ky:620,h:920,style:'brick'},
+ {id:'x-neonstrip',name:'Neon Frontier Strip',cx:9300,cy:3980,kx:8420,ky:3100,h:1250,style:'neon'},
+ {id:'neonhaven',name:'Neon Haven',cx:10260,cy:7300,kx:9980,ky:6460,h:1750,style:'neon',existing:1,skyline:1},
+ {id:'x-cyberq',name:'Cyber Deep Quarter',cx:13770,cy:7300,kx:12890,ky:6420,h:1400,style:'neon'},
+ {id:'w2-start',name:'Quantum City',cx:44500,cy:7300,kx:43850,ky:6425,h:1850,style:'quantum',existing:1,skyline:1},
+ {id:'w2-helix',name:'Helix Gardens',cx:49800,cy:7300,kx:48920,ky:6420,h:1500,style:'quantum'},
+ {id:'w2-marches',name:'Cyborg Marches',cx:44500,cy:-500,kx:43620,ky:-1380,h:1450,style:'quantum'},
+ {id:'w2-deep',name:'Reactor Deep',cx:54300,cy:11500,kx:53420,ky:10620,h:1600,style:'quantum'},
+ {id:'w2-beyond',name:'Beyond Chrome',cx:36300,cy:16500,kx:35420,ky:15620,h:1750,style:'quantum',skyline:1}
+];
+/* road links between castle-settlements (drawn in 3D, kept clear
+   of far forest): the chain reads as one travelled country */
+var CASTLE_ROAD_LINKS=[
+ [[430,1245],[700,300],[1000,-800],[1250,-1760]],
+ [[1650,2450],[2600,2100],[3600,1750],[4500,1720]],
+ [[4500,1720],[5400,1400],[6300,1180]],
+ [[6300,1180],[7200,1500],[7650,1960]],
+ [[4200,2810],[4050,3400],[3950,3950]],
+ [[7650,1960],[8400,2900],[9300,3980]],
+ [[9300,3980],[9800,5600],[10260,7300]],
+ [[10260,7300],[12000,7300],[13770,7300]],
+  [[760,660],[890,1280],[735,1980],[905,2660],[795,3420]],
+  [[-900,1580],[-200,1690],[700,1620],[1500,1730]],
+  [[-900,2140],[-150,2040],[760,2160],[1560,2070]],
+  [[750,3800],[1250,4850],[1800,5900]],
+ [[1800,5900],[1050,4750],[750,3800]]
+];
+function castleKeepHouse(e){
+  if(e.existing)return null;
+  var hid=e.id+'-keep';
+  for(var i=0;i<HOUSES.length;i++)if(HOUSES[i].id===hid)return HOUSES[i];
+  var neon=e.style==='neon'||e.style==='quantum';
+  var hx=clearOfWaterX(e.kx-150,e.ky-120,300,240);
+  var h={id:hid,x:hx,y:e.ky-120,w:300,h:240,
+    name:e.name+(neon?' Spire':' Keep'),
+    resident:neon?'Spire Keeper of '+e.name:'Keeper of '+e.name,
+    town:e.name,castle:neon?0:1,keepH:e.h,keepStyle:e.style,
+    style:neon?'neon':undefined,
+    neonH:neon?e.h:undefined,
+    neonCol:e.style==='quantum'?'#c084fc':'#7df9ff',
+    neonTone:.6,sign:neon?'KEEP':undefined,
+    ch:e.chunk||null};
+  HOUSES.push(h);return h;
+}
+function ensureCastleKeeps(){
+  /* main + enemy keeps grow to chain height on their own footprint */
+  try{CASTLE.keep.keepH=1120;CASTLE.keep.keepStyle='stone'}catch(err){}
+  try{ECAS.keep.keepH=980;ECAS.keep.keepStyle='iron'}catch(err){}
+  CASTLE_CHAIN.forEach(function(e){
+    if(inWorld2(e.cx,e.cy)&&!(typeof world2Built!=='undefined'&&world2Built))return;
+    castleKeepHouse(e);
+  });
+}
+/* frontier ally territories join the chain as they render, so a
+   generated settlement is a castle-settlement too */
+function registerCastleKeep(cx,cy,idBase,name,chunk){
+  for(var i=0;i<CASTLE_CHAIN.length;i++)
+    if(CASTLE_CHAIN[i].id===idBase){castleKeepHouse(CASTLE_CHAIN[i]);return CASTLE_CHAIN[i]}
+  var k=eraKAt(cx,cy);
+  var e={id:idBase,name:name||'Wayfarer Rest',cx:cx,cy:cy,
+    kx:cx-880,ky:cy-880,chunk:chunk||null,
+    h:k>.62?1280:k>.34?920:840,
+    style:k>.62?(inWorld2(cx,cy)?'quantum':'neon'):k>.34?'brick':'stone'};
+  CASTLE_CHAIN.push(e);castleKeepHouse(e);return e;
+}
+
 function buildAllyTerritory(cx,cy,opts){
   opts=opts||{};
   var k=eraKAt(cx,cy),ctx=opts.ctx||(k>.62?'cyber':k>.34?'town':'wild');
@@ -27903,6 +28018,7 @@ function buildAllyTerritory(cx,cy,opts){
     k>.62?'Neon Haven':k>.34?'Market Rest':'Wayfarer Rest');
   var idBase=opts.id||('ally-'+Math.round(cx)+'-'+Math.round(cy));
   registerPlaza(cx,cy,ctx==='cyber'?'cyber':ctx);
+  if(opts.chunk)registerCastleKeep(cx,cy,idBase,name,opts.chunk);
   var _residentExists=NPCS.some(function(n){return n.id===idBase+'-0'});
   if(_residentExists&&props.some(function(p){return p.id===idBase+'-banner'}))return null;
   var seedBase=hash2i(cx,cy)*1000;
@@ -27922,19 +28038,46 @@ function buildAllyTerritory(cx,cy,opts){
   /* frontier + expansion towns raise houses; fixed rests already
      sit beside handcrafted towns with their own buildings */
   if((ctx==='wild'||ctx==='town')&&(opts.chunk||/-exp$/.test(idBase))){
-    var _houseDefs=[[-900,-620,'Inn','INN','#6e4a2e'],[900,-620,'Bakery',null],
-      [-900,620,'Smithy','SMITHY','#4a3b2c'],[900,620,'Watch House',null],
-      [0,-900,'Chapel House',null],[0,900,'Guild Hall','GUILD','#27436e']];
+    /* ORGANIC VILLAGE (owner): homes grew along two curving lanes
+       off the green — irregular spacing, sizes and facing, gaps
+       for gardens and trees. Never a symmetric grid of units. */
+    var _houseDefs=[['Inn','INN','#6e4a2e'],['Bakery',null,null],
+      ['Smithy','SMITHY','#4a3b2c'],['Watch House',null,null],
+      ['Chapel House',null,null],['Guild Hall','GUILD','#27436e'],
+      ['Miller House',null,null]];
+    var _laneA=hash2i(cx,cy)*6.28;
     _houseDefs.forEach(function(hd,hi){
       var hid=idBase+'-house'+hi;
       if(HOUSES.some(function(h){return h.id===hid}))return;
-      HOUSES.push({id:hid,x:clearOfWaterX(cx+hd[0]-170,cy+hd[1]-120,340,240),
-        y:cy+hd[1]-120,w:340,h:240,
-        name:name+' '+hd[2],town:name,ch:opts.chunk||null,
-        shopSign:hd[3]||undefined,shopCol:hd[4],
-        style:k>.34?'brick':undefined,
+      var _side=hi%2?1:-1,_step=Math.floor(hi/2);
+      var _ang=_laneA+_side*(.55+_step*.52+hash2i(hi*7,cx)*.3);
+      var _rad=820+_step*150+hash2i(cy,hi*11)*240;
+      var _hx=cx+Math.cos(_ang)*_rad,_hy=cy+Math.sin(_ang)*_rad*.78;
+      var _jw=292+hash2i(cx+hi*17,cy)*112,_jh=198+hash2i(cy,cx+hi*23)*68;
+      HOUSES.push({id:hid,x:clearOfWaterX(_hx-_jw/2,_hy-_jh/2,_jw,_jh),
+        y:_hy-_jh/2,w:_jw,h:_jh,
+        rot:clamp(Math.sin(_ang+_laneA)*.16,-.18,.18),
+        name:name+' '+hd[0],town:name,ch:opts.chunk||null,
+        shopSign:hd[1]||undefined,shopCol:hd[2],
+        style:k>.34&&hash2i(hi,cx+cy)>.4?'brick':undefined,
         resident:eraPick(hi%2?ERA_MALE:ERA_FEMALE,seedBase+hi*7.3+2)+' of '+name});
     });
+    /* village green dressing between the lanes: flower beds,
+       hedges and a well where the lanes bend */
+    if(typeof flowerBed==='function'){
+      flowerBed(cx+Math.cos(_laneA)*560,cy+Math.sin(_laneA)*430,5,2,44,
+        idBase+'-org-flower-a',0);
+      flowerBed(cx-Math.cos(_laneA)*620,cy-Math.sin(_laneA)*470,4,2,44,
+        idBase+'-org-flower-b',0);
+    }
+    [[.9,640],[2.4,700],[4.1,660],[5.5,720]].forEach(function(o,i){
+      var _ox=cx+Math.cos(_laneA+o[0])*o[1],_oy=cy+Math.sin(_laneA+o[0])*o[1]*.78;
+      var _hp=addProp(i%2?'hedge':'lantern',_ox,_oy,
+        {hp:999,r:i%2?30:13,solid:i%2===0,id:idBase+'-org-'+i});
+      _hp.ally=1;if(opts.chunk)_hp.ch=opts.chunk;});
+    var _well=addProp('well',cx+Math.cos(_laneA+1.6)*430,
+      cy+Math.sin(_laneA+1.6)*330,{hp:999,r:30,id:idBase+'-org-well'});
+    _well.ally=1;if(opts.chunk)_well.ch=opts.chunk;
   }
   /* ground dressing, era-flavoured, spaced wide */
   var banner=addProp('banner',cx,cy-150,{hp:999,r:18,id:idBase+'-banner',solid:false});
@@ -28188,6 +28331,16 @@ function buildNeonCity(){
       });
     });
   });
+  /* NEON HAVEN SPIRE (owner: skyscrapers visible REALLY far):
+     the downtown tower nearest the plaza rises to a supertall
+     spire — the settlement's castle, seen from the last friendly
+     town and the next one past it. */
+  (function(){var best=null,bd=1e18;
+    HOUSES.forEach(function(h){if(!h.neonId||h.neonId.indexOf('neon-tower-')!==0)return;
+      var d=Math.hypot(h.x+h.w/2-NEON_CITY.cx,h.y+h.h/2-NEON_CITY.cy);
+      if(d<bd){bd=d;best=h}});
+    if(best){best.neonH=1750;best.keepH=1750;best.name='Neon Haven Spire';
+      best.sign='SPIRE';}})();
   /* ---- district plates, metro waypoints, gate signs ---- */
   [['Chrome Heights','corporate spires · Chrome Heights metro',9140,6180,'neon-chrome'],
    ['Voltage Row','clubs, arcades, night market · Voltage metro',11380,6180,'neon-voltage'],
@@ -28593,6 +28746,7 @@ function buildWorld2(){
   /* clear wilds out of the city footprint (chunk spill) */
   trees=trees.filter(function(t){return !inQuantumCity(t.x,t.y,30)});
   grass=grass.filter(function(g){return !inQuantumCity(g.x,g.y,30)});
+  ensureCastleKeeps();
   clearBuildingEntrances(); /* tower / shop / bank doors stay clear */
 }
 function ensureWorld2(){if(!world2Built)buildWorld2();}
@@ -30085,33 +30239,40 @@ function buildBorders(){
      open country between them. They mark the turning of the ages; they
      never block the road. Walk anywhere. */
   ensureKeys();GATE_PROPS=[];
-  var styles=['mountain','eldertree','statue','cliff','elderwood','spires','mountain','statue'];
+  var styles=['mountain','eldertree','mountain','statue','cliff','mountain','elderwood','spires'];
+  var lmR={mountain:185,cliff:155,eldertree:72,statue:84,elderwood:125,spires:115};
   BORDER_SEGS.forEach(function(sg,si){
     var vert=sg[0],fixed=sg[1],from=sg[2],to=sg[3];
-    var step=620+((si*137)%220);
+    var step=470+((si*137)%180);
     for(var t=from+300+((si*211)%260);t<to-160;t+=step){
       var jitter=(hash2i(si*31,t*.37)-.5)*260;
       var x=vert?fixed+jitter:t,y=vert?t:fixed+jitter;
       if(x>RIVER.x0-160&&x<RIVER.x1+160)continue;
       if(settledAt(x,y))continue;
       if(inCityZone(x,y,200))continue;
-      var lp=addProp('landmark',x,y,{hp:9999,r:36,solid:true,id:'lm-'+si+'-'+Math.round(t)});
-      lp.border=styles[(si+Math.round(t/step))%styles.length];
+      if(typeof CASTLE_CHAIN!=='undefined'&&CASTLE_CHAIN.some(function(e){
+        return dist2(e.kx,e.ky,x,y)<720*720||dist2(e.cx,e.cy,x,y)<720*720}))continue;
+      var lst=styles[(si+Math.round(t/step))%styles.length];
+      var lp=addProp('landmark',x,y,{hp:9999,r:lmR[lst]||90,solid:true,id:'lm-'+si+'-'+Math.round(t)});
+      lp.border=lst;
       lp.bvert=!!vert;
     }
   });
   /* the known lands' outer rim: the same horizon landmarks, sparser —
      the frontier is open in every direction, no wild-gap doorways */
   var rimPts=[];
-  for(var rx=420;rx<WORLD.w-200;rx+=760){rimPts.push([rx,180]);rimPts.push([rx+300,WORLD.h-180])}
-  for(var ry=520;ry<WORLD.h-200;ry+=760){rimPts.push([180,ry]);rimPts.push([WORLD.w-180,ry+300])}
+  for(var rx=420;rx<WORLD.w-200;rx+=560){rimPts.push([rx,180]);rimPts.push([rx+300,WORLD.h-180])}
+  for(var ry=520;ry<WORLD.h-200;ry+=560){rimPts.push([180,ry]);rimPts.push([WORLD.w-180,ry+300])}
   rimPts.forEach(function(pt,ix){
     var x=pt[0],y=pt[1];
     if(inCityZone(x,y,240))return;
     if(x>RIVER.x0-180&&x<RIVER.x1+180)return;
     if(settledAt(x,y))return;
-    var rp=addProp('landmark',x,y,{hp:9999,r:36,solid:true,id:'lm-rim-'+ix});
-    rp.border=styles[ix%styles.length];
+    if(typeof CASTLE_CHAIN!=='undefined'&&CASTLE_CHAIN.some(function(e){
+      return dist2(e.kx,e.ky,x,y)<720*720||dist2(e.cx,e.cy,x,y)<720*720}))return;
+    var rst=styles[ix%styles.length];
+    var rp=addProp('landmark',x,y,{hp:9999,r:lmR[rst]||90,solid:true,id:'lm-rim-'+ix});
+    rp.border=rst;
     rp.bvert=(x<400||x>WORLD.w-400);
   });
 }
@@ -30158,7 +30319,8 @@ function buildCitiesTemples(){
      [-1120,440,'Teamster Lodge'],[-490,460,'City Bakery'],[150,460,'Watch Barracks'],
      [780,440,'Smuggler House']].forEach(function(h,hi){
       /* GRAND: gun cities are real cities — 10 big enterable buildings */
-      HOUSES.push({x:c.x+h[0],y:c.y+h[1]*dyF,w:340,h:240,city:ci,
+      var _gw=304+hash2i(c.x+hi*29,c.y)*86,_gh=208+hash2i(c.y,c.x+hi*3)*54;
+      HOUSES.push({x:c.x+h[0]+(hash2i(hi,c.x)-.5)*96,y:c.y+h[1]*dyF+(hash2i(c.y,hi)-.5)*72,w:_gw,h:_gh,city:ci,
         name:c.name+' · '+h[2],resident:['Ada','Rurik','Moss','Vera','Holt','Ilsa','Brand','Nia','Corv','Sable'][hi]});
     });
     flowerBed(c.x-520,c.y+300*dyF,6,2,42,'city-flower-'+ci,0);
@@ -30589,10 +30751,10 @@ function ensureGrandNpcs(){
     HOUSES.push({x:h[0],y:h[1],w:340,h:240,name:h[2],resident:h[3],town:'Lanternwick'});
   });
   /* TOWN SHOPS — proper buildings on the main street (owner) */
-  [[20,1320,'Emberfall Weapons Shop','Haldor','WEAPONS','#4a3b2c'],
-   [1230,1320,'Emberfall Gun Shop','Odric','GUNS','#33373c'],
-   [1230,2640,"Tilda's Swap Shop",'Tilda','SWAP','#27436e']].forEach(function(h){
-    HOUSES.push({x:h[0],y:h[1],w:370,h:240,name:h[2],resident:h[3],
+  [[-36,1286,'Emberfall Weapons Shop','Haldor','WEAPONS','#4a3b2c',.08],
+   [1284,1362,'Emberfall Gun Shop','Odric','GUNS','#33373c',-.09],
+   [1262,2684,"Tilda's Swap Shop",'Tilda','SWAP','#27436e',.10]].forEach(function(h){
+    HOUSES.push({x:h[0],y:h[1],w:370,h:240,rot:h[6],name:h[2],resident:h[3],
       shopSign:h[4],shopCol:h[5],town:'Emberfall'});
   });
   /* CHURCHES — ally, resident priest + congregation inside, all over
@@ -30617,7 +30779,8 @@ function ensureGrandNpcs(){
   ].forEach(function(t){
     var names=['Ruined House','Ruined Smithy','Ruined Inn','Ruined Bakery','Ruined Watch House','Ruined Chapel'];
     for(var ri=0;ri<6;ri++){
-      HOUSES.push({x:clearOfWaterX(t[1]+(ri%3-1)*780,t[2]+(Math.floor(ri/3)-.5)*660,340,240),y:t[2]+(Math.floor(ri/3)-.5)*660,w:340,h:240,
+      var _rw=300+hash2i(t[1]+ri*13,t[2])*86,_rh=206+hash2i(t[2],t[1]+ri*7)*56;
+      HOUSES.push({x:clearOfWaterX(t[1]+(ri%3-1)*780+(hash2i(ri,t[1])-.5)*110,t[2]+(Math.floor(ri/3)-.5)*660,_rw,_rh),y:t[2]+(Math.floor(ri/3)-.5)*660+(hash2i(t[2],ri)-.5)*84,w:_rw,h:_rh,
         name:t[0]+' — '+names[ri],resident:'',ruined:1,style:'ruined',town:t[0]});
     }
   });
@@ -30630,7 +30793,8 @@ function ensureGrandNpcs(){
      'Cement Merchant','Flats Chapel House','Flats Barracks','Flats Bakery']]
   ].forEach(function(c){
     for(var ci=0;ci<8;ci++){
-      HOUSES.push({x:clearOfWaterX(c[1]+(ci%4-1.5)*780,c[2]+(Math.floor(ci/4)-.5)*640,350,245),y:c[2]+(Math.floor(ci/4)-.5)*640,w:350,h:245,
+      var _cw=308+hash2i(c[1]+ci*19,c[2])*88,_ch=210+hash2i(c[2],c[1]+ci*11)*58;
+      HOUSES.push({x:clearOfWaterX(c[1]+(ci%4-1.5)*780+(hash2i(ci,c[1])-.5)*104,c[2]+(Math.floor(ci/4)-.5)*640,_cw,_ch),y:c[2]+(Math.floor(ci/4)-.5)*640+(hash2i(c[2],ci)-.5)*80,w:_cw,h:_ch,
         name:c[4][ci],resident:['Mason','Keeper','Warden','Innkeep','Trader','Sister','Captain','Baker'][ci]+' of '+c[0],
         city:1,style:c[3],town:c[0]});
     }
@@ -32173,7 +32337,7 @@ function buildWorld(){
      suit) must be rebuilt too — NPCs/houses inside are ID-checked */
   eraPlacesBuilt=false;buildEraPlaces();ensureEra();
   buildNeonCity();
-  buildEraExpansion();ensure1000();
+  buildEraExpansion();ensureCastleKeeps();ensure1000();
   /* World 2 is lazy: built on first reactor use, then restored with the
      world whenever a hero who has been there loads back in */
   if(R&&(R.world2||inWorld2(R.px,R.py))&&typeof buildWorld2==='function')buildWorld2();
@@ -50056,7 +50220,8 @@ function w3Noise(x,y){
 }
 /* MOUNTAINS ARE PART OF THE WORLD (owner: background was a floating
    picture you could never reach). Deterministic peaks on a 3400
-   grid: the ground itself rises into foothills you can walk and
+   grid (owner: MORE mountains — denser cells, taller summits,
+   five-crag ranges): the ground itself rises into foothills you can walk and
    climb, and the rock peak mesh stands on that same height.
    Never in a town, city or water — flat ground suppresses them. */
 var _peakCache={};
@@ -50068,11 +50233,11 @@ function w3PeakCell(gx,gy){
   var key=gx+','+gy;
   if(key in _peakCache)return _peakCache[key];
   var pk=null;
-  if(hash2i(gx*17+3,gy*29+7)<.58){
+  if(hash2i(gx*17+3,gy*29+7)<.84){
     var x=gx*3400+600+hash2i(gx,gy*3)*2200,
         y=gy*3400+600+hash2i(gx*3,gy)*2200;
-    var h=680+hash2i(gx*7,gy*11)*620,
-        r=880+hash2i(gx*13,gy*5)*480;
+    var h=840+hash2i(gx*7,gy*11)*780,
+        r=920+hash2i(gx*13,gy*5)*520;
     var bad=false;
     try{if(settledAt(x,y))bad=true}catch(e){}
     try{if(inNeonCity(x,y,500)||inQuantumCity(x,y,500))bad=true}catch(e){}
@@ -50088,7 +50253,9 @@ function w3PeakCell(gx,gy){
     if(!bad)pk={x:x,y:y,h:h,r:r,gx:gx,gy:gy,crags:[
       {dx:0,dy:0,h:h,r:r},
       {dx:r*.62,dy:r*.3,h:h*.58,r:r*.58},
-      {dx:-r*.55,dy:r*.42,h:h*.44,r:r*.46}]};
+      {dx:-r*.55,dy:r*.42,h:h*.44,r:r*.46},
+      {dx:-r*.64,dy:-r*.3,h:h*.5,r:r*.52},
+      {dx:r*.32,dy:-r*.6,h:h*.38,r:r*.44}]};
   }
   _peakCache[key]=pk;return pk;
 }
@@ -50128,6 +50295,7 @@ function w3Peak(pk){
   function crag(cg,seed,snow){
     var geo=new THREE.ConeGeometry(cg.r*1.24,cg.h,48,10);
     var pos=geo.attributes.position;
+    var cols=new Float32Array(pos.count*3);
     for(var i=0;i<pos.count;i++){
       var vx=pos.getX(i),vz=pos.getZ(i);
       var ang=Math.atan2(vz,vx),rad=Math.hypot(vx,vz);
@@ -50139,9 +50307,22 @@ function w3Peak(pk){
       var y=w3GroundH(wx,wz)+3;
       if(rad>cg.r*1.02)y-=34; /* buried skirt under the foothill */
       pos.setXYZ(i,cg.dx+vx,y,cg.dy+vz);
+      /* painted rock: dark gullies, mossy foothill, warm scree,
+         snow settling in the gullies below the cap */
+      var gully=hash2i(Math.round(ang*14)+seed,7);
+      var shade=.66+gully*.42;
+      var cr=shade,cg2=shade,cb=shade*1.03;
+      if(t<.32){var mf=(.32-t)*1.5*hash2i(seed,Math.round(ang*8));
+        cr=cr*(1-mf)+.52*mf;cg2=cg2*(1-mf)+.70*mf;cb=cb*(1-mf)+.42*mf;}
+      if(t>.3&&t<.62){cr*=1.06;cb*=.92;}
+      var snowF=clamp((t-(.78-gully*.14))*3.2,0,.88);
+      cr=cr*(1-snowF)+1.12*snowF;cg2=cg2*(1-snowF)+1.16*snowF;
+      cb=cb*(1-snowF)+1.24*snowF;
+      cols[i*3]=cr;cols[i*3+1]=cg2;cols[i*3+2]=cb;
     }
+    geo.setAttribute('color',new THREE.BufferAttribute(cols,3));
     geo.computeVertexNormals();
-    var m=new THREE.Mesh(geo,_w3.mat.cliff);
+    var m=new THREE.Mesh(geo,_w3.mat.peak||_w3.mat.cliff);
     m.castShadow=false;m.receiveShadow=true;g.add(m);
     if(snow){
       var sgeo=new THREE.ConeGeometry(cg.r*.4,cg.h*.4,36,5);
@@ -50163,6 +50344,8 @@ function w3Peak(pk){
   crag(pk.crags[0],pk.gx*31+pk.gy*7,true);
   crag(pk.crags[1],pk.gx*13+5,true);
   crag(pk.crags[2],pk.gy*17+9,false);
+  if(pk.crags[3])crag(pk.crags[3],pk.gx*19+3,true);
+  if(pk.crags[4])crag(pk.crags[4],pk.gy*23+11,false);
   /* boulders seated on the foothill ground */
   for(var i=0;i<9;i++){
     var a=hash2i(pk.gx+i,pk.gy)*6.28,rr=pk.r*(.8+hash2i(i,pk.gx)*.7);
@@ -50172,6 +50355,58 @@ function w3Peak(pk){
       bs*2,bs*1.3,bs*2,a);
     rock.castShadow=false;
   }
+  g.position.set(pk.x,0,pk.y);
+  return g;
+}
+function w3PeakFar(pk){
+  /* distant range silhouette: main crags only, low segments, no
+     boulders — a whole horizon of mountains for a few draw calls.
+     Vertices still seat on w3GroundH, so it never floats; walk
+     closer and the detailed climbable peak takes over. */
+  var g=new THREE.Group();
+  function crag(cg,seed,snow){
+    var geo=new THREE.ConeGeometry(cg.r*1.24,cg.h,22,4);
+    var pos=geo.attributes.position;
+    var cols=new Float32Array(pos.count*3);
+    for(var i=0;i<pos.count;i++){
+      var vx=pos.getX(i),vz=pos.getZ(i);
+      var ang=Math.atan2(vz,vx),rad=Math.hypot(vx,vz);
+      var t=clamp(1-rad/(cg.r*1.24),0,1);
+      var n=1+(hash2i(Math.round(ang*9)+seed,Math.round(t*7))-.5)*.34;
+      if(rad>4){vx*=n;vz*=n;}
+      var y=w3GroundH(pk.x+cg.dx+vx,pk.y+cg.dy+vz)+3;
+      if(rad>cg.r*1.02)y-=34;
+      pos.setXYZ(i,cg.dx+vx,y,cg.dy+vz);
+      var gully=hash2i(Math.round(ang*14)+seed,7);
+      var shade=.66+gully*.42;
+      var cr=shade,cg2=shade,cb=shade*1.03;
+      if(t<.32){var mf=(.32-t)*1.2;
+        cr=cr*(1-mf)+.52*mf;cg2=cg2*(1-mf)+.70*mf;cb=cb*(1-mf)+.42*mf;}
+      var snowF=clamp((t-(.78-gully*.14))*3.2,0,.88);
+      cr=cr*(1-snowF)+1.12*snowF;cg2=cg2*(1-snowF)+1.16*snowF;
+      cb=cb*(1-snowF)+1.24*snowF;
+      cols[i*3]=cr;cols[i*3+1]=cg2;cols[i*3+2]=cb;
+    }
+    geo.setAttribute('color',new THREE.BufferAttribute(cols,3));
+    geo.computeVertexNormals();
+    var m=new THREE.Mesh(geo,_w3.mat.peak||_w3.mat.cliff);
+    m.castShadow=false;m.receiveShadow=true;g.add(m);
+    if(snow){
+      var sgeo=new THREE.ConeGeometry(cg.r*.4,cg.h*.4,16,3);
+      var spos=sgeo.attributes.position;
+      for(var j=0;j<spos.count;j++){
+        var sx=spos.getX(j),sz=spos.getZ(j);
+        spos.setXYZ(j,cg.dx+sx,
+          w3GroundH(pk.x+cg.dx+sx,pk.y+cg.dy+sz)+7,cg.dy+sz);
+      }
+      sgeo.computeVertexNormals();
+      var sm=new THREE.Mesh(sgeo,_w3.mat.snow);
+      sm.castShadow=false;g.add(sm);
+    }
+  }
+  crag(pk.crags[0],pk.gx*31+pk.gy*7,true);
+  crag(pk.crags[1],pk.gx*13+5,true);
+  if(pk.crags[3])crag(pk.crags[3],pk.gx*19+3,false);
   g.position.set(pk.x,0,pk.y);
   return g;
 }
@@ -50649,6 +50884,27 @@ function w3MakeAssets(){
           'transformed.x+=sway*2.6*bend;transformed.z+=sway*1.5*bend;');
       };return bm;})()
   };
+  /* MOUNTAIN TEXTURE SCALE (owner: mountain texture pack looks
+     sad / unrendered): cliff/rock/snow inherited the stone-wall
+     tile (2.4x1.6) stretched over a 2,000-wide cone — orange
+     streaks, not rock. Give mountain materials their own tile
+     scale; the PBR swap inherits these repeats, so the real
+     cliff/rock/snow packs land at crag scale. Peak material is
+     vertex-coloured (gullies, moss, snowline) over grey rock. */
+  (function(){
+    function retile(mat,rx,ry){
+      ['map','bumpMap'].forEach(function(k){
+        if(mat[k]){mat[k]=mat[k].clone();mat[k].needsUpdate=true;
+          mat[k].repeat.set(rx,ry);}});
+    }
+    retile(_w3.mat.cliff,11,5);
+    retile(_w3.mat.snow,9,4);
+    retile(_w3.mat.rock,5,3);
+    retile(_w3.mat.mossRock,5,3);
+    _w3.mat.peak=_w3.mat.cliff.clone();
+    _w3.mat.peak.vertexColors=true;
+    retile(_w3.mat.peak,15,7);
+  })();
   _w3.waterMats=[_w3.mat.water];
   _w3.geo={
     box:new THREE.BoxGeometry(1,1,1),
@@ -50742,7 +50998,8 @@ function w3LoadPBR(){
   swap(M.blueplate,'blueplate',0x9fc4e8,.6);
   M.blueplate.metalness=.7;M.blueplate.roughness=.48;
   swap(M.clayRoof,'clayroof',0xc4a58c,1);
-  swap(M.cliff,'cliff',0xc4c9ce,1.1);
+  swap(M.cliff,'cliff',0xb0b4b8,1.1);
+  if(M.peak)swap(M.peak,'rock',0xdde3e8,1.18); /* grey craggy rock for summits */
   swap(M.leather,'leather',0xd8b090,.55);
   swap(M.terrazzo,'terrazzo',0xffffff,.45);M.terrazzo.roughness=.32;
   swap(M.mossRock,'mossrock',0xc8d8b8,1);
@@ -50802,6 +51059,12 @@ function w3LoadPBR(){
   if(_w3.awnMats)for(var k in _w3.awnMats)swap(_w3.awnMats[k],'fabric',undefined,.5);
 }
 
+function w3PaintMat(hex){
+  _w3.paintMats=_w3.paintMats||{};
+  if(!_w3.paintMats[hex])_w3.paintMats[hex]=
+    new THREE.MeshStandardMaterial({color:hex,roughness:.72});
+  return _w3.paintMats[hex];
+}
 function w3AwningMat(color){
   _w3.awnMats=_w3.awnMats||{};
   if(_w3.awnMats[color])return _w3.awnMats[color];
@@ -51085,7 +51348,7 @@ function w3SkyAndLights(){
       'col+=(hash(gl_FragCoord.xy)-0.5)*0.022;',
       'gl_FragColor=vec4(col,1.0);}'].join('')
   });
-  _w3.sky=new THREE.Mesh(new THREE.SphereGeometry(7600,32,18),skyMat);
+  _w3.sky=new THREE.Mesh(new THREE.SphereGeometry(15500,32,18),skyMat);
   _w3.sky.frustumCulled=false;_w3.scene.add(_w3.sky);
   _w3.hemi=new THREE.HemisphereLight(0xcfe8ff,0x5a6a48,.75);
   _w3.scene.add(_w3.hemi);
@@ -51114,16 +51377,19 @@ function w3Terrain(){
   _w3.terrain.receiveShadow=true;_w3.terrain.frustumCulled=false;
   _w3.scene.add(_w3.terrain);
   /* HORIZON SKIRT: the detailed sheet ends at 2200 — beyond it the
-     world used to fall into sky (floating mountains). A coarse
-     15km sheet carries the same ground height (foothills included)
-     to the horizon so everything stands on land. */
-  var skMat=_w3.mat.terrain.clone();skMat.vertexColors=false;
-  skMat.color=new THREE.Color(0xa9ba8e);
+     world used to fall into sky (floating mountains), then read
+     as one flat green sheet at 500% zoom-out (owner: plain
+     empty). A coarse 27km sheet carries the same ground height
+     (foothills included) to the horizon, painted patchwork —
+     fields, forest floor, dry meadow, rock and snow — so the
+     wide view is a lived-in country, not a void. */
+  var skMat=_w3.mat.terrain.clone();skMat.vertexColors=true;
+  skMat.color=new THREE.Color(0xffffff);
   ['map','normalMap','roughnessMap'].forEach(function(k){
     if(skMat[k]){skMat[k]=skMat[k].clone();skMat[k].needsUpdate=true;
-      skMat[k].repeat.set(150,150);}});
+      skMat[k].repeat.set(265,265);}});
   skMat.bumpMap=null;
-  var skGeo=new THREE.PlaneGeometry(15000,15000,112,112);
+  var skGeo=new THREE.PlaneGeometry(27000,27000,128,128);
   skGeo.rotateX(-Math.PI/2);
   _w3.skirt=new THREE.Mesh(skGeo,skMat);
   _w3.skirt.receiveShadow=false;_w3.skirt.frustumCulled=false;
@@ -51139,12 +51405,37 @@ function w3UpdateSkirt(cx,cy){
   _w3.skirt.position.set(sx,-2.5,sy);
   _w3.skirt.visible=!dungeon;
   var pos=_w3.skirt.geometry.attributes.position;
-  for(var i=0;i<pos.count;i++)
-    pos.setY(i,w3GroundH(sx+pos.getX(i),sy+pos.getZ(i)));
+  var colors=new Float32Array(pos.count*3);
+  var cGrass=new THREE.Color(0xd8dcc8),cDry=new THREE.Color(0xb39a68),
+      cField=new THREE.Color(0xcbb877),cForest=new THREE.Color(0x7d9470),
+      cDirt=new THREE.Color(0x8a6f4c),cRock=new THREE.Color(0x8a8e88),
+      cSnow=new THREE.Color(0xeef2f8),cCity=new THREE.Color(0x4a4e58),
+      cSand=new THREE.Color(0xc4ac82),tmp=new THREE.Color();
+  for(var i=0;i<pos.count;i++){
+    var x=sx+pos.getX(i),y=sy+pos.getZ(i),hh=w3GroundH(x,y);
+    pos.setY(i,hh);
+    var n=w3Noise(x*.00042+31,y*.00042-17),
+        n2=w3Noise(x*.0016-9,y*.0016+23);
+    tmp.copy(cGrass);
+    if(n>.66)tmp.lerp(cField,Math.min(.85,(n-.66)*2.8)); /* wheat fields */
+    else if(n<.34)tmp.lerp(cForest,Math.min(.8,(.34-n)*2.4)); /* forest floor */
+    if(n2>.68)tmp.lerp(cDry,Math.min(.65,(n2-.68)*2.2));
+    if(n2<.26)tmp.lerp(cDirt,Math.min(.55,(.26-n2)*2.0));
+    if(hh>110)tmp.lerp(cRock,Math.min(.88,(hh-110)/300));
+    if(hh>460)tmp.lerp(cSnow,Math.min(.92,(hh-460)/320));
+    try{if(settledAt(x,y))tmp.lerp(cDirt,.22)}catch(e){}
+    try{if(inNeonCity(x,y,80)||inQuantumCity(x,y,80))tmp.copy(cCity)}catch(e){}
+    try{if(Math.abs(x-BEYOND_CITY.x)<1800&&Math.abs(y-BEYOND_CITY.y)<1800)
+      tmp.copy(cCity)}catch(e){}
+    if(pointInWater(x,y,70))tmp.lerp(cSand,.7);
+    colors[i*3]=tmp.r;colors[i*3+1]=tmp.g;colors[i*3+2]=tmp.b;
+  }
+  _w3.skirt.geometry.setAttribute('color',
+    new THREE.BufferAttribute(colors,3));
   pos.needsUpdate=true;_w3.skirt.geometry.computeVertexNormals();
   var sm=_w3.skirt.material;
   [sm.map,sm.normalMap,sm.roughnessMap].forEach(function(t){
-    if(t)t.offset.set(sx*t.repeat.x/15000,-sy*t.repeat.y/15000);});
+    if(t)t.offset.set(sx*t.repeat.x/27000,-sy*t.repeat.y/27000);});
 }
 function w3UpdateTerrain(force){
   if(!_w3.terrain||!R)return;
@@ -51166,8 +51457,8 @@ function w3UpdateTerrain(force){
     if(n2>.66)tmp.lerp(cDirt,Math.min(.8,(n2-.66)*2.6)); /* worn earth */
     if(n2<.30)tmp.lerp(cRock,Math.min(.7,(.30-n2)*2.2)); /* stone fields */
     var hh=w3GroundH(x,y);
-    if(hh>90)tmp.lerp(cRock,Math.min(.85,(hh-90)/260)); /* foothills turn to rock */
-    if(hh>420)tmp.lerp(new THREE.Color(0xe8ecf2),Math.min(.9,(hh-420)/300));
+    if(hh>90)tmp.lerp(cRock,Math.min(.95,(hh-90)/240)); /* foothills turn to rock */
+    if(hh>420)tmp.lerp(new THREE.Color(0xe8ecf2),Math.min(.94,(hh-420)/280));
     try{if(settledAt(x,y))tmp.lerp(cDirt,.10)}catch(e){}
     try{if(inNeonCity(x,y,60))tmp.setRGB(.16,.17,.20)}catch(e){}
     try{if(inQuantumCity(x,y,60))tmp.setRGB(.15,.16,.21)}catch(e){}
@@ -51404,6 +51695,31 @@ function w3StaticWorld(){
     });
     _w3.scene.add(g);
   });
+  /* ROADS BETWEEN CASTLE-SETTLEMENTS (owner: fill the wide view):
+     the journey roads and chain links are real dirt ribbons in
+     3D, draped over the ground, so zoomed out the country reads
+     as travelled land joining settlement to settlement. */
+  (function(){
+    function subdivide(pts){
+      var out=[];
+      for(var i=0;i<pts.length-1;i++){
+        var a=pts[i],b=pts[i+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+        var n=Math.max(1,Math.round(len/230));
+        for(var j=0;j<n;j++)out.push([a[0]+(b[0]-a[0])*j/n,
+          a[1]+(b[1]-a[1])*j/n]);
+      }
+      out.push(pts[pts.length-1]);return out;
+    }
+    try{
+      if(typeof ROADS!=='undefined')ROADS.forEach(function(rd){
+        w3Track(subdivide(rd.pts),118,.8,1.05);});
+    }catch(e){}
+    try{
+      if(typeof CASTLE_ROAD_LINKS!=='undefined')
+        CASTLE_ROAD_LINKS.forEach(function(pts){
+          w3Track(subdivide(pts),104,.74,1.02);});
+    }catch(e){}
+  })();
   /* mountains are real world peaks now (w3PeakCell/w3Peak, synced
      in w3SyncWorld) — no following backdrop ring */
   /* campfire + fairy portal */
@@ -51556,8 +51872,8 @@ function w3Ensure(){
     r.localClippingEnabled=true;
     _w3.renderer=r;
     _w3.scene=new THREE.Scene();
-    _w3.scene.fog=new THREE.FogExp2(0xbfe3f2,.00016);
-    _w3.camera=new THREE.PerspectiveCamera(74,1,.8,17000); /* peaks + skirt to the horizon */
+    _w3.scene.fog=new THREE.FogExp2(0xbfe3f2,.000085);
+    _w3.camera=new THREE.PerspectiveCamera(74,1,.8,23000); /* peaks, keeps + skyline to the horizon */
     w3MakeAssets();w3SkyAndLights();w3Terrain();w3StaticWorld();
     _w3.ready=true;window.__W3D=true;
     _w3.canvas.style.display='block';
@@ -52264,12 +52580,30 @@ function w3House(h){
   g.position.set(cx,baseY,cy);
   w3Contact(g,h.w*1.28,h.h*1.34).userData.keep=1;
   var neon=h.style==='neon',castle=!!h.castle,church=h.style==='church';
-  var wallH=neon?520+hash2i(h.x,h.y)*420:castle?330:church?250:
-    138+hash2i(h.x*.1,h.y*.1)*38;
-  /* one material family per building type — neighbouring houses
-     never clash brick/plaster/stone at random */
-  var wallMat=neon?_w3.mat.tower:(castle||church||h.style==='ruined')?
-    _w3.mat.stone:h.shopSign?_w3.mat.brick:_w3.mat.plasterWarm;
+  /* CASTLE CHAIN + SKYSCRAPERS (owner): a settlement keep rises
+     keepH to its spire; futuristic towers use their neonH scaled
+     up so the skyline reads REALLY far away and resolves as you
+     close in. Church spires join the chain too. */
+  var wallH=neon?(h.keepH?h.keepH-175:
+      Math.min(1900,Math.max(540,(h.neonH||520)*1.45))):
+    castle?(h.keepH?Math.round(h.keepH/1.42):330):church?300:
+    124+hash2i(h.x*.1,h.y*.1)*66;
+  /* NO BARRACKS ROWS (owner): every house rolls its own wall,
+     roof and paint from the village palette, so a street reads
+     as homes that grew over years, never identical units. */
+  var _hv=hash2i(h.x*.37+11,h.y*.41+7),_hv2=hash2i(h.y*.53+3,h.x*.29+19);
+  var _wallPick=_hv<.32?'plasterWarm':_hv<.56?'plasterPale':
+    _hv<.76?'plaster':_hv<.9?'brick':'plasterWarm';
+  var wallMat=neon?_w3.mat.tower:
+    (castle&&h.keepStyle==='brick')?_w3.mat.brick:
+    (castle||church||h.style==='ruined')?
+    _w3.mat.stone:h.shopSign?_w3.mat.brick:_w3.mat[_wallPick];
+  var _paintCols=[0x7a2e22,0x27436e,0x3d6b4f,0xa04a7a,0xb98a2e,0x5a3a6e,0x2e5a6e];
+  var paintMat=w3PaintMat(_paintCols[Math.floor(_hv2*_paintCols.length)]);
+  if(!neon&&!castle&&!church){
+    g.scale.set(.93+_hv*.15,1,.93+_hv2*.15);
+    if(h.rot)g.rotation.y=h.rot; /* organic lane facing */
+  }
   if(lift>0){ /* stilts + deck: never a house sitting on a river */
     w3Box(g,_w3.mat.wood,0,-4,0,h.w+28,10,h.h+28).userData.keep=1;
     [-.42,-.18,.08,.34].forEach(function(fx){[-.36,.36].forEach(function(fz){
@@ -52280,8 +52614,9 @@ function w3House(h){
   }
   /* BLOCKFALL: walls are individual textured blocks on their own
      axes — slash/grenade tears them off chunk by chunk */
-  var wallKey=neon?'tower':(castle||church||h.style==='ruined')?
-    'stone':h.shopSign?'brick':'plasterWarm';
+  var wallKey=neon?'tower':(castle&&h.keepStyle==='brick')?'brick':
+    (castle||church||h.style==='ruined')?
+    'stone':h.shopSign?'brick':_wallPick;
   var dest=w3HouseBlocks(g,h,wallMat,wallKey,wallH,neon,castle);
   if(!neon&&!castle){
     /* timber frame */
@@ -52292,7 +52627,11 @@ function w3House(h){
       w3Box(g,_w3.mat.darkWood,0,14+wallH*f,h.h/2+2,h.w,9,5);
       w3Box(g,_w3.mat.darkWood,0,14+wallH*f,-h.h/2-2,h.w,9,5);});
   }
-  var roofMat=castle||church?_w3.mat.roofBlue:_w3.mat.roof;
+  var _roofPick=_hv2<.4?'roof':_hv2<.6?'clayRoof':_hv2<.76?'straw':
+    _hv2<.9?'roofGreen':'roofBlue';
+  var roofMat=h.keepStyle==='grove'?_w3.mat.roofGreen:
+    h.keepStyle==='brick'?_w3.mat.clayRoof:
+    castle||church?_w3.mat.roofBlue:_w3.mat[_roofPick];
   if(neon){
     /* detailed tower: parapet, rooftop plant, antenna beacon,
        neon corner strips, entrance canopy with lit doors */
@@ -52344,15 +52683,32 @@ function w3House(h){
     w3Roof(g,roofMat,0,wallH+38,0,h.w*.78,h.h*.78,118,0,_w3.mat.stone);
     var banner=w3Mesh(g,_w3.geo.plane,_w3.mat.red,0,wallH*.66,h.h/2+6,58,118,1);
     banner.castShadow=false;
+    if(h.keepH){ /* central spire: the part the next castle sees */
+      var spireTop=h.keepH,shaftBase=wallH+70,shaftTop=spireTop-190;
+      w3Cyl(g,_w3.mat.stone,0,(shaftBase+shaftTop)/2,0,47,shaftTop-shaftBase);
+      [[-1],[1]].forEach(function(sd){
+        var win=w3Box(g,_w3.mat.window,sd[0]*30,(shaftBase+shaftTop)/2,38,17,52,6);
+        win.castShadow=false;});
+      w3Cone(g,roofMat,0,spireTop-95,0,72,190);
+      var finial=w3Mesh(g,_w3.geo.sphere,_w3.mat.gold,0,spireTop+4,0,19,19,19);
+      finial.castShadow=false;
+      var pennant=w3Mesh(g,_w3.geo.plane,
+        h.keepStyle==='iron'?_w3.mat.red:_w3.mat.gold,
+        42,spireTop-26,0,84,30,1);
+      pennant.castShadow=false;pennant.name='keepPennant';
+      var beacon=w3Mesh(g,_w3.geo.sphere,_w3.mat.window,0,spireTop-150,52,15,15,15);
+      beacon.castShadow=false;
+    }
   }else{
-    var roofH=church?118:74+hash2i(h.y,h.x)*26;
-    w3BlockRoof(g,h,roofMat,church?'roofBlue':'roof',wallMat,wallH,roofH,dest);
+    var roofH=church?118:56+hash2i(h.y,h.x)*62;
+    w3BlockRoof(g,h,roofMat,church?'roofBlue':_roofPick,wallMat,wallH,roofH,dest);
     [-1,1].forEach(function(sd){
       var gable=w3Box(g,_w3.mat.darkWood,sd*(h.w/2+20),wallH+12+roofH/2,0,7,roofH*.92,10);
       gable.rotation.x=0;});
-    w3Box(g,_w3.mat.stone,h.w*.30,wallH+74,-h.h*.16,30,92,30);
-    w3Box(g,_w3.mat.stone,h.w*.30,wallH+122,-h.h*.16,42,12,42); /* chimney cap */
-    w3Cyl(g,_w3.mat.brick,h.w*.30,wallH+140,-h.h*.16,10,26);
+    var _chx=(_hv-.5)*h.w*.72;
+    w3Box(g,_w3.mat.stone,_chx,wallH+74,-h.h*.16,30,92,30);
+    w3Box(g,_w3.mat.stone,_chx,wallH+122,-h.h*.16,42,12,42); /* chimney cap */
+    w3Cyl(g,_w3.mat.brick,_chx,wallH+140,-h.h*.16,10,26);
     if(church){
       w3Box(g,_w3.mat.stone,-h.w*.34,wallH*.78,h.h*.22,72,wallH*1.05,72);
       w3Cone(g,roofMat,-h.w*.34,wallH*1.32+66,h.h*.22,58,170);
@@ -52367,8 +52723,8 @@ function w3House(h){
     w3Box(g,_w3.mat.darkWood,h.w/2+3,wallH*.52+14,0,7,10,h.h+8);
     w3Box(g,_w3.mat.darkWood,-h.w/2-3,wallH*.52+14,0,7,10,h.h+8);
     /* dormers breaking the roof slope, lit like the windows */
-    [-.3,.3].forEach(function(f){
-      var dx=f*h.w,dy=wallH+12+(church?118:74)*.42;
+    (_hv<.3?[0]:_hv<.65?[-.3,.3]:[-.34,0,.34]).forEach(function(f){
+      var dx=f*h.w+(_hv2-.5)*26,dy=wallH+12+(church?118:74)*.42;
       w3Box(g,wallMat,dx,dy,h.h/2-6,44,52,40);
       w3Box(g,_w3.mat.window,dx,dy,h.h/2+15,28,36,5);
       w3Box(g,_w3.mat.darkWood,dx,dy,h.h/2+18,32,5,3);
@@ -52391,6 +52747,40 @@ function w3House(h){
           44-iv*5,40,26,iv*1.7);
         blob.castShadow=false;}
     }
+    /* GARDEN + FENCE + TREE (owner: barracks rows): soil plot
+       with crops, a picket fence with a gate gap, hedge, garden
+       tree and woodpile — every house sits in its own yard. */
+    if(!h.ruined&&_hv>.18){
+      var _gs=_hv2>.5?1:-1,_gx=_gs*(h.w/2+92);
+      w3Box(g,_w3.mat.dirt,_gx,5,0,158,10,h.h*.86);
+      for(var _cr=0;_cr<8;_cr++){
+        var _cb=w3Mesh(g,_w3.geo.ico,_cr%3?_w3.mat.leaf:_w3.mat.leafBlossom,
+          _gx-56+(_cr%4)*37,20,-h.h*.3+Math.floor(_cr/4)*h.h*.42,
+          30,24,30,_cr*1.3);
+        _cb.castShadow=false;}
+      [-1,1].forEach(function(_sd){
+        var _hb=w3Mesh(g,_w3.geo.ico,_w3.mat.leafDark,
+          _gx,26,_sd*h.h*.5,150,44,36,_sd);
+        _hb.castShadow=false;});
+      var _fz=h.h/2+74;
+      for(var _fp=-3;_fp<=3;_fp++){
+        if(_fp===0)continue; /* gate gap on the path */
+        w3Box(g,_w3.mat.wood,_fp*h.w/6.4,30,_fz,9,60,9);}
+      [-1,1].forEach(function(_sd){
+        w3Box(g,_w3.mat.wood,_sd*h.w*.27,44,_fz,h.w*.46,7,5);
+        w3Box(g,_w3.mat.wood,_sd*h.w*.27,22,_fz,h.w*.46,7,5);});
+      var _tx=-_gs*(h.w/2+66),_tz=h.h/2+30,_th=128+_hv*76;
+      w3Cyl(g,_w3.mat.bark,_tx,_th*.3,_tz,13,_th*.62);
+      var _tc=w3Mesh(g,_w3.geo.ico,_hv>.6?_w3.mat.leafBlossom:_w3.mat.leaf,
+        _tx,_th,_tz,_th*.78,_th*.66,_th*.78,_hv*6);
+      _tc.castShadow=true;
+      var _tc2=w3Mesh(g,_w3.geo.ico,_w3.mat.leafDark,
+        _tx+_th*.24,_th*.8,_tz+14,_th*.5,_th*.44,_th*.5,_hv2*6);
+      _tc2.castShadow=false;
+      for(var _wl=0;_wl<3;_wl++)
+        w3Cyl(g,_w3.mat.wood,-_gs*(h.w/2+24),16+_wl*22,-h.h/2+34,11,74)
+          .rotation.z=Math.PI/2;
+    }
     /* barrels + crate by the wall: lived-in, not showroom */
     if(hash2i(h.x,h.y*9)>.35){
       w3Cyl(g,_w3.mat.wood,h.w/2-30,32,h.h/2+26,24,64);
@@ -52405,7 +52795,7 @@ function w3House(h){
      facade texture + glass entrance already carry the face) */
   if(!neon){
   w3Box(g,_w3.mat.stone,0,62,h.h/2+3,62,118,6); /* door surround */
-  w3Box(g,_w3.mat.wood,0,58,h.h/2+5,48,104,8);
+  w3Box(g,castle||church?_w3.mat.wood:paintMat,0,58,h.h/2+5,48,104,8);
   [-16,0,16].forEach(function(dx){
     w3Box(g,_w3.mat.darkWood,dx,58,h.h/2+10,4,100,3);}); /* door planks */
   w3Box(g,_w3.mat.metal,0,86,h.h/2+10,46,6,3);
@@ -52428,7 +52818,7 @@ function w3House(h){
     w3Box(g,_w3.mat.darkWood,f*h.w,wallH*.58,h.h/2+7,6,58,4);
     w3Box(g,_w3.mat.stone,f*h.w,wallH*.58-36,h.h/2+6,56,8,12); /* sill */
     if(!castle&&!church)[-1,1].forEach(function(sd){ /* shutters */
-      var sh=w3Box(g,hash2i(h.x,f)>.5?_w3.mat.red:_w3.mat.wood,
+      var sh=w3Box(g,paintMat,
         f*h.w+sd*36,wallH*.58,h.h/2+4,20,58,4);
       sh.rotation.y=sd*.16;});
     /* flower box under the sill */
@@ -52546,6 +52936,118 @@ function w3Tree(t){
   g.rotation.y=seed;
   return g;
 }
+
+function w3Landmark(g,p){
+  /* LANDMARKS AT REAL SCALE IN 3D (owner: more mountains): the
+     border/rim landmarks used to render as a 150-tall pillar in
+     3D whatever their style. Now a mountain is a mountain, an
+     elder tree towers, the knight statue watches the road —
+     horizon country you can see from the next settlement. */
+  var style=p.border||'mountain',seed=p.seed||1;
+  var h1=hash2i(p.x*.37,p.y*.53),h2=hash2i(p.y*.41,p.x*.29);
+  function cone(mat,x,y,z,r,hh,ry){var m=w3Cone(g,mat,x,y,z,r,hh,ry||0);
+    m.castShadow=false;return m}
+  function blob(mat,x,y,z,sx,sy,sz,ry){var m=w3Mesh(g,_w3.geo.ico,mat,x,y,z,sx,sy,sz,ry||0);
+    m.castShadow=false;return m}
+  if(style==='mountain'){
+    var H=560+h1*260;
+    /* displaced, vertex-coloured crags in the summit rock pack —
+       never a smooth streaked cone */
+    function cragMesh(cx,cz,r,hh,sd){
+      var geo=new THREE.ConeGeometry(r,hh,36,8);
+      var pos=geo.attributes.position;
+      var cols=new Float32Array(pos.count*3);
+      for(var i=0;i<pos.count;i++){
+        var vx=pos.getX(i),vz=pos.getZ(i),vy=pos.getY(i);
+        var ang=Math.atan2(vz,vx),rad=Math.hypot(vx,vz);
+        var t=clamp(vy/hh+.5,0,1);
+        var n=1+(hash2i(Math.round(ang*9)+sd,Math.round(t*7))-.5)*.38
+          +(hash2i(Math.round(ang*23),sd+Math.round(t*13))-.5)*.18;
+        if(rad>4){vx*=n;vz*=n;}
+        pos.setXYZ(i,vx,vy,vz);
+        var gully=hash2i(Math.round(ang*14)+sd,7);
+        var shade=.66+gully*.42;
+        var cr=shade,cg2=shade,cb=shade*1.03;
+        if(t<.3){var mf=(.3-t)*1.4;
+          cr=cr*(1-mf)+.52*mf;cg2=cg2*(1-mf)+.70*mf;cb=cb*(1-mf)+.42*mf;}
+        var snowF=clamp((t-(.8-gully*.14))*3.4,0,.88);
+        cr=cr*(1-snowF)+1.12*snowF;cg2=cg2*(1-snowF)+1.16*snowF;
+        cb=cb*(1-snowF)+1.24*snowF;
+        cols[i*3]=cr;cols[i*3+1]=cg2;cols[i*3+2]=cb;
+      }
+      geo.setAttribute('color',new THREE.BufferAttribute(cols,3));
+      geo.computeVertexNormals();
+      var m=new THREE.Mesh(geo,_w3.mat.peak||_w3.mat.cliff);
+      m.position.set(cx,hh/2-46,cz);
+      m.castShadow=false;m.receiveShadow=true;g.add(m);
+    }
+    cragMesh(0,0,300+h2*70,H,seed|0);
+    cragMesh(190,90,190,H*.58,(seed|0)+2);
+    cragMesh(-185,110,160,H*.46,(seed|0)+4);
+    cone(_w3.mat.snow,0,H*.82-46,0,118,H*.36,seed);
+    for(var i=0;i<6;i++){var a=seed+i*1.13,rr=270+h2*90;
+      var rk=w3Mesh(g,_w3.geo.rock,_w3.mat.rock,Math.cos(a)*rr,16,Math.sin(a)*rr,
+        64+h1*50,44+h2*36,64+h1*50,a);rk.castShadow=false;}
+  }else if(style==='eldertree'||style==='elderwood'){
+    var trees=style==='elderwood'?[[-150,60,.72],[150,80,.8],[0,-30,1]]:[[0,0,1]];
+    trees.forEach(function(tr,ti){
+      var sc=tr[2],tx=tr[0],tz=tr[1];
+      var trunk=w3Mesh(g,_w3.geo.trunk,_w3.mat.bark,tx,190*sc,tz,86*sc,380*sc,92*sc,seed+ti);
+      trunk.castShadow=false;
+      [[-70,330],[70,345],[0,395]].forEach(function(br,bi){
+        var b=w3Mesh(g,_w3.geo.trunk,_w3.mat.bark,tx+br[0]*sc,br[1]*sc,tz,
+          20*sc,190*sc,20*sc,seed+bi);
+        b.rotation.z=(bi-1)*.62;b.castShadow=false;});
+      blob(_w3.mat.leafDark,tx,470*sc,tz,340*sc,250*sc,340*sc,seed+ti);
+      blob(_w3.mat.leaf,tx-120*sc,545*sc,tz+40,240*sc,190*sc,240*sc,seed+ti+2);
+      blob(_w3.mat.leaf,tx+125*sc,560*sc,tz-30,230*sc,185*sc,230*sc,seed+ti+4);
+      blob(_w3.mat.leafDark,tx,640*sc,tz,210*sc,170*sc,210*sc,seed+ti+6);
+      for(var li=0;li<5;li++){
+        var la=seed+li*1.31,lx=tx+Math.cos(la)*150*sc,lz=tz+Math.sin(la)*150*sc;
+        var lamp=w3Box(g,_w3.mat.window,lx,(430+((li*53)%90))*sc,lz,17,24,17);
+        lamp.castShadow=false;}
+    });
+  }else if(style==='statue'){
+    var stone=_w3.mat.stone;
+    w3Box(g,stone,0,22,0,240,44,240).castShadow=false;
+    w3Box(g,stone,0,78,0,180,70,180).castShadow=false;
+    [[-42],[42]].forEach(function(o){
+      w3Box(g,stone,o[0],205,0,52,190,58).castShadow=false;});
+    w3Box(g,stone,0,330,0,150,110,84).castShadow=false; /* torso */
+    [[-98],[98]].forEach(function(o){
+      var pa=w3Mesh(g,_w3.geo.sphere,stone,o[0],378,0,74,62,74);
+      pa.castShadow=false;
+      var arm=w3Box(g,stone,o[0]*.72,292,26,34,150,34);
+      arm.rotation.z=o[0]>0?.38:-.38;arm.castShadow=false;});
+    var head=w3Mesh(g,_w3.geo.sphere,stone,0,438,0,66,78,66);
+    head.castShadow=false;
+    cone(_w3.mat.roofBlue,0,492,0,44,58,seed); /* helm crest base */
+    var plume=w3Box(g,_w3.mat.red,0,512,-16,10,34,86);
+    plume.rotation.x=.24;plume.castShadow=false;
+    var sword=w3Box(g,_w3.mat.metal,0,196,52,13,250,5);
+    sword.castShadow=false;
+    w3Box(g,_w3.mat.gold,0,326,52,74,13,13).castShadow=false;
+    [[-24],[24]].forEach(function(o){
+      var eye=w3Box(g,_w3.mat.crystal,o[0],444,31,11,6,4);
+      eye.castShadow=false;});
+  }else if(style==='cliff'){
+    [[0,0,300,560],[-190,80,210,410],[195,70,225,455]].forEach(function(c,ci){
+      var m=blob(_w3.mat.cliff,c[0],c[3]/2-42,c[1],c[2],c[3],c[2]*.82,seed+ci*2);
+      m.rotation.z=(h1-.5)*.16;});
+    cone(_w3.mat.snow,0,512,0,96,150,seed);
+  }else{ /* spires */
+    [[0,0,720],[-165,70,540],[170,60,600]].forEach(function(sp,si){
+      var hh=sp[2]*(0.88+h1*.24);
+      var tw=w3Cyl(g,_w3.mat.stone,sp[0],hh/2-30,sp[1],58-si*8,hh);
+      tw.castShadow=false;
+      cone(_w3.mat.roofBlue,sp[0],hh+42,sp[1],76-si*9,150,seed+si);
+      var tip=w3Mesh(g,_w3.geo.sphere,_w3.mat.gold,sp[0],hh+126,sp[1],17,17,17);
+      tip.castShadow=false;
+      var win=w3Box(g,_w3.mat.window,sp[0],hh*.72,sp[1]+54-si*8,20,42,6);
+      win.castShadow=false;});
+  }
+}
+
 function w3Prop(p){
   var g=new THREE.Group(),r=p.r||26,seed=p.seed||1;
   var kind=p.kind;
@@ -52593,7 +53095,10 @@ function w3Prop(p){
       _core.castShadow=false;
       w3Cone(g,_w3.mat.roof,0,158,0,28,28);
       break;
-    case 'pillar':case 'landmark':{
+    case 'landmark':{
+      w3Landmark(g,p);
+      break;}
+    case 'pillar':{
       var moss=_w3.mat.stone.clone();moss.color=new THREE.Color(0xaeb8a4);
       w3Box(g,moss,0,7,0,62,14,62);
       w3Cyl(g,moss,0,78,0,23,132);
@@ -53449,11 +53954,216 @@ function w3BossAura(e){
       w3GroundH(e.x,e.y)+26+Math.random()*70,
       e.y+(Math.random()-.5)*e.r*2.4,2,0xff8a3a,17);
 }
+
+/* ================= HORIZON SETTLEMENTS + FAR FIELD (owner) =================
+   Castle means full settlement, visible from the friendly castle
+   behind and the next one farther on; futuristic buildings read
+   REALLY far away and resolve as you close in; and 500% zoom-out
+   must not look empty. Three cheap layers do it:
+   (1) each castle-chain settlement gets a far cluster — rooftops
+       for a town, a lit skyline for a cyber city — fading in as
+       the real houses stream out, visible to ~16,000;
+   (2) keeps themselves are real houses streamed to 12,500;
+   (3) an instanced far forest + rocks fills the country between
+       settlements at every zoom. */
+function w3HorizonCluster(e){
+  var g=new THREE.Group();
+  var mats=[];
+  function cm(mat){var m=mat.clone();m.transparent=true;m.opacity=0;
+    mats.push(m);return m}
+  var neon=e.style==='neon'||e.style==='quantum';
+  var seedBase=e.cx*.013+e.cy*.017;
+  if(neon){
+    var towerMat=cm(_w3.mat.tower);
+    var accent=new THREE.MeshStandardMaterial({
+      color:e.style==='quantum'?0xc084fc:0x7df9ff,
+      emissive:e.style==='quantum'?0x9a5cff:0x35c8e8,
+      emissiveIntensity:1.8,roughness:.4,transparent:true,opacity:0});
+    mats.push(accent);
+    var R=e.skyline?1900:980,n=e.skyline?30:18;
+    for(var i=0;i<n;i++){
+      var a=hash2i(seedBase+i*3.1,i)*Math.PI*2;
+      var rr=(.18+hash2i(i,seedBase*2)*.82)*R;
+      var x=e.cx+Math.cos(a)*rr,z=e.cy+Math.sin(a)*rr*.82;
+      if(Math.hypot(x-e.kx,z-e.ky)<300)continue;
+      var hh=(e.skyline?560:440)+
+        hash2i(i*7,seedBase)*(e.skyline?1080:780)*(1.18-rr/R);
+      var w=220+hash2i(seedBase,i*5)*150;
+      var t=w3Box(g,towerMat,x-e.cx,
+        w3GroundH(x,z)+hh/2-14,z-e.cy,w,hh,w*.86,hash2i(i,seedBase)*.6);
+      t.castShadow=false;t.receiveShadow=false;
+      if(i%3===0){
+        var strip=w3Box(g,accent,x-e.cx+w/2+3,
+          w3GroundH(x,z)+hh*.52,z-e.cy,7,hh*.92,7);
+        strip.castShadow=false;strip.receiveShadow=false;}
+      if(i%6===0){
+        var bc=w3Mesh(g,_w3.geo.sphere,accent,x-e.cx,
+          w3GroundH(x,z)+hh+16,z-e.cy,17,17,17);
+        bc.castShadow=false;bc.receiveShadow=false;}
+    }
+  }else{
+    var wallMat=cm(e.style==='brick'?_w3.mat.brick:
+      e.style==='iron'?_w3.mat.stone:_w3.mat.plasterWarm);
+    var roofMat=cm(e.style==='grove'?_w3.mat.roofGreen:
+      e.style==='brick'?_w3.mat.clayRoof:_w3.mat.roof);
+    var winMat=cm(_w3.mat.window);
+    for(var j=0;j<20;j++){
+      var a2=j/20*Math.PI*2+hash2i(seedBase,j)*.5;
+      var rr2=430+hash2i(j,seedBase*3)*560;
+      var x2=e.cx+Math.cos(a2)*rr2,z2=e.cy+Math.sin(a2)*rr2*.8;
+      if(Math.hypot(x2-e.kx,z2-e.ky)<330)continue;
+      if(pointInWater(x2,z2,60))continue;
+      var w2=230+hash2i(seedBase*2,j)*140,d2=190+hash2i(j*3,seedBase)*90;
+      var wh=140+hash2i(j*7,seedBase)*120,gy=w3GroundH(x2,z2);
+      var ry=(hash2i(j,seedBase*5)>.5?0:Math.PI/2)+(hash2i(seedBase,j*9)-.5)*.3;
+      var wall=w3Box(g,wallMat,x2-e.cx,gy+wh/2-10,z2-e.cy,w2,wh,d2,ry);
+      wall.castShadow=false;wall.receiveShadow=false;
+      var roof=new THREE.Mesh(w3PrismGeo(),roofMat);
+      roof.position.set(x2-e.cx,gy+wh-12,z2-e.cy);
+      roof.scale.set(w2+36,86+hash2i(j*11,seedBase)*46,d2+36);
+      roof.rotation.y=ry;roof.castShadow=false;roof.receiveShadow=false;
+      g.add(roof);
+      if(j%4===0){
+        var win=w3Box(g,winMat,x2-e.cx,gy+wh*.55,z2-e.cy+d2/2+3,26,36,5,ry);
+        win.castShadow=false;win.receiveShadow=false;}
+    }
+    /* church spire in the cluster: settlements read at a glance */
+    var chx=e.cx+360,chz=e.cy-300;
+    if(Math.hypot(chx-e.kx,chz-e.ky)>330&&!pointInWater(chx,chz,60)){
+      var cgy=w3GroundH(chx,chz);
+      var ct=w3Box(g,wallMat,chx-e.cx,cgy+190,chz-e.cy,120,400,120);
+      ct.castShadow=false;ct.receiveShadow=false;
+      var cs=w3Cone(g,roofMat,chx-e.cx,cgy+470,chz-e.cy,92,180);
+      cs.castShadow=false;cs.receiveShadow=false;
+    }
+  }
+  g.position.set(e.cx,0,e.cy);
+  g.visible=false;
+  return {group:g,mats:mats,e:e};
+}
+function w3Horizon(){
+  if(typeof CASTLE_CHAIN==='undefined')return;
+  if(dungeon){if(_w3.horizon)for(var dk in _w3.horizon)
+    _w3.horizon[dk].group.visible=false;return}
+  if(!_w3.horizon)_w3.horizon={};
+  var built=0;
+  for(var i=0;i<CASTLE_CHAIN.length;i++){
+    var e=CASTLE_CHAIN[i];
+    var d=Math.hypot(e.cx-R.px,e.cy-R.py);
+    var rec=_w3.horizon[e.id];
+    if(!rec){
+      if(d>16500||built>=2)continue;
+      rec=w3HorizonCluster(e);_w3.horizon[e.id]=rec;
+      _w3.scene.add(rec.group);built++;
+    }
+    /* fade in as real houses stream out; hold to the horizon */
+    var op=clamp((d-2550)/950,0,1);
+    rec.group.visible=d<16500&&op>.01;
+    if(rec.group.visible){
+      rec.mats.forEach(function(m){
+        m.opacity=op;m.depthWrite=op>.92;});
+    }
+  }
+}
+/* FAR FOREST: instanced trees + rocks between settlements, so
+   the wide view is country, not a green void. Seeded grid,
+   rebuilt only when the hero crosses a cell; near detailed
+   trees/props take over inside ~1,100. */
+function w3FarField(){
+  if(dungeon){if(_w3.farField)_w3.farField.visible=false;return}
+  var gx=Math.round(R.px/700)*700,gy=Math.round(R.py/700)*700;
+  if(_w3.farField&&Math.abs(gx-_w3.farCX)<1&&Math.abs(gy-_w3.farCY)<1){
+    _w3.farField.visible=true;return}
+  _w3.farCX=gx;_w3.farCY=gy;
+  if(_w3.farField){_w3.scene.remove(_w3.farField);
+    _w3.farField.children.forEach(function(c){c.dispose&&c.dispose()});}
+  var grp=new THREE.Group();_w3.farField=grp;
+  var RAD=6400,CELL=170;
+  var pines=[],leafs=[],rocks=[];
+  var cap=IS_PHONE?2100:3200;
+  for(var ix=-38;ix<=38;ix++)for(var iz=-38;iz<=38;iz++){
+    var cx0=gx+ix*CELL,cy0=gy+iz*CELL;
+    var dc=Math.hypot(cx0-R.px,cy0-R.py);
+    if(dc>RAD||dc<1020)continue;
+    var h=hash2i(cx0*.031,cy0*.043);
+    var forest=w3Noise(cx0*.00085+7,cy0*.00085-3);
+    if(forest<.40&&h>.30)continue; /* clearings: reject before costly checks */
+    if(h>=.16&&pines.length+leafs.length>=cap)continue;
+    var x=cx0+(hash2i(cx0,cy0)-.5)*CELL*.9,
+        y=cy0+(hash2i(cy0,cx0)-.5)*CELL*.9;
+    if(pointInWater(x,y,46))continue;
+    if(settledAt(x,y))continue;
+    if(inCityZone(x,y,90))continue;
+    if(typeof onRoad==='function'&&onRoad(x,y))continue;
+    if(typeof CASTLE_ROAD_LINKS!=='undefined'){
+      var onLink=false;
+      for(var li=0;li<CASTLE_ROAD_LINKS.length&&!onLink;li++){
+        var pts=CASTLE_ROAD_LINKS[li];
+        for(var lj=0;lj<pts.length-1;lj++)
+          if(roadSegDist(x,y,pts[lj],pts[lj+1])<58){onLink=true;break}
+      }
+      if(onLink)continue;
+    }
+    var gh=w3GroundH(x,y);
+    if(gh>560)continue; /* above the treeline: rock and snow */
+    if(h<.16&&rocks.length<650){
+      rocks.push({x:x,y:y,gh:gh,h:h});continue;
+    }
+    if(pines.length+leafs.length>=cap)continue;
+    var tree={x:x,y:y,gh:gh,h:h,
+      th:215+hash2i(x*.07,y*.05)*135,
+      k:eraKAt(x,y)};
+    if(hash2i(x*.11,y*.13)<.46)pines.push(tree);else leafs.push(tree);
+  }
+  _w3.farCounts={trees:pines.length+leafs.length,rocks:rocks.length};
+  var dummy=new THREE.Object3D(),col=new THREE.Color();
+  function inst(geo,mat,list,place){
+    if(!list.length)return;
+    var im=new THREE.InstancedMesh(geo,mat,Math.max(1,list.length));
+    list.forEach(function(t,i){place(t,i,dummy,col);
+      dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);
+      if(col)im.setColorAt(i,col);});
+    im.instanceMatrix.needsUpdate=true;
+    if(im.instanceColor)im.instanceColor.needsUpdate=true;
+    im.castShadow=false;im.receiveShadow=true;im.frustumCulled=false;
+    grp.add(im);
+  }
+  var trunkMat=_w3.mat.bark,leafMat=_w3.mat.leafDark;
+  var all=pines.concat(leafs);
+  inst(new THREE.CylinderGeometry(.32,.5,1,6),trunkMat,all,
+    function(t,i,d,c){
+      d.position.set(t.x,t.gh+t.th*.24,t.y);
+      d.rotation.set(0,t.h*6.28,0);
+      d.scale.set(26,t.th*.5,26);c.setRGB(1,1,1);});
+  inst(new THREE.ConeGeometry(.5,1,8),leafMat,pines,
+    function(t,i,d,c){
+      d.position.set(t.x,t.gh+t.th*.68,t.y);
+      d.rotation.set(0,t.h*6.28,0);
+      var w=t.th*.62;d.scale.set(w,t.th*.78,w);
+      if(t.k>.62)c.setHSL(.46,.32,.30+t.h*.14);
+      else c.setHSL(.29+t.h*.05,.42,.30+t.h*.16);});
+  inst(new THREE.IcosahedronGeometry(.5,1),leafMat,leafs,
+    function(t,i,d,c){
+      d.position.set(t.x,t.gh+t.th*.72,t.y);
+      d.rotation.set(t.h*2,t.h*6.28,t.h);
+      var w=t.th*.78;d.scale.set(w,t.th*.62,w);
+      if(t.k>.62)c.setHSL(.72,.30,.32+t.h*.14);
+      else if(t.h>.86)c.setHSL(.07,.55,.38+t.h*.1);
+      else c.setHSL(.25+t.h*.07,.46,.32+t.h*.17);});
+  inst(new THREE.IcosahedronGeometry(.5,0),_w3.mat.rock,rocks,
+    function(t,i,d,c){
+      var sc=34+t.h*190;
+      d.position.set(t.x,t.gh+sc*.22,t.y);
+      d.rotation.set(t.h*3,t.h*6.28,t.h*2);
+      d.scale.set(sc,sc*.72,sc);c.setRGB(.92,.94,.96);});
+  _w3.scene.add(grp);
+}
+
 function w3SyncWorld(dt){
   /* zoomed-out shed: at 50% the wide view draws the near town
      cleanly instead of every roof/sign to the horizon */
   var shed=zoomShed();
-  var maxDist=fpOn()?2850:clamp(1900/Math.sqrt(Math.max(.2,cam.zoom)),2400,4300); /* wide zoom streams houses to match what the camera can see */
+  var maxDist=fpOn()?3200:clamp(2050/Math.sqrt(Math.max(.2,cam.zoom)),2750,5200); /* wide zoom streams houses to match what the camera can see — 500% out must not look empty */
   /* generated-city plazas: same cobbled disc + avenues as spawn */
   if(!dungeon&&typeof TOWN_PLAZAS!=='undefined')
     TOWN_PLAZAS.forEach(function(pl){
@@ -53464,19 +54174,27 @@ function w3SyncWorld(dt){
     });
   if(!dungeon)enemies.forEach(function(e){
     if(!e.dead&&(e.boss||e.type==='rex'))w3BossAura(e);});
-  if(!dungeon){ /* real peaks, streamed like everything else */
+  if(!dungeon){ /* real peaks, streamed like everything else —
+       detailed and climbable near, range silhouettes to the
+       horizon so the country always has mountains in it */
     var pgx=Math.floor(R.px/3400),pgy=Math.floor(R.py/3400);
-    for(var pix=pgx-2;pix<=pgx+2;pix++)for(var piy=pgy-2;piy<=pgy+2;piy++){
+    var peakFar=IS_PHONE?9800:12200;
+    for(var pix=pgx-4;pix<=pgx+4;pix++)for(var piy=pgy-4;piy<=pgy+4;piy++){
       var pk=w3PeakCell(pix,piy);if(!pk)continue;
-      if(Math.hypot(pk.x-R.px,pk.y-R.py)>6400)continue;
-      w3Object('peak:'+pix+':'+piy,(function(p){return function(){
-        return w3Peak(p)}})(pk));
+      var pkd=Math.hypot(pk.x-R.px,pk.y-R.py);
+      if(pkd>peakFar)continue;
+      var far=pkd>4600;
+      w3Object('peak:'+pix+':'+piy+(far?':far':''),(function(p,f){return function(){
+        return f?w3PeakFar(p):w3Peak(p)}})(pk,far));
     }
   }
   HOUSES.forEach(function(h,i){
     var cx=h.x+h.w/2,cy=h.y+h.h/2;
     var hd=Math.hypot(cx-R.px,cy-R.py);
-    if(hd>maxDist+420)return;
+    /* castle-chain keeps stream from the horizon (one per
+       settlement, cheap); churches join at mid range */
+    var houseFar=h.keepH?12500:h.church?6800:maxDist+420;
+    if(hd>houseFar)return;
     var key='house:'+(h.id||h.name||i)+':'+Math.round(h.x)+':'+Math.round(h.y);
     var hobj=w3Object(key,function(){return w3House(h)});
     h._w3key=key;
@@ -53494,7 +54212,7 @@ function w3SyncWorld(dt){
     }
     /* no sprite plate duplicating the physical shop sign */
     if(h.name&&!h.shopSign&&(h.castle||cam.zoom>=1.6)&&hd<980)
-      w3Label(key,h.name,cx,w3GroundH(cx,cy)+(h.castle?470:252),cy,96,'#ffe9a8');
+      w3Label(key,h.name,cx,w3GroundH(cx,cy)+((h.keepH||470)+40),cy,96,'#ffe9a8');
   });
   trees.forEach(function(t){
     var falling=t.dead&&t._fallAt!==undefined&&!t._gone;
@@ -53506,7 +54224,9 @@ function w3SyncWorld(dt){
   });
   props.forEach(function(p){
     var pd=Math.hypot(p.x-R.px,p.y-R.py);
-    if(p.dead||pd>Math.min(maxDist,shed===2?1420:2150))return;
+    var propFar=p.kind==='landmark'?(IS_PHONE?8600:10800):
+      Math.min(maxDist,shed===2?1750:2400);
+    if(p.dead||pd>propFar)return;
     var obj=w3Object('prop:'+p.id,function(){return w3Prop(p)});
     if(!obj)return;
     var _shx=p.shake>0?Math.sin(time*46+p.x)*p.shake*13:0;
@@ -53835,8 +54555,10 @@ function w3Lighting(){
   _w3.sky.material.uniforms.time.value=time;
   _w3.sky.position.set(R.px,0,R.py);
   _w3.scene.fog.color.copy(horizon);
-  _w3.scene.fog.density=(wxState==='fog'?.0005:
-    (wxState==='rain'||wxState==='storm')?.0003:.000135)*
+  /* clear air (owner: next castle must be VISIBLE): haze only
+     softens the far skyline, it never swallows a settlement */
+  _w3.scene.fog.density=(wxState==='fog'?.00036:
+    (wxState==='rain'||wxState==='storm')?.0002:.000082)*
     (fpOn()?1:clamp(cam.zoom,.22,1)); /* zoomed out, air clears so the wide view actually reads */
   _w3.hemi.intensity=.60-dark*.30;
   _w3.hemi.color.copy(top).lerp(new THREE.Color(0xffffff),.55);
@@ -53919,7 +54641,7 @@ function w3Camera(dt){
     cam3.lookAt(R.px-_osx*(28+46*wide),gy+42,R.py-_osy*(28+46*wide));
     cam3.fov=aspect<.72?66:58;
   }
-  cam3.aspect=aspect;cam3.near=5;cam3.far=dungeon?5200:Math.max(9800,(_w3._camDist||1080)*2.4);
+  cam3.aspect=aspect;cam3.near=5;cam3.far=dungeon?5200:23000; /* keeps, peaks and skyscrapers to the horizon */
   cam3.updateProjectionMatrix();
 }
 /* WORLD 2 SKY BRIDGES IN 3D: glass decks linking the Quantum towers
@@ -54087,7 +54809,7 @@ function drawWorld3D(){
     _w3.pollen.rotation.y=time*.014;
   }
   if(_w3._windT)_w3._windT.value=time;
-  w3SkyBridges();w3DetailField();
+  w3SkyBridges();w3DetailField();w3Horizon();w3FarField();
   w3SyncWorld(dt);w3SyncActors(dt);w3BloodTick();
   w3ChunkTick(dt);
   /* shader compiler queue: one block/dust program compiled per
@@ -56555,6 +57277,14 @@ function drawRpgMap(cvEl,mode){
       if(h.brothel){g.fillStyle='#ff8ab0';
         g.font='900 '+(big?12:9)+'px Georgia,serif';g.textAlign='center';
         g.fillText('\uD83C\uDF39',MX(hx),MY(hy)+5);}
+      /* castle-settlement keeps/spires: the chain you navigate by */
+      if(h.keepH&&!h.enemy&&Math.hypot(hx-430,hy-955)>600){
+        g.fillStyle=h.style==='neon'?'#7df9ff':'#ffd76a';
+        g.font='900 '+(big?17:11)+'px Georgia,serif';g.textAlign='center';
+        g.fillText('\u265c',MX(hx),MY(hy)+6);
+        if(big&&seenAt(hx,hy)){g.fillStyle='#ffe9a8';
+          g.font='700 10px Manrope,sans-serif';
+          g.fillText(h.name||'Keep',MX(hx),MY(hy)-12);}}
     });
     /* Neon Haven mega-city: footprint + district dots */
     (function(){
