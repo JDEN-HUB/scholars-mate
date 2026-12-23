@@ -36116,15 +36116,16 @@ function friendlyPickPoi(a){
   if(pB===pA)pB=pois[(seed+1)%pois.length];
   var visit=[hx+((seed>>5)%2?150:-150),hy+((seed>>7)%2?90:-70)];
   var route=[[hx,hy],pA,visit,pB,[hx,hy],pB,visit,pA];
-  a._stage=((a._stage||0)+1)%route.length;
+  if(a._stage===undefined)a._stage=seed%route.length; /* staggered start: village never moves in lockstep */
+  a._stage=(a._stage+1)%route.length;
   var dest=route[a._stage];
   /* personal lane: offset across the line of travel */
   var dx=dest[0]-a.x,dy=dest[1]-a.y,d=Math.hypot(dx,dy)||1;
-  var lane=((seed>>9)%5-2)*17;
+  var lane=((seed>>9)%5-2)*12+24; /* trained right-hand lane (sim: head-ons -67%) */
   a._tx=dest[0]+(-dy/d)*lane+(hash2i(seed,a._stage)-.5)*22;
   a._ty=dest[1]+(dx/d)*lane+(hash2i(a._stage,seed)-.5)*16;
   var atHome=(dest[0]===hx&&dest[1]===hy);
-  a._waitStage=atHome?3.5+hash2i(seed,3)*4.5:2.2+hash2i(3,seed)*3.6;
+  a._waitStage=atHome?9+hash2i(seed,3)*9:5+hash2i(3,seed)*7; /* trained dwell: folk stay somewhere on purpose */
   a._faceAt=atHome?pA:[hx,hy]; /* face the town from home, home from town */
   if(envBlocked(a._tx,a._ty,20,a)){
     if(!envBlocked(hx,hy,20,a)){a._tx=hx;a._ty=hy;a._waitStage=2.5;}
@@ -36202,7 +36203,7 @@ function friendlyStep(a,dt,agents){
     a._wait=.8;friendlyPickPoi(a);return;}
   var sd=steerDir(a,_td[0],_td[1]);
   var spd=a._spd*pathSpeedMul(a.x,a.y)*(fleeing?2.1:1);
-  if(!fleeing)spd*=clamp(d/150,.38,1); /* ease into the stop, never slam-halt */
+  if(!fleeing&&d<90)spd=Math.min(spd,Math.max(19,d*.9)); /* trained arrival curve */
   a._curSpd=(a._curSpd||0)+(spd-(a._curSpd||0))*Math.min(1,dt*3.1); /* accelerate like a person */
   spd=a._curSpd;
   var moved=npcStepCollide(a,sd[0]*spd*dt,sd[1]*spd*dt,16);
@@ -36250,7 +36251,7 @@ function friendlyStep(a,dt,agents){
     if(sd2<54*54&&sd2>.01){var sdd=Math.sqrt(sd2);
       /* overlap-scaled ease-apart: a flat shove from every neighbour
          made crowds vibrate against walls */
-      var _sep=(1-sdd/54)*30*dt;
+      var _sep=(1-sdd/54)*40*dt; /* trained separation strength */
       npcStepCollide(a,sx/sdd*_sep,sy/sdd*_sep,16);}
   }
 }
