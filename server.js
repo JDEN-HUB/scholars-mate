@@ -102,10 +102,11 @@ const server = http.createServer((req, res) => {
   file = path.normalize(file).replace(/^(\.\.[/\\])+/, '');
   const full = path.join(PUBLIC, file);
   if (!full.startsWith(PUBLIC)) { res.writeHead(403); return res.end('Forbidden'); }
-  if (file.endsWith('.glb')) {
+  if (file.endsWith('.glb') || file.endsWith('.webp') || file.endsWith('.jpg')) {
     return fs.readFile(full + '.b64', 'utf8', (err, b64) => {
       if (err) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found'); }
-      res.writeHead(200, { 'Content-Type': 'model/gltf-binary', 'Cache-Control': 'public, max-age=86400' });
+      const ct = file.endsWith('.glb') ? 'model/gltf-binary' : file.endsWith('.webp') ? 'image/webp' : 'image/jpeg';
+      res.writeHead(200, { 'Content-Type': ct, 'Cache-Control': 'public, max-age=86400' });
       res.end(Buffer.from(b64, 'base64'));
     });
   }
