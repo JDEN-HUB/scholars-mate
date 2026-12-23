@@ -24974,11 +24974,24 @@ function fpBillScr(ax,ay,wx,wy){ /* upright billboard around a screen anchor */
   ctx.translate(-ax,-ay);return true;
 }
 function fpBill(wx,wy){return fpBillScr(w2sX(wx),w2sY(wy),wx,wy)}
+function fpFovDeg(){ /* FIRST-PERSON FOV (owner: bigger FOV): vertical
+     degrees for the eye camera. Portrait phones were stuck near 60
+     vertical = ~28 horizontal, pure tunnel vision; portrait now gets
+     ~94 vertical (~52 horizontal), landscape/desktop ~70 (~102
+     horizontal). Camera FOV setting shifts it, pinch zoom narrows
+     it from the aspect's default eye zoom. One helper so the camera
+     and the mouse-aim focal length can never disagree again. */
+  var asp=innerWidth/Math.max(1,innerHeight);
+  var base=asp<.6?94:asp<.85?88:asp<1.2?80:asp<1.7?74:70;
+  var setOff={close:-9,standard:-4,wide:0,max:6}[fovSet]||0;
+  var defEff=asp>1.15?1.48:asp>.8?1.38:1.28;
+  var zoomNarrow=(cam.base*cam.zoom-defEff)*26;
+  return clamp(base+setOff-zoomNarrow,52,102);
+}
 function fpAimAngle(){ /* mouse offset from centre -> world aim, forward = up */
   var yaw=(fpYaw===null?(R?R.face:0):fpYaw);
   if(window.__W3D){ /* true 3D: screen-right is world-right of the eye */
-    var eff=cam.base*cam.zoom,asp=innerWidth/Math.max(1,innerHeight);
-    var fov=clamp(74-9*eff,54,68);
+    var fov=fpFovDeg();
     var focal=(innerHeight/2)/Math.tan(fov*Math.PI/360);
     return yaw+Math.atan2(mouse.x-innerWidth/2,focal);
   }
@@ -48165,31 +48178,37 @@ function heldBuildWeapon(spec){
   var name=(spec.name||'').toLowerCase();
   if(spec.cls==='sword'){
     var katana=spec.variant==='katana',great=spec.variant==='great';
-    var len=katana?.86:great?1.06:.92,wid=katana?.052:great?.095:.072;
+    /* GRIP AT THE ORIGIN (owner: swords look weird in hands): the
+       palm seats on the origin, so the grip is centred there, the
+       guard sits just past the fingers and the pommel just behind
+       the fist — not a gold barbell floating off the hand. Slimmer
+       blade and a real crossguard, not a dumbbell. */
+    var len=katana?.80:great?1.0:.84,wid=katana?.046:great?.080:.058;
     var holder=new THREE.Group();holder.rotation.z=Math.PI/2;g.add(holder);
     /* blade flat vertical: shape width becomes height, edge forward */
     var blade=heldMesh(holder,heldBladeGeo(len,wid,katana?.07:0),M.steel,
-      0,0,.075,Math.PI/2,0,0);
-    if(glow)heldBox(g,glow,0,0,.075+len*.42,.006,.012,len*.78);
+      0,0,.105,Math.PI/2,0,0);
+    if(glow)heldBox(g,glow,0,0,.105+len*.42,.006,.012,len*.78);
     if(katana){
-      heldMesh(g,new THREE.CylinderGeometry(.058,.058,.012,20),M.brass,
-        0,0,.055,Math.PI/2,0,0);
-      heldCylZ(g,M.leather,0,0,-.075,.021,.25);
+      heldMesh(g,new THREE.CylinderGeometry(.050,.050,.012,20),M.brass,
+        0,0,.088,Math.PI/2,0,0);
+      heldCylZ(g,M.leather,0,0,-.01,.020,.22);
       for(var i=0;i<4;i++)heldMesh(g,
-        new THREE.TorusGeometry(.022,.004,8,16),M.red,0,0,-.16+i*.055);
-      heldCylZ(g,M.brass,0,0,-.205,.024,.018);
+        new THREE.TorusGeometry(.021,.004,8,16),M.red,0,0,-.09+i*.045);
+      heldCylZ(g,M.brass,0,0,-.13,.022,.018);
     }else{
-      heldMesh(g,new THREE.CylinderGeometry(.017,.017,great?.30:.25,12),
-        M.brass,0,0,.055,0,0,Math.PI/2);
-      heldMesh(g,new THREE.SphereGeometry(.026,14,10),M.gold,
-        great?.15:.125,0,.055);
-      heldMesh(g,new THREE.SphereGeometry(.026,14,10),M.gold,
-        great?-.15:-.125,0,.055);
-      heldCylZ(g,M.leather,0,0,-.045,.022,.17);
+      heldMesh(g,new THREE.CylinderGeometry(.011,.011,great?.24:.20,12),
+        M.brass,0,0,.088,0,0,Math.PI/2);
+      heldMesh(g,new THREE.SphereGeometry(.016,14,10),M.brass,
+        great?.12:.10,0,.088);
+      heldMesh(g,new THREE.SphereGeometry(.016,14,10),M.brass,
+        great?-.12:-.10,0,.088);
+      heldCylZ(g,M.leather,0,0,0,.019,.16);
       for(var j=0;j<3;j++)heldMesh(g,
-        new THREE.TorusGeometry(.023,.004,8,16),M.woodDark,0,0,-.10+j*.05);
-      heldMesh(g,new THREE.SphereGeometry(.034,16,12),M.gold,0,0,-.155);
-      if(glow)heldMesh(g,new THREE.OctahedronGeometry(.02),glow,0,0,-.155);
+        new THREE.TorusGeometry(.020,.004,8,16),M.woodDark,0,0,-.05+j*.05);
+      var pom=heldMesh(g,new THREE.SphereGeometry(.023,16,12),M.gold,
+        0,0,-.095);pom.scale.set(1,1,.8);
+      if(glow)heldMesh(g,new THREE.OctahedronGeometry(.016),glow,0,0,-.095);
     }
   }else if(spec.cls==='spear'){
     heldCylZ(g,M.wood,0,0,.22,.021,1.95);
@@ -48202,17 +48221,23 @@ function heldBuildWeapon(spec){
     heldCylZ(g,M.leather,0,0,-.02,.025,.22);
     heldCylZ(g,M.brass,0,0,-.72,.024,.06);
   }else if(spec.cls==='magic'){
-    heldCylZ(g,M.woodDark,0,0,.18,.024,1.78);
+    /* STAFF GRIP (owner: staffs look weird in hands): the hand held
+       the bottom third of a 1.95m pole, crystal cropped off-screen
+       above the head and butt at the shin. Grip now sits high on a
+       1.62m shaft: butt reaches near the ground, crystal rides just
+       below head height where it can be seen. */
+    heldCylZ(g,M.woodDark,0,0,-.14,.021,1.62);
     for(var k=0;k<5;k++)heldMesh(g,
-      new THREE.TorusGeometry(.027,.005,8,16),M.brass,0,0,-.45+k*.34);
+      new THREE.TorusGeometry(.024,.004,8,16),M.brass,0,0,-.78+k*.30);
+    heldCylZ(g,M.brass,0,0,-.96,.023,.05); /* butt cap */
     var cry=glow||M.glow.magic;
-    heldMesh(g,new THREE.OctahedronGeometry(.082),cry,0,0,1.24);
-    heldMesh(g,new THREE.OctahedronGeometry(.045),M.gold,0,.09,1.16);
+    heldMesh(g,new THREE.OctahedronGeometry(.070),cry,0,0,.80);
+    heldMesh(g,new THREE.OctahedronGeometry(.038),M.gold,0,.075,.72);
     for(var p=0;p<3;p++){var a=p/3*Math.PI*2;
-      heldMesh(g,new THREE.ConeGeometry(.018,.20,8),M.brass,
-        Math.cos(a)*.055,Math.sin(a)*.055,1.13,Math.PI/2+Math.sin(a)*.5,
+      heldMesh(g,new THREE.ConeGeometry(.016,.17,8),M.brass,
+        Math.cos(a)*.048,Math.sin(a)*.048,.69,Math.PI/2+Math.sin(a)*.5,
         0,-Math.cos(a)*.5);}
-    heldCylZ(g,M.leather,0,0,-.02,.028,.26);
+    heldCylZ(g,M.leather,0,0,0,.025,.24); /* grip wrap, centred on the palm */
   }else if(spec.cls==='dart'){ /* crossbow, both hands */
     heldBox(g,M.woodDark,0,0,.02,.055,.075,.62);
     heldBox(g,M.wood,0,-.055,-.16,.05,.10,.22,.35,0,0);
@@ -48474,15 +48499,15 @@ function m3PlaceHeld(inst){
           var ck=k<.34?0:Math.min(1,(k-.34)/.42);
           ck=ck*ck*(3-2*ck);
           dir=V(-.48+.85*ck,.98-1.18*ck,-.34+1.30*ck);
-        }else if(hs.blocking)dir=V(-.34,.42,.40);
-        else dir=V(-.20,.74,.60+Math.sin(t*1.65)*.05);
+        }else if(hs.blocking)dir=V(-.15,.75,.55); /* blade up guarding the face */
+        else dir=V(-.18,.62,.72+Math.sin(t*1.65)*.05); /* ready carry, tip past the shoulder */
       }else if(spec.cls==='spear'){
         if(slot==='attack'){
           var k2=(t%0.66)/0.66,tk=k2<.3?k2/.3:Math.max(0,1-(k2-.3)/.7);
           dir=V(0,.06,1);rp.z+=tk*.20*u;rp.y+=tk*.03*u;
         }else dir=V(-.14,.56,.80);
       }else if(spec.cls==='magic'){
-        dir=(hs.aim||hs.recoil)?V(-.06,.52,.84):V(-.10,.95,.22);
+        dir=(hs.aim||hs.recoil)?V(-.06,.52,.84):V(-.16,.94,.18); /* upright, leaning out past the shoulder */
         if(hs.recoil)rp.z-=hs.recoil*.05*u;
       }else{ /* gun / dart: barrel where the hero faces */
         rp.y+=(spec.variant==='pistol'?.06:.15)*u; /* palm on the grip, gun up at chest height */
@@ -51627,6 +51652,14 @@ function w3SyncActors(dt){
     w3HeroBoost(a); /* every actor gets the hero material grade: anisotropy, relief, env light */
     w3PlaceActor(a,it.x,it.y,it.face,it.lift,it.key==='hero'?.45:.16);
     w3PoseActor(a,it.slot,it.phase,dt,it.flash,it.held,it.heldState);
+    /* the held sword/staff shares the near-fade: body mats fade but
+       the shared weapon mats never did, leaving a giant opaque blade
+       filling the FP screen at point blank */
+    if(fpOn()&&it.key!=='hero'){
+      var _wop=clamp((it.d-34)/46,0,1);
+      if(a.heldR)a.heldR.visible=_wop>.3;
+      if(a.heldL)a.heldL.visible=_wop>.3;
+    }
     if(it.name&&it.d<620)
       w3Label(it.key,it.name,it.x,
         w3GroundH(it.x,it.y)+it.lift+it.height+13,it.y,
@@ -52118,10 +52151,9 @@ function w3Camera(dt){
       ez+Math.sin(yaw)*Math.cos(pitch)*420);
     cam3.up.set(P.dead>0?.45:0,1,0);
     cam3.lookAt(look);
-    var eff=cam.base*cam.zoom;
     var _spd=Math.hypot(P.vx||0,P.vy||0);
-    var _kick=clamp((_spd-320)/900,0,1)*7+(P.dashT>0?4:0);
-    cam3.fov=clamp(70-8*eff,52,64)+_kick; /* calm at rest, speed widens the eye */
+    var _kick=clamp((_spd-320)/900,0,1)*5+(P.dashT>0?3:0);
+    cam3.fov=clamp(fpFovDeg()+_kick,52,106); /* wide eye, speed widens it a touch more */
   }else{
     var dist=clamp(1080/Math.pow(Math.max(.5,cam.zoom),.72),285,dungeon?980:1520);
     /* pull in rather than clip through a house behind the hero */
@@ -59227,16 +59259,16 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       '<path d="M158 188 L290 34" stroke="#5d7182" stroke-width="4" stroke-linecap="round" opacity=".55"/>'+
       '<path d="M150 180 L284 26" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity=".9"/>'+
       '<path d="M172 204 L300 48" stroke="#42525f" stroke-width="3" opacity=".6"/>'+
-      '<path d="M100 152 L182 228" stroke="url(#fpGold)" stroke-width="16" stroke-linecap="round"/>'+
-      '<path d="M100 152 L182 228" stroke="#5e470e" stroke-width="3" stroke-linecap="round" opacity=".7"/>'+
-      '<circle cx="98" cy="150" r="10" fill="url(#fpGold)" stroke="#5e470e" stroke-width="3"/>'+
-      '<circle cx="184" cy="230" r="10" fill="url(#fpGold)" stroke="#5e470e" stroke-width="3"/>'+
-      '<path d="M141 191 L94 217" stroke="url(#fpGrip)" stroke-width="23" stroke-linecap="round"/>'+
+      '<path d="M112 164 L170 216" stroke="url(#fpGold)" stroke-width="11" stroke-linecap="round"/>'+
+      '<path d="M112 164 L170 216" stroke="#5e470e" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>'+
+      '<circle cx="110" cy="162" r="6.5" fill="url(#fpGold)" stroke="#5e470e" stroke-width="2.5"/>'+
+      '<circle cx="172" cy="218" r="6.5" fill="url(#fpGold)" stroke="#5e470e" stroke-width="2.5"/>'+
+      '<path d="M141 191 L98 215" stroke="url(#fpGrip)" stroke-width="19" stroke-linecap="round"/>'+
       '<path d="M132 186 L120 200 M120 193 L108 207 M108 200 L96 214" stroke="#8a5f36" stroke-width="5" stroke-linecap="round"/>'+
-      '<circle cx="87" cy="220" r="14" fill="url(#fpGold)" stroke="#5e470e" stroke-width="3.5"/>'+
-      '<circle cx="82" cy="215" r="4.5" fill="#fff3c4"/>',
+      '<circle cx="92" cy="218" r="10" fill="url(#fpGold)" stroke="#5e470e" stroke-width="3"/>'+
+      '<circle cx="88" cy="214" r="3.5" fill="#fff3c4"/>',
     spear:'<path d="M52 212 L248 44" stroke="#7a5a36" stroke-width="13" stroke-linecap="round"/><path d="M248 44 L302 6 L292 62 L262 74 Z" fill="#cfd8e0" stroke="#7a8894" stroke-width="5"/><path d="M262 40 L292 16" stroke="#f4f9fc" stroke-width="6"/><rect x="86" y="176" width="34" height="12" rx="5" transform="rotate(-40 86 176)" fill="#5a3a20"/>',
-    magic:'<path d="M84 208 L238 52" stroke="#5a3a20" stroke-width="17" stroke-linecap="round"/><circle cx="252" cy="42" r="27" fill="#7b3fc9" stroke="#d8b8ff" stroke-width="6"/><circle cx="244" cy="34" r="9" fill="#efe2ff"/><path d="M252 4 L260 24 L252 16 L244 24 Z" fill="#ffd76a"/>',
+    magic:'<path d="M60 234 L238 52" stroke="#5a3a20" stroke-width="15" stroke-linecap="round"/><path d="M84 210 L112 182" stroke="#38220f" stroke-width="19" stroke-linecap="round"/><path d="M150 144 L158 136 M182 112 L190 104 M212 80 L220 72" stroke="#c9a227" stroke-width="6" stroke-linecap="round"/><path d="M228 62 L244 46 M238 52 L252 66 M232 74 L246 58" stroke="#c9a227" stroke-width="7" stroke-linecap="round"/><circle cx="254" cy="40" r="22" fill="#7b3fc9" stroke="#d8b8ff" stroke-width="5"/><circle cx="247" cy="33" r="7" fill="#efe2ff"/><path d="M254 6 L261 24 L254 17 L247 24 Z" fill="#ffd76a"/>',
     dart:'<path d="M70 200 Q170 60 286 26" fill="none" stroke="#5a3a20" stroke-width="13" stroke-linecap="round"/><path d="M70 200 L286 26" stroke="#e8dfc4" stroke-width="3.5"/><path d="M96 176 L268 44" stroke="#c9ccca" stroke-width="6"/><path d="M268 44 L292 34 L282 58 Z" fill="#e8c15a"/>',
     wang:'<path d="M70 214 Q120 150 196 108 Q258 74 282 92 Q300 106 282 132 Q240 178 150 208 Q96 226 70 214 Z" fill="#e8a0a8" stroke="#b96a72" stroke-width="5"/><ellipse cx="272" cy="112" rx="30" ry="24" transform="rotate(-32 272 112)" fill="#f0b4ba" stroke="#b96a72" stroke-width="5"/>'};
   /* hands closing on the grip (owner: invisible holdables are bad) —
@@ -59251,7 +59283,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       'fill="#9a683f" stroke="#5e3a20" stroke-width="3.5"/></g>';
   }
   var HANDS={gun:'',gunPistol:'',
-    sword:hand(104,196,38),spear:hand(96,182,42)+hand(150,132,42),
+    sword:hand(112,202,38),spear:hand(96,182,42)+hand(150,132,42),
     magic:hand(96,196,42),dart:hand(104,182,30)+hand(170,112,-18),wang:''};
   function bridge(){return window.__fpBridge||null}
   function weaponCls(){
