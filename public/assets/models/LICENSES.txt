@@ -1,0 +1,24 @@
+3D model credits and licences
+
+Humanoid characters (squire, royal-knight, paladin, thief, elf-ranger,
+fire-mage, barbarian, miller, herbalist, court-lady, castle-guard,
+skeleton, old-king, trooper, vampire, blacksmith, archer, swamp-witch,
+troll, samurai):
+  1DesignTool free 3D model library — https://1designtool.com/3d
+  Free for personal and commercial use in games, apps and websites,
+  modification allowed, no credit required. The model files may not be
+  re-sold or re-distributed on their own or inside a model pack; they
+  are used here only as part of this game.
+  (Textures resized for phone loading; geometry unchanged. Posed and
+  animated procedurally in code.)
+
+Creatures (wolf, bull, velociraptor, spider, crabenemy, ghost,
+dragonevolved, demon, golem):
+  Ultimate Monsters / Animated Animals by Quaternius — https://quaternius.com
+  License: CC0 1.0 (public domain)
+  http://creativecommons.org/publicdomain/zero/1.0/
+
+three.js (assets/three.min.js): MIT License, three.js authors.
+
+meshopt decoder (assets/meshopt-decoder.js): meshoptimizer,
+MIT License, Arseny Kapoulkine.
