@@ -24949,7 +24949,7 @@ function detailOn(){return quality!=='low'&&autoDegrade<2&&cam.zoom>=.8}
    garnish, grass density and entity detail scale down so the wide
    view stays smooth instead of drawing 4x the world at full cost */
 function zoomShed(){return cam.zoom<.62?2:cam.zoom<.8?1:0}
-var cam={x:760,y:1945,scale:1,base:1,baseTarget:1,zoom:1,zoomTarget:1,leadX:0,leadY:0,offX:0,offY:0};
+var cam={x:760,y:1865,scale:1,base:1,baseTarget:1,zoom:1,zoomTarget:1,leadX:0,leadY:0,offX:0,offY:0};
 var zoomChipT=null;
 /* ===== FIRST PERSON (QA rebuild) =====
    Same game, same world, same controls underneath — only the camera
@@ -26204,7 +26204,7 @@ function openGear(){
 
 function freshState(){
   return {
-    px:760,py:1945,face:-Math.PI/2,hp:110,stam:100,level:1,xp:0,points:0,
+    px:760,py:1865,face:-Math.PI/2,hp:110,stam:100,level:1,xp:0,points:0,
     stats:{STR:5,DEX:5,VIT:5,INT:5},gold:0,potions:0,hay:0,
     weapon:{name:'Worn Longsword',dmg:0,rarity:'common',cls:'sword',elem:null},
     keys:{},gateGuide:null,ammo:9999,explored:{},built:[],paths:{},home:null,chestStore:{},
@@ -26796,14 +26796,14 @@ function musicStep(st,delay){
    along a cobbled main street — nobody crowds the campfire any more.
    Shops are proper town buildings: GUNS / SWORDS / WEAPONS / POTIONS /
    GOODS / SWAP, vendors out front. Castle keeps only 2-3 folk. */
-var NPC={x:760,y:1435,name:'Miller Bram',role:'quest giver · Emberfall town'};
+var NPC={x:760,y:1720,face:Math.PI/2,name:'Miller Bram',role:'quest giver · Emberfall town'}; /* waiting at the stones, facing the spawn point */
 var NPCS=[
- {id:'bram',x:760,y:1435,name:'Miller Bram',role:'Miller · quest giver',shop:null},
+ {id:'bram',x:760,y:1720,homeX:760,homeY:1720,name:'Miller Bram',role:'Miller · quest giver',shop:null},
  {id:'sella',x:1090,y:1605,name:'Sella',role:'Goods Shop · general goods',shop:'castleGoods'},
  {id:'tam',x:430,y:1605,name:'Old Rook Tam',role:'Sword Shop · blades only',shop:'swordShop'},
  {id:'marta',x:600,y:1355,name:'Elder Marta',role:'Village elder · lore & quests',shop:null},
  {id:'anselm',x:470,y:1825,name:'Brother Anselm',role:'Chapel keeper · potions & blessings',shop:'chapel'},
- {id:'fen',x:1372,y:1915,name:'Old Fen',role:'Ferryman · fishing',shop:'fish'},
+ {id:'fen',x:1450,y:2060,name:'Old Fen',role:'Ferryman · fishing',shop:'fish'},
  {id:'wren',x:1365,y:1430,name:'Wren',role:'Scout · road hints',shop:null},
  {id:'pip',x:285,y:2225,name:'Pip',role:'Miller boy · errands',shop:null}
 ];
@@ -26827,10 +26827,10 @@ var HOUSES=[ /* Emberfall remodelled around the portal plaza: west row,
   {x:1120,y:1420,w:270,h:185,name:"Sella's Goods Shop",resident:'Sella',shopSign:'GOODS',shopCol:'#b98a2e'},
   {x:140,y:1960,w:260,h:190,name:"Pip's House",resident:'Pip'},
   {x:630,y:2300,w:260,h:190,name:"Anselm's Chapel House",resident:'Brother Anselm'},
-  {x:1520,y:2025,w:250,h:180,name:"Fen's Lake House",resident:'Old Fen'},
+  {x:1320,y:2180,w:250,h:180,name:"Fen's Lake House",resident:'Old Fen'},
   {x:1520,y:1420,w:260,h:185,name:"Mabel's Clothes Shop",resident:'Mabel the Clothier',shopSign:'CLOTHES',shopCol:'#a04a7a'}
 ];
-var LAKE={x:1630,y:1845,rx:212,ry:104,dockX:1418,dockY:1845}; /* pond pulled east + shrunk: shops clear of the shore, street ends at the bank */
+var LAKE={x:1820,y:2080,rx:205,ry:100,dockX:1612,dockY:2080}; /* water kept well east of spawn; dock on the west bank, no building on the shore */
 var MILL={x:620,y:430};
 var QUESTS={
   mill:{main:true,title:'Take Millfort',desc:'Storm the enemy toll-keep north-west. Break the gate guard and slay Captain Vex.',
@@ -31893,49 +31893,18 @@ function drawGrandGround(vx,vy,vx2,vy2){
   /* ---- Night Keep courtyard: cold slabs, violet cracks ---- */
   rect(ECAS.x0,ECAS.y0,ECAS.x1-ECAS.x0,ECAS.y1-ECAS.y0,'rgba(38,32,48,.55)');
   cobbles(ECAS.x0,ECAS.y0,ECAS.x1,ECAS.y1,'rgba(10,8,18,.5)','rgba(192,132,252,.10)');
-  /* ---- Emberfall town (owner: more towny) — cobblestone main street
-     castle gate -> square -> south houses, cobbled east-west street
-     past every shop, open market square at spawn, dirt side roads to
-     the houses, church and lake. View-culled like the rest. ---- */
-  rect(345,1220,170,1080,'rgba(146,130,102,.78)');           /* main street */
-  cobbles(345,1220,515,2300,'rgba(52,42,30,.55)','rgba(255,240,205,.16)');
-  rect(60,1595,1320,180,'rgba(146,130,102,.72)');            /* east-west street */
-  cobbles(60,1595,1380,1775,'rgba(52,42,30,.5)','rgba(255,240,205,.14)');
-  rect(230,1470,560,430,'rgba(150,134,106,.6)');             /* market square */
-  cobbles(230,1470,790,1900,'rgba(66,54,38,.34)',null);
+  /* ---- Emberfall town: terrain + worn dirt tracks, matching the
+     3D spawn (no cobbled streets or market square slab) ---- */
   if(detail){
-    /* kerbs + centre wear on the cobbles */
-    ctx.strokeStyle='rgba(210,196,160,.5)';ctx.lineWidth=Math.max(1.4,3*cam.scale);
-    ctx.beginPath();
-    ctx.moveTo(w2sX(345),w2sY(1220));ctx.lineTo(w2sX(345),w2sY(2300));
-    ctx.moveTo(w2sX(515),w2sY(1220));ctx.lineTo(w2sX(515),w2sY(2300));
-    ctx.moveTo(w2sX(60),w2sY(1595));ctx.lineTo(w2sX(1380),w2sY(1595));
-    ctx.moveTo(w2sX(60),w2sY(1775));ctx.lineTo(w2sX(1380),w2sY(1775));
-    ctx.stroke();
-    path([[430,1240],[430,2260]],46,'rgba(0,0,0,.13)');
-    path([[90,1685],[1360,1685]],46,'rgba(0,0,0,.13)');
-    /* dirt side roads: shop doors, houses, church, lake dock */
     var dirt='rgba(122,96,62,.55)',dirt2='rgba(104,82,52,.5)';
-    path([[430,1470],[220,1610]],40,dirt);        /* weapons shop */
-    path([[430,1900],[220,1995]],40,dirt);        /* sword shop */
-    path([[760,1685],[955,1610]],40,dirt);        /* gun shop */
-    path([[1100,1685],[1315,1610]],40,dirt);      /* goods */
-    path([[760,1850],[955,1995]],40,dirt2);       /* potions */
-    path([[1100,1850],[1255,1995]],40,dirt2);     /* swap */
-    path([[430,2100],[220,2280]],36,dirt2);       /* Bram's mill house, south-west */
-    path([[645,1410],[1030,1410]],36,dirt2);      /* Marta */
-    path([[1315,1610],[1365,1400]],34,dirt2);     /* Wren */
-    path([[1380,1685],[1560,1500],[1710,1420]],44,dirt);      /* church, north shore */
-    path([[1380,1685],[1405,1780],[1418,1845]],40,dirt);      /* shore path to the dock */
-    path([[430,2100],[220,2250]],36,dirt2);       /* Pip */
-    path([[515,2150],[670,2250]],36,dirt2);       /* Anselm */
-    path([[1380,1685],[1520,1650],[1650,1630]],40,dirt);      /* clothier, north shore */
-    /* worn cart ruts down the main street */
-    ctx.strokeStyle='rgba(60,46,28,.4)';ctx.lineWidth=Math.max(1,4*cam.scale);
-    ctx.beginPath();
-    [398,462].forEach(function(rx){
-      ctx.moveTo(w2sX(rx),w2sY(1240));ctx.lineTo(w2sX(rx),w2sY(2260));});
-    ctx.stroke();
+    path([[735,905],[748,1120],[742,1330],[758,1520],[760,1660],
+      [752,1840],[764,2020],[760,2140],[748,2290],[742,2430]],86,dirt);
+    path([[285,1690],[470,1668],[640,1652],[760,1660],[920,1672],
+      [1090,1658],[1265,1682],[1405,1740]],78,dirt);
+    path([[760,1520],[880,1420],[1080,1300],[1320,1190],[1620,1105],
+      [1900,1045],[2045,1030],[2240,875],[2400,655]],64,dirt2);
+    path([[1405,1740],[1520,1920],[1612,2080]],40,dirt);
+    path([[1405,1740],[1520,1650],[1650,1630]],40,dirt);
   }
   rect(3900,4940,820,860,'rgba(110,98,78,.32)');
   cobbles(3900,4940,4720,5800,'rgba(64,54,40,.28)','rgba(255,214,150,.10)');
@@ -34899,7 +34868,7 @@ function update(dt){
       arenaRun=null;
       if(dungeon){dungeon=null;R.dungeon=null;R.dungeonDef=null;R.dungeonReturn=null;
         R.px=CAMPFIRE.x+50;R.py=CAMPFIRE.y+30;buildWorld()}
-      if(R.savePoint){R.px=R.savePoint.x;R.py=R.savePoint.y+46}else if(R.home){R.px=R.home.x;R.py=R.home.y}else{R.px=760;R.py=1945} /* wake south of the portal ring, facing the avenue */
+      if(R.savePoint){R.px=R.savePoint.x;R.py=R.savePoint.y+46}else if(R.home){R.px=R.home.x;R.py=R.home.y}else{R.px=760;R.py=1865;R.face=-Math.PI/2} /* wake south of the stones, Bram waiting ahead */
       R.hp=maxHp();R.stam=maxStam();
       cam.x=R.px;cam.y=R.py;grantGodMode(false);P.graceT=35;
       /* respawn is safe: nothing camps the campfire */
@@ -35190,6 +35159,7 @@ var FRIENDLY_POIS={
   lantern:[[4210,5385],[4210,5275],[4115,5225],[4515,5225],[4065,5625],[4565,5625]]
 };
 var NPC_WANDER={
+  bram:[[760,1720],[698,1678],[822,1678],[760,1596]], /* waits at spawn */
   gardener:[[268,1148],[592,1148],[595,905],[300,1095]],
   arenaMaster:[[430,1910],[330,1830],[530,1830],[430,2020]],
   wren:[[1365,1430],[1710,1460],[1290,1740],[1120,1685]],
@@ -48858,26 +48828,40 @@ function m3PrepMesh(o,tint,proc,mats,real){
         tex.colorSpace=THREE.SRGBColorSpace;
       tex.needsUpdate=true;
     });
-    if(m.normalScale&&m.normalScale.multiplyScalar)
-      m.normalScale.multiplyScalar(real?1.18:1.08); /* readable relief */
-    if(protectedPart){m.metalness=0;m.metalnessMap=null}
+    /* WASHED-WHITE FIX: the realistic pack ships clearcoat=1 faces,
+       white sheen on skin/hair/cloth and transmission props — under
+       sun+RoomEnvironment they blow out to white plastic. Matte
+       skin/cloth, gloss only on eyes. */
+    var _mn=String(src.name||'').toLowerCase();
+    var _eye=/eye|iris|pupil|cornea/.test(_mn)||/eyes|iris|pupils|corneas/.test(clean);
+    var _skin=protectedPart||/skin|face|hair|teeth|lips|brows|beard/.test(_mn);
+    if(m.clearcoat!==undefined)m.clearcoat=_eye?.6:0;
+    if(m.sheen!==undefined)m.sheen=0;
+    if(m.sheenRoughness!==undefined)m.sheenRoughness=1;
+    if(m.transmission!==undefined)m.transmission=0;
+    if(m.specularIntensity!==undefined)
+      m.specularIntensity=_eye?.9:.35;
+    if(m.normalScale&&m.normalScale.multiplyScalar){
+      var _ns=Math.min(.85,Math.abs(m.normalScale.x||1));
+      m.normalScale.set(_ns,_ns);}
+    if(_skin){m.metalness=0;m.metalnessMap=null}
     if(m.envMapIntensity!==undefined)
-      m.envMapIntensity=protectedPart?.55:(real?1.0:.75);
+      m.envMapIntensity=_skin?.34:(real?.55:.45);
     if(m.color&&m.color.getHSL){ /* vibrant grade, texture preserved */
       var hsl={h:0,s:0,l:0};m.color.getHSL(hsl);
-      m.color.setHSL(hsl.h,Math.min(1,hsl.s*(real?1.10:1.18)),
-        Math.min(1,hsl.l*1.03));}
+      m.color.setHSL(hsl.h,Math.min(1,hsl.s*1.05),
+        Math.min(1,hsl.l*.99));}
     if(tint&&m.color&&!protectedPart){
       /* cloth tint only: skin, hair, eyes and teeth keep their own
          authored PBR colours instead of being dyed the shirt colour */
       var tc=new THREE.Color(tint);
-      tc.lerp(new THREE.Color(0xffffff),real?.18:.08);
+      tc.lerp(new THREE.Color(0xffffff),.05);
       m.color.multiply(tc);
     }
     if(m.roughness!==undefined)
-      m.roughness=protectedPart?Math.min(.92,Math.max(.58,m.roughness))
-        :real?Math.min(.94,Math.max(.28,m.roughness))
-        :Math.min(.88,Math.max(.34,m.roughness));
+      m.roughness=_eye?Math.max(.18,m.roughness)
+        :_skin?Math.min(.95,Math.max(.68,m.roughness))
+        :Math.min(.95,Math.max(.58,m.roughness));
     if(!proc){
       if(m.metalness!==undefined)m.metalness=0;
       if(m.color){var c=m.color;
@@ -50059,28 +50043,28 @@ function w3LoadPBR(){
     mat.needsUpdate=true;
   }
   var M=_w3.mat;
-  swap(M.terrain,'grass',0xd6e4bc,.7);
-  swap(M.dirt,'forest',0xcbb490,.9);      /* Poly Haven forest leaves floor */
-  swap(M.cobble,'cobble',0xd8cdb6,1);
+  swap(M.terrain,'grass',0xa9ba8e,.7);
+  swap(M.dirt,'forest',0xa8906c,.9);      /* Poly Haven forest leaves floor */
+  swap(M.cobble,'cobble',0xaaa08e,1);
   swap(M.stone,'stonewall',0xffffff,1.05); /* Poly Haven old stone wall */
-  swap(M.plaster,'plaster',0xdcc7a4,.55);
-  swap(M.plasterWarm,'plaster',0xe4bd8e,.55);
-  swap(M.plasterPale,'plaster',0xf2e4c8,.55);
+  swap(M.plaster,'plaster',0xcdbb9c,.55);
+  swap(M.plasterWarm,'plaster',0xd3ba96,.55);
+  swap(M.plasterPale,'plaster',0xdcccae,.55);
   swap(M.brick,'brick',0xffffff,.95);
   swap(M.wood,'wood',0xe2c8a8,.7);
   swap(M.darkWood,'wood',0x9a7a58,.7);
-  swap(M.roof,'shingle',0xd8b498,1.05);   /* Poly Haven grey roof tiles, warmed */
-  swap(M.roofBlue,'shingle',0xa9bedd,1.05);
-  swap(M.roofGreen,'shingle',0xaec9a2,1.05);
+  swap(M.roof,'shingle',0xbfae9c,1.05);   /* Poly Haven grey roof tiles, warmed */
+  swap(M.roofBlue,'shingle',0x9aa3ab,1.05); /* weathered slate, not blue */
+  swap(M.roofGreen,'shingle',0xa9b09a,1.05); /* moss-grey, not green */
   swap(M.bark,'bark',0xd3bda0,1.1);
   swap(M.rock,'rock',0xb9bec2,1);
-  swap(M.sand,'sand',0xf0dcb0,.65);        /* real sand, not tinted dirt */
+  swap(M.sand,'sand',0xd6c096,.65);        /* real sand, not tinted dirt */
   swap(M.snow,'snow',0xffffff,.8);
   swap(M.marble,'marble',0xffffff,.5);M.marble.roughness=.34;
   swap(M.panel,'panel',0xb8c8d8,.6);M.panel.metalness=.72;M.panel.roughness=.46;
   swap(M.blueplate,'blueplate',0x9fc4e8,.6);
   M.blueplate.metalness=.7;M.blueplate.roughness=.48;
-  swap(M.clayRoof,'clayroof',0xe8c0a8,1);
+  swap(M.clayRoof,'clayroof',0xc4a58c,1);
   swap(M.cliff,'cliff',0xc4c9ce,1.1);
   swap(M.leather,'leather',0xd8b090,.55);
   swap(M.terrazzo,'terrazzo',0xffffff,.45);M.terrazzo.roughness=.32;
@@ -50107,10 +50091,14 @@ function w3LoadPBR(){
     lm.normalScale=new THREE.Vector2(.7,.7);
     lm.alphaTest=.2;lm.needsUpdate=true;});
   /* glass / crystal / lit windows get real surface normals */
-  [M.glass,M.crystal].forEach(function(gm){
+  M.water.normalMap=tex('glass','n',6,6,false); /* real surface normals on water */
+  M.water.normalScale=new THREE.Vector2(.55,.55);M.water.needsUpdate=true;
+  [M.glass,M.crystal,M.window].forEach(function(gm){
     gm.normalMap=tex('glass','n',1,1,false);
     gm.normalScale=new THREE.Vector2(.35,.35);gm.needsUpdate=true;});
-  M.tower.normalMap=tex('glass','n',1,1,false);
+  M.tower.map=tex('glass','c',3,6,true); /* facade = downloaded glass PBR;
+     canvas stays only as the lit-window emissive layer */
+  M.tower.normalMap=tex('glass','n',3,6,false);
   M.tower.normalScale=new THREE.Vector2(.5,.5);
   M.tower.roughnessMap=tex('metal','r',1,1,false);
   M.tower.needsUpdate=true;
@@ -50374,10 +50362,10 @@ function w3SkyAndLights(){
   });
   _w3.sky=new THREE.Mesh(new THREE.SphereGeometry(7600,32,18),skyMat);
   _w3.sky.frustumCulled=false;_w3.scene.add(_w3.sky);
-  _w3.hemi=new THREE.HemisphereLight(0xcfe8ff,0x5a6a48,1.1);
+  _w3.hemi=new THREE.HemisphereLight(0xcfe8ff,0x5a6a48,.75);
   _w3.scene.add(_w3.hemi);
-  _w3.scene.add(new THREE.AmbientLight(0xfff2e0,.34));
-  _w3.sun=new THREE.DirectionalLight(0xffe8bb,2.9);
+  _w3.scene.add(new THREE.AmbientLight(0xfff2e0,.12));
+  _w3.sun=new THREE.DirectionalLight(0xffe8bb,2.5);
   _w3.sun.castShadow=true;
   var sm=2048; /* crisp shadows at 1080p */
   _w3.sun.shadow.mapSize.set(sm,sm);
@@ -50390,7 +50378,7 @@ function w3SkyAndLights(){
   try{
     var pm=new THREE.PMREMGenerator(_w3.renderer);
     _w3.scene.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;
-    if('environmentIntensity' in _w3.scene)_w3.scene.environmentIntensity=.58;
+    if('environmentIntensity' in _w3.scene)_w3.scene.environmentIntensity=.32;
   }catch(e){}
 }
 function w3Terrain(){
@@ -50410,21 +50398,21 @@ function w3UpdateTerrain(force){
   _w3.terrain.position.set(cx,0,cy);
   var pos=_w3.terrain.geometry.attributes.position;
   var colors=new Float32Array(pos.count*3);
-  var cGrass=new THREE.Color(0xffffff),cDry=new THREE.Color(0xd8c890),
-      cDirt=new THREE.Color(0xa8845c),cSand=new THREE.Color(0xe2cf9e),
+  var cGrass=new THREE.Color(0xffffff),cDry=new THREE.Color(0xb7a678),
+      cDirt=new THREE.Color(0x8a6f4c),cSand=new THREE.Color(0xcbb586),
       cDark=new THREE.Color(0x8aa878),tmp=new THREE.Color();
   for(var i=0;i<pos.count;i++){
     var x=cx+pos.getX(i),y=cy+pos.getZ(i);
     pos.setY(i,w3GroundH(x,y));
     var n=w3Noise(x*.6,y*.6);
     tmp.copy(cGrass).lerp(n>.62?cDry:cDark,Math.abs(n-.5)*.85);
-    try{if(settledAt(x,y))tmp.lerp(cDirt,.20)}catch(e){}
+    try{if(settledAt(x,y))tmp.lerp(cDirt,.10)}catch(e){}
     try{if(inNeonCity(x,y,60))tmp.setRGB(.16,.17,.20)}catch(e){}
     try{if(inQuantumCity(x,y,60))tmp.setRGB(.15,.16,.21)}catch(e){}
     try{if(Math.abs(x-BEYOND_CITY.x)<1750&&Math.abs(y-BEYOND_CITY.y)<1750)
       tmp.setRGB(.16,.15,.22)}catch(e){}
     if(pointInWater(x,y,55))tmp.lerp(cSand,.72);
-    if(x>330&&x<1420&&y>1180&&y<2320)tmp.lerp(cDirt,.16);
+    if(x>330&&x<1420&&y>1180&&y<2320)tmp.lerp(cDirt,.06);
     colors[i*3]=tmp.r;colors[i*3+1]=tmp.g;colors[i*3+2]=tmp.b;
   }
   _w3.terrain.geometry.setAttribute('color',
@@ -50521,33 +50509,86 @@ function w3StaticWorld(){
     cyberCity(BC.x-1700,BC.y-1700,BC.x+1700,BC.y+1700,
       [BC.x-820,BC.x,BC.x+820],[BC.y-820,BC.y,BC.y+820],BC.x,BC.y,0xff5ac8);
   }catch(e){}
-  /* Emberfall remodel: cobbled portal plaza, grand avenue running
-     castle-to-chapel, east-west market street, castle courtyard */
-  w3RoadPlane(760,1720,196,1560,_w3.mat.cobble,1.5); /* grand avenue */
-  w3RoadPlane(760,1660,1560,186,_w3.mat.cobble,1.5); /* market street */
-  w3RoadPlane(430,955,680,530,_w3.mat.cobble,1.3);
-  (function(){ /* plaza disc with a gold ring inlay */
-    var pm=_w3.mat.cobble.clone();pm.map=_w3.mat.cobble.map.clone();
-    pm.map.needsUpdate=true;pm.map.repeat.set(9,9);
-    if(pm.bumpMap)pm.bumpMap=pm.map;
-    var disc=new THREE.Mesh(new THREE.CircleGeometry(372,56),pm);
-    disc.rotation.x=-Math.PI/2;disc.position.set(760,2.1,1660);
-    disc.receiveShadow=true;_w3.scene.add(disc);
-    [[356,0xd8a83a],[300,0x8a94a2]].forEach(function(rr){
-      var ring=w3Mesh(_w3.scene,_w3.geo.torus,
-        new THREE.MeshStandardMaterial({color:rr[1],roughness:.42,
-          metalness:.55,emissive:rr[1]===0xd8a83a?0x332200:0x000000}),
-        760,3.4,1660,rr[0]*2,rr[0]*2,rr[0]*2,0,Math.PI/2);
-      ring.scale.z=.16;ring.castShadow=false;});
-  })();
-  /* village -> field -> bridge -> ruin dirt path */
-  var path=[[760,1400],[900,1330],[1150,1220],[1350,1160],[1700,1080],
-    [2045,1030],[2250,860],[2400,640]];
-  for(var i=0;i<path.length-1;i++){
-    var a=path[i],b=path[i+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]);
-    var road=w3RoadPlane((a[0]+b[0])/2,(a[1]+b[1])/2,74,len,_w3.mat.dirt,1.15);
-    road.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);
+  /* SPAWN REBUILT FROM TERRAIN (owner: destroy the spawning point
+     till it is nothing but terrain, then rebuild). The cobbled
+     grand avenue, market street, castle courtyard slab, plaza disc
+     and gold/silver inlay rings are GONE. What is left is the
+     grass terrain itself, a worn-earth clearing where feet gather,
+     and narrow dirt tracks that curve between the buildings —
+     feathered edges, irregular width, draped over the ground. */
+  function w3Track(pts,width,opacity,lift){
+    /* terrain-draped ribbon: soft wide underlay + worn core */
+    [[width*1.9,opacity*.38],[width,opacity]].forEach(function(layer){
+      var verts=[],uvs=[],idx=[],dist=0;
+      for(var i=0;i<pts.length;i++){
+        var p=pts[i],q=pts[Math.min(i+1,pts.length-1)],
+            o=pts[Math.max(i-1,0)];
+        var dx=q[0]-o[0],dy=q[1]-o[1],L=Math.hypot(dx,dy)||1;
+        var nx=-dy/L,ny=dx/L;
+        if(i>0)dist+=Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1]);
+        var wob=.82+hash2i(Math.round(p[0]/90),Math.round(p[1]/90))*.36;
+        var hw=layer[0]/2*wob;
+        [[-1],[0],[1]].forEach(function(sd){
+          var x=p[0]+nx*hw*sd[0],y=p[1]+ny*hw*sd[0];
+          verts.push(x,w3GroundH(x,y)+(lift||1.1)+(sd[0]?0:.35),y);
+          uvs.push(sd[0]*.5+.5,dist/92);});
+        if(i>0){var b0=(i-1)*3;
+          idx.push(b0,b0+3,b0+1,b0+1,b0+3,b0+4,
+                   b0+1,b0+4,b0+2,b0+2,b0+4,b0+5);}
+      }
+      var geo=new THREE.BufferGeometry();
+      geo.setAttribute('position',
+        new THREE.Float32BufferAttribute(verts,3));
+      geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+      geo.setIndex(idx);geo.computeVertexNormals();
+      var mat=_w3.mat.dirt.clone();
+      if(mat.map){mat.map=mat.map.clone();mat.map.needsUpdate=true;
+        mat.map.repeat.set(1,1);
+        ['normalMap','roughnessMap'].forEach(function(k){
+          if(mat[k]){mat[k]=mat[k].clone();mat[k].needsUpdate=true;
+            mat[k].repeat.set(1,1);}});}
+      mat.transparent=true;mat.opacity=layer[1];mat.depthWrite=false;
+      mat.polygonOffset=true;mat.polygonOffsetFactor=-2;
+      var m=new THREE.Mesh(geo,mat);
+      m.receiveShadow=true;m.renderOrder=2;_w3.scene.add(m);
+    });
   }
+  /* worn clearing at the stones: layered, irregular, earth not slab */
+  [[330,.30],[248,.34],[168,.38]].forEach(function(layer,li){
+    var seg=44,verts=[760,w3GroundH(760,1660)+1.0+li*.22,1660],
+        uvs=[.5,.5],idx=[];
+    for(var i=0;i<=seg;i++){
+      var an=i/seg*Math.PI*2;
+      var rr=layer[0]*(.84+hash2i(i*3+li*17,991)*.30);
+      var x=760+Math.cos(an)*rr,y=1660+Math.sin(an)*rr*.88;
+      verts.push(x,w3GroundH(x,y)+1.0+li*.22,y);
+      uvs.push(.5+Math.cos(an)*rr/300,.5+Math.sin(an)*rr/300);
+      if(i>0)idx.push(0,i,i+1);
+    }
+    var geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+    geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+    geo.setIndex(idx);geo.computeVertexNormals();
+    var mat=_w3.mat.dirt.clone();
+    if(mat.map){mat.map=mat.map.clone();mat.map.needsUpdate=true;
+      mat.map.repeat.set(3.2,3.2);
+      ['normalMap','roughnessMap'].forEach(function(k){
+        if(mat[k]){mat[k]=mat[k].clone();mat[k].needsUpdate=true;
+          mat[k].repeat.set(3.2,3.2);}});}
+    mat.transparent=true;mat.opacity=layer[1];mat.depthWrite=false;
+    mat.polygonOffset=true;mat.polygonOffsetFactor=-2;
+    var m=new THREE.Mesh(geo,mat);
+    m.receiveShadow=true;m.renderOrder=2;_w3.scene.add(m);
+  });
+  /* tracks: castle road north, chapel lane south past the campfire,
+     market lane east-west between the shop rows, bridge path */
+  w3Track([[735,905],[748,1120],[742,1330],[758,1520],[760,1660],
+    [752,1840],[764,2020],[760,2140],[748,2290],[742,2430]],86,.82,1.15);
+  w3Track([[285,1690],[470,1668],[640,1652],[760,1660],[920,1672],
+    [1090,1658],[1265,1682],[1405,1740]],78,.78,1.1);
+  w3Track([[760,1520],[880,1420],[1080,1300],[1320,1190],[1620,1105],
+    [1900,1045],[2045,1030],[2240,875],[2400,655]],64,.72,1.05);
+  w3Track([[430,1120],[560,1010],[700,950],[735,905]],58,.6,1.0);
   /* river ribbon + lake + pools */
   var verts=[],uvs=[],idx=[],step=90,row=0;
   for(var y=-240;y<=WORLD.h+240;y+=step,row++){
@@ -50628,48 +50669,43 @@ function w3StaticWorld(){
   var portal=new THREE.Group();
   portal.position.set(FAIRY_PORTAL.x,
     w3GroundH(FAIRY_PORTAL.x,FAIRY_PORTAL.y),FAIRY_PORTAL.y);
-  /* stepped stone dais */
-  [[228,9],[186,19],[146,29]].forEach(function(st){
-    var step=w3Mesh(portal,_w3.geo.cyl,_w3.mat.stone,0,st[1]/2,0,
-      st[0]*2,st[1],st[0]*2);step.castShadow=false;});
-  var daisRing=w3Mesh(portal,_w3.geo.torus,_w3.mat.gold,0,31,0,
-    262,262,262,0,Math.PI/2);
-  daisRing.scale.z=.14;daisRing.castShadow=false;
-  /* grand pylons flanking the arch, crystal finials */
-  [-118,118].forEach(function(px){
-    w3Box(portal,_w3.mat.stone,px,16,0,64,32,64);
-    w3Mesh(portal,_w3.geo.trunk,_w3.mat.stone,px,118,0,44,176,44);
-    w3Box(portal,_w3.mat.stone,px,214,0,58,20,58);
-    var fin=w3Mesh(portal,_w3.geo.octa,_w3.mat.crystal,px,252,0,34,58,34);
-    fin.name='crystal';fin.castShadow=false;
-    var ban=w3Mesh(portal,_w3.geo.plane,_w3.mat.red,px,150,26,40,104,1);
-    ban.castShadow=false;
-    w3Box(portal,_w3.mat.gold,px,204,27,44,7,4);
-  });
-  /* the ring itself: taller, gold-banded, over the dais */
-  var ring=w3Mesh(portal,_w3.geo.torus,_w3.mat.crystal,0,178,0,286,286,286);
-  ring.name='ring';
-  var band=w3Mesh(portal,_w3.geo.torus,_w3.mat.gold,0,178,0,300,300,300);
-  band.scale.z=.5;band.castShadow=false;
-  var disc=new THREE.Mesh(new THREE.CircleGeometry(128,48),
-    new THREE.MeshBasicMaterial({color:0x9fe8ff,transparent:true,opacity:.26,
-      side:THREE.DoubleSide,depthWrite:false}));
-  disc.position.y=178;disc.name='disc';portal.add(disc);
-  var crown=w3Mesh(portal,_w3.geo.octa,_w3.mat.crystal,0,348,0,44,76,44);
-  crown.name='crystal';crown.castShadow=false;
-  /* eight lantern pillars around the dais */
-  for(var pi3=0;pi3<8;pi3++){
-    var pa=pi3/8*Math.PI*2+Math.PI/8;
-    var px2=Math.cos(pa)*282,pz2=Math.sin(pa)*282;
-    w3Box(portal,_w3.mat.stone,px2,12,pz2,40,24,40);
-    w3Mesh(portal,_w3.geo.trunk,_w3.mat.stone,px2,92,pz2,26,140,26);
-    w3Box(portal,_w3.mat.darkWood,px2,168,pz2,34,10,34);
-    var orb=w3Mesh(portal,_w3.geo.sphere,_w3.mat.window,px2,186,pz2,24,28,24);
-    orb.castShadow=false;
-    w3Cone(portal,_w3.mat.roof,px2,210,pz2,26,30);
+  /* Standing stones, not a monument: seven weathered moss-rock
+     uprights leaning at their own angles around a flat ring of
+     half-buried field stones. No pylons, banners, crystals,
+     lantern pillars or floating ring — the clutter is demolished. */
+  for(var si=0;si<7;si++){
+    var sa=si/7*Math.PI*2+.32;
+    if(si===3)continue; /* the gap you walk in through, south lane */
+    var sx=Math.cos(sa)*128,sz=Math.sin(sa)*112;
+    var sh=118+hash2i(si*7,431)*64;
+    var stone=w3Mesh(portal,_w3.geo.ico,
+      si%2?_w3.mat.mossRock:_w3.mat.rock,
+      sx,sh*.34,sz,44+hash2i(si,97)*16,sh,36+hash2i(97,si)*14,sa);
+    stone.rotation.z=(hash2i(si*3,55)-.5)*.17;
+    stone.rotation.x=(hash2i(55,si*3)-.5)*.13;
   }
-  var pl=new THREE.PointLight(0x7df9ff,2.1,880,1.8);pl.position.y=190;
-  portal.add(pl);
+  for(var fi=0;fi<26;fi++){
+    var fa=fi/26*Math.PI*2;
+    var fx=Math.cos(fa)*104,fz=Math.sin(fa)*92;
+    var fs=13+hash2i(fi*5,733)*15;
+    var fst=w3Mesh(portal,_w3.geo.rock,_w3.mat.mossRock,
+      fx,fs*.16,fz,fs*1.5,fs*.62,fs*1.2,fa);
+    fst.castShadow=false;
+  }
+  /* two low fire bowls on the earth either side of the gap —
+     warm light at ankle height, nothing on a pillar */
+  [-58,58].forEach(function(bx){
+    var bowl=w3Mesh(portal,_w3.geo.rock,_w3.mat.darkWood,
+      bx,7,104,34,15,34);
+    bowl.castShadow=false;
+    var ember=w3Mesh(portal,_w3.geo.sphere,
+      new THREE.MeshStandardMaterial({color:0xff8a33,
+        emissive:0xff5a00,emissiveIntensity:1.7,roughness:.9}),
+      bx,13,104,17,8,17);
+    ember.name='flame';ember.castShadow=false;
+  });
+  var pl=new THREE.PointLight(0xffb066,1.15,430,1.9);
+  pl.position.y=34;portal.add(pl);
   _w3.portal=portal;_w3.scene.add(portal);
   /* objective beacon */
   var beacon=new THREE.Group();
@@ -50761,7 +50797,7 @@ function w3Ensure(){
     var r=new THREE.WebGLRenderer({canvas:_w3.canvas,antialias:true,
       powerPreference:'high-performance'});
     r.outputColorSpace=THREE.SRGBColorSpace;
-    r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.17;
+    r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.04;
     r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
     r.localClippingEnabled=true;
     _w3.renderer=r;
@@ -50785,11 +50821,10 @@ function w3House(h){
   var neon=h.style==='neon',castle=!!h.castle,church=h.style==='church';
   var wallH=neon?520+hash2i(h.x,h.y)*420:castle?330:church?250:
     138+hash2i(h.x*.1,h.y*.1)*38;
-  var wallPick=hash2i(h.x*1.7,h.y*2.3);
+  /* one material family per building type — neighbouring houses
+     never clash brick/plaster/stone at random */
   var wallMat=neon?_w3.mat.tower:(castle||church||h.style==='ruined')?
-    _w3.mat.stone:h.shopSign&&wallPick>.55?_w3.mat.brick
-    :wallPick>.72?_w3.mat.plasterPale:wallPick>.4?_w3.mat.plasterWarm
-    :wallPick>.16?_w3.mat.plaster:_w3.mat.brick;
+    _w3.mat.stone:h.shopSign?_w3.mat.brick:_w3.mat.plasterWarm;
   if(lift>0){ /* stilts + deck: never a house sitting on a river */
     w3Box(g,_w3.mat.wood,0,-4,0,h.w+28,10,h.h+28);
     [-.42,-.18,.08,.34].forEach(function(fx){[-.36,.36].forEach(function(fz){
@@ -50819,10 +50854,7 @@ function w3House(h){
       w3Box(g,_w3.mat.darkWood,0,14+wallH*f,h.h/2+2,h.w,9,5);
       w3Box(g,_w3.mat.darkWood,0,14+wallH*f,-h.h/2-2,h.w,9,5);});
   }
-  var roofPick=hash2i(h.x,h.y);
-  var roofMat=castle||church?_w3.mat.roofBlue:
-    roofPick>.82?_w3.mat.roofGreen:roofPick>.58?_w3.mat.clayRoof:
-    roofPick>.42?_w3.mat.roofBlue:_w3.mat.roof;
+  var roofMat=castle||church?_w3.mat.roofBlue:_w3.mat.roof;
   if(neon){
     /* detailed tower: parapet, rooftop plant, antenna beacon,
        neon corner strips, entrance canopy with lit doors */
@@ -51562,13 +51594,11 @@ function w3HeroBoost(a){
   if(!a||a._boosted||!a.mats)return;a._boosted=true;
   var maxAniso=_w3.renderer.capabilities.getMaxAnisotropy();
   a.mats.forEach(function(m){
-    if(m.normalScale)m.normalScale.multiplyScalar(1.28);
-    if(m.envMapIntensity!==undefined)m.envMapIntensity=1.02;
+    if(m.envMapIntensity!==undefined)
+      m.envMapIntensity=Math.min(m.envMapIntensity,.55);
     if(m.roughness!==undefined)
-      /* matte skin/cloth (owner: waxy deformed faces) — only real
-         metal keeps a low roughness floor */
-      m.roughness=Math.min(.94,Math.max(
-        (m.metalness||0)>.35?.3:.52,m.roughness));
+      m.roughness=Math.min(.95,Math.max(
+        (m.metalness||0)>.35?.34:.60,m.roughness));
     ['map','normalMap','roughnessMap','metalnessMap'].forEach(function(k){
       if(m[k]){m[k].anisotropy=maxAniso;m[k].needsUpdate=true}});
   });
@@ -51765,7 +51795,8 @@ function w3SyncActors(dt){
        through the near plane; full body back by talk distance. */
     if(a.mats&&a.mats.length){
       var _op=fpOn()&&it.key!=='hero'
-        ?clamp((it.d-34)/46,0,1):1;
+        ?clamp((it.d-15)/13,0,1):1; /* solid at talk distance;
+        only the last arm's-length inside the eye fades */
       if(a._nearOp===undefined||Math.abs(a._nearOp-_op)>.02){
         a._nearOp=_op;
         a.mats.forEach(function(m){
@@ -51783,9 +51814,9 @@ function w3SyncActors(dt){
        the shared weapon mats never did, leaving a giant opaque blade
        filling the FP screen at point blank */
     if(fpOn()&&it.key!=='hero'){
-      var _wop=clamp((it.d-34)/46,0,1);
-      if(a.heldR)a.heldR.visible=_wop>.3;
-      if(a.heldL)a.heldL.visible=_wop>.3;
+      var _wop=clamp((it.d-15)/13,0,1);
+      if(a.heldR)a.heldR.visible=_wop>.15;
+      if(a.heldL)a.heldL.visible=_wop>.15;
     }
     if(it.name&&it.d<620)
       w3Label(it.key,it.name,it.x,
@@ -51855,7 +51886,8 @@ function w3Plaza(pl){
   flat(new THREE.PlaneGeometry(178,1240),tiled(groundMat,2.2,14),0,1.5,0);
   flat(new THREE.PlaneGeometry(1240,178),tiled(groundMat,14,2.2),0,1.5,0);
   var ringCol=cyber?0x7df9ff:enemy?0x9a5ae8:0xd8a83a;
-  [[332,ringCol],[272,cyber?0xff5ac8:0x8a94a2]].forEach(function(rr){
+  (cyber||enemy?[[332,ringCol],[272,cyber?0xff5ac8:0x8a94a2]]:[])
+    .forEach(function(rr){
     var ring=w3Mesh(g,_w3.geo.torus,
       new THREE.MeshStandardMaterial({color:rr[1],roughness:.42,
         metalness:.5,emissive:cyber||enemy?rr[1]:0x332200,
@@ -52069,10 +52101,9 @@ function w3SyncWorld(dt){
     if(o.name==='flame'){var s=1+Math.sin(time*12)*.16;
       o.scale.set(48*s,72*(1.12-s*.12),48*s);}});
   if(_w3.portal){
-    _w3.portal.rotation.y=Math.sin(time*.35)*.18;
     _w3.portal.traverse(function(o){
-      if(o.name==='ring')o.rotation.z=time*.55;
-      if(o.name==='disc')o.material.opacity=.24+Math.sin(time*2.4)*.08;});
+      if(o.name==='flame'&&o.material&&o.material.emissiveIntensity!==undefined)
+        o.material.emissiveIntensity=1.45+Math.sin(time*7.3+o.position.x)*.4;});
   }
   try{
     var target=objectiveTarget();
@@ -52232,9 +52263,9 @@ function w3Lighting(){
   _w3.scene.fog.color.copy(horizon);
   _w3.scene.fog.density=wxState==='fog'?.00046:
     (wxState==='rain'||wxState==='storm')?.00026:.000105; /* clear air: FP sees the horizon, not soup */
-  _w3.hemi.intensity=1.08-dark*.5; /* floor .58: faces read at night too */
+  _w3.hemi.intensity=.78-dark*.34;
   _w3.hemi.color.copy(top).lerp(new THREE.Color(0xffffff),.55);
-  _w3.sun.intensity=3.55-dark*2.7;
+  _w3.sun.intensity=2.55-dark*1.95;
   _w3.sun.color.set(phase.name==='Golden hour'||phase.name==='Dusk'?
     0xffb36b:0xffe8bb);
   _w3.sun.position.set(R.px+sunDir.x*2600,sunDir.y*2600+500,R.py+sunDir.z*2600);
@@ -52283,6 +52314,9 @@ function w3Camera(dt){
     cam3.fov=clamp(fpFovDeg()+_kick,52,106); /* wide eye, speed widens it a touch more */
   }else{
     var dist=clamp(1080/Math.pow(Math.max(.5,cam.zoom),.72),285,dungeon?980:1520);
+    var nearHouses=HOUSES.filter(function(hh){
+      return Math.abs(hh.x+hh.w/2-R.px)<1700&&
+        Math.abs(hh.y+hh.h/2-R.py)<1700;});
     /* pull in rather than clip through a house behind the hero */
     for(var t=.18;t<=1;t+=.09){
       var hx=R.px,hy=R.py+dist*.74*t,inside=false;
@@ -58418,7 +58452,7 @@ function fairyTick(dt){
 }
 function savePlaceName(x,y){
   var places=[['Emberfall Town',760,1660],['Emberfall Castle',430,960],
-    ['Mirror Lake',1630,1845],['Mirror Lake Beach',1650,2450],['The Free Grove',750,3800],
+    ['Mirror Lake',1820,2080],['Mirror Lake Beach',1650,2450],['The Free Grove',750,3800],
     ['Cinderfall',4500,1720],['Steppehaven',3950,4170],['Lanternwick',4200,5450],
     ['Brickhaven',7650,1960],['Concrete Flats',1800,5900],['Neon Haven',10260,7300]];
   var best=null,bd=1e18;
@@ -58428,18 +58462,18 @@ function savePlaceName(x,y){
 }
 /* ---------- fairy places: banks, stone bath, toadstools, trials ---------- */
 function buildFairyPlaces(){
-  addBank(780,1850,'emberfall-bank','Emberfall Town');
+  addBank(1005,1915,'emberfall-bank','Emberfall Town'); /* east of spawn, never in the first view */
   addBank(660,1120,'castle-bank','Emberfall Castle');
   addBank(1800,5480,'concrete-bank','Concrete Flats');
   /* stone bath on the pond shore: basin sunk in a puddle, water over
      the rim stones, reeds and petals — seamless, not junk piled on */
   if(!props.some(function(p){return p.id==='lake-stonebath'})){
-    var bath=addProp('stonebath',1435,1985,{hp:999,r:40,id:'lake-stonebath',solid:false});
+    var bath=addProp('stonebath',1565,2245,{hp:999,r:40,id:'lake-stonebath',solid:false});
     bath.placeName='Stone Bath';bath.placeSub='warm spring water by Mirror Lake — soak and mend';
-    lights.push({x:1435,y:1955,r:200,c:'159,216,255',flick:.7});
+    lights.push({x:1565,y:2215,r:200,c:'159,216,255',flick:.7});
   }
   /* toadstool rings: fairy circles by the portal, lake and roads */
-  [[430,1560],[760,1580],[1500,2050],[1850,2050],[1100,2200],[2600,3650],
+  [[430,1560],[615,1505],[1500,2050],[1595,1955],[1100,2200],[2600,3650],
    [4100,4900],[5600,4650],[3200,5700],[6200,6850]].forEach(function(o,i){
     var id='toadstool-'+i;
     if(props.some(function(p){return p.id===id}))return;
