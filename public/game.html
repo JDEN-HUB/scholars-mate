@@ -35192,6 +35192,28 @@ function update(dt){
       if(d<minD&&d>.01){R.px=e.x+dx/d*minD;R.py=e.y+dy/d*minD;}
     });
   }
+  /* PERSONAL SPACE, EACH OTHER (owner screenshot: two NPCs fused
+     into one body in an alley): folk near the player ease apart to
+     arm's length, sliding along walls via collideWorld. */
+  if(!dungeon){
+    var _folk=[];
+    if(typeof NPCS!=='undefined')NPCS.forEach(function(n){
+      if(!n.hostile&&!n.onTower&&n._pose!=='sleep'&&
+        dist2(R.px,R.py,n.x,n.y)<810000)_folk.push(n)});
+    if(typeof VILLAGERS!=='undefined')VILLAGERS.forEach(function(v){
+      if(v._pose!=='sleep'&&dist2(R.px,R.py,v.x,v.y)<810000)_folk.push(v)});
+    for(var _fi=0;_fi<_folk.length;_fi++)for(var _fj=_fi+1;_fj<_folk.length;_fj++){
+      var _a=_folk[_fi],_b=_folk[_fj];
+      var _dx=_b.x-_a.x,_dy=_b.y-_a.y,_d2=_dx*_dx+_dy*_dy;
+      if(_d2>=2704)continue; /* 52 units apart is a conversation */
+      var _d=Math.sqrt(_d2)||1,_ux=_d>.01?_dx/_d:1,_uy=_d>.01?_dy/_d:0;
+      var _push=(52-_d)/2;
+      var _ha={x:_a.x-_ux*_push,y:_a.y-_uy*_push};
+      var _hb={x:_b.x+_ux*_push,y:_b.y+_uy*_push};
+      collideWorld(_ha,16);collideWorld(_hb,16);
+      _a.x=_ha.x;_a.y=_ha.y;_b.x=_hb.x;_b.y=_hb.y;
+    }
+  }
   if(btnHeld.slash||mouse.down)playerSlash();
   /* grass regrow (cut list only) + rustle while wading (nearby cells only).
      RPG3 perf: the old loop scanned all ~3,400 tufts every single frame. */
@@ -40469,7 +40491,7 @@ function drawPerson(x,y,s,o){
 function drawNpc(){
   var x=w2sX(NPC.x),y=w2sY(NPC.y),s=cam.scale;
   drawPerson(x,y,s,{name:'Miller Bram',robe:'#5d4a32',apron:'#d8cbb0',skin:'#9c6b4a',
-    beard:'#8f8a7c',hat:'cap',dust:true,ph:0,model:'welder',cloth:'#8a6a44',body:1.12,
+    beard:'#8f8a7c',hat:'cap',dust:true,ph:0,model:'miller',cloth:'#8a6a44',body:1.12,
     face:NPC.face,moving:NPC.moving,walkPh:NPC.walkPh});
   /* lantern in hand */
   var bob=Math.sin(time*2)*1.3*s;
@@ -40511,17 +40533,17 @@ function drawOtherNpcs(){
   };
   /* realistic tier wherever the identity fits (owner: NPCs at the
      Night Gardener standard or better); fetched on first sight */
-  var MODEL_BY_ID={sella:'queen',tam:'welder',marta:'iceWitch',
-    anselm:'iceWitch',fen:'sniper',wren:'sniper',guns0:'boxer',
-    guns1:'asteroidMiner',arenaMaster:'gladiator',gardener:'queen',
-    guardCap:'bombTech',cSmith:'welder',cPotions:'iceWitch',
-    cGoods:'sheriff',cSwap:'queen',clothier:'queen'};
+  var MODEL_BY_ID={sella:'courtLady',tam:'blacksmith',marta:'iceWitch',
+    anselm:'iceWitch',fen:'archer',wren:'elfRanger',guns0:'thief',
+    guns1:'squire',arenaMaster:'gladiator',gardener:'herbalist',
+    guardCap:'castleGuard',cSmith:'blacksmith',cPotions:'iceWitch',
+    cGoods:'miller',cSwap:'courtLady',clothier:'courtLady'}; /* era lock */
   NPCS.forEach(function(n){
     if(n.id==='bram'||n.hostile)return;
     var st=styles[n.id]||(n.outfit?n:null);if(!st)return;
     if(MODEL_BY_ID[n.id]&&!st.model)st.model=MODEL_BY_ID[n.id];
     var x=w2sX(n.x),y=w2sY(n.y);
-    if(n.onTower)y-=178*s; /* lookout on the guard-tower platform */
+    if(n.onTower)y-=262*s; /* lookout on the guard-tower platform */
     var _np=fpScr(x,y);
     if(_np[0]<-120||_np[0]>VW+120||_np[1]<-190||_np[1]>VH+110)return; /* PERF: cull off-screen folk */
     var _nb=fpBillScr(x,y,n.x,n.y);
@@ -49553,17 +49575,17 @@ function m3FetchChimera(parts,sex,cb){
 /* which model a creation state wears */
 function m3HeroModel(st){
   var form=heroForm(st.form||'human');
-  var byForm={knight:'bombTech',miller:'welder',
+  var byForm={knight:'royalKnight',miller:'miller',
     noble:st.sex==='f'?'queen':'gladiator',elf:'sniper',
-    fairy:'iceWitch',cyborg:'asteroidMiner',pawn:'cryoSleeper',
-    shieldpawn:'bombTech',hollowking:'gladiator',sentinel:'asteroidMiner',
+    fairy:'iceWitch',cyborg:'asteroidMiner',pawn:'squire',
+    shieldpawn:'castleGuard',hollowking:'gladiator',sentinel:'asteroidMiner',
     wolf:'wolf',boar:'bull',biohound:'wolf',raptor:'raptor',
     spider:'spider',beetle:'crab',bat:'demon'};
   if(byForm[form.id])return byForm[form.id];
   var chest=String((st.gear&&st.gear.chest)||'');
   var pre=chest.split('_')[0];
-  var byGear={warden:'bombTech',royal:'gladiator',gild:'gladiator',
-    frost:'iceWitch',crimson:'gladiator',ember:'welder',
+  var byGear={warden:'royalKnight',royal:'gladiator',gild:'gladiator',
+    frost:'iceWitch',crimson:'gladiator',ember:'blacksmith',
     gym:'boxer',noble:st.sex==='f'?'queen':'gladiator',
     butterfly:'queen',rose:'queen',sunday:'queen',forest:'sniper',
     shadow:'sniper',neon:'asteroidMiner',quantum:'asteroidMiner',
@@ -49707,8 +49729,9 @@ function m3PreloadWorld(){
   }catch(e){}
   /* newer realistic 65-bone pack first — every NPC wears it — then
      creatures/legacy donors for bosses and Chimera choices */
-  ['queen','iceWitch','sheriff','welder','gladiator','boxer','sniper',
-   'bombTech','asteroidMiner','cryoSleeper','werewolf'].forEach(function(k){
+  ['royalKnight','castleGuard','squire','miller','blacksmith','archer',
+   'courtLady','herbalist','paladin','thief','elfRanger','barbarian',
+   'queen','iceWitch','gladiator','werewolf'].forEach(function(k){
     if(queue.indexOf(k)<0)queue.push(k)});
   Object.keys(M3_MODELS).forEach(function(k){
     if(queue.indexOf(k)<0)queue.push(k)});
@@ -49864,36 +49887,44 @@ function m3PersonModel(o){
   /* ALL NPCs on the newer realistic 65-bone pack (owner). Legacy
      model ids from older saves/styles are upgraded in place; role,
      outfit, prop and a stable name hash keep the street varied. */
-  var upgrade={squire:'sheriff',royalKnight:'bombTech',paladin:'gladiator',
-    thief:'sniper',elfRanger:'sniper',fireMage:'iceWitch',
-    barbarian:'gladiator',miller:'welder',herbalist:'iceWitch',
-    courtLady:'queen',castleGuard:'bombTech',skeleton:'sniper',
-    oldKing:'gladiator',trooper:'asteroidMiner',vampire:'sniper',
-    blacksmith:'welder',archer:'sniper',swampWitch:'iceWitch',
-    troll:'werewolf',samurai:'sniper'};
+  /* ERA LOCK (owner screenshot: Ser Bramwell + Lord Goldmane in black
+     bomb suits in a medieval alley): a knight wears knight armour.
+     Modern/sci-fi donors (bombTech, sniper, welder, boxer, sheriff,
+     asteroidMiner, cryoSleeper) never dress town folk — they stay in
+     the cyber cities / Chimera Forge where the player chose them. */
+  var upgrade={squire:'squire',royalKnight:'royalKnight',paladin:'paladin',
+    thief:'thief',elfRanger:'elfRanger',fireMage:'fireMage',
+    barbarian:'barbarian',miller:'miller',herbalist:'herbalist',
+    courtLady:'courtLady',castleGuard:'castleGuard',skeleton:'skeleton',
+    oldKing:'oldKing',trooper:'castleGuard',vampire:'vampire',
+    blacksmith:'blacksmith',archer:'archer',swampWitch:'swampWitch',
+    troll:'troll',samurai:'samurai',bombTech:'royalKnight',
+    sniper:'archer',welder:'blacksmith',boxer:'barbarian',
+    sheriff:'squire',cryoSleeper:'squire',
+    asteroidMiner:o.outfit&&o.outfit.indexOf('cyber')===0?'asteroidMiner':'squire'};
   if(o.model)return upgrade[o.model]||o.model;
   var seed=0,nm=String(o.name||'');
   for(var i=0;i<nm.length;i++)seed=(seed*31+nm.charCodeAt(i))>>>0;
   seed=(seed+Math.round((o.ph||0)*97))>>>0;
   function pick(list){return list[seed%list.length]}
-  var by={knight:'bombTech',soldier:'sheriff',
-    noble:o.sex==='f'?'queen':'gladiator',
-    blouseDress:pick(['queen','iceWitch']),
-    sundress:pick(['iceWitch','queen']),
-    skirtCrop:pick(['boxer','iceWitch','queen']),
-    fionaGown:'queen',bikini:'boxer',shorts:'boxer',
+  var by={knight:'royalKnight',soldier:'castleGuard',
+    noble:o.sex==='f'?'courtLady':'paladin',
+    blouseDress:pick(['courtLady','herbalist']),
+    sundress:pick(['herbalist','courtLady']),
+    skirtCrop:pick(['thief','herbalist','courtLady']),
+    fionaGown:'courtLady',bikini:'thief',shorts:'squire',
     cyber:'asteroidMiner',cyberM:'asteroidMiner',cyberShorts:'asteroidMiner',
-    workM:'welder',shirtless:pick(['gladiator','boxer']),
-    hippie:pick(['sniper','iceWitch']),hippieM:pick(['sniper','sheriff']),
-    townM:pick(['sheriff','welder','boxer','gladiator'])};
+    workM:pick(['blacksmith','miller']),shirtless:'barbarian',
+    hippie:pick(['herbalist','elfRanger']),hippieM:pick(['elfRanger','thief']),
+    townM:pick(['squire','miller','blacksmith','archer','thief'])};
   if(o.outfit&&by[o.outfit])return by[o.outfit];
-  if(o.prop==='bow'||o.prop==='rod')return 'sniper';
-  if(o.prop==='hammer')return 'welder';
-  if(o.prop==='staff')return 'iceWitch';
-  if(o.prop==='purse')return o.sex==='f'?'queen':'sheriff';
-  if(o.apron)return 'welder';
-  return o.sex==='f'?pick(['queen','iceWitch','sniper'])
-    :pick(['sheriff','welder','boxer','gladiator','bombTech']);
+  if(o.prop==='bow'||o.prop==='rod')return 'archer';
+  if(o.prop==='hammer')return 'blacksmith';
+  if(o.prop==='staff')return o.sex==='f'?'swampWitch':'fireMage';
+  if(o.prop==='purse')return o.sex==='f'?'courtLady':'squire';
+  if(o.apron)return 'blacksmith';
+  return o.sex==='f'?pick(['courtLady','herbalist','elfRanger'])
+    :pick(['squire','miller','archer','thief','blacksmith']);
 }
 /* one adult person as a real 3D model; false = use the 2D fallback.
    Children and dome/thruster folk keep their drawn bodies (no adult
@@ -50400,8 +50431,14 @@ function w3MakeAssets(){
   function leafCluster(name,pal,hi){
     return w3CanvasTex(name,1024,function(g,s){
       g.clearRect(0,0,s,s);
-      for(var i=0;i<26000;i++){var x=rnd()*s,y=rnd()*s,a=rnd()*6.28;
-        var L=9+rnd()*13,W=4+rnd()*6;
+      /* clustered sprigs with real sky gaps (owner: poly trees) —
+         26k leaves wall-to-wall made every card an opaque green
+         rectangle; leaves now grow in clumps around branch tips */
+      var tips=[];for(var ti=0;ti<90;ti++)tips.push([rnd()*s,rnd()*s,40+rnd()*95]);
+      for(var i=0;i<15000;i++){var tp=tips[(rnd()*tips.length)|0];
+        var ta=rnd()*6.28,tr=Math.pow(rnd(),.6)*tp[2];
+        var x=tp[0]+Math.cos(ta)*tr,y=tp[1]+Math.sin(ta)*tr*.82,a=rnd()*6.28;
+        var L=8+rnd()*11,W=3.5+rnd()*5;
         g.fillStyle=pal[(rnd()*pal.length)|0];
         g.save();g.translate(x,y);g.rotate(a);
         g.beginPath();g.moveTo(-L,0);
@@ -50410,7 +50447,7 @@ function w3MakeAssets(){
         g.strokeStyle='rgba(20,34,14,.35)';g.lineWidth=1;
         g.beginPath();g.moveTo(-L,0);g.lineTo(L,0);g.stroke();
         g.restore();}
-      for(var j=0;j<2600;j++){g.fillStyle=hi;
+      for(var j=0;j<1400;j++){g.fillStyle=hi;
         g.beginPath();g.ellipse(rnd()*s,rnd()*s,4+rnd()*6,2.4+rnd()*3,rnd()*3,0,6.29);g.fill();}
     },2,2);
   }
@@ -50530,10 +50567,10 @@ function w3MakeAssets(){
     roofBlue:std(roofTex,0x8a98bc,.9,{bumpMap:roofTex,bumpScale:2.6}),
     roofGreen:std(roofTex,0x7fae82,.9,{bumpMap:roofTex,bumpScale:2.6}),
     bark:std(barkTex,0xffffff,1,{bumpMap:barkTex,bumpScale:2.2}),
-    leaf:std(leafTex,0xffffff,1,{alphaTest:.28,side:THREE.DoubleSide}),
-    leafDark:std(leafTex,0xa9c496,1,{alphaTest:.28,side:THREE.DoubleSide}),
-    leafAutumn:std(leafAutumnTex,0xffffff,1,{alphaTest:.28,side:THREE.DoubleSide}),
-    leafBlossom:std(leafBlossomTex,0xffffff,1,{alphaTest:.28,side:THREE.DoubleSide}),
+    leaf:std(leafTex,0xffffff,1,{alphaTest:.42,side:THREE.DoubleSide}),
+    leafDark:std(leafTex,0xa9c496,1,{alphaTest:.42,side:THREE.DoubleSide}),
+    leafAutumn:std(leafAutumnTex,0xffffff,1,{alphaTest:.42,side:THREE.DoubleSide}),
+    leafBlossom:std(leafBlossomTex,0xffffff,1,{alphaTest:.42,side:THREE.DoubleSide}),
     rock:std(stoneTex,0x9aa0a4,1), /* smooth-shaded: flat facets = poly style, out */
     sand:std(dirtTex,0xd8c090,1),
     glass:new THREE.MeshStandardMaterial({color:0x9fd4e8,roughness:.12,
@@ -50696,7 +50733,7 @@ function w3LoadPBR(){
     lm.alphaMap=null;
     lm.normalMap=tex('leaf','n',2,2,false);
     lm.normalScale=new THREE.Vector2(.45,.45);
-    lm.alphaTest=.28;lm.needsUpdate=true;});
+    lm.alphaTest=.42;lm.needsUpdate=true;});
   /* glass / crystal / lit windows get real surface normals */
   M.water.normalMap=tex('glass','n',6,6,false); /* real surface normals on water */
   M.water.normalScale=new THREE.Vector2(.55,.55);M.water.needsUpdate=true;
@@ -51588,7 +51625,7 @@ function w3ChunkGeo(count){
      debris was instanced BOXES — dirt and grass cubes littering
      the street. Debris is now a jittered dodecahedron: torn,
      irregular rubble with no flat cube faces or right angles. */
-  var geo=new THREE.DodecahedronGeometry(.5,1);
+  var geo=new THREE.IcosahedronGeometry(.5,2); /* fine facets read as torn rubble, not poly cubes */
   var pos=geo.attributes.position,v=new THREE.Vector3();
   for(var i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i);
     var n=.72+hash2i(Math.round(v.x*53)+count,Math.round(v.y*47+v.z*41))*.5
@@ -51608,7 +51645,7 @@ function w3ChunkPool(matKey){
   var cap=IS_PHONE?150:220;
   var mat=w3BlockMat(base,matKey==='leaf'||matKey==='leafDark'?
     1:.34,matKey==='leaf'||matKey==='leafDark'?1:.34);
-  mat.flatShading=true;mat.needsUpdate=true;
+  mat.flatShading=false;mat.needsUpdate=true; /* smooth rubble, never faceted poly */
   if(matKey==='leaf'||matKey==='leafDark'){mat.alphaTest=.12;
     mat.side=THREE.DoubleSide;}
   var im=new THREE.InstancedMesh(w3ChunkGeo(cap),mat,cap);
@@ -52707,14 +52744,32 @@ function w3Prop(p){
       w3Box(g,_w3.mat.straw,0,88,0,52,82,34);
       w3Mesh(g,_w3.geo.sphere,_w3.mat.straw,0,158,0,36,40,36);
       break;
-    case 'gtower':
+    case 'gtower':{ /* braced timber watchtower, never bare stilts */
       [[-52,-52],[52,-52],[-52,52],[52,52]].forEach(function(c){
-        w3Cyl(g,_w3.mat.darkWood,c[0],132,c[1],11,264);});
-      w3Box(g,_w3.mat.wood,0,272,0,150,18,150);
-      w3Roof(g,_w3.mat.roof,0,344,0,176,176,82);
-      [-66,66].forEach(function(x){w3Box(g,_w3.mat.darkWood,x,312,66,8,64,8);
-        w3Box(g,_w3.mat.darkWood,x,312,-66,8,64,8);});
-      break;
+        var leg=w3Mesh(g,_w3.geo.trunk,_w3.mat.bark,c[0]*.92,132,c[1]*.92,26,264,26);
+        leg.rotation.z=c[0]>0?.045:-.045;leg.rotation.x=c[1]>0?-.045:.045;});
+      [64,150,232].forEach(function(yy){ /* horizontal girts */
+        w3Box(g,_w3.mat.darkWood,0,yy,52,118,11,9);w3Box(g,_w3.mat.darkWood,0,yy,-52,118,11,9);
+        w3Box(g,_w3.mat.darkWood,52,yy,0,9,11,118);w3Box(g,_w3.mat.darkWood,-52,yy,0,9,11,118);});
+      [[0,52,0],[0,-52,0],[52,0,1],[-52,0,1]].forEach(function(f){ /* X braces */
+        [-1,1].forEach(function(sd){
+          var br=w3Box(g,_w3.mat.wood,f[0],148,f[1],f[2]?8:128,10,f[2]?128:8);
+          if(f[2])br.rotation.x=sd*.72;else br.rotation.z=sd*.72;});});
+      for(var ri=0;ri<9;ri++) /* ladder up the south face */
+        w3Box(g,_w3.mat.wood,0,26+ri*27,63,44,6,6);
+      [-24,24].forEach(function(x){w3Box(g,_w3.mat.darkWood,x,132,63,7,264,7);});
+      w3Box(g,_w3.mat.wood,0,272,0,150,18,150); /* platform */
+      [-68,68].forEach(function(v){ /* railed parapet */
+        w3Box(g,_w3.mat.darkWood,v,306,0,8,52,140);w3Box(g,_w3.mat.darkWood,0,306,v,140,52,8);
+        w3Box(g,_w3.mat.wood,v,334,0,12,8,146);w3Box(g,_w3.mat.wood,0,334,v,146,8,12);});
+      [[-66,-66],[66,-66],[-66,66],[66,66]].forEach(function(c){
+        w3Cyl(g,_w3.mat.darkWood,c[0],356,c[1],7,96);});
+      w3Roof(g,_w3.mat.roof,0,402,0,178,178,84);
+      var _tl=w3Mesh(g,_w3.geo.sphere,_w3.mat.window,0,376,58,15,19,15);
+      _tl.castShadow=false; /* hanging lantern under the eaves */
+      w3Mesh(g,_w3.geo.ico,_w3.mat.leafDark,58,14,44,44,30,44,seed);
+      w3Mesh(g,_w3.geo.rock,_w3.mat.mossRock,-56,12,-40,40,26,40,seed+2);
+      break;}
     case 'bench':case 'pew':
       w3Box(g,_w3.mat.wood,0,34,0,112,12,38);
       w3Box(g,_w3.mat.wood,0,66,-20,112,54,9);
@@ -52860,12 +52915,26 @@ function w3Prop(p){
         -40+(i%3)*40,30,-40+Math.floor(i/3)*40,13,62);
         sp.rotation.z=(hash2i(seed,i)-.5)*.4;}
       break;
-    case 'b_watch':case 'watch':case 'b_gtowerb':
+    case 'b_watch':case 'watch':case 'b_gtowerb':{
       [[-44,-44],[44,-44],[-44,44],[44,44]].forEach(function(c){
-        w3Cyl(g,_w3.mat.darkWood,c[0],118,c[1],10,236);});
+        w3Mesh(g,_w3.geo.trunk,_w3.mat.bark,c[0],118,c[1],23,236,23);});
+      [58,138,214].forEach(function(yy){
+        w3Box(g,_w3.mat.darkWood,0,yy,44,100,10,8);w3Box(g,_w3.mat.darkWood,0,yy,-44,100,10,8);
+        w3Box(g,_w3.mat.darkWood,44,yy,0,8,10,100);w3Box(g,_w3.mat.darkWood,-44,yy,0,8,10,100);});
+      [[0,44,0],[0,-44,0],[44,0,1],[-44,0,1]].forEach(function(f){
+        [-1,1].forEach(function(sd){
+          var br=w3Box(g,_w3.mat.wood,f[0],136,f[1],f[2]?7:110,9,f[2]?110:7);
+          if(f[2])br.rotation.x=sd*.74;else br.rotation.z=sd*.74;});});
+      for(var ri2=0;ri2<8;ri2++)w3Box(g,_w3.mat.wood,0,24+ri2*27,54,40,6,6);
+      [-21,21].forEach(function(x){w3Box(g,_w3.mat.darkWood,x,118,54,6,236,6);});
       w3Box(g,_w3.mat.wood,0,244,0,132,18,132);
-      w3Roof(g,_w3.mat.roof,0,310,0,156,156,74);
-      break;
+      [-59,59].forEach(function(v){
+        w3Box(g,_w3.mat.darkWood,v,276,0,7,46,122);w3Box(g,_w3.mat.darkWood,0,276,v,122,46,7);
+        w3Box(g,_w3.mat.wood,v,302,0,11,7,128);w3Box(g,_w3.mat.wood,0,302,v,128,7,11);});
+      [[-58,-58],[58,-58],[-58,58],[58,58]].forEach(function(c){
+        w3Cyl(g,_w3.mat.darkWood,c[0],338,c[1],6,72);});
+      w3Roof(g,_w3.mat.roof,0,372,0,158,158,76);
+      break;}
     case 'b_house':case 'b_church':case 'b_inn':case 'b_bar':
     case 'b_shop_gun':case 'b_shop_sword':case 'b_shop_weapons':
     case 'b_shop_clothes':case 'b_shop_potions':case 'b_shop_goods':
@@ -53028,22 +53097,22 @@ function w3PlaceActor(a,x,y,face,lift,smooth){
 }
 function w3NpcStyle(n){
   var named={
-    sella:{model:'queen',cloth:'#8a3f34',sex:'f',body:1},
-    tam:{model:'welder',cloth:'#4c4038',sex:'m',body:1.18},
+    sella:{model:'courtLady',cloth:'#8a3f34',sex:'f',body:1},
+    tam:{model:'blacksmith',cloth:'#4c4038',sex:'m',body:1.18},
     marta:{model:'iceWitch',cloth:'#3e3a4a',sex:'f',body:.95},
     anselm:{model:'iceWitch',cloth:'#7a4a8a',sex:'m',body:1.05},
-    fen:{model:'sniper',cloth:'#44503c',sex:'m',body:1.1},
-    wren:{model:'sniper',cloth:'#3c4a3a',sex:'f',body:.94},
+    fen:{model:'archer',cloth:'#44503c',sex:'m',body:1.1},
+    wren:{model:'elfRanger',cloth:'#3c4a3a',sex:'f',body:.94},
     arenaMaster:{model:'gladiator',cloth:'#6e2f26',sex:'m',body:1.24},
     gardener:{model:'queen',cloth:'#5da244',sex:'f',body:.98,tint:'#b8e6a8'},
-    guardCap:{model:'bombTech',cloth:'#8a6d2f',sex:'m',body:1.2},
-    cSmith:{model:'welder',cloth:'#4c3428',sex:'m',body:1.2},
+    guardCap:{model:'castleGuard',cloth:'#8a6d2f',sex:'m',body:1.2},
+    cSmith:{model:'blacksmith',cloth:'#4c3428',sex:'m',body:1.2},
     cPotions:{model:'iceWitch',cloth:'#2e5a44',sex:'f',body:1},
-    cGoods:{model:'sheriff',cloth:'#6e5a2a',sex:'m',body:1.1},
-    cSwap:{model:'queen',cloth:'#4a90c2',sex:'f',body:1},
-    clothier:{model:'queen',cloth:'#a04a7a',sex:'f',body:1},
-    guns0:{model:'boxer',cloth:'#c94f6d',sex:'f',body:1},
-    guns1:{model:'asteroidMiner',cloth:'#37424a',sex:'m',body:1.18}
+    cGoods:{model:'miller',cloth:'#6e5a2a',sex:'m',body:1.1},
+    cSwap:{model:'courtLady',cloth:'#4a90c2',sex:'f',body:1},
+    clothier:{model:'courtLady',cloth:'#a04a7a',sex:'f',body:1},
+    guns0:{model:'thief',cloth:'#c94f6d',sex:'f',body:1},
+    guns1:{model:'squire',cloth:'#37424a',sex:'m',body:1.18}
   };
   if(named[n.id])return Object.assign({},n,named[n.id]);
   return n;
@@ -53094,19 +53163,20 @@ function w3SyncActors(dt){
       add('hero',R.px,R.py,R.face,model,tint,124,hSlot,hPhase,P.flash>0,
         P.crouching?-34:0,heroName(),heroHeldSpec(),heroHeldState());
   }
-  add('bram',NPC.x,NPC.y,NPC.face,'welder',m3TintFrom('#8a6a44'),118,
+  add('bram',NPC.x,NPC.y,NPC.face,'miller',m3TintFrom('#8a6a44'),118,
     NPC.moving?'walk':'idle',NPC.moving?NPC.walkPh/7.4:time,false,0,'Miller Bram');
   NPCS.forEach(function(n){
     if(n.id==='bram'||n.hostile)return;
     var st=w3NpcStyle(n);
     if(n.id==='pip')return; /* child handled below at child scale */
     var model=n.bot?'asteroidMiner':m3PersonModel(st);
-    var tint=st.tint||m3TintFrom(st.cloth||st.robe);
+    var tint=st.tint||(st.outfit==='knight'||st.outfit==='soldier'
+      ?'#e8e4da':m3TintFrom(st.cloth||st.robe));
     var body=st.body?Math.min(1.28,Math.max(.9,st.body)):1;
     var slot=n.moving?'walk':n._pose==='sit'?'sit':
       n._pose==='dance'?'dance':'idle';
     var phase=slot==='walk'?(n.walkPh||0)/7.4:time+(n.ph||0);
-    var lift=n.onTower?178:n._pose==='sleep'?-58:0;
+    var lift=n.onTower?281: /* feet on the platform (top 281), not floating in the legs */n._pose==='sleep'?-58:0;
     var npcHeld=n.id==='guardCap'||n.id==='arenaMaster'
       ?heldSpecFromWeapon({cls:'sword',name:'Guard Blade'},{mat:'wood'})
       :n.id==='guns0'||n.id==='guns1'
@@ -53125,11 +53195,12 @@ function w3SyncActors(dt){
       lift,n.name,npcHeld);
   });
   var pip=NPCS.filter(function(n){return n.id==='pip'})[0];
-  if(pip)add('npc:pip',pip.x,pip.y,pip.face,'sheriff',m3TintFrom('#6a5a34'),
+  if(pip)add('npc:pip',pip.x,pip.y,pip.face,'squire',m3TintFrom('#6a5a34'),
     64,pip.moving?'walk':'idle',pip.moving?pip.walkPh/7.4:time+7.7,false,0,pip.name);
   VILLAGERS.forEach(function(v,i){
     eraLookFor(v);
-    var model=m3PersonModel(v),tint=m3TintFrom(v.cloth||v.robe);
+    var model=m3PersonModel(v),tint=(v.outfit==='knight'||v.outfit==='soldier')
+      ?'#e8e4da':m3TintFrom(v.cloth||v.robe);
     var body=v.body?Math.min(1.28,Math.max(.9,v.body)):1;
     var slot=v.moving?'walk':v._pose==='sit'?'sit':
       v._pose==='dance'?'dance':'idle';
@@ -53146,10 +53217,9 @@ function w3SyncActors(dt){
   enemies.forEach(function(e,i){
     if(e.dead)return;
     var def=e.bossKind?M3_BOSS[e.bossKind]:M3_ENEMY[e.type];
-    var model=def?def.m:(e.type==='wolf'||e.type==='rat'?'wolf':'cryoSleeper');
-    var upgrade={skeleton:'sniper',troll:'werewolf',
-      castleGuard:'bombTech',oldKing:'gladiator',fireMage:'iceWitch',
-      courtLady:'queen'};
+    var model=def?def.m:(e.type==='wolf'||e.type==='rat'?'wolf':'skeleton');
+    var upgrade={troll:'werewolf',fireMage:'iceWitch',
+      courtLady:'queen'}; /* era lock: guards/skeletons/kings stay themselves */
     if(upgrade[model])model=upgrade[model];
     var tint=def?def.tint:null;
     var height=(def?(def.dispH||def.h*46):92)*1.18*(e.bossKind?1.72:1); /* bosses tower like Diablo */
@@ -53896,26 +53966,33 @@ function w3DetailField(){
     if(shard.instanceColor)shard.instanceColor.needsUpdate=true;
     grp.add(shard);
   }else{
-    var peb=new THREE.InstancedMesh(_w3.geo.pebble||(_w3.geo.pebble=new THREE.IcosahedronGeometry(.5,1)),_w3.mat.mossRock,
+    var peb=new THREE.InstancedMesh(_w3.geo.pebble||(_w3.geo.pebble=new THREE.IcosahedronGeometry(.5,2)),_w3.mat.mossRock,
       Math.max(1,pts.length));
     var flo=new THREE.InstancedMesh(_w3.geo.plane,_w3.mat.blade,
       Math.max(1,pts.length));
     var pi=0,fi=0;
     pts.forEach(function(p){
+      /* streets stay streets (owner screenshots: boulders + neon
+         grass spikes littering the alley): near houses, detail
+         shrinks to pebbles and sparse dull tufts */
+      var inTown=false;
+      for(var hi2=0;hi2<nearHouses.length;hi2++){var hh2=nearHouses[hi2];
+        if(p.x>hh2.x-90&&p.x<hh2.x+hh2.w+90&&p.y>hh2.y-90&&p.y<hh2.y+hh2.h+90){
+          inTown=true;break}}
       if(p.h<.52){
-        var sc=p.h2>.9?16+p.h*26:3+p.h2*10; /* pebbles + Diablo boulders */
+        var sc=inTown?2+p.h2*5:(p.h2>.94?13+p.h*20:3+p.h2*9);
         dummy.position.set(p.x,w3GroundH(p.x,p.y)+sc*.32,p.y);
         dummy.rotation.set(0,p.h2*6.28,0);
         dummy.scale.set(sc*2,sc*.95,sc*2);
         dummy.updateMatrix();peb.setMatrixAt(pi++,dummy.matrix);
         col.setHSL(.24+p.h2*.04,.14,.34+p.h*.18);peb.setColorAt(pi-1,col);
       }else{
-        var fs=15+p.h2*13;
+        var fs=inTown?8+p.h2*6:13+p.h2*11;
         dummy.position.set(p.x,w3GroundH(p.x,p.y)+fs*.42,p.y);
         dummy.rotation.set(-.25,p.h2*6.28,0);
         dummy.scale.set(fs,fs*1.15,1);
         dummy.updateMatrix();flo.setMatrixAt(fi++,dummy.matrix);
-        col.setHSL([.93,.13,.75,.0,.58][(p.h2*5)|0],.72,.66);
+        col.setHSL([.93,.13,.75,.0,.58][(p.h2*5)|0],inTown?.34:.55,inTown?.42:.55);
         flo.setColorAt(fi-1,col);
       }
     });
