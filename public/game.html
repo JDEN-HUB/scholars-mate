@@ -47595,7 +47595,15 @@ function m3SetBone(inst,name,x,y,z){
 function m3CaptureArmAim(bones,root){
   if(root)root.updateMatrixWorld(true);
   var aim={},pairs={LeftArm:'LeftForeArm',RightArm:'RightForeArm',
-    LeftForeArm:'LeftHand',RightForeArm:'RightHand'};
+    LeftForeArm:'LeftHand',RightForeArm:'RightHand',
+    /* legs aimed by direction too (owner: limbs aren't moving):
+       Euler X on a Mixamo thigh twists/scissors sideways on some
+       rigs instead of swinging forward, so the gait read as a
+       statue glide. Aiming thigh/shin/foot by direction makes
+       every step swing front-to-back with a real knee bend. */
+    LeftUpLeg:'LeftLeg',RightUpLeg:'RightLeg',
+    LeftLeg:'LeftFoot',RightLeg:'RightFoot',
+    LeftFoot:'LeftToeBase',RightFoot:'RightToeBase'};
   Object.keys(pairs).forEach(function(nm){
     var b=bones[nm],c=bones[pairs[nm]];
     if(!b||!c||!b.isBone||!c.isBone)return;
@@ -47609,7 +47617,39 @@ function m3CaptureArmAim(bones,root){
     if(b.parent)b.parent.getWorldQuaternion(pq);
     aim[nm]={dir:dir,worldQ:wq,parentInv:pq.invert()};
   });
+  /* fingers: rest pose + a curl axis solved in each finger bone's
+     own frame (T-pose palms down, fingertips curl toward the palm),
+     so hands can actually close around a grip/shield handle on
+     every rig instead of splaying stiff and empty. */
+  aim._fingers={};
+  ['Left','Right'].forEach(function(side){
+    var axisWorld=new THREE.Vector3(0,0,side==='Left'?-1:1);
+    ['Thumb','Index','Middle','Ring','Pinky'].forEach(function(f){
+      for(var j=1;j<=3;j++){
+        var nm=side+'Hand'+f+j,b=bones[nm];
+        if(!b||!b.isBone)continue;
+        var wq=new THREE.Quaternion();b.getWorldQuaternion(wq);
+        var axis=axisWorld.clone().applyQuaternion(wq.clone().invert());
+        aim._fingers[nm]={rest:b.quaternion.clone(),axis:axis.normalize(),
+          side:side,finger:f,joint:j};
+      }
+    });
+  });
   return aim;
+}
+function m3CurlFingers(inst,leftGrip,rightGrip){
+  var subs=inst.subs||[inst];
+  for(var si=0;si<subs.length;si++){var sub=subs[si];
+    var fingers=sub.armAim&&sub.armAim._fingers;
+    if(!fingers)continue;
+    for(var nm in fingers){var f=fingers[nm],b=sub.bones[nm];
+      if(!b)continue;
+      var grip=f.side==='Left'?leftGrip:rightGrip;
+      var base=f.finger==='Thumb'?.42:[0,.95,1.12,.78][f.joint];
+      var q=new THREE.Quaternion().setFromAxisAngle(f.axis,base*grip);
+      b.quaternion.copy(f.rest).multiply(q);
+    }
+  }
 }
 function m3AimBone(inst,name,dir,parentName){
   var subs=inst.subs||[inst];
@@ -47739,10 +47779,63 @@ function m3Pose(inst,dt){
   }
   var lDir=armDir(1,laOut,-laX*.88);
   var rDir=armDir(-1,raOut,-raX*.88);
+  var lFore=foreDir(lDir,-lfX,1),rFore=foreDir(rDir,-rfX,-1);
+  /* HELD-WEAPON STANCES (owner: character isn't holding weapons or
+     shields, invisible guns/holdables are bad): when something is
+     in the hands the arms take a real grip stance for it — two
+     hands on a rifle/SMG/crossbow, sword arm cocked ready, shield
+     arm raised in front, staff gripped upright — instead of the
+     empty-handed swing. The meshes themselves are placed into the
+     palms by m3PlaceHeld after posing. */
+  var held=inst.heldSpec,hs=inst.heldState||{};
+  var leftGrip=.22,rightGrip=.22; /* relaxed curl when empty-handed */
+  if(held&&slot!=='sit'&&slot!=='dance'){
+    var V=function(x,y,z){return new THREE.Vector3(x,y,z).normalize()};
+    var bob=slot==='walk'?Math.sin(t*7.4)*.045:Math.sin(t*1.65)*.018;
+    rightGrip=1;
+    if(held.shield){
+      leftGrip=.92;
+      if(hs.blocking){lDir=V(.30,-.60,.66);lFore=V(-.40,-.02,.91)}
+      else{lDir=V(.50,-.72,.44+bob);lFore=V(-.30,-.10,.94)}
+    }
+    if(held.cls==='gun'||held.cls==='dart'){
+      var aimK=(hs.aim||hs.recoil)?1:.45; /* low ready -> shouldered */
+      rDir=V(-.30,-.90,.10);
+      rFore=V(.30,-.50+.52*aimK,.82+.14*aimK);
+      if(held.variant!=='pistol'){ /* support hand on the forestock */
+        leftGrip=1;
+        lDir=V(-.18,-.70,.69);
+        lFore=V(-.82,-.20+.08*aimK,.48+.08*aimK);
+      }
+      if(hs.recoil){rFore.y+=hs.recoil*.12;rFore.normalize();
+        if(held.variant!=='pistol'){lFore.y+=hs.recoil*.08;lFore.normalize()}}
+    }else if(held.cls==='sword'){
+      if(slot!=='attack'){
+        if(hs.blocking){rDir=V(-.62,-.70,-.02);rFore=V(-.22,-.52,.78)}
+        else{rDir=V(-.52,-.79,.30+bob);rFore=V(-.10,-.26,.95)}
+      }
+      if(!held.shield&&slot==='attack'){ /* free hand guards the chest */
+        lDir=V(.48,-.66,.52);lFore=V(-.34,.06,.92);leftGrip=.55;
+      }
+    }else if(held.cls==='spear'){
+      if(slot==='attack'){ /* two-handed thrust */
+        rDir=V(-.42,-.62,.66);rFore=V(-.04,-.04,1);
+        lDir=V(.34,-.72,.58);lFore=V(-.52,.02,.86);leftGrip=1;
+      }else{
+        rDir=V(-.54,-.78,.26+bob);rFore=V(-.08,-.34,.93);
+        if(!held.shield){lDir=V(.46,-.74,.42);lFore=V(-.58,-.18,.78);
+          leftGrip=.8}
+      }
+    }else if(held.cls==='magic'){
+      if(hs.aim||hs.recoil){rDir=V(-.44,-.72,.50);rFore=V(-.06,.18,.97)}
+      else{rDir=V(-.52,-.80,.24+bob);rFore=V(-.08,-.42,.90)}
+    }
+  }
   m3AimBone(inst,'LeftArm',lDir);
   m3AimBone(inst,'RightArm',rDir);
-  m3AimBone(inst,'LeftForeArm',foreDir(lDir,-lfX,1),'LeftArm');
-  m3AimBone(inst,'RightForeArm',foreDir(rDir,-rfX,-1),'RightArm');
+  m3AimBone(inst,'LeftForeArm',lFore,'LeftArm');
+  m3AimBone(inst,'RightForeArm',rFore,'RightArm');
+  m3CurlFingers(inst,leftGrip,rightGrip);
   m3SetBone(inst,'Hips',hipsRoll,hipsYaw,hipsRoll*.55);
   m3SetBone(inst,'Spine',spX*.42,spY*.38,spRoll*.4);
   m3SetBone(inst,'Spine1',spX*.34,spY*.34,spRoll*.35);
@@ -47753,12 +47846,23 @@ function m3Pose(inst,dt){
   m3SetBone(inst,'RightShoulder',rShX,0,rShZ);
   m3SetBone(inst,'LeftHand',lHandX,0,lHandZ);
   m3SetBone(inst,'RightHand',rHandX,0,rHandZ);
-  m3SetBone(inst,'LeftUpLeg',llX,hipsYaw*.18,.025);
-  m3SetBone(inst,'RightUpLeg',rlX,hipsYaw*.18,-.025);
-  m3SetBone(inst,'LeftLeg',lkX,0,0);
-  m3SetBone(inst,'RightLeg',rkX,0,0);
-  m3SetBone(inst,'LeftFoot',lFoot,0,.015);
-  m3SetBone(inst,'RightFoot',rFoot,0,-.015);
+  /* legs aimed by direction (see m3CaptureArmAim): thigh swings
+     front-to-back, shin trails by the knee bend, foot rolls
+     heel-to-toe. Euler convention above had forward = -llX and
+     knee bend lkX pulling the shin back, hence the signs. */
+  function legDir(side,swing){
+    return new THREE.Vector3(side*.055,-Math.cos(swing),
+      Math.sin(swing)).normalize();
+  }
+  function footDir(side,pitch){
+    return new THREE.Vector3(side*.04,-.20+pitch*.42,.97).normalize();
+  }
+  m3AimBone(inst,'LeftUpLeg',legDir(1,-llX));
+  m3AimBone(inst,'RightUpLeg',legDir(-1,-rlX));
+  m3AimBone(inst,'LeftLeg',legDir(1,-llX-lkX),'LeftUpLeg');
+  m3AimBone(inst,'RightLeg',legDir(-1,-rlX-rkX),'RightUpLeg');
+  m3AimBone(inst,'LeftFoot',footDir(1,lFoot),'LeftLeg');
+  m3AimBone(inst,'RightFoot',footDir(-1,rFoot),'RightLeg');
   m3SetBone(inst,'LeftToeBase',lToe,0,0);
   m3SetBone(inst,'RightToeBase',rToe,0,0);
   (inst.subs||[inst]).forEach(function(sub){
@@ -47770,6 +47874,452 @@ function m3Pose(inst,dt){
 }
 function m3Animate(inst,dt){
   if(inst.proc)m3Pose(inst,dt);else inst.mixer.update(dt);
+}
+
+/* ===== HELD WEAPONS & SHIELDS (owner: "Character currently isnt
+   holding weapons or shields and the limbs aren't moving, looks
+   good so far but needs to be fixed. Invisible guns and holdable
+   is bad") =====
+   Every equipped weapon/shield is a real 3D mesh built for its
+   class and name (rifle/SMG/pistol/blaster, sword/katana/
+   greatsword, spear, staff, crossbow, wood heater / metal riot
+   shield, element glow on the blade/coils/crystal), gripped in
+   the palm: m3Pose takes the grip stance and curls the fingers,
+   m3PlaceHeld seats the mesh in the hand bone's palm and aims it
+   (ready stance, walk bob, overhead chop, thrust, recoil kick,
+   shield raised on block). Build convention: grip at the origin,
+   weapon forward +Z, up +Y, metres (hero is 2.12 tall). */
+var _heldMats=null;
+function heldMats(){
+  if(_heldMats)return _heldMats;
+  function woodTex(base,streak){
+    var cv=document.createElement('canvas');cv.width=cv.height=128;
+    var g=cv.getContext('2d');g.fillStyle=base;g.fillRect(0,0,128,128);
+    for(var i=0;i<46;i++){g.strokeStyle=streak;
+      g.globalAlpha=.12+((i*37)%10)/38;g.lineWidth=1+((i*13)%3);
+      g.beginPath();var y=(i*29)%128;
+      g.moveTo(0,y);g.bezierCurveTo(40,y+((i*7)%9)-4,90,y-((i*11)%9)+4,128,y);
+      g.stroke()}
+    g.globalAlpha=1;
+    var tex=new THREE.CanvasTexture(cv);
+    tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+    tex.colorSpace=THREE.SRGBColorSpace;return tex;
+  }
+  function std(o){return new THREE.MeshStandardMaterial(o)}
+  _heldMats={
+    steel:std({color:0xc7d2dc,roughness:.26,metalness:.92}),
+    steelDark:std({color:0x4a5058,roughness:.42,metalness:.85}),
+    gunmetal:std({color:0x2c2f34,roughness:.38,metalness:.78}),
+    brass:std({color:0xc9a227,roughness:.32,metalness:.9}),
+    gold:std({color:0xe8c15a,roughness:.24,metalness:.95}),
+    wood:std({map:woodTex('#7a4a26','#4a2c14'),roughness:.82,metalness:0}),
+    woodDark:std({map:woodTex('#4e3018','#2c1a0a'),roughness:.88,metalness:0}),
+    polymer:std({color:0x23262b,roughness:.62,metalness:.25}),
+    leather:std({color:0x4a2f18,roughness:.92,metalness:0}),
+    red:std({color:0x9a2e26,roughness:.7,metalness:.05}),
+    flash:new THREE.MeshBasicMaterial({color:0xffd76a,transparent:true,
+      opacity:.95,depthWrite:false}),
+    glow:{fire:std({color:0xff7a2a,emissive:0xff5a14,emissiveIntensity:1.6,
+        roughness:.3}),
+      frost:std({color:0x9fe8ff,emissive:0x5ac8ee,emissiveIntensity:1.4,
+        roughness:.25}),
+      volt:std({color:0xffe95a,emissive:0xffd83a,emissiveIntensity:1.6,
+        roughness:.3}),
+      venom:std({color:0x9fe86a,emissive:0x62c83a,emissiveIntensity:1.4,
+        roughness:.3}),
+      magic:std({color:0xb47ae8,emissive:0x8a3fd8,emissiveIntensity:1.5,
+        roughness:.25})}
+  };
+  return _heldMats;
+}
+function heldMesh(parent,geo,mat,x,y,z,rx,ry,rz){
+  var m=new THREE.Mesh(geo,mat);
+  m.position.set(x||0,y||0,z||0);
+  m.rotation.set(rx||0,ry||0,rz||0);
+  m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;
+  parent.add(m);return m;
+}
+function heldBox(p,mat,x,y,z,sx,sy,sz,rx,ry,rz){
+  return heldMesh(p,new THREE.BoxGeometry(sx,sy,sz),mat,x,y,z,rx,ry,rz);
+}
+function heldCylZ(p,mat,x,y,z,r,len,seg){ /* cylinder along +Z */
+  return heldMesh(p,new THREE.CylinderGeometry(r,r,len,seg||14),mat,
+    x,y,z,Math.PI/2,0,0);
+}
+function heldBladeGeo(len,wid,curve){
+  var s=new THREE.Shape();
+  s.moveTo(-wid/2,0);
+  if(curve){s.quadraticCurveTo(-wid/2+curve,len*.55,curve,len);
+    s.quadraticCurveTo(wid/2+curve*.7,len*.55,wid/2,0);}
+  else{s.lineTo(-wid*.38,len*.8);s.lineTo(0,len);
+    s.lineTo(wid*.38,len*.8);s.lineTo(wid/2,0);}
+  s.closePath();
+  var geo=new THREE.ExtrudeGeometry(s,{depth:.013,bevelEnabled:true,
+    bevelThickness:.004,bevelSize:.004,bevelSegments:1});
+  geo.translate(0,0,-.0065);
+  return geo;
+}
+function heldBuildWeapon(spec){
+  var M=heldMats(),g=new THREE.Group();
+  g.userData.held=1;
+  var glow=M.glow[spec.elem]||null;
+  var name=(spec.name||'').toLowerCase();
+  if(spec.cls==='sword'){
+    var katana=spec.variant==='katana',great=spec.variant==='great';
+    var len=katana?.86:great?1.06:.92,wid=katana?.052:great?.095:.072;
+    var holder=new THREE.Group();holder.rotation.z=Math.PI/2;g.add(holder);
+    /* blade flat vertical: shape width becomes height, edge forward */
+    var blade=heldMesh(holder,heldBladeGeo(len,wid,katana?.07:0),M.steel,
+      0,0,.075,Math.PI/2,0,0);
+    if(glow)heldBox(g,glow,0,0,.075+len*.42,.006,.012,len*.78);
+    if(katana){
+      heldMesh(g,new THREE.CylinderGeometry(.058,.058,.012,20),M.brass,
+        0,0,.055,Math.PI/2,0,0);
+      heldCylZ(g,M.leather,0,0,-.075,.021,.25);
+      for(var i=0;i<4;i++)heldMesh(g,
+        new THREE.TorusGeometry(.022,.004,8,16),M.red,0,0,-.16+i*.055);
+      heldCylZ(g,M.brass,0,0,-.205,.024,.018);
+    }else{
+      heldMesh(g,new THREE.CylinderGeometry(.017,.017,great?.30:.25,12),
+        M.brass,0,0,.055,0,0,Math.PI/2);
+      heldMesh(g,new THREE.SphereGeometry(.026,14,10),M.gold,
+        great?.15:.125,0,.055);
+      heldMesh(g,new THREE.SphereGeometry(.026,14,10),M.gold,
+        great?-.15:-.125,0,.055);
+      heldCylZ(g,M.leather,0,0,-.045,.022,.17);
+      for(var j=0;j<3;j++)heldMesh(g,
+        new THREE.TorusGeometry(.023,.004,8,16),M.woodDark,0,0,-.10+j*.05);
+      heldMesh(g,new THREE.SphereGeometry(.034,16,12),M.gold,0,0,-.155);
+      if(glow)heldMesh(g,new THREE.OctahedronGeometry(.02),glow,0,0,-.155);
+    }
+  }else if(spec.cls==='spear'){
+    heldCylZ(g,M.wood,0,0,.22,.021,1.95);
+    heldCylZ(g,M.steelDark,0,0,1.16,.027,.12);
+    var holder2=new THREE.Group();holder2.rotation.z=Math.PI/2;g.add(holder2);
+    heldMesh(holder2,heldBladeGeo(.36,.075,0),M.steel,0,0,1.20,Math.PI/2,0,0);
+    if(glow)heldBox(g,glow,0,0,1.36,.006,.012,.3);
+    heldMesh(g,new THREE.ConeGeometry(.045,.16,12),M.red,0,-.05,1.08,
+      Math.PI,0,0);
+    heldCylZ(g,M.leather,0,0,-.02,.025,.22);
+    heldCylZ(g,M.brass,0,0,-.72,.024,.06);
+  }else if(spec.cls==='magic'){
+    heldCylZ(g,M.woodDark,0,0,.18,.024,1.78);
+    for(var k=0;k<5;k++)heldMesh(g,
+      new THREE.TorusGeometry(.027,.005,8,16),M.brass,0,0,-.45+k*.34);
+    var cry=glow||M.glow.magic;
+    heldMesh(g,new THREE.OctahedronGeometry(.082),cry,0,0,1.24);
+    heldMesh(g,new THREE.OctahedronGeometry(.045),M.gold,0,.09,1.16);
+    for(var p=0;p<3;p++){var a=p/3*Math.PI*2;
+      heldMesh(g,new THREE.ConeGeometry(.018,.20,8),M.brass,
+        Math.cos(a)*.055,Math.sin(a)*.055,1.13,Math.PI/2+Math.sin(a)*.5,
+        0,-Math.cos(a)*.5);}
+    heldCylZ(g,M.leather,0,0,-.02,.028,.26);
+  }else if(spec.cls==='dart'){ /* crossbow, both hands */
+    heldBox(g,M.woodDark,0,0,.02,.055,.075,.62);
+    heldBox(g,M.wood,0,-.055,-.16,.05,.10,.22,.35,0,0);
+    heldBox(g,M.woodDark,0,-.085,.10,.045,.11,.05,.4,0,0);
+    [-1,1].forEach(function(side){
+      heldBox(g,M.wood,side*.20,.015,.30,.42,.028,.045,0,-side*.42,side*.06);
+      heldBox(g,M.steelDark,side*.375,.03,.385,.05,.034,.05,0,-side*.42,0);
+    });
+    /* string limb-tip to limb-tip through the latch */
+    [[-.375,.03,.385],[.375,.03,.385]].forEach(function(tip){
+      var from=new THREE.Vector3(0,.035,.10),to=new THREE.Vector3(
+        tip[0],tip[1],tip[2]);
+      var mid=from.clone().add(to).multiplyScalar(.5);
+      var dir=to.clone().sub(from),ln=dir.length();
+      var str=heldMesh(g,new THREE.CylinderGeometry(.0035,.0035,ln,6),
+        M.leather,mid.x,mid.y,mid.z);
+      str.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),
+        dir.normalize());
+    });
+    heldCylZ(g,M.wood,0,.045,.30,.008,.52);
+    var holder3=new THREE.Group();holder3.rotation.z=Math.PI/2;g.add(holder3);
+    heldMesh(holder3,heldBladeGeo(.09,.032,0),M.steel,.045,0,.55,Math.PI/2,0,0);
+    heldBox(g,glow||M.red,0,.045,.045,.002,.05,.09);
+    g.userData.muzzleZ=.60;
+  }else{ /* gun: rifle / SMG / pistol / blaster by name */
+    var v=spec.variant||'rifle';
+    var blaster=v==='blaster',pistol=v==='pistol',smg=v==='smg';
+    var body=blaster?M.polymer:M.gunmetal;
+    var furniture=(name.indexOf('ak')>=0||name.indexOf('foundry')>=0||
+      name.indexOf('militia')>=0)?M.wood:M.polymer;
+    if(pistol){
+      heldBox(g,body,0,.035,.07,.046,.062,.26);
+      heldBox(g,M.steelDark,0,.072,.07,.038,.016,.24);
+      heldBox(g,M.polymer,0,-.055,-.035,.042,.15,.062,.42,0,0);
+      heldBox(g,M.steelDark,0,.095,.185,.008,.028,.012);
+      heldCylZ(g,M.steelDark,0,.035,.215,.014,.04);
+      if(glow)heldBox(g,glow,0,.035,.10,.05,.012,.16);
+      g.userData.muzzleZ=.24;
+    }else{
+      var L=smg?.78:1.02;
+      heldBox(g,body,0,.01,.02,.062,.105,.40);            /* receiver */
+      heldBox(g,furniture,0,-.005,.34,.058,.082,smg?.24:.34); /* handguard */
+      heldCylZ(g,M.steelDark,0,.028,smg?.52:.62,.015,smg?.30:.44);
+      heldCylZ(g,M.gunmetal,0,.028,smg?.66:.83,smg?.030:.023,smg?.20:.09);
+      heldBox(g,furniture,0,-.035,-.33,.052,.115,.30,.10,0,0); /* stock */
+      heldBox(g,M.polymer,0,-.105,-.06,.044,.13,.058,.45,0,0); /* grip */
+      heldBox(g,M.steelDark,0,-.135,.10,.040,.19,.062,.22,0,0); /* mag */
+      heldBox(g,M.steelDark,0,-.225,.135,.038,.07,.058,.5,0,0);
+      heldBox(g,M.steelDark,0,.085,-.10,.05,.035,.16);   /* rail */
+      if(!smg&&!blaster){ /* scope */
+        heldCylZ(g,M.gunmetal,0,.125,.02,.026,.20);
+        heldCylZ(g,M.steelDark,0,.125,.13,.032,.035);
+        heldBox(g,M.gunmetal,0,.09,.02,.02,.05,.03);
+      }
+      heldBox(g,M.steelDark,0,.085,smg?.42:.52,.008,.045,.014);
+      if(blaster){
+        var coil=glow||M.glow.volt;
+        for(var c=0;c<3;c++)heldMesh(g,
+          new THREE.TorusGeometry(.048,.011,10,22),coil,0,.01,.30+c*.17);
+        heldBox(g,coil,0,-.075,.02,.03,.07,.14);
+        heldMesh(g,new THREE.OctahedronGeometry(.035),coil,0,.10,-.16);
+      }else if(glow)heldBox(g,glow,0,.045,.30,.066,.012,.30);
+      g.userData.muzzleZ=smg?.78:.90;
+    }
+    /* muzzle flash, shown only on the firing frames */
+    var flash=new THREE.Group();
+    flash.position.set(0,pistol?.035:.028,g.userData.muzzleZ+.05);
+    var cone=heldMesh(flash,new THREE.ConeGeometry(.075,.30,10),M.flash,
+      0,0,.10,Math.PI/2,0,0);
+    cone.castShadow=false;
+    var core=heldMesh(flash,new THREE.SphereGeometry(.045,10,8),M.flash);
+    core.castShadow=false;
+    flash.visible=false;g.add(flash);g.userData.flash=flash;
+  }
+  return g;
+}
+function heldBuildShield(spec){
+  var M=heldMats(),g=new THREE.Group();
+  g.userData.held=1;
+  var metal=spec.shieldMat==='metal';
+  var s=new THREE.Shape();
+  if(metal){ /* riot shield: rounded rectangle */
+    var w=.27,h=.42,r=.07;
+    s.moveTo(-w+r,-h);s.lineTo(w-r,-h);s.quadraticCurveTo(w,-h,w,-h+r);
+    s.lineTo(w,h-r);s.quadraticCurveTo(w,h,w-r,h);
+    s.lineTo(-w+r,h);s.quadraticCurveTo(-w,h,-w,h-r);
+    s.lineTo(-w,-h+r);s.quadraticCurveTo(-w,-h,-w+r,-h);
+  }else{ /* heater shield */
+    s.moveTo(-.29,.36);s.lineTo(.29,.36);
+    s.quadraticCurveTo(.30,.02,.17,-.22);
+    s.quadraticCurveTo(.07,-.36,0,-.42);
+    s.quadraticCurveTo(-.07,-.36,-.17,-.22);
+    s.quadraticCurveTo(-.30,.02,-.29,.36);
+  }
+  function plate(mat,scale,z){
+    var geo=new THREE.ExtrudeGeometry(s,{depth:.032,bevelEnabled:true,
+      bevelThickness:.010,bevelSize:.010,bevelSegments:2,curveSegments:14});
+    var m=heldMesh(g,geo,mat,0,0,z);
+    m.scale.set(scale,scale,1);return m;
+  }
+  plate(M.steelDark,1.045,-.012);                 /* rim */
+  plate(metal?M.steelDark:M.wood,1,0);            /* face */
+  if(metal){
+    heldBox(g,M.steel,0,.20,.052,.34,.09,.012);   /* viewport band */
+    heldBox(g,M.polymer,0,.20,.058,.30,.055,.006);
+    heldBox(g,M.red,0,-.08,.048,.46,.07,.010);    /* stripe */
+    heldBox(g,M.steel,0,-.30,.048,.46,.035,.010);
+  }else{
+    heldBox(g,M.red,0,.10,.048,.10,.52,.010);     /* painted cross */
+    heldBox(g,M.red,0,.20,.049,.40,.10,.010);
+    heldMesh(g,new THREE.SphereGeometry(.085,18,12),M.steel,0,.02,.045)
+      .scale.set(1,1,.55);                        /* boss */
+    [[-.24,.30],[.24,.30],[-.25,.02],[.25,.02],[-.13,-.24],[.13,-.24]]
+      .forEach(function(p){
+        heldMesh(g,new THREE.SphereGeometry(.018,10,8),M.brass,
+          p[0],p[1],.045);});
+  }
+  /* grip + forearm strap on the back, where the hand closes */
+  heldMesh(g,new THREE.CylinderGeometry(.018,.018,.20,12),M.leather,
+    0,0,-.075,0,0,Math.PI/2);
+  heldBox(g,M.leather,0,.16,-.045,.30,.045,.018);
+  heldBox(g,M.leather,0,-.16,-.045,.30,.045,.018);
+  return g;
+}
+function heldSpecKey(spec){
+  if(!spec)return'';
+  return[spec.cls,spec.variant||'',spec.name||'',spec.elem||'',
+    spec.shield?spec.shieldMat||'wood':''].join('|');
+}
+function heldVariant(cls,name,elem){
+  var n=(name||'').toLowerCase();
+  if(cls==='sword'){
+    if(n.indexOf('katana')>=0)return'katana';
+    if(n.indexOf('greatsword')>=0||n.indexOf('great sword')>=0)return'great';
+    return'sword';
+  }
+  if(cls==='gun'){
+    if(n.indexOf('pistol')>=0)return'pistol';
+    if(n.indexOf('smg')>=0)return'smg';
+    if(elem==='volt'||n.indexOf('blaster')>=0||n.indexOf('neon')>=0||
+       n.indexOf('arc ')>=0||n.indexOf('pulse')>=0||n.indexOf('coilgun')>=0)
+      return'blaster';
+    return'rifle';
+  }
+  return cls;
+}
+function heldSpecFromWeapon(w,shield){
+  if(!w&&!shield)return null;
+  var cls=(w&&w.cls)||'sword';
+  return{cls:cls,name:(w&&w.name)||'',elem:(w&&w.elem)||null,
+    variant:heldVariant(cls,w&&w.name,w&&w.elem),
+    shield:!!shield,shieldMat:(shield&&shield.mat)||'wood'};
+}
+function heroHeldSpec(){
+  if(typeof R==='undefined'||!R)return null;
+  var shield=(R.shield&&!R.shieldOff)?R.shield:null;
+  return heldSpecFromWeapon(R.weapon,shield);
+}
+function heroHeldState(){
+  if(typeof P==='undefined'||!P)return{};
+  return{blocking:!!P.blocking,recoil:P.recoil||0,
+    aim:(P.aimT>0||P.recoil>0)?1:0,flash:P.flashT>0};
+}
+function classHeldSpec(clsId){
+  var c=(typeof CLASSES!=='undefined'&&CLASSES[clsId])||null;
+  return c?heldSpecFromWeapon(c.weapon,c.shield||null):null;
+}
+function enemyHeldSpec(e){
+  if(!e)return null;
+  var map={pawn:['sword',null],captain:['sword','wood'],
+    elite:['sword',null],shieldpawn:['sword','metal'],
+    spitter:['magic',null],sentinel:['gun',null]};
+  var m=map[e.type];
+  if(e.bossKind){
+    var boss={hollowking:['sword','metal'],reedqueen:['magic',null],
+      briarsaint:['magic',null],boneduchess:['sword',null],
+      stormshep:['spear',null],nightgardener:['spear',null]};
+    m=boss[e.bossKind]||m;
+  }
+  if(!m)return null;
+  return{cls:m[0],name:'',elem:null,variant:heldVariant(m[0],'',null),
+    shield:!!m[1],shieldMat:m[1]||'wood'};
+}
+/* Attach (or detach) the held meshes for spec; cached per instance
+   so swapping weapons rebuilds once, and a shared instance baked
+   for an NPC never keeps the hero's sword. unit = group-local
+   metres (1 for creation/chimera, h/2.12 for fitted world actors). */
+function m3SyncHeld(inst,spec,state,unit){
+  if(!inst||!inst.group)return;
+  inst.heldSpec=spec||null;
+  inst.heldState=state||{};
+  if(unit)inst.heldUnit=unit;
+  var key=heldSpecKey(spec);
+  if(inst._heldKey!==key){
+    inst._heldKey=key;
+    if(inst.heldR){inst.group.remove(inst.heldR);inst.heldR=null}
+    if(inst.heldL){inst.group.remove(inst.heldL);inst.heldL=null}
+    if(spec){
+      inst.heldR=heldBuildWeapon(spec);
+      inst.group.add(inst.heldR);
+      if(spec.shield){
+        inst.heldL=heldBuildShield(spec);
+        inst.group.add(inst.heldL);
+      }
+    }
+  }
+  var u=inst.heldUnit||1;
+  if(inst.heldR)inst.heldR.scale.setScalar(u);
+  if(inst.heldL)inst.heldL.scale.setScalar(u);
+}
+function m3DetachHeld(inst){m3SyncHeld(inst,null,null)}
+/* Seat the held meshes in the palms after posing. Authored aim
+   directions (ready / chop / thrust / recoil / block) in actor
+   space: forward +Z, left +X, up +Y. */
+function m3PlaceHeld(inst){
+  if(!inst||(!inst.heldR&&!inst.heldL)||!inst.heldSpec)return;
+  var spec=inst.heldSpec,hs=inst.heldState||{};
+  var slot=inst.slot,t=inst.poseT||0,u=inst.heldUnit||1;
+  inst.group.updateMatrixWorld(true);
+  var bones=(inst.subs&&inst.subs[0]&&inst.subs[0].bones)||inst.bones||{};
+  function palm(side){
+    var hand=bones[side+'Hand'];
+    if(!hand)return null;
+    var p=new THREE.Vector3();hand.getWorldPosition(p);
+    p=inst.group.worldToLocal(p);
+    var mid=bones[side+'HandMiddle1'];
+    if(mid){var mp=new THREE.Vector3();mid.getWorldPosition(mp);
+      mp=inst.group.worldToLocal(mp);
+      var d=mp.sub(p);
+      if(d.lengthSq()>1e-8)p.add(d.normalize().multiplyScalar(.055*u));}
+    return p;
+  }
+  function orient(obj,pos,dir,roll){
+    var z=dir.clone().normalize();
+    var up=Math.abs(z.y)>.92?new THREE.Vector3(0,0,1)
+      :new THREE.Vector3(0,1,0);
+    var x=new THREE.Vector3().crossVectors(up,z).normalize();
+    var y=new THREE.Vector3().crossVectors(z,x).normalize();
+    var m=new THREE.Matrix4().makeBasis(x,y,z);
+    obj.quaternion.setFromRotationMatrix(m);
+    if(roll)obj.rotateZ(roll);
+    obj.position.copy(pos);
+    obj.visible=true;
+  }
+  var V=function(x,y,z){return new THREE.Vector3(x,y,z)};
+  var bob=slot==='walk'?Math.sin(t*7.4)*.02*u:Math.sin(t*1.65)*.008*u;
+  if(inst.heldR){
+    var rp=palm('Right');
+    if(rp){
+      var dir;
+      if(spec.cls==='sword'){
+        if(slot==='attack'){
+          var k=(t%0.66)/0.66;
+          var ck=k<.34?0:Math.min(1,(k-.34)/.42);
+          ck=ck*ck*(3-2*ck);
+          dir=V(-.48+.85*ck,.98-1.18*ck,-.34+1.30*ck);
+        }else if(hs.blocking)dir=V(-.34,.42,.40);
+        else dir=V(-.20,.74,.60+Math.sin(t*1.65)*.05);
+      }else if(spec.cls==='spear'){
+        if(slot==='attack'){
+          var k2=(t%0.66)/0.66,tk=k2<.3?k2/.3:Math.max(0,1-(k2-.3)/.7);
+          dir=V(0,.06,1);rp.z+=tk*.20*u;rp.y+=tk*.03*u;
+        }else dir=V(-.14,.56,.80);
+      }else if(spec.cls==='magic'){
+        dir=(hs.aim||hs.recoil)?V(-.06,.52,.84):V(-.10,.95,.22);
+        if(hs.recoil)rp.z-=hs.recoil*.05*u;
+      }else{ /* gun / dart: barrel where the hero faces */
+        rp.y+=(spec.variant==='pistol'?.045:.09)*u; /* palm on the grip */
+        rp.z+=.04*u;
+        var pitch=(hs.aim||hs.recoil)?0:-.17;
+        pitch+=(hs.recoil||0)*.24;
+        dir=V(spec.variant==='pistol'?0:.07,Math.sin(pitch),Math.cos(pitch));
+        rp.z-=(hs.recoil||0)*.13*u;rp.y+=(hs.recoil||0)*.025*u+bob;
+        /* two hands: blend the grip toward the support palm so the
+           forestock lands in the left hand, not beside it */
+        if(spec.variant!=='pistol'){
+          var lp2=palm('Left');
+          if(lp2){
+            var fore=rp.clone().add(dir.clone().multiplyScalar(.28*u));
+            fore.y-=.045*u;
+            rp.add(lp2.sub(fore).multiplyScalar(.58));
+          }
+        }
+      }
+      orient(inst.heldR,rp,dir,spec.cls==='sword'?.12:0);
+      var flash=inst.heldR.userData.flash;
+      if(flash){
+        flash.visible=!!hs.flash;
+        if(hs.flash)flash.scale.setScalar(.85+((t*47)%1)*.5);
+      }
+    }
+  }
+  if(inst.heldL){
+    var lp=palm('Left');
+    if(lp){
+      lp.y+=bob*.7;
+      if(hs.blocking){
+        /* shield square in front of the chest, grip behind it */
+        lp.x*=.25;lp.z+=.16*u;lp.y+=.05*u;
+        orient(inst.heldL,lp,V(0,.03,1),0);
+      }else{
+        lp.z+=.05*u;
+        orient(inst.heldL,lp,V(.30,.05,.95),-.10);
+      }
+    }
+  }
 }
 function m3Render(w,h,camY,lookY,dist){
   var r=_m3.renderer;if(!r)return null;
@@ -48278,6 +48828,11 @@ function spinAvatar(cv,st,skin,hair,style){
     if(!inst){fallback();return}
     _m3.pedestal.visible=true;_m3.shadowCatcher.visible=true;
     m3Play(inst,'idle');
+    /* hero holds the class weapon (+ shield where the class carries
+       one) on the pedestal too — never empty-handed */
+    m3SyncHeld(inst,(typeof R!=='undefined'&&R&&R.weapon&&
+        (!st.cls||st.cls===R.cls))
+      ?heroHeldSpec():classHeldSpec(st.cls),{},1);
     function frame(now){
       if(gen!==_m3.heroGen||!cv.isConnected)return;
       if(now-lastT<42){_spinRaf=requestAnimationFrame(frame);return}
@@ -48285,6 +48840,7 @@ function spinAvatar(cv,st,skin,hair,style){
       if(!dragging&&idleT>1.6)rotY+=dt*.45; /* slow turntable */
       inst.group.rotation.y=rotY;
       m3Animate(inst,dt);
+      m3PlaceHeld(inst);
       var _pw=Math.min(880,Math.max(460,Math.round(cv.width*1.3)));
       var el=m3Render(_pw,Math.round(_pw*1016/880),1.55,1.02,4.6);
       if(el){g2.clearRect(0,0,cv.width,cv.height);
@@ -48309,10 +48865,12 @@ function drawBossModel(e){
   var moving=Math.hypot(e.vx||0,e.vy||0)>14||e.state==='pursue';
   var slot=(e.tele>0||e.atkAnimT>0)?'attack':(moving?'walk':'idle');
   m3Play(inst,slot);
+  m3SyncHeld(inst,enemyHeldSpec(e),{aim:slot==='attack'?1:0},def.h/2.12);
   var now=performance.now();
   var dt=Math.min(.06,Math.max(.001,(now-(_m3.lastBossRender||now))/1000));
   _m3.lastBossRender=now;
   m3Animate(inst,dt*(slot==='walk'?1.15:1));
+  m3PlaceHeld(inst);
   /* face the heading: screen south = toward the camera */
   inst.group.rotation.y=Math.atan2(Math.cos(e.face||0),Math.sin(e.face||0));
   var flash=e.flash>0;
@@ -48370,11 +48928,12 @@ function m3PreloadWorld(){
     m3Fetch(k,function(){setTimeout(next,60)});
   })();
 }
-function m3Sprite(model,tint,h,slot,frame,dir,big,priority){
+function m3Sprite(model,tint,h,slot,frame,dir,big,priority,held,heldState){
   var isChimera=!!(model&&model.chimera);
   var modelKey=isChimera?chimeraKey(model.chimera,model.sex):model;
   if(!isChimera&&!M3_MODELS[model])return null;
-  var key=modelKey+'|'+(tint||'')+'|'+h+'|'+slot+'|'+frame+'|'+dir+'|'+(big?1:0);
+  var key=modelKey+'|'+(tint||'')+'|'+h+'|'+slot+'|'+frame+'|'+dir+'|'+
+    (big?1:0)+'|'+heldSpecKey(held);
   var hit=_m3spr.map[key];
   if(hit){hit._t=++_m3spr.clock;return hit.cv}
   /* a baked cousin (other frame/facing of the same character) beats
@@ -48393,7 +48952,9 @@ function m3Sprite(model,tint,h,slot,frame,dir,big,priority){
       var frameCost=Math.min(Math.abs(cFrame-frame),
         Math.abs(Math.abs(cFrame-frame)-12));
       var dirCost=Math.min(Math.abs(cDir-dir),16-Math.abs(cDir-dir));
-      var score=slotCost+frameCost*1.4+dirCost*2.2;
+      var heldCost=ck.slice(-heldSpecKey(held).length-1)===
+        '|'+heldSpecKey(held)?0:25; /* prefer a cousin holding the same gear */
+      var score=slotCost+frameCost*1.4+dirCost*2.2+heldCost;
       if(score<bestScore){bestScore=score;cousinCv=_m3spr.map[ck].cv}
     }
   }
@@ -48420,6 +48981,7 @@ function m3Sprite(model,tint,h,slot,frame,dir,big,priority){
   if(!inst)return cousinCv;
   _m3.pedestal.visible=false;_m3.shadowCatcher.visible=true;
   inst.mats.forEach(function(m){if(m.emissive)m.emissive.setHex(0x000000)});
+  m3SyncHeld(inst,held||null,heldState||null,isChimera?1:h/2.12);
   if(inst.proc){
     inst.slot=slot;
     inst.poseT=slot==='walk'?frame/12*(Math.PI*2/7.4):
@@ -48437,6 +48999,7 @@ function m3Sprite(model,tint,h,slot,frame,dir,big,priority){
     inst.slot=slot;
     inst.mixer.update(0);
   }
+  m3PlaceHeld(inst);
   inst.group.rotation.y=dir*Math.PI/8;
   var W=big?448:256,H=big?512:300; /* hero crispest, NPCs close behind */
   var el=m3Render(W,H,h*.82,h*.46,h*1.78); /* tighter eye framing */
@@ -48468,7 +49031,8 @@ function m3DrawSprite(model,tint,h,face,slot,walkPh,x,y,s,opts){
   }else if(slot==='attack')frame=Math.floor(time*12.1+(opts.ph||0))%8;
   else if(slot==='dance')frame=Math.floor(time*13.4+(opts.ph||0)*2)%12;
   else frame=Math.floor(time*1.58+(opts.ph||0)*1.7)%6;
-  var cv=m3Sprite(model,tint,h,slot,frame,dir,opts.big,opts.priority);
+  var cv=m3Sprite(model,tint,h,slot,frame,dir,opts.big,opts.priority,
+    opts.held||null,opts.heldState||null);
   if(!cv)return false;
   var dispH=(opts.dispH||86)*s,dispW=dispH*(cv.width/cv.height);
   ctx.save();
@@ -48586,7 +49150,8 @@ function drawEnemyModel(e,x,y,s){
   var moving=Math.hypot(e.vx||0,e.vy||0)>14||e.state==='pursue';
   var slot=(e.tele>0||e.atkAnimT>0)?'attack':(moving?'walk':'idle');
   return m3DrawSprite(def.m,def.tint,def.h,e.face||0,slot,e.walkPh||0,
-    x,y,s,{dispH:def.dispH,lift:def.lift,flash:e.flash>0,ph:e.slot||0});
+    x,y,s,{dispH:def.dispH,lift:def.lift,flash:e.flash>0,ph:e.slot||0,
+      held:enemyHeldSpec(e),heldState:{aim:slot==='attack'?1:0}});
 }
 function drawPlayerModel(x,y,s){
   m3PreloadWorld();
@@ -48601,13 +49166,15 @@ function drawPlayerModel(x,y,s){
   if(R.look&&R.look.parts){
     return m3DrawSprite({chimera:chimeraParts(R.look),sex:sex},null,2.12,
       R.face,slot,P.walkPh,x,y,s,
-      {big:1,dispH:124,flash:P.flash>0,frame:frame,priority:1});
+      {big:1,dispH:124,flash:P.flash>0,frame:frame,priority:1,
+        held:heroHeldSpec(),heldState:heroHeldState()});
   }
   var st={form:(R.look&&R.look.form)||'human',sex:sex,gear:R.gear||{},cls:R.cls};
   var model=m3HeroModel(st),tint=m3HeroTint(st);
   if(!tint&&R.look&&R.look.outfit)tint=m3TintFrom(R.look.outfit);
   return m3DrawSprite(model,tint,2.12,R.face,slot,P.walkPh,x,y,s,
-    {big:1,dispH:124,flash:P.flash>0,frame:frame,priority:1});
+    {big:1,dispH:124,flash:P.flash>0,frame:frame,priority:1,
+      held:heroHeldSpec(),heldState:heroHeldState()});
 }
 
 /* ===== TRUE 3D WORLD (owner: "world must become true 3D world
@@ -49677,9 +50244,12 @@ function w3HeroBoost(a){
       if(m[k]){m[k].anisotropy=maxAniso;m[k].needsUpdate=true}});
   });
 }
-function w3PoseActor(a,slot,phase,dt,flash){
+function w3PoseActor(a,slot,phase,dt,flash,held,heldState){
   if(!a||a.placeholder)return;
   a.slot=slot;
+  /* held weapon/shield in the palms (owner): sync before posing so
+     the arms take the grip stance, seat the meshes after */
+  m3SyncHeld(a,held||null,heldState||null,a.chimera?1:(a.h||124)/2.12);
   if(a.proc){
     a.poseT=phase;
     m3Pose(a,0);
@@ -49687,6 +50257,7 @@ function w3PoseActor(a,slot,phase,dt,flash){
     m3Play(a,slot==='sit'||slot==='dance'?'idle':slot);
     a.mixer.update(dt);
   }
+  m3PlaceHeld(a);
   if(a.mats)a.mats.forEach(function(m){
     if(m.emissive)m.emissive.setHex(flash?0x777777:0x000000)});
 }
@@ -49719,11 +50290,13 @@ function w3NpcStyle(n){
 function w3SyncActors(dt){
   var maxDist=fpOn()?2700:2300;
   var list=[];
-  function add(key,x,y,face,model,tint,height,slot,phase,flash,lift,name){
+  function add(key,x,y,face,model,tint,height,slot,phase,flash,lift,name,
+      held,heldState){
     var d=Math.hypot(x-R.px,y-R.py);
     if(d>maxDist)return;
     list.push({key:key,x:x,y:y,face:face,model:model,tint:tint,height:height,
-      slot:slot,phase:phase,flash:flash,lift:lift||0,name:name,d:d});
+      slot:slot,phase:phase,flash:flash,lift:lift||0,name:name,d:d,
+      held:held||null,heldState:heldState||null});
   }
   /* hero (third person; hidden at the eye in first person) */
   if(!fpOn()){
@@ -49735,7 +50308,8 @@ function w3SyncActors(dt){
         hSlot2==='attack'?(1-P.slashAnim/.2)*.66:time;
       var ha=w3ChimeraActor(parts,sex);w3HeroBoost(ha);
       w3PlaceActor(ha,R.px,R.py,R.face,P.crouching?-34:0);
-      w3PoseActor(ha,hSlot2,hPhase2,dt,P.flash>0);
+      w3PoseActor(ha,hSlot2,hPhase2,dt,P.flash>0,
+        heroHeldSpec(),heroHeldState());
       /* clipping bands are world-space: follow the hero's ground */
       var gy2=w3GroundH(R.px,R.py)+(P.crouching?-34:0);
       if(ha.mats)ha.mats.forEach(function(m){
@@ -49757,7 +50331,7 @@ function w3SyncActors(dt){
       hSlot==='attack'?(1-P.slashAnim/.2)*.66:time;
     if(!(R.look&&R.look.parts))
       add('hero',R.px,R.py,R.face,model,tint,124,hSlot,hPhase,P.flash>0,
-        P.crouching?-34:0,heroName());
+        P.crouching?-34:0,heroName(),heroHeldSpec(),heroHeldState());
   }
   add('bram',NPC.x,NPC.y,NPC.face,'welder',m3TintFrom('#8a6a44'),116,
     NPC.moving?'walk':'idle',NPC.moving?NPC.walkPh/7.4:time,false,0,'Miller Bram');
@@ -49772,8 +50346,12 @@ function w3SyncActors(dt){
       n._pose==='dance'?'dance':'idle';
     var phase=slot==='walk'?(n.walkPh||0)/7.4:time+(n.ph||0);
     var lift=n.onTower?178:n._pose==='sleep'?-58:0;
+    var npcHeld=n.id==='guardCap'||n.id==='arenaMaster'
+      ?heldSpecFromWeapon({cls:'sword',name:'Guard Blade'},{mat:'wood'})
+      :n.id==='guns0'||n.id==='guns1'
+      ?heldSpecFromWeapon({cls:'gun',name:'Service Pistol'},null):null;
     add('npc:'+n.id,n.x,n.y,n.face,model,tint,103.2*body,slot,phase,false,
-      lift,n.name);
+      lift,n.name,npcHeld);
   });
   var pip=NPCS.filter(function(n){return n.id==='pip'})[0];
   if(pip)add('npc:pip',pip.x,pip.y,pip.face,'sheriff',m3TintFrom('#6a5a34'),
@@ -49803,14 +50381,16 @@ function w3SyncActors(dt){
     var phase=slot==='walk'?(e.walkPh||0)/7.4:
       slot==='attack'?time%0.66:time+(e.slot||0);
     add('enemy:'+(e.id||i),e.x,e.y,e.face,model,tint,height,slot,phase,
-      e.flash>0,def&&def.lift?def.lift:0,e.bossKind?e.name:null);
+      e.flash>0,def&&def.lift?def.lift:0,e.bossKind?e.name:null,
+      enemyHeldSpec(e),{aim:slot==='attack'?1:0});
   });
   if(typeof MMO!=='undefined'&&MMO.players){
     for(var id in MMO.players){var p=MMO.players[id];
       var look=MMO_LOOK[p.cls]||MMO_LOOK.warrior;
       var st={name:p.name,sex:p.sex||look.sex,outfit:look.outfit,cloth:look.cloth};
       add('remote:'+id,p.x,p.y,p.dir,m3PersonModel(st),m3TintFrom(look.cloth),
-        108,p.moving?'walk':'idle',p.moving?p.walkPh/7.4:time,false,0,p.name);
+        108,p.moving?'walk':'idle',p.moving?p.walkPh/7.4:time,false,0,p.name,
+        classHeldSpec(p.cls));
     }
   }
   list.sort(function(a,b){return a.d-b.d});
@@ -49819,7 +50399,7 @@ function w3SyncActors(dt){
     var a=w3Actor(it.key,it.model,it.tint,it.height);
     if(it.key==='hero')w3HeroBoost(a);
     w3PlaceActor(a,it.x,it.y,it.face,it.lift);
-    w3PoseActor(a,it.slot,it.phase,dt,it.flash);
+    w3PoseActor(a,it.slot,it.phase,dt,it.flash,it.held,it.heldState);
     if(it.name&&it.d<760)
       w3Label(it.key,it.name,it.x,
         w3GroundH(it.x,it.y)+it.lift+it.height+24,it.y,
@@ -50199,6 +50779,12 @@ function w3ChimeraActor(parts,sex){
   if(a){_w3.scene.remove(a.group);delete _w3.actors[key]}
   var clone=THREE.SkeletonUtils?THREE.SkeletonUtils.clone(inst.group)
     :inst.group.clone(true);
+  /* the creation instance may be holding its class weapon: strip
+     the clone's copies — the world hero syncs its equipped gear
+     fresh every frame in w3PoseActor */
+  var heldClones=[];
+  clone.traverse(function(o){if(o.userData&&o.userData.held)heldClones.push(o)});
+  heldClones.forEach(function(o){if(o.parent)o.parent.remove(o)});
   var bones={},mats=[];
   clone.traverse(function(o){
     if(o.isBone){
@@ -50308,6 +50894,7 @@ function m3StatueSprite(variant){
     if(m.metalness!==undefined)m.metalness=0;
     if(m.emissive)m.emissive.setHex(0x000000);
   });
+  m3DetachHeld(inst); /* statues hold nothing but the vigil */
   m3Play(inst,'idle');m3Animate(inst,.016);
   /* sword-down vigil: both arms forward and down, head bowed */
   m3SetBone(inst,'LeftArm',-.62,0,-.52);
@@ -56629,15 +57216,21 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
   background:conic-gradient(from -32deg,transparent 0deg,rgba(255,52,36,.55) 32deg,transparent 64deg);
   -webkit-mask-image:radial-gradient(circle,transparent 58%,#000 72%,transparent 86%);
   mask-image:radial-gradient(circle,transparent 58%,#000 72%,transparent 86%)}
-#fpWeapon{position:absolute;right:96px;
-  bottom:calc(17vh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-  width:min(300px,48vw);transform-origin:85% 92%;will-change:transform;
+#fpWeapon{position:absolute;right:58px;
+  bottom:calc(13vh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:min(345px,57vw);transform-origin:85% 92%;will-change:transform;
   filter:drop-shadow(0 10px 18px rgba(0,0,0,.65))}
-#fpShield{position:absolute;left:72px;
-  bottom:calc(15vh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-  width:min(160px,26vw);display:none;transform-origin:50% 90%;will-change:transform;
+#fpShield{position:absolute;left:34px;
+  bottom:calc(11vh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:min(185px,33vw);display:none;transform-origin:50% 90%;will-change:transform;
   filter:drop-shadow(0 10px 18px rgba(0,0,0,.65))}
 #fpShield.on{display:block}
+#fpFlash{position:absolute;right:calc(58px + min(300px,50vw));
+  bottom:calc(13vh + min(150px,25vw) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:120px;height:120px;margin:0 -60px -60px 0;display:none;
+  background:radial-gradient(circle,#fff8dc 0%,#ffd76a 32%,rgba(255,140,40,.75) 55%,rgba(255,90,20,0) 72%);
+  clip-path:polygon(50% 0%,60% 34%,96% 18%,66% 46%,100% 58%,64% 62%,82% 96%,54% 68%,42% 100%,38% 64%,4% 82%,34% 52%,0% 40%,36% 38%,18% 6%,44% 32%)}
+#fpFlash.on{display:block}
 #fpView.dead #fpWeapon,#fpView.dead #fpShield,#fpView.dead #fpCross,
 #fpView.dead #fpCompass{display:none}
 @media (max-height:500px){#fpWeapon{width:min(280px,42vw)}#fpShield{width:min(140px,24vw)}
@@ -56699,6 +57292,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
   <div id="fpHit"></div>
   <svg id="fpShield" viewBox="0 0 200 240"><path d="M100 6 L182 34 V118 Q182 196 100 234 Q18 196 18 118 V34 Z" fill="#5a4632" stroke="#c9a227" stroke-width="7"/><path d="M100 24 L164 46 V116 Q164 180 100 212 Q36 180 36 116 V46 Z" fill="#6e5638"/><circle cx="100" cy="112" r="26" fill="#8a8f96" stroke="#e8c15a" stroke-width="5"/><path d="M100 30 V196 M40 70 H160" stroke="rgba(0,0,0,.35)" stroke-width="6"/></svg>
   <svg id="fpWeapon" viewBox="0 0 320 220"></svg>
+  <div id="fpFlash"></div>
 </div>
 <script>
 (function(){
@@ -56740,6 +57334,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
   var view=document.getElementById('fpView'),
       wep=document.getElementById('fpWeapon'),
       sh=document.getElementById('fpShield'),
+      flashEl=document.getElementById('fpFlash'),
       sky=document.getElementById('fpSky'),
       cross=document.getElementById('fpCross'),
       hitEl=document.getElementById('fpHit'),
@@ -56802,6 +57397,20 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
     magic:'<path d="M84 208 L238 52" stroke="#5a3a20" stroke-width="17" stroke-linecap="round"/><circle cx="252" cy="42" r="27" fill="#7b3fc9" stroke="#d8b8ff" stroke-width="6"/><circle cx="244" cy="34" r="9" fill="#efe2ff"/><path d="M252 4 L260 24 L252 16 L244 24 Z" fill="#ffd76a"/>',
     dart:'<path d="M70 200 Q170 60 286 26" fill="none" stroke="#5a3a20" stroke-width="13" stroke-linecap="round"/><path d="M70 200 L286 26" stroke="#e8dfc4" stroke-width="3.5"/><path d="M96 176 L268 44" stroke="#c9ccca" stroke-width="6"/><path d="M268 44 L292 34 L282 58 Z" fill="#e8c15a"/>',
     wang:'<path d="M70 214 Q120 150 196 108 Q258 74 282 92 Q300 106 282 132 Q240 178 150 208 Q96 226 70 214 Z" fill="#e8a0a8" stroke="#b96a72" stroke-width="5"/><ellipse cx="272" cy="112" rx="30" ry="24" transform="rotate(-32 272 112)" fill="#f0b4ba" stroke="#b96a72" stroke-width="5"/>'};
+  /* hands closing on the grip (owner: invisible holdables are bad) —
+     a forearm in from the bottom edge, fingers wrapped round it */
+  function hand(x,y,rot){
+    return '<g transform="translate('+x+' '+y+') rotate('+rot+')">'+
+      '<path d="M-16 66 L-10 8 Q-9 -6 4 -7 L16 -6 Q28 -4 27 10 L24 66 Z" '+
+      'fill="#8a5a38" stroke="#5e3a20" stroke-width="4"/>'+
+      '<path d="M-13 2 Q8 -8 26 0 M-12 14 Q8 5 25 12 M-11 26 Q7 18 24 24" '+
+      'fill="none" stroke="#5e3a20" stroke-width="4" stroke-linecap="round"/>'+
+      '<ellipse cx="24" cy="34" rx="9" ry="15" transform="rotate(-24 24 34)" '+
+      'fill="#9a683f" stroke="#5e3a20" stroke-width="3.5"/></g>';
+  }
+  var HANDS={gun:hand(112,158,18)+hand(196,112,-24),
+    sword:hand(104,196,38),spear:hand(96,182,42)+hand(150,132,42),
+    magic:hand(96,196,42),dart:hand(104,182,30)+hand(170,112,-18),wang:''};
   function bridge(){return window.__fpBridge||null}
   function weaponCls(){
     try{var b=bridge();return (b&&b.weaponCls())||'sword'}
@@ -56809,7 +57418,8 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
   }
   function paintWeapon(){
     var cls=weaponCls();
-    if(cls!==lastCls){lastCls=cls;wep.innerHTML=ART[cls]||ART.sword}
+    if(cls!==lastCls){lastCls=cls;
+      wep.innerHTML=(ART[cls]||ART.sword)+(HANDS[cls]||'')}
     var elem=null;
     try{var _b=bridge(),_r=_b&&_b.state();
       elem=(_r&&_r.weapon&&_r.weapon.elem)||null}catch(e){}
@@ -56887,6 +57497,9 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
     sh.style.transform=p.blocking?
       'translate(9vw,-7vh) scale(1.34) rotate(4deg)':
       'translate(0,'+(bobY*.7+(p.crouching?18:0)).toFixed(1)+'px)';
+    /* muzzle flash on the firing frames — the gun is visibly firing */
+    if(flashEl)flashEl.classList.toggle('on',
+      !dead&&p.flashT>0&&(lastCls==='gun'||lastCls==='dart'||lastCls==='magic'));
     /* ---- crosshair: hot on a foe in the aim cone, green on Talk ---- */
     if(now-hotT>110){hotT=now;
       var hot=false;
