@@ -24990,7 +24990,7 @@ function regionAt(x,y){
   _frontierCache[bk]=reg;return reg;
 }
 var HUNTS={
-  mire:{name:'The Mire Mother',kind:'mire',x:1400,y:3300,reward:{xp:220,gold:80},gear:'warden_legs',desc:'A broodmother the size of a cart, breeding vermin in the Fens.'},
+  mire:{name:'The Mire Mother',kind:'mire',x:2350,y:3700,reward:{xp:220,gold:80},gear:'warden_legs',desc:'A broodmother the size of a cart, breeding vermin in the Fens.'},
   cinder:{rec:7,name:'The Cinder Colossus',kind:'cinder',x:4300,y:950,reward:{xp:260,gold:100},gear:'gild_chest',desc:'A walking furnace in the Ashen Expanse. Its cracks burn brighter as it weakens.'},
   drowned:{rec:9,name:'The Drowned King',kind:'drowned',x:7300,y:1000,reward:{xp:300,gold:120},gear:'warden_helm',desc:'He drowned with his court and never noticed. The Coast still obeys him.'},
   alpha:{rec:6,name:'The Pack Alpha',kind:'alpha',x:4200,y:3300,reward:{xp:240,gold:85},gear:'ember_legs',desc:'Twice the size of any wolf in the Steppes, and three times as patient.'},
@@ -24999,10 +24999,10 @@ var HUNTS={
  /* PEAK BOSSES (owner): six more, scattered far from spawn and from each
     other, sleeping in their lairs until you step in — build your base,
     gear and stats first. Each drops a named epic weapon. */
- reedqueen:{name:'The Reed Queen',kind:'reedqueen',x:900,y:3950,rec:6,reward:{xp:380,gold:150},gear:'warden_boots',desc:'She braids the fen reeds into a crown and drowns whatever kneels wrong. Dodge her slam, strike while she recovers.'},
+ reedqueen:{name:'The Reed Queen',kind:'reedqueen',x:2550,y:2400,rec:6,reward:{xp:380,gold:150},gear:'warden_boots',desc:'She braids the fen reeds into a crown and drowns whatever kneels wrong. Dodge her slam, strike while she recovers.'},
  stormshep:{name:'The Storm Shepherd',kind:'stormshep',x:5000,y:2500,rec:8,reward:{xp:460,gold:180},gear:'gild_boots',desc:'He herds thunder across the Howling Steppes and counts heroes among his flock. Plan the attack — never trade blows.'},
  briarsaint:{name:'The Briar Saint',kind:'briarsaint',x:6200,y:2500,rec:9,reward:{xp:520,gold:210},gear:'warden_chest',desc:'A saint of the Thornwild, thorn-crowned and patient. Her webs are a sermon; her slam is the amen.'},
- glasswyrm:{name:'The Glasswyrm',kind:'glasswyrm',x:900,y:5000,rec:10,reward:{xp:580,gold:240},gear:'gild_legs',desc:'It swims the glassed earth of the Ember Wastes, beautiful and furnace-hearted. Carry potions. Dodge everything.'},
+ glasswyrm:{name:'The Glasswyrm',kind:'glasswyrm',x:2600,y:6150,rec:10,reward:{xp:580,gold:240},gear:'gild_legs',desc:'It swims the glassed earth of the Ember Wastes, beautiful and furnace-hearted. Carry potions. Dodge everything.'},
  boneduchess:{name:'The Bone Duchess',kind:'boneduchess',x:5000,y:5600,rec:11,reward:{xp:640,gold:270},gear:'gild_chest',desc:'She holds court in the Boneyards and dances with the fallen. Interrupt her courtship or join it.'},
  nightgardener:{name:'The Night Gardener',kind:'nightgardener',x:6500,y:5000,rec:12,reward:{xp:720,gold:320},gear:'gild_helm',desc:'He tends the Hollow Deep like a garden and prunes heroes. The Hollow King\'s own gardener — peak of peaks.'}
 };
@@ -26894,6 +26894,27 @@ function musicStep(st,delay){
    north up one clear road, the journey track south behind you.
    Nothing to walk around, nothing to get stuck inside. */
 var SPAWN={x:760,y:3480};
+/* BOSS/CAMP SPAWN EXCLUSION (owner P0: the Mire Mother crab was sitting
+   at spawn): no frontier boss lair and no chief camp may home within
+   1600 of SPAWN — a new hero gets road, quests and gear time before
+   anything that size. Fixed placements bypass spawnGuard, so they get
+   this guard instead: a home placed too close is pushed straight out
+   along its ray from spawn to the exclusion ring, and the placement
+   data itself is corrected in place, so the map, quest targets, lair
+   props and the actual boss/chief always agree on the same home. */
+var BOSS_CAMP_SPAWN_EXCLUSION=1600;
+function spawnExclusionPos(x,y){
+  var dx=x-SPAWN.x,dy=y-SPAWN.y,d=Math.hypot(dx,dy);
+  if(d>=BOSS_CAMP_SPAWN_EXCLUSION)return{x:x,y:y};
+  var a=d>1?Math.atan2(dy,dx):Math.PI/2; /* dead-on spawn: push south, down the journey track */
+  return{x:Math.round(SPAWN.x+Math.cos(a)*BOSS_CAMP_SPAWN_EXCLUSION),
+         y:Math.round(SPAWN.y+Math.sin(a)*BOSS_CAMP_SPAWN_EXCLUSION)};
+}
+function guardBossHomes(){
+  Object.keys(HUNTS).forEach(function(k){
+    var h=HUNTS[k],p=spawnExclusionPos(h.x,h.y);h.x=p.x;h.y=p.y;});
+}
+guardBossHomes();
 var NPC={x:760,y:3380,face:Math.PI/2,name:'Miller Bram',role:'quest giver · Emberfall town'}; /* waiting on the avenue, facing the spawn point */
 var NPCS=[
  {id:'bram',x:760,y:3380,homeX:760,homeY:3380,name:'Miller Bram',role:'Miller · quest giver',shop:null},
@@ -27528,8 +27549,9 @@ function spawnExpansionEnemies(){
   /* Drowned Coast */
   pack('bat',6600,700,5,300);pack('shieldpawn',7100,1350,2,260);pack('spitter',7700,900,4,260);
   pack('bat',8100,1600,4,260);pack('pawn',6200,1800,4,240);
-  /* Mire Fens */
-  pack('rat',1200,3680,7,320);pack('rat',1900,3500,6,300);pack('spider',900,3950,4,240);
+  /* Mire Fens — the brood packs den with their mothers, far east:
+     rats around the Mire Mother's lair, spiders at the Reed Queen's */
+  pack('rat',2250,3950,7,260);pack('rat',2550,3500,6,240);pack('spider',2350,2250,4,200);
   pack('boar',2300,2900,4,260);pack('rat',-1050,2500,5,220);
   /* Howling Steppes */
   pack('wolf',3700,2800,5,320);pack('wolf',4800,3600,5,320);pack('boar',4200,2500,5,280);
@@ -27537,8 +27559,8 @@ function spawnExpansionEnemies(){
   /* Thornwild */
   pack('spider',6500,2800,6,340);pack('spider',7900,3700,5,300);pack('bat',7000,2400,4,260);
   pack('shieldpawn',6100,3500,2,260);pack('spitter',8300,2600,3,220);
-  /* Ember Wastes */
-  pack('beetle',1100,5000,7,360);pack('beetle',2100,5900,6,320);pack('spitter',1500,4700,3,220);
+  /* Ember Wastes — scarabs and spitters den deep, around the Glasswyrm */
+  pack('beetle',2750,5800,7,300);pack('beetle',2100,5900,6,320);pack('spitter',2150,5450,3,220);
   pack('boar',700,6200,4,240);
   /* Boneyards */
   pack('shieldpawn',3700,5100,2,300);pack('pawn',4600,5700,6,320);pack('bat',3300,6100,5,280);
@@ -27551,7 +27573,11 @@ function spawnExpansionEnemies(){
     pack('pawn',sh.x,sh.y,2,120);pack('wolf',sh.x+90,sh.y+60,2,90);
   });
   if(typeof spawnRoadChallenges==='function')spawnRoadChallenges(pack);
-  /* the frontier bosses, sleeping in their lairs */
+  /* the frontier bosses, sleeping in their lairs — homes re-guarded
+     here so a boss can never spawn inside the spawn exclusion, even
+     if HUNTS is edited back toward town (map/quests read the same
+     corrected HUNTS coordinates) */
+  guardBossHomes();
   Object.keys(HUNTS).forEach(function(k){
     if(R&&R.bossDead&&R.bossDead[k])return;
     var h=HUNTS[k],bs=BOSS_STATS[k];
@@ -30331,9 +30357,10 @@ function spawnWardens(){
   /* AGE I dinosaurs roam the primal wilds where the wardens once stood.
      They guard nothing and block nothing — they are simply old, hungry
      and magnificent. Raptor packs near the old crossings, a triceratops
-     on the cinder road, and the Old Rex sleeping south of the fens. */
+     on the cinder road, and the Old Rex sleeping south-east of the
+     fens, clear of the Mire Mother's lair. */
   var packs=[[2480,880,'raptor',3],[1560,2620,'raptor',3],[3350,1520,'trike',1],
-    [2620,3380,'rex',1],[1250,4680,'raptor',2],[5450,1180,'trike',1],
+    [2950,4250,'rex',1],[1250,4680,'raptor',2],[5450,1180,'trike',1],
     [4200,2620,'raptor',3],[900,360,'raptor',2]];
   packs.forEach(function(pk){
     for(var i=0;i<pk[3];i++){
@@ -30444,8 +30471,8 @@ var CAMPS=[
  {id:'bridgeraiders',x:2350,y:1750,name:'Bridge Raiders\u2019 Camp',chief:'Chief Sella Vane',tier:0,mix:['pawn','pawn','wolf','pawn']},
  {id:'ashhounds',x:3650,y:350,name:'Ash Hounds Camp',chief:'Chief Emberjaw',tier:1,mix:['wolf','beetle','wolf','pawn']},
  {id:'cinderwarband',x:5200,y:1750,name:'Cinder Warband Camp',chief:'Warlord Cindermark',tier:1,mix:['pawn','pawn','beetle','pawn']},
- {id:'mirepoachers',x:2350,y:2550,name:'Mire Poachers\u2019 Camp',chief:'Chief Fenwick',tier:1,mix:['rat','pawn','spider','rat']},
- {id:'reedbandits',x:500,y:3650,name:'Reed Bandits\u2019 Camp',chief:'Chief Lowwater',tier:1,mix:['pawn','rat','boar','pawn']},
+ {id:'mirepoachers',x:-900,y:4150,name:'Mire Poachers\u2019 Camp',chief:'Chief Fenwick',tier:1,mix:['rat','pawn','spider','rat']},
+ {id:'reedbandits',x:-850,y:3000,name:'Reed Bandits\u2019 Camp',chief:'Chief Lowwater',tier:1,mix:['pawn','rat','boar','pawn']},
  {id:'blackcoast',x:6000,y:450,name:'Black Coast Reavers',chief:'Captain Brine',tier:2,mix:['pawn','bat','shieldpawn','pawn']},
  {id:'drownedcourt',x:6550,y:1050,name:'Drowned Court Camp',chief:'Lord Silt',tier:2,mix:['shieldpawn','spitter','pawn','bat']},
  {id:'steppemarauders',x:3000,y:2550,name:'Steppe Marauders',chief:'Chief Howl',tier:2,mix:['wolf','boar','wolf','pawn']},
@@ -30486,6 +30513,11 @@ function scaleFoe(e,tier,hpMul){
 }
 function buildCamp(c,chunkKey){
   ensureDC();
+  /* chief camps obey the same 1600 spawn exclusion as boss lairs —
+     the def is corrected in place so the map cross and quest target
+     sit on the camp that actually gets built (frontier chunk camps
+     west of town included) */
+  var _ex=spawnExclusionPos(c.x,c.y);c.x=_ex.x;c.y=_ex.y;
   var cleared=!!(R&&R.campsCleared[c.id]);
   var p0=props.length,e0=enemies.length;
   [[-280,-120],[280,-140],[-300,110],[300,100],[-120,-210],[140,210]].forEach(function(o,i){
@@ -62794,7 +62826,35 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
     var shops=props.filter(function(pr){return pr.kind==='stall'&&
       Math.abs(pr.x-760)<900&&pr.y>900&&pr.y<3200})
       .map(function(pr){return pr.sign});
+    /* boss/camp spawn-exclusion audit: every HUNTS lair home and every
+       chief camp centre, distance from SPAWN, nearest first — a boss
+       or camp under the exclusion ring is a spawn-safety failure */
+    function distFromSpawn(x,y){return Math.round(Math.hypot(x-SPAWN.x,y-SPAWN.y))}
+    var bossHomes=Object.keys(HUNTS).map(function(k){var h=HUNTS[k];
+      var d=distFromSpawn(h.x,h.y);
+      return{id:k,name:h.name,x:h.x,y:h.y,distFromSpawn:d,
+        ok:d>=BOSS_CAMP_SPAWN_EXCLUSION}})
+      .sort(function(a,b){return a.distFromSpawn-b.distFromSpawn});
+    var campHomes=CAMPS.map(function(c){var d=distFromSpawn(c.x,c.y);
+      return{id:c.id,name:c.name,chief:c.chief,x:c.x,y:c.y,distFromSpawn:d,
+        ok:d>=BOSS_CAMP_SPAWN_EXCLUSION}})
+      .sort(function(a,b){return a.distFromSpawn-b.distFromSpawn});
+    var liveBosses=enemies.filter(function(e){return e.boss&&!e.dead})
+      .map(function(e){return{id:e.bossKind,name:e.name,
+        x:Math.round(e.x),y:Math.round(e.y),
+        homeX:e.homeX,homeY:e.homeY,distFromSpawn:distFromSpawn(e.x,e.y)}})
+      .sort(function(a,b){return a.distFromSpawn-b.distFromSpawn});
     return{spawn:{x:SPAWN.x,y:SPAWN.y},
+      bossCampSpawnExclusion:BOSS_CAMP_SPAWN_EXCLUSION,
+      nearestBoss:bossHomes[0]||null,
+      bosses:bossHomes,
+      liveBosses:liveBosses,
+      nearestLiveBoss:liveBosses[0]||null,
+      nearestCamp:campHomes[0]||null,
+      camps:campHomes,
+      bossCampViolations:bossHomes.concat(campHomes)
+        .filter(function(p){return !p.ok})
+        .map(function(p){return p.id+'@'+p.distFromSpawn}),
       player:{x:Math.round(R.px),y:Math.round(R.py)},
       bram:{x:NPC.x,y:NPC.y,dist:Math.round(Math.hypot(NPC.x-SPAWN.x,NPC.y-SPAWN.y))},
       campfire:{x:CAMPFIRE.x,y:CAMPFIRE.y},
