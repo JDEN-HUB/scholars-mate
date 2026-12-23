@@ -47634,19 +47634,22 @@ function m3Ensure(){
     var r=new THREE.WebGLRenderer({alpha:true,antialias:true,
       preserveDrawingBuffer:true,powerPreference:'high-performance'});
     r.outputColorSpace=THREE.SRGBColorSpace;
-    r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.18;
+    r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.3;
     r.shadowMap.enabled=true;r.localClippingEnabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
     _m3.renderer=r;
     _m3.scene=new THREE.Scene();
     try{ /* environment reflections: armour reads as metal, not grey */
       var pm=new THREE.PMREMGenerator(r);
       _m3.scene.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;
-      if('environmentIntensity' in _m3.scene)_m3.scene.environmentIntensity=.68;
+      if('environmentIntensity' in _m3.scene)_m3.scene.environmentIntensity=.95;
     }catch(e){}
     _m3.cam=new THREE.PerspectiveCamera(36,1,.1,60);
-    var hemi=new THREE.HemisphereLight(0xfff1da,0x2c3040,.95);
+    var hemi=new THREE.HemisphereLight(0xfff1da,0x4a4238,1.35);
     _m3.scene.add(hemi);
-    var key=new THREE.DirectionalLight(0xffe2b0,2.75);
+    _m3.scene.add(new THREE.AmbientLight(0xfff2e0,.55));
+    var fill=new THREE.DirectionalLight(0xffffff,1.5);
+    fill.position.set(-2.5,2.2,5);_m3.scene.add(fill);
+    var key=new THREE.DirectionalLight(0xffe2b0,3.1);
     key.position.set(3.2,5.5,4);key.castShadow=true;
     key.shadow.mapSize.set(1024,1024);
     key.shadow.camera.left=-2.4;key.shadow.camera.right=2.4;
@@ -48735,14 +48738,112 @@ var _PART_SHIN_SKIN={sheriff:1,boxer:1,barbarian:1,trooper:1,
 function chimeraSkinDonor(parts,sex){
   return _PART_SHIN_SKIN[parts.legs]?(sex==='f'?'queen':'gladiator'):null;
 }
+/* TEXTURE-SLOT REPAIR (owner screenshots: NPCs pitch-black silhouettes
+   with white teeth, skeleton horror face, hero black in creation).
+   The realistic-tier GLBs ship with their PBR texture slots rotated:
+   the ORM pack sits in baseColor, the real colour map sits in the
+   normal slot, and the normal map sits in metallicRoughness+occlusion.
+   A normal map's blue channel is ~1.0, so metalness read as full metal
+   everywhere: diffuse died, only specular glints and the untextured
+   teeth stayed lit, and colour-as-normals mangled every face.
+   Repair by content, not by slot: sample each texture's average
+   colour, classify it (normal = flat blue, ORM = bright red channel
+   with near-zero or full blue, junk = saturated blue filler, else
+   colour), and put every map back in its real slot. Materials that
+   are already correct (stylized cast, teeth) are left untouched. */
+var _texAvgCache={};
+function m3TexAvg(tex){
+  if(!tex)return null;
+  var id=tex.uuid||tex.id;
+  if(id in _texAvgCache)return _texAvgCache[id];
+  var out=null;
+  try{
+    var img=tex.image;
+    if(img&&(img.width||img.videoWidth)>0){
+      var cv=document.createElement('canvas');cv.width=cv.height=16;
+      var cx=cv.getContext('2d',{willReadFrequently:true});
+      cx.drawImage(img,0,0,16,16);
+      var d=cx.getImageData(0,0,16,16).data,r=0,g=0,b=0,n=0;
+      for(var i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];n++}
+      if(n)out=[r/n,g/n,b/n];
+    }
+  }catch(e){out=null}
+  _texAvgCache[id]=out;
+  return out;
+}
+function m3TexKind(avg){
+  if(!avg)return 'unknown';
+  var r=avg[0],g=avg[1],b=avg[2];
+  if(b>=200&&r>=100&&r<=165&&g>=100&&g<=165)return 'normal';
+  if(b>=200&&r<=60)return 'junk';
+  if(r>=120&&b<=20&&g>=45)return 'orm';          /* AO/rough, no metal */
+  if(r>=210&&b>=210&&r-g>=25)return 'orm';       /* AO/rough, full metal */
+  if(r>=200&&g>=120&&b>=40&&b<=80)return 'orm';  /* gladiator teeth/accent */
+  return 'color';
+}
+function m3RepairSlots(m){
+  var slots={map:m.map||null,normalMap:m.normalMap||null,
+    roughnessMap:m.roughnessMap||null,metalnessMap:m.metalnessMap||null,
+    aoMap:m.aoMap||null};
+  if(!slots.roughnessMap&&!slots.metalnessMap&&!slots.aoMap&&
+     !slots.normalMap)return;
+  var kinds={},anyUnknown=false;
+  Object.keys(slots).forEach(function(k){
+    if(!slots[k])return;
+    kinds[k]=m3TexKind(m3TexAvg(slots[k]));
+    if(kinds[k]==='unknown')anyUnknown=true;
+  });
+  var scrambled=kinds.roughnessMap==='normal'||
+    kinds.metalnessMap==='normal'||kinds.aoMap==='normal'||
+    (slots.normalMap&&kinds.normalMap!=='normal'&&
+     kinds.normalMap!=='unknown')||kinds.map==='junk'||
+    kinds.map==='orm';
+  if(!scrambled){
+    if(anyUnknown&&(slots.metalnessMap||slots.aoMap)){
+      /* cannot verify the pack: never let an unreadable metal/AO map
+         black a character out — matte diffuse always reads lit */
+      m.metalnessMap=null;m.aoMap=null;m.metalness=0;
+      if(m.roughness!==undefined)m.roughness=Math.max(.55,m.roughness);
+    }
+    return;
+  }
+  var normalTex=null,ormTex=null,colorTex=null;
+  ['roughnessMap','metalnessMap','aoMap','normalMap','map'].forEach(
+    function(k){if(kinds[k]==='normal'&&!normalTex)normalTex=slots[k]});
+  ['map','roughnessMap','metalnessMap','aoMap','normalMap'].forEach(
+    function(k){if(kinds[k]==='orm'&&!ormTex)ormTex=slots[k]});
+  /* colour: prefer the normal slot (the rotation put it there), then
+     baseColor, then the MR/AO slots (gladiator eyes/teeth) */
+  ['normalMap','map','roughnessMap','metalnessMap','aoMap'].forEach(
+    function(k){if(kinds[k]==='color'&&!colorTex)colorTex=slots[k]});
+  m.map=colorTex||null;
+  m.normalMap=normalTex||null;
+  if(ormTex){
+    m.roughnessMap=ormTex;m.metalnessMap=ormTex;m.aoMap=ormTex;
+    if(m.aoMapIntensity!==undefined)m.aoMapIntensity=.85;
+    /* factors stay authored: ORM G=roughness, B=metalness, R=AO */
+    if(m.metalness===undefined||m.metalness===null)m.metalness=1;
+    if(m.roughness===undefined||m.roughness===null)m.roughness=1;
+  }else{
+    m.roughnessMap=null;m.metalnessMap=null;m.aoMap=null;
+    m.metalness=0;
+    if(m.roughness!==undefined)
+      m.roughness=Math.min(.9,Math.max(.55,m.roughness||.65));
+  }
+  if(m.map&&THREE.SRGBColorSpace)m.map.colorSpace=THREE.SRGBColorSpace;
+  [m.normalMap,m.roughnessMap].forEach(function(t){
+    if(t&&THREE.NoColorSpace)t.colorSpace=THREE.NoColorSpace});
+  m.needsUpdate=true;
+}
 function m3PrepMesh(o,tint,proc,mats,real){
-  o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
+  o.castShadow=true;o.receiveShadow=false;o.frustumCulled=false; /* characters never shadow-blacken; blob grounds them */
   if(!o.material)return;
   var clean=m3PartClean(o);
   var protectedPart=/(body|face|eyes|iris|pupils|corneas|teeth|lips|hair|brows|beard|skin|nostrils|creases|scar)$/.test(clean);
   var list=Array.isArray(o.material)?o.material:[o.material];
   var cloned=list.map(function(src){
     var m=src.clone();m.flatShading=false;
+    m3RepairSlots(m);
     var maxAniso=16;
     try{maxAniso=Math.min(16,_m3.renderer.capabilities.getMaxAnisotropy())}catch(e){}
     ['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap',
@@ -48759,8 +48860,9 @@ function m3PrepMesh(o,tint,proc,mats,real){
     });
     if(m.normalScale&&m.normalScale.multiplyScalar)
       m.normalScale.multiplyScalar(real?1.18:1.08); /* readable relief */
+    if(protectedPart){m.metalness=0;m.metalnessMap=null}
     if(m.envMapIntensity!==undefined)
-      m.envMapIntensity=protectedPart?.42:(real?1.0:.68);
+      m.envMapIntensity=protectedPart?.55:(real?1.0:.75);
     if(m.color&&m.color.getHSL){ /* vibrant grade, texture preserved */
       var hsl={h:0,s:0,l:0};m.color.getHSL(hsl);
       m.color.setHSL(hsl.h,Math.min(1,hsl.s*(real?1.10:1.18)),
@@ -50272,8 +50374,9 @@ function w3SkyAndLights(){
   });
   _w3.sky=new THREE.Mesh(new THREE.SphereGeometry(7600,32,18),skyMat);
   _w3.sky.frustumCulled=false;_w3.scene.add(_w3.sky);
-  _w3.hemi=new THREE.HemisphereLight(0xcfe8ff,0x4a5a38,.95);
+  _w3.hemi=new THREE.HemisphereLight(0xcfe8ff,0x5a6a48,1.1);
   _w3.scene.add(_w3.hemi);
+  _w3.scene.add(new THREE.AmbientLight(0xfff2e0,.34));
   _w3.sun=new THREE.DirectionalLight(0xffe8bb,2.9);
   _w3.sun.castShadow=true;
   var sm=2048; /* crisp shadows at 1080p */
@@ -50287,7 +50390,7 @@ function w3SkyAndLights(){
   try{
     var pm=new THREE.PMREMGenerator(_w3.renderer);
     _w3.scene.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;
-    if('environmentIntensity' in _w3.scene)_w3.scene.environmentIntensity=.36;
+    if('environmentIntensity' in _w3.scene)_w3.scene.environmentIntensity=.58;
   }catch(e){}
 }
 function w3Terrain(){
@@ -51252,10 +51355,34 @@ function w3Prop(p){
       var orb=w3Mesh(g,_w3.geo.sphere,nGlow,0,176,0,30,30,30);
       orb.castShadow=false;orb.name='festoonLamp';
       break;}
-    case 'toadstool':
-      w3Cyl(g,_w3.mat.cloth,0,42,0,24,84);
-      w3Cone(g,_w3.mat.red,0,104,0,72,58);
-      break;
+    case 'toadstool':{ /* fairy ring: small domed caps, no red cone */
+      var capMat=new THREE.MeshStandardMaterial({color:0xa84a3a,
+        roughness:.72});
+      var capMat2=new THREE.MeshStandardMaterial({color:0xc46a52,
+        roughness:.72});
+      var stemMat=new THREE.MeshStandardMaterial({color:0xf0e4d0,
+        roughness:.9});
+      for(var ti=0;ti<7;ti++){
+        var ta=ti/7*Math.PI*2+seed,trad=ti===0?0:30+((ti*37)%14);
+        var tx=Math.cos(ta)*trad,tz=Math.sin(ta)*trad;
+        var th=ti===0?34:20+((ti*53)%16),tr=ti===0?21:13+((ti*29)%7);
+        var stem=w3Mesh(g,_w3.geo.trunk,stemMat,tx,th/2,tz,
+          tr*.62,th,tr*.62);
+        stem.castShadow=false;
+        var cap=w3Mesh(g,_w3.geo.sphere,ti%2?capMat2:capMat,
+          tx,th+tr*.18,tz,tr*2,tr*.92,tr*2);
+        cap.castShadow=false;
+        for(var ts=0;ts<3;ts++){
+          var sa=seed+ti*2.1+ts*2.2;
+          var spot=w3Mesh(g,_w3.geo.sphere,stemMat,
+            tx+Math.cos(sa)*tr*.55,th+tr*.52,tz+Math.sin(sa)*tr*.55,
+            tr*.34,tr*.16,tr*.34);
+          spot.castShadow=false;
+        }
+      }
+      var fring=w3Mesh(g,_w3.geo.torus,_w3.mat.crystal,0,3,0,86,86,86,0,Math.PI/2);
+      fring.castShadow=false;fring.name='ring';
+      break;}
     case 'drugplot':
       w3Box(g,_w3.mat.dirt,0,5,0,118,10,118);
       for(var i=0;i<9;i++)w3Mesh(g,_w3.geo.ico,_w3.mat.leaf,
@@ -52080,7 +52207,7 @@ function w3Lighting(){
     /* warm interior light: hearth-lit room, not a black void */
     _w3.scene.fog.color.set(0x241a10);_w3.scene.fog.density=.00010;
     _w3.scene.background=new THREE.Color(0x1d140c);
-    _w3.hemi.intensity=.85;_w3.hemi.color.set(0xffe2bc);
+    _w3.hemi.intensity=1.05;_w3.hemi.color.set(0xffe2bc);
     _w3.sun.intensity=.85;_w3.sun.color.set(0xffd9a0);
     _w3.sun.position.set(R.px+500,900,R.py+700);
     _w3.sun.target.position.set(R.px,0,R.py);
@@ -52105,7 +52232,7 @@ function w3Lighting(){
   _w3.scene.fog.color.copy(horizon);
   _w3.scene.fog.density=wxState==='fog'?.00046:
     (wxState==='rain'||wxState==='storm')?.00026:.000105; /* clear air: FP sees the horizon, not soup */
-  _w3.hemi.intensity=.84-dark*.46;
+  _w3.hemi.intensity=1.08-dark*.5; /* floor .58: faces read at night too */
   _w3.hemi.color.copy(top).lerp(new THREE.Color(0xffffff),.55);
   _w3.sun.intensity=3.55-dark*2.7;
   _w3.sun.color.set(phase.name==='Golden hour'||phase.name==='Dusk'?
