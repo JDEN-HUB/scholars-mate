@@ -25021,7 +25021,7 @@ function detailOn(){return quality!=='low'&&autoDegrade<2&&cam.zoom>=.8}
    garnish, grass density and entity detail scale down so the wide
    view stays smooth instead of drawing 4x the world at full cost */
 function zoomShed(){return cam.zoom<.62?2:cam.zoom<.8?1:0}
-var cam={x:760,y:3480,scale:1,base:1,baseTarget:1,zoom:1,zoomTarget:1,leadX:0,leadY:0,offX:0,offY:0,yaw:0,tilt:0}; /* yaw: top-down orbit around hero (0 = camera south, looking north); tilt: drag up = higher/more top-down */
+var cam={x:760,y:3480,scale:1,base:1,baseTarget:1,zoom:1,zoomTarget:1,leadX:0,leadY:0,offX:0,offY:0,yaw:0,tilt:0,tp:0,tpOff:0}; /* yaw: top-down orbit around hero (0 = camera south, looking north); tilt: drag up = higher/more top-down */
 var zoomChipT=null;
 /* ===== FIRST PERSON (QA rebuild) =====
    Same game, same world, same controls underneath — only the camera
@@ -25125,17 +25125,38 @@ function clampCamYaw(y){
 }
 function spinCamera(dYaw,dTilt){
   if(fpOn()){if(R)R.face+=dYaw;fpPitchSet(fpPitch+(dTilt||0)*128);}
+  else if((cam.tp||0)>.5){ /* third-person: drag orbits around the hero */
+    cam.tpOff=clamp((cam.tpOff||0)+dYaw,-1.25,1.25);
+    cam.tilt=clamp((cam.tilt||0)+(dTilt||0),-.45,.38);
+    camSpinHoldT=1.4;}
   else{cam.yaw=clampCamYaw((cam.yaw||0)+dYaw);
     cam.tilt=clamp((cam.tilt||0)+(dTilt||0),-.28,.38);
     camSpinHoldT=1.4;}
 }
 function resetCameraNorth(){
   if(fpOn()){fpPitch=0;if(R)R.face=-Math.PI/2;}
-  else{cam.yaw=0;cam.tilt=0;camSpinHoldT=0;}
+  else{cam.yaw=0;cam.tilt=0;cam.tpOff=0;camSpinHoldT=0;}
 }
 /* per-frame: hold while a spin gesture is live, then glide north */
 function camNorthTick(dt){
-  if(fpOn())return;
+  if(fpOn()){cam.tp=0;return}
+  /* THIRD PERSON (owner: top-down could not go behind the character):
+     pinch in past ~215% or drag the camera down and top-down becomes
+     a behind-the-hero shoulder camera that follows your facing;
+     pinch back out and it glides home to north-upright top-down.
+     Drag still orbits (tpOff) and eases back behind you. */
+  var tpWant=(typeof R!=='undefined'&&R&&(cam.zoom>=2.15||(cam.tilt||0)<=-.15))?1:0;
+  cam.tp=(cam.tp||0)+(tpWant-(cam.tp||0))*Math.min(1,dt*3.2);
+  if(cam.tp<.01)cam.tp=tpWant?cam.tp:0;
+  if(cam.tp>.02&&typeof R!=='undefined'&&R){
+    if(camSpinHoldT>0)camSpinHoldT-=dt;
+    else cam.tpOff=(cam.tpOff||0)*Math.exp(-dt*.3);
+    var desired=Math.atan2(-Math.cos(R.face),-Math.sin(R.face))+(cam.tpOff||0);
+    cam.yaw=(cam.yaw||0)+angDiff(desired,cam.yaw||0)*Math.min(1,dt*2.7);
+    while(cam.yaw>Math.PI)cam.yaw-=Math.PI*2;
+    while(cam.yaw<-Math.PI)cam.yaw+=Math.PI*2;
+    return;
+  }
   cam.yaw=clampCamYaw(cam.yaw||0); /* a yaw saved spun by an old build heals here */
   if(!cam.yaw)return;
   if(pinch.active||fpLook.id!==null){camSpinHoldT=1.4;return;}
@@ -28268,9 +28289,12 @@ function buildAllyTerritory(cx,cy,opts){
   if(opts.chunk)banner.ch=opts.chunk;
   var fire=addProp(k>.62?'lantern':'efire',cx,cy+40,{hp:999,r:20,id:idBase+'-fire',solid:false});
   if(opts.chunk)fire.ch=opts.chunk;
+  /* NO RANDOM TENTS IN TOWN (owner): ally towns dress their corners
+     with crates, benches and hedges — tents belong to camps and the
+     signed Rose/Bar pavilions, never scattered through a settlement */
   [[-920,-300],[920,-320],[-940,440],[940,420]].forEach(function(o,i){
     var _tp2=waterSafePos(cx+o[0],cy+o[1],cx);
-    var tp=addProp(k>.62?'crate':'tent',_tp2[0],_tp2[1],{hp:999,r:42,id:idBase+'-tent'+i});
+    var tp=addProp(i%2?'bench':'crate',_tp2[0],_tp2[1],{hp:999,r:i%2?22:42,id:idBase+'-tent'+i});
     tp.ally=1;if(opts.chunk)tp.ch=opts.chunk;});
   if(k>.45){ /* neon pylons + a friendly sentry as the ages turn */
     [[-190,-190],[190,-190]].forEach(function(o,i){
@@ -36078,27 +36102,32 @@ function friendlyInit(a){
   a._spd=(a.socialClass==='homeless'?44:a.socialClass==='addict'?82:a.socialClass==='drunk'?40:a.socialClass==='bartender'?52:a.socialClass==='rich'?56:68)+Math.random()*16;
 }
 function friendlyPickPoi(a){
-  /* friendlies prefer your roads: half the time, stroll to a path tile */
-  if(!a.territory&&R&&R.paths&&Math.random()<.5){
-    var keys=Object.keys(R.paths);
-    for(var t=0;t<8&&keys.length;t++){
-      var kk=keys[(Math.random()*keys.length)|0].split(',');
-      var px2=(+kk[0])*52+26,py2=(+kk[1])*52+26;
-      if(dist2(a.x,a.y,px2,py2)<850*850&&dist2(a.x,a.y,px2,py2)>130*130){
-        a._tx=px2;a._ty=py2;a._wait=0;return}
-    }
-  }
-  var pois=friendlyPois(a),best=null;
-  for(var i=0;i<6;i++){
-    var poi=pois[(Math.random()*pois.length)|0];
-    if(dist2(a.x,a.y,poi[0],poi[1])>120*120){best=poi;break}
-    best=poi;
-  }
-  a._tx=best[0]+(Math.random()*36-18);a._ty=best[1]+(Math.random()*24-12);
+  /* PURPOSEFUL ROUTINES (owner: NPCs look aimless): nobody picks a
+     random point any more. Every soul runs a little day — home,
+     out to their place in town (market/well/green/stall), a visit,
+     home again — in a fixed personal order, walking their own lane
+     offset so two folk never trace the identical line, and pausing
+     at each stop facing the thing they came for. */
+  var pois=friendlyPois(a);
+  var hx=a.homeX!==undefined?a.homeX:a.x,hy=a.homeY!==undefined?a.homeY:a.y;
+  var seed=0,nm=String(a.id||a.name||'');
+  for(var i=0;i<nm.length;i++)seed=(seed*31+nm.charCodeAt(i))>>>0;
+  var pA=pois[seed%pois.length],pB=pois[(seed>>3)%pois.length];
+  if(pB===pA)pB=pois[(seed+1)%pois.length];
+  var visit=[hx+((seed>>5)%2?150:-150),hy+((seed>>7)%2?90:-70)];
+  var route=[[hx,hy],pA,visit,pB,[hx,hy],pB,visit,pA];
+  a._stage=((a._stage||0)+1)%route.length;
+  var dest=route[a._stage];
+  /* personal lane: offset across the line of travel */
+  var dx=dest[0]-a.x,dy=dest[1]-a.y,d=Math.hypot(dx,dy)||1;
+  var lane=((seed>>9)%5-2)*17;
+  a._tx=dest[0]+(-dy/d)*lane+(hash2i(seed,a._stage)-.5)*22;
+  a._ty=dest[1]+(dx/d)*lane+(hash2i(a._stage,seed)-.5)*16;
+  var atHome=(dest[0]===hx&&dest[1]===hy);
+  a._waitStage=atHome?3.5+hash2i(seed,3)*4.5:2.2+hash2i(3,seed)*3.6;
+  a._faceAt=atHome?pA:[hx,hy]; /* face the town from home, home from town */
   if(envBlocked(a._tx,a._ty,20,a)){
-    /* never stroll INTO a tent/tree/lake: fall back near home, and
-       if home itself is wedged, simply stay where you stand */
-    if(!envBlocked(a.homeX,a.homeY,20,a)){a._tx=a.homeX;a._ty=a.homeY;}
+    if(!envBlocked(hx,hy,20,a)){a._tx=hx;a._ty=hy;a._waitStage=2.5;}
     else{a._tx=a.x;a._ty=a.y;a._wait=1.5+Math.random()*2;}}
   a._wait=0;
 }
@@ -36162,8 +36191,9 @@ function friendlyStep(a,dt,agents){
   }
   var dx=a._tx-a.x,dy=a._ty-a.y,d=Math.hypot(dx,dy);
   if(d<26){
-    a._wait=fleeing?.4:.8+Math.random()*1.8; /* short pauses, keep walking */
-    a.face=Math.random()*6.28;
+    a._wait=fleeing?.4:(a._waitStage||2.4); /* pause at the stop, on purpose */
+    a._curSpd=0;
+    if(a._faceAt)a.face=Math.atan2(a._faceAt[1]-a.y,a._faceAt[0]-a.x);
     return;
   }
   var _td=(typeof npcTrackDir==='function')
@@ -36172,8 +36202,11 @@ function friendlyStep(a,dt,agents){
     a._wait=.8;friendlyPickPoi(a);return;}
   var sd=steerDir(a,_td[0],_td[1]);
   var spd=a._spd*pathSpeedMul(a.x,a.y)*(fleeing?2.1:1);
+  if(!fleeing)spd*=clamp(d/150,.38,1); /* ease into the stop, never slam-halt */
+  a._curSpd=(a._curSpd||0)+(spd-(a._curSpd||0))*Math.min(1,dt*3.1); /* accelerate like a person */
+  spd=a._curSpd;
   var moved=npcStepCollide(a,sd[0]*spd*dt,sd[1]*spd*dt,16);
-  turnFace(a,Math.atan2(sd[1],sd[0]),dt,6);
+  turnFace(a,Math.atan2(sd[1],sd[0]),dt,4.4);
   /* legs only move as far as the body did — no marching in place
      against a wall */
   a.walkPh+=dt*7.2*clamp(moved/Math.max(.001,spd*dt),0,1);
@@ -37313,13 +37346,28 @@ function render(){
   }
   ctx.globalAlpha=1;
   drawFxShader(); /* particle effect shaders: glow/star/ember layer */
-  /* tracers: gunfire & volt arcs — bright core, fast fade */
+  /* tracers: gunfire & volt arcs — bright core, fast fade.
+     FIRST PERSON (owner: tracer came from the left of the screen):
+     the world-space line is top-down projected, which is wrong at
+     the eye — in FP the tracer is drawn screen-space from the gun's
+     muzzle (lower centre-right, where the viewmodel barrel sits)
+     converging on the crosshair, exactly where the shot went. */
   for(i2=0;i2<tracers.length;i2++){var tr2=tracers[i2];
     var ta=clamp(1-tr2.t/tr2.life,0,1);
-    ctx.strokeStyle='rgba('+tr2.c+','+(ta*.85)+')';ctx.lineWidth=tr2.w*cam.scale;ctx.lineCap='round';
-    ctx.beginPath();ctx.moveTo(w2sX(tr2.x1),w2sY(tr2.y1));ctx.lineTo(w2sX(tr2.x2),w2sY(tr2.y2));ctx.stroke();
+    var _tx1,_ty1,_tx2,_ty2,_tw;
+    if(fpOn()){
+      _tx1=VW*.575;_ty1=VH*.60; /* muzzle of the held gun */
+      _tx2=VW/2;_ty2=VH/2;     /* crosshair: the truth of the shot */
+      _tw=Math.max(1.6,tr2.w*1.15);
+    }else{
+      _tx1=w2sX(tr2.x1);_ty1=w2sY(tr2.y1);
+      _tx2=w2sX(tr2.x2);_ty2=w2sY(tr2.y2);
+      _tw=tr2.w*cam.scale;
+    }
+    ctx.strokeStyle='rgba('+tr2.c+','+(ta*.85)+')';ctx.lineWidth=_tw;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(_tx1,_ty1);ctx.lineTo(_tx2,_ty2);ctx.stroke();
     ctx.strokeStyle='rgba(255,255,255,'+(ta*.7)+')';ctx.lineWidth=1;
-    ctx.beginPath();ctx.moveTo(w2sX(tr2.x1),w2sY(tr2.y1));ctx.lineTo(w2sX(tr2.x2),w2sY(tr2.y2));ctx.stroke();
+    ctx.beginPath();ctx.moveTo(_tx1,_ty1);ctx.lineTo(_tx2,_ty2);ctx.stroke();
   }
   /* confetti: the key-celebration rain */
   for(i2=0;i2<confetti.length;i2++){var cf2=confetti[i2];
@@ -38663,7 +38711,7 @@ function drawTree(t){
     else if(_tb==='ashen')_fam=_tv<.5?3:(_tv<.8?8:2);
     else if(_tb==='hollow')_fam=_tv<.55?4:(_tv<.8?0:6);
     else if(_tb==='neon'||_tb==='quantum')_fam=_tv<.6?7:(_tv<.85?4:1);
-    else if(_tv>.93)_fam=6; /* rare blossom in the home fields */
+    else if(_tv>.965)_fam=6; /* rare blossom in the home fields */
   }catch(e){}
   var _tspr=treeSprite(_fam,((t.seed*7)|0)%3);
   var _tw=t.r*2.9*s,_th=_tw*180/170;
@@ -50454,6 +50502,22 @@ function m3TintFrom(hex){
   function hx(v){return ('0'+v.toString(16)).slice(-2)}
   return '#'+hx(q(r))+hx(q(g))+hx(q(b));
 }
+var M3_PALETTE=['#b85c48','#3e7a78','#7a4a72','#c9a13e','#7d9b62','#8a3040',
+ '#54677d','#b07a3e','#5d7040','#3e4a8a','#c47a8a','#d8c8a8','#6b7248',
+ '#a86a4a','#4a7ab0','#9b7d9b','#2f5c3e','#c8b088','#6e2434','#4a5d7d',
+ '#d09a3e','#3e8a6e','#b06a5a','#8a8ab0','#6e4a2f','#5a7d9b','#c9b458','#94504a'];
+function m3PersonTint(o){
+  /* one cloth colour per soul, from their own name — neighbours in
+     the same town no longer share a skin+tint pair (owner) */
+  var seed=0,nm=String((o&&o.id)||'')+'|'+String((o&&o.name)||'');
+  for(var i=0;i<nm.length;i++)seed=(seed*31+nm.charCodeAt(i))>>>0;
+  return M3_PALETTE[seed%M3_PALETTE.length];
+}
+function m3BodyVar(o){
+  var seed=0,nm=String((o&&o.id)||'')+'#'+String((o&&o.name)||'');
+  for(var i=0;i<nm.length;i++)seed=(seed*17+nm.charCodeAt(i))>>>0;
+  return .93+(seed%13)*.011; /* 0.93–1.06 height, nobody the same size */
+}
 function m3Nameplate(x,y,s,o){
   if(!o.name||cam.zoom<2.5)return;
   var _pd=Math.hypot(x-VW/2,y-VH/2),_pr=430*Math.max(1,cam.zoom/2.5);
@@ -50502,18 +50566,25 @@ function m3PersonModel(o){
     herbalist:'iceWitch',swampWitch:'iceWitch',courtLady:'queen',
     asteroidMiner:'gladiator'};
   if(o.model)return upgrade[o.model]||(female?'queen':'gladiator');
-  var seed=0,nm=String(o.name||'');
+  var seed=0,nm=String(o.id||'')+'|'+String(o.name||''); /* id in seed: same-name folk in one town still differ */
   for(var i=0;i<nm.length;i++)seed=(seed*31+nm.charCodeAt(i))>>>0;
   seed=(seed+Math.round((o.ph||0)*97))>>>0;
   function pick(list){return list[seed%list.length]}
+  /* DIVERSITY (owner: duplicate queens Mirela/Elowen same town):
+     no outfit maps to one body any more — every woman rolls queen
+     or iceWitch by her own seed, town men roll gladiator/boxer,
+     and m3PersonTint + body variance finish the separation. */
   var by={knight:female?'iceWitch':'gladiator',soldier:'gladiator',
-    noble:female?'queen':'gladiator',
-    blouseDress:'queen',sundress:pick(['queen','iceWitch']),
-    skirtCrop:'iceWitch',fionaGown:'queen',bikini:'iceWitch',
-    shorts:female?'iceWitch':'gladiator',
-    workM:'gladiator',shirtless:'boxer',
-    hippie:female?'iceWitch':'gladiator',
-    hippieM:'gladiator',townM:'gladiator',townF:pick(['queen','iceWitch'])};
+    noble:female?pick(['queen','iceWitch']):'gladiator',
+    blouseDress:pick(['queen','iceWitch']),sundress:pick(['queen','iceWitch']),
+    skirtCrop:pick(['iceWitch','queen']),fionaGown:'queen',
+    bikini:pick(['iceWitch','queen']),
+    shorts:female?pick(['iceWitch','queen']):'gladiator',
+    workM:pick(['gladiator','gladiator','boxer']),shirtless:'boxer',
+    hippie:female?pick(['iceWitch','queen']):pick(['gladiator','boxer']),
+    hippieM:pick(['gladiator','boxer']),
+    townM:pick(['gladiator','gladiator','boxer']),
+    townF:pick(['queen','iceWitch'])};
   if(o.outfit&&by[o.outfit])return by[o.outfit];
   if(o.prop==='staff')return female?'iceWitch':'gladiator';
   if(o.prop==='purse')return female?'queen':'gladiator';
@@ -50528,7 +50599,7 @@ function drawPersonModel(x,y,s,o){
   m3PreloadWorld();
   var model=o.bot?'asteroidMiner':m3PersonModel(o);
   var tint=o.bot==='dome'?'#b8c8e8':o.bot==='thruster'?'#ffc8a8'
-    :(o.tint||m3TintFrom(o.cloth||o.robe));
+    :(o.tint||m3PersonTint(o));
   var body=o.body?Math.min(1.28,Math.max(.90,o.body)):1;
   var slot=o.moving?'walk':o.pose==='sit'?'sit':
     o.pose==='dance'?'dance':'idle';
@@ -51543,7 +51614,7 @@ function w3LoadPBR(){
   var M=_w3.mat;
   swap(M.terrain,'grass',0xa9bc8a,.85); /* living turf, patchwork vertex colour does the variety */
   swap(M.dirt,'forest',0xa8906c,.9);      /* Poly Haven forest leaves floor */
-  swap(M.cobble,'cobble',0xaaa08e,1);
+  swap(M.cobble,'cobble',0xb8b4ac,.7);
   swap(M.stone,'stonewall',0xffffff,1.05); /* Poly Haven old stone wall */
   swap(M.plaster,'plaster',0xcdbb9c,.55);
   swap(M.plasterWarm,'plaster',0xd3ba96,.55);
@@ -51551,6 +51622,8 @@ function w3LoadPBR(){
   swap(M.brick,'brick',0xffffff,.95);
   swap(M.wood,'wood',0xe2c8a8,.7);
   swap(M.darkWood,'wood',0x9a7a58,.7);
+  [M.wood,M.darkWood].forEach(function(wm){['map','normalMap','roughnessMap'].forEach(function(k){
+    if(wm[k])wm[k].repeat.set(1,1);});}); /* one plank tile per face: no patchy stretch */
   swap(M.roof,'shingle',0xbfae9c,1.05);   /* Poly Haven grey roof tiles, warmed */
   swap(M.roofBlue,'shingle',0x9aa3ab,1.05); /* weathered slate, not blue */
   swap(M.roofGreen,'shingle',0xa9b09a,1.05); /* moss-grey, not green */
@@ -53610,7 +53683,7 @@ function w3Tree(t){
     else if(biome==='ashen')fam=v<.5?3:(v<.8?8:2);
     else if(biome==='hollow')fam=v<.55?4:(v<.8?0:6);
     else if(biome==='neon'||biome==='quantum')fam=v<.6?7:(v<.85?4:1);
-    else if(v>.93)fam=6;
+    else if(v>.965)fam=6; /* blossom is rare in the home fields */
   }catch(e){}
   var trunkH=92+t.r*1.65;
   /* tapered, slightly leaning trunk in two segments so it bends like
@@ -53633,8 +53706,12 @@ function w3Tree(t){
       5.2,t.r*1.05,5.2);
     br.rotation.z=Math.cos(a)*.58;br.rotation.x=-Math.sin(a)*.58;
   }
+  /* BLOSSOM (owner: pink blob tree): the canopy body stays GREEN;
+     pink lives only in the alpha leaf-cards on the shell, so a
+     blossom tree reads as a green tree in flower, never a pink ball */
   var leafMat=fam===3||fam===8?_w3.mat.leafAutumn:
-    fam===6?_w3.mat.leafBlossom:fam===0||fam===4?_w3.mat.leafDark:_w3.mat.leaf;
+    fam===0||fam===4||fam===6?_w3.mat.leafDark:_w3.mat.leaf;
+  var cardMat=fam===6?_w3.mat.leafBlossom:leafMat;
   if(fam===0||fam===5){ /* pine / swamp conifer: drooping foliage
      tiers (displaced blobs), never smooth party-hat cones */
     for(var i=0;i<5;i++){
@@ -53677,7 +53754,7 @@ function w3Tree(t){
        sky showing through, instead of a solid blob silhouette */
     for(var ci=0;ci<15;ci++){
       var ca=seed*3.1+ci*2.4,cr=t.r*(.95+hash2i(ci,seed*7)*.8);
-      var card=w3Mesh(g,_w3.geo.plane,ci%3?leafMat:_w3.mat.leafDark,
+      var card=w3Mesh(g,_w3.geo.plane,ci%3?cardMat:_w3.mat.leafDark,
         Math.cos(ca)*cr,trunkH+t.r*(.85+(ci%5)*.34),Math.sin(ca)*cr,
         t.r*1.12,t.r*.95,1,ca+1.57);
       card.rotation.x=(hash2i(seed,ci)-.5)*.9;
@@ -54659,7 +54736,7 @@ function w3SyncActors(dt){
     if(n.id==='pip')return; /* child handled below at child scale */
     var model=n.bot?'asteroidMiner':m3PersonModel(st);
     var tint=st.tint||(st.outfit==='knight'||st.outfit==='soldier'
-      ?'#e8e4da':m3TintFrom(st.cloth||st.robe));
+      ?'#e8e4da':m3PersonTint(st));
     var body=st.body?Math.min(1.28,Math.max(.9,st.body)):1;
     var slot=n.moving?'walk':n._pose==='sit'?'sit':
       n._pose==='dance'?'dance':'idle';
@@ -54679,7 +54756,7 @@ function w3SyncActors(dt){
       :n.prop==='staff'?heldSpecFromWeapon({cls:'magic',name:'Staff'},null)
       :n.prop==='hammer'?heldSpecFromWeapon({cls:'sword',name:'Hammer'},null)
       :n.prop==='rod'?heldSpecFromWeapon({cls:'spear',name:'Fishing Rod'},null):null;
-    add('npc:'+n.id,n.x,n.y,n.face,model,tint,112*body,slot,phase,false,
+    add('npc:'+n.id,n.x,n.y,n.face,model,tint,112*body*m3BodyVar(st),slot,phase,false,
       lift,n.name,npcHeld);
   });
   var pip=NPCS.filter(function(n){return n.id==='pip'})[0];
@@ -54688,7 +54765,7 @@ function w3SyncActors(dt){
   VILLAGERS.forEach(function(v,i){
     eraLookFor(v);
     var model=m3PersonModel(v),tint=(v.outfit==='knight'||v.outfit==='soldier')
-      ?'#e8e4da':m3TintFrom(v.cloth||v.robe);
+      ?'#e8e4da':m3PersonTint(v);
     var body=v.body?Math.min(1.28,Math.max(.9,v.body)):1;
     var slot=v.moving?'walk':v._pose==='sit'?'sit':
       v._pose==='dance'?'dance':'idle';
@@ -54698,7 +54775,7 @@ function w3SyncActors(dt){
       :v.prop==='rod'?heldSpecFromWeapon({cls:'spear',name:'Fishing Rod'},null)
       :v.outfit==='knight'||v.outfit==='soldier'
       ?heldSpecFromWeapon({cls:'sword',name:'Town Blade'},{mat:'wood'}):null;
-    add('vil:'+(v.id||v.name||i),v.x,v.y,v.face,model,tint,112*body,slot,
+    add('vil:'+(v.id||v.name||i),v.x,v.y,v.face,model,tint,112*body*m3BodyVar(v),slot,
       slot==='walk'?(v.walkPh||0)/7.4:time+(v.ph||0),false,
       v._pose==='sleep'?-58:0,v.name,vilHeld);
   });
@@ -54769,6 +54846,8 @@ function w3SyncActors(dt){
     }
     w3HeroBoost(a); /* every actor gets the hero material grade: anisotropy, relief, env light */
     w3PlaceActor(a,it.x,it.y,it.face,it.lift,it.key==='hero'?.45:.16);
+    if(/^(npc|vil):/.test(it.key)){var _wh=0;for(var _wi=0;_wi<it.key.length;_wi++)_wh=(_wh*13+it.key.charCodeAt(_wi))>>>0;
+      var _ww=.90+(_wh%11)*.018;a.group.scale.set(_ww,1,_ww);} /* build width varies per soul */
     w3PoseActor(a,it.slot,it.phase,dt,it.flash,it.held,it.heldState);
     /* the held sword/staff shares the near-fade: body mats fade but
        the shared weapon mats never did, leaving a giant opaque blade
@@ -54852,9 +54931,9 @@ function w3FloorWear(x,y,out){
   /* worn patches: sun-bleached stone, dirt ground into the joints
      where feet and carts pass — never one uniform slab */
   var n=w3Noise(x*.9+1400,y*.9-700),n2=w3Noise(x*2.6-300,y*2.6+900);
-  var t=.84+n*.22;
+  var t=.92+n*.12;
   out[0]=t;out[1]=t*(.97+n2*.05);out[2]=t*(.92+n2*.07);
-  if(n>.68){var w=Math.min(.5,(n-.68)*1.7); /* dirt-worn hollow */
+  if(n>.72){var w=Math.min(.25,(n-.72)*1.2); /* dirt-worn hollow, subtle */
     out[0]=out[0]*(1-w)+.66*w;out[1]=out[1]*(1-w)+.57*w;
     out[2]=out[2]*(1-w)+.44*w;}
   return out;
@@ -54885,7 +54964,7 @@ function w3DrapedDisc(cx,cy,r,mat,lift,ox,oy){
   var verts=[],uvs=[],cols=[],idx=[],wear=[1,1,1];
   function vert(x,y){
     verts.push(x,w3GroundH(x,y)+lift,y);
-    uvs.push(x/64,y/64);
+    uvs.push(x/128,y/128);
     w3FloorWear(x,y,wear);cols.push(wear[0],wear[1],wear[2]);
     return verts.length/3-1;
   }
@@ -54914,7 +54993,7 @@ function w3DrapedAnnulus(cx,cy,r0,r1,mat,lift,ox,oy){
     [[r0],[r1]].forEach(function(rd){
       var x=cx+ca*rd[0],y=cy+sa*rd[0];
       verts.push(x,w3GroundH(x,y)+lift,y);
-      uvs.push(x/64,y/64);
+      uvs.push(x/128,y/128);
       w3FloorWear(x,y,wear);cols.push(wear[0],wear[1],wear[2]);});
     if(si>0){var b=(si-1)*2;
       idx.push(b,b+2,b+1,b+1,b+2,b+3);}
@@ -54931,7 +55010,7 @@ function w3DrapedStrip(x0,y0,x1,y1,width,mat,lift,ox,oy){
     [-1,-.45,0,.45,1].forEach(function(sd){
       var x=px+nx*width/2*sd,y=py+ny*width/2*sd;
       verts.push(x,w3GroundH(x,y)+lift+(sd===0?.45:0),y);
-      uvs.push(x/64,y/64);
+      uvs.push(x/128,y/128);
       w3FloorWear(x,y,wear);
       var edge=Math.abs(sd)===1?.82:1; /* darker gutter courses */
       cols.push(wear[0]*edge,wear[1]*edge,wear[2]*edge);});
@@ -54950,7 +55029,7 @@ function w3DrapedGrid(x0,y0,x1,y1,cell,mat,lift,mask){
     if(seen[key]!==undefined)return seen[key];
     var x=x0+ix*cell,y=y0+iy*cell;
     verts.push(x,w3GroundH(x,y)+lift,y);
-    uvs.push(x/64,y/64);
+    uvs.push(x/128,y/128);
     w3FloorWear(x,y,wear);cols.push(wear[0],wear[1],wear[2]);
     seen[key]=verts.length/3-1;return seen[key];
   }
@@ -55842,6 +55921,8 @@ function w3Camera(dt){
        100% (500% out), 500% really is 5x closer. The old power curve
        + tight clamp ate most of both ends. */
     var dist=clamp(1260/Math.max(.2,cam.zoom),185,dungeon?2600:5800); /* SPACIOUS (owner: too cramped): camera stands farther back at every zoom */
+    var _tp=cam.tp||0;
+    if(_tp>0)dist=dist*(1-_tp)+clamp(760/Math.max(.2,cam.zoom),300,560)*_tp; /* shoulder distance in third person */
     _w3._camDist=dist;
     var _oyaw=cam.yaw||0,_osx=Math.sin(_oyaw),_osy=Math.cos(_oyaw);
     var nearHouses=HOUSES.filter(function(hh){
@@ -55865,12 +55946,14 @@ function w3Camera(dt){
     var _tilt=cam.tilt||0;
     var hgt=dist*clamp(.82-.17*wide+_tilt,.34,1.25),
         back=dist*clamp(.74+.15*wide-_tilt*.8,.30,1.05);
+    if(_tp>0){hgt=hgt*(1-_tp)+dist*.40*_tp;back=back*(1-_tp)+dist*.94*_tp;}
     /* ORBIT: camera swings around the hero so you can look around
        corners and behind buildings at any zoom */
     cam3.position.set(R.px+_osx*back,gy+hgt,R.py+_osy*back);
     cam3.up.set(0,1,0);
-    cam3.lookAt(R.px-_osx*(28+46*wide),gy+42,R.py-_osy*(28+46*wide));
-    cam3.fov=aspect<.72?78:68;
+    cam3.lookAt(R.px-_osx*(28+46*wide)*(1-_tp)+Math.cos(R.face)*95*_tp,
+      gy+42+38*_tp,R.py-_osy*(28+46*wide)*(1-_tp)+Math.sin(R.face)*95*_tp);
+    cam3.fov=(aspect<.72?78:68)+4*_tp;
   }
   cam3.aspect=aspect;cam3.near=10;cam3.far=dungeon?5200:23000; /* near 10: trim stops z-fight jumping */ /* keeps, peaks and skyscrapers to the horizon */
   cam3.updateProjectionMatrix();
@@ -64003,9 +64086,9 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
   }
   var ART={
     gun:'<defs>'+
-      '<linearGradient id="fpGunMetal" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#8b939c"/><stop offset=".22" stop-color="#4a5158"/><stop offset=".5" stop-color="#23272c"/><stop offset=".8" stop-color="#121417"/><stop offset="1" stop-color="#333a41"/></linearGradient>'+
-      '<linearGradient id="fpGunTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#767f88"/><stop offset=".45" stop-color="#3d444b"/><stop offset="1" stop-color="#1e2227"/></linearGradient>'+
-      '<linearGradient id="fpGunSide" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#565e66"/><stop offset=".4" stop-color="#2e3339"/><stop offset="1" stop-color="#15181c"/></linearGradient>'+
+      '<linearGradient id="fpGunMetal" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#5d646c"/><stop offset=".22" stop-color="#33383f"/><stop offset=".5" stop-color="#191d21"/><stop offset=".8" stop-color="#0c0e10"/><stop offset="1" stop-color="#23282e"/></linearGradient>'+
+      '<linearGradient id="fpGunTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c545d"/><stop offset=".45" stop-color="#2a2f36"/><stop offset="1" stop-color="#14171b"/></linearGradient>'+
+      '<linearGradient id="fpGunSide" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4047"/><stop offset=".4" stop-color="#21262c"/><stop offset="1" stop-color="#0e1114"/></linearGradient>'+
       '<linearGradient id="fpGlove" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5c5546"/><stop offset=".45" stop-color="#3a362b"/><stop offset="1" stop-color="#1e1c16"/></linearGradient>'+
       '<linearGradient id="fpSleeve" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4d5340"/><stop offset=".5" stop-color="#333829"/><stop offset="1" stop-color="#1c2016"/></linearGradient>'+
       '<radialGradient id="fpLens" cx=".4" cy=".35" r=".9"><stop offset="0" stop-color="#3d6a80"/><stop offset=".4" stop-color="#12242f"/><stop offset="1" stop-color="#02070a"/></radialGradient>'+
