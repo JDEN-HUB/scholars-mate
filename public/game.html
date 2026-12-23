@@ -25004,7 +25004,11 @@ var open=false,rafId=0,lastT=0,time=0,hitstop=0,shake=0,nextDueR=0;
 var IS_PHONE=(window.matchMedia&&matchMedia('(pointer:coarse)').matches&&
   Math.min(innerWidth,innerHeight)<900);
 var quality=IS_PHONE?'medium':'high',fpsEMA=60,autoDegrade=0,dynScale=1;
-function detailOn(){return quality!=='low'&&autoDegrade<2}
+function detailOn(){return quality!=='low'&&autoDegrade<2&&cam.zoom>=.8}
+/* zoomed-out shed level: 1 under 80% zoom, 2 at the 50% floor —
+   garnish, grass density and entity detail scale down so the wide
+   view stays smooth instead of drawing 4x the world at full cost */
+function zoomShed(){return cam.zoom<.62?2:cam.zoom<.8?1:0}
 var cam={x:592,y:1715,scale:1,base:1,baseTarget:1,zoom:1,zoomTarget:1,leadX:0,leadY:0,offX:0,offY:0};
 var zoomChipT=null;
 function setZoom(z,instant){ /* pinch / wheel / keys: 50% out to 750% in
@@ -27396,12 +27400,12 @@ function makeTownShop(shopId,ownerId,type,k,ctx){
 /* ring of signed stalls + staffing owners around a town centre */
 function townShopSet(cx,cy,idBase,name,ctx,types,chunk){
   if(typeof addBank==='function')addBank(cx-470,cy,idBase+'-bank',name,chunk);
-  if(!SETTLED_CIRCLES.some(function(c){return c[0]===cx&&c[1]===cy&&c[2]===560}))
-    SETTLED_CIRCLES.push([cx,cy,560]);
+  if(!SETTLED_CIRCLES.some(function(c){return c[0]===cx&&c[1]===cy&&c[2]===600}))
+    SETTLED_CIRCLES.push([cx,cy,600,chunk||null]);
   var k=eraKAt(cx,cy),seedBase=hash2i(cx,cy)*1000;
   (types||SHOP_TYPES).forEach(function(st,i,arr){
     var ang=i/arr.length*Math.PI*2-.6;
-    var sx=cx+Math.cos(ang)*450,sy=cy+Math.sin(ang)*345;
+    var sx=cx+Math.cos(ang)*400,sy=cy+Math.sin(ang)*300;
     var oid=idBase+'-shop-'+st[0],shopId='era-'+idBase+'-'+st[0];
     if(!props.some(function(p){return p.id===oid+'-stall'})){
       var sp=addProp('stall',sx,sy,{hp:999,r:42,id:oid+'-stall'});
@@ -27435,6 +27439,29 @@ function buildAllyTerritory(cx,cy,opts){
   var _residentExists=NPCS.some(function(n){return n.id===idBase+'-0'});
   if(_residentExists&&props.some(function(p){return p.id===idBase+'-banner'}))return null;
   var seedBase=hash2i(cx,cy)*1000;
+  /* SETTLEMENT GROUND (owner: NPCs in an open field, no buildings):
+     a town clears its own ground — no wild trees or hay standing
+     between the houses — and raises real enterable buildings, so
+     every crowd of folk visibly belongs to a place. */
+  if(ctx!=='beach'&&ctx!=='grove'){
+    trees=trees.filter(function(t){return dist2(t.x,t.y,cx,cy)>600*600});
+    grass=grass.filter(function(g2){return dist2(g2.x,g2.y,cx,cy)>560*560});
+    if(typeof buildGrassGrid==='function')buildGrassGrid();
+  }
+  /* frontier + expansion towns raise houses; fixed rests already
+     sit beside handcrafted towns with their own buildings */
+  if((ctx==='wild'||ctx==='town')&&(opts.chunk||/-exp$/.test(idBase))){
+    var _houseDefs=[[-470,-300,'Inn'],[470,-300,'Bakery'],[-470,300,'Smithy'],
+      [470,300,'Watch House'],[0,-505,'Chapel House']];
+    _houseDefs.forEach(function(hd,hi){
+      var hid=idBase+'-house'+hi;
+      if(HOUSES.some(function(h){return h.id===hid}))return;
+      HOUSES.push({id:hid,x:cx+hd[0]-120,y:cy+hd[1]-85,w:240,h:170,
+        name:name+' '+hd[2],town:name,ch:opts.chunk||null,
+        style:k>.34?'brick':undefined,
+        resident:eraPick(hi%2?ERA_MALE:ERA_FEMALE,seedBase+hi*7.3+2)+' of '+name});
+    });
+  }
   /* ground dressing, era-flavoured, spaced wide */
   var banner=addProp('banner',cx,cy-150,{hp:999,r:18,id:idBase+'-banner',solid:false});
   banner.placeName=name;
@@ -27465,7 +27492,7 @@ function buildAllyTerritory(cx,cy,opts){
   for(var i=0;!_residentExists&&i<6;i++){
     var sex=i<5?'f':'m';
     var ang=i/6*Math.PI*2+.5;
-    var hx=cx+Math.cos(ang)*235,hy=cy+Math.sin(ang)*165+20;
+    var hx=cx+Math.cos(ang)*200,hy=cy+Math.sin(ang)*145+20;
     var nm=sex==='f'?eraPick(ERA_FEMALE,seedBase+i*3.1):eraPick(ERA_MALE,seedBase+i*5.3);
     var outfit=eraOutfit(sex,ctx,k,seedBase+i);
     var nid=idBase+'-'+i;
@@ -27496,6 +27523,11 @@ function buildEnemyTerritory(cx,cy,opts){
   banner.placeName=name;
   banner.placeSub=k>.62?'cyber enemy territory — sentries live':'enemy territory';
   banner.enemyBanner=1;if(opts.chunk)banner.ch=opts.chunk;
+  trees=trees.filter(function(t){return dist2(t.x,t.y,cx,cy)>460*460});
+  grass=grass.filter(function(g2){return dist2(g2.x,g2.y,cx,cy)>420*420});
+  if(typeof buildGrassGrid==='function')buildGrassGrid();
+  if(!SETTLED_CIRCLES.some(function(c){return c[0]===cx&&c[1]===cy&&c[2]===460}))
+    SETTLED_CIRCLES.push([cx,cy,460,opts.chunk||null]);
   [[-240,-80],[240,-90],[-250,140],[250,130]].forEach(function(o,i){
     var tp=addProp(k>.62?'crate':'tent',cx+o[0],cy+o[1],{hp:8,r:42,id:idBase+'-tent'+i});
     if(opts.chunk)tp.ch=opts.chunk;});
@@ -29365,7 +29397,7 @@ function genChunk(cx,cy){
   var nT=16+((cr()*7)|0)+depth; /* UPSCALE P3: chunk woods grow denser */
   for(i=0,tries=0;i<nT&&tries<nT*8;tries++){
     x=bx0+50+cr()*(CHUNK-100);y=by0+50+cr()*(CHUNK-100);
-    if(inKnown(x,y)||inCityZone(x,y,160))continue;
+    if(inKnown(x,y)||inCityZone(x,y,160)||settledAt(x,y))continue;
     var tr={x:x,y:y,r:24+cr()*22,seed:cr()*10,hp:4,dead:false,id:'ct'+key+'-'+i,ch:key};
     if(st.deadT[tr.id])tr.dead=true;
     trees.push(tr);rec.trees.push(tr);i++;
@@ -29391,11 +29423,20 @@ function genChunk(cx,cy){
   var placeRoll=cr();
   if(placeRoll<.34){
     var plx=bx0+230+cr()*(CHUNK-460),ply=by0+230+cr()*(CHUNK-460);
-    if(!inKnown(plx,ply)&&!inCityZone(plx,ply,420)&&(!R||dist2(plx,ply,R.px,R.py)>820*820)){ /* appear at visible distance, never on the player */
-      if(placeRoll<.17){
+    /* SETTLEMENT SPACING (owner: crowds of NPCs in open fields):
+       places never overlap — no new settlement within 1650 of an
+       existing one or a settled town centre, so two towns' folk
+       can never merge into one field of people. Ally towns are
+       rarer too; the wilds stay wild between them. */
+    var _tooClose=props.some(function(pp){
+        return pp.placeName&&(pp.kind==='banner'||pp.kind==='cbanner')&&
+          dist2(pp.x,pp.y,plx,ply)<1650*1650})||
+      SETTLED_CIRCLES.some(function(c){return dist2(c[0],c[1],plx,ply)<1250*1250});
+    if(!_tooClose&&!inKnown(plx,ply)&&!inCityZone(plx,ply,420)&&(!R||dist2(plx,ply,R.px,R.py)>820*820)){ /* appear at visible distance, never on the player */
+      if(placeRoll<.10){
         var at=buildAllyTerritory(plx,ply,{id:'ally-'+key.replace(',','_'),chunk:key});
         if(at){props.forEach(function(pp){if(pp.ch===key&&rec.props.indexOf(pp)<0)rec.props.push(pp)});}
-      }else if(placeRoll<.20){
+      }else if(placeRoll<.13){
         var et=buildEnemyTerritory(plx,ply,{id:'foe-'+key.replace(',','_'),chunk:key});
         if(et){props.forEach(function(pp){if(pp.ch===key&&rec.props.indexOf(pp)<0)rec.props.push(pp)});
           et.foes.forEach(function(ee){rec.enemies.push(ee)});}
@@ -29425,7 +29466,7 @@ function genChunk(cx,cy){
             ['shieldpawn','spitter','pawn','bat','sentinel','pawn'];
   var nE=Math.min(6,2+((cr()*3)|0)+depth); /* spaced packs, no crowding */
   for(i=0;i<nE;i++){
-    x=bx0+70+cr()*(CHUNK-140);y=by0+70+cr()*(CHUNK-140);if(inKnown(x,y)||inCityZone(x,y,160))continue;
+    x=bx0+70+cr()*(CHUNK-140);y=by0+70+cr()*(CHUNK-140);if(inKnown(x,y)||inCityZone(x,y,160)||settledAt(x,y))continue;
     var e=addExpEnemy(pool[(cr()*pool.length)|0],x,y,{pack:true});
     if(e){e.cyber=eraKAt(x,y);var sc=1+depth*.22+e.cyber*.7;e.hp=Math.round(e.hp*sc);e.maxHp=e.hp;
       e.dmg=Math.round(e.dmg*(1+depth*.15));e.xp=Math.round(e.xp*(1+depth*.3));
@@ -29447,6 +29488,8 @@ function unloadChunk(key){
   rec.grass.forEach(function(g){drop[g.gid]=1});
   rec.enemies.forEach(function(e){drop['e'+e.x+','+e.y]=1});
   for(var ni=NPCS.length-1;ni>=0;ni--)if(NPCS[ni].ch===key)NPCS.splice(ni,1);
+  for(var hi2=HOUSES.length-1;hi2>=0;hi2--)if(HOUSES[hi2].ch===key)HOUSES.splice(hi2,1);
+  SETTLED_CIRCLES=SETTLED_CIRCLES.filter(function(c){return c[3]!==key});
   trees=trees.filter(function(t){return t.ch!==key});
   grass=grass.filter(function(g){return g.ch!==key});
   props=props.filter(function(p){return p.ch!==key});
@@ -32295,6 +32338,8 @@ function bakeOuterCell(cx,cy){
   var key=cx+','+cy+'|'+quality;
   var hit=_outerBake.map[key];
   if(hit){hit._t=++_outerBake.clock;return hit}
+  if(_outerBake.budget!==undefined&&_outerBake.budget<=0)return null; /* bake at most a few cells per frame */
+  if(_outerBake.budget!==undefined)_outerBake.budget--;
   var wx=cx*cell,wy=cy*cell;
   var c=document.createElement('canvas');
   c.width=Math.round(cell*BS);c.height=Math.round(cell*BS);
@@ -32308,19 +32353,53 @@ function bakeOuterCell(cx,cy){
     var reg=warpedRegionAt(px,py);
     return _BIOME_PAINT[reg.biomeId||reg.id]||_BIOME_PAINT.core;
   }
-  var sub=55;
-  for(var sx2=0;sx2<8;sx2++)for(var sy2=0;sy2<8;sy2++){
+  /* BIOME BLEND (owner: terrible hard terrain seam): the base colour
+     is a distance-weighted average of the palettes sampled in a
+     230px radius around each small tile, so every biome boundary —
+     region edge, frontier block, the Emberfall-green halo — melts
+     across ~460px of gradient instead of cutting in a straight
+     checker line. The two base tones are mixed, never alternated. */
+  var _rgbCache={};
+  function _rgb(hex){var v=_rgbCache[hex];if(v)return v;
+    v=[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)];
+    _rgbCache[hex]=v;return v}
+  /* palette sampled on a 110px node grid reaching 220px past the
+     cell, then bilinearly interpolated per tile — the same smooth
+     ~460px biome melt at a fraction of the bake cost, so zooming
+     out over fresh ground never hitches on cell bakes */
+  var _nodes=[];
+  for(var ny=0;ny<9;ny++){_nodes.push([]);
+    for(var nx=0;nx<9;nx++){
+      var npal=paintAt(wx-220+nx*110,wy-220+ny*110);
+      _nodes[ny].push([_rgb(npal.base[0]),_rgb(npal.base[1])]);
+    }}
+  function blendedBase(px,py,mix){
+    var gx=(px-(wx-220))/110,gy=(py-(wy-220))/110;
+    var ix=Math.max(0,Math.min(7,Math.floor(gx))),iy=Math.max(0,Math.min(7,Math.floor(gy)));
+    var fx=Math.max(0,Math.min(1,gx-ix)),fy=Math.max(0,Math.min(1,gy-iy));
+    var acc=[0,0,0];
+    for(var oy=0;oy<2;oy++)for(var ox=0;ox<2;ox++){
+      var w=(ox?fx:1-fx)*(oy?fy:1-fy);
+      var nd=_nodes[iy+oy][ix+ox];
+      for(var ch2=0;ch2<3;ch2++)acc[ch2]+=w*(nd[0][ch2]*(1-mix)+nd[1][ch2]*mix);
+    }
+    return 'rgb('+Math.round(acc[0])+','+Math.round(acc[1])+','+Math.round(acc[2])+')';
+  }
+  var sub=27.5;
+  for(var sx2=0;sx2<16;sx2++)for(var sy2=0;sy2<16;sy2++){
     var tx=wx+sx2*sub,ty=wy+sy2*sub;
-    var pal=paintAt(tx+sub/2,ty+sub/2);
-    g.fillStyle=hash2i(cx*8+sx2,cy*8+sy2)>.5?pal.base[0]:pal.base[1];
+    var mix=.28+hash2i(cx*16+sx2,cy*16+sy2)*.44;
+    g.fillStyle=blendedBase(tx+sub/2,ty+sub/2,mix);
     g.fillRect(tx,ty,sub+1,sub+1);
   }
   var pal0=paintAt(wx+cell/2,wy+cell/2);
   var r2=mulberry(((cx*73856093)^(cy*19349663)^0x9e37)>>>0),i;
   /* mottled earth / moss — same density as the core bake */
   for(i=0;i<95;i++){
-    g.fillStyle=pal0.mottle[(r2()*pal0.mottle.length)|0];
-    g.beginPath();g.ellipse(wx+r2()*cell,wy+r2()*cell,18+r2()*95,11+r2()*52,r2()*3,0,6.29);g.fill();
+    var _mx=wx+r2()*cell,_my=wy+r2()*cell;
+    var _mp=paintAt(_mx,_my);
+    g.fillStyle=_mp.mottle[(r2()*_mp.mottle.length)|0];
+    g.beginPath();g.ellipse(_mx,_my,18+r2()*95,11+r2()*52,r2()*3,0,6.29);g.fill();
   }
   /* soft value drifts: sun pools and cool hollows */
   for(i=0;i<9;i++){
@@ -32337,19 +32416,18 @@ function bakeOuterCell(cx,cy){
   }
   /* grass tufts baked in: three batched blade passes, hundreds per cell */
   var tuftN=quality==='low'?150:300;
-  for(var b=0;b<3;b++){
-    g.strokeStyle=pal0.grass[b];g.lineWidth=2.1;g.lineCap='round';
-    g.beginPath();
-    var rr=mulberry(((cx*31+b*7)^(cy*17)^0x51ab)>>>0);
-    for(i=0;i<tuftN;i++){
-      var gx=wx+rr()*cell,gy=wy+rr()*cell,gh=11+rr()*17;
-      if(((rr()*3)|0)!==b)continue;
-      g.moveTo(gx-4,gy);g.quadraticCurveTo(gx-5,gy-gh*.6,gx-7,gy-gh);
-      g.moveTo(gx,gy);g.quadraticCurveTo(gx+1,gy-gh*.6,gx+2,gy-gh*1.12);
-      g.moveTo(gx+4,gy);g.quadraticCurveTo(gx+5,gy-gh*.6,gx+8,gy-gh*.9);
-    }
-    g.stroke();
+  var _tuftPaths={};
+  var rr=mulberry(((cx*31)^(cy*17)^0x51ab)>>>0);
+  for(i=0;i<tuftN;i++){
+    var gx=wx+rr()*cell,gy=wy+rr()*cell,gh=11+rr()*17;
+    var _gc=paintAt(gx,gy).grass[(rr()*3)|0];
+    var _tp=_tuftPaths[_gc]||(_tuftPaths[_gc]=new Path2D());
+    _tp.moveTo(gx-4,gy);_tp.quadraticCurveTo(gx-5,gy-gh*.6,gx-7,gy-gh);
+    _tp.moveTo(gx,gy);_tp.quadraticCurveTo(gx+1,gy-gh*.6,gx+2,gy-gh*1.12);
+    _tp.moveTo(gx+4,gy);_tp.quadraticCurveTo(gx+5,gy-gh*.6,gx+8,gy-gh*.9);
   }
+  g.lineWidth=2.1;g.lineCap='round';
+  for(var _gk in _tuftPaths){g.strokeStyle=_gk;g.stroke(_tuftPaths[_gk])}
   /* flower drifts + seed heads */
   var fcols=['rgba(232,193,90,.9)','rgba(229,138,176,.85)','rgba(243,234,210,.9)','rgba(201,106,90,.85)',pal0.accent];
   for(i=0;i<16;i++){
@@ -32380,7 +32458,7 @@ function bakeOuterCell(cx,cy){
   }
   c._t=++_outerBake.clock;
   _outerBake.map[key]=c;_outerBake.order.push(key);
-  while(_outerBake.order.length>20){
+  while(_outerBake.order.length>96){
     var oldI=0,oldT=1e18;
     for(var oi=0;oi<_outerBake.order.length;oi++){
       var oc=_outerBake.map[_outerBake.order[oi]];
@@ -32391,6 +32469,7 @@ function bakeOuterCell(cx,cy){
   return c;
 }
 function drawOuterGround(vx,vy,vx2,vy2){
+  _outerBake.budget=zoomShed()===2?3:5; /* fresh ground bakes over a few frames, never one hitch */
   var cell=440,cx0=Math.floor(vx/cell),cy0=Math.floor(vy/cell);
   var cx1=Math.ceil(vx2/cell),cy1=Math.ceil(vy2/cell);
   for(var cx=cx0;cx<cx1;cx++)for(var cy=cy0;cy<cy1;cy++){
@@ -32404,8 +32483,39 @@ function drawOuterGround(vx,vy,vx2,vy2){
        east/south edges never showed it because their partial cells
        (2640..3080 / 1760..2200) were always painted underneath. */
     if(wx>=cell&&wy>=cell&&wx+cell<=CORE.w&&wy+cell<=CORE.h)continue;
-    ctx.drawImage(bakeOuterCell(cx,cy),w2sX(wx),w2sY(wy),
-      cell*cam.scale+1,cell*cam.scale+1);
+    var _bc=bakeOuterCell(cx,cy);
+    if(_bc)ctx.drawImage(_bc,w2sX(wx),w2sY(wy),cell*cam.scale+1,cell*cam.scale+1);
+    else{ /* bake queued for a later frame: flat biome tone meanwhile */
+      var _reg=warpedRegionAt(wx+cell/2,wy+cell/2);
+      ctx.fillStyle=(_BIOME_PAINT[_reg.biomeId||_reg.id]||_BIOME_PAINT.core).base[0];
+      ctx.fillRect(w2sX(wx),w2sY(wy),cell*cam.scale+1,cell*cam.scale+1);
+    }
+  }
+  /* SETTLEMENT PLAZA (owner): every ally town stands on worn dirt
+     and cobble, never raw field — the ground itself says 'town'
+     before a single building loads into view. */
+  {
+    props.forEach(function(pp){
+      if(pp.kind!=='banner'||!pp.placeName||pp.noPlate||pp.enemyBanner)return;
+      if(/^(lakebeach|hippiegrove|neonhaven|w2-)/.test(pp.id||''))return;
+      var pcx2=pp.x,pcy2=pp.y+150;
+      if(pcx2+680<vx||pcx2-680>vx2||pcy2+540<vy||pcy2-540>vy2)return;
+      var pg2=ctx.createRadialGradient(w2sX(pcx2),w2sY(pcy2),40,w2sX(pcx2),w2sY(pcy2),640*cam.scale);
+      pg2.addColorStop(0,'rgba(116,96,64,.52)');pg2.addColorStop(.72,'rgba(100,84,58,.36)');
+      pg2.addColorStop(1,'rgba(100,84,58,0)');
+      ctx.fillStyle=pg2;
+      ctx.beginPath();ctx.ellipse(w2sX(pcx2),w2sY(pcy2),640*cam.scale,500*cam.scale,0,0,6.29);ctx.fill();
+      ctx.fillStyle='rgba(128,110,84,.42)';
+      ctx.fillRect(w2sX(pcx2-600),w2sY(pcy2-30),1200*cam.scale,60*cam.scale);
+      ctx.fillRect(w2sX(pcx2-30),w2sY(pcy2-470),60*cam.scale,940*cam.scale);
+      for(var ci6=0;detailOn()&&ci6<110;ci6++){
+        var chx6=hash2i(ci6*3+pcx2,ci6),chy6=hash2i(ci6,ci6*7+pcy2);
+        var cpx6=pcx2+(chx6-.5)*1120,cpy6=pcy2+(chy6-.5)*880;
+        if(cpx6<vx||cpx6>vx2||cpy6<vy||cpy6>vy2)continue;
+        ctx.fillStyle=ci6%2?'rgba(158,148,130,.5)':'rgba(104,96,82,.5)';
+        ctx.beginPath();ctx.ellipse(w2sX(cpx6),w2sY(cpy6),(4+chx6*7)*cam.scale,(3+chy6*4)*cam.scale,chx6*3,0,6.29);ctx.fill();
+      }
+    });
   }
   /* UPSCALE P3 city & temple ground: paved plazas and stone circles
      under the gun cities and spear temples, seeded cobbles culled to
@@ -35636,6 +35746,7 @@ function render(){
   for(i2=0;i2<props.length;i2++){var pp=props[i2];
     var _mg=(pp.border||pp.kind==='landmark'||pp.kind==='reactor'||pp.kind==='waypoint')?480:90;
     if(pp.x<=vx-_mg||pp.x>=vx2+_mg||pp.y<=vy-_mg-160||pp.y>=vy2+_mg)continue;
+    if(zoomShed()===2&&(pp.kind==='flower'||pp.kind==='hedge'||pp.kind==='bench'))continue;
     if(!pp.dead)pushIt(pp.y,'prop',pp);
     else if(pp.kind==='regiongate')pushIt(pp.y,'prop',pp); /* opened gate: frame stands */
     else if(pp.kind==='hay'||pp.kind==='fence')pushIt(pp.y-4,'ruin-prop',pp);
@@ -35773,7 +35884,8 @@ function drawTelegraphOutlines(){
   }
 }
 function drawGrass(vx,vy,vx2,vy2,front){
-  var density=quality==='low'?.55:autoDegrade>=2?.42:autoDegrade>0?.65:1; /* PC PERF: grass is the top CPU cost — thin it before touching colour/contrast */
+  var density=(quality==='low'?.55:autoDegrade>=2?.42:autoDegrade>0?.65:1)*
+    (zoomShed()===2?.30:zoomShed()===1?.55:1); /* 50% zoom: grass thins hard */ /* PC PERF: grass is the top CPU cost — thin it before touching colour/contrast */
   var wind=Math.sin(time*.7)*7+Math.sin(time*1.7)*3;
   var buckets=drawGrass._b||(drawGrass._b=[[],[],[]]),i;
   buckets[0].length=buckets[1].length=buckets[2].length=0;
@@ -35788,7 +35900,7 @@ function drawGrass(vx,vy,vx2,vy2,front){
   });
   var cols=['#6f9c3a','#8fb84a','#c9bd5e']; /* GRAPHICS PASS: saturated blades */
   var tipCols=['#b8d878','#d8e08a','#f2e29a'];
-  var blades=autoDegrade>=2?1:autoDegrade>0?2:(quality==='low'?2:3); /* 7 blades/tuft at full quality, 5 then 3 as auto-tune engages */
+  var blades=(autoDegrade>=2||zoomShed()===2)?1:(autoDegrade>0||zoomShed()===1)?2:(quality==='low'?2:3); /* 7 blades/tuft at full quality, 5 then 3 as auto-tune engages */
   ctx.lineCap='round';
   for(var b=0;b<3;b++){
     ctx.strokeStyle=cols[b];ctx.lineWidth=Math.max(1.5,2.35*cam.scale);
@@ -36714,28 +36826,215 @@ function drawCampfire(){
     ctx.closePath();ctx.fill();
   });
 }
+/* TEXTURED STRUCTURE SPRITES (owner: too many ovals/rectangles/
+   triangles, isn't realistic): trees, mountains, elder trees and
+   pillars are baked once into supersampled sprites with real
+   surface texture — thousands of leaf dabs with light/shadow
+   pockets, rock strata/cracks/scree/snow, bark fissures, stone
+   joints/moss — then blitted. No flat primitive silhouettes, and
+   the bake cost is paid once per variant, never per frame. */
+function texSpeckle(g,rng,x0,y0,w,h,n,cols,rMin,rMax){
+  for(var i=0;i<n;i++){
+    g.fillStyle=cols[(rng()*cols.length)|0];
+    var r=rMin+rng()*(rMax-rMin);
+    g.beginPath();
+    g.ellipse(x0+rng()*w,y0+rng()*h,r,r*(.45+rng()*.5),rng()*3,0,6.29);
+    g.fill();
+  }
+}
+function texFoliage(g,rng,cx,cy,rx,ry,cols,litCol,darkCol,n){
+  for(var i=0;i<n;i++){
+    var a=rng()*6.28,rr=Math.sqrt(rng());
+    var px=cx+Math.cos(a)*rr*rx,py=cy+Math.sin(a)*rr*ry;
+    var lit=(px<cx-rx*.12&&py<cy-ry*.1);
+    g.fillStyle=lit&&rng()<.55?litCol:(rr>.82&&rng()<.6?darkCol:cols[(rng()*cols.length)|0]);
+    var r=2.2+rng()*5.2;
+    g.beginPath();g.ellipse(px,py,r,r*.62,a,0,6.29);g.fill();
+  }
+}
+function treeSprite(family,variant){
+  return getSprite('tree-'+family+'-'+variant,170,180,function(g){
+    var rng=mulberry(7000+family*131+variant*17);
+    var cols=[['#1d3d28','#275234','#326843'],['#275234','#326843','#3f7d4e'],
+      ['#3a6630','#4c843c','#5fa04a'],['#7a4a20','#9c6228','#c07f36']][family];
+    var lit=family===3?'rgba(255,196,110,.75)':'rgba(170,218,130,.7)';
+    /* trunk with bark texture + root flare */
+    g.fillStyle='#3d2c1c';
+    g.beginPath();
+    g.moveTo(79,178);g.quadraticCurveTo(80,140,81,112);
+    g.lineTo(89,112);g.quadraticCurveTo(90,140,91,178);
+    g.quadraticCurveTo(85,172,79,178);g.fill();
+    g.strokeStyle='rgba(16,10,6,.8)';g.lineWidth=1.6;
+    for(var i=0;i<7;i++){var ox=80+rng()*10;
+      g.beginPath();g.moveTo(ox,176);g.quadraticCurveTo(ox+rng()*3-1.5,145,ox,114);g.stroke();}
+    g.strokeStyle='rgba(190,150,104,.6)';g.lineWidth=2;
+    g.beginPath();g.moveTo(80.5,176);g.quadraticCurveTo(80,145,81.5,114);g.stroke();
+    g.strokeStyle='#33241a';g.lineCap='round';
+    [[85,118,58,88],[85,114,112,84],[85,122,70,74],[85,120,102,70]].forEach(function(br){
+      g.lineWidth=6;g.beginPath();g.moveTo(br[0],br[1]);
+      g.quadraticCurveTo((br[0]+br[2])/2,br[1]-16,br[2],br[3]);g.stroke();});
+    /* canopy mass, then thousands of leaf dabs over it */
+    g.fillStyle='rgba(16,30,14,.92)';
+    g.beginPath();g.ellipse(85,72,62,46,0,0,6.29);g.fill();
+    for(var c=0;c<9;c++){
+      var ca=c/9*6.28+rng()*.6;
+      g.fillStyle=cols[c%3];
+      g.beginPath();
+      g.ellipse(85+Math.cos(ca)*34,66+Math.sin(ca)*24,30+rng()*14,23+rng()*10,0,0,6.29);
+      g.fill();
+    }
+    texFoliage(g,rng,85,64,64,47,cols,lit,'rgba(14,30,14,.85)',1500);
+    texFoliage(g,rng,66,44,34,22,cols,lit,'rgba(14,30,14,.6)',420);
+    if(family===2){g.fillStyle='#e8a13a';
+      for(var f=0;f<16;f++){g.beginPath();
+        g.arc(35+rng()*100,30+rng()*70,2.4,0,6.29);g.fill();}}
+  });
+}
+function mountainSprite(variant){
+  return getSprite('mountain-'+variant,780,660,function(g){
+    var rng=mulberry(31000+variant*977);
+    function peak(cx,baseY,H,W,lit,shade){
+      var apexX=cx+(rng()-.5)*40,apexY=baseY-H;
+      g.fillStyle=lit;g.beginPath();
+      g.moveTo(cx-W,baseY);g.lineTo(apexX,apexY);g.lineTo(cx+W*.18,baseY);g.closePath();g.fill();
+      g.fillStyle=shade;g.beginPath();
+      g.moveTo(apexX,apexY);g.lineTo(cx+W,baseY);g.lineTo(cx+W*.18,baseY);g.closePath();g.fill();
+      g.save();g.beginPath();
+      g.moveTo(cx-W,baseY);g.lineTo(apexX,apexY);g.lineTo(cx+W,baseY);g.closePath();g.clip();
+      texSpeckle(g,rng,cx-W,apexY,W*2,H,2600,
+        ['rgba(255,246,220,.10)','rgba(10,16,22,.16)','rgba(140,160,180,.14)','rgba(70,84,96,.20)'],2,9);
+      g.strokeStyle='rgba(16,22,30,.4)';g.lineWidth=2.4;
+      for(var st=1;st<9;st++){
+        var fy=baseY-H*st/9,fw=W*(1-st/9.5);
+        g.beginPath();g.moveTo(cx-fw,fy);
+        g.lineTo(apexX+(rng()-.5)*30,fy-16-rng()*14);
+        g.lineTo(cx+fw,fy+6);g.stroke();
+      }
+      g.strokeStyle='rgba(10,14,18,.5)';g.lineWidth=2;
+      for(var cr=0;cr<26;cr++){
+        var cxr=cx+(rng()-.5)*W*1.3,cyr=apexY+rng()*H*.8;
+        g.beginPath();g.moveTo(cxr,cyr);
+        g.lineTo(cxr+(rng()-.5)*36,cyr+24+rng()*44);
+        g.lineTo(cxr+(rng()-.5)*52,cyr+52+rng()*60);g.stroke();
+      }
+      /* snow cap with a ragged melt line */
+      g.fillStyle='#eef4fa';g.beginPath();
+      g.moveTo(apexX,apexY);
+      var snowY=apexY+H*.20;
+      g.lineTo(apexX+W*.16,snowY);
+      for(var sn=0;sn<7;sn++)
+        g.lineTo(apexX+W*.16-(sn+1)*W*.045,snowY+(rng()-.3)*H*.05);
+      g.lineTo(apexX-W*.15,snowY-H*.02);g.closePath();g.fill();
+      texSpeckle(g,rng,apexX-W*.16,apexY,W*.32,H*.2,260,
+        ['rgba(190,215,240,.5)','rgba(255,255,255,.7)'],1.5,5);
+      g.restore();
+    }
+    peak(215,640,430,215,'#4a5a6e','#333f4e');
+    peak(575,640,470,225,'#526478','#39434f');
+    peak(395,648,600,300,'#5d6b7a','#39434f');
+    /* scree + pines at the foot */
+    texSpeckle(g,rng,30,600,720,52,420,
+      ['rgba(220,230,240,.5)','rgba(90,100,110,.6)','rgba(50,60,66,.6)'],2,8);
+    for(var pn=0;pn<26;pn++){
+      var px2=40+rng()*700,py2=618+rng()*30,ph=26+rng()*38;
+      g.fillStyle=pn%2?'#2c4a34':'#223d2a';
+      g.beginPath();g.moveTo(px2-10,py2);g.lineTo(px2,py2-ph);g.lineTo(px2+10,py2);g.closePath();g.fill();
+      texFoliage(g,rng,px2,py2-ph*.45,9,ph*.45,['#2c4a34','#385c3e'],'rgba(170,218,130,.6)','rgba(14,30,14,.7)',60);
+    }
+  });
+}
+function elderTreeSprite(variant){
+  return getSprite('eldertree-'+variant,580,640,function(g){
+    var rng=mulberry(52000+variant*613);
+    /* roots */
+    g.strokeStyle='#3a2a1a';g.lineCap='round';
+    for(var ri=0;ri<7;ri++){
+      var ra=(ri-3)*.42;
+      g.lineWidth=20-Math.abs(ri-3)*3.4;g.beginPath();
+      g.moveTo(290,540);
+      g.quadraticCurveTo(290+Math.sin(ra)*110,600,290+Math.sin(ra)*215,634);
+      g.stroke();
+    }
+    /* trunk: tapered, bark-textured, lit edge */
+    g.fillStyle='#4c3620';g.beginPath();
+    g.moveTo(248,636);g.quadraticCurveTo(266,420,276,250);
+    g.lineTo(306,250);g.quadraticCurveTo(318,420,334,636);
+    g.quadraticCurveTo(290,618,248,636);g.fill();
+    g.save();g.beginPath();
+    g.moveTo(248,636);g.quadraticCurveTo(266,420,276,250);
+    g.lineTo(306,250);g.quadraticCurveTo(318,420,334,636);g.closePath();g.clip();
+    texSpeckle(g,rng,240,240,100,400,1500,
+      ['rgba(16,10,6,.35)','rgba(190,150,104,.22)','rgba(96,150,80,.28)','rgba(60,40,22,.4)'],2,7);
+    g.strokeStyle='rgba(16,10,6,.75)';g.lineWidth=2.6;
+    for(var fi=0;fi<12;fi++){var fx=256+rng()*70;
+      g.beginPath();g.moveTo(fx,634);
+      g.quadraticCurveTo(fx+rng()*10-5,440,fx+(290-fx)*.3,256);g.stroke();}
+    g.fillStyle='rgba(255,230,190,.16)';
+    g.fillRect(248,240,22,400);
+    g.restore();
+    /* limbs */
+    g.strokeStyle='#3a2a1a';
+    for(var li=0;li<6;li++){
+      var la=(li-2.5)*.55;
+      g.lineWidth=16-Math.abs(li-2.5)*2.6;g.beginPath();
+      g.moveTo(290,268);
+      g.quadraticCurveTo(290+Math.sin(la)*140,190,290+Math.sin(la)*238,120+Math.cos(la)*36);
+      g.stroke();
+    }
+    /* canopy: mass + leaf texture */
+    var cols=['#1d3d28','#275234','#326843','#3f7d4e'];
+    g.fillStyle='rgba(16,30,14,.94)';
+    g.beginPath();g.ellipse(290,128,238,104,0,0,6.29);g.fill();
+    for(var c=0;c<13;c++){
+      var ca=c/13*6.28+rng()*.5;
+      g.fillStyle=cols[c%4];g.beginPath();
+      g.ellipse(290+Math.cos(ca)*140,122+Math.sin(ca)*52,92+rng()*44,58+rng()*30,0,0,6.29);
+      g.fill();
+    }
+    texFoliage(g,rng,290,118,242,106,cols,'rgba(190,230,150,.75)','rgba(12,28,14,.88)',5200);
+    texFoliage(g,rng,205,72,120,52,cols,'rgba(210,240,170,.8)','rgba(12,28,14,.5)',1500);
+  });
+}
+function pillarSprite(variant){
+  return getSprite('pillar-'+variant,96,168,function(g){
+    var rng=mulberry(88000+variant*331);
+    g.fillStyle='#454b52';g.fillRect(8,150,80,16);
+    g.fillStyle='#565c64';g.fillRect(16,22,64,132);
+    g.fillStyle='#6a7078';g.fillRect(16,22,20,132);
+    g.fillStyle='#454b52';g.fillRect(10,6,76,18);
+    g.save();g.beginPath();g.rect(10,4,76,164);g.clip();
+    texSpeckle(g,rng,8,4,80,164,1100,
+      ['rgba(255,246,220,.12)','rgba(10,14,18,.20)','rgba(96,138,72,.30)','rgba(120,128,134,.25)'],1.5,6);
+    g.strokeStyle='rgba(20,22,26,.65)';g.lineWidth=2.6;
+    for(var j=1;j<6;j++){g.beginPath();g.moveTo(14,22+j*22);g.lineTo(82,22+j*22);g.stroke();}
+    g.strokeStyle='rgba(24,26,30,.5)';g.lineWidth=1.8;
+    [28,44,60].forEach(function(off){
+      g.beginPath();g.moveTo(off,24);g.lineTo(off,152);g.stroke();});
+    g.restore();
+    g.fillStyle='rgba(255,246,220,.5)';g.fillRect(10,6,76,3);
+  });
+}
 function drawTree(t){
   var x=w2sX(t.x),y=w2sY(t.y),s=cam.scale;
   shadow(x+16*s,y+8*s,t.r*1.15*s,t.r*.4*s);
-  ctx.fillStyle='#3d2c1c';ctx.fillRect(x-6*s,y-34*s,12*s,38*s);
-  if(detailOn()){ /* UPSCALE P2 bark: fissures, lit edge, root flare */
-    ctx.strokeStyle='rgba(16,10,6,.75)';ctx.lineWidth=1.5*s;
-    [-3.4,.4,3.6].forEach(function(off){
-      ctx.beginPath();ctx.moveTo(x+off*s,y-32*s);
-      ctx.quadraticCurveTo(x+(off+1.4)*s,y-16*s,x+off*s,y+2*s);ctx.stroke();});
-    ctx.strokeStyle='rgba(190,150,104,.55)';
-    ctx.beginPath();ctx.moveTo(x-5.2*s,y-32*s);ctx.lineTo(x-5.6*s,y+2*s);ctx.stroke();
-    ctx.fillStyle='#33241a';
-    ctx.beginPath();ctx.moveTo(x-6*s,y+4*s);ctx.lineTo(x-13*s,y+7*s);ctx.lineTo(x-4*s,y+7*s);ctx.fill();
-    ctx.beginPath();ctx.moveTo(x+6*s,y+4*s);ctx.lineTo(x+13*s,y+7*s);ctx.lineTo(x+4*s,y+7*s);ctx.fill();
-    ctx.fillStyle='rgba(96,138,72,.5)';
-    ctx.beginPath();ctx.ellipse(x-4*s,y-2*s,3.4*s,6*s,.2,0,6.29);ctx.fill();
-  }
   var sway=Math.sin(time*1.3+t.seed)*2.4*s;
-  /* UPSCALE P3 tree variety: seeded canopy families — deep conifer
-     dark, classic green, sunlit lime, and the occasional amber
-     autumn tree standing out of the wood */
   var _tv=hash2i(t.seed*7,13);
+  var _fam=_tv<.16?0:_tv<.72?1:_tv<.88?2:3;
+  var _tspr=treeSprite(_fam,((t.seed*7)|0)%3);
+  var _tw=t.r*2.9*s,_th=_tw*180/170;
+  ctx.drawImage(_tspr.cv,x-_tw/2+sway,y+6*s-_th,_tw,_th);
+  if(detailOn()){ /* falling leaves on the wind */
+    ctx.fillStyle=_tv>=.88?'rgba(232,160,80,.85)':'rgba(150,190,96,.8)';
+    for(var tfi=0;tfi<(quality==='high'?3:2);tfi++){
+      var tfp=((time*.14+t.seed*.1+tfi*.37)%1);
+      ctx.save();ctx.translate(x+Math.sin(time*1.8+tfi*2.2+t.seed)*22*s+tfp*16*s,
+        y-58*s+tfp*56*s);ctx.rotate(time*2.4+tfi*2.1);
+      ctx.beginPath();ctx.ellipse(0,0,3.4*s,1.9*s,0,0,6.29);ctx.fill();ctx.restore();
+    }
+  }
+  return;
+  /* legacy flat canopy below kept unreachable as reference */
+  var _legacyCols=null;
   var cols=_tv<.16?['#1d3d28','#275234','#326843']
         :_tv<.72?['#275234','#326843','#3f7d4e']
         :_tv<.88?['#3a6630','#4c843c','#5fa04a']
@@ -37080,111 +37379,16 @@ function drawLandmarkProp(p){
   if(style==='mountain'){
     var H=(430+h(1)*190),W=300+h(2)*90;
     shadow(x+40*s,y+16*s,W*.72*s,34*s);
-    /* back range, hazed */
-    ctx.fillStyle='#4a5a6e';
-    ctx.beginPath();
-    ctx.moveTo(x-(W+150)*s,y+10*s);ctx.lineTo(x-120*s,y-(H*.72)*s);
-    ctx.lineTo(x+30*s,y-(H*.5)*s);ctx.lineTo(x+150*s,y-(H*.8)*s);
-    ctx.lineTo(x+(W+130)*s,y+10*s);ctx.closePath();ctx.fill();
-    ctx.fillStyle='rgba(190,215,240,.35)';
-    ctx.beginPath();
-    ctx.moveTo(x-120*s,y-(H*.72)*s);ctx.lineTo(x-84*s,y-(H*.6)*s);
-    ctx.lineTo(x-128*s,y-(H*.56)*s);ctx.lineTo(x-152*s,y-(H*.62)*s);
-    ctx.closePath();ctx.fill();
-    /* main peak: lit face, shaded face, snow cap */
-    ctx.fillStyle='#5d6b7a';
-    ctx.beginPath();
-    ctx.moveTo(x-W*s,y+12*s);ctx.lineTo(x-14*s,y-H*s);
-    ctx.lineTo(x+34*s,y+12*s);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#39434f';
-    ctx.beginPath();
-    ctx.moveTo(x-14*s,y-H*s);ctx.lineTo(x+W*s,y+12*s);
-    ctx.lineTo(x+34*s,y+12*s);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#7d8b99';
-    ctx.beginPath();
-    ctx.moveTo(x-W*.62*s,y-(H*.42)*s);ctx.lineTo(x-14*s,y-H*s);
-    ctx.lineTo(x+6*s,y-(H*.44)*s);ctx.lineTo(x-W*.2*s,y-(H*.3)*s);
-    ctx.closePath();ctx.fill();
-    ctx.fillStyle='#eef4fa';
-    ctx.beginPath();
-    ctx.moveTo(x-14*s,y-H*s);ctx.lineTo(x+16*s,y-(H*.82)*s);
-    ctx.lineTo(x-2*s,y-(H*.78)*s);ctx.lineTo(x-22*s,y-(H*.84)*s);
-    ctx.lineTo(x-44*s,y-(H*.8)*s);ctx.closePath();ctx.fill();
-    if(det){ /* strata, scree, pines at the foot */
-      ctx.strokeStyle='rgba(16,22,30,.45)';ctx.lineWidth=2*s;ctx.beginPath();
-      for(var st=1;st<6;st++){
-        var fy=y-(H*st/7)*s,fw=W*(1-st/7.5)*s;
-        ctx.moveTo(x-fw,fy);ctx.lineTo(x-14*s,fy-14*s);ctx.lineTo(x+fw,fy+4*s);}
-      ctx.stroke();
-      ctx.fillStyle='#2c4a34';
-      for(var pn=0;pn<9;pn++){
-        var px2=x+(h(pn+20)-.5)*W*1.7*s,py2=y+(2+h(pn+30)*16)*s,ph=(26+h(pn+40)*30)*s;
-        ctx.beginPath();ctx.moveTo(px2-9*s,py2);ctx.lineTo(px2,py2-ph);
-        ctx.lineTo(px2+9*s,py2);ctx.closePath();ctx.fill();}
-      ctx.fillStyle='rgba(220,230,240,.8)';
-      for(var sc2=0;sc2<7;sc2++){
-        ctx.beginPath();
-        ctx.ellipse(x+(h(sc2+50)-.5)*W*1.5*s,y+(6+h(sc2+60)*12)*s,
-          (5+h(sc2+70)*9)*s,3.4*s,0,0,6.29);ctx.fill();}
-    }
+    var _mspr=mountainSprite(((p.x+p.y)|0)%3);
+    var _mw=(W*2+190)*s,_mh=_mw*660/780;
+    ctx.drawImage(_mspr.cv,x-_mw/2,y+14*s-_mh,_mw,_mh);
   }else if(style==='eldertree'){
     var H2=(400+h(3)*150);
     shadow(x+34*s,y+14*s,150*s,30*s);
-    /* roots */
-    ctx.strokeStyle='#3a2a1a';ctx.lineCap='round';
-    for(var ri=0;ri<5;ri++){
-      var ra=(ri-2)*.5;
-      ctx.lineWidth=(16-Math.abs(ri-2)*3)*s;ctx.beginPath();
-      ctx.moveTo(x,y-(H2*.16)*s);
-      ctx.quadraticCurveTo(x+Math.sin(ra)*90*s,y-(H2*.05)*s,
-        x+Math.sin(ra)*175*s,y+10*s);ctx.stroke();}
-    /* trunk: tapered, fissured, lit edge */
-    ctx.fillStyle='#4c3620';
-    ctx.beginPath();
-    ctx.moveTo(x-34*s,y+8*s);
-    ctx.quadraticCurveTo(x-20*s,y-(H2*.5)*s,x-11*s,y-(H2*.78)*s);
-    ctx.lineTo(x+13*s,y-(H2*.78)*s);
-    ctx.quadraticCurveTo(x+22*s,y-(H2*.5)*s,x+36*s,y+8*s);
-    ctx.closePath();ctx.fill();
-    ctx.fillStyle='rgba(255,230,190,.16)';
-    ctx.beginPath();
-    ctx.moveTo(x-34*s,y+8*s);
-    ctx.quadraticCurveTo(x-20*s,y-(H2*.5)*s,x-11*s,y-(H2*.78)*s);
-    ctx.lineTo(x-2*s,y-(H2*.78)*s);
-    ctx.quadraticCurveTo(x-8*s,y-(H2*.5)*s,x-12*s,y+8*s);
-    ctx.closePath();ctx.fill();
-    if(det){
-      ctx.strokeStyle='rgba(16,10,6,.7)';ctx.lineWidth=2*s;ctx.beginPath();
-      [-16,-4,8,20].forEach(function(off){
-        ctx.moveTo(x+off*s,y+4*s);
-        ctx.quadraticCurveTo(x+(off+4)*s,y-(H2*.4)*s,x+off*.5*s,y-(H2*.72)*s);});
-      ctx.stroke();
-      ctx.fillStyle='rgba(96,150,80,.55)';
-      for(var mo=0;mo<7;mo++){
-        ctx.beginPath();
-        ctx.ellipse(x+(h(mo+80)-.5)*44*s,y-(H2*(.12+h(mo+90)*.4))*s,
-          8*s,13*s,.3,0,6.29);ctx.fill();}
-    }
-    /* limbs into a towering canopy */
-    ctx.strokeStyle='#3a2a1a';
-    for(var li=0;li<5;li++){
-      var la=(li-2)*.62;
-      ctx.lineWidth=(13-Math.abs(li-2)*2.6)*s;ctx.beginPath();
-      ctx.moveTo(x,y-(H2*.72)*s);
-      ctx.quadraticCurveTo(x+Math.sin(la)*120*s,y-(H2*.88)*s,
-        x+Math.sin(la)*205*s,y-(H2*(.92+Math.cos(la)*.1))*s);ctx.stroke();}
-    var sway=Math.sin(time*1.1+p.seed)*4*s;
-    var cols=['#1d3d28','#275234','#326843','#3f7d4e'];
-    for(var ci=0;ci<11;ci++){
-      var ca=ci/11*6.28+h(ci)*.5,cr=(60+h(ci+10)*120);
-      ctx.fillStyle=cols[ci%4];
-      ctx.beginPath();
-      ctx.ellipse(x+Math.cos(ca)*cr*s+sway,
-        y-(H2*.98)*s+Math.sin(ca)*cr*.42*s,
-        (86+h(ci+20)*54)*s,(62+h(ci+30)*38)*s,0,0,6.29);ctx.fill();}
-    ctx.fillStyle='rgba(190,230,150,.28)';
-    ctx.beginPath();
-    ctx.ellipse(x-80*s+sway,y-(H2*1.08)*s,120*s,52*s,-.4,0,6.29);ctx.fill();
+    var _espr=elderTreeSprite(((p.x*3+p.y)|0)%2);
+    var _ew=H2*1.18*s,_eh=_ew*640/580;
+    var sway2=Math.sin(time*1.1+p.seed)*3*s;
+    ctx.drawImage(_espr.cv,x-_ew/2+sway2,y+12*s-_eh,_ew,_eh);
     if(det){ /* hanging lanterns + falling leaves: somebody loves this tree */
       for(var ln=0;ln<5;ln++){
         var lx=x+(h(ln+100)-.5)*300*s,ly=y-(H2*(.62+h(ln+110)*.2))*s;
@@ -37213,6 +37417,19 @@ function drawLandmarkProp(p){
           9*s,5*s,h(iv)*3,0,6.29);ctx.fill();}
     }
     var by=y-92*s,bs=H3/300;
+    var _stSpr=(typeof m3StatueSprite==='function')?m3StatueSprite('knight'):null;
+    if(_stSpr){ /* real-model stone knight standing on the plinth */
+      var _sh=H3*s,_sw=_sh*448/560;
+      ctx.drawImage(_stSpr,x-_sw/2,by-_sh+14*s,_sw,_sh);
+      if(det){ /* moss + weather streaks over the stone */
+        ctx.fillStyle='rgba(96,138,72,.35)';
+        for(var iv2=0;iv2<6;iv2++){
+          ctx.beginPath();
+          ctx.ellipse(x+(h(iv2+140)-.5)*90*bs*s,by-(30+h(iv2+150)*180)*bs*s,
+            10*bs*s,5*bs*s,h(iv2)*3,0,6.29);ctx.fill();}
+      }
+      return;
+    }
     /* legs + skirt of stone */
     ctx.fillStyle='#5d6165';
     ctx.fillRect(x-30*bs*s,by-96*bs*s,22*bs*s,96*bs*s);
@@ -37966,30 +38183,8 @@ function drawProp(p){
     }
   }else if(p.kind==='pillar'){
     shadow(x,y+10*s,40*s,12*s);
-    ctx.fillStyle='#565c64';ctx.fillRect(x-24*s,y-128*s,48*s,132*s);
-    ctx.fillStyle='#6a7078';ctx.fillRect(x-24*s,y-128*s,16*s,132*s);
-    ctx.fillStyle='#454b52';ctx.fillRect(x-30*s,y-140*s,60*s,16*s);
-    ctx.fillRect(x-30*s,y-8*s,60*s,14*s);
-    ctx.strokeStyle='rgba(20,22,26,.6)';ctx.lineWidth=2.4*s;
-    for(var j=1;j<5;j++){ctx.beginPath();
-      ctx.moveTo(x-24*s,y-128*s+j*26*s);ctx.lineTo(x+24*s,y-128*s+j*26*s);ctx.stroke()}
-    if(detailOn()){ /* UPSCALE P2 pillar: fluting, chips, moss, capital */
-      ctx.strokeStyle='rgba(24,26,30,.5)';ctx.lineWidth=1.6*s;
-      [-14,-5,5,14].forEach(function(off){
-        ctx.beginPath();ctx.moveTo(x+off*s,y-124*s);ctx.lineTo(x+off*s,y-12*s);ctx.stroke();});
-      ctx.strokeStyle='rgba(235,240,245,.4)';
-      [-17,2].forEach(function(off){
-        ctx.beginPath();ctx.moveTo(x+off*s,y-124*s);ctx.lineTo(x+off*s,y-12*s);ctx.stroke();});
-      ctx.fillStyle='rgba(20,22,26,.55)';
-      [[-20,-96],[16,-58],[-12,-30]].forEach(function(ch){
-        ctx.beginPath();ctx.moveTo(x+ch[0]*s,y+ch[1]*s);
-        ctx.lineTo(x+(ch[0]+7)*s,y+(ch[1]+4)*s);ctx.lineTo(x+ch[0]*s,y+(ch[1]+9)*s);ctx.fill();});
-      ctx.fillStyle='rgba(96,138,72,.5)';
-      for(var pmi=0;pmi<5;pmi++){
-        ctx.beginPath();ctx.ellipse(x+(hash2i(p.seed,pmi)-.5)*40*s,y-(6+pmi*9)*s,
-          6*s,2.8*s,0,0,6.29);ctx.fill();}
-      ctx.fillStyle='rgba(255,246,220,.45)';ctx.fillRect(x-30*s,y-140*s,60*s,2.6*s);
-    }
+    var _pspr=pillarSprite(((p.x+p.y)|0)%2);
+    ctx.drawImage(_pspr.cv,x-43*s,y-146*s,86*s,150*s);
     /* UPSCALE P3 temple pillars: climbing vines with leaves, and the
        heart pillar carries a green crystal breathing light */
     if(p.id&&p.id.indexOf('temple-')===0&&detailOn()){
@@ -38941,6 +39136,13 @@ function drawProp(p){
     shadow(x,y+9*s,30*s,9*s);
     ctx.fillStyle='#6a6258';ctx.fillRect(x-20*s,y-16*s,40*s,18*s);
     ctx.fillStyle='#7d7668';ctx.fillRect(x-24*s,y-22*s,48*s,8*s);
+    var _stSpr2=(typeof m3StatueSprite==='function')?m3StatueSprite('paladin'):null;
+    if(_stSpr2){ /* real-model stone paladin on the plinth */
+      var _sh2=104*s,_sw2=_sh2*448/560;
+      ctx.drawImage(_stSpr2,x-_sw2/2,y-20*s-_sh2+6*s,_sw2,_sh2);
+      ctx.fillStyle='rgba(96,138,72,.4)';
+      ctx.beginPath();ctx.ellipse(x-12*s,y-20*s,10*s,3.4*s,0,Math.PI,0);ctx.fill();
+    }else{
     ctx.fillStyle='#8a8f96';
     ctx.beginPath();ctx.ellipse(x,y-52*s,13*s,30*s,0,0,6.29);ctx.fill();
     ctx.beginPath();ctx.arc(x,y-88*s,9*s,0,6.29);ctx.fill();
@@ -38950,6 +39152,7 @@ function drawProp(p){
     ctx.beginPath();ctx.moveTo(x+24*s,y-92*s);ctx.lineTo(x+30*s,y-118*s);ctx.stroke();
     ctx.fillStyle='rgba(96,138,72,.5)';
     ctx.beginPath();ctx.ellipse(x-12*s,y-20*s,10*s,3.4*s,0,Math.PI,0);ctx.fill();
+    }
   }else if(p.kind==='pew'){
     shadow(x,y+7*s,62*s,9*s);
     ctx.fillStyle='#4c3620';ctx.fillRect(x-62*s,y-30*s,124*s,9*s);
@@ -39285,6 +39488,37 @@ function drawOtherNpcs(){
       ctx.beginPath();ctx.ellipse(x,y+8*s,21*s,8*s,0,0,6.29);ctx.stroke();}
   });
 }
+/* grass tucked over a crouched/hidden hero: seeded blades in front
+   of the legs and torso, swaying — the cover visibly swallows them */
+function drawCrouchGrass(x,y,s,k){
+  if(k<=.05)return;
+  ctx.save();
+  ctx.globalAlpha=Math.min(1,.35+k*.65);
+  ctx.lineCap='round';
+  var cols=['#4c7a34','#5f9440','#79b34c','#a8c95e','#3d6630'];
+  for(var ci=0;ci<5;ci++){
+    ctx.strokeStyle=cols[ci];ctx.lineWidth=(2.6-ci*.25)*s;
+    ctx.beginPath();
+    for(var i=0;i<9;i++){
+      var h1=hash2i(i*7+ci*13,41),h2=hash2i(41,i*11+ci*7);
+      var gx=x+(h1-.5)*62*s,gy=y+(4+h2*7)*s;
+      var gh=(30+h2*30)*k*s;
+      var sway=Math.sin(time*1.7+h1*9)*3.5*s;
+      ctx.moveTo(gx,gy);
+      ctx.quadraticCurveTo(gx+sway*.4,gy-gh*.6,gx+sway+(h1-.5)*10*s,gy-gh);
+    }
+    ctx.stroke();
+  }
+  /* leafy clumps at knee height */
+  for(var li=0;li<7;li++){
+    var lh=hash2i(li*17,23);
+    ctx.fillStyle=li%2?'rgba(70,120,52,.85)':'rgba(52,96,42,.85)';
+    ctx.beginPath();
+    ctx.ellipse(x+(lh-.5)*54*s,y-(6+lh*16*k)*s,(9+lh*8)*s,(5+lh*4)*s,lh*2,0,6.29);
+    ctx.fill();
+  }
+  ctx.restore();
+}
 function drawPlayer(){
   var x=w2sX(R.px),y=w2sY(R.py),s=cam.scale;
   if(P.godT>0||(R&&R.devGod)){ /* god mode: golden shield ring, pulsing while it lasts */
@@ -39299,7 +39533,16 @@ function drawPlayer(){
     ctx.restore();
   }
   if(P.iframes>0&&P.dashT<=0&&((time*18)|0)%2===0)ctx.globalAlpha=.5;
-  if(P.hidden)ctx.globalAlpha=Math.min(ctx.globalAlpha,.42);else if(P.crouching)ctx.globalAlpha=Math.min(ctx.globalAlpha,.72);
+  /* CROUCHED BODY (owner: hidden looked upright and transparent):
+     the hero physically drops — knees bent, torso folded low and
+     leaning into the cover, head down at grass height — and the
+     grass is drawn over the body. No ghost fade doing the work. */
+  var _ckT=(P.crouching&&P.dead<=0)?(P.hidden?1:.82):0;
+  P._crouchVis=(P._crouchVis||0)+(_ckT-(P._crouchVis||0))*.22;
+  if(Math.abs(_ckT-P._crouchVis)<.01)P._crouchVis=_ckT;
+  var _ck=P._crouchVis;
+  if(P.hidden)ctx.globalAlpha=Math.min(ctx.globalAlpha,.78);
+  else if(P.crouching)ctx.globalAlpha=Math.min(ctx.globalAlpha,.92);
   var moving=Math.hypot(P.vx,P.vy)>24;
   var bob=moving?Math.abs(Math.sin(P.walkPh))*3*s:Math.sin(time*2.2)*1.1*s;
   var fx=Math.cos(R.face),fy=Math.sin(R.face);
@@ -39338,10 +39581,18 @@ function drawPlayer(){
     ctx.restore();
   }
   var flash=P.flash>0;
+  if(_ck>.01){ /* fold down around the feet: shorter, wider, leaning in */
+    ctx.save();
+    ctx.translate(x,y+6*s);
+    ctx.transform(1+_ck*.13,0,-Math.cos(R.face)*_ck*.20,1-_ck*.44,0,0);
+    ctx.translate(-x,-(y+6*s));
+  }
   var _form=typeof heroForm==='function'?heroForm((R.look&&R.look.form)||'human'):null;
   if(_form&&_form.critter){ /* playable creature: same body as the enemy */
     drawCritter({type:_form.critter,x:R.px,y:R.py,face:R.face,
       walkPh:P.walkPh,flash:flash?1:0});
+    if(_ck>.01)ctx.restore();
+    drawCrouchGrass(x,y,s,_ck);
     if(!flash){
       var plateC=classDef().glyph+' '+heroName();
       var psC=Math.min(s,cam.base*2.5);
@@ -39923,16 +40174,18 @@ function drawPlayer(){
       ctx.beginPath();ctx.moveTo(hx2+7.2*s,hy2-5.4*s);
       ctx.quadraticCurveTo(hx2+9.6*s,hy2+.4*s,hx2+8.4*s,hy2+5*s);ctx.stroke();
     }
-    /* nameplate */
+    if(_ck>.01)ctx.restore();
+    drawCrouchGrass(x,y,s,_ck);
+    /* nameplate rides down with the crouched body */
     var plate=CD.glyph+' '+heroName();
     var ps2=Math.min(s,cam.base*2.5); /* plate text stops growing past 250% */
     ctx.font='800 '+Math.max(11,12.5*ps2)+'px Manrope,sans-serif';ctx.textAlign='center';
     if(detailOn()){var pw2=ctx.measureText(plate).width+18*ps2;
       ctx.fillStyle='rgba(10,10,8,.66)';
-      ctx.beginPath();ctx.ellipse(x,y-92.5*s,pw2/2,11*ps2,0,0,6.29);ctx.fill();
+      ctx.beginPath();ctx.ellipse(x,y-(92.5-_ck*40)*s,pw2/2,11*ps2,0,0,6.29);ctx.fill();
       ctx.strokeStyle='rgba(255,215,106,.55)';ctx.lineWidth=1.3*ps2;ctx.stroke();}
     ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=4;
-    ctx.strokeText(plate,x,y-92.5*s+4.5*ps2);ctx.fillStyle='#ffe9a8';ctx.fillText(plate,x,y-92.5*s+4.5*ps2);
+    ctx.strokeText(plate,x,y-(92.5-_ck*40)*s+4.5*ps2);ctx.fillStyle='#ffe9a8';ctx.fillText(plate,x,y-(92.5-_ck*40)*s+4.5*ps2);
     if((P.abilityCd||0)>0){ /* tiny ability recharge pip under the plate */
       ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x-16*s,y-83*s,32*s,3.4*s);
       ctx.fillStyle='#ffd76a';ctx.fillRect(x-16*s,y-83*s,32*s*(1-P.abilityCd/7),3.4*s);
@@ -41916,33 +42169,33 @@ function addSocialTrio(cx,cy,idBase,place,k,ctx,chunk){
         .concat(drugStock(['wine','emberpowder','boner','heartbloom','moonleaf'])
           .map(function(it){it.price=Math.round(it.price*1.3);return it})),
       buys:['pelt','timber','herb','flower','honey','meal']};
-  var roseTent=addProp('roseTent',cx,cy+445,{hp:999,r:52,id:idBase+'-roseTent'});
+  var roseTent=addProp('roseTent',cx,cy+405,{hp:999,r:52,id:idBase+'-roseTent'});
   roseTent.placeName='The Rose — '+place;roseTent.staff=[madamName,
     eraPick(['Scarlet','Velvet','Ruby','Pearl','Cherry','Lola'],cx*.37+cy*.11),
     eraPick(['Amber','Jade','Opal','Silk','Honey','Clover'],cx*.37+cy*.11)];
-  var roseStall=addProp('stall',cx-150,cy+500,{hp:999,r:34,id:idBase+'-roseStall'});
+  var roseStall=addProp('stall',cx-150,cy+460,{hp:999,r:34,id:idBase+'-roseStall'});
   roseStall.shopId=roseShop;roseStall.sign='ROSE';roseStall.col='#7a1f3a';
   if(chunk){roseStall.ch=chunk;roseTent.ch=chunk;}
   lights.push({x:cx-90,y:cy+400,r:250,c:'255,90,120',flick:1.1});
   lights.push({x:cx+90,y:cy+400,r:250,c:'255,90,120',flick:1.1});
   socialNpc({id:idBase+'-madam',name:madamName,role:'Madam · The Rose, '+place,
-    socialClass:'madam',x:cx-70,y:cy+520,homeX:cx-70,homeY:cy+520,shop:roseShop,
+    socialClass:'madam',x:cx-70,y:cy+480,homeX:cx-70,homeY:cy+480,shop:roseShop,
     sex:'f',outfit:'noble',cloth:'#7a1f3a',cloth2:'#4a1024',hair:'#2a1a12',
     skin:'#c08e64',body:1.1,priceMul:1.2,place:'the Rose, '+place,ch:chunk||null});
   socialNpc({id:idBase+'-worker1',name:roseTent.staff[1],role:'Sex worker · The Rose, '+place,
-    socialClass:'sexworker',x:cx+40,y:cy+525,homeX:cx+40,homeY:cy+525,shop:null,
+    socialClass:'sexworker',x:cx+40,y:cy+485,homeX:cx+40,homeY:cy+485,shop:null,
     sex:'f',outfit:'sundress',cloth:'#a92a4e',cloth2:'#5e1830',hair:'#3a2114',
     skin:'#d9a877',body:1,drug:cyber?'heartbloom':'moonleaf',priceMul:1,
-    place:'the Rose porch, '+place});
+    place:'the Rose porch, '+place,ch:chunk||null});
   socialNpc({id:idBase+'-worker2',name:roseTent.staff[2],role:'Sex worker · The Rose, '+place,
-    socialClass:'sexworker',x:cx+130,y:cy+520,homeX:cx+130,homeY:cy+520,shop:null,
+    socialClass:'sexworker',x:cx+130,y:cy+480,homeX:cx+130,homeY:cy+480,shop:null,
     sex:'f',outfit:'sundress',cloth:'#8a2a5e',cloth2:'#47142f',hair:'#1f1410',
-    skin:'#ad7d58',body:.98,drug:null,priceMul:1.15,place:'the Rose porch, '+place});
+    skin:'#ad7d58',body:.98,drug:null,priceMul:1.15,place:'the Rose porch, '+place,ch:chunk||null});
   socialNpc({id:idBase+'-client',name:'Sir '+eraPick(['Reginald','Percival','Aldous','Barnaby'],cx*.37+cy*.11),
-    role:'Rich client · discreet',socialClass:'rich',x:cx+210,y:cy+500,
-    homeX:cx+210,homeY:cy+500,shop:null,sex:'m',outfit:'noble',
+    role:'Rich client · discreet',socialClass:'rich',x:cx+210,y:cy+465,
+    homeX:cx+210,homeY:cy+465,shop:null,sex:'m',outfit:'noble',
     cloth:'#3a3a5e',cloth2:'#1f1f33',hair:'#5a5a5a',skin:'#d9a877',body:1.12,
-    wealth:8000,place:'outside the Rose, '+place});
+    wealth:8000,place:'outside the Rose, '+place,ch:chunk||null});
   /* handsome local man — flirt/chat/order depth, ratio stays ~5:1 women */
   var handName=eraPick(['Rowan','Dario','Felix','Marco','Cassian','Lucian','Emrys','Silas'],cx*.19+cy*.23);
   var hand={id:idBase+'-handsome',name:handName,handsome:1,sex:'m',
@@ -41954,9 +42207,9 @@ function addSocialTrio(cx,cy,idBase,place,k,ctx,chunk){
   if(!NPCS.some(function(m){return m.id===hand.id})){NPCS.push(hand);handsomePersona(hand);}
   socialNpc({id:idBase+'-workerM',name:eraPick(['Marco','Dante','Rafael','Enzo'],cx*.41),
     role:'Sex worker · The Rose, '+place,socialClass:'sexworker',
-    x:cx-150,y:cy+565,homeX:cx-150,homeY:cy+565,shop:null,sex:'m',outfit:'townM',
+    x:cx-150,y:cy+525,homeX:cx-150,homeY:cy+525,shop:null,sex:'m',outfit:'townM',
     cloth:'#5e1830',cloth2:'#2a0f1c',hair:'#241611',skin:'#c08e64',body:1.12,
-    drug:null,priceMul:1,place:'the Rose porch, '+place});
+    drug:null,priceMul:1,place:'the Rose porch, '+place,ch:chunk||null});
   /* the BAR (owner): signed bar tent west of town, bartender pouring
      ale / wine / whiskey / moonshine, cocaine under the counter,
      a drunk patron holding up the wall. Enterable like the Rose. */
@@ -41972,34 +42225,34 @@ function addSocialTrio(cx,cy,idBase,place,k,ctx,chunk){
         .concat(drugStock(cyber?['ale','wine','whiskey','moonshine','emberpowder','crystal','boner']:
           ['ale','wine','whiskey','moonshine','emberpowder','boner','moonleaf'])),
       buys:['pelt','timber','herb','flower','honey','meal']};
-  var barTent=addProp('barTent',cx-470,cy-40,{hp:999,r:52,id:idBase+'-barTent'});
+  var barTent=addProp('barTent',cx-430,cy-40,{hp:999,r:52,id:idBase+'-barTent'});
   barTent.placeName=barName;barTent.shopId=barShop;
   barTent.staff=[barkeepName,drunkName,
     eraPick(['Scarlet','Old Cobb','Jittery Jonah','Willa','Kurt'],cx*.61+cy*.19)];
-  var barStall=addProp('stall',cx-470,cy+78,{hp:999,r:34,id:idBase+'-barStall'});
+  var barStall=addProp('stall',cx-430,cy+78,{hp:999,r:34,id:idBase+'-barStall'});
   barStall.shopId=barShop;barStall.sign='BAR';barStall.col='#6e3a14';
   if(chunk){barStall.ch=chunk;barTent.ch=chunk;}
-  [[-560,60],[-380,60]].forEach(function(o,i){
+  [[-515,60],[-345,60]].forEach(function(o,i){
     var bp=addProp('barrel',cx+o[0],cy+o[1],{hp:2,r:22,id:idBase+'-barBarrel'+i});
     if(chunk)bp.ch=chunk;});
   lights.push({x:cx-540,y:cy-10,r:250,c:'255,176,92',flick:1.1,ch:chunk});
   lights.push({x:cx-400,y:cy-10,r:250,c:'255,176,92',flick:1.1,ch:chunk});
   var bkSex=hash2i(cx+3,cy)>.4?'f':'m';
   socialNpc({id:idBase+'-barkeep',name:barkeepName,role:'Bartender · '+barName,
-    socialClass:'bartender',x:cx-390,y:cy+108,homeX:cx-390,homeY:cy+108,shop:barShop,
+    socialClass:'bartender',x:cx-355,y:cy+108,homeX:cx-355,homeY:cy+108,shop:barShop,
     sex:bkSex,outfit:bkSex==='f'?'blouseDress':'townM',cloth:'#6e3a14',cloth2:'#3a2410',
     hair:eraPick(ERA_HAIRS,cx*.37),skin:eraPick(ERA_SKINS,cy*.41),body:1.1,
     place:barName+', '+place,ch:chunk||null});
   socialNpc({id:idBase+'-drunk',name:drunkName,role:'Drunk patron · '+barName,
     socialClass:'drunk',drug:eraPick(['ale','whiskey','moonshine','wine'],cx*.71),
-    x:cx-555,y:cy+108,homeX:cx-555,homeY:cy+108,shop:null,
+    x:cx-510,y:cy+108,homeX:cx-510,homeY:cy+108,shop:null,
     sex:hash2i(cx,cy+5)>.5?'f':'m',outfit:'townM',cloth:'#5d4a32',cloth2:'#3a2c16',
     hair:eraPick(ERA_HAIRS,cy*.53),skin:eraPick(ERA_SKINS,cx*.59),body:1.05,wealth:16,
     place:'outside '+barName+', '+place,ch:chunk||null});
   socialNpc({id:idBase+'-cokehead',name:eraPick(['Slick','Jittery','White-Nose','Vane','Pale'],cx*.83)+' '+
       eraPick(['Vane','Jonah','Rook','Pale','Slick'],cy*.67),
     role:'Cocaine addict · bar alley, '+place,socialClass:'addict',drug:'emberpowder',
-    x:cx-330,y:cy-95,homeX:cx-330,homeY:cy-95,shop:null,
+    x:cx-305,y:cy-95,homeX:cx-305,homeY:cy-95,shop:null,
     sex:hash2i(cx+7,cy)>.55?'f':'m',outfit:'townM',cloth:'#2c2c34',cloth2:'#f2f2f2',
     hair:'#1c1410',skin:eraPick(ERA_SKINS,cx*.97),body:.88,wealth:40,
     place:'the alley beside the bar, '+place,ch:chunk||null});
@@ -46842,6 +47095,47 @@ function drawBossModel(e){
   return true;
 }
 
+/* STATUES FROM REAL MODELS (owner: the giant grey statue looks bad —
+   do what we did for character skins): landmark knight statues and
+   town statues are baked once from the real rigged GLB models
+   (royal-knight / paladin / castle-guard) with stone materials —
+   texture detail kept under a weathered grey, roughness maxed,
+   metalness killed — posed sword-down, rendered through the same
+   three.js lights as the hero/bosses, then blitted as a sprite.
+   Zero per-frame WebGL cost after the one bake; the old flat art
+   covers the seconds while the model streams in. */
+var _statueSprites={};
+function m3StatueSprite(variant){
+  if(_statueSprites[variant])return _statueSprites[variant];
+  if(typeof _spinRaf!=='undefined'&&_spinRaf)return null; /* creation owns the renderer */
+  var key=variant==='paladin'?'paladin':variant==='guard'?'castleGuard':'royalKnight';
+  if(!_m3.cache[key]){m3Fetch(key,function(){});return null}
+  if(!m3Ensure())return null;
+  var inst=m3Instance(key,'#9aa0a8',2.3);
+  if(!inst)return null;
+  _m3.pedestal.visible=false;_m3.shadowCatcher.visible=true;
+  inst.mats.forEach(function(m){
+    if(m.color)m.color.setHex(0x8d939c); /* weathered stone over the texture */
+    if(m.roughness!==undefined)m.roughness=.96;
+    if(m.metalness!==undefined)m.metalness=0;
+    if(m.emissive)m.emissive.setHex(0x000000);
+  });
+  m3Play(inst,'idle');m3Animate(inst,.016);
+  /* sword-down vigil: both arms forward and down, head bowed */
+  m3SetBone(inst,'LeftArm',-.62,0,-.52);
+  m3SetBone(inst,'RightArm',-.62,0,.52);
+  m3SetBone(inst,'LeftForeArm',-.42,0,0);
+  m3SetBone(inst,'RightForeArm',-.42,0,0);
+  m3SetBone(inst,'Head',.14,0,0);
+  m3SetBone(inst,'Spine',.06,0,0);
+  inst.group.rotation.y=.32; /* three-quarter turn, like the boss art */
+  var el=m3Render(448,560,1.42,1.12,4.35);
+  if(!el)return null;
+  var cv=document.createElement('canvas');cv.width=448;cv.height=560;
+  cv.getContext('2d').drawImage(el,0,0,448,560);
+  _statueSprites[variant]=cv;
+  return cv;
+}
 /* Code-built hero — now only the instant fallback while a real
    model streams in, or if WebGL/models are unavailable. */
 function spinAvatarCode(cv,st,skin,hair,style){
@@ -52796,6 +53090,28 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       names:all.map(function(n){return n.name}),
       orders:R?R.npcOrders:null};},
   counts:function(){return{grass:grass.length,props:props.length,enemies:enemies.length}},
+  /* settlement audit: folk must belong to a place with buildings */
+  settlementProbe:function(){
+    var banners=props.filter(function(p){return p.placeName&&(p.kind==='banner'||p.kind==='cbanner')&&!p.noPlate});
+    var orphans=NPCS.filter(function(n){
+      return n.ch&&!chunks[n.ch]}).map(function(n){return n.id});
+    var stray=NPCS.filter(function(n){
+      if(!n.territory&&!n.place)return false;
+      return !banners.some(function(b){return dist2(b.x,b.y+150,n.x,n.y)<780*780})&&
+        !HOUSES.some(function(h){return dist2(h.x+h.w/2,h.y+h.h/2,n.x,n.y)<780*780});
+    }).map(function(n){return n.id});
+    var minGap=1e9;
+    banners.forEach(function(a,i){banners.forEach(function(b,j){
+      if(j<=i)return;var d=Math.hypot(a.x-b.x,a.y-b.y);if(d<minGap)minGap=d})});
+    var nearNpc=R?NPCS.filter(function(n){return dist2(n.x,n.y,R.px,R.py)<700*700}).length:0;
+    var nearHouses=R?HOUSES.filter(function(h){
+      return dist2(h.x+h.w/2,h.y+h.h/2,R.px,R.py)<900*900}).length:0;
+    return{settlements:banners.length,settledCircles:SETTLED_CIRCLES.length,
+      houses:HOUSES.length,frontierHouses:HOUSES.filter(function(h){return h.ch}).length,
+      npcs:NPCS.length,orphanNpcs:orphans,strayNpcs:stray,
+      minSettlementGap:minGap===1e9?null:Math.round(minGap),
+      npcsNearPlayer:nearNpc,housesNearPlayer:nearHouses};
+  },
   /* automated collision probe: drive a test body at every shut region gate
      (plus Millfort's gate) from 8 angles at walk and dash speed, stepped
      exactly like player movement; report any crossing of the door plane */
