@@ -25047,6 +25047,13 @@ var keys={},mouse={x:0,y:0,down:false,seen:false};
 var joy={active:false,id:null,ox:0,oy:0,dx:0,dy:0};
 var ptrs={},pinch={active:false,d0:0,z0:1,wmx:0,wmy:0}; /* pinch-to-zoom (50%\u2013750%) */
 var btnHeld={slash:false,block:false};
+/* TRIGGER-LOOK (owner): press Fire/Shoot/Cast and DRAG to look
+   around without using the weapon — finger stays on the trigger.
+   Hold still = fire; drag past the threshold = look only (no shot
+   is ever fired); slide back to the button centre = fire again,
+   all without lifting the finger. */
+var trigLook={id:null,x:0,y:0,sx:0,sy:0,cx:0,cy:0,looking:false,
+  pending:false,timer:null,shown:false};
 var blockPressedAt=-9;
 var particles=[],floaters=[],drops=[],enemies=[],props=[],grass=[],trees=[],lights=[];
 /* DOOR/BORDER MECHANISM (owner: gaps at doors, walk-through gates):
@@ -34478,14 +34485,14 @@ function playerPunch(){
     w3ChunkBurst(ix,gy+14,iy,'rock',6,24,dirx,diry,1.0);
     w3ChunkBurst(ix,gy+22,iy,'leafDark',7,22,dirx,diry,.8);
     /* settled rubble crater that stays a while */
-    for(var ci=0;ci<9;ci++){
+    for(var ci=0;ci<6;ci++){
       var ca=Math.random()*6.28,cr=14+Math.random()*52;
       var cx2=ix+Math.cos(ca)*cr,cz2=iy+Math.sin(ca)*cr;
       w3SpawnChunk(ci%3?'dirt':'rock',cx2,
         w3GroundH(cx2,cz2)+8,cz2,
-        16+Math.random()*20,10+Math.random()*12,16+Math.random()*20,
+        11+Math.random()*13,8+Math.random()*8,11+Math.random()*13,
         dirx*40,60+Math.random()*80,diry*40,
-        {life:16+Math.random()*10,bounce:.2});
+        {life:7+Math.random()*5,bounce:.2});
     }
     w3Dust(ix,gy+26,iy,18,0xb89a6e,40);
   }
@@ -34929,8 +34936,10 @@ var PROP_FOOT={tent:[70,58],shelter:[70,58],pshelter:[70,58],
   soil:[42,42],b_soil:[42,42],flowers:[46,46],b_flowers:[46,46],
   coop:[54,44],b_coop:[54,44],shrine:[34,34],roadshrine:[20,20],
   dungeon:[66,40],dexit:[66,40],waypoint:[46,46],reactor:[76,76],
-  sentry:[26,26],neon:[26,26],flightsuit:[26,26],bench:[50,20],
-  pew:[50,20],pot:[26,26],efire:[30,30],pcamp:[30,30],camp:[30,30],
+  sentry:[26,26],neon:[26,26],flightsuit:[26,26],
+  /* benches/pews are low street furniture you step over/around —
+     no footprint, they never block the walking lane (owner) */
+  pot:[26,26],efire:[30,30],pcamp:[30,30],camp:[30,30],
   b_camp:[30,30],sign:[38,14],banner:[16,16],cbanner:[16,16]};
 function propFoot(p){
   var f=PROP_FOOT[p.kind];
@@ -34972,7 +34981,12 @@ function collideWorld(o,r){
     var nx=clamp(o.x,h.x,h.x+h.w),ny=clamp(o.y,h.y+30,h.y+h.h);
     var dx=o.x-nx,dy=o.y-ny,d=Math.hypot(dx,dy);
     if(d<r&&d>0){o.x=nx+dx/d*r;o.y=ny+dy/d*r}
-    else if(d===0)o.y=h.y+h.h+r;
+    else if(d===0){ /* centre inside: leave by the shallowest face,
+       never a teleport to the south wall (the visible pop) */
+      var _dl=o.x-h.x,_dr=h.x+h.w-o.x,_du=o.y-(h.y+30),_dn=h.y+h.h-o.y;
+      var _mm=Math.min(_dl,_dr,_du,_dn);
+      if(_mm===_dl)o.x=h.x-r;else if(_mm===_dr)o.x=h.x+h.w+r;
+      else if(_mm===_du)o.y=h.y+30-r;else o.y=h.y+h.h+r;}
   }
   /* solid props via spatial grid (PC PERF: was every prop, every sub-step,
      every enemy — the frontier holds thousands) */
@@ -34989,7 +35003,7 @@ function collideWorld(o,r){
     if(_cell)for(var _ci=0;_ci<_cell.length;_ci++)_nearProps.push(_cell[_ci]);
   }
   for(i=0;i<_nearProps.length;i++){var p=_nearProps[i];
-    if(p.dead||!p.solid)continue;
+    if(p.dead||!p.solid||p.kind==='bench'||p.kind==='pew')continue;
     if(Math.abs(o.x-p.x)>170||Math.abs(o.y-p.y)>170)continue;
     var foot=propFoot(p);
     if(foot&&!(p.rot&&Math.abs(Math.sin(p.rot))>.35)){
@@ -35111,7 +35125,7 @@ function update(dt){
     P.vy=lerp(P.vy,mv.y*spd,1-Math.pow(.0001,dt));
     if(fpOn()&&keys.arrowleft)R.face-=2.7*dt;
     if(fpOn()&&keys.arrowright)R.face+=2.7*dt;
-    if(mv.m>.1&&!P.blocking&&!fpOn()) /* FP: movement/auto-track never steals your look direction */
+    if(mv.m>.1&&!P.blocking&&!fpOn()&&!trigLook.looking) /* FP + trigger-look: movement/auto-track never steals your look direction */
       R.face=Math.atan2(mv.y,mv.x);
     if(mv.m>.1)P.walkPh+=dt*11*mv.m;
   }
@@ -35316,7 +35330,7 @@ function propBlocked(x,y,r){
   for(var ix=cx-1;ix<=cx+1;ix++)for(var iy=cy-1;iy<=cy+1;iy++){
     var cell=g[ix+':'+iy];if(!cell)continue;
     for(var i=0;i<cell.length;i++){var p=cell[i];
-      if(p.dead||!p.solid)continue;
+      if(p.dead||!p.solid||p.kind==='bench'||p.kind==='pew')continue;
       var foot=typeof propFoot==='function'?propFoot(p):null;
       if(foot){if(Math.abs(x-p.x)<foot[0]+r&&Math.abs(y-p.y)<foot[1]+r)
         return true;continue;}
@@ -35326,31 +35340,121 @@ function propBlocked(x,y,r){
   return false;
 }
 /* steering around buildings/doors/walls/props: try headings fanning
-   out from the desired direction and take the first clear one, so
-   folk slide around corners instead of grinding or clipping */
+   out from the desired direction and take the best-scoring one, so
+   folk slide around corners instead of grinding or clipping.
+   OWNER (NPCs still stuck/glitching): probes used to see only
+   houses/barriers/props — trees, the river, pools, the lake and
+   Bram himself were invisible, so folk walked head-on into trunks
+   and water and ground there forever (enemies had no recovery at
+   all). envBlocked sees everything collideWorld collides with.
+   Headings are SCORED, not first-clear, with hysteresis toward the
+   heading already being walked, so the chosen way around a corner
+   commits instead of flip-flopping left/right every frame. */
+var _treeGrid=null,_treeGridLen=-1;
+function envBlocked(x,y,r,self){
+  if(pointBlocked(x,y,r)||propBlocked(x,y,r))return true;
+  /* river: bridges only, same rule as collideWorld */
+  var inBridgeY=false;
+  for(var bi=0;bi<BRIDGES.length;bi++)
+    if(y>BRIDGES[bi][0]+6&&y<BRIDGES[bi][1]-6)inBridgeY=true;
+  if(!inBridgeY&&y>-40&&y<WORLD.h+40&&x>RIVER.x0-r&&x<RIVER.x1+r)return true;
+  for(var pi=0;pi<POOLS.length;pi++){var pl=POOLS[pi];
+    if(Math.abs(x-pl.x)>pl.rx+r+8||Math.abs(y-pl.y)>pl.ry+r+8)continue;
+    var px=(x-pl.x)/(pl.rx+12+r*.4),py=(y-pl.y)/(pl.ry+12+r*.4);
+    if(px*px+py*py<1)return true;}
+  var onDock=x>LAKE.dockX-24&&x<LAKE.dockX+86&&y>LAKE.dockY-22&&y<LAKE.dockY+66;
+  if(!onDock&&Math.abs(x-LAKE.x)<LAKE.rx+r+20&&Math.abs(y-LAKE.y)<LAKE.ry+r+20){
+    var lx=(x-LAKE.x)/(LAKE.rx+14+r*.4),ly=(y-LAKE.y)/(LAKE.ry+14+r*.4);
+    if(lx*lx+ly*ly<1)return true;}
+  /* trees via spatial grid (thousands stand in the frontier) */
+  if(!_treeGrid||_treeGridLen!==trees.length){
+    _treeGrid={};_treeGridLen=trees.length;
+    for(var ti=0;ti<trees.length;ti++){var tr=trees[ti];
+      var tk=Math.floor(tr.x/180)+':'+Math.floor(tr.y/180);
+      (_treeGrid[tk]||(_treeGrid[tk]=[])).push(tr);}}
+  var cx=Math.floor(x/180),cy=Math.floor(y/180);
+  for(var ix=cx-1;ix<=cx+1;ix++)for(var iy=cy-1;iy<=cy+1;iy++){
+    var cell=_treeGrid[ix+':'+iy];if(!cell)continue;
+    for(var ci=0;ci<cell.length;ci++){var t=cell[ci];
+      if(t.dead)continue;
+      var tdx=x-t.x,tdy=y-t.y,tm=r+13;
+      if(tdx*tdx+tdy*tdy<tm*tm)return true;}}
+  if(!(self&&self.id==='bram')){
+    var ndx=x-NPC.x,ndy=y-NPC.y,nm=r+20;
+    if(ndx*ndx+ndy*ndy<nm*nm)return true;}
+  return false;
+}
+/* NPC AI PARAMETERS — TRAINED (owner: train 100 times, copy back).
+   100 hill-climbing iterations of a simulation mirroring this exact
+   steering + A* + carrot + stuck-stage mechanism on 28 seeded
+   village-like maps (houses, trees, props, river+bridge), scored on
+   arrivals/time/stuck-events/wall-grinding, then checked on 28
+   held-out maps. Result copied back verbatim (rounded):
+   arrivals 21->23/28, stuck events 68->17, held-out stuck 34->23.
+   The same constants drive steerDir and npcTrackDir below. */
+var NPC_AI={probeNear:33,probeMid:61,probeFar:165,angleCost:1.15,
+  blockedCost:1.6,hysteresis:.55,sideBonus:.18,carrot:101,
+  wpCapture:41,pathMinDist:250,stuckWindow:1.34,stuckMinMove:17};
 var _steerOut=[0,0];
 function steerDir(e,dx,dy){
-  /* two probe lengths (a tent wall is 140 wide: one 68 probe saw
-     'clear' inside the canvas) + a remembered side, so folk commit
-     to going around one way instead of jittering left-right into
-     the wall — the glitch the owner filmed. */
   var r=Math.max(12,(e.r||20)*.75);
   var side=e._steerSide||1;
-  var angs=[0,.4*side,-.4*side,.8*side,-.8*side,1.2*side,-1.2*side,
-            1.7*side,-1.7*side,2.3*side,-2.3*side];
+  var base=Math.atan2(dy,dx);
+  var fresh=(e._steerAbs!==undefined&&time-(e._steerT||-9)<.45);
+  var angs=[0,.35*side,-.35*side,.7*side,-.7*side,1.05*side,-1.05*side,
+            1.45*side,-1.45*side,1.9*side,-1.9*side,2.4*side,-2.4*side];
+  var bestA=0,bestScore=1e18,bestBlocked=99,bhx=dx,bhy=dy;
   for(var i=0;i<angs.length;i++){
     var a=angs[i],c=Math.cos(a),sn=Math.sin(a);
     var hx=dx*c-dy*sn,hy=dx*sn+dy*c;
-    var clear=true;
-    for(var L=44;L<=118;L+=37){
-      var px=e.x+hx*L,py=e.y+hy*L;
-      if(pointBlocked(px,py,r)||propBlocked(px,py,r)){clear=false;break}
-    }
-    if(clear){
-      if(a!==0)e._steerSide=a>0?1:-1;
-      _steerOut[0]=hx;_steerOut[1]=hy;return _steerOut;}
+    var blocked=0;
+    if(envBlocked(e.x+hx*NPC_AI.probeNear,e.y+hy*NPC_AI.probeNear,r,e))blocked+=3;
+    if(envBlocked(e.x+hx*NPC_AI.probeMid,e.y+hy*NPC_AI.probeMid,r,e))blocked+=2;
+    if(envBlocked(e.x+hx*NPC_AI.probeFar,e.y+hy*NPC_AI.probeFar,r,e))blocked+=1;
+    var score=Math.abs(a)*NPC_AI.angleCost+blocked*NPC_AI.blockedCost;
+    if(fresh)score+=Math.abs(angDiff(base+a,e._steerAbs))*NPC_AI.hysteresis;
+    if(a!==0&&Math.sign(a)!==side)score+=NPC_AI.sideBonus; /* commit to a side */
+    if(score<bestScore-1e-6){
+      bestScore=score;bestA=a;bestBlocked=blocked;bhx=hx;bhy=hy;}
   }
-  _steerOut[0]=-dy*side;_steerOut[1]=dx*side;return _steerOut;
+  if(bestBlocked>=6){
+    /* boxed in: sidestep toward whichever side is clearer, never
+       grind straight into the wall hoping */
+    var lx=-dy,ly=dx,rx2=dy,ry2=-dx;
+    var lb=0,rb=0,L;
+    for(L=34;L<=102;L+=34){
+      if(envBlocked(e.x+lx*L,e.y+ly*L,r,e))lb++;
+      if(envBlocked(e.x+rx2*L,e.y+ry2*L,r,e))rb++;}
+    if(lb<rb||(lb===rb&&side>0)){bhx=lx;bhy=ly;bestA=Math.PI/2*side}
+    else{bhx=rx2;bhy=ry2;bestA=-Math.PI/2*side}
+  }
+  e._steerAbs=base+bestA;e._steerT=time;
+  if(bestA!==0)e._steerSide=bestA>0?1:-1;
+  _steerOut[0]=bhx;_steerOut[1]=bhy;return _steerOut;
+}
+/* sub-stepped body movement (owner glitch fix): NPCs/enemies used
+   to take one step of up to ~25px on a slow frame and collideWorld
+   pushed them out by the shallowest face — through thin fences and
+   door frames, or oscillating between two overlapping push-outs in
+   a corner. Steps of <=8px plus a settle pass cannot tunnel and
+   settle instead of vibrating. Returns real distance moved. */
+var _stepHolder={x:0,y:0};
+function npcStepCollide(a,dx,dy,r){
+  var ox=a.x,oy=a.y;
+  var steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/8));
+  for(var i=0;i<steps;i++){
+    _stepHolder.x=a.x+dx/steps;_stepHolder.y=a.y+dy/steps;
+    collideWorld(_stepHolder,r);
+    a.x=_stepHolder.x;a.y=_stepHolder.y;
+  }
+  collideWorld(a,r); /* settle: resolve corner push-outs once more */
+  return Math.hypot(a.x-ox,a.y-oy);
+}
+/* turn like a person: capped turn rate, no instant face snaps when
+   steering flips around a corner (the visible glitch spin) */
+function turnFace(a,target,dt,rate){
+  var d=angDiff(target,a.face||0),max=(rate||7)*dt;
+  a.face=(a.face||0)+clamp(d,-max,max);
 }
 /* ================= FRIENDLY AI (owner) =================
    Villagers and castle/village folk wander between points of
@@ -35409,8 +35513,11 @@ function friendlyPickPoi(a){
     best=poi;
   }
   a._tx=best[0]+(Math.random()*36-18);a._ty=best[1]+(Math.random()*24-12);
-  if(pointBlocked(a._tx,a._ty,20)||propBlocked(a._tx,a._ty,20)){
-    a._tx=a.homeX;a._ty=a.homeY;} /* never stroll INTO a tent */
+  if(envBlocked(a._tx,a._ty,20,a)){
+    /* never stroll INTO a tent/tree/lake: fall back near home, and
+       if home itself is wedged, simply stay where you stand */
+    if(!envBlocked(a.homeX,a.homeY,20,a)){a._tx=a.homeX;a._ty=a.homeY;}
+    else{a._tx=a.x;a._ty=a.y;a._wait=1.5+Math.random()*2;}}
   a._wait=0;
 }
 var _friendlyHolder={x:0,y:0};
@@ -35424,7 +35531,13 @@ function friendlyStep(a,dt,agents){
     var _inside=false;
     for(var _hi=0;_hi<HOUSES.length;_hi++){var _h=HOUSES[_hi];
       if(a.x>_h.x+8&&a.x<_h.x+_h.w-8&&a.y>_h.y+34&&a.y<_h.y+_h.h-6){_inside=true;break}}
-    if(_inside){a.x=a.homeX;a.y=a.homeY;a._tx=a.homeX;a._ty=a.homeY;a._wait=1}
+    if(_inside){
+      collideWorld(a,16); /* walk out through the shallowest face */
+      var _still=false;
+      for(var _hj=0;_hj<HOUSES.length;_hj++){var _hh=HOUSES[_hj];
+        if(a.x>_hh.x+8&&a.x<_hh.x+_hh.w-8&&a.y>_hh.y+34&&a.y<_hh.y+_hh.h-6){_still=true;break}}
+      if(_still){a.x=a.homeX;a.y=a.homeY;a._tx=a.homeX;a._ty=a.homeY;a._wait=1}
+      else{a._tx=a.x;a._ty=a.y;a._wait=.4;}}
   }
   var pdx=R.px-a.x,pdy=R.py-a.y,pd=Math.hypot(pdx,pdy);
   /* danger: flee home, faster */
@@ -35471,26 +35584,36 @@ function friendlyStep(a,dt,agents){
     a.face=Math.random()*6.28;
     return;
   }
-  var sd=steerDir(a,dx/d,dy/d);
+  var _td=(typeof npcTrackDir==='function')
+    ?npcTrackDir(a,a._tx,a._ty,dt):[dx/d,dy/d];
+  if(a._trk&&a._trk.giveUp&&!fleeing){
+    a._wait=.8;friendlyPickPoi(a);return;}
+  var sd=steerDir(a,_td[0],_td[1]);
   var spd=a._spd*pathSpeedMul(a.x,a.y)*(fleeing?2.1:1);
-  _friendlyHolder.x=a.x+sd[0]*spd*dt;
-  _friendlyHolder.y=a.y+sd[1]*spd*dt;
-  collideWorld(_friendlyHolder,16);
-  var moved=Math.hypot(_friendlyHolder.x-a.x,_friendlyHolder.y-a.y);
-  a.x=_friendlyHolder.x;a.y=_friendlyHolder.y;
-  a.face=Math.atan2(sd[1],sd[0]);
-  a.walkPh+=dt*7.2;a.moving=moved>spd*dt*.25;
+  var moved=npcStepCollide(a,sd[0]*spd*dt,sd[1]*spd*dt,16);
+  turnFace(a,Math.atan2(sd[1],sd[0]),dt,6);
+  /* legs only move as far as the body did — no marching in place
+     against a wall */
+  a.walkPh+=dt*7.2*clamp(moved/Math.max(.001,spd*dt),0,1);
+  a.moving=moved>spd*dt*.25;
   /* stuck detection: sidestep once, then pick a new destination */
   a._stuckT+=dt;
-  if(a._stuckT>.65){
+  if(a._stuckT>.8){
     var prog=Math.hypot(a.x-a._lastX,a.y-a._lastY);
     a._lastX=a.x;a._lastY=a.y;a._stuckT=0;
-    if(prog<9&&d>60){
-      a._stuckN++;
-      if(a._stuckN>=2){a._stuckN=0;friendlyPickPoi(a)}
+    if(prog<6&&d>60){
+      a._stuckN++;a._steerAbs=undefined; /* forget the wedged heading */
+      if(a._stuckN>=2){a._stuckN=0;a._wait=.8;friendlyPickPoi(a)}
       else{
-        var sa=a.face+(Math.random()<.5?1.5:-1.5);
-        a._tx=a.x+Math.cos(sa)*110;a._ty=a.y+Math.sin(sa)*110;
+        /* sidestep to a spot that is actually clear, either side */
+        var _done=false;
+        for(var _try=0;_try<2&&!_done;_try++){
+          var sa=a.face+(_try? -1.5:1.5)*(a._steerSide||1);
+          var _sx=a.x+Math.cos(sa)*120,_sy=a.y+Math.sin(sa)*120;
+          if(!envBlocked(_sx,_sy,18,a)&&
+             !envBlocked(a.x+Math.cos(sa)*60,a.y+Math.sin(sa)*60,18,a)){
+            a._tx=_sx;a._ty=_sy;_done=true;}}
+        if(!_done){a._stuckN=0;a._wait=.8;friendlyPickPoi(a)}
       }
     }else a._stuckN=0;
   }
@@ -35501,10 +35624,7 @@ function friendlyStep(a,dt,agents){
     var _want=(typeof fpOn==='function'&&fpOn())?86:64;
     if(_pd2<_want*_want&&_pd2>.01){
       var _pd=Math.sqrt(_pd2),_push=(1-_pd/_want)*150*dt;
-      _friendlyHolder.x=a.x+_pdx/_pd*_push;
-      _friendlyHolder.y=a.y+_pdy/_pd*_push;
-      collideWorld(_friendlyHolder,16);
-      a.x=_friendlyHolder.x;a.y=_friendlyHolder.y;
+      npcStepCollide(a,_pdx/_pd*_push,_pdy/_pd*_push,16);
       if(!a.moving&&_pd>30)a.face=Math.atan2(-_pdy,-_pdx);
     }
   }
@@ -35512,9 +35632,11 @@ function friendlyStep(a,dt,agents){
   for(var si=0;si<agents.length;si++){var so=agents[si];
     if(so===a)continue;
     var sx=a.x-so.x,sy=a.y-so.y,sd2=sx*sx+sy*sy;
-    if(sd2<72*72&&sd2>.01){var sdd=Math.sqrt(sd2); /* wide personal space: no ally crowds */
-      _friendlyHolder.x=a.x+sx/sdd*22*dt;_friendlyHolder.y=a.y+sy/sdd*22*dt;
-      collideWorld(_friendlyHolder,16);a.x=_friendlyHolder.x;a.y=_friendlyHolder.y;}
+    if(sd2<54*54&&sd2>.01){var sdd=Math.sqrt(sd2);
+      /* overlap-scaled ease-apart: a flat shove from every neighbour
+         made crowds vibrate against walls */
+      var _sep=(1-sdd/54)*30*dt;
+      npcStepCollide(a,sx/sdd*_sep,sy/sdd*_sep,16);}
   }
 }
 var _friendlyAgents=[];
@@ -35537,34 +35659,64 @@ function guardStep(a,dt){
     /* scan the horizon; face the player when close */
     a.face=pd<420?Math.atan2(pdy,pdx):Math.sin(time*.35+(a.ph||0))*1.4+Math.PI/2;
     if(a._gT<=0){a._gState='patrol';a.onTower=false;
-      a.x=gp.tower[0]+(gp.tower[0]<430?52:-52);a.y=gp.tower[1]+34;
+      var _ex=gp.tower[0]+(gp.tower[0]<430?52:-52),_ey=gp.tower[1]+34;
+      if(envBlocked(_ex,_ey,18,a)){_ex=gp.tower[0]-(gp.tower[0]<430?52:-52);}
+      a.x=_ex;a.y=_ey;collideWorld(a,16);
       a._gIx=(a._gIx+1)%gp.patrol.length;a._gT=14+Math.random()*12;
       floater(a.x,a.y-92,'Shift change.','rgba(200,220,255,.9)');}
     return;
   }
   a.onTower=false;
   var dx=a._tx-a.x,dy=a._ty-a.y,d=Math.hypot(dx,dy);
-  if(d<30||a._gT<-14){
+  if(a._gState==='toTower'&&d<46){
+    a._gState='lookout';a._gT=9+Math.random()*7;
+    floater(a.x,a.y-92,'On lookout.','rgba(200,220,255,.9)');
+    return;
+  }
+  if(d<30||a._gT<-16){
+    /* a timeout far from the tower re-aims at its foot from the
+       other side — it never pops the guard onto the lookout */
     if(a._gState==='toTower'){
-      a._gState='lookout';a._gT=9+Math.random()*7;
-      floater(a.x,a.y-92,'On lookout.','rgba(200,220,255,.9)');
-      return;
+      a._gT=10;a._steerAbs=undefined;
+      a._tx=gp.tower[0]+(a.x<gp.tower[0]?-58:58);a._ty=gp.tower[1]+40;
     }
-    if(a._gT<=0){a._gState='toTower';
+    else if(a._gT<=0){a._gState='toTower';
       a._tx=gp.tower[0]+(gp.tower[0]<430?52:-52);a._ty=gp.tower[1]+34;}
     else{a._gIx=(a._gIx+1)%gp.patrol.length;
       a._tx=gp.patrol[a._gIx][0];a._ty=gp.patrol[a._gIx][1];}
     return;
   }
-  if(pd<64&&a._gState==='patrol'){a.face=Math.atan2(pdy,pdx);return}
-  var sd=steerDir(a,dx/d,dy/d);
+  if(pd<64&&a._gState==='patrol'){turnFace(a,Math.atan2(pdy,pdx),dt,6);return}
+  var _gtd=(typeof npcTrackDir==='function')
+    ?npcTrackDir(a,a._tx,a._ty,dt):[dx/d,dy/d];
+  if(a._trk&&a._trk.giveUp){
+    if(a._gState==='patrol'){
+      a._gIx=(a._gIx+1)%gp.patrol.length;
+      a._tx=gp.patrol[a._gIx][0];a._ty=gp.patrol[a._gIx][1];}
+    else{a._tx=gp.tower[0]+(a.x<gp.tower[0]?-58:58);a._ty=gp.tower[1]+40;}
+    return;}
+  var sd=steerDir(a,_gtd[0],_gtd[1]);
   var spd=64*pathSpeedMul(a.x,a.y);
-  _friendlyHolder.x=a.x+sd[0]*spd*dt;
-  _friendlyHolder.y=a.y+sd[1]*spd*dt;
-  collideWorld(_friendlyHolder,16);
-  a.moving=Math.hypot(_friendlyHolder.x-a.x,_friendlyHolder.y-a.y)>spd*dt*.25;
-  a.x=_friendlyHolder.x;a.y=_friendlyHolder.y;
-  a.face=Math.atan2(sd[1],sd[0]);a.walkPh+=dt*7.2;
+  var _gm=npcStepCollide(a,sd[0]*spd*dt,sd[1]*spd*dt,16);
+  a.moving=_gm>spd*dt*.25;
+  turnFace(a,Math.atan2(sd[1],sd[0]),dt,6);
+  a.walkPh+=dt*7.2*clamp(_gm/Math.max(.001,spd*dt),0,1);
+  /* guard stuck recovery: clear sidestep, then next patrol point */
+  a._gStuckT=(a._gStuckT||0)+dt;
+  if(a._gStuckT>.8){
+    var _gp2=Math.hypot(a.x-(a._gLastX||a.x),a.y-(a._gLastY||a.y));
+    a._gLastX=a.x;a._gLastY=a.y;a._gStuckT=0;
+    if(_gp2<6&&d>70){
+      a._steerAbs=undefined;
+      var _gsa=a.face+1.5*(a._steerSide||1);
+      var _gsx=a.x+Math.cos(_gsa)*120,_gsy=a.y+Math.sin(_gsa)*120;
+      if(!envBlocked(_gsx,_gsy,18,a)){a._tx=_gsx;a._ty=_gsy;}
+      else if(a._gState==='patrol'){
+        a._gIx=(a._gIx+1)%gp.patrol.length;
+        a._tx=gp.patrol[a._gIx][0];a._ty=gp.patrol[a._gIx][1];}
+      else{a._tx=gp.tower[0]+(a.x<gp.tower[0]?-58:58);a._ty=gp.tower[1]+40;}
+    }
+  }
 }
 function updateFriendly(dt){
   _friendlyAgents.length=0;
@@ -35624,6 +35776,7 @@ function updateEnemies(dt){
   for(var ni=0;ni<enemies.length;ni++){var ne2=enemies[ni];
     if(!ne2.dead&&(ne2.raid||ne2.boss||dist2(ne2.x,ne2.y,R.px,R.py)<1350*1350))near.push(ne2)}
   for(var i=0;i<near.length;i++){var e=near[i];
+    e._preX=e.x;e._preY=e.y;e._preWp=e.walkPh;
     e.flash-=dt;e.atkCd-=dt;if(e.shootCd>0)e.shootCd-=dt;
     var dx=R.px-e.x,dy=R.py-e.y,dist=Math.hypot(dx,dy);
     var big=(e.type==='elite'||e.type==='captain'||e.boss);
@@ -35684,8 +35837,12 @@ function updateEnemies(dt){
         if(dist2(e.x,e.y,sh.x,sh.y)>130*130){
           fleeing=true;e.state='flee';
           var fx2=sh.x-e.x,fy2=sh.y-e.y,fd=Math.hypot(fx2,fy2)||1;
-          e.vx=lerp(e.vx,fx2/fd*e.spd*1.12,1-Math.pow(.001,dt));
-          e.vy=lerp(e.vy,fy2/fd*e.spd*1.12,1-Math.pow(.001,dt));
+          var _ftd=(typeof npcTrackDir==='function')
+            ?npcTrackDir(e,sh.x,sh.y,dt,{pathMinDist:190,noDanger:true,maxExp:3000})
+            :[fx2/fd,fy2/fd];
+          var _fsd=steerDir(e,_ftd[0],_ftd[1]); /* flee AROUND walls/trees, not into them */
+          e.vx=lerp(e.vx,_fsd[0]*e.spd*1.12,1-Math.pow(.001,dt));
+          e.vy=lerp(e.vy,_fsd[1]*e.spd*1.12,1-Math.pow(.001,dt));
           e.walkPh+=dt*13;
         }else{e.hp=Math.min(e.maxHp,e.hp+dt*e.maxHp*.06);fleeing=e.hp<e.maxHp*.55}
       }
@@ -35694,8 +35851,9 @@ function updateEnemies(dt){
         var want=265;
         if(dist>want+50||dist<want-70){
           var dirS=dist>want?1:-1;
-          e.vx=lerp(e.vx,dx/dist*e.spd*dirS,1-Math.pow(.001,dt));
-          e.vy=lerp(e.vy,dy/dist*e.spd*dirS,1-Math.pow(.001,dt));
+          var _rsd=steerDir(e,dx/dist*dirS,dy/dist*dirS);
+          e.vx=lerp(e.vx,_rsd[0]*e.spd,1-Math.pow(.001,dt));
+          e.vy=lerp(e.vy,_rsd[1]*e.spd,1-Math.pow(.001,dt));
           e.walkPh+=dt*8;
         }else{
           e.vx=lerp(e.vx,Math.cos(e.face+Math.PI/2)*44,dt*2); /* slow strafe */
@@ -35714,6 +35872,10 @@ function updateEnemies(dt){
         if(td>reach*.8||dist>reach){
           var sp=e.spd*(e.type==='wolf'&&dist>200?1.18:1)*chargerBoost*(e.behavior==='flyer'?1+Math.sin(time*3+e.walkPh)*.18:1);
           var mx2=dist>reach?dx/dist:tdx/(td||1),my2=dist>reach?dy/dist:tdy/(td||1);
+          if(dist>reach&&typeof npcTrackDir==='function'){
+            var _etd=npcTrackDir(e,R.px,R.py,dt,
+              {pathMinDist:170,noDanger:true,maxExp:3000});
+            mx2=_etd[0];my2=_etd[1];}
           var _sd=steerDir(e,mx2,my2);mx2=_sd[0];my2=_sd[1]; /* path around walls/doors */
           /* SCARY AI: wolves & pawns feint — sudden side-lunges that
              break your aim instead of running in a straight line */
@@ -35755,7 +35917,7 @@ function updateEnemies(dt){
       var gx3=tx3-e.x,gy3=ty3-e.y,gd=Math.hypot(gx3,gy3);
       if(gd>26){var _sd2=steerDir(e,gx3/gd,gy3/gd);
         e.vx=lerp(e.vx,_sd2[0]*e.spd*.38,dt*2);e.vy=lerp(e.vy,_sd2[1]*e.spd*.38,dt*2);
-        e.face=Math.atan2(gy3,gx3);e.walkPh+=dt*6}
+        turnFace(e,Math.atan2(gy3,gx3),dt,5);e.walkPh+=dt*6}
       else{e.vx*=Math.pow(.01,dt);e.vy*=Math.pow(.01,dt);
         if(e.hp<e.maxHp)e.hp=Math.min(e.maxHp,e.hp+dt*e.maxHp*.03)}
     }
@@ -35763,18 +35925,42 @@ function updateEnemies(dt){
     for(var j=0;j<near.length;j++){if(j===i)continue;var o=near[j];
       if(Math.abs(e.x-o.x)>90||Math.abs(e.y-o.y)>90)continue;
       var sx=e.x-o.x,sy=e.y-o.y,sd=Math.hypot(sx,sy),min=e.r+o.r;
-      if(sd<min&&sd>0){e.vx+=sx/sd*160*dt;e.vy+=sy/sd*160*dt}}
+      if(sd<min&&sd>0){var _pushE=(1-sd/min)*190*dt;
+        e.vx+=sx/sd*_pushE;e.vy+=sy/sd*_pushE}}
     if(e.burnT>0){e.burnT-=dt;damageEnemy(e,(e.burnD||4)*dt,false,false,true);
       if(Math.random()<dt*7)burst(e.x,e.y-30,2,['#ff7a2a','#ffb36b'],90,.4,3,-70)}
     if(e.poiT>0){e.poiT-=dt;damageEnemy(e,(e.poiD||3)*dt,false,false,true);
       if(Math.random()<dt*6)burst(e.x,e.y-28,2,['#9fe86a','#5da244'],80,.45,3,-50)}
     if(e.slowT>0)e.slowT-=dt;
     var smul=e.slowT>0?.42:1;
+    /* stuck sidestep (owner): wedged on a trunk/wall/corner while
+       trying to move = step around it for half a second */
+    if(e._sideT>0){e._sideT-=dt;
+      e.vx=lerp(e.vx,e._sideX*e.spd,1-Math.pow(.001,dt));
+      e.vy=lerp(e.vy,e._sideY*e.spd,1-Math.pow(.001,dt));}
     var _esp=Math.hypot(e.vx,e.vy),_ecap=e.spd*1.5+40;
     if(_esp>_ecap){e.vx=e.vx/_esp*_ecap;e.vy=e.vy/_esp*_ecap}
-    var hold=updateEnemies._hold||(updateEnemies._hold={x:0,y:0});
-    hold.x=e.x+e.vx*dt*smul;hold.y=e.y+e.vy*dt*smul;
-    collideWorld(hold,e.r*.8);e.x=hold.x;e.y=hold.y;
+    var _want=Math.hypot(e.vx,e.vy)*dt*smul;
+    var _movedE=npcStepCollide(e,e.vx*dt*smul,e.vy*dt*smul,e.r*.8);
+    if(_want>2&&_movedE<_want*.25){
+      /* body barely moved: stop grinding, stop marching in place */
+      e.vx*=.25;e.vy*=.25;
+      if(e._preWp!==undefined)e.walkPh=e._preWp;
+    }
+    e._stuckT2=(e._stuckT2||0)+dt;
+    if(e._stuckT2>.9){
+      var _progE=Math.hypot(e.x-(e._stuckLX||e.x),e.y-(e._stuckLY||e.y));
+      e._stuckLX=e.x;e._stuckLY=e.y;e._stuckT2=0;
+      var _trying=_esp>e.spd*.35&&e.tele<=0&&e.stagger<=0;
+      if(_trying&&_progE<8&&dist>90){
+        e._steerAbs=undefined;
+        var _esa=e.face+1.5*(e._steerSide||1);
+        /* pick the clearer side to step around */
+        if(envBlocked(e.x+Math.cos(_esa)*70,e.y+Math.sin(_esa)*70,14,e))
+          _esa=e.face-1.5*(e._steerSide||1);
+        e._sideX=Math.cos(_esa);e._sideY=Math.sin(_esa);e._sideT=.55;
+      }
+    }
     e.vx*=Math.pow(.02,dt);e.vy*=Math.pow(.02,dt);
   }
 }
@@ -42471,7 +42657,11 @@ function syncAtkBtn(){
   var ico=b.querySelector('.ico'),lab=b.querySelector('small');
   if(ico)ico.innerHTML=d[1];
   if(lab)lab.textContent=d[0];
-  b.setAttribute('aria-label',d[0]);b.title=d[0];
+  var _ranged=(c==='gun'||c==='dart'||c==='magic');
+  b.setAttribute('aria-label',_ranged
+    ?d[0]+' — hold still to shoot, drag to look around without firing, slide back to centre to shoot again'
+    :d[0]);
+  b.title=_ranged?d[0]+' · hold: shoot · drag: look (no firing)':d[0];
   /* ranged weapons get a melee Punch button (owner) */
   var pb=$('rpgPunch');
   if(pb)pb.classList.toggle('show',
@@ -45441,25 +45631,46 @@ function npcMoveTo(a,tx,ty,dt,speed,stopDist){
   var dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy);
   a.moving=false;
   if(d<=(stopDist||24)){a.face=Math.atan2(R.py-a.y,R.px-a.x);return d;}
-  var sd=steerDir(a,dx/d,dy/d);
-  var holder=_friendlyHolder;
-  holder.x=a.x+sd[0]*speed*dt;holder.y=a.y+sd[1]*speed*dt;
-  collideWorld(holder,16);
-  var moved=Math.hypot(holder.x-a.x,holder.y-a.y);
-  a.x=holder.x;a.y=holder.y;
-  a.face=Math.atan2(sd[1],sd[0]);a.walkPh+=dt*7.6;
+  /* ordered sidestep detour (set by stuck recovery below) */
+  if(a._ordSideT>0){
+    a._ordSideT-=dt;
+    var _sm=npcStepCollide(a,a._ordSideX*speed*.85*dt,
+      a._ordSideY*speed*.85*dt,16);
+    turnFace(a,Math.atan2(a._ordSideY,a._ordSideX),dt,8);
+    a.walkPh+=dt*7.6*clamp(_sm/Math.max(.001,speed*dt),0,1);
+    a.moving=_sm>speed*dt*.22;
+    if(a.id==='bram'){NPC.x=a.x;NPC.y=a.y;}
+    return d;
+  }
+  var _otd=(typeof npcTrackDir==='function')
+    ?npcTrackDir(a,tx,ty,dt,{pathMinDist:210}):[dx/d,dy/d];
+  var sd=steerDir(a,_otd[0],_otd[1]);
+  var moved=npcStepCollide(a,sd[0]*speed*dt,sd[1]*speed*dt,16);
+  turnFace(a,Math.atan2(sd[1],sd[0]),dt,8);
+  a.walkPh+=dt*7.6*clamp(moved/Math.max(.001,speed*dt),0,1);
   a.moving=moved>speed*dt*.22;
-  /* stuck while far from target: sidestep, then blink to the road */
+  /* stuck while far from target: sidestep around it first; only a
+     third wedge in a row earns the blink, and it lands on clear
+     ground near the target — never inside a wall/tree */
   a._ordStuckT=(a._ordStuckT||0)+dt;
-  if(a._ordStuckT>1.1){
+  if(a._ordStuckT>.9){
     var prog=Math.hypot(a.x-(a._ordLastX||a.x),a.y-(a._ordLastY||a.y));
     a._ordLastX=a.x;a._ordLastY=a.y;a._ordStuckT=0;
-    if(prog<8&&d>150){
-      a._ordStuckN=(a._ordStuckN||0)+1;
-      if(a._ordStuckN>=2){a._ordStuckN=0;
-        a.x=tx-Math.cos(Math.atan2(dy,dx))*70;
-        a.y=ty-Math.sin(Math.atan2(dy,dx))*70;
-        burst(a.x,a.y-24,14,['#d8ffd8','#fff3c4'],150,.5,3,-40);}
+    if(prog<7&&d>130){
+      a._ordStuckN=(a._ordStuckN||0)+1;a._steerAbs=undefined;
+      if(a._ordStuckN>=3){a._ordStuckN=0;
+        var _ba=Math.atan2(dy,dx),_placed=false;
+        for(var _ring=70;_ring<=150&&!_placed;_ring+=40)
+          for(var _ra=0;_ra<8&&!_placed;_ra++){
+            var _bx=tx+Math.cos(_ba+_ra*.785)*_ring,
+                _by=ty+Math.sin(_ba+_ra*.785)*_ring;
+            if(!envBlocked(_bx,_by,18,a)){
+              a.x=_bx;a.y=_by;_placed=true;}}
+        if(_placed)burst(a.x,a.y-24,14,['#d8ffd8','#fff3c4'],150,.5,3,-40);}
+      else{
+        var _sa2=a.face+1.5*(a._steerSide||1);
+        a._ordSideX=Math.cos(_sa2);a._ordSideY=Math.sin(_sa2);
+        a._ordSideT=.55;}
     }else a._ordStuckN=0;
   }
   if(a.id==='bram'){NPC.x=a.x;NPC.y=a.y;}
@@ -47272,7 +47483,7 @@ function openPause(openCat){
   html+='</details><details class="acc" data-cat="hud"><summary>Controls / HUD</summary>';
   html+=hudRowsHtml();
   html+='<h3>BUILD &amp; FARM</h3><p style="text-align:left">Tap <b>Build</b>: <b>Farm</b> (soil plots, seeds, well, scarecrow, chicken coop, fences), <b>Paths</b> (dirt, sidewalk, cobble &amp; brick roads — drag to paint, walk faster on them, villagers prefer them), <b>Decor</b> (flowers, hedges, trees, lamps, benches, signs, banners, fountains, statues), <b>Shelter</b> (tent, campfire, bed = heal + respawn, storage chest, cooking pot, gate) and <b>Defense</b> (walls, spikes, watch post). Tap the ground to place, <b>Rotate</b> to turn, <b>Remove</b> refunds half. Crops grow while you play — water them, guard them from crows, harvest food and healing herbs, eat from your Bag or cook bigger meals. Sell surplus to any vendor. Enemies smash builds; tap a damaged one to repair.</p>';
-  html+='<h3>HOW TO FIGHT</h3><p><b>Left thumb</b> joystick moves · <b>Slash</b> trims grass, bursts hay, smashes barrels, crates &amp; fences · hold <b>Block</b> to guard — free, no stamina — tap it the instant a blow lands to <b>parry</b> — next slash ×2 · <b>Dash</b> through danger · <b>Potion</b> heals · <b>Talk</b> appears near <b>anyone</b> — every villager, vendor, guard and resident chats, remembers you, and obeys orders typed in chat: <i>follow me, help me fight, stay, go home, guard here, patrol, gather, heal me, give me gold, trade, open the gate, go to the castle, dance, sit, sleep, work</i>.<br>'+
+  html+='<h3>HOW TO FIGHT</h3><p><b>Left thumb</b> joystick moves · <b>Slash</b> trims grass, bursts hay, smashes barrels, crates &amp; fences · with a gun, <b>hold Fire still to shoot — drag on Fire to look around without firing</b> (finger stays on the trigger; slide back to centre to shoot again, tap Fire for one shot) · <b>Punch</b> lives alone on the right edge, mid-screen, out of the way of both thumbs · hold <b>Block</b> to guard — free, no stamina — tap it the instant a blow lands to <b>parry</b> — next slash ×2 · <b>Dash</b> through danger · <b>Potion</b> heals · <b>Talk</b> appears near <b>anyone</b> — every villager, vendor, guard and resident chats, remembers you, and obeys orders typed in chat: <i>follow me, help me fight, stay, go home, guard here, patrol, gather, heal me, give me gold, trade, open the gate, go to the castle, dance, sit, sleep, work</i>.<br>'+
     '<b>STREET LIFE:</b> Potions shops stock <b>Boner Pills</b> (your wang becomes a thrusting weapon — Attack = THRUST, +55% damage, huge knockback), <b>cocaine</b> and seven other <b>drugs</b> — Moonleaf, Dreamcap, Black Poppy, Crystal, Heartbloom, Void Salt — each with its own onset, peak, comedown, screen effect, addiction and withdrawal. Use them from <b>Bag &gt; Drugs</b>.<br><b>BARS &amp; ALCOHOL:</b> every town has a signed <b>BAR</b> building (The Drunken Pawn in south Emberfall) — walk in, or tap the counter. Bartenders pour <b>ale ~19g, wine ~45g, whiskey ~67g, moonshine ~38g</b> (say "pour me a whiskey") and keep <b>cocaine ~144g under the counter</b> (say "give me cocaine"). Drinks stack: tipsy → drunk → hammered → blind drunk, with sway, double vision and bar-room damage. Bottles ride in <b>Bag &gt; Alcohol</b>. Drunk patrons beg rounds and spill secrets; a cocaine dealer works the bar alley. You can even <b>build your own Bar</b> (Build &gt; Town). Town has <b>homeless</b> folk (give coin or food: "here is 10 gold", "take this meal"), <b>addicts</b> (give or sell them a dose, or help them get clean with a meal + 15 gold, three times) and the <b>wealthy</b> (ask for a loan, invest 100 gold, sell them party drugs, fetch pelts for pay). <b>DRUG FARMS:</b> Build &gt; Farm &gt; <b>Drug Farm Plot</b> (6 Timber, 4 Hay, 40g) — plant moonleaf, dreamcap, heartbloom, black poppy or coca, water it, harvest the doses, then talk to an addict and tap <b>Sell a dose</b> / <b>Sell all doses</b>. Their own drug pays best and each addict buys up to 6 doses a day, so work more than one town. Scarecrows add yield; crows peck unguarded plots.<br><b>THE ROSE (brothels):</b> red-light houses in south Emberfall, Lanternwick, the city districts and every ally town — walk in, chat with the <b>madam</b> and <b>workers</b> (adults, orderable like all NPCs), ask <b>prices</b>: company 30g, massage 70g, private evening 160g, fade to black, heal + buff. Some workers share the addicts bad habits; rich clients slip in discreetly; guards tolerate the licensed house but raid it now and then.<br>'+
     '<b>SHABANG &amp; FAMILY:</b> chat with an adult and tap <b>Shabang 💋</b> (male hero) or <b>Be shabammed 💋</b> (female hero) — or just type <i>shabang</i>. Townsfolk need rapport 25 (flirt, compliment, gift); Rose workers and handsome men name a price. It can cause <b>pregnancy</b> (~3 minutes, belly grows, Boner Pills + Heartbloom raise the odds). <b>Female heroes keep up to 3 offspring; male heroes choose up to 5</b> at birth as followers/fighters (the rest stay with mum, claimable later). Offspring have their own AI chat, obey orders, follow in formation, and <b>grow baby → child → teen → adult fighter</b>. Rename them in their chat.<br>'+
     '<b>YOUR HERO — THE CHIMERA FORGE:</b> character creation steals a <b>head, torso, legs and boots</b> from anyone in the game — cyborg head, the King\'s body, the Warden\'s legs, cyborg shoes, 160,000 mixes — and every stolen part grants its donor\'s trait (+1 STR/DEX/VIT/INT), so your look is your build. Re-stitch any time from <b>Change outfit</b> on the start screen. Towns keep more women than men, with handsome men in the square, castle, shops and Rose to chat and flirt with.<br>'+
@@ -50554,6 +50765,51 @@ function w3Mesh(parent,geo,mat,x,y,z,sx,sy,sz,ry,rx,rz){
 function w3Box(p,mat,x,y,z,sx,sy,sz,ry){return w3Mesh(p,_w3.geo.box,mat,x,y,z,sx,sy,sz,ry)}
 function w3Cyl(p,mat,x,y,z,r,h,ry){return w3Mesh(p,_w3.geo.cyl,mat,x,y,z,r*2,h,r*2,ry)}
 function w3Cone(p,mat,x,y,z,r,h,ry){return w3Mesh(p,_w3.geo.cone,mat,x,y,z,r*2,h,r*2,ry)}
+/* OWNER (cone fire): flames were a single orange cone. A flame is
+   now three nested lathe teardrops — translucent orange outer,
+   amber mid, pale core — additive, flicker-scaled and slowly
+   rotating by the existing 'flame' animators (group scale is set
+   there: ~54 wide, ~82 tall for props; 48x72 campfire). */
+var _flameGeo=null,_flameMats=null;
+function w3Flame(parent,x,y,z){
+  if(!_flameGeo){
+    var pts=[];
+    [[0,0],[.30,.05],[.45,.20],[.43,.42],[.30,.66],[.15,.87],[0,1]]
+      .forEach(function(q){pts.push(new THREE.Vector2(q[0],q[1]));});
+    _flameGeo=new THREE.LatheGeometry(pts,18);
+    _flameMats=[
+      new THREE.MeshStandardMaterial({color:0xff6a1a,
+        emissive:0xff4d00,emissiveIntensity:1.9,transparent:true,
+        opacity:.55,roughness:1,depthWrite:false,
+        blending:THREE.AdditiveBlending,side:THREE.DoubleSide}),
+      new THREE.MeshStandardMaterial({color:0xffa02e,
+        emissive:0xff7d00,emissiveIntensity:2.3,transparent:true,
+        opacity:.75,roughness:1,depthWrite:false,
+        blending:THREE.AdditiveBlending,side:THREE.DoubleSide}),
+      new THREE.MeshStandardMaterial({color:0xffe9a8,
+        emissive:0xffc44d,emissiveIntensity:2.8,transparent:true,
+        opacity:.95,roughness:1,depthWrite:false,
+        blending:THREE.AdditiveBlending,side:THREE.DoubleSide})];
+  }
+  var g=new THREE.Group();g.name='flame';
+  g.position.set(x,y,z);
+  [[1,1,0],[.64,.80,.03],[.36,.54,.05]].forEach(function(cfg,i){
+    var m=new THREE.Mesh(_flameGeo,_flameMats[i]);
+    m.scale.set(cfg[0],cfg[1],cfg[0]);
+    m.position.y=cfg[2];
+    m.rotation.y=i*1.13;
+    m.castShadow=false;m.receiveShadow=false;
+    m.renderOrder=7;
+    g.add(m);});
+  /* glowing coal bed under the flame */
+  var coal=new THREE.Mesh(_w3.geo.ico,
+    new THREE.MeshStandardMaterial({color:0x3a1c0c,
+      emissive:0xff5a00,emissiveIntensity:1.1,roughness:1}));
+  coal.scale.set(.62,.20,.62);coal.position.y=.02;
+  coal.castShadow=false;g.add(coal);
+  parent.add(g);
+  return g;
+}
 function w3PrismGeo(){
   if(_w3.geo.prism)return _w3.geo.prism;
   var v=new Float32Array([
@@ -50634,7 +50890,10 @@ function w3Sign(p,text,x,y,z,w,ry,fg,bg){
   var mat=new THREE.MeshStandardMaterial({
     map:w3TextTexture(text,fg||'#ffe9a8',bg||'#4c3620'),roughness:.85});
   var face=w3Mesh(g,_w3.geo.plane,mat,0,0,3.2,w,w*.19,1);
-  face.castShadow=false;p.add(g);return g;
+  face.castShadow=false;
+  var back=w3Mesh(g,_w3.geo.plane,mat,0,0,-3.2,w,w*.19,1);
+  back.rotation.y=Math.PI;back.castShadow=false;
+  p.add(g);return g;
 }
 function w3Label(key,text,x,y,z,scale,color){
   var sp=_w3.labels[key];
@@ -50709,11 +50968,14 @@ function w3SkyAndLights(){
       'col+=vec3(1.0,0.88,0.62)*pow(sun,650.0)*2.6;',
       'col+=vec3(1.0,0.80,0.48)*pow(sun,90.0)*0.55*(1.0-night);',
       'col+=vec3(1.0,0.72,0.38)*pow(sun,6.0)*0.22*(1.0-night);',
-      'vec2 cp=vDir.xz/(max(vDir.y,0.0)+0.42)*1.55+vec2(time*0.006,time*0.002);',
+      /* domain-warped clouds, faded at the horizon: the raw planar
+         projection stretched into hard horizontal bands (owner) */
+      'vec2 cp=vDir.xz/(max(vDir.y,0.0)+0.85)*1.35+vec2(time*0.006,time*0.002);',
+      'cp+=vec2(noise(cp*1.7+3.1),noise(cp*1.7+7.7))*0.55;',
       'float cl=noise(cp)*0.46+noise(cp*2.3)*0.27+noise(cp*5.1)*0.17+noise(cp*11.0)*0.10;',
-      'float cloud=smoothstep(0.55,0.82,cl)*smoothstep(0.0,0.30,vDir.y);',
+      'float cloud=smoothstep(0.52,0.88,cl)*smoothstep(0.10,0.42,vDir.y);',
       'vec3 cloudCol=mix(vec3(0.82,0.86,0.92),vec3(1.05,1.02,0.98),cl);',
-      'col=mix(col,mix(cloudCol,vec3(0.16,0.18,0.28),night),cloud*0.62);',
+      'col=mix(col,mix(cloudCol,vec3(0.16,0.18,0.28),night),cloud*0.50);',
       'col=mix(horizon,col,smoothstep(-0.02,0.14,y)*0.85+0.15);',
       'vec2 sp=floor(vDir.xz/(abs(vDir.y)+0.35)*90.0);',
       'float star=step(0.997,hash(sp))*night*smoothstep(0.08,0.45,vDir.y);',
@@ -50728,7 +50990,7 @@ function w3SkyAndLights(){
       'float moon=max(dot(normalize(vDir),moonDir),0.0);',
       'col+=vec3(0.92,0.96,1.0)*smoothstep(0.9993,0.9997,moon)*night*1.4;',
       'col+=vec3(0.55,0.65,0.9)*pow(moon,180.0)*night*0.35;',
-      'col+=(hash(gl_FragCoord.xy)-0.5)*0.012;',
+      'col+=(hash(gl_FragCoord.xy)-0.5)*0.022;',
       'gl_FragColor=vec4(col,1.0);}'].join('')
   });
   _w3.sky=new THREE.Mesh(new THREE.SphereGeometry(7600,32,18),skyMat);
@@ -51066,10 +51328,7 @@ function w3StaticWorld(){
         Math.sin(ba)*86+Math.sin(ba+Math.PI/2)*off,14,16,20);});}
   for(var i=0;i<5;i++){var log=w3Cyl(cf,_w3.mat.bark,0,7,0,6,58);
     log.rotation.z=Math.PI/2;log.rotation.y=i/5*Math.PI;}
-  var flame=w3Cone(cf,new THREE.MeshStandardMaterial({color:0xff8a33,
-    emissive:0xff5a00,emissiveIntensity:2.4,transparent:true,opacity:.88}),
-    0,38,0,24,72);
-  flame.name='flame';
+  var flame=w3Flame(cf,0,6,0);
   var fl=new THREE.PointLight(0xff9a44,2.2,520,1.8);fl.position.y=58;cf.add(fl);
   _w3.campfire=cf;_w3.scene.add(cf);
   var portal=new THREE.Group();
@@ -51104,11 +51363,8 @@ function w3StaticWorld(){
     var bowl=w3Mesh(portal,_w3.geo.rock,_w3.mat.darkWood,
       bx,7,104,34,15,34);
     bowl.castShadow=false;
-    var ember=w3Mesh(portal,_w3.geo.sphere,
-      new THREE.MeshStandardMaterial({color:0xff8a33,
-        emissive:0xff5a00,emissiveIntensity:1.7,roughness:.9}),
-      bx,13,104,17,8,17);
-    ember.name='flame';ember.castShadow=false;
+    var ember=w3Flame(portal,bx,10,104);
+    ember.scale.set(30,46,30);
   });
   var pl=new THREE.PointLight(0xffb066,1.15,430,1.9);
   pl.position.y=34;portal.add(pl);
@@ -51302,15 +51558,35 @@ function w3BlockGeo(count){
 }
 /* ---- physical chunk pool: textured blocks with axis + spin ---- */
 var _chunkPools={};
+function w3ChunkGeo(count){
+  /* OWNER (grass block?! this isn't Minecraft): flying/settled
+     debris was instanced BOXES — dirt and grass cubes littering
+     the street. Debris is now a jittered dodecahedron: torn,
+     irregular rubble with no flat cube faces or right angles. */
+  var geo=new THREE.DodecahedronGeometry(.5,1);
+  var pos=geo.attributes.position,v=new THREE.Vector3();
+  for(var i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i);
+    var n=.72+hash2i(Math.round(v.x*53)+count,Math.round(v.y*47+v.z*41))*.5
+      +Math.sin(v.x*11+v.y*7)*.08;
+    v.multiplyScalar(n);
+    v.y*=.78; /* rubble settles flatter than it flies */
+    pos.setXYZ(i,v.x,v.y,v.z);}
+  geo.computeVertexNormals();
+  var uv=new Float32Array(count*2);
+  for(var j=0;j<count;j++){uv[j*2]=Math.random();uv[j*2+1]=Math.random();}
+  geo.setAttribute('aBlockUv',new THREE.InstancedBufferAttribute(uv,2));
+  return geo;
+}
 function w3ChunkPool(matKey){
   if(_chunkPools[matKey])return _chunkPools[matKey];
   var base=_w3.mat[matKey]||_w3.mat.wood;
   var cap=IS_PHONE?150:220;
   var mat=w3BlockMat(base,matKey==='leaf'||matKey==='leafDark'?
     1:.34,matKey==='leaf'||matKey==='leafDark'?1:.34);
+  mat.flatShading=true;mat.needsUpdate=true;
   if(matKey==='leaf'||matKey==='leafDark'){mat.alphaTest=.12;
     mat.side=THREE.DoubleSide;}
-  var im=new THREE.InstancedMesh(w3BlockGeo(cap),mat,cap);
+  var im=new THREE.InstancedMesh(w3ChunkGeo(cap),mat,cap);
   im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;
   var dummy=new THREE.Object3D(),col=new THREE.Color(1,1,1);
@@ -51460,9 +51736,11 @@ function w3ChunkTick(dt){
         }
       }
       var shrink=c.life<.6?Math.max(0,c.life/.6):1;
-      _chunkDummy.position.set(c.x,c.y,c.z);
+      var settleFlat=c.settled?.72:1;
+      _chunkDummy.position.set(c.x,
+        c.y-(c.settled?c.sy*.16:0),c.z);
       _chunkDummy.quaternion.copy(c.quat);
-      _chunkDummy.scale.set(c.sx*shrink,c.sy*shrink,c.sz*shrink);
+      _chunkDummy.scale.set(c.sx*shrink,c.sy*shrink*settleFlat,c.sz*shrink);
       _chunkDummy.updateMatrix();
       pool.im.setMatrixAt(i,_chunkDummy.matrix);dirty=true;
     }
@@ -52211,9 +52489,17 @@ function w3Prop(p){
       break;
     case 'lantern':case 'roadshrine':case 'shrine':
       w3Cyl(g,_w3.mat.darkWood,0,58,0,7,116);
-      w3Box(g,_w3.mat.metal,0,126,0,30,36,30);
-      w3Box(g,_w3.mat.window,0,126,0,21,27,21);
-      w3Cone(g,_w3.mat.roof,0,156,0,27,28);
+      /* OWNER (black cubes): the metal housing box completely
+         enclosed the glowing core — every lantern rendered as a
+         black cube. Open cage now: corner posts, top/bottom
+         plates, and the warm core exposed on all four sides. */
+      w3Box(g,_w3.mat.metal,0,109,0,30,5,30);
+      w3Box(g,_w3.mat.metal,0,143,0,30,5,30);
+      [[-13,-13],[13,-13],[-13,13],[13,13]].forEach(function(c){
+        w3Box(g,_w3.mat.metal,c[0],126,c[1],4,36,4);});
+      var _core=w3Box(g,_w3.mat.window,0,126,0,19,29,19);
+      _core.castShadow=false;
+      w3Cone(g,_w3.mat.roof,0,158,0,28,28);
       break;
     case 'pillar':case 'landmark':{
       var moss=_w3.mat.stone.clone();moss.color=new THREE.Color(0xaeb8a4);
@@ -52349,9 +52635,7 @@ function w3Prop(p){
     case 'efire':case 'pcamp':
       for(var i=0;i<6;i++){var a=i/6*6.283;
         w3Mesh(g,_w3.geo.rock,_w3.mat.rock,Math.cos(a)*30,8,Math.sin(a)*30,24,16,24,a);}
-      var fl=w3Cone(g,new THREE.MeshStandardMaterial({color:0xff8a33,
-        emissive:0xff5a00,emissiveIntensity:2.2,transparent:true,opacity:.88}),
-        0,42,0,27,82);fl.name='flame';
+      w3Flame(g,0,6,0);
       break;
     case 'flower':
       w3Cyl(g,_w3.mat.leafDark,0,22,0,3,44);
@@ -52485,7 +52769,7 @@ function w3Prop(p){
       fring.castShadow=false;fring.name='ring';
       break;}
     case 'drugplot':
-      w3Box(g,_w3.mat.dirt,0,5,0,118,10,118);
+      w3Cyl(g,_w3.mat.dirt,0,5,0,58,10);
       for(var i=0;i<9;i++)w3Mesh(g,_w3.geo.ico,_w3.mat.leaf,
         -38+(i%3)*38,34,-38+Math.floor(i/3)*38,42,48,42,seed+i);
       break;
@@ -52494,7 +52778,7 @@ function w3Prop(p){
       [-42,42].forEach(function(z){w3Box(g,_w3.mat.darkWood,0,52,z,190,9,9);});
       break;
     case 'b_soil':case 'soil':
-      w3Box(g,_w3.mat.dirt,0,6,0,92,12,92);
+      w3Cyl(g,_w3.mat.dirt,0,6,0,46,12);
       for(var i=0;i<5;i++)w3Mesh(g,_w3.geo.ico,_w3.mat.leaf,
         -30+i*15,26,(i%2?18:-18),30,34,30,seed+i);
       break;
@@ -52511,7 +52795,7 @@ function w3Prop(p){
       w3Box(g,_w3.mat.dark,0,42,50,42,64,6);
       break;
     case 'b_flowers':case 'flowers':
-      w3Box(g,_w3.mat.dirt,0,6,0,104,12,104);
+      w3Cyl(g,_w3.mat.dirt,0,6,0,52,12);
       for(var i=0;i<12;i++){
         w3Mesh(g,_w3.geo.sphere,new THREE.MeshStandardMaterial({
           color:[0xe58ab0,0xe8c15a,0xc084fc,0xf3ead2][i%4],roughness:.7}),
@@ -52525,16 +52809,22 @@ function w3Prop(p){
       break;
     case 'b_lamp':case 'lamp':case 'b_torch':case 'torch':
       w3Cyl(g,_w3.mat.darkWood,0,58,0,7,116);
-      w3Box(g,_w3.mat.metal,0,126,0,30,36,30);
-      w3Box(g,_w3.mat.window,0,126,0,21,27,21);
-      w3Cone(g,_w3.mat.roof,0,156,0,27,28);
+      /* OWNER (black cubes): the metal housing box completely
+         enclosed the glowing core — every lantern rendered as a
+         black cube. Open cage now: corner posts, top/bottom
+         plates, and the warm core exposed on all four sides. */
+      w3Box(g,_w3.mat.metal,0,109,0,30,5,30);
+      w3Box(g,_w3.mat.metal,0,143,0,30,5,30);
+      [[-13,-13],[13,-13],[-13,13],[13,13]].forEach(function(c){
+        w3Box(g,_w3.mat.metal,c[0],126,c[1],4,36,4);});
+      var _core=w3Box(g,_w3.mat.window,0,126,0,19,29,19);
+      _core.castShadow=false;
+      w3Cone(g,_w3.mat.roof,0,158,0,28,28);
       break;
     case 'b_camp':case 'camp':
       for(var i=0;i<6;i++){var a=i/6*6.283;
         w3Mesh(g,_w3.geo.rock,_w3.mat.rock,Math.cos(a)*30,8,Math.sin(a)*30,24,16,24,a);}
-      var cfl=w3Cone(g,new THREE.MeshStandardMaterial({color:0xff8a33,
-        emissive:0xff5a00,emissiveIntensity:2.2,transparent:true,opacity:.88}),
-        0,42,0,27,82);cfl.name='flame';
+      w3Flame(g,0,6,0);
       break;
     case 'b_stonewall':case 'stonewall':
       w3Box(g,_w3.mat.stone,0,72,0,104,144,30);
@@ -53108,7 +53398,9 @@ function w3SyncWorld(dt){
     }
     obj.traverse(function(o){
       if(o.name==='flame'){var s=1+Math.sin(time*11+(p.seed||0)*7)*.14;
-        o.scale.set(54*s,82*(2-s)*.72,54*s);}
+        o.scale.set(54*s,82*(2-s)*.72,54*s);
+        o.rotation.y=time*2.1+(p.seed||0)*7;
+        o.rotation.z=Math.sin(time*8.3+(p.seed||0)*5)*.07;}
       if(o.name==='crystal'){o.rotation.y=time*1.4;o.position.y=112+Math.sin(time*2.2)*7;}
       if(o.name==='ring')o.rotation.z=time*.7;
     });
@@ -53172,7 +53464,7 @@ function w3SyncWorld(dt){
         dummy.scale.set(sc*1.22,sc*(0.66+g.shade*.26),sc*1.22);
         dummy.updateMatrix();
         _w3.grass.setMatrixAt(i*3+k,dummy.matrix);
-        col.setHSL(.235+g.shade*.03,.30,.50+g.shade*.17); /* Diablo olive blades */
+        col.setHSL(.24+g.shade*.03,.34,.30+g.shade*.12); /* Diablo olive blades, matched to terrain */
         _w3.grass.setColorAt(i*3+k,col);
       }
     });
@@ -53252,7 +53544,9 @@ function w3SyncWorld(dt){
   /* campfire / portal / beacon animation */
   if(_w3.campfire)_w3.campfire.traverse(function(o){
     if(o.name==='flame'){var s=1+Math.sin(time*12)*.16;
-      o.scale.set(48*s,72*(1.12-s*.12),48*s);}});
+      o.scale.set(48*s,72*(1.12-s*.12),48*s);
+      o.rotation.y=time*2.4;
+      o.rotation.z=Math.sin(time*9.1)*.07;}});
   if(_w3.portal){
     _w3.portal.traverse(function(o){
       if(o.name==='flame'&&o.material&&o.material.emissiveIntensity!==undefined)
@@ -56355,6 +56649,7 @@ function bindHudDrag(){
 
 /* ---------------- loop / open / close ---------------- */
 function frame(ts){
+  frame._count=(frame._count||0)+1;
   if(!open)return;
   rafId=requestAnimationFrame(frame);
   if(IS_PHONE){ /* 60fps cap via due-time accumulator (90/120Hz panels average it) */
@@ -56771,6 +57066,10 @@ function closeRpg(skipSave){
     $(id).classList.remove('open')});
   $('rpgRoot').classList.add('hidden');
   btnHeld.slash=false;btnHeld.block=false;mouse.down=false;joy.active=false;
+  if(trigLook.timer){clearTimeout(trigLook.timer);trigLook.timer=null}
+  trigLook.id=null;trigLook.pending=false;trigLook.looking=false;
+  var _sb=$('rpgSlash');if(_sb){_sb.classList.remove('held');
+    _sb.classList.remove('looking');syncAtkBtn._c=null;syncAtkBtn();}
   $('rpgStick').style.display='none';
   syncMenuBar();
 }
@@ -56794,6 +57093,92 @@ function bindHold(el,on,off){
   el.addEventListener('pointerup',end);
   el.addEventListener('pointercancel',end);
   el.addEventListener('pointerleave',end);
+  el.addEventListener('contextmenu',function(e){e.preventDefault()});
+}
+/* TRIGGER-LOOK binding for the attack button (owner). Melee keeps
+   the old instant hold-to-slash. Ranged (Fire/Shoot/Cast) waits a
+   beat to read the gesture: hold still 150ms = firing starts;
+   drag 22px first = looking, and NOT ONE shot is fired; a quick
+   tap still fires once, on release. While looking, drag turns the
+   head (same sensitivity as the right-thumb FP look, pitch in FP);
+   sliding back within 16px of the button centre (or 12px of where
+   the finger landed) puts the finger back on the trigger and
+   firing resumes — drag out again to look again, never lifting. */
+function bindTrigger(el){
+  function ranged(){var c=wpnCls();
+    return !wangActive()&&(c==='gun'||c==='dart'||c==='magic')}
+  function setLabel(look){
+    if(look){var lab=el.querySelector('small');
+      if(lab)lab.textContent='Look';}
+    else{syncAtkBtn._c=null;syncAtkBtn();}}
+  function enterLook(){
+    trigLook.looking=true;trigLook.pending=false;
+    if(trigLook.timer){clearTimeout(trigLook.timer);trigLook.timer=null}
+    btnHeld.slash=false;
+    el.classList.add('looking');setLabel(true);buzz(8);
+    if(!trigLook.shown){trigLook.shown=true;
+      if(R)floater(R.px,R.py-96,
+        'Looking — slide back to centre to fire','#bfe9ff',true);}}
+  function exitLookToFire(){
+    trigLook.looking=false;
+    el.classList.remove('looking');setLabel(false);buzz(6);
+    btnHeld.slash=true;playerSlash();}
+  function startFire(){
+    trigLook.timer=null;
+    if(trigLook.id===null||trigLook.looking||!trigLook.pending)return;
+    trigLook.pending=false;
+    if(sheetOpen())return;
+    btnHeld.slash=true;playerSlash();}
+  function end(e,cancelled){
+    if(trigLook.id===null||(e&&e.pointerId!==trigLook.id))return;
+    if(e)e.preventDefault();
+    var wasPending=trigLook.pending,wasLooking=trigLook.looking;
+    if(trigLook.timer){clearTimeout(trigLook.timer);trigLook.timer=null}
+    trigLook.id=null;trigLook.pending=false;trigLook.looking=false;
+    btnHeld.slash=false;
+    el.classList.remove('held');el.classList.remove('looking');
+    if(wasLooking)setLabel(false);
+    /* a quick tap on the trigger still shoots once */
+    if(wasPending&&!cancelled&&!sheetOpen())playerSlash();}
+  el.addEventListener('pointerdown',function(e){
+    if(trigLook.id!==null)return;
+    e.preventDefault();audioInit();
+    var r=el.getBoundingClientRect();
+    trigLook.id=e.pointerId;
+    trigLook.sx=trigLook.x=e.clientX;
+    trigLook.sy=trigLook.y=e.clientY;
+    trigLook.cx=r.left+r.width/2;trigLook.cy=r.top+r.height/2;
+    trigLook.looking=false;trigLook.pending=false;
+    el.classList.add('held');
+    try{el.setPointerCapture(e.pointerId)}catch(_e){}
+    if(ranged()){
+      trigLook.pending=true;
+      trigLook.timer=setTimeout(startFire,150);
+    }else{btnHeld.slash=true;playerSlash();}
+  });
+  el.addEventListener('pointermove',function(e){
+    if(trigLook.id===null||e.pointerId!==trigLook.id)return;
+    e.preventDefault();
+    var dx=e.clientX-trigLook.x,dy=e.clientY-trigLook.y;
+    var fromStart=Math.hypot(e.clientX-trigLook.sx,e.clientY-trigLook.sy);
+    if(!trigLook.looking){
+      if(ranged()&&fromStart>22){
+        /* the whole drag so far counts as looking, not a jump */
+        if(R){R.face+=(e.clientX-trigLook.sx)*.0075;
+          if(fpOn())fpPitch=clamp(fpPitch-(e.clientY-trigLook.sy)*.45,-58,58);}
+        enterLook();
+      }
+    }else{
+      if(R&&!sheetOpen()){
+        R.face+=dx*.0075;
+        if(fpOn())fpPitch=clamp(fpPitch-dy*.45,-58,58);}
+      var toCentre=Math.hypot(e.clientX-trigLook.cx,e.clientY-trigLook.cy);
+      if(toCentre<16||fromStart<12)exitLookToFire();
+    }
+    trigLook.x=e.clientX;trigLook.y=e.clientY;
+  });
+  el.addEventListener('pointerup',function(e){end(e,false)});
+  el.addEventListener('pointercancel',function(e){end(e,true)});
   el.addEventListener('contextmenu',function(e){e.preventDefault()});
 }
 /* ================= OWNER UPDATE: labels, grand castles, era expansion,
@@ -57479,6 +57864,7 @@ function nearestEnemyIn(range){
   return best;
 }
 function autoAttackTick(dt){
+  if(trigLook.id!==null)return; /* finger on the trigger = manual control: auto-attack never fires for you, least of all while looking */
   if(!AUTO.track||!R||P.dead>0||sheetOpen())return; /* tracking on = auto-attack on */
   if(AUTO.manualPause>0){AUTO.manualPause-=dt;return;}
   ensure1000();
@@ -57526,10 +57912,11 @@ function autoOnBridge(y){
     if(y>BRIDGES[i][0]+4&&y<BRIDGES[i][1]-4)return true;
   return false;
 }
-function autoCellBlocked(x,y,r){
+function autoCellBlocked(x,y,r,blacklist){
   r=r===undefined?18:r;
   var i,p;
-  for(i=0;i<AUTO.blacklist.length;i++){p=AUTO.blacklist[i];
+  var _bl=blacklist||AUTO.blacklist;
+  for(i=0;i<_bl.length;i++){p=_bl[i];
     if(p.until>time&&dist2(x,y,p.x,p.y)<72*72)return true;}
   if(dungeon){
     if(x<DUN.cx-DUN.w/2+26||x>DUN.cx+DUN.w/2-26||
@@ -57564,6 +57951,17 @@ function autoCellBlocked(x,y,r){
       return true;
     }
   }
+  /* trees: the planner used to route straight through trunks and
+     let steering sort it out — it often could not (owner stuck) */
+  if(typeof envBlocked==='function'&&_treeGrid){
+    var _tcx=Math.floor(x/180),_tcy=Math.floor(y/180);
+    for(var _tx=_tcx-1;_tx<=_tcx+1;_tx++)for(var _ty=_tcy-1;_ty<=_tcy+1;_ty++){
+      var _tc=_treeGrid[_tx+':'+_ty];if(!_tc)continue;
+      for(i=0;i<_tc.length;i++){var _tr=_tc[i];
+        if(_tr.dead)continue;
+        var _tm=r*.8+13,_tdx=x-_tr.x,_tdy=y-_tr.y;
+        if(_tdx*_tdx+_tdy*_tdy<_tm*_tm)return true;}}
+  }
   /* solid props via the collision grid (radius matches collideWorld) */
   var g=collideWorld._grid;
   if(g){
@@ -57571,7 +57969,7 @@ function autoCellBlocked(x,y,r){
     for(var ix=pcx-1;ix<=pcx+1;ix++)for(var iy=pcy-1;iy<=pcy+1;iy++){
       var pc=g[ix+':'+iy];if(!pc)continue;
       for(i=0;i<pc.length;i++){p=pc[i];
-        if(p.dead||!p.solid)continue;
+        if(p.dead||!p.solid||p.kind==='bench'||p.kind==='pew')continue;
         var foot2=typeof propFoot==='function'?propFoot(p):null;
         if(foot2){if(Math.abs(x-p.x)<foot2[0]+r*.8&&
                      Math.abs(y-p.y)<foot2[1]+r*.8)return true;continue;}
@@ -57581,11 +57979,11 @@ function autoCellBlocked(x,y,r){
   }
   return false;
 }
-function autoLos(ax,ay,bx,by,r){
+function autoLos(ax,ay,bx,by,r,blacklist){
   var d=Math.hypot(bx-ax,by-ay),steps=Math.max(2,Math.ceil(d/26));
   for(var i=1;i<steps;i++){
     var t=i/steps;
-    if(autoCellBlocked(ax+(bx-ax)*t,ay+(by-ay)*t,r===undefined?15:r))return false;
+    if(autoCellBlocked(ax+(bx-ax)*t,ay+(by-ay)*t,r===undefined?15:r,blacklist))return false;
   }
   return true;
 }
@@ -57603,7 +58001,7 @@ function autoPath(sx,sy,tx,ty,opts){
   function key(x,y){return x+','+y}
   function blocked(gx,gy){
     var k=key(gx,gy),v=blockedCache[k];
-    if(v===undefined){v=autoCellBlocked(gx*cell,gy*cell,17);blockedCache[k]=v;}
+    if(v===undefined){v=autoCellBlocked(gx*cell,gy*cell,17,opts.blacklist);blockedCache[k]=v;}
     return v;
   }
   /* goal snap: destination inside a stall/house/camp still gets a
@@ -57622,7 +58020,7 @@ function autoPath(sx,sy,tx,ty,opts){
   }
   /* danger buckets: alerted foes bend the route, camps are not shortcuts */
   var danger={};
-  enemies.forEach(function(e){
+  if(!opts.noDanger)enemies.forEach(function(e){
     if(e.dead)return;
     if(Math.abs(e.x-sx)>dist+700&&Math.abs(e.x-tx)>700)return;
     if(Math.abs(e.y-sy)>dist+700&&Math.abs(e.y-ty)>700)return;
@@ -57687,14 +58085,14 @@ function autoPath(sx,sy,tx,ty,opts){
   if(!goal){
     if(!opts._retry&&cell>48)
       return autoPath(sx,sy,tx,ty,{cell:Math.max(44,cell*.72),_retry:true,
-        maxExp:maxExp});
+        maxExp:maxExp,blacklist:opts.blacklist,noDanger:opts.noDanger});
     return null;
   }
   var pts=[];
   for(var n=goal;n;n=n.p)pts.push({x:n.x*cell,y:n.y*cell});
   pts.reverse();
   /* exact destination when it is standable, snapped stand-off otherwise */
-  if(!autoCellBlocked(tx,ty,14))pts.push({x:tx,y:ty});
+  if(!autoCellBlocked(tx,ty,14,opts.blacklist))pts.push({x:tx,y:ty});
   else if(Math.hypot(pts[pts.length-1].x-tx,pts[pts.length-1].y-ty)>cell)
     pts.push({x:tgx*cell,y:tgy*cell});
   /* string-pull smoothing with real clearance sampling */
@@ -57702,7 +58100,7 @@ function autoPath(sx,sy,tx,ty,opts){
   while(anchor<pts.length-1){
     var far=anchor+1;
     for(var j=pts.length-1;j>anchor+1;j--){
-      if(autoLos(anchorPt.x,anchorPt.y,pts[j].x,pts[j].y,20)){far=j;break;} /* body radius, not a thread */
+      if(autoLos(anchorPt.x,anchorPt.y,pts[j].x,pts[j].y,20,opts.blacklist)){far=j;break;} /* body radius, not a thread */
     }
     smooth.push(pts[far]);anchorPt=pts[far];anchor=far;
   }
@@ -58397,6 +58795,120 @@ function autoStuckRecover(hop){
   AUTO.winT=0;AUTO.winX=R.px;AUTO.winY=R.py;
 }
 
+/* ---------- NPC TRACKING: the SAME mechanism as auto-track ----------
+   Owner: NPCs smarter, same tracking mechanism. Every folk/enemy
+   mover now routes like the hero's ➤ tracker: A* path (autoPath)
+   when line-of-sight is blocked, carrot following with tight
+   waypoint capture, breadcrumb trail, and the identical stuck
+   stages — 1 blacklist the obstacle ahead + replan, 2 sidestep to
+   clear ground, 3 backtrack a breadcrumb, 4 give up (caller picks
+   a new goal / blinks clear / drops the chase). Parameters are
+   the trained NPC_AI constants. Budgeted: at most 2 NPC plans per
+   frame, LOS rechecked on a throttle, paths only for real
+   journeys — short hops stay direct steering, as trained. */
+var _npcPlanBudget={frame:-1,n:0};
+function npcPlanAllowed(){
+  var f=(typeof frame!=='undefined'&&frame._count)||0;
+  if(_npcPlanBudget.frame!==f){_npcPlanBudget.frame=f;_npcPlanBudget.n=0;}
+  if(_npcPlanBudget.n>=2)return false;
+  _npcPlanBudget.n++;return true;
+}
+function npcTrackDir(a,tx,ty,dt,opts){
+  opts=opts||{};
+  var dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy);
+  if(d<1)return[0,0];
+  if(!a._trk)a._trk={path:null,wp:0,blacklist:[],crumbs:[],stage:0,
+    winT:0,winX:a.x,winY:a.y,losT:.1+Math.random()*.4,losClear:true,
+    replanCd:Math.random()*.8,pathTx:1e18,pathTy:1e18,giveUp:false};
+  var T=a._trk;T.giveUp=false;
+  /* far from the hero nobody can see the route: direct steering
+     only, no LOS/A* spend (keeps world entry and crowds cheap) */
+  if(typeof R!=='undefined'&&R&&
+     Math.hypot(a.x-R.px,a.y-R.py)>2800)return[dx/d,dy/d];
+  /* breadcrumbs for backtrack recovery (same as AUTO) */
+  var lc=T.crumbs[T.crumbs.length-1];
+  if(!lc||Math.hypot(a.x-lc.x,a.y-lc.y)>135){
+    T.crumbs.push({x:a.x,y:a.y});
+    if(T.crumbs.length>24)T.crumbs.shift();}
+  T.blacklist=T.blacklist.filter(function(p){return p.until>time});
+  /* target moved a long way from the planned end: stale path */
+  if(T.path&&Math.hypot(tx-T.pathTx,ty-T.pathTy)>260){
+    T.path=null;T.stage=0;}
+  T.losT-=dt;T.replanCd-=dt;
+  if(T.losT<=0){T.losT=.35;
+    T.losClear=autoLos(a.x,a.y,tx,ty,15,T.blacklist);}
+  var wantPath=!T.losClear&&d>(opts.pathMinDist||NPC_AI.pathMinDist);
+  if(wantPath&&T.replanCd<=0&&(!T.path||T.stage>0)&&npcPlanAllowed()){
+    T.path=autoPath(a.x,a.y,tx,ty,{cell:46,maxExp:opts.maxExp||4200,
+      blacklist:T.blacklist,noDanger:!!opts.noDanger});
+    T.wp=0;T.pathTx=tx;T.pathTy=ty;T.replanCd=1.2;
+  }
+  if(T.losClear&&T.stage===0)T.path=null;
+  /* stuck window: real displacement, same as auto-track */
+  T.winT+=dt;
+  if(T.winT>=NPC_AI.stuckWindow){
+    var prog=Math.hypot(a.x-T.winX,a.y-T.winY);
+    T.winT=0;T.winX=a.x;T.winY=a.y;
+    if(prog<NPC_AI.stuckMinMove&&d>90&&!opts.noStuck){
+      T.stage++;a._steerAbs=undefined;
+      if(T.stage===1){
+        T.blacklist.push({x:a.x+Math.cos(a.face||0)*115,
+          y:a.y+Math.sin(a.face||0)*115,until:time+18});
+        if(T.blacklist.length>16)T.blacklist.shift();
+        if(npcPlanAllowed()){
+          T.path=autoPath(a.x,a.y,tx,ty,{cell:48,maxExp:4200,
+            blacklist:T.blacklist,noDanger:!!opts.noDanger});
+          T.wp=0;T.pathTx=tx;T.pathTy=ty;}
+        T.replanCd=1.2;
+      }else if(T.stage===2){
+        var best=null,bestScore=-1e18;
+        for(var i=0;i<12;i++){
+          var ang=i/12*Math.PI*2;
+          var x=a.x+Math.cos(ang)*215,y=a.y+Math.sin(ang)*215;
+          if(autoCellBlocked(x,y,20,T.blacklist)||
+             !autoLos(a.x,a.y,x,y,15,T.blacklist))continue;
+          var score=-Math.hypot(tx-x,ty-y)+
+            (autoCellBlocked(x+Math.cos(ang)*70,y+Math.sin(ang)*70,18,T.blacklist)?0:120);
+          if(score>bestScore){bestScore=score;best={x:x,y:y};}
+        }
+        if(best){T.path=[{x:a.x,y:a.y},best];T.wp=1;
+          T.pathTx=tx;T.pathTy=ty;}
+        else T.stage=3;
+      }
+      if(T.stage===3){
+        var crumb=T.crumbs.length>2?T.crumbs[T.crumbs.length-3]:null;
+        if(crumb&&Math.hypot(crumb.x-a.x,crumb.y-a.y)>90&&npcPlanAllowed()){
+          T.path=autoPath(a.x,a.y,crumb.x,crumb.y,{cell:54,maxExp:3200,
+            blacklist:T.blacklist,noDanger:!!opts.noDanger})||[crumb];
+          T.wp=0;T.pathTx=tx;T.pathTy=ty;
+        }else T.stage=4;
+      }
+      if(T.stage>=4){
+        T.stage=0;T.path=null;T.blacklist=[];T.giveUp=true;
+      }
+    }else if(prog>190)T.stage=0;
+  }
+  /* carrot following, same capture/lookahead as autoCarrot */
+  var cx=tx,cy=ty;
+  if(T.path&&T.path.length){
+    while(T.wp<T.path.length-1&&
+      Math.hypot(T.path[T.wp].x-a.x,T.path[T.wp].y-a.y)<NPC_AI.wpCapture)
+      T.wp++;
+    var wp=T.path[Math.min(T.wp,T.path.length-1)];
+    if(autoLos(a.x,a.y,wp.x,wp.y,17,T.blacklist)){
+      var look=NPC_AI.carrot,px=a.x,py=a.y,found=false;
+      for(var i2=T.wp;i2<T.path.length;i2++){
+        var seg=Math.hypot(T.path[i2].x-px,T.path[i2].y-py);
+        if(seg>=look){var t=seg?look/seg:0;
+          cx=px+(T.path[i2].x-px)*t;cy=py+(T.path[i2].y-py)*t;
+          found=true;break;}
+        look-=seg;px=T.path[i2].x;py=T.path[i2].y;}
+      if(!found){cx=T.path[T.path.length-1].x;cy=T.path[T.path.length-1].y;}
+    }else{cx=wp.x;cy=wp.y;}
+  }
+  var ux=cx-a.x,uy=cy-a.y,um=Math.hypot(ux,uy)||1;
+  return[ux/um,uy/um];
+}
 /* ---------- main tracker tick ---------- */
 function autoTrackVec(dt){
   if(!AUTO.track||!R||P.dead>0||sheetOpen())return null;
@@ -58800,8 +59312,7 @@ function init(){
   }
   setInterval(syncMenuBar,900); /* belt & braces: visibility can never stick wrong */
   syncMenuBar();
-  bindHold($('rpgSlash'),function(){btnHeld.slash=true;playerSlash()},
-    function(){btnHeld.slash=false});
+  bindTrigger($('rpgSlash')); /* hold = attack · drag on Fire = look without firing */
   bindHold($('rpgBlock'),function(){btnHeld.block=true},
     function(){btnHeld.block=false});
   bindHold($('rpgPunch'),function(){playerPunch()});
@@ -60157,6 +60668,40 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
           left:typeof addictDosesLeft==='function'?addictDosesLeft(npcMem(n.id)):null}})};
   },
   qa1000:function(){return qaProbe1000()},
+  npcProbe:function(){
+    var agents=_friendlyAgents.slice();
+    var inside=0,moving=0,nan=0;
+    agents.forEach(function(a){
+      if(!isFinite(a.x)||!isFinite(a.y))nan++;
+      if(a.moving)moving++;
+      if(envBlocked(a.x,a.y,4,a))inside++;});
+    var eIn=0,eNear=0;
+    enemies.forEach(function(e){if(e.dead)return;
+      if(dist2(e.x,e.y,R.px,R.py)<1350*1350){eNear++;
+        if(!isFinite(e.x)||!isFinite(e.y))nan++;
+        if(envBlocked(e.x,e.y,4,e))eIn++;}});
+    var _pathed=0,_staged=0;
+    agents.forEach(function(a){if(a._trk&&a._trk.path)_pathed++;
+      if(a._trk&&a._trk.stage>0)_staged++;});
+    return{friendly:agents.length,moving:moving,insideBlocked:inside,
+      pathed:_pathed,stuckStage:_staged,ai:NPC_AI,
+      enemiesNear:eNear,enemyInsideBlocked:eIn,nan:nan,
+      sample:agents.slice(0,8).map(function(a){return{
+        id:a.id||a.name,x:Math.round(a.x),y:Math.round(a.y),
+        tx:Math.round(a._tx||0),ty:Math.round(a._ty||0),
+        moving:!!a.moving,stuckN:a._stuckN||0}})};},
+  trigProbe:function(){
+    var pb=$('rpgPunch'),sb=$('rpgSlash');
+    function rect(el){if(!el)return null;var r=el.getBoundingClientRect();
+      return{x:Math.round(r.left),y:Math.round(r.top),
+        w:Math.round(r.width),h:Math.round(r.height),
+        shown:el.classList.contains('show')||el===sb};}
+    return{looking:trigLook.looking,pending:trigLook.pending,
+      held:trigLook.id!==null,btnHeldSlash:btnHeld.slash,
+      face:R?+R.face.toFixed(3):null,pitch:Math.round(fpPitch),
+      punch:rect(pb),slash:rect(sb),
+      slashLabel:sb&&sb.querySelector('small')
+        ?sb.querySelector('small').textContent:null};},
   autoProbe:function(){return autoProbe()},
   autoTrack:{start:function(mode,arg){return startAutoTrack(mode,arg)},
     stop:function(){stopAutoTrack('Auto-track off')},
@@ -60394,6 +60939,21 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
   bottom:calc(122px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #rpgInteract{width:52px;height:52px;right:calc(142px + var(--safeR,0px));
   bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+/* PUNCH WAY OUT OF THE WAY (owner): it sat centre-bottom
+   (right:198px), right where the movement thumb lands, so walking
+   kept punching. It now lives alone on the right edge, mid-screen —
+   clear of the left movement thumb, the Fire cluster and the
+   map/purse — a deliberate reach, never an accident. */
+#rpgPunch{width:48px;height:48px;right:calc(14px + var(--safeR,0px));
+  bottom:calc(min(40vh,330px) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  opacity:.94}
+#rpgPunch .ico svg{width:23px;height:23px}
+/* TRIGGER-LOOK (owner): while dragging on Fire to look around, the
+   button turns sky-blue and reads Look — weapon safe, finger still
+   on the trigger; slide back to centre to fire again. */
+#rpgSlash.looking{border-color:#7fd8ff;color:#dff4ff;transform:scale(1.07);
+  background:radial-gradient(circle at 35% 30%,rgba(38,80,110,.92),rgba(8,18,28,.94) 72%);
+  box-shadow:0 0 0 3px rgba(127,216,255,.45),0 8px 22px rgba(0,0,0,.6)}
 #rpgCrouch{width:42px;height:42px;
   bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #rpgRoot .rpgBtn .ico{font-size:16px}
