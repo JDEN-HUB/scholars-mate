@@ -25023,7 +25023,7 @@ function detailOn(){return quality!=='low'&&autoDegrade<2&&cam.zoom>=.8}
    garnish, grass density and entity detail scale down so the wide
    view stays smooth instead of drawing 4x the world at full cost */
 function zoomShed(){return cam.zoom<.62?2:cam.zoom<.8?1:0}
-var cam={x:760,y:1865,scale:1,base:1,baseTarget:1,zoom:1,zoomTarget:1,leadX:0,leadY:0,offX:0,offY:0,yaw:0,tilt:0}; /* yaw: top-down orbit around hero (0 = camera south, looking north); tilt: drag up = higher/more top-down */
+var cam={x:760,y:3480,scale:1,base:1,baseTarget:1,zoom:1,zoomTarget:1,leadX:0,leadY:0,offX:0,offY:0,yaw:0,tilt:0}; /* yaw: top-down orbit around hero (0 = camera south, looking north); tilt: drag up = higher/more top-down */
 var zoomChipT=null;
 /* ===== FIRST PERSON (QA rebuild) =====
    Same game, same world, same controls underneath — only the camera
@@ -26298,7 +26298,7 @@ function openGear(){
 
 function freshState(){
   return {
-    px:760,py:1865,face:-Math.PI/2,hp:110,stam:100,level:1,xp:0,points:0,
+    px:760,py:3480,face:-Math.PI/2,hp:110,stam:100,level:1,xp:0,points:0,
     stats:{STR:5,DEX:5,VIT:5,INT:5},gold:0,potions:0,hay:0,
     weapon:{name:'Worn Longsword',dmg:0,rarity:'common',cls:'sword',elem:null},
     keys:{},gateGuide:null,ammo:9999,explored:{},built:[],paths:{},home:null,chestStore:{},
@@ -26886,13 +26886,17 @@ function musicStep(st,delay){
 }
 
 /* ---------------- world definition ---------------- */
-/* TOWN REDESIGN (owner): spawn plaza opened up, folk spread far apart
-   along a cobbled main street — nobody crowds the campfire any more.
-   Shops are proper town buildings: GUNS / SWORDS / WEAPONS / POTIONS /
-   GOODS / SWAP, vendors out front. Castle keeps only 2-3 folk. */
-var NPC={x:760,y:1720,face:Math.PI/2,name:'Miller Bram',role:'quest giver · Emberfall town'}; /* waiting at the stones, facing the spawn point */
+/* NEW SPAWN (owner: delete the main spawn point, make a new one,
+   refined, easier to leave and start journeying; keep NPCs and shops,
+   fewer buildings, fewer overlapping ground textures): the old portal
+   ring in the middle of town is gone. You wake on open meadow at the
+   south end of the avenue — Bram ahead, shops and castle straight
+   north up one clear road, the journey track south behind you.
+   Nothing to walk around, nothing to get stuck inside. */
+var SPAWN={x:760,y:3480};
+var NPC={x:760,y:3380,face:Math.PI/2,name:'Miller Bram',role:'quest giver · Emberfall town'}; /* waiting on the avenue, facing the spawn point */
 var NPCS=[
- {id:'bram',x:760,y:1720,homeX:760,homeY:1720,name:'Miller Bram',role:'Miller · quest giver',shop:null},
+ {id:'bram',x:760,y:3380,homeX:760,homeY:3380,name:'Miller Bram',role:'Miller · quest giver',shop:null},
  {id:'sella',x:1165,y:1920,name:'Sella',role:'Goods Shop · general goods',shop:'castleGoods'},
  {id:'tam',x:455,y:1920,name:'Old Rook Tam',role:'Sword Shop · blades only',shop:'swordShop'},
  {id:'marta',x:1415,y:1205,name:'Elder Marta',role:'Village elder · lore & quests',shop:null},
@@ -26911,26 +26915,16 @@ var VILLAGERS=[
 ];
 var fishes=[];
 var SIGN={x:880,y:1500};
-var CAMPFIRE={x:760,y:2140};
-var HOUSES=[ /* EMBERFALL EXPANDED (owner: village way too small/tight):
-   an 840-wide main avenue (facades x390 / x1230), big 370x240 houses
-   on 440 row spacing, an outer cottage row west, church + lookout
-   east, south rows for bar/swap/rose — footprint ~2530 x 2860 */
-  /* ORGANIC EMBERFALL (owner: barracks rows): cottages curve
-     around the avenue and green at varied setbacks, sizes and
-     facing, gardens and trees between — a village that grew. */
-  {x:-652,y:1668,w:402,h:258,rot:.10,name:"Bram's Mill House",resident:'Miller Bram'},
-  {x:1306,y:822,w:338,h:226,rot:-.12,name:"Elder Marta's Cottage",resident:'Elder Marta'},
-  {x:1680,y:460,w:280,h:240,rot:.08,name:"Wren's Lookout",resident:'Wren'},
+var CAMPFIRE={x:610,y:3480}; /* beside the new spawn, west of the avenue */
+var HOUSES=[ /* EMBERFALL, THINNED OUT (owner: keep NPCs and shops,
+   fewer buildings): the cottage rows are demolished — Bram, Marta,
+   Wren, Pip, Anselm and Fen still live and work in town, they just
+   no longer each carry a 400-wide house. What stands on the avenue
+   is the shop row; weapons/gun/swap/bar/rose/church/keep join in
+   ensureGrandNpcs. Open green between shops, one clear avenue. */
   {x:8,y:1778,w:386,h:232,rot:.04,name:'Emberfall Sword Shop',resident:'Old Rook Tam',shopSign:'SWORDS',shopCol:'#7a2e22'},
   {x:1218,y:1748,w:396,h:252,rot:-.05,name:"Sella's Goods Shop",resident:'Sella',shopSign:'GOODS',shopCol:'#b98a2e'},
-  {x:-768,y:1232,w:326,h:218,rot:-.16,name:"Pip's House",resident:'Pip'},
-  {x:-508,y:2264,w:392,h:244,rot:.13,name:"Anselm's Chapel House",resident:'Brother Anselm'},
-  {x:1336,y:3124,w:344,h:224,rot:.15,name:"Fen's Lake House",resident:'Old Fen'},
   {x:1222,y:2216,w:382,h:236,rot:.06,name:"Mabel's Clothes Shop",resident:'Mabel the Clothier',shopSign:'CLOTHES',shopCol:'#a04a7a'},
-  {x:-828,y:852,w:348,h:222,rot:.17,name:"Weaver's Cottage",resident:'Sister Weaver'},
-  {x:-706,y:3016,w:404,h:256,rot:-.11,name:"Cooper's Cottage",resident:'Cooper Bramwell'},
-  {x:2,y:3098,w:398,h:238,rot:-.04,name:'Emberfall Stables',resident:'Stablemaster Holt'},
   {x:34,y:2186,w:352,h:248,rot:-.07,name:"Mira's Potions Shop",resident:'Mira',shopSign:'POTIONS',shopCol:'#3d6b4f'}
 ];
 var LAKE={x:1820,y:2080,rx:205,ry:100,dockX:1612,dockY:2080}; /* water kept well east of spawn; dock on the west bank, no building on the shore */
@@ -27475,7 +27469,7 @@ function factionScale(){return 1+(factionLevel()-1)*.12+Math.max(0,((R&&R.day)||
    village safe zone, never within minimum distance of the player. They
    approach from visible distance or not at all. Fixed placements
    (wardens, dungeon guards) opt out explicitly. */
-var SAFE_ZONE={x:760,y:1950,r:1180}; /* Emberfall portal plaza + town */
+var SAFE_ZONE={x:760,y:2250,r:1350}; /* Emberfall town + new south spawn */
 function spawnGuard(x,y,opts){
   if(opts&&opts.fixed)return{x:x,y:y};
   var minD=(opts&&opts.minDist)||620;
@@ -27714,7 +27708,7 @@ function ensureEra(){
   if(!R.waypoints||typeof R.waypoints!=='object')R.waypoints={};
   if(R.savePoint===undefined)R.savePoint=null;
   if(!R.eraSeen||typeof R.eraSeen!=='object')R.eraSeen={0:1};
-  if(!R.waypoints.village)R.waypoints.village={id:'village',name:'Emberfall Village',x:CAMPFIRE.x+60,y:CAMPFIRE.y+40};
+  R.waypoints.village={id:'village',name:'Emberfall Village',x:SPAWN.x,y:SPAWN.y}; /* home waypoint follows the new spawn */
   if(!R.waypoints.castle)R.waypoints.castle={id:'castle',name:'Emberfall Castle',x:430,y:1245};
   if(!R.npcOrders||typeof R.npcOrders!=='object')R.npcOrders={};
   if(R.world2===undefined)R.world2=inWorld2(R.px||0,R.py||0);
@@ -27820,7 +27814,7 @@ var SETTLED_CIRCLES=[[1880,1960,560],[750,3800,560],[7650,2050,640],[7550,5850,6
   [4500,2050,560],[4200,5450,640],[7650,1960,640],[4500,1500,780],[3950,3950,780],[10260,7300,720]];
 function settledAt(x,y){
   if(inCityZone(x,y,120))return true; /* neon cities: pavement, not hay */
-  if(x>-820&&x<2120&&y>340&&y<3520)return true; /* Emberfall castle+expanded town+spawn */
+  if(x>-820&&x<2120&&y>340&&y<3680)return true; /* Emberfall castle+town+new south spawn */
   for(var i=0;i<SETTLED_CIRCLES.length;i++){var c=SETTLED_CIRCLES[i];
     var dx=x-c[0],dy=y-c[1];if(dx*dx+dy*dy<c[2]*c[2])return true;}
   return false;
@@ -27830,9 +27824,9 @@ function settledAt(x,y){
    across this band instead of stepping flat->hill at a hard
    circle, so a town sits on its own levelled ground. */
 function settledDepth(x,y){
-  var dx=Math.max(-820-x,0,x-2120),dy=Math.max(340-y,0,y-3520);
+  var dx=Math.max(-820-x,0,x-2120),dy=Math.max(340-y,0,y-3680);
   var out=Math.hypot(dx,dy);
-  var best=out>0?-out:Math.min(x+820,2120-x,y-340,3520-y);
+  var best=out>0?-out:Math.min(x+820,2120-x,y-340,3680-y);
   for(var i=0;i<SETTLED_CIRCLES.length;i++){var c=SETTLED_CIRCLES[i];
     var ddx=x-c[0],ddy=y-c[1],lim=c[2]+340;
     if(ddx*ddx+ddy*ddy>lim*lim)continue;
@@ -28867,7 +28861,7 @@ var DEV_TOWNS=[
  {id:'x-cyberq',name:'Cyber Deep Quarter',x:13770,y:7300,sub:'cyber quarter \u00b7 future weapons'},
  {id:'x-raider',name:'Raider Marches',x:-1760,y:1250,sub:'enemy camp \u00b7 grand'},
  {id:'x-cyberfoe',name:'Cyber War-Camp Deep',x:10260,y:10570,sub:'enemy cyber camp \u00b7 grand'},
- {id:'village',name:'Emberfall Village',x:515,y:1725,sub:'home town \u00b7 shops \u00b7 Bram'},
+ {id:'village',name:'Emberfall Village',x:760,y:3480,sub:'new spawn \u00b7 shops north \u00b7 journey south'},
  {id:'castle',name:'Emberfall Castle',x:430,y:1245,sub:'keep \u00b7 courtyard \u00b7 gardens'},
  {id:'lakebeach',name:'Mirror Lake Beach',x:1880,y:2110,sub:'beach camp \u00b7 shops'},
  {id:'hippiegrove',name:'The Free Grove',x:750,y:3950,sub:'grove camp \u00b7 shops'},
@@ -30818,7 +30812,7 @@ function ensureGrandNpcs(){
   /* CHURCHES — ally, resident priest + congregation inside, all over
      the world so the road keeps finding quiet doors (owner) */
   [[1680,1320,'Emberfall Church','Sister Anselma'],[3250,1750,'Ashen Chapel','Father Corin'],
-   [850,2950,'Fens Church','Sister Mirel'],[5050,2650,'Steppes Church','Father Hale'],
+   [5050,2650,'Steppes Church','Father Hale'],
    [6250,2750,'Thorn Chapel','Sister Wren'],[2450,2350,'Bridgewater Church','Father Ansel'],
    [4600,3350,'Steppehaven Church','Sister Odile'],[2850,4550,'Mire Church','Father Fenwick'],
    [5850,1650,'Thornwatch Church','Sister Alba'],[7050,3950,'Hollow Chapel','Father Corv'],
@@ -30894,6 +30888,26 @@ function ensureGrandNpcs(){
   VILLAGERS.push({name:'Odile',x:4200,y:5220,homeX:4200,homeY:5220,ph:1.8});
   VILLAGERS.push({name:'Pell',x:4320,y:5300,homeX:4320,homeY:5300,ph:5.6});
   VILLAGERS.push({name:'Rill',x:4140,y:5360,homeX:4140,homeY:5360,ph:3.1});
+  /* demolished cottages, kept folk (owner: keep NPCs, fewer
+     buildings): Sister Mirel of the old Fens Church now keeps the
+     Emberfall Church steps; Weaver, Cooper and Holt work the green
+     between the shops instead of carrying a house each. */
+  socialNpc({id:'sisterMirel',name:'Sister Mirel',role:'Priest · Emberfall Church steps',
+    x:1840,y:1640,homeX:1840,homeY:1640,shop:null,sex:'f',outfit:'blouseDress',
+    cloth:'#e8e0cc',cloth2:'#8a6d2f',hair:'#5a4632',skin:'#d9a877',body:.94,ph:2.6,
+    place:'Emberfall Church steps'});
+  socialNpc({id:'sisterWeaver',name:'Sister Weaver',role:'Weaver · cloth for the town',
+    x:420,y:2050,homeX:420,homeY:2050,shop:null,sex:'f',outfit:'sundress',
+    cloth:'#7a5a8a',cloth2:'#4a3a5a',hair:'#3a2a1a',skin:'#c08e64',body:.96,ph:1.7,
+    place:'the green west of the avenue'});
+  socialNpc({id:'cooperBramwell',name:'Cooper Bramwell',role:'Cooper · barrels and buckets',
+    x:1120,y:2550,homeX:1120,homeY:2550,shop:null,sex:'m',outfit:'townM',
+    cloth:'#6a4a2a',cloth2:'#3a2a16',hair:'#2c2118',skin:'#a87a52',body:1.14,ph:4.3,
+    place:'the green east of the avenue'});
+  socialNpc({id:'stablemasterHolt',name:'Stablemaster Holt',role:'Stablemaster · horses and road sense',
+    x:420,y:2550,homeX:420,homeY:2550,shop:null,sex:'m',outfit:'townM',
+    cloth:'#4a5a3a',cloth2:'#2e3a22',hair:'#4a3a28',skin:'#bb9878',body:1.08,ph:5.5,
+    place:'the south green, near the journey road'});
   /* STREET LIFE (owner): the homeless, the addicts and the wealthy —
      named folk with their own corners, habits and chat. They wander
      their patch, beg / crave / brag, and take orders like everyone. */
@@ -31377,13 +31391,14 @@ function buildGrandPlaces(){
   /* OPEN SPAWN + TOWN (owner): no hay, no tall grass, no wild trees or
      clutter in the town streets/plaza — the spawn reads open and the
      shops/houses stand clear. Hay country starts beyond town. */
-  trees=trees.filter(function(t){return !(t.x>-760&&t.x<2060&&t.y>380&&t.y<3460)});
-  grass=grass.filter(function(g){return !(g.x>-760&&g.x<2060&&g.y>380&&g.y<3460)});
+  trees=trees.filter(function(t){return !(t.x>-760&&t.x<2060&&t.y>380&&t.y<3680)});
+  grass=grass.filter(function(g){return !(g.x>-760&&g.x<2060&&g.y>380&&g.y<3680)});
   props=props.filter(function(pr){
     if(pr.id.indexOf('built-')===0)return true;
     if(pr.kind==='hay'&&settledAt(pr.x,pr.y))return false;
-    if(pr.x>-760&&pr.x<2060&&pr.y>380&&pr.y<3460&&
+    if(pr.x>-760&&pr.x<2060&&pr.y>380&&pr.y<3680&&
        (pr.kind==='hay'||pr.kind==='barrel'||pr.kind==='crate'||pr.kind==='pot'||pr.kind==='fence'))return false;
+    if(Math.hypot(pr.x-SPAWN.x,pr.y-SPAWN.y)<240&&pr.kind!=='sign'&&pr.kind!=='lantern')return false;
     return true;});
   grass=grass.filter(function(g){return !settledAt(g.x,g.y)});
   /* clear growth inside every church/shop footprint + its doorstep */
@@ -31449,18 +31464,15 @@ function buildGrandPlaces(){
     sp.shopId=st[2];sp.sign=st[3];sp.col=st[4];
     lights.push({x:st[0],y:st[1]-56,r:190,c:'255,196,120',flick:.8});});
   /* main-street lamps + direction signs (towny, owner) */
-  [[470,1280],[1050,1500],[470,1940],[1050,2160],[470,2600],[1050,2820],
-   [-140,1500],[1760,1500]
+  [[470,1280],[1050,2160],[-140,1500],[905,3380]
   ].forEach(function(o,i){
     addProp('lantern',o[0],o[1],{hp:999,r:13,id:'town-lamp'+i});
     lights.push({x:o[0],y:o[1]-34,r:220,c:'255,190,110',flick:.9});});
-  [[520,2240,'← POTIONS'],[880,1280,'CASTLE ↑'],
+  [[880,1280,'CASTLE ↑'],
    [1640,1660,'CHURCH →'],
-   [560,3380,'LANTERNWICK ↘ journey'],
+   [905,3560,'↑ SHOPS · CASTLE   ↓ JOURNEY'],
    [1900,3520,'LANTERNWICK ↘'],
-   [3150,4680,'LANTERNWICK →'],
-   [1640,2520,'MIRROR LAKE BEACH ↓'],
-   [1640,2240,'VELVET NOOK 💅']].forEach(function(o,i){
+   [3150,4680,'LANTERNWICK →']].forEach(function(o,i){
     var sg=addProp('sign',o[0],o[1],{hp:999,r:16,id:'town-sign'+i});
     sg.signText=o[2];});
   /* ---- Night Keep courtyard: scary, guarded, night blooms ---- */
@@ -31482,12 +31494,6 @@ function buildGrandPlaces(){
   addProp('well',420,1500,{hp:999,r:30,id:'village-well'});
   flowerBed(345,1620,5,1,52,'village-flower-a',0);
   flowerBed(1175,1620,5,1,52,'village-flower-b',0);
-  flowerBed(345,2500,5,1,52,'village-flower-c',0);
-  flowerBed(1175,2500,5,1,52,'village-flower-d',0);
-  flowerBed(-120,1940,5,1,52,'village-flower-e',0);
-  flowerBed(1660,1940,5,1,52,'village-flower-f',0);
-  [[385,2060],[1135,2060],[-120,2380],[1660,2060]].forEach(function(o,i){
-    addProp(i%2?'barrel':'crate',o[0],o[1],{hp:999,r:24,id:'village-market'+i})});
   [[375,1980],[1145,2420]].forEach(function(o,i){
     addProp('bench',o[0],o[1],{hp:999,r:22,id:'square-bench'+i})});
   var vb=addProp('banner',395,1380,{hp:999,r:18,id:'village-banner',solid:false});
@@ -32231,18 +32237,14 @@ function drawGrandGround(vx,vy,vx2,vy2){
       ctx.quadraticCurveTo(w2sX(_rx),w2sY(_ry),w2sX(_rx+_rr),w2sY(_ry));
       ctx.closePath();ctx.fill();
       cobbles(-980,380,1980,3520,'rgba(62,54,42,.34)','rgba(255,240,205,.12)');
-      /* worn street courses over the floor */
+      /* one worn avenue course, castle gate to the new spawn */
       var wear='rgba(96,84,64,.5)';
-      path([[760,900],[756,1600],[752,2400],[748,3340]],300,wear);
-      path([[-460,1935],[400,1930],[1200,1938],[1720,1945]],262,wear);
-      path([[-460,1495],[500,1490],[1300,1500],[1720,1505]],214,wear);
-      path([[-460,2385],[500,2380],[1300,2390],[1720,2395]],214,wear);
-      path([[-460,2820],[500,2818],[1560,2825]],214,wear);
-      /* market square medallion */
+      path([[760,900],[758,1800],[758,2700],[760,3520]],300,wear);
+      /* spawn ring */
       ctx.strokeStyle='rgba(216,190,120,.55)';
       ctx.lineWidth=Math.max(1.4,5*cam.scale);
       ctx.beginPath();
-      ctx.ellipse(w2sX(760),w2sY(1810),160*cam.scale,128*cam.scale,0,0,6.29);
+      ctx.ellipse(w2sX(SPAWN.x),w2sY(SPAWN.y),126*cam.scale,100*cam.scale,0,0,6.29);
       ctx.stroke();
     }
     /* dirt only where it leaves the cobbles */
@@ -32333,14 +32335,13 @@ function buildWorld(){
     if(fx<980||fx>1040)addProp('fence',fx,1080,{hp:2,r:24,rot:0})}
   for(fx=820;fx<=1040;fx+=60)addProp('fence',760,fx,{hp:2,r:24,rot:Math.PI/2});
   for(fx=1420;fx<=1660;fx+=60)addProp('fence',fx,560,{hp:2,r:24,rot:0});
-  for(fx=600;fx<=780;fx+=60)addProp('fence',fx,1290,{hp:2,r:24,rot:0});
   /* ruin pillars + braziers + chest */
   [[2240,360],[2560,360],[2240,680],[2560,680],[2400,300]].forEach(function(p){
     addProp('pillar',p[0],p[1],{hp:999,r:34})});
   addProp('chest',2400,640,{hp:999,r:30});
   addProp('sign',SIGN.x,SIGN.y,{hp:2,r:16});
   /* lanterns / torches = point lights */
-  [[640,1400],[880,1400],[1150,1180],[1930,1030],[2160,1030],[2320,470],[2480,470]].forEach(function(l){
+  [[1150,1180],[1930,1030],[2160,1030],[2320,470],[2480,470]].forEach(function(l){
     addProp('lantern',l[0],l[1],{hp:1,r:13});
     lights.push({x:l[0],y:l[1]-34,r:235,c:'255,176,92',flick:1})});
   lights.push({x:CAMPFIRE.x,y:CAMPFIRE.y,r:330,c:'255,150,70',flick:1.2});
@@ -32389,7 +32390,7 @@ function buildWorld(){
     var ldx=(tx-LAKE.x)/LAKE.rx,ldy=(ty-LAKE.y)/LAKE.ry;
     if(ldx*ldx+ldy*ldy<1.25)continue;
     if(dist2(tx,ty,MILL.x,MILL.y)<260*260)continue;
-    if(dist2(tx,ty,760,1720)<500*500)continue;
+    if(dist2(tx,ty,SPAWN.x,SPAWN.y)<560*560)continue;
     if(dist2(tx,ty,2400,520)<360*360)continue;
     if(Math.abs(ty-(1700-(tx-420)*.42))<95&&tx>420&&tx<2050)continue; /* dirt path */
     if(dist2(tx,ty,1300,1150)<620*620&&rng()<.82)continue; /* keep field open */
@@ -32409,7 +32410,7 @@ function buildWorld(){
   for(i=0;i<900;i++){
     gx=80+rng()*(CORE.w-160);gy=80+rng()*(CORE.h-160);
     if(gx>RIVER.x0-30&&gx<RIVER.x1+30)continue;
-    if(dist2(gx,gy,760,1720)<380*380)continue;
+    if(dist2(gx,gy,SPAWN.x,SPAWN.y)<460*460)continue;
     if(settledAt(gx,gy))continue;
     grass.push({x:gx,y:gy,h:26+rng()*24,ph:rng()*6.28,cut:0,regrow:0,shade:rng()});
   }
@@ -35262,7 +35263,7 @@ function moveVec(){
 var PROP_FOOT={tent:[70,58],shelter:[70,58],pshelter:[70,58],
   roseTent:[70,58],barTent:[70,58],stall:[74,46],fountain:[66,66],
   well:[66,66],bank:[66,66],stonebath:[66,66],statue:[42,42],
-  pillar:[36,36],landmark:[36,36],gtower:[70,70],b_watch:[62,62],
+  pillar:[36,36],gtower:[70,70],b_watch:[62,62],oreRock:[34,34],
   table:[60,32],bed:[34,60],shelf:[48,16],throne:[50,50],
   altar:[54,28],crate:[29,29],chest:[29,29],dchest:[29,29],
   barrel:[25,25],hedge:[68,24],fence:[42,13],pwall:[46,16],
@@ -35276,6 +35277,43 @@ var PROP_FOOT={tent:[70,58],shelter:[70,58],pshelter:[70,58],
      no footprint, they never block the walking lane (owner) */
   pot:[26,26],efire:[30,30],pcamp:[30,30],camp:[30,30],
   b_camp:[30,30],sign:[38,14],banner:[16,16],cbanner:[16,16]};
+/* ROCK SOLID (owner: standing inside a rock): a landmark mountain is
+   drawn ~900 wide but collided as a 36-unit box, so you could walk
+   deep inside the mesh and stand in the rock. Landmarks now collide
+   as a circle at their drawn base; the gaps between them stay open
+   (no borders — you walk around, never through). */
+function landmarkRad(p){
+  var st=p.border||'mountain';
+  return st==='mountain'?300:st==='cliff'?235:st==='spires'?205:
+    st==='statue'?118:st==='elderwood'?175:52; /* eldertree trunk */
+}
+/* foothill boulders on the real peaks (w3Peak seats 11 per range):
+   same deterministic spots, now solid — no standing inside them */
+var _boulderScratch=[];
+function peakBouldersNear(x,y){
+  _boulderScratch.length=0;
+  if(typeof _peakCache==='undefined'||!_peakCache||
+     typeof w3PeakCell!=='function')return _boulderScratch;
+  var gx=Math.floor(x/3400),gy=Math.floor(y/3400);
+  for(var ix=gx-1;ix<=gx+1;ix++)for(var iy=gy-1;iy<=gy+1;iy++){
+    var pk=w3PeakCell(ix,iy);if(!pk)continue;
+    /* boulders ring the peak at .95-1.75r: reject whole ranges
+       whose ring cannot reach this point (steering probes call
+       this constantly — it must stay near-free in town) */
+    var _pdx=x-pk.x,_pdy=y-pk.y,_pd2=_pdx*_pdx+_pdy*_pdy;
+    var _lo=Math.max(0,pk.r*.8-260),_hi=pk.r*1.9+260;
+    if(_pd2<_lo*_lo||_pd2>_hi*_hi)continue;
+    for(var i=0;i<11;i++){
+      var a=hash2i(pk.gx+i,pk.gy)*6.28,
+          rr=pk.r*(.95+hash2i(i,pk.gx)*.8);
+      var bx=pk.x+Math.cos(a)*rr,bz=pk.y+Math.sin(a)*rr*.82;
+      var bs=36+hash2i(i*3,pk.gy)*74;
+      if(Math.abs(bx-x)>bs+120||Math.abs(bz-y)>bs+120)continue;
+      _boulderScratch.push({x:bx,y:bz,r:bs*.82});
+    }
+  }
+  return _boulderScratch;
+}
 function propFoot(p){
   var f=PROP_FOOT[p.kind];
   if(f)return f;
@@ -35328,18 +35366,27 @@ function collideWorld(o,r){
   if(!collideWorld._grid||collideWorld._gridLen!==props.length){
     var _g={};
     for(var gi2=0;gi2<props.length;gi2++){var gp2=props[gi2];
-      var gk=Math.floor(gp2.x/180)+':'+Math.floor(gp2.y/180);
-      (_g[gk]||(_g[gk]=[])).push(gp2)}
+      /* big solids (landmark rocks) join every cell they cover, so
+         the 3x3 lookup still finds them 300 units from centre */
+      var _gr=gp2.kind==='landmark'?landmarkRad(gp2):0;
+      var _gx0=Math.floor((gp2.x-_gr)/180),_gx1=Math.floor((gp2.x+_gr)/180);
+      var _gy0=Math.floor((gp2.y-_gr)/180),_gy1=Math.floor((gp2.y+_gr)/180);
+      for(var _gxx=_gx0;_gxx<=_gx1;_gxx++)
+        for(var _gyy=_gy0;_gyy<=_gy1;_gyy++){
+          var gk=_gxx+':'+_gyy;
+          (_g[gk]||(_g[gk]=[])).push(gp2)}}
     collideWorld._grid=_g;collideWorld._gridLen=props.length;
   }
   var _nearProps=collideWorld._near||(collideWorld._near=[]);_nearProps.length=0;
   for(var _cx=-1;_cx<=1;_cx++)for(var _cy=-1;_cy<=1;_cy++){
     var _cell=collideWorld._grid[(Math.floor(o.x/180)+_cx)+':'+(Math.floor(o.y/180)+_cy)];
-    if(_cell)for(var _ci=0;_ci<_cell.length;_ci++)_nearProps.push(_cell[_ci]);
+    if(_cell)for(var _ci=0;_ci<_cell.length;_ci++)
+      if(_nearProps.indexOf(_cell[_ci])<0)_nearProps.push(_cell[_ci]);
   }
   for(i=0;i<_nearProps.length;i++){var p=_nearProps[i];
     if(p.dead||!p.solid||p.kind==='bench'||p.kind==='pew')continue;
-    if(Math.abs(o.x-p.x)>170||Math.abs(o.y-p.y)>170)continue;
+    var _lim=p.kind==='landmark'?340:170;
+    if(Math.abs(o.x-p.x)>_lim||Math.abs(o.y-p.y)>_lim)continue;
     var foot=propFoot(p);
     if(foot&&!(p.rot&&Math.abs(Math.sin(p.rot))>.35)){
       /* rectangle push-out, same as houses: slide along the canvas
@@ -35357,9 +35404,24 @@ function collideWorld(o,r){
       }
       continue;
     }
-    var pr=p.kind==='fence'?20:(p.kind==='pwall'||p.kind==='pshelter')?p.r*.95:p.r*.72;
+    var pr=p.kind==='landmark'?landmarkRad(p):
+      p.kind==='fence'?20:(p.kind==='pwall'||p.kind==='pshelter')?p.r*.95:p.r*.72;
     var ddx=o.x-p.x,ddy=o.y-p.y,dd=Math.hypot(ddx,ddy),min=r+pr;
     if(dd<min&&dd>0){o.x=p.x+ddx/dd*min;o.y=p.y+ddy/dd*min}
+    else if(dd===0){o.x=p.x+min;o.y=p.y} /* exact centre still ejects */
+  }
+  /* peak foothill boulders + the spawn campfire stone ring: solid */
+  if(!dungeon){
+    var _pbs=peakBouldersNear(o.x,o.y);
+    for(i=0;i<_pbs.length;i++){var _pb=_pbs[i];
+      var _bdx=o.x-_pb.x,_bdy=o.y-_pb.y,_bd=Math.hypot(_bdx,_bdy),
+          _bmin=r+_pb.r;
+      if(_bd<_bmin&&_bd>0){o.x=_pb.x+_bdx/_bd*_bmin;o.y=_pb.y+_bdy/_bd*_bmin}
+      else if(_bd===0){o.x=_pb.x+_bmin;o.y=_pb.y}}
+    var _cdx=o.x-CAMPFIRE.x,_cdy=o.y-CAMPFIRE.y,_cd=Math.hypot(_cdx,_cdy);
+    if(_cd<r+42&&_cd>0){o.x=CAMPFIRE.x+_cdx/_cd*(r+42);
+      o.y=CAMPFIRE.y+_cdy/_cd*(r+42)}
+    else if(_cd===0){o.x=CAMPFIRE.x+r+42;o.y=CAMPFIRE.y}
   }
   for(i=0;i<trees.length;i++){var t=trees[i];if(t.dead)continue;
     if(Math.abs(o.x-t.x)>110||Math.abs(o.y-t.y)>110)continue;
@@ -35424,7 +35486,7 @@ function update(dt){
       arenaRun=null;
       if(dungeon){dungeon=null;R.dungeon=null;R.dungeonDef=null;R.dungeonReturn=null;
         R.px=CAMPFIRE.x+50;R.py=CAMPFIRE.y+30;buildWorld()}
-      if(R.savePoint){R.px=R.savePoint.x;R.py=R.savePoint.y+46}else if(R.home){R.px=R.home.x;R.py=R.home.y}else{R.px=760;R.py=1865;R.face=-Math.PI/2} /* wake south of the stones, Bram waiting ahead */
+      if(R.savePoint){R.px=R.savePoint.x;R.py=R.savePoint.y+46}else if(R.home){R.px=R.home.x;R.py=R.home.y}else{R.px=SPAWN.x;R.py=SPAWN.y;R.face=-Math.PI/2} /* wake at the new spawn, Bram waiting ahead */
       R.hp=maxHp();R.stam=maxStam();
       cam.x=R.px;cam.y=R.py;grantGodMode(false);P.graceT=35;
       /* respawn is safe: nothing camps the campfire */
@@ -35692,7 +35754,7 @@ function propBlocked(x,y,r){
       var foot=typeof propFoot==='function'?propFoot(p):null;
       if(foot){if(Math.abs(x-p.x)<foot[0]+r&&Math.abs(y-p.y)<foot[1]+r)
         return true;continue;}
-      var rr=p.r+r,dx=x-p.x,dy=y-p.y;
+      var rr=(p.kind==='landmark'?landmarkRad(p):p.r)+r,dx=x-p.x,dy=y-p.y;
       if(dx*dx+dy*dy<rr*rr)return true;}
   }
   return false;
@@ -35740,6 +35802,14 @@ function envBlocked(x,y,r,self){
   if(!(self&&self.id==='bram')){
     var ndx=x-NPC.x,ndy=y-NPC.y,nm=r+20;
     if(ndx*ndx+ndy*ndy<nm*nm)return true;}
+  if(!dungeon){
+    var _ebs=peakBouldersNear(x,y);
+    for(var _ei=0;_ei<_ebs.length;_ei++){
+      var _edx=x-_ebs[_ei].x,_edy=y-_ebs[_ei].y,_em=r+_ebs[_ei].r;
+      if(_edx*_edx+_edy*_edy<_em*_em)return true;}
+    var _ecx=x-CAMPFIRE.x,_ecy=y-CAMPFIRE.y,_ecm=r+42;
+    if(_ecx*_ecx+_ecy*_ecy<_ecm*_ecm)return true;
+  }
   return false;
 }
 /* NPC AI PARAMETERS — TRAINED (owner: train 100 times, copy back).
@@ -35828,7 +35898,7 @@ var FRIENDLY_POIS={
   lantern:[[4210,5385],[4210,5275],[4115,5225],[4515,5225],[4065,5625],[4565,5625]]
 };
 var NPC_WANDER={
-  bram:[[760,1720],[698,1678],[822,1678],[760,1596]], /* waits at spawn */
+  bram:[[760,3380],[698,3340],[822,3340],[760,3296]], /* waits at the new spawn */
   gardener:[[268,1148],[592,1148],[595,905],[300,1095]],
   arenaMaster:[[430,1910],[330,1830],[530,1830],[430,2020]],
   wren:[[1365,1430],[1710,1460],[1290,1740],[1120,1685]],
@@ -42811,7 +42881,7 @@ function surfaceAt(x,y){
   var nearGrass=false;
   for(var i=0;i<grass.length;i+=7){if(!grass[i].cut&&dist2(x,y,grass[i].x,grass[i].y)<40*40){nearGrass=true;break}}
   if(nearGrass)return'tallgrass';
-  if(dist2(x,y,760,1720)<500*500)return'dirt';
+  if(typeof townFloorAt==='function'&&townFloorAt(x,y))return'dirt';
   return'grass';
 }
 function updateWorld(dt){
@@ -51914,28 +51984,19 @@ function w3StaticWorld(){
     });
   }
   try{
+    /* ONE floor, ONE avenue (owner: less conflicting overlaps of
+       environmental shaders and textures): the old stack — dirt
+       shoulder + feather grid + cobble grid + five avenue strips +
+       medallion, nine draped layers z-fighting over each other —
+       is now a single cobble floor and the main avenue running
+       from the castle gate to the new spawn. */
     var cobMat=w3FloorMat(_w3.mat.cobble,null);
-    var cobFeather=w3FloorMat(_w3.mat.cobble,null,.48);
-    /* worn-earth shoulder, feathered stone edge, then the floor */
-    _w3.scene.add(w3DrapedGrid(-1180,180,2180,3720,105,
-      w3FloorMat(_w3.mat.dirt,null,.32),1.35,function(x,y){
-        return emberfallTownDepth(x,y)>-330&&!pointInWater(x,y,10)&&
-          Math.hypot(x-595,y-905)>150;}));
-    _w3.scene.add(w3DrapedGrid(-1180,180,2180,3720,105,
-      cobFeather,1.85,function(x,y){
-        return emberfallTownDepth(x,y)>-195&&!pointInWater(x,y,14)&&
-          Math.hypot(x-595,y-905)>158;}));
-    _w3.scene.add(w3DrapedGrid(-980,380,1980,3520,105,
+    _w3.scene.add(w3DrapedGrid(-980,380,1980,3560,105,
       cobMat,2.35,function(x,y){return emberfallTownAt(x,y);}));
-    /* main avenue + market cross read darker, cart-polished */
     var aveMat=w3FloorMat(_w3.mat.cobble,0x8f8674);
-    _w3.scene.add(w3DrapedStrip(760,900,752,3340,300,aveMat,2.6));
-    _w3.scene.add(w3DrapedStrip(-460,1925,1720,1945,262,aveMat,2.6));
-    _w3.scene.add(w3DrapedStrip(-460,1485,1720,1505,214,aveMat,2.55));
-    _w3.scene.add(w3DrapedStrip(-460,2375,1720,2395,214,aveMat,2.55));
-    _w3.scene.add(w3DrapedStrip(-460,2815,1560,2825,214,aveMat,2.55));
-    /* market square medallion at the stones */
-    _w3.scene.add(w3DrapedAnnulus(760,1810,150,168,
+    _w3.scene.add(w3DrapedStrip(760,900,756,3520,300,aveMat,2.6));
+    /* spawn ring medallion, flat on the avenue end */
+    _w3.scene.add(w3DrapedAnnulus(SPAWN.x,SPAWN.y,118,134,
       w3FloorMat(_w3.mat.stone,null),2.8));
     /* Night Keep courtyard: same floor, cold dark stone */
     _w3.scene.add(w3DrapedGrid(6380,5330,7320,6170,105,
@@ -52127,41 +52188,13 @@ function w3StaticWorld(){
   var portal=new THREE.Group();
   portal.position.set(FAIRY_PORTAL.x,
     w3GroundH(FAIRY_PORTAL.x,FAIRY_PORTAL.y),FAIRY_PORTAL.y);
-  /* Standing stones, not a monument: seven weathered moss-rock
-     uprights leaning at their own angles around a flat ring of
-     half-buried field stones. No pylons, banners, crystals,
-     lantern pillars or floating ring — the clutter is demolished. */
-  for(var si=0;si<7;si++){
-    var sa=si/7*Math.PI*2+.32;
-    if(si===3)continue; /* the gap you walk in through, south lane */
-    var sx=Math.cos(sa)*132,sz=Math.sin(sa)*116;
-    var sh=104+hash2i(si*7,431)*52;
-    var stone=w3Mesh(portal,_w3.geo.rock,
-      si%2?_w3.mat.mossRock:_w3.mat.rock,
-      sx,sh*.36,sz,56+hash2i(si,97)*20,sh,48+hash2i(97,si)*16,sa);
-    /* moss cap + rubble shoulder so each stone reads carved by weather */
-    var capS=w3Mesh(portal,_w3.geo.rock,_w3.mat.mossRock,
-      sx,sh*.82,sz,40,20,36,sa*2);capS.castShadow=false;
-    stone.rotation.z=(hash2i(si*3,55)-.5)*.17;
-    stone.rotation.x=(hash2i(55,si*3)-.5)*.13;
-  }
-  for(var fi=0;fi<26;fi++){
-    var fa=fi/26*Math.PI*2;
-    var fx=Math.cos(fa)*104,fz=Math.sin(fa)*92;
-    var fs=13+hash2i(fi*5,733)*15;
-    var fst=w3Mesh(portal,_w3.geo.rock,_w3.mat.mossRock,
-      fx,fs*.16,fz,fs*1.5,fs*.62,fs*1.2,fa);
-    fst.castShadow=false;
-  }
-  /* two low fire bowls on the earth either side of the gap —
-     warm light at ankle height, nothing on a pillar */
-  [-58,58].forEach(function(bx){
-    var bowl=w3Mesh(portal,_w3.geo.rock,_w3.mat.darkWood,
-      bx,7,104,34,15,34);
-    bowl.castShadow=false;
-    var ember=w3Flame(portal,bx,10,104);
-    ember.scale.set(30,46,30);
-  });
+  /* NEW SPAWN, REFINED (owner): the standing-stone ring is demolished
+     — no rocks to stand inside, nothing blocking the road. One flat
+     gold ring on the avenue end, campfire beside it, Bram ahead. */
+  var ring=w3Mesh(portal,_w3.geo.torus,
+    new THREE.MeshBasicMaterial({color:0xffd76a,transparent:true,opacity:.8}),
+    0,4,0,240,240,240,0,Math.PI/2);
+  ring.scale.z=.18;ring.castShadow=false;
   var pl=new THREE.PointLight(0xffb066,1.15,430,1.9);
   pl.position.y=34;portal.add(pl);
   _w3.portal=portal;_w3.scene.add(portal);
@@ -55383,6 +55416,8 @@ function w3DetailField(){
       var hx=hash2i(cx0+k*13,cy0-k*7),hy=hash2i(cx0-k*3,cy0+k*17);
       var x=cx0+hx*220-110,y=cy0+hy*220-110;
       if(pointInWater(x,y,20))continue;
+      if(typeof townFloorAt==='function'&&townFloorAt(x,y))continue;
+      if(Math.hypot(x-SPAWN.x,y-SPAWN.y)<300)continue;
       if(!cyber&&typeof onRoad==='function'&&onRoad(x,y))continue;
       var inHouse=false;
       for(var hi=0;hi<HOUSES.length;hi++){var hh=HOUSES[hi];
@@ -55421,7 +55456,7 @@ function w3DetailField(){
         if(p.x>hh2.x-90&&p.x<hh2.x+hh2.w+90&&p.y>hh2.y-90&&p.y<hh2.y+hh2.h+90){
           inTown=true;break}}
       if(p.h<.52){
-        var sc=inTown?2+p.h2*5:(p.h2>.94?13+p.h*20:3+p.h2*9);
+        var sc=inTown?2+p.h2*5:(p.h2>.94?10+p.h*8:3+p.h2*9); /* step-over stones, never a boulder you stand inside */
         dummy.position.set(p.x,w3GroundH(p.x,p.y)+sc*.32,p.y);
         dummy.rotation.set(0,p.h2*6.28,0);
         dummy.scale.set(sc*2,sc*.95,sc*2);
@@ -56785,7 +56820,7 @@ function startRun(state){
   /* fair start: a grace period with no hostile aggro (unless you strike
      first) — longer on a brand-new hero */
   P.graceT=(R.level<=1&&!(R.kills>0))?180:30;
-  if(P.graceT>30)logToast('Safe start — nothing hunts you yet. Talk to Miller Bram.','rare');
+  if(P.graceT>30)logToast('Safe start — Bram waits ahead. Shops north, journey south.','rare');
   syncHud();saveGame(true);
 }
 
@@ -59546,7 +59581,8 @@ function autoCellBlocked(x,y,r,blacklist){
         var foot2=typeof propFoot==='function'?propFoot(p):null;
         if(foot2){if(Math.abs(x-p.x)<foot2[0]+r*.8&&
                      Math.abs(y-p.y)<foot2[1]+r*.8)return true;continue;}
-        var pr=(p.kind==='fence'?20:p.r*.72)+r*.55;
+        var pr=(p.kind==='landmark'?landmarkRad(p):
+          p.kind==='fence'?20:p.r*.72)+r*.55;
         if(dist2(x,y,p.x,p.y)<pr*pr)return true;}
     }
   }
@@ -61252,7 +61288,7 @@ else init();
    who know the road to what they do not sell.
    Everything new is view-culled, seeded and detail-gated so the smooth
    frame rate and resolution are untouched. */
-var FAIRY_PORTAL={x:760,y:1660};
+var FAIRY_PORTAL={x:760,y:3480}; /* new spawn ring (flat gold ring, no standing stones) */
 var BOSS_WEAPONS={
   mire:{name:'Miremother’s Lullaby',dmg:13,rarity:'epic',cls:'spear',elem:'venom'},
   cinder:{name:'Heart of the Colossus',dmg:14,rarity:'epic',cls:'sword',elem:'fire'},
@@ -61267,9 +61303,10 @@ var BOSS_WEAPONS={
   boneduchess:{name:'Duchess’s Dance Card',dmg:15,rarity:'epic',cls:'sword',elem:'frost'},
   nightgardener:{name:'The Night Gardener’s Shears',dmg:16,rarity:'epic',cls:'sword',elem:'frost'}};
 var ROADS=[
- {name:'Lake Road',pts:[[760,1660],[900,2150],[1250,2350],[1650,2450]]},
+ {name:'South Road',pts:[[760,3480],[755,3650],[750,3800]]},
+ {name:'Lake Road',pts:[[1450,2360],[1650,2450]]},
  {name:'Grove Road',pts:[[1650,2450],[1300,3000],[750,3800]]},
- {name:'Bridge Road',pts:[[760,1660],[1100,1450],[1600,1180],[2045,1030],[2800,1200],[3600,1450],[4500,1720]]},
+ {name:'Bridge Road',pts:[[1450,1500],[1600,1180],[2045,1030],[2800,1200],[3600,1450],[4500,1720]]},
  {name:'Brick Road',pts:[[4500,1720],[5600,1650],[6600,1800],[7650,1960]]},
  {name:'Steppe Road',pts:[[750,3800],[1900,3900],[3300,3950],[3950,4170]]},
  {name:'Lantern Road',pts:[[3950,4170],[4050,4800],[4200,5450]]},
@@ -61306,9 +61343,8 @@ function drawRoads(vx,vy,vx2,vy2){
     function stroke(w,col){ctx.strokeStyle=col;ctx.lineWidth=w*s;ctx.beginPath();
       rd.pts.forEach(function(q,k){if(k===0)ctx.moveTo(w2sX(q[0]),w2sY(q[1]));
         else ctx.lineTo(w2sX(q[0]),w2sY(q[1]))});ctx.stroke();}
-    stroke(96,'rgba(84,66,42,.34)');
-    stroke(68,'rgba(122,100,66,.55)');
-    stroke(44,'rgba(150,126,88,.55)');
+    stroke(68,'rgba(122,100,66,.5)');
+    stroke(44,'rgba(150,126,88,.5)');
     if(detail){
       stroke(5,'rgba(62,46,28,.4)');
       /* fairy lantern stones + petal flecks, seeded along the road */
@@ -61339,52 +61375,21 @@ function drawPortal(vx,vy,vx2,vy2){
   if(P0.x<vx-260||P0.x>vx2+260||P0.y<vy-300||P0.y>vy2+260)return;
   var s=cam.scale,x=w2sX(P0.x),y=w2sY(P0.y);
   var pulse=.6+.4*Math.sin(time*2.2);
-  /* light column you teleport down through */
-  var lg=ctx.createLinearGradient(0,y-260*s,0,y);
-  lg.addColorStop(0,'rgba(159,216,255,0)');
-  lg.addColorStop(1,'rgba(159,216,255,'+(.16*pulse)+')');
-  ctx.fillStyle=lg;
-  ctx.beginPath();
-  ctx.moveTo(x-46*s,y);ctx.lineTo(x-20*s,y-260*s);
-  ctx.lineTo(x+20*s,y-260*s);ctx.lineTo(x+46*s,y);ctx.closePath();ctx.fill();
-  /* ground rings: stone, gold runes, sky-light */
-  ctx.fillStyle='rgba(90,110,140,.35)';
-  ctx.beginPath();ctx.ellipse(x,y,118*s,52*s,0,0,6.29);ctx.fill();
-  ctx.strokeStyle='rgba(120,130,145,.9)';ctx.lineWidth=7*s;
-  ctx.beginPath();ctx.ellipse(x,y,112*s,49*s,0,0,6.29);ctx.stroke();
+  /* one flat gold ring — the refined spawn marker */
   ctx.strokeStyle='rgba(255,215,106,'+(.65+.3*pulse)+')';ctx.lineWidth=3*s;
-  ctx.beginPath();ctx.ellipse(x,y,96*s,42*s,0,0,6.29);ctx.stroke();
-  ctx.strokeStyle='rgba(159,216,255,'+(.5+.35*pulse)+')';ctx.lineWidth=2.4*s;
-  ctx.beginPath();ctx.ellipse(x,y,74*s,32*s,0,0,6.29);ctx.stroke();
-  var wg=ctx.createRadialGradient(x,y,4,x,y,72*s);
-  wg.addColorStop(0,'rgba(220,242,255,'+(.5*pulse)+')');
-  wg.addColorStop(.7,'rgba(120,180,235,.28)');
-  wg.addColorStop(1,'rgba(120,180,235,0)');
-  ctx.fillStyle=wg;
-  ctx.beginPath();ctx.ellipse(x,y,72*s,32*s,0,0,6.29);ctx.fill();
-  /* rotating rune ticks */
-  ctx.strokeStyle='rgba(255,233,168,.9)';ctx.lineWidth=2.6*s;ctx.lineCap='round';
-  ctx.beginPath();
-  for(var i=0;i<12;i++){
-    var a=time*.35+i/12*Math.PI*2;
-    var rx=Math.cos(a)*96,ry=Math.sin(a)*42;
-    ctx.moveTo(x+(rx-6)*s,y+ry*s);ctx.lineTo(x+(rx+6)*s,y+ry*s);
-    ctx.moveTo(x+rx*s,y+(ry-5)*s);ctx.lineTo(x+rx*s,y+(ry+5)*s);
-  }
-  ctx.stroke();
-  /* rising sparkles */
+  ctx.beginPath();ctx.ellipse(x,y,120*s,52*s,0,0,6.29);ctx.stroke();
   if(detailOn()){
     ctx.fillStyle='rgba(255,243,196,.9)';
-    for(var j=0;j<14;j++){
-      var ph=(time*.35+j/14)%1,sa=j*2.39+time*.6;
-      var sx=x+Math.cos(sa)*(20+ph*52)*s,sy=y-ph*120*s+Math.sin(sa)*14*s;
+    for(var j=0;j<10;j++){
+      var ph=(time*.35+j/10)%1,sa=j*2.39+time*.6;
+      var sx=x+Math.cos(sa)*(20+ph*52)*s,sy=y-ph*90*s+Math.sin(sa)*14*s;
       ctx.globalAlpha=(1-ph)*.85;
       ctx.beginPath();ctx.arc(sx,sy,(1.6+ph*1.6)*s,0,6.29);ctx.fill();
     }
     ctx.globalAlpha=1;
   }
   if(dist2(R.px,R.py,P0.x,P0.y)<620*620)
-    placeLabel('✦ THE PORTAL RING ✦',x,y-150*s,P0.x,P0.y,'#cfeaff',1);
+    placeLabel('✦ EMBERFALL SPAWN ✦',x,y-110*s,P0.x,P0.y,'#ffe9a8',1);
 }
 function drawFairyAmbient(vx,vy,vx2,vy2){
   if(!detailOn()||autoDegrade>=2)return;
@@ -62280,7 +62285,7 @@ function buildFairyPlaces(){
     lights.push({x:1565,y:2215,r:200,c:'159,216,255',flick:.7});
   }
   /* toadstool rings: fairy circles by the portal, lake and roads */
-  [[430,1560],[615,1505],[1500,2050],[1595,1955],[1100,2200],[2600,3650],
+  [[1500,2050],[1595,1955],[1100,2200],[2600,3650],
    [4100,4900],[5600,4650],[3200,5700],[6200,6850]].forEach(function(o,i){
     var id='toadstool-'+i;
     if(props.some(function(p){return p.id===id}))return;
@@ -62294,7 +62299,7 @@ function buildFairyPlaces(){
     p.placeName=t.name;p.placeSub='road challenge — clear the ambush for gold, XP and a Laurel';
     lights.push({x:t.x,y:t.y-50,r:210,c:'255,184,216',flick:.9});
   });
-  [[760,1960,'LAKE BEACH ↓ · FREE GROVE ↓'],[1400,1330,'BRIDGE → CINDERFALL → BRICKHAVEN'],
+  [[1400,1330,'BRIDGE → CINDERFALL → BRICKHAVEN'],
    [2050,2900,'STEPPEHAVEN → · LANTERNWICK ↓'],[4200,4700,'LANTERNWICK ↓ · CONCRETE FLATS ←'],
    [2500,5600,'NEON HAVEN → · LANTERNWICK →'],[7300,2300,'NEON HAVEN ↓ · BRICKHAVEN ↑']]
   .forEach(function(o,i){
@@ -62576,6 +62581,65 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       });
     });
     return{doors:doors.length,runs:runs,fails:fails,barriers:BARRIERS.length};
+  },
+  spawnProbe:function(){
+    if(!R)return{error:'open the RPG first'};
+    function laneBlocked(x,y0,y1){
+      var bad=[];
+      for(var y=y0;y>=y1;y-=40)if(envBlocked(x,y,20))bad.push(y);
+      return bad;}
+    var shops=props.filter(function(pr){return pr.kind==='stall'&&
+      Math.abs(pr.x-760)<900&&pr.y>900&&pr.y<3200})
+      .map(function(pr){return pr.sign});
+    return{spawn:{x:SPAWN.x,y:SPAWN.y},
+      player:{x:Math.round(R.px),y:Math.round(R.py)},
+      bram:{x:NPC.x,y:NPC.y,dist:Math.round(Math.hypot(NPC.x-SPAWN.x,NPC.y-SPAWN.y))},
+      campfire:{x:CAMPFIRE.x,y:CAMPFIRE.y},
+      housesNearSpawn:HOUSES.filter(function(h){
+        return Math.hypot(h.x+h.w/2-SPAWN.x,h.y+h.h/2-SPAWN.y)<900})
+        .map(function(h){return h.name}),
+      emberfallHouses:HOUSES.filter(function(h){
+        return h.x>-1100&&h.x<2200&&h.y>300&&h.y<3600})
+        .map(function(h){return h.name}),
+      shopStalls:shops,
+      npcs:NPCS.length,villagers:VILLAGERS.length,
+      avenueNorthBlockedAt:laneBlocked(760,3380,1500),
+      journeySouthBlockedAt:(function(){var bad=[];
+        for(var y=3480;y<=3780;y+=40)if(envBlocked(758,y,20))bad.push(y);
+        return bad;})(),
+      waypoint:R.waypoints.village||null};
+  },
+  rockProbe:function(){
+    if(!R)return{error:'open the RPG first'};
+    function drive(tx,ty,label){
+      /* start 520 west, walk east through the centre, stepped like
+         player movement; report closest approach + final side */
+      var o={x:tx-520,y:ty},minD=1e9;
+      for(var st=0;st<220;st++){
+        o.x+=4;collideWorld(o,26);
+        minD=Math.min(minD,Math.hypot(o.x-tx,o.y-ty));
+      }
+      var inside={x:tx,y:ty};collideWorld(inside,26);
+      return{label:label,minDist:Math.round(minD),
+        endX:Math.round(o.x),centreEjectDist:Math.round(
+          Math.hypot(inside.x-tx,inside.y-ty))};
+    }
+    var out=[];
+    var lm=props.filter(function(pr){return pr.kind==='landmark'&&
+      (pr.border||'mountain')==='mountain'})[0];
+    if(lm)out.push(drive(lm.x,lm.y,'landmark-mountain'));
+    var ore=props.filter(function(pr){return pr.kind==='oreRock'&&!pr.dead})[0];
+    if(ore)out.push(drive(ore.x,ore.y,'oreRock'));
+    out.push(drive(CAMPFIRE.x,CAMPFIRE.y,'campfire'));
+    /* find a peak boulder and drive at it */
+    var found=null;
+    for(var gx=-2;gx<5&&!found;gx++)for(var gy=-2;gy<5&&!found;gy++){
+      var pk=w3PeakCell(gx,gy);if(!pk)continue;
+      var bs=peakBouldersNear(pk.x+pk.r,pk.y);
+      if(bs.length)found=bs[0];
+    }
+    if(found)out.push(drive(found.x,found.y,'peak-boulder'));
+    return out;
   },
   grandProbe:function(){
     if(!R)return{error:'open the RPG first'};
