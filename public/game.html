@@ -2570,7 +2570,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.21-build3';
+var BUILD_VER='v2026.12.23-nopoly';
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -51341,6 +51341,12 @@ function w3LoadPBR(){
   swap(M.cloth,'fabric',0xdccdaa,.6);
   swap(M.red,'carpet',0xc0453c,.65);      /* woven red, never flat */
   swap(M.straw,'thatch',0xeed9a0,.9);
+  /* OWNER (dotted tents/dummy): cloth/straw inherited a big tile
+     repeat, so the weave/thatch minified into halftone dots.
+     One honest tile per surface instead. */
+  [[M.cloth,1,1],[M.red,1,1],[M.straw,1.5,1]].forEach(function(cfg){
+    ['map','normalMap','roughnessMap'].forEach(function(k){
+      if(cfg[0][k])cfg[0][k].repeat.set(cfg[1],cfg[2]);});});
   swap(M.dark,'concrete',0x565b63,.7);
   swap(M.neon,'glass',0x8fb8d8,.5);       /* ambientCG glass facade panels */
   swap(M.metal,'metal',0xc8ccd2,.7);
@@ -51500,15 +51506,22 @@ function w3Flame(parent,x,y,z){
   return g;
 }
 function w3PrismGeo(){
+  /* OWNER (no poly / pyramid tents): this used to be a PYRAMID —
+     one apex point, four flat triangles — so every tent, stall
+     canopy and coop roof rendered as an editor placeholder.
+     It is a real ridge prism now: ridge line along local X,
+     two slope quads, two gable triangles. */
   if(_w3.geo.prism)return _w3.geo.prism;
   var v=new Float32Array([
-    -.5,0,-.5, .5,0,-.5, .5,0,.5,  -.5,0,-.5, .5,0,.5, -.5,0,.5,
-    -.5,0,.5, .5,0,.5, 0,1,0,
-    .5,0,-.5, -.5,0,-.5, 0,1,0,
-    -.5,0,-.5, -.5,0,.5, 0,1,0,
-    .5,0,.5, .5,0,-.5, 0,1,0]);
-  var uv=new Float32Array([0,0,1,0,1,1,0,0,1,1,0,1,
-    0,0,1,0,.5,1, 0,0,1,0,.5,1, 0,0,1,0,.5,1, 0,0,1,0,.5,1]);
+    -.5,0,.5, .5,0,.5, .5,0,-.5,  -.5,0,.5, .5,0,-.5, -.5,0,-.5, /* bottom */
+    -.5,0,.5, .5,1,0, .5,0,.5,   -.5,0,.5, -.5,1,0, .5,1,0,     /* front slope */
+    .5,0,-.5, -.5,1,0, -.5,0,-.5, .5,0,-.5, .5,1,0, -.5,1,0,    /* back slope */
+    -.5,0,-.5, -.5,1,0, -.5,0,.5,                                /* left gable */
+    .5,0,.5, .5,1,0, .5,0,-.5]);                                 /* right gable */
+  var uv=new Float32Array([0,0,1,0,1,1, 0,0,1,1,0,1,
+    0,0,1,1,1,0, 0,0,0,1,1,1,
+    0,0,0,1,1,0, 0,0,1,1,0,1,
+    0,0,.5,1,1,0, 0,0,.5,1,1,0]);
   var geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.BufferAttribute(v,3));
   geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));
@@ -51516,12 +51529,10 @@ function w3PrismGeo(){
   _w3.geo.prism=geo;return geo;
 }
 function w3Roof(p,mat,x,y,z,w,d,h,ry,gableMat){
-  if(!gableMat){ /* tents/stalls: single prism, ridge along local X */
-    var m=new THREE.Mesh(w3PrismGeo(),mat.clone());
-    m.name='w3roof';
-    m.position.set(x,y,z);m.scale.set(w,h,d);m.rotation.y=ry||0;
-    m.castShadow=true;m.receiveShadow=true;p.add(m);return m;
-  }
+  /* OWNER (no poly): stalls/coops/towers used to get the bare
+     prism here — a pyramid. Every roof is built now: two thick
+     slabs, gable ends, ridge cap and fascia. */
+  if(!gableMat)gableMat=mat;
   /* house roof: two thick shingled slabs meeting at the ridge,
      plaster gable triangles closing the ends — no checker prism */
   var g=new THREE.Group();g.name='w3roof';
@@ -53499,6 +53510,119 @@ function w3Landmark(g,p){
   }
 }
 
+/* ===== REAL TENTS (owner: no poly style, nothing that only exists
+   inside an editor). A tent is canvas over timber: vertical side
+   walls, two seamed roof panels sagging to a ridge pole, gable
+   ends, a tied-back door flap, guy ropes to pegs, a groundsheet
+   and a lantern. Weathered canvas texture with seams, patches
+   and grime — never a flat-shaded pyramid. ===== */
+function w3TentMat(kind){
+  _w3.tentMats=_w3.tentMats||{};
+  if(_w3.tentMats[kind])return _w3.tentMats[kind];
+  var pal=kind==='roseTent'?['#7e2a34','#93363f','#5e1f28','#c9a227']:
+    kind==='barTent'?['#c2ab7d','#d3bd8f','#9a855c','#3d6b4f']:
+    kind==='tent'?['#8a7a58','#9c8a64','#6e6046','#5a4a34']:
+    ['#b3a077','#c4af86','#94835f','#7a6a4c'];
+  var tex=w3CanvasTex('tent-'+kind,512,function(g,sz){
+    g.fillStyle=pal[0];g.fillRect(0,0,sz,sz);
+    var rnd=mulberry(kind.length*7919+13);
+    for(var i=0;i<9000;i++){ /* woven grain + weather blotches */
+      g.fillStyle=rnd()<.5?'rgba(255,246,220,.05)':'rgba(40,30,16,.06)';
+      g.fillRect(rnd()*sz,rnd()*sz,2+rnd()*5,1.5);}
+    for(var b=0;b<26;b++){
+      g.fillStyle='rgba(70,56,34,'+(.04+rnd()*.08)+')';
+      g.beginPath();g.ellipse(rnd()*sz,rnd()*sz,24+rnd()*90,14+rnd()*50,rnd()*3,0,6.29);g.fill();}
+    /* sewn canvas strips: seams with stitch dashes */
+    for(var x=0;x<=sz;x+=86){
+      g.fillStyle=pal[1];g.globalAlpha=.35;g.fillRect(x,0,42,sz);g.globalAlpha=1;
+      g.fillStyle='rgba(48,38,22,.55)';g.fillRect(x-2,0,3,sz);
+      g.fillStyle='rgba(255,244,214,.5)';
+      for(var y=6;y<sz;y+=18)g.fillRect(x+4,y,7,2.4);}
+    /* repair patches */
+    for(var q=0;q<5;q++){
+      var px=rnd()*(sz-90),py=rnd()*(sz-90);
+      g.fillStyle=pal[2];g.fillRect(px,py,54+rnd()*40,44+rnd()*34);
+      g.strokeStyle='rgba(255,244,214,.55)';g.lineWidth=2;
+      g.setLineDash([6,5]);g.strokeRect(px+4,py+4,46+rnd()*40,36+rnd()*34);
+      g.setLineDash([]);}
+    /* painted trim band + ground grime */
+    g.fillStyle=pal[3];g.fillRect(0,sz-58,sz,16);
+    g.fillStyle='rgba(255,233,168,.65)';g.fillRect(0,sz-64,sz,4);
+    var gr=g.createLinearGradient(0,sz-120,0,sz);
+    gr.addColorStop(0,'rgba(52,42,24,0)');gr.addColorStop(1,'rgba(52,42,24,.5)');
+    g.fillStyle=gr;g.fillRect(0,sz-120,sz,120);
+  },1,1);
+  var m=new THREE.MeshStandardMaterial({map:tex,roughness:.96,
+    bumpMap:tex,bumpScale:.55,side:THREE.DoubleSide});
+  _w3.tentMats[kind]=m;return m;
+}
+function w3Rope(g,x1,y1,z1,x2,y2,z2){
+  var dx=x2-x1,dy=y2-y1,dz=z2-z1,len=Math.hypot(dx,dy,dz);
+  var m=new THREE.Mesh(_w3.geo.cyl,_w3.mat.darkWood);
+  m.scale.set(3.2,len,3.2);
+  m.position.set((x1+x2)/2,(y1+y2)/2,(z1+z2)/2);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),
+    new THREE.Vector3(dx/len,dy/len,dz/len));
+  m.castShadow=false;g.add(m);return m;
+}
+function w3Tent(g,kind,seed){
+  var canvas=w3TentMat(kind),dark=_w3.mat.darkWood;
+  var W=150,D=132,wallH=36,ridgeH=114;
+  w3Box(g,_w3.mat.leather,0,2,0,W+10,4,D+10);            /* groundsheet */
+  [-1,1].forEach(function(sd){                            /* side walls */
+    w3Box(g,canvas,sd*(W/2-3),wallH/2,0,6,wallH,D-8);
+    w3Box(g,canvas,sd*(W/2+1),wallH-5,0,4,13,D+2);       /* eave valance */
+  });
+  [-1,1].forEach(function(sd){                            /* gable ends */
+    var gab=new THREE.Mesh(w3PrismGeo(),canvas);
+    gab.scale.set(7,ridgeH,W-6);gab.rotation.y=Math.PI/2;
+    gab.position.set(0,0,sd*(D/2-4));
+    gab.castShadow=true;gab.receiveShadow=true;g.add(gab);
+  });
+  var slope=Math.hypot(W/2,ridgeH-wallH),ang=Math.atan2(ridgeH-wallH,W/2);
+  [-1,1].forEach(function(sd){                            /* roof panels */
+    var panel=w3Mesh(g,_w3.geo.box,canvas,sd*W/4,(wallH+ridgeH)/2+3,0,
+      slope+16,5,D+14,0,0,-sd*ang);
+    panel.name='w3roof';
+    [-46,0,46].forEach(function(z){                       /* panel seams */
+      var seam=w3Mesh(g,_w3.geo.box,dark,sd*(W/4+3),(wallH+ridgeH)/2+7,z,
+        slope+10,2.2,3,0,0,-sd*ang);
+      seam.castShadow=false;});
+  });
+  var ridge=w3Cyl(g,dark,0,ridgeH+4,0,5,D+34);ridge.rotation.x=Math.PI/2;
+  [-1,1].forEach(function(sd){                            /* ridge finials */
+    w3Mesh(g,_w3.geo.sphere,_w3.mat.wood,0,ridgeH+6,sd*(D/2+18),13,13,13);});
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(c){      /* corner poles */
+    w3Cyl(g,dark,c[0]*(W/2-2),wallH/2+6,c[1]*(D/2-2),4.5,wallH+16);
+    w3Rope(g,c[0]*(W/2+2),wallH+2,c[1]*(D/2-6),
+      c[0]*(W/2+30),2,c[1]*(D/2+22));                     /* guy ropes */
+    var peg=w3Box(g,dark,c[0]*(W/2+30),7,c[1]*(D/2+22),6,18,6);
+    peg.rotation.z=-c[0]*.4;
+  });
+  w3Rope(g,0,ridgeH+2,D/2+16,0,2,D/2+52);
+  w3Rope(g,0,ridgeH+2,-D/2-16,0,2,-D/2-52);
+  /* door: dark opening in the front gable, flaps tied back,
+     timber door frame, warm lantern hanging beside it */
+  w3Box(g,_w3.mat.dark,0,40,D/2+1,48,80,5);
+  var glow=w3Box(g,_w3.mat.window,0,58,D/2+4,30,44,3);glow.castShadow=false;
+  [-1,1].forEach(function(sd){
+    w3Cyl(g,dark,sd*29,44,D/2+5,4.5,88);
+    var flap=w3Box(g,canvas,sd*38,42,D/2+9,26,84,4);
+    flap.rotation.y=sd*.62;flap.rotation.z=sd*.06;
+    w3Mesh(g,_w3.geo.torus,_w3.mat.leather,sd*31,66,D/2+8,15,15,15,0,Math.PI/2);
+  });
+  w3Box(g,dark,0,90,D/2+5,66,8,8);
+  w3Cyl(g,dark,52,52,D/2+16,4,104);
+  w3Box(g,_w3.mat.metal,52,102,D/2+16,20,4,20);
+  var lamp=w3Box(g,_w3.mat.window,52,90,D/2+16,14,20,14);lamp.castShadow=false;
+  w3Cone(g,_w3.mat.roof,52,108,D/2+16,17,15);
+  /* lived-in: barrel + crate by the door, bedroll under the eave */
+  w3Cyl(g,_w3.mat.wood,-58,24,D/2+20,17,48);
+  w3Box(g,_w3.mat.wood,-58,54,D/2+20,38,12,38,seed);
+  var roll=w3Cyl(g,kind==='roseTent'?_w3.mat.red:_w3.mat.leather,
+    W/2+14,11,18,11,64);roll.rotation.x=Math.PI/2;
+}
+
 function w3Prop(p){
   var g=new THREE.Group(),r=p.r||26,seed=p.seed||1;
   var kind=p.kind;
@@ -53641,19 +53765,38 @@ function w3Prop(p){
       [-18,8,24].forEach(function(x,i){
         w3Mesh(g,_w3.geo.sphere,_w3.mat.cloth,x,28,(i-1)*14,26,34,26);});
       break;
-    case 'bones':
-      for(var i=0;i<6;i++){var bone=w3Cyl(g,_w3.mat.cloth,
-        (hash2i(seed,i)-.5)*70,10,(hash2i(i,seed)-.5)*54,5,58);
-        bone.rotation.z=Math.PI/2;bone.rotation.y=seed+i;}
-      w3Mesh(g,_w3.geo.sphere,_w3.mat.cloth,24,20,8,38,34,42);
-      break;
+    case 'bones':{
+      /* OWNER (circle + cylinders on the floor): this was six bare
+         cylinders and a sphere in dotted fabric — an editor
+         mannequin lying in the village. It is a grave now: earth
+         mound, mossy marker stone, a rusted sword stuck in the
+         ground, scattered stones and grass. No bare primitives. */
+      var mound=w3Mesh(g,_w3.geo.ico,_w3.mat.dirt,0,4,0,96,26,64,seed);
+      mound.castShadow=false;
+      var mound2=w3Mesh(g,_w3.geo.ico,_w3.mat.dirt,18,2,10,64,18,48,seed+2);
+      mound2.castShadow=false;
+      var marker=w3Mesh(g,_w3.geo.rock,_w3.mat.mossRock,-34,30,-8,44,66,20,seed);
+      marker.rotation.z=.10;
+      w3Box(g,_w3.mat.dark,-34,42,3,5,30,3);              /* carved cross */
+      w3Box(g,_w3.mat.dark,-34,48,3,18,5,3);
+      var blade=w3Box(g,_w3.mat.metal,26,34,14,7,62,2.5);
+      blade.rotation.z=.16;blade.rotation.x=-.08;          /* rusted sword */
+      var guard=w3Box(g,_w3.mat.gold,21,62,12,26,6,6);guard.rotation.z=.16;
+      var grip=w3Mesh(g,_w3.geo.trunk,_w3.mat.leather,19,74,11,9,24,9);
+      grip.rotation.z=.16;
+      w3Mesh(g,_w3.geo.ico,_w3.mat.gold,17,88,10,12,12,12,seed);
+      for(var si=0;si<7;si++){var sa=seed+si*1.12;
+        var stone=w3Mesh(g,_w3.geo.rock,si%2?_w3.mat.mossRock:_w3.mat.rock,
+          Math.cos(sa)*(40+hash2i(seed,si)*22),7,Math.sin(sa)*30,
+          20+hash2i(si,seed)*16,14,20,sa);
+        stone.castShadow=false;}
+      for(var gi=0;gi<4;gi++){var ga=seed*2+gi*1.7;
+        var tuft=w3Mesh(g,_w3.geo.ico,_w3.mat.leafDark,
+          Math.cos(ga)*34,13,Math.sin(ga)*24,30,22,30,ga);
+        tuft.castShadow=false;}
+      break;}
     case 'shelter':case 'pshelter':case 'tent':case 'roseTent':case 'barTent':
-      w3Roof(g,kind==='roseTent'?_w3.mat.red:_w3.mat.cloth,0,0,0,150,132,112);
-      w3Box(g,_w3.mat.dark,0,42,67,52,88,6); /* open doorway */
-      var flap=w3Box(g,kind==='roseTent'?_w3.mat.red:_w3.mat.cloth,-34,46,70,26,92,5);
-      flap.rotation.y=.5;
-      w3Box(g,_w3.mat.window,0,88,68,30,10,5); /* lantern glow over the door */
-      w3Cyl(g,_w3.mat.darkWood,0,126,0,6,52);
+      w3Tent(g,kind,seed); /* canvas + timber, never a pyramid */
       break;
     case 'dungeon':case 'dexit':{ /* doorway with an actual door, ajar, warm light inside */
       w3Box(g,_w3.mat.stone,-56,82,0,36,164,44);
@@ -53672,10 +53815,32 @@ function w3Prop(p){
       w3Box(g,_w3.mat.stone,0,6,26,104,12,44); /* threshold step */
       w3Mesh(g,_w3.geo.octa,_w3.mat.crystal,0,222,0,42,58,42);
       break;}
-    case 'hay':
-      w3Cone(g,_w3.mat.straw,0,48,0,58,96,seed);
-      w3Cyl(g,_w3.mat.darkWood,0,104,0,6,52);
-      break;
+    case 'hay':{
+      /* haystack: curved lathe profile with rope bands + loose
+         straw at the foot — never a straw party-hat cone */
+      if(!_w3.geo.haystack){
+        var pts=[];[[0,0],[52,0],[58,14],[54,38],[44,62],[30,84],[14,100],[0,108]]
+          .forEach(function(q){pts.push(new THREE.Vector2(q[0],q[1]));});
+        var hg=new THREE.LatheGeometry(pts,26);
+        var hp=hg.attributes.position;
+        for(var hi=0;hi<hp.count;hi++){
+          var hx=hp.getX(hi),hy=hp.getY(hi),hz=hp.getZ(hi);
+          var hn=1+(hash2i(Math.round(hx*3+hy),Math.round(hz*3))-0.5)*0.14;
+          hp.setXYZ(hi,hx*hn,hy,hz*hn);}
+        hg.computeVertexNormals();_w3.geo.haystack=hg;}
+      var stack=new THREE.Mesh(_w3.geo.haystack,_w3.mat.straw);
+      stack.rotation.y=seed;stack.castShadow=true;stack.receiveShadow=true;
+      g.add(stack);
+      [[30,52],[58,43],[84,29]].forEach(function(band){
+        var rb=w3Mesh(g,_w3.geo.torus,_w3.mat.leather,0,band[0],0,
+          band[1]*2,band[1]*2,band[1]*2,0,Math.PI/2);
+        rb.scale.z=.28;rb.castShadow=false;});
+      w3Cyl(g,_w3.mat.darkWood,0,112,0,5,44);
+      for(var hs=0;hs<5;hs++){var ha=seed+hs*1.35;
+        var clump=w3Mesh(g,_w3.geo.ico,_w3.mat.straw,
+          Math.cos(ha)*56,9,Math.sin(ha)*56,42,20,42,ha);
+        clump.castShadow=false;}
+      break;}
     case 'pot':
       w3Cyl(g,_w3.mat.brick,0,28,0,30,56); /* fired-clay PBR, not flat orange */
       w3Mesh(g,_w3.geo.ico,_w3.mat.leaf,0,74,0,58,52,58,seed);
@@ -53727,13 +53892,36 @@ function w3Prop(p){
       w3Cyl(g,_w3.mat.stone,0,82,0,18,82);
       w3Cyl(g,_w3.mat.stone,0,128,0,38,16);
       break;
-    case 'dummy':
-      w3Cyl(g,_w3.mat.darkWood,0,72,0,9,144);
-      var arms=w3Cyl(g,_w3.mat.darkWood,0,112,0,7,104);
-      arms.rotation.z=Math.PI/2;
-      w3Box(g,_w3.mat.straw,0,88,0,52,82,34);
-      w3Mesh(g,_w3.geo.sphere,_w3.mat.straw,0,158,0,36,40,36);
-      break;
+    case 'dummy':{
+      /* training dummy: straw-stuffed tapered torso bound with
+         rope, sack head, painted target — a thing someone made,
+         not a box and a ball on sticks */
+      w3Box(g,_w3.mat.darkWood,0,6,0,74,12,20);
+      w3Box(g,_w3.mat.darkWood,0,6,0,20,12,74);
+      w3Mesh(g,_w3.geo.trunk,_w3.mat.darkWood,0,74,0,17,148,17);
+      var torso=w3Mesh(g,_w3.geo.trunk,_w3.mat.straw,0,90,0,56,86,42);
+      w3Mesh(g,_w3.geo.sphere,_w3.mat.straw,0,128,0,54,30,40); /* shoulders */
+      [64,90,116].forEach(function(y){
+        var band=w3Mesh(g,_w3.geo.torus,_w3.mat.leather,0,y,0,52,52,52,0,Math.PI/2);
+        band.scale.z=.72;band.castShadow=false;});
+      [-1,1].forEach(function(sd){
+        var arm=w3Mesh(g,_w3.geo.trunk,_w3.mat.straw,sd*40,108,0,17,62,17);
+        arm.rotation.z=sd*1.12;
+        w3Mesh(g,_w3.geo.ico,_w3.mat.straw,sd*66,92,0,22,26,22,sd); /* straw hands */
+      });
+      var head=w3Mesh(g,_w3.geo.sphere,_w3.mat.cloth,0,156,0,35,40,35);
+      var neck=w3Mesh(g,_w3.geo.torus,_w3.mat.leather,0,138,0,30,30,30,0,Math.PI/2);
+      neck.scale.z=.5;
+      [-8,8].forEach(function(dx){                        /* stitched eyes */
+        var eye=w3Mesh(g,_w3.geo.sphere,_w3.mat.dark,dx,160,16,6,6,6);
+        eye.castShadow=false;});
+      w3Cyl(g,_w3.mat.straw,0,176,0,31,4);                /* hat brim */
+      w3Mesh(g,_w3.geo.sphere,_w3.mat.straw,0,180,0,34,20,34);
+      var ring=w3Mesh(g,_w3.geo.torus,_w3.mat.red,0,96,21,36,36,36);
+      ring.scale.z=.3;ring.castShadow=false;              /* painted target */
+      var bull=w3Mesh(g,_w3.geo.sphere,_w3.mat.red,0,96,22,13,13,7);
+      bull.castShadow=false;
+      break;}
     case 'gtower':{ /* braced timber watchtower, never bare stilts */
       [[-52,-52],[52,-52],[-52,52],[52,52]].forEach(function(c){
         var leg=w3Mesh(g,_w3.geo.trunk,_w3.mat.bark,c[0]*.92,132,c[1]*.92,26,264,26);
@@ -53855,13 +54043,28 @@ function w3Prop(p){
       for(var i=0;i<5;i++)w3Mesh(g,_w3.geo.ico,_w3.mat.leaf,
         -30+i*15,26,(i%2?18:-18),30,34,30,seed+i);
       break;
-    case 'b_scarecrow':case 'scarecrow':
-      w3Cyl(g,_w3.mat.darkWood,0,72,0,7,144);
-      var sarm=w3Cyl(g,_w3.mat.darkWood,0,112,0,6,104);sarm.rotation.z=Math.PI/2;
-      w3Box(g,_w3.mat.straw,0,88,0,52,76,30);
-      w3Mesh(g,_w3.geo.sphere,_w3.mat.straw,0,158,0,36,40,36);
-      w3Cone(g,_w3.mat.straw,0,184,0,34,26);
-      break;
+    case 'b_scarecrow':case 'scarecrow':{
+      /* scarecrow: old shirt stuffed with straw, sack head under
+         a wide hat, straw bursting from the cuffs */
+      w3Mesh(g,_w3.geo.trunk,_w3.mat.darkWood,0,74,0,15,148,15);
+      var cross=w3Cyl(g,_w3.mat.darkWood,0,116,0,5.5,112);
+      cross.rotation.z=Math.PI/2;
+      w3Mesh(g,_w3.geo.trunk,_w3.mat.red,0,92,0,54,82,40); /* shirt */
+      w3Mesh(g,_w3.geo.sphere,_w3.mat.red,0,128,0,52,28,38);
+      w3Box(g,_w3.mat.cloth,14,78,19,20,24,4,.2);         /* patch */
+      [-1,1].forEach(function(sd){
+        var sleeve=w3Mesh(g,_w3.geo.trunk,_w3.mat.red,sd*42,114,0,19,58,19);
+        sleeve.rotation.z=sd*1.35;
+        w3Mesh(g,_w3.geo.ico,_w3.mat.straw,sd*70,106,0,24,30,24,sd);
+      });
+      w3Mesh(g,_w3.geo.sphere,_w3.mat.cloth,0,156,0,35,40,35);
+      [-8,8].forEach(function(dx){
+        var eye2=w3Mesh(g,_w3.geo.sphere,_w3.mat.dark,dx,160,16,6,6,6);
+        eye2.castShadow=false;});
+      w3Cyl(g,_w3.mat.straw,0,176,0,34,4);
+      w3Mesh(g,_w3.geo.sphere,_w3.mat.straw,0,181,0,36,22,36);
+      w3Mesh(g,_w3.geo.ico,_w3.mat.straw,0,52,0,40,26,34,seed); /* straw skirt */
+      break;}
     case 'b_coop':case 'coop':
       w3Box(g,_w3.mat.wood,0,52,0,118,104,96);
       w3Roof(g,_w3.mat.roof,0,104,0,138,116,52);
