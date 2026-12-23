@@ -24839,10 +24839,6 @@ requestAnimationFrame(frame);
     <button type="button" data-track="pin">📍 <b>Map pin</b><small data-tm-sub="pin"></small></button>
     <button type="button" data-track="stop">✕ <b>Stop tracking</b><small data-tm-sub="stop"></small></button>
   </div>
-  <button id="balBtn" type="button" aria-label="Balance assistant — tap for help (K)" aria-expanded="false" title="Balance assistant (K) — pops up when you look stuck or outmatched">
-    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#f7ecd0"/><path d="M50 2a48 48 0 0 1 0 96 24 24 0 0 1 0-48 24 24 0 0 0 0-48z" fill="#14100c"/><circle cx="50" cy="26" r="8.5" fill="#14100c"/><circle cx="50" cy="74" r="8.5" fill="#f7ecd0"/></svg>
-    <span class="balDot" aria-hidden="true">!</span>
-  </button>
   <div id="balPanel" role="dialog" aria-label="Balance assistant" aria-live="polite">
     <div class="balHead">
       <span class="balIco" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#f7ecd0"/><path d="M50 2a48 48 0 0 1 0 96 24 24 0 0 1 0-48 24 24 0 0 0 0-48z" fill="#14100c"/><circle cx="50" cy="26" r="8.5" fill="#14100c"/><circle cx="50" cy="74" r="8.5" fill="#f7ecd0"/></svg></span>
@@ -25036,6 +25032,20 @@ var zoomChipT=null;
    (auto-face snaps in combat must never whip the camera); fpRot is
    the canvas rotation that puts fpYaw at the top of the screen. */
 var fpYaw=null,fpRot=0,fpBobY=0,fpPitch=0,fpLook={id:null,x:0,y:0};
+var FP_PITCH_MIN=-34,FP_PITCH_MAX=42,fpPitchHoldT=0;
+/* pitch units: /70 = radians in w3Camera. Down stops at -28deg
+   (never ground-locked), up reaches +34deg; horizon (0) is the
+   default and the eye eases back to it when look input stops. */
+function fpPitchSet(v){fpPitch=clamp(v,FP_PITCH_MIN,FP_PITCH_MAX);
+  fpPitchHoldT=2.6;}
+function fpPitchTick(dt){
+  if(!fpOn()||!fpPitch)return;
+  if(fpLook.id!==null||(typeof trigLook!=='undefined'&&trigLook.looking)){
+    fpPitchHoldT=2.6;return;}
+  if(fpPitchHoldT>0){fpPitchHoldT-=dt;return;}
+  fpPitch*=Math.exp(-dt*.55);
+  if(Math.abs(fpPitch)<.4)fpPitch=0;
+}
 function fpOn(){return !!window.__FP}
 function fpScr(sx,sy){ /* unrotated world-screen point -> real screen point */
   if(!fpOn())return[sx,sy];
@@ -25098,13 +25108,41 @@ function setZoom(z,instant){ /* pinch / wheel / keys: 20% (500% zoomed OUT, 5x w
    middle-drag / , . keys. Top-down orbits around the hero (movement
    and mouse aim rotate with it, so up is always screen-up); first
    person turns your head. Drag up = higher, more top-down / look up. */
+/* UPRIGHT LOCK (owner: top-down spin stayed spun upside down):
+   the orbit yaw is clamped to +-65deg — enough to see around
+   corners, never upside-down play — and once the spin gesture
+   ends it eases itself back to north-upright on its own.
+   Movement and mouse aim read cam.yaw every frame, so stick-up
+   stays screen-up all through the return; first-person look
+   (R.face/fpPitch) is never touched by any of this. */
+var CAM_YAW_MAX=1.134; /* 65 degrees */
+var camSpinHoldT=0; /* seconds after the last spin input before return */
+function clampCamYaw(y){
+  y=y||0;
+  while(y>Math.PI)y-=Math.PI*2;
+  while(y<-Math.PI)y+=Math.PI*2;
+  return clamp(y,-CAM_YAW_MAX,CAM_YAW_MAX);
+}
 function spinCamera(dYaw,dTilt){
-  if(fpOn()){if(R)R.face+=dYaw;fpPitch=clamp(fpPitch+(dTilt||0)*128,-58,58);}
-  else{cam.yaw+=dYaw;cam.tilt=clamp((cam.tilt||0)+(dTilt||0),-.28,.38);}
+  if(fpOn()){if(R)R.face+=dYaw;fpPitchSet(fpPitch+(dTilt||0)*128);}
+  else{cam.yaw=clampCamYaw((cam.yaw||0)+dYaw);
+    cam.tilt=clamp((cam.tilt||0)+(dTilt||0),-.28,.38);
+    camSpinHoldT=1.4;}
 }
 function resetCameraNorth(){
   if(fpOn()){fpPitch=0;if(R)R.face=-Math.PI/2;}
-  else{cam.yaw=0;cam.tilt=0;}
+  else{cam.yaw=0;cam.tilt=0;camSpinHoldT=0;}
+}
+/* per-frame: hold while a spin gesture is live, then glide north */
+function camNorthTick(dt){
+  if(fpOn())return;
+  cam.yaw=clampCamYaw(cam.yaw||0); /* a yaw saved spun by an old build heals here */
+  if(!cam.yaw)return;
+  if(pinch.active||fpLook.id!==null){camSpinHoldT=1.4;return;}
+  if(camSpinHoldT>0){camSpinHoldT-=dt;return;}
+  var step=clamp(cam.yaw*dt*2.9,-dt*1.75,dt*1.75);
+  cam.yaw-=step;
+  if(Math.abs(cam.yaw)<.006)cam.yaw=0;
 }
 var keys={},mouse={x:0,y:0,down:false,seen:false};
 var joy={active:false,id:null,ox:0,oy:0,dx:0,dy:0};
@@ -30166,26 +30204,36 @@ function genChunk(cx,cy){
   var rec={trees:[],grass:[],props:[],enemies:[],depth:depth};
   var st=chunkState[key]||(chunkState[key]={deadT:{},deadP:{},cutG:{}});
   var i,x,y,tries;
-  var nT=16+((cr()*7)|0)+depth; /* UPSCALE P3: chunk woods grow denser */
+  var nT=30+((cr()*13)|0)+depth; /* frontier woods at spawn density */
+  var _groves=[[bx0+180+cr()*520,by0+180+cr()*520],
+    [bx0+180+cr()*520,by0+180+cr()*520],
+    [bx0+180+cr()*520,by0+180+cr()*520]];
   for(i=0,tries=0;i<nT&&tries<nT*8;tries++){
-    x=bx0+50+cr()*(CHUNK-100);y=by0+50+cr()*(CHUNK-100);
+    if(cr()<.62){var _gv=_groves[(cr()*3)|0];
+      x=_gv[0]+(cr()+cr()-1)*300;y=_gv[1]+(cr()+cr()-1)*300;}
+    else{x=bx0+50+cr()*(CHUNK-100);y=by0+50+cr()*(CHUNK-100);}
     if(inKnown(x,y)||inCityZone(x,y,160)||settledAt(x,y))continue;
     var tr={x:x,y:y,r:24+cr()*22,seed:cr()*10,hp:4,dead:false,id:'ct'+key+'-'+i,ch:key};
     if(st.deadT[tr.id])tr.dead=true;
     trees.push(tr);rec.trees.push(tr);i++;
   }
-  var nG=240; /* UPSCALE P3: frontier grass matches the known lands */
+  var nG=420; /* frontier grass matches the known lands */
   for(i=0;i<nG;i++){
     x=bx0+cr()*CHUNK;y=by0+cr()*CHUNK;if(inKnown(x,y)||settledAt(x,y))continue;
     var g={x:x,y:y,h:26+cr()*30,ph:cr()*6.28,cut:0,regrow:0,shade:cr(),ch:key,gid:'cg'+key+'-'+i};
     if(st.cutG[g.gid]){g.cut=1;g.regrow=50+cr()*30;cutList.push(g)}
     grass.push(g);rec.grass.push(g);
   }
-  var nP=(cr()*3)|0;
+  var nP=3+((cr()*4)|0); /* dressing in every chunk, not bare fields */
   for(i=0;i<nP;i++){
-    x=bx0+90+cr()*(CHUNK-180);y=by0+90+cr()*(CHUNK-180);if(inKnown(x,y)||inCityZone(x,y,160))continue;
-    var kind=cr()<.45?'bones':cr()<.7?'nest':'pillar';
-    var p=addProp(kind,x,y,{hp:kind==='pillar'?999:3,r:kind==='pillar'?34:30,id:'cp'+key+'-'+i});
+    x=bx0+90+cr()*(CHUNK-180);y=by0+90+cr()*(CHUNK-180);if(inKnown(x,y)||inCityZone(x,y,160)||settledAt(x,y))continue;
+    var _kr=cr();
+    var kind=_kr<.26?'bones':_kr<.44?'nest':_kr<.58?'pillar':
+      _kr<.78?'flower':_kr<.90?'hedge':'hay';
+    var p=addProp(kind,x,y,{hp:kind==='pillar'?999:kind==='flower'?1:3,
+      r:kind==='pillar'?34:kind==='flower'?13:30,
+      solid:kind!=='flower',id:'cp'+key+'-'+i});
+    if(kind==='flower')p.fscale=.8+cr()*.6;
     p.ch=key;if(st.deadP[p.id]){p.dead=true;p.hp=0}
     rec.props.push(p);
   }
@@ -35559,6 +35607,8 @@ function sheetOpen(){
 }
 function update(dt){
   time+=dt;
+  camNorthTick(dt); /* top-down orbit glides back north-upright */
+  fpPitchTick(dt); /* FP eye eases back to horizon level */
   /* timers */
   P.slashCd-=dt;P.slashAnim-=dt;P.dashCd-=dt;P.iframes-=dt;P.flash-=dt;
   if(P._bufSlash>0){P._bufSlash-=dt;
@@ -35579,7 +35629,8 @@ function update(dt){
         R.px=CAMPFIRE.x+50;R.py=CAMPFIRE.y+30;buildWorld()}
       if(R.savePoint){R.px=R.savePoint.x;R.py=R.savePoint.y+46}else if(R.home){R.px=R.home.x;R.py=R.home.y}else{R.px=SPAWN.x;R.py=SPAWN.y;R.face=-Math.PI/2} /* wake at the new spawn, Bram waiting ahead */
       R.hp=maxHp();R.stam=maxStam();
-      cam.x=R.px;cam.y=R.py;grantGodMode(false);P.graceT=35;
+      cam.x=R.px;cam.y=R.py;cam.yaw=0;cam.tilt=0;camSpinHoldT=0;fpPitch=0;fpPitchHoldT=0;
+      grantGodMode(false);P.graceT=35;
       /* respawn is safe: nothing camps the campfire */
       enemies.forEach(function(e2){if(e2.dead||e2.boss)return;
         var ddx=e2.x-R.px,ddy=e2.y-R.py,dd=Math.hypot(ddx,ddy);
@@ -36817,8 +36868,8 @@ function render(){
     var _fdt=clamp((_now-(render._fpT||_now))/1000,0,.05);render._fpT=_now;
     if(fpYaw===null)fpYaw=R.face;
     if(render._fpPX!==undefined&&
-       Math.hypot(R.px-render._fpPX,R.py-render._fpPY)>600)
-      fpYaw=R.face; /* teleport/door/world-hop: no victory spin */
+       Math.hypot(R.px-render._fpPX,R.py-render._fpPY)>600){
+      fpYaw=R.face;fpPitch=0;fpPitchHoldT=0;} /* teleport/door/world-hop: horizon level, no victory spin */
     render._fpPX=R.px;render._fpPY=R.py;
     var _dyaw=angDiff(R.face,fpYaw);
     if(Math.abs(_dyaw)<.0015)fpYaw=R.face;
@@ -40967,7 +41018,7 @@ function drawPerson(x,y,s,o){
 function drawNpc(){
   var x=w2sX(NPC.x),y=w2sY(NPC.y),s=cam.scale;
   drawPerson(x,y,s,{name:'Miller Bram',robe:'#5d4a32',apron:'#d8cbb0',skin:'#9c6b4a',
-    beard:'#8f8a7c',hat:'cap',dust:true,ph:0,model:'miller',cloth:'#8a6a44',body:1.12,
+    beard:'#8f8a7c',hat:'cap',dust:true,ph:0,model:'gladiator',cloth:'#8a6a44',body:1.12,
     face:NPC.face,moving:NPC.moving,walkPh:NPC.walkPh});
   /* lantern in hand */
   var bob=Math.sin(time*2)*1.3*s;
@@ -41009,11 +41060,11 @@ function drawOtherNpcs(){
   };
   /* realistic tier wherever the identity fits (owner: NPCs at the
      Night Gardener standard or better); fetched on first sight */
-  var MODEL_BY_ID={sella:'courtLady',tam:'blacksmith',marta:'iceWitch',
-    anselm:'iceWitch',fen:'archer',wren:'elfRanger',guns0:'thief',
-    guns1:'squire',arenaMaster:'gladiator',gardener:'herbalist',
-    guardCap:'castleGuard',cSmith:'blacksmith',cPotions:'iceWitch',
-    cGoods:'miller',cSwap:'courtLady',clothier:'courtLady'}; /* era lock */
+  var MODEL_BY_ID={sella:'queen',tam:'gladiator',marta:'iceWitch',
+    anselm:'gladiator',fen:'gladiator',wren:'iceWitch',guns0:'iceWitch',
+    guns1:'gladiator',arenaMaster:'gladiator',gardener:'queen',
+    guardCap:'gladiator',cSmith:'gladiator',cPotions:'iceWitch',
+    cGoods:'gladiator',cSwap:'queen',clothier:'queen'}; /* realistic, era-locked */
   NPCS.forEach(function(n){
     if(n.id==='bram'||n.hostile)return;
     var st=styles[n.id]||(n.outfit?n:null);if(!st)return;
@@ -47907,6 +47958,7 @@ var STAT_INFO={
 function openPause(openCat){
   var html='<div class="sheetBar"><span class="sbTitle">Emberfall Fields</span>'+
     '<button class="rpgBig sbResume" id="rpgResumeTop" type="button">Resume</button>'+
+    '<button class="rpgBig" id="rpgBalTop" type="button">☯ Balance</button>'+
     '<button class="sheetX" id="rpgPauseX" type="button" aria-label="Close pause and resume">\u2715</button></div>'+
     '<h2>'+heroName()+'</h2><div class="sub">'+classDef().glyph+' '+classDef().name.toUpperCase()+' · LEVEL '+R.level+' · '+
     R.weapon.name+' (+'+R.weapon.dmg+')'+(R.charm?' · '+R.charm.name+' +'+R.charm.val:'')+'</div>';
@@ -48006,7 +48058,7 @@ function openPause(openCat){
   html+='</details><details class="acc" data-cat="hud"><summary>Controls / HUD</summary>';
   html+=hudRowsHtml();
   html+='<h3>BUILD &amp; FARM</h3><p style="text-align:left">Tap <b>Build</b>: <b>Farm</b> (soil plots, seeds, well, scarecrow, chicken coop, fences), <b>Paths</b> (dirt, sidewalk, cobble &amp; brick roads — drag to paint, walk faster on them, villagers prefer them), <b>Decor</b> (flowers, hedges, trees, lamps, benches, signs, banners, fountains, statues), <b>Shelter</b> (tent, campfire, bed = heal + respawn, storage chest, cooking pot, gate) and <b>Defense</b> (walls, spikes, watch post). Tap the ground to place, <b>Rotate</b> to turn, <b>Remove</b> refunds half. Crops grow while you play — water them, guard them from crows, harvest food and healing herbs, eat from your Bag or cook bigger meals. Sell surplus to any vendor. Enemies smash builds; tap a damaged one to repair.</p>';
-  html+='<h3>HOW TO FIGHT</h3><p><b>Balance</b> — the yin-yang tucked in the bottom-left corner (<b>K</b> on PC) is your assistant: it pops up on its own when you look stuck, when a boss outmatches you, or when your health is nearly gone mid-fight, and tapping it anytime gives where-next, a boss-readiness check and one-tap help (track the objective, track to a shop, drink a potion). <b>Quiet</b> in its panel snoozes the auto pop-ups for 10 minutes.<br><b>Left thumb</b> joystick moves · <b>Slash</b> trims grass, bursts hay, smashes barrels, crates &amp; fences · with a gun, <b>hold Fire still to shoot — drag on Fire to look around without firing</b> (finger stays on the trigger; slide back to centre to shoot again, tap Fire for one shot) · <b>Punch</b> lives alone on the right edge, mid-screen, out of the way of both thumbs · hold <b>Block</b> to guard — free, no stamina — tap it the instant a blow lands to <b>parry</b> — next slash ×2 · <b>Dash</b> through danger · <b>Potion</b> heals · <b>Talk</b> appears near <b>anyone</b> — every villager, vendor, guard and resident chats, remembers you, and obeys orders typed in chat: <i>follow me, help me fight, stay, go home, guard here, patrol, gather, heal me, give me gold, trade, open the gate, go to the castle, dance, sit, sleep, work</i>.<br>'+
+  html+='<h3>HOW TO FIGHT</h3><p><b>Balance</b> — your assistant, in <b>Pause</b> or on the <b>K</b> key: it warns you on the toast line when you look stuck, when a boss outmatches you, or when your health is nearly gone mid-fight, and opening it anytime gives where-next, a boss-readiness check and one-tap help (track the objective, track to a shop, drink a potion). <b>Quiet</b> in its panel snoozes the auto warnings for 10 minutes.<br><b>Left thumb</b> joystick moves · <b>Slash</b> trims grass, bursts hay, smashes barrels, crates &amp; fences · with a gun, <b>hold Fire still to shoot — drag on Fire to look around without firing</b> (finger stays on the trigger; slide back to centre to shoot again, tap Fire for one shot) · <b>Punch</b> lives alone on the right edge, mid-screen, out of the way of both thumbs · hold <b>Block</b> to guard — free, no stamina — tap it the instant a blow lands to <b>parry</b> — next slash ×2 · <b>Dash</b> through danger · <b>Potion</b> heals · <b>Talk</b> appears near <b>anyone</b> — every villager, vendor, guard and resident chats, remembers you, and obeys orders typed in chat: <i>follow me, help me fight, stay, go home, guard here, patrol, gather, heal me, give me gold, trade, open the gate, go to the castle, dance, sit, sleep, work</i>.<br>'+
     '<b>STREET LIFE:</b> Potions shops stock <b>Boner Pills</b> (your wang becomes a thrusting weapon — Attack = THRUST, +55% damage, huge knockback), <b>cocaine</b> and seven other <b>drugs</b> — Moonleaf, Dreamcap, Black Poppy, Crystal, Heartbloom, Void Salt — each with its own onset, peak, comedown, screen effect, addiction and withdrawal. Use them from <b>Bag &gt; Drugs</b>.<br><b>BARS &amp; ALCOHOL:</b> every town has a signed <b>BAR</b> building (The Drunken Pawn in south Emberfall) — walk in, or tap the counter. Bartenders pour <b>ale ~19g, wine ~45g, whiskey ~67g, moonshine ~38g</b> (say "pour me a whiskey") and keep <b>cocaine ~144g under the counter</b> (say "give me cocaine"). Drinks stack: tipsy → drunk → hammered → blind drunk, with sway, double vision and bar-room damage. Bottles ride in <b>Bag &gt; Alcohol</b>. Drunk patrons beg rounds and spill secrets; a cocaine dealer works the bar alley. You can even <b>build your own Bar</b> (Build &gt; Town). Town has <b>homeless</b> folk (give coin or food: "here is 10 gold", "take this meal"), <b>addicts</b> (give or sell them a dose, or help them get clean with a meal + 15 gold, three times) and the <b>wealthy</b> (ask for a loan, invest 100 gold, sell them party drugs, fetch pelts for pay). <b>DRUG FARMS:</b> Build &gt; Farm &gt; <b>Drug Farm Plot</b> (6 Timber, 4 Hay, 40g) — plant moonleaf, dreamcap, heartbloom, black poppy or coca, water it, harvest the doses, then talk to an addict and tap <b>Sell a dose</b> / <b>Sell all doses</b>. Their own drug pays best and each addict buys up to 6 doses a day, so work more than one town. Scarecrows add yield; crows peck unguarded plots.<br><b>THE ROSE (brothels):</b> red-light houses in south Emberfall, Lanternwick, the city districts and every ally town — walk in, chat with the <b>madam</b> and <b>workers</b> (adults, orderable like all NPCs), ask <b>prices</b>: company 30g, massage 70g, private evening 160g, fade to black, heal + buff. Some workers share the addicts bad habits; rich clients slip in discreetly; guards tolerate the licensed house but raid it now and then.<br>'+
     '<b>SHABANG &amp; FAMILY:</b> chat with an adult and tap <b>Shabang 💋</b> (male hero) or <b>Be shabammed 💋</b> (female hero) — or just type <i>shabang</i>. Townsfolk need rapport 25 (flirt, compliment, gift); Rose workers and handsome men name a price. It can cause <b>pregnancy</b> (~3 minutes, belly grows, Boner Pills + Heartbloom raise the odds). <b>Female heroes keep up to 3 offspring; male heroes choose up to 5</b> at birth as followers/fighters (the rest stay with mum, claimable later). Offspring have their own AI chat, obey orders, follow in formation, and <b>grow baby → child → teen → adult fighter</b>. Rename them in their chat.<br>'+
     '<b>YOUR HERO — THE CHIMERA FORGE:</b> character creation steals a <b>head, torso, legs and boots</b> from anyone in the game — cyborg head, the King\'s body, the Warden\'s legs, cyborg shoes, 160,000 mixes — and every stolen part grants its donor\'s trait (+1 STR/DEX/VIT/INT), so your look is your build. Re-stitch any time from <b>Change outfit</b> on the start screen. Towns keep more women than men, with handsome men in the square, castle, shops and Rose to chat and flirt with.<br>'+
@@ -48103,6 +48155,7 @@ function openPause(openCat){
   if(_zrs)_zrs.onclick=function(){setZoom(window.__FP?(VW/VH>1.15?1.48:VW/VH>.8?1.38:1.28)/cam.base:1);openPause('display')}; /* eased back, no snap */
   $('rpgResume').onclick=function(){$('rpgPauseWrap').classList.remove('open')};
   var _rt=$('rpgResumeTop');if(_rt)_rt.onclick=function(){$('rpgPauseWrap').classList.remove('open')};
+  var _bt=$('rpgBalTop');if(_bt)_bt.onclick=function(){$('rpgPauseWrap').classList.remove('open');balanceToggle()};
   var _px=$('rpgPauseX');if(_px)_px.onclick=function(){$('rpgPauseWrap').classList.remove('open')};
   var nameSet=$('rpgNameSet');
   if(nameSet)nameSet.onchange=function(){
@@ -48518,12 +48571,12 @@ var M3_BOSS={
   drowned:{m:'ghost',tint:'#4e8a84',h:2.7},
   alpha:{m:'werewolf',tint:null,h:2.3},
   thorn:{m:'spider',tint:'#7a4e9c',h:2.4},
-  hollowking:{m:'oldKing',tint:'#5e4e8a',h:2.9},
+  hollowking:{m:'gladiator',tint:'#5e4e8a',h:2.9},
   reedqueen:{m:'iceWitch',tint:'#d8f0e0',h:2.5},
-  stormshep:{m:'troll',tint:'#5e7aa8',h:2.9},
-  briarsaint:{m:'fireMage',tint:'#b8e8a8',h:2.5},
+  stormshep:{m:'werewolf',tint:'#5e7aa8',h:2.9},
+  briarsaint:{m:'iceWitch',tint:'#8fce6e',h:2.5},
   glasswyrm:{m:'dragon',tint:'#7a1e14',h:3.5}, /* crimson wyrm, not pastel */
-  boneduchess:{m:'courtLady',tint:'#e8d8e0',h:2.6},
+  boneduchess:{m:'queen',tint:'#e8d8e0',h:2.6},
   nightgardener:{m:'troll',tint:'#4e6e42',h:2.9}
 };
 var M3_HIDE={ /* KayKit packs ship every weapon variant visible at once */
@@ -49548,20 +49601,27 @@ var PART_DONORS={
 var PART_DONOR_IDS=['asteroidMiner','gladiator','queen','iceWitch',
   'werewolf','sniper','sheriff','boxer','welder','cryoSleeper','bombTech'];
 var PART_UPGRADE={trooper:'asteroidMiner',oldKing:'gladiator',
-  castleGuard:'bombTech',royalKnight:'bombTech',paladin:'gladiator',
-  troll:'werewolf',courtLady:'queen',miller:'welder',
-  herbalist:'cryoSleeper',elfRanger:'sniper',fireMage:'iceWitch',
-  swampWitch:'iceWitch',vampire:'sniper',skeleton:'cryoSleeper',
-  barbarian:'gladiator',blacksmith:'welder',archer:'sniper',
-  thief:'sniper',samurai:'sniper',squire:'sheriff'};
+  castleGuard:'gladiator',royalKnight:'gladiator',paladin:'gladiator',
+  troll:'werewolf',courtLady:'queen',miller:'gladiator',
+  herbalist:'iceWitch',elfRanger:'iceWitch',fireMage:'iceWitch',
+  swampWitch:'iceWitch',vampire:'queen',skeleton:'gladiator',
+  barbarian:'gladiator',blacksmith:'gladiator',archer:'gladiator',
+  thief:'gladiator',samurai:'gladiator',squire:'gladiator'};
+/* legacy donors upgrade to era-realistic equivalents — a knight
+   never wakes up in a bomb suit (owner regression) */
 var PART_SLOTS=[['head','HEAD'],['torso','TORSO'],['legs','LEGS'],['boots','BOOTS']];
 function partDonor(id){return PART_DONORS[PART_UPGRADE[id]||id]||PART_DONORS.gladiator}
 function chimeraParts(st){
   var p=(st&&st.parts)||{};
   function up(id,def){id=PART_UPGRADE[id]||id;
     return PART_DONOR_IDS.indexOf(id)>=0?id:def}
-  return {head:up(p.head,'bombTech'),torso:up(p.torso,'gladiator'),
-    legs:up(p.legs,'sheriff'),boots:up(p.boots,'asteroidMiner')};
+  var _fem=st&&(st.sex==='f');
+  return {head:up(p.head,_fem?'queen':'gladiator'),
+    torso:up(p.torso,_fem?'queen':'gladiator'),
+    legs:up(p.legs,_fem?'queen':'gladiator'),
+    boots:up(p.boots,_fem?'queen':'gladiator')};
+  /* default hero = full realistic medieval set, face and hair
+     showing; cyber parts only when the player chose them */
 }
 function chimeraKey(parts,sex){
   return 'chimera:'+parts.head+'|'+parts.torso+'|'+parts.legs+'|'+
@@ -50082,17 +50142,17 @@ function m3FetchChimera(parts,sex,cb){
 /* which model a creation state wears */
 function m3HeroModel(st){
   var form=heroForm(st.form||'human');
-  var byForm={knight:'royalKnight',miller:'miller',
-    noble:st.sex==='f'?'queen':'gladiator',elf:'sniper',
-    fairy:'iceWitch',cyborg:'asteroidMiner',pawn:'squire',
-    shieldpawn:'castleGuard',hollowking:'gladiator',sentinel:'asteroidMiner',
+  var byForm={knight:'gladiator',miller:'gladiator',
+    noble:st.sex==='f'?'queen':'gladiator',elf:'iceWitch',
+    fairy:'iceWitch',cyborg:'asteroidMiner',pawn:'gladiator',
+    shieldpawn:'gladiator',hollowking:'gladiator',sentinel:'asteroidMiner',
     wolf:'wolf',boar:'bull',biohound:'wolf',raptor:'raptor',
     spider:'spider',beetle:'crab',bat:'demon'};
   if(byForm[form.id])return byForm[form.id];
   var chest=String((st.gear&&st.gear.chest)||'');
   var pre=chest.split('_')[0];
-  var byGear={warden:'royalKnight',royal:'gladiator',gild:'gladiator',
-    frost:'iceWitch',crimson:'gladiator',ember:'blacksmith',
+  var byGear={warden:'gladiator',royal:'gladiator',gild:'gladiator',
+    frost:'iceWitch',crimson:'gladiator',ember:'gladiator',
     gym:'boxer',noble:st.sex==='f'?'queen':'gladiator',
     butterfly:'queen',rose:'queen',sunday:'queen',forest:'sniper',
     shadow:'sniper',neon:'asteroidMiner',quantum:'asteroidMiner',
@@ -50234,14 +50294,16 @@ function m3PreloadWorld(){
     if(hp)PART_SLOTS.forEach(function(sl){
       if(queue.indexOf(hp[sl[0]])<0)queue.push(hp[sl[0]])});
   }catch(e){}
-  /* newer realistic 65-bone pack first — every NPC wears it — then
-     creatures/legacy donors for bosses and Chimera choices */
-  ['royalKnight','castleGuard','squire','miller','blacksmith','archer',
-   'courtLady','herbalist','paladin','thief','elfRanger','barbarian',
-   'queen','iceWitch','gladiator','werewolf'].forEach(function(k){
+  /* realistic town trio FIRST (every living adult wears one of
+     these three) and in parallel, so first-person close-ups are
+     real people within seconds — legacy donors stream after */
+  var trio=['gladiator','queen','iceWitch'];
+  queue=trio.concat(queue.filter(function(k){return trio.indexOf(k)<0}));
+  ['boxer','wolf','skeleton','werewolf','asteroidMiner'].forEach(function(k){
     if(queue.indexOf(k)<0)queue.push(k)});
   Object.keys(M3_MODELS).forEach(function(k){
     if(queue.indexOf(k)<0)queue.push(k)});
+  queue.splice(0,3).forEach(function(k){m3Fetch(k,function(){})});
   (function next(){
     var k=queue.shift();if(!k)return;
     m3Fetch(k,function(){setTimeout(next,60)});
@@ -50391,47 +50453,53 @@ function m3Nameplate(x,y,s,o){
   ctx.restore();
 }
 function m3PersonModel(o){
-  /* ALL NPCs on the newer realistic 65-bone pack (owner). Legacy
-     model ids from older saves/styles are upgraded in place; role,
-     outfit, prop and a stable name hash keep the street varied. */
-  /* ERA LOCK (owner screenshot: Ser Bramwell + Lord Goldmane in black
-     bomb suits in a medieval alley): a knight wears knight armour.
-     Modern/sci-fi donors (bombTech, sniper, welder, boxer, sheriff,
-     asteroidMiner, cryoSleeper) never dress town folk — they stay in
-     the cyber cities / Chimera Forge where the player chose them. */
-  var upgrade={squire:'squire',royalKnight:'royalKnight',paladin:'paladin',
-    thief:'thief',elfRanger:'elfRanger',fireMage:'fireMage',
-    barbarian:'barbarian',miller:'miller',herbalist:'herbalist',
-    courtLady:'courtLady',castleGuard:'castleGuard',skeleton:'skeleton',
-    oldKing:'oldKing',trooper:'castleGuard',vampire:'vampire',
-    blacksmith:'blacksmith',archer:'archer',swampWitch:'swampWitch',
-    troll:'troll',samurai:'samurai',bombTech:'royalKnight',
-    sniper:'archer',welder:'blacksmith',boxer:'barbarian',
-    sheriff:'squire',cryoSleeper:'squire',
-    asteroidMiner:o.outfit&&o.outfit.indexOf('cyber')===0?'asteroidMiner':'squire'};
-  if(o.model)return upgrade[o.model]||o.model;
+  /* REALISTIC TOWN FOLK (owner regression: first-person NPCs went
+     poly again): every living adult wears the realistic 65-bone
+     PBR pack, era-locked. The medieval donors are gladiator
+     (armoured man — knights/guards/workers keep their identity
+     through tint + held sword/shield/hammer), queen (gowned
+     woman) and iceWitch (robed woman); shirtless strongmen wear
+     the realistic boxer, cyber folk the asteroidMiner suit.
+     Legacy stylized ids from older saves/styles upgrade in
+     place; modern donors (bombTech/sniper/welder/sheriff/
+     cryoSleeper) and the skeleton NEVER dress a living person —
+     skeleton is undead enemies only. Tint, body scale, held
+     gear and the +20% height keep the street varied. */
+  var female=o.sex==='f';
+  var cyber=o.outfit&&o.outfit.indexOf('cyber')===0;
+  if(cyber)return 'asteroidMiner';
+  var upgrade={gladiator:'gladiator',queen:'queen',iceWitch:'iceWitch',
+    boxer:'boxer',squire:'gladiator',royalKnight:'gladiator',
+    paladin:'gladiator',castleGuard:'gladiator',miller:'gladiator',
+    blacksmith:'gladiator',archer:'gladiator',barbarian:'gladiator',
+    samurai:'gladiator',oldKing:'gladiator',trooper:'gladiator',
+    bombTech:'gladiator',sniper:'gladiator',welder:'gladiator',
+    sheriff:'gladiator',cryoSleeper:'gladiator',skeleton:'gladiator',
+    troll:'gladiator',werewolf:'gladiator',
+    thief:female?'iceWitch':'gladiator',
+    elfRanger:female?'iceWitch':'gladiator',
+    fireMage:female?'iceWitch':'gladiator',
+    vampire:female?'queen':'gladiator',
+    herbalist:'iceWitch',swampWitch:'iceWitch',courtLady:'queen',
+    asteroidMiner:'gladiator'};
+  if(o.model)return upgrade[o.model]||(female?'queen':'gladiator');
   var seed=0,nm=String(o.name||'');
   for(var i=0;i<nm.length;i++)seed=(seed*31+nm.charCodeAt(i))>>>0;
   seed=(seed+Math.round((o.ph||0)*97))>>>0;
   function pick(list){return list[seed%list.length]}
-  var by={knight:'royalKnight',soldier:'castleGuard',
-    noble:o.sex==='f'?'courtLady':'paladin',
-    blouseDress:pick(['courtLady','herbalist']),
-    sundress:pick(['herbalist','courtLady']),
-    skirtCrop:pick(['thief','herbalist','courtLady']),
-    fionaGown:'courtLady',bikini:'thief',shorts:'squire',
-    cyber:'asteroidMiner',cyberM:'asteroidMiner',cyberShorts:'asteroidMiner',
-    workM:pick(['blacksmith','miller']),shirtless:'barbarian',
-    hippie:pick(['herbalist','elfRanger']),hippieM:pick(['elfRanger','thief']),
-    townM:pick(['squire','miller','blacksmith','archer','thief'])};
+  var by={knight:female?'iceWitch':'gladiator',soldier:'gladiator',
+    noble:female?'queen':'gladiator',
+    blouseDress:'queen',sundress:pick(['queen','iceWitch']),
+    skirtCrop:'iceWitch',fionaGown:'queen',bikini:'iceWitch',
+    shorts:female?'iceWitch':'gladiator',
+    workM:'gladiator',shirtless:'boxer',
+    hippie:female?'iceWitch':'gladiator',
+    hippieM:'gladiator',townM:'gladiator',townF:pick(['queen','iceWitch'])};
   if(o.outfit&&by[o.outfit])return by[o.outfit];
-  if(o.prop==='bow'||o.prop==='rod')return 'archer';
-  if(o.prop==='hammer')return 'blacksmith';
-  if(o.prop==='staff')return o.sex==='f'?'swampWitch':'fireMage';
-  if(o.prop==='purse')return o.sex==='f'?'courtLady':'squire';
-  if(o.apron)return 'blacksmith';
-  return o.sex==='f'?pick(['courtLady','herbalist','elfRanger'])
-    :pick(['squire','miller','archer','thief','blacksmith']);
+  if(o.prop==='staff')return female?'iceWitch':'gladiator';
+  if(o.prop==='purse')return female?'queen':'gladiator';
+  if(o.apron)return 'gladiator';
+  return female?pick(['queen','iceWitch']):'gladiator';
 }
 /* one adult person as a real 3D model; false = use the 2D fallback.
    Children and dome/thruster folk keep their drawn bodies (no adult
@@ -50450,21 +50518,31 @@ function drawPersonModel(x,y,s,o){
     slot,o.walkPh||0,x,y,s,
     {ph:o.ph||0,dispH:(o.pose==='sit'?76.8:103.2)*body, /* NPC +20% */
      lift:o.pose==='sit'?4:10});
-  if(ok)m3Nameplate(x,y,s,o);
-  return ok;
+  if(ok){m3Nameplate(x,y,s,o);return true}
+  /* NO POLY FALLBACK (owner): while the real model streams, a
+     soft shadow marks the spot — never the code-drawn person.
+     Only an outright load failure earns the drawn fallback. */
+  if(!_m3.failed[model]&&!_m3.failed.__gl&&!_m3.failed.__three){
+    ctx.save();ctx.fillStyle='rgba(8,10,6,.34)';
+    ctx.beginPath();ctx.ellipse(x,y+9*s,21*s*body,6.5*s,0,0,6.29);
+    ctx.fill();ctx.restore();
+    m3Nameplate(x,y,s,o);
+    return true;
+  }
+  return false;
 }
 var M3_ENEMY={
   wolf:{m:'wolf',tint:'#6e675e',h:.88,dispH:60}, /* grey-brown, dog-sized */
-  pawn:{m:'skeleton',tint:'#b8b0a0',h:1.95,dispH:88},
-  captain:{m:'gladiator',tint:'#c8b8a8',h:2.25,dispH:102},
-  elite:{m:'troll',tint:'#a88a7a',h:2.5,dispH:118},
+  pawn:{m:'skeleton',tint:'#8d97a5',h:1.95,dispH:88}, /* Hollow Pawn: undead, steel-grey rags — never a town guard */
+  captain:{m:'gladiator',tint:'#7a5c48',h:2.25,dispH:102},
+  elite:{m:'werewolf',tint:'#a88a7a',h:2.5,dispH:118},
   rat:{m:'wolf',tint:'#a88a6a',h:.62,dispH:46},
   beetle:{m:'crab',tint:'#d8a85a',h:.78,dispH:54},
   spider:{m:'spider',tint:'#c8a8e8',h:.95,dispH:66},
   boar:{m:'bull',tint:'#b89a7a',h:1.05,dispH:72},
   bat:{m:'demon',tint:'#b8a8e8',h:1.0,dispH:68,lift:-26},
-  spitter:{m:'iceWitch',tint:'#a8d88a',h:1.92,dispH:88},
-  shieldpawn:{m:'castleGuard',tint:'#7a8296',h:2.0,dispH:92},
+  spitter:{m:'iceWitch',tint:'#6fa84e',h:1.92,dispH:88}, /* pond-green: a foe, not a townswoman */
+  shieldpawn:{m:'skeleton',tint:'#5f6b7d',h:2.05,dispH:96}, /* Shield Knight of Black: undead in dark steel + metal shield, distinct from living guards */
   raptor:{m:'raptor',tint:'#8fae5e',h:1.2,dispH:80},
   trike:{m:'bull',tint:'#d8c8a8',h:1.55,dispH:104},
   rex:{m:'dragon',tint:'#9c3a2a',h:3.1,dispH:238}, /* THE DRAGON: Diablo-scale, crimson hide */
@@ -50490,18 +50568,34 @@ function drawPlayerModel(x,y,s){
   /* the hero is the best-looking thing on screen: real donor meshes,
      priority baking, the biggest sprite — never the circle-shoulder
      2D fallback while a model streams */
+  var ok,streaming=false;
   if(R.look&&R.look.parts){
-    return m3DrawSprite({chimera:chimeraParts(R.look),sex:sex},null,2.12,
+    var _parts=chimeraParts(R.look);
+    ok=m3DrawSprite({chimera:_parts,sex:sex},null,2.12,
       R.face,slot,P.walkPh,x,y,s,
       {big:1,dispH:124,flash:P.flash>0,frame:frame,priority:1,
         held:heroHeldSpec(),heldState:heroHeldState()});
+    streaming=PART_SLOTS.some(function(sl){
+      return !_m3.failed[_parts[sl[0]]]});
+  }else{
+    var st={form:(R.look&&R.look.form)||'human',sex:sex,gear:R.gear||{},cls:R.cls};
+    var model=m3HeroModel(st),tint=m3HeroTint(st);
+    if(!tint&&R.look&&R.look.outfit)tint=m3TintFrom(R.look.outfit);
+    ok=m3DrawSprite(model,tint,2.12,R.face,slot,P.walkPh,x,y,s,
+      {big:1,dispH:124,flash:P.flash>0,frame:frame,priority:1,
+        held:heroHeldSpec(),heldState:heroHeldState()});
+    streaming=!_m3.failed[model];
   }
-  var st={form:(R.look&&R.look.form)||'human',sex:sex,gear:R.gear||{},cls:R.cls};
-  var model=m3HeroModel(st),tint=m3HeroTint(st);
-  if(!tint&&R.look&&R.look.outfit)tint=m3TintFrom(R.look.outfit);
-  return m3DrawSprite(model,tint,2.12,R.face,slot,P.walkPh,x,y,s,
-    {big:1,dispH:124,flash:P.flash>0,frame:frame,priority:1,
-      held:heroHeldSpec(),heldState:heroHeldState()});
+  if(ok)return true;
+  /* hero best or nothing: shadow while the real skin streams,
+     code-drawn hero only if the model outright failed */
+  if(streaming&&!_m3.failed.__gl&&!_m3.failed.__three){
+    ctx.save();ctx.fillStyle='rgba(8,10,6,.36)';
+    ctx.beginPath();ctx.ellipse(x,y+10*s,24*s,7.5*s,0,0,6.29);
+    ctx.fill();ctx.restore();
+    return true;
+  }
+  return false;
 }
 
 /* ===== TRUE 3D WORLD (owner: "world must become true 3D world
@@ -51256,7 +51350,7 @@ function w3MakeAssets(){
     return m;
   }
   _w3.mat={
-    terrain:std(grassTex,0xffffff,1,{vertexColors:true,bumpMap:grassTex,bumpScale:1.4}),
+    terrain:w3TerrainDetail(std(grassTex,0xffffff,1,{vertexColors:true,bumpMap:grassTex,bumpScale:1.4})),
     dirt:std(dirtTex,0xffffff,1,{bumpMap:dirtTex,bumpScale:1.6}),cobble:std(cobbleTex,0xffffff,.96,{bumpMap:cobbleTex,bumpScale:2.6}),
     stone:std(stoneTex,0xffffff,.95,{bumpMap:stoneTex,bumpScale:3.2}),
     plaster:std(plasterTex,0xffffff,.94,{bumpMap:plasterTex,bumpScale:.6}),
@@ -51848,7 +51942,7 @@ function w3Terrain(){
      (foothills included) to the horizon, painted patchwork —
      fields, forest floor, dry meadow, rock and snow — so the
      wide view is a lived-in country, not a void. */
-  var skMat=_w3.mat.terrain.clone();skMat.vertexColors=true;
+  var skMat=w3TerrainDetail(_w3.mat.terrain.clone());skMat.vertexColors=true;
   skMat.color=new THREE.Color(0xffffff);
   ['map','normalMap','roughnessMap'].forEach(function(k){
     if(skMat[k]){skMat[k]=skMat[k].clone();skMat[k].needsUpdate=true;
@@ -51862,6 +51956,83 @@ function w3Terrain(){
   _w3.scene.add(_w3.skirt);
   w3UpdateTerrain(true);
 }
+/* GROUND COLOUR (owner: top-down landscape flat one colour):
+   one painter for near terrain AND horizon skirt, so generated
+   frontier country matches spawn — saturated patchwork fields
+   with hedgerow edges, forest floor, dry meadow, worn earth,
+   rock on slope/height, snow up high, sand at water, stone in
+   settlements, plus fine mottling so no zoom reads as one flat
+   sheet. Colours are multipliers over the PBR grass map. */
+var _gc=null; /* built lazily: THREE itself loads lazily */
+function w3GroundColor(x,y,hh,slope,tmp){
+  if(!_gc)_gc={grass:new THREE.Color(0xcfe0a8),meadow:new THREE.Color(0xa8d47e),
+    dark:new THREE.Color(0x5d8448),forest:new THREE.Color(0x49683a),
+    field:new THREE.Color(0xe3c078),dry:new THREE.Color(0xc9a55e),
+    dirt:new THREE.Color(0x8a6c46),plough:new THREE.Color(0x7d5c3a),
+    pasture:new THREE.Color(0x8fbc62),fallow:new THREE.Color(0xb5a06a),
+    sand:new THREE.Color(0xd8bc8c),rock:new THREE.Color(0x8d918c),
+    stone:new THREE.Color(0x9a917c),snow:new THREE.Color(0xf2f6fc),
+    hedge:new THREE.Color(0x3f5c30)};
+  var n=w3Noise(x*.55,y*.55),n2=w3Noise(x*.12+400,y*.12-200),
+      n3=w3Noise(x*.045-800,y*.045+600);
+  tmp.copy(_gc.grass).lerp(n>.55?_gc.meadow:_gc.dark,Math.abs(n-.5)*1.9);
+  if(n3>.60)tmp.lerp(_gc.field,Math.min(.95,(n3-.60)*3.4)); /* wheat country */
+  else if(n3<.38)tmp.lerp(_gc.forest,Math.min(.92,(.38-n3)*3.2)); /* forest floor */
+  if(n2>.64)tmp.lerp(_gc.dirt,Math.min(.88,(n2-.64)*3.0)); /* worn earth */
+  else if(n2<.30)tmp.lerp(_gc.dry,Math.min(.85,(.30-n2)*2.8)); /* dry meadow */
+  /* patchwork field plots in farming country: seeded cells,
+     crop tint per plot, dark hedgerow on the boundary */
+  var settled=false;
+  try{settled=settledAt(x,y)}catch(e){}
+  if(!settled&&hh<150&&n3>.44){
+    var fw=680,fh=520;
+    var fx=Math.floor(x/fw),fy=Math.floor(y/fh);
+    var crop=hash2i(fx*3+11,fy*7-5);
+    var cc=crop<.3?_gc.field:crop<.55?_gc.pasture:
+      crop<.78?_gc.plough:_gc.fallow;
+    tmp.lerp(cc,.52);
+    var ex=Math.min(x-fx*fw,(fx+1)*fw-x),
+        ey=Math.min(y-fy*fh,(fy+1)*fh-y);
+    var edge=Math.min(ex,ey);
+    if(edge<30)tmp.lerp(_gc.hedge,(1-edge/30)*.75);
+  }
+  if(slope>.30)tmp.lerp(_gc.rock,Math.min(.95,(slope-.30)*1.9));
+  else if(slope>.17)tmp.lerp(_gc.dirt,Math.min(.55,(slope-.17)*2.6));
+  if(hh>110)tmp.lerp(_gc.rock,Math.min(.92,(hh-110)/260));
+  if(hh>430)tmp.lerp(_gc.snow,Math.min(.96,(hh-430)/280));
+  if(settled)tmp.lerp(_gc.stone,.38);
+  try{if(inNeonCity(x,y,60))tmp.setRGB(.16,.17,.20)}catch(e){}
+  try{if(inQuantumCity(x,y,60))tmp.setRGB(.15,.16,.21)}catch(e){}
+  try{if(Math.abs(x-BEYOND_CITY.x)<1750&&Math.abs(y-BEYOND_CITY.y)<1750)
+    tmp.setRGB(.16,.15,.22)}catch(e){}
+  if(pointInWater(x,y,55))tmp.lerp(_gc.sand,.78);
+  /* fine mottle + per-vertex jitter: texture at every zoom */
+  var fine=w3Noise(x*2.2+900,y*2.2-500);
+  var jit=hash2i(Math.round(x/34),Math.round(y/34));
+  var m=.80+fine*.34+jit*.10;
+  tmp.r*=m;tmp.g*=m;tmp.b*=m;
+  return tmp;
+}
+/* detail octaves over the terrain map: fine grain + broad tonal
+   drift kill tiling/flatness at any zoom; grey vertex tint
+   (rock/snow/city) desaturates the grass blades into stone grain */
+function w3TerrainDetail(mat){
+  mat.onBeforeCompile=function(sh){
+    sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',
+      '#include <map_fragment>\n'+
+      '{ vec3 det=texture2D(map,vMapUv*6.73+vec2(0.371,0.713)).rgb;'+
+      '  vec3 det2=texture2D(map,vMapUv*0.173+vec2(0.117,0.529)).rgb;'+
+      '  diffuseColor.rgb*=0.76+0.48*det.g;'+
+      '  diffuseColor.rgb*=0.84+0.32*det2.g;'+
+      '  float vsat=max(vColor.r,max(vColor.g,vColor.b))'+
+      '    -min(vColor.r,min(vColor.g,vColor.b));'+
+      '  float lum=dot(diffuseColor.rgb,vec3(0.333));'+
+      '  diffuseColor.rgb=mix(vec3(lum)*1.06,diffuseColor.rgb,'+
+      '    clamp(vsat*3.4,0.22,1.0)); }');
+  };
+  mat.customProgramCacheKey=function(){return 'terrainDetail1'};
+  return mat;
+}
 function w3UpdateSkirt(cx,cy){
   if(!_w3.skirt)return;
   var sx=Math.round(cx/600)*600,sy=Math.round(cy/600)*600;
@@ -51871,29 +52042,11 @@ function w3UpdateSkirt(cx,cy){
   _w3.skirt.visible=!dungeon;
   var pos=_w3.skirt.geometry.attributes.position;
   var colors=new Float32Array(pos.count*3);
-  var cGrass=new THREE.Color(0xdfe8c4),cDry=new THREE.Color(0xc2a468),
-      cField=new THREE.Color(0xdcbc7c),cForest=new THREE.Color(0x6d8c58),
-      cDirt=new THREE.Color(0x8a6c46),cRock=new THREE.Color(0x8d918c),
-      cSnow=new THREE.Color(0xeef2f8),cCity=new THREE.Color(0x4a4e58),
-      cSand=new THREE.Color(0xc4ac82),cStone=new THREE.Color(0x8d8474),
-      tmp=new THREE.Color();
+  var tmp=new THREE.Color();
   for(var i=0;i<pos.count;i++){
     var x=sx+pos.getX(i),y=sy+pos.getZ(i),hh=w3GroundH(x,y);
     pos.setY(i,hh);
-    var n=w3Noise(x*.00042+31,y*.00042-17),
-        n2=w3Noise(x*.0016-9,y*.0016+23);
-    tmp.copy(cGrass);
-    if(n>.62)tmp.lerp(cField,Math.min(.92,(n-.62)*3.2)); /* wheat fields */
-    else if(n<.38)tmp.lerp(cForest,Math.min(.9,(.38-n)*3.0)); /* forest floor */
-    if(n2>.64)tmp.lerp(cDry,Math.min(.8,(n2-.64)*2.6));
-    if(n2<.3)tmp.lerp(cDirt,Math.min(.7,(.3-n2)*2.4));
-    if(hh>110)tmp.lerp(cRock,Math.min(.88,(hh-110)/300));
-    if(hh>460)tmp.lerp(cSnow,Math.min(.92,(hh-460)/320));
-    try{if(settledAt(x,y))tmp.lerp(cStone,.42)}catch(e){} /* paved town ground reads stone from the horizon */
-    try{if(inNeonCity(x,y,80)||inQuantumCity(x,y,80))tmp.copy(cCity)}catch(e){}
-    try{if(Math.abs(x-BEYOND_CITY.x)<1800&&Math.abs(y-BEYOND_CITY.y)<1800)
-      tmp.copy(cCity)}catch(e){}
-    if(pointInWater(x,y,70))tmp.lerp(cSand,.7);
+    w3GroundColor(x,y,hh,0,tmp); /* same patchwork as spawn, to the horizon */
     colors[i*3]=tmp.r;colors[i*3+1]=tmp.g;colors[i*3+2]=tmp.b;
   }
   _w3.skirt.geometry.setAttribute('color',
@@ -51915,43 +52068,16 @@ function w3UpdateTerrain(force){
   for(var _hi=0;_hi<pos.count;_hi++)
     _hgt[_hi]=w3GroundH(cx+pos.getX(_hi),cy+pos.getZ(_hi));
   var _seg=Math.round(Math.sqrt(pos.count))-1,_cell=4400/_seg;
-  /* PATCHWORK COUNTRY (owner: land flat and bare): wheat fields,
-     forest floor, dry meadow, lush bottoms and worn earth in broad
-     seeded patches, rock where the slope steepens, snow up high —
-     never one uniform olive sheet. */
-  var cGrass=new THREE.Color(0xdfe8c4),cDry=new THREE.Color(0xc2a468),
-      cDirt=new THREE.Color(0x8a6c46),cSand=new THREE.Color(0xc4ac82),
-      cDark=new THREE.Color(0x74945e),cRock=new THREE.Color(0x8d918c),
-      cStone=new THREE.Color(0x9a917c),cField=new THREE.Color(0xdcbc7c),
-      cMeadow=new THREE.Color(0xbcd894),cSnow=new THREE.Color(0xeef2f8),
-      tmp=new THREE.Color();
+  var tmp=new THREE.Color();
   for(var i=0;i<pos.count;i++){
     var x=cx+pos.getX(i),y=cy+pos.getZ(i);
     var hh=_hgt[i];
     pos.setY(i,hh);
-    var n=w3Noise(x*.55,y*.55),n2=w3Noise(x*.12+400,y*.12-200),
-        n3=w3Noise(x*.045-800,y*.045+600);
-    tmp.copy(cGrass).lerp(n>.55?cMeadow:cDark,Math.abs(n-.5)*1.5);
-    if(n3>.63)tmp.lerp(cField,Math.min(.88,(n3-.63)*3.0)); /* wheat */
-    else if(n3<.36)tmp.lerp(cDark,Math.min(.85,(.36-n3)*2.8)); /* forest floor */
-    if(n2>.66)tmp.lerp(cDirt,Math.min(.8,(n2-.66)*2.6)); /* worn earth */
-    else if(n2<.3)tmp.lerp(cDry,Math.min(.75,(.3-n2)*2.4)); /* dry meadow */
-    /* slope from grid neighbours: steep ground sheds its turf
-       and shows rock/dirt (no extra height samples) */
     var _gx=i%(_seg+1),_gy=(i/(_seg+1))|0;
     var sl=Math.max(
       _gx<_seg?Math.abs(_hgt[i+1]-hh)/_cell:0,
       _gy<_seg?Math.abs(_hgt[i+_seg+1]-hh)/_cell:0);
-    if(sl>.34)tmp.lerp(cRock,Math.min(.92,(sl-.34)*1.7));
-    else if(sl>.2)tmp.lerp(cDirt,Math.min(.5,(sl-.2)*2.2));
-    if(hh>120)tmp.lerp(cRock,Math.min(.9,(hh-120)/280));
-    if(hh>450)tmp.lerp(cSnow,Math.min(.94,(hh-450)/300));
-    try{if(settledAt(x,y))tmp.lerp(cStone,.34)}catch(e){} /* stone-grey under the cobble floor's feathered edge */
-    try{if(inNeonCity(x,y,60))tmp.setRGB(.16,.17,.20)}catch(e){}
-    try{if(inQuantumCity(x,y,60))tmp.setRGB(.15,.16,.21)}catch(e){}
-    try{if(Math.abs(x-BEYOND_CITY.x)<1750&&Math.abs(y-BEYOND_CITY.y)<1750)
-      tmp.setRGB(.16,.15,.22)}catch(e){}
-    if(pointInWater(x,y,55))tmp.lerp(cSand,.72);
+    w3GroundColor(x,y,hh,sl,tmp);
     colors[i*3]=tmp.r;colors[i*3+1]=tmp.g;colors[i*3+2]=tmp.b;
   }
   _w3.terrain.geometry.setAttribute('color',
@@ -54287,30 +54413,48 @@ function w3Object(key,builder){
   }
   obj.visible=true;_w3.seen[key]=time;return obj;
 }
-function w3Actor(key,model,tint,height){
+function w3Actor(key,model,tint,height,dist){
   var a=_w3.actors[key];
   var sig=model+'|'+(tint||'')+'|'+Math.round(height);
-  if(a&&(a.sig===sig||(a.sig==='loading:'+sig&&
-      (!_m3.cache[model]||_w3.budgetActor<=0)))){
-    a.group.visible=true;_w3.seen['actor:'+key]=time;return a}
+  /* NO PRIMITIVE PEOPLE UP CLOSE (owner FP regression): while the
+     real GLB streams, the cylinder/sphere placeholder is hidden
+     inside talk/close range — a person appearing a beat late
+     beats a poly mannequin in your face. Far away it still marks
+     the spot, and if the download outright failed it shows
+     rather than leaving nobody there. A close actor whose model
+     is ready also jumps the per-frame build budget. */
+  var close=dist!==undefined&&dist<(fpOn()?560:340);
+  var hidePh=close&&!_m3.failed[model];
+  if(a&&a.sig===sig){a.group.visible=true;
+    _w3.seen['actor:'+key]=time;return a}
+  if(a&&a.sig==='loading:'+sig&&
+      (!_m3.cache[model]||(_w3.budgetActor<=0&&!close))){
+    a.group.visible=!hidePh;_w3.seen['actor:'+key]=time;return a}
   if(a&&!a.placeholder){_w3.scene.remove(a.group);delete _w3.actors[key];a=null}
-  if(!_m3.cache[model]||_w3.budgetActor<=0){
+  if(!_m3.cache[model]||(_w3.budgetActor<=0&&!close)){
     m3Fetch(model,function(){});
-    /* articulated placeholder until the GLB streams in */
+    if(a&&a.placeholder&&a.sig==='loading:'+sig){
+      a.group.visible=!hidePh;_w3.seen['actor:'+key]=time;return a}
+    if(a){_w3.scene.remove(a.group);delete _w3.actors[key];a=null}
+    /* articulated placeholder until the GLB streams in; own
+       materials (never shared world mats) so near-fade is safe */
     var pg=new THREE.Group();
-    var clothMat=tint?new THREE.MeshStandardMaterial({color:new THREE.Color(tint),roughness:.9}):_w3.mat.cloth;
+    var clothMat=new THREE.MeshStandardMaterial({
+      color:new THREE.Color(tint||'#7a6a55'),roughness:.9,flatShading:false});
+    var skinMat=new THREE.MeshStandardMaterial({color:0xc08e64,roughness:.75,flatShading:false});
+    var legMat=_w3.mat.darkWood.clone();legMat.flatShading=false;
     w3Mesh(pg,_w3.geo.cyl,clothMat,0,height*.52,0,height*.30,height*.52,height*.24); /* torso */
     w3Mesh(pg,_w3.geo.sphere,clothMat,0,height*.74,0,height*.34,height*.20,height*.26); /* shoulders */
-    w3Mesh(pg,_w3.geo.sphere,new THREE.MeshStandardMaterial({color:0xc08e64,roughness:.75}),
+    w3Mesh(pg,_w3.geo.sphere,skinMat,
       0,height*.90,0,height*.20,height*.24,height*.20); /* head */
     [-1,1].forEach(function(sd){ /* arms + legs, never a floating capsule */
       var arm=w3Mesh(pg,_w3.geo.cyl,clothMat,sd*height*.19,height*.58,height*.03,
         height*.09,height*.42,height*.09);arm.rotation.z=sd*.28;arm.rotation.x=-.35;
-      var leg=w3Mesh(pg,_w3.geo.cyl,_w3.mat.darkWood,sd*height*.09,height*.18,0,
+      var leg=w3Mesh(pg,_w3.geo.cyl,legMat,sd*height*.09,height*.18,0,
         height*.11,height*.38,height*.11);leg.rotation.z=sd*.06;});
-    if(a&&a.placeholder){a.group.visible=true;
-      _w3.seen['actor:'+key]=time;return a}
-    a={group:pg,sig:'loading:'+sig,placeholder:true,mats:[],h:height,slot:'idle',poseT:0};
+    a={group:pg,sig:'loading:'+sig,placeholder:true,
+      mats:[clothMat,skinMat,legMat],h:height,slot:'idle',poseT:0};
+    pg.visible=!hidePh;
     _w3.scene.add(pg);_w3.actors[key]=a;
     _w3.seen['actor:'+key]=time;return a;
   }
@@ -54410,23 +54554,23 @@ function w3PlaceActor(a,x,y,face,lift,smooth){
   a.group.rotation.y=a._yaw;
 }
 function w3NpcStyle(n){
-  var named={
-    sella:{model:'courtLady',cloth:'#8a3f34',sex:'f',body:1},
-    tam:{model:'blacksmith',cloth:'#4c4038',sex:'m',body:1.18},
+  var named={ /* realistic donors; who they are reads from tint, held gear and build */
+    sella:{model:'queen',cloth:'#8a3f34',sex:'f',body:1},
+    tam:{model:'gladiator',cloth:'#4c4038',sex:'m',body:1.18},
     marta:{model:'iceWitch',cloth:'#3e3a4a',sex:'f',body:.95},
-    anselm:{model:'iceWitch',cloth:'#7a4a8a',sex:'m',body:1.05},
-    fen:{model:'archer',cloth:'#44503c',sex:'m',body:1.1},
-    wren:{model:'elfRanger',cloth:'#3c4a3a',sex:'f',body:.94},
+    anselm:{model:'gladiator',cloth:'#7a4a8a',sex:'m',body:1.05},
+    fen:{model:'gladiator',cloth:'#44503c',sex:'m',body:1.1},
+    wren:{model:'iceWitch',cloth:'#3c4a3a',sex:'f',body:.94},
     arenaMaster:{model:'gladiator',cloth:'#6e2f26',sex:'m',body:1.24},
     gardener:{model:'queen',cloth:'#5da244',sex:'f',body:.98,tint:'#b8e6a8'},
-    guardCap:{model:'castleGuard',cloth:'#8a6d2f',sex:'m',body:1.2},
-    cSmith:{model:'blacksmith',cloth:'#4c3428',sex:'m',body:1.2},
+    guardCap:{model:'gladiator',cloth:'#8a6d2f',sex:'m',body:1.2,tint:'#e8d9a8'},
+    cSmith:{model:'gladiator',cloth:'#4c3428',sex:'m',body:1.2},
     cPotions:{model:'iceWitch',cloth:'#2e5a44',sex:'f',body:1},
-    cGoods:{model:'miller',cloth:'#6e5a2a',sex:'m',body:1.1},
-    cSwap:{model:'courtLady',cloth:'#4a90c2',sex:'f',body:1},
-    clothier:{model:'courtLady',cloth:'#a04a7a',sex:'f',body:1},
-    guns0:{model:'thief',cloth:'#c94f6d',sex:'f',body:1},
-    guns1:{model:'squire',cloth:'#37424a',sex:'m',body:1.18}
+    cGoods:{model:'gladiator',cloth:'#6e5a2a',sex:'m',body:1.1},
+    cSwap:{model:'queen',cloth:'#4a90c2',sex:'f',body:1},
+    clothier:{model:'queen',cloth:'#a04a7a',sex:'f',body:1},
+    guns0:{model:'iceWitch',cloth:'#c94f6d',sex:'f',body:1},
+    guns1:{model:'gladiator',cloth:'#37424a',sex:'m',body:1.18}
   };
   if(named[n.id])return Object.assign({},n,named[n.id]);
   return n;
@@ -54477,7 +54621,7 @@ function w3SyncActors(dt){
       add('hero',R.px,R.py,R.face,model,tint,124,hSlot,hPhase,P.flash>0,
         P.crouching?-34:0,heroName(),heroHeldSpec(),heroHeldState());
   }
-  add('bram',NPC.x,NPC.y,NPC.face,'miller',m3TintFrom('#8a6a44'),118,
+  add('bram',NPC.x,NPC.y,NPC.face,'gladiator',m3TintFrom('#8a6a44'),118,
     NPC.moving?'walk':'idle',NPC.moving?NPC.walkPh/7.4:time,false,0,'Miller Bram');
   NPCS.forEach(function(n){
     if(n.id==='bram'||n.hostile)return;
@@ -54531,9 +54675,9 @@ function w3SyncActors(dt){
   enemies.forEach(function(e,i){
     if(e.dead)return;
     var def=e.bossKind?M3_BOSS[e.bossKind]:M3_ENEMY[e.type];
-    var model=def?def.m:(e.type==='wolf'||e.type==='rat'?'wolf':'skeleton');
-    var upgrade={troll:'werewolf',fireMage:'iceWitch',
-      courtLady:'queen'}; /* era lock: guards/skeletons/kings stay themselves */
+    var model=def?def.m:(e.type==='wolf'||e.type==='rat'?'wolf':'gladiator');
+    var upgrade={troll:'werewolf',fireMage:'iceWitch',oldKing:'gladiator',
+      courtLady:'queen',castleGuard:'skeleton'}; /* undead foes stay undead; no foe wears a living guard's body */
     if(upgrade[model])model=upgrade[model];
     var tint=def?def.tint:null;
     var height=(def?(def.dispH||def.h*46):92)*1.18*(e.bossKind?1.72:1); /* bosses tower like Diablo */
@@ -54555,13 +54699,31 @@ function w3SyncActors(dt){
     }
   }
   list.sort(function(a,b){return a.d-b.d});
-  var cap=IS_PHONE?14:28;
-  list.slice(0,cap).forEach(function(it){
-    var a=w3Actor(it.key,it.model,it.tint,it.height);
+  /* PEOPLE BEFORE FOES in the actor cap (owner: budget spent on
+     distant enemies left close NPCs as placeholders): nearest
+     folk take the slots first, close attackers are guaranteed,
+     remaining slots backfill nearest-first. Phone cap raised
+     14->18 with the distance tiers doing the perf work — far
+     actors only fill slots the near ones did not need. */
+  var cap=IS_PHONE?18:32;
+  var isPerson=function(it){return it.key==='hero'||it.key==='bram'||
+    /^(npc|vil|remote):/.test(it.key)};
+  var folk=list.filter(isPerson),foes=list.filter(function(it){return !isPerson(it)});
+  /* stream the nearest models before they are needed up close */
+  list.slice(0,26).forEach(function(it){
+    if(!_m3.cache[it.model])m3Fetch(it.model,function(){})});
+  var foeClose=foes.filter(function(it){return it.d<460}).length;
+  var folkCap=foes.length?Math.max(0,cap-Math.max(4,Math.min(foeClose,8))):cap;
+  var sel=folk.slice(0,folkCap);
+  sel=sel.concat(foes.slice(0,Math.max(0,cap-sel.length)));
+  if(sel.length<cap)sel=sel.concat(folk.slice(folkCap,folkCap+(cap-sel.length)));
+  sel.sort(function(a,b){return a.d-b.d}); /* nearest builds first */
+  sel.forEach(function(it){
+    var a=w3Actor(it.key,it.model,it.tint,it.height,it.d);
     /* NEAR-FADE (owner: NPC face/arm filling the FP screen): actors
        inside arm's reach of the eye fade out instead of clipping
        through the near plane; full body back by talk distance. */
-    if(a.mats&&a.mats.length){
+    if(!a.placeholder&&a.mats&&a.mats.length){
       var _op=fpOn()&&it.key!=='hero'
         ?clamp((it.d-15)/13,0,1):1; /* solid at talk distance;
         only the last arm's-length inside the eye fades */
@@ -54586,7 +54748,7 @@ function w3SyncActors(dt){
       if(a.heldR)a.heldR.visible=_wop>.15;
       if(a.heldL)a.heldL.visible=_wop>.15;
     }
-    if(it.name&&it.d<620)
+    if(it.name&&it.d<620&&a.group.visible)
       w3Label(it.key,it.name,it.x,
         w3GroundH(it.x,it.y)+it.lift+it.height+13,it.y,
         it.key==='hero'?62:56,it.key==='hero'?'#ffe9a8':'#bfe3ff');
@@ -55033,14 +55195,14 @@ function w3FarField(){
   var grp=new THREE.Group();_w3.farField=grp;
   var RAD=6400,CELL=170;
   var pines=[],leafs=[],rocks=[];
-  var cap=IS_PHONE?2700:3900;
+  var cap=IS_PHONE?3400:4600;
   for(var ix=-38;ix<=38;ix++)for(var iz=-38;iz<=38;iz++){
     var cx0=gx+ix*CELL,cy0=gy+iz*CELL;
     var dc=Math.hypot(cx0-R.px,cy0-R.py);
-    if(dc>RAD||dc<1350)continue; /* beyond the near-tree ring: one forest, not two stacked */
+    if(dc>RAD||dc<920)continue; /* forest closes the top-down ring gap; near detailed trees own the centre */
     var h=hash2i(cx0*.031,cy0*.043);
     var forest=w3Noise(cx0*.00085+7,cy0*.00085-3);
-    if(forest<.33&&h>.26)continue; /* clearings: reject before costly checks */
+    if(forest<.28&&h>.30)continue; /* clearings stay, bare country does not */
     if(h>=.16&&pines.length+leafs.length>=cap)continue;
     var x=cx0+(hash2i(cx0,cy0)-.5)*CELL*.9,
         y=cy0+(hash2i(cy0,cx0)-.5)*CELL*.9;
@@ -55205,7 +55367,7 @@ function w3SyncWorld(dt){
     if((td<1150)!==nearOnly)return;
     var falling=t.dead&&t._fallAt!==undefined&&!t._gone;
     if((t.dead&&!falling)||td>
-       Math.min(maxDist,shed===2?1350:IS_PHONE?2050:2400))return;
+       Math.min(maxDist,shed===2?1750:IS_PHONE?2400:2800))return;
     var tobj=w3Object('tree:'+(t.id||Math.round(t.x)+':'+Math.round(t.y)),
       function(){return w3Tree(t)});
     if(tobj)w3TreeTick(t,tobj,dt);
@@ -55612,9 +55774,9 @@ function w3Camera(dt){
   var aspect=VW/Math.max(1,VH);
   if(fpOn()){
     var yaw=fpYaw===null?R.face:fpYaw;
-    var pitch=clamp(fpPitch/70,-.83,.83);
+    var pitch=clamp(fpPitch/70,-.49,.60); /* horizon centred at 0 */
     if(P.dead>0)pitch=-.45;
-    var eyeH=P.crouching?64:108; /* eye at head height of the 124-tall hero, not chest height */
+    var eyeH=P.crouching?66:110; /* eye at head height of the 124-tall hero; NPC faces at eye level */
     var bob=reduceMotion?0:(render._fpBobBase||0);
     var ex=R.px,ey=w3GroundH(R.px,R.py)+eyeH+bob*1.6,ez=R.py;
     /* WALL PULLBACK (owner: camera inside a wall, texture filling the
@@ -55740,9 +55902,9 @@ function w3DetailField(){
   var pts=[];
   var nearHouses=HOUSES.filter(function(hh){
     return Math.abs(hh.x+hh.w/2-gx)<1250&&Math.abs(hh.y+hh.h/2-gy)<1250;});
-  for(var ix=-4;ix<=4;ix++)for(var iy=-4;iy<=4;iy++){
+  for(var ix=-7;ix<=7;ix++)for(var iy=-7;iy<=7;iy++){
     var cx0=gx+ix*220,cy0=gy+iy*220;
-    for(var k=0;k<18;k++){
+    for(var k=0;k<14;k++){
       var hx=hash2i(cx0+k*13,cy0-k*7),hy=hash2i(cx0-k*3,cy0+k*17);
       var x=cx0+hx*220-110,y=cy0+hy*220-110;
       if(pointInWater(x,y,20))continue;
@@ -55756,7 +55918,11 @@ function w3DetailField(){
       pts.push({x:x,y:y,h:hash2i(x*3,y*5),h2:hash2i(x*7,y*2)});
     }
   }
-  var cap=IS_PHONE?900:1400;if(pts.length>cap)pts.length=cap;
+  var cap=IS_PHONE?1500:2200;
+  if(pts.length>cap){ /* even stride sample — truncation starved one corner */
+    var _stride=pts.length/cap,_even=[];
+    for(var _ei=0;_ei<cap;_ei++)_even.push(pts[Math.floor(_ei*_stride)]);
+    pts=_even;}
   var dummy=new THREE.Object3D(),col=new THREE.Color();
   if(cyber){
     var shard=new THREE.InstancedMesh(_w3.geo.octa,_w3.mat.crystal,
@@ -55776,7 +55942,9 @@ function w3DetailField(){
       Math.max(1,pts.length));
     var flo=new THREE.InstancedMesh(_w3.geo.plane,_w3.mat.flowerWild,
       Math.max(1,pts.length));
-    var pi=0,fi=0;
+    var bush=new THREE.InstancedMesh(_w3.geo.ico,_w3.mat.leafDark,
+      Math.max(1,pts.length));
+    var pi=0,fi=0,bi=0;
     pts.forEach(function(p){
       /* streets stay streets (owner screenshots: boulders + neon
          grass spikes littering the alley): near houses, detail
@@ -55785,7 +55953,15 @@ function w3DetailField(){
       for(var hi2=0;hi2<nearHouses.length;hi2++){var hh2=nearHouses[hi2];
         if(p.x>hh2.x-90&&p.x<hh2.x+hh2.w+90&&p.y>hh2.y-90&&p.y<hh2.y+hh2.h+90){
           inTown=true;break}}
-      if(p.h<.52){
+      if(p.h>=.34&&p.h<.62&&!inTown){
+        /* scrub bushes: the middle storey between grass and trees */
+        var bs=40+p.h2*44;
+        dummy.position.set(p.x,w3GroundH(p.x,p.y)+bs*.30,p.y);
+        dummy.rotation.set(0,p.h2*6.28,0);
+        dummy.scale.set(bs,bs*.62,bs);
+        dummy.updateMatrix();bush.setMatrixAt(bi++,dummy.matrix);
+        col.setHSL(.26+p.h2*.05,.42,.30+p.h*.14);bush.setColorAt(bi-1,col);
+      }else if(p.h<.52){
         var sc=inTown?2+p.h2*5:(p.h2>.94?10+p.h*8:3+p.h2*9); /* step-over stones, never a boulder you stand inside */
         dummy.position.set(p.x,w3GroundH(p.x,p.y)+sc*.32,p.y);
         dummy.rotation.set(0,p.h2*6.28,0);
@@ -55814,7 +55990,8 @@ function w3DetailField(){
       }
     });
     peb.count=Math.max(1,pi);flo.count=Math.max(1,fi);
-    [peb,flo].forEach(function(m){
+    bush.count=Math.max(1,bi);bush.castShadow=false;
+    [peb,flo,bush].forEach(function(m){
       m.instanceMatrix.needsUpdate=true;
       if(m.instanceColor)m.instanceColor.needsUpdate=true;
       m.receiveShadow=true;grp.add(m);});
@@ -55836,9 +56013,13 @@ function drawWorld3D(){
   }
   _w3.canvas.style.display='block';
   if(!_w3._spawnT)_w3._spawnT=now;
-  var _burst=now-_w3._spawnT<1400; /* first breath: build the visible town NOW, nearest-first below */
+  if(_w3._wasFp!==fpOn()){_w3._wasFp=fpOn();_w3._burstT=now;}
+  var _burst=now-_w3._spawnT<1400||now-(_w3._burstT||0)<1200;
+  /* first breath / stepping into first person: build the visible
+     town NOW, nearest-first — close folk never wait on budget */
   _w3.budgetObj=(IS_PHONE?(autoDegrade>=2?16:autoDegrade?24:36):72)*(_burst?2:1);
-  _w3.budgetActor=IS_PHONE?4:6;
+  _w3.budgetActor=IS_PHONE?(fpOn()?(_burst?12:8):(_burst?8:5))
+    :(fpOn()?12:8);
   if(!_w3._preloaded){_w3._preloaded=true;
     try{m3PreloadWorld()}catch(e){}} /* NPC models stream before you reach them */
   w3UpdateTerrain(false);
@@ -55997,7 +56178,7 @@ var _statueSprites={};
 function m3StatueSprite(variant){
   if(_statueSprites[variant])return _statueSprites[variant];
   if(typeof _spinRaf!=='undefined'&&_spinRaf)return null; /* creation owns the renderer */
-  var key=variant==='paladin'?'paladin':variant==='guard'?'castleGuard':'royalKnight';
+  var key='gladiator'; /* realistic donor under the stone, every variant */
   if(!_m3.cache[key]){m3Fetch(key,function(){});return null}
   if(!m3Ensure())return null;
   var inst=m3Instance(key,'#9aa0a8',2.3);
@@ -56884,13 +57065,14 @@ function openCreation(){
   }catch(e){}
   /* CHIMERA FORGE (owner): no more picking a whole character or an
      outfit set — steal the head, torso, legs and boots from anyone
-     in the game. Starts on the owner's own example: cyborg head,
-     the King's body, the Warden's legs, cyborg boots. */
+     in the game. Starts on the best realistic medieval set (full
+     gladiator, face and hair showing); cyber parts are one arrow
+     tap away when the player wants them, never the default. */
   var CC={cls:'warrior',form:'human',sex:'m',skin:'#d9a06b',hair:'#4a2c17',style:'sidepart',
     outfit:null,accent:null,cape:'none',
     build:'classic',faceShape:'classic',eye:'#3a2413',facial:'none',
     makeup:'natural',marking:'none',hair2:null,
-    parts:{head:'bombTech',torso:'gladiator',legs:'sheriff',boots:'asteroidMiner'},
+    parts:{head:'gladiator',torso:'gladiator',legs:'gladiator',boots:'gladiator'},
     gear:{helm:null,chest:'town_chest',legs:'town_legs',boots:'town_boots'}};
   var skins=[['#f0c8a0','Pale'],['#d9a06b','Tan'],['#b07a4a','Bronze'],
     ['#8a5a38','Brown'],['#5d3a22','Deep'],['#3a2415','Richest']];
@@ -59103,13 +59285,13 @@ function bindTrigger(el){
       if(ranged()&&fromStart>22){
         /* the whole drag so far counts as looking, not a jump */
         if(R){R.face+=(e.clientX-trigLook.sx)*.0075;
-          if(fpOn())fpPitch=clamp(fpPitch-(e.clientY-trigLook.sy)*.45,-58,58);}
+          if(fpOn())fpPitchSet(fpPitch-(e.clientY-trigLook.sy)*.45);}
         enterLook();
       }
     }else{
       if(R&&!sheetOpen()){
         R.face+=dx*.0075;
-        if(fpOn())fpPitch=clamp(fpPitch-dy*.45,-58,58);}
+        if(fpOn())fpPitchSet(fpPitch-dy*.45);}
       var toCentre=Math.hypot(e.clientX-trigLook.cx,e.clientY-trigLook.cy);
       if(toCentre<16||fromStart<12)exitLookToFire();
     }
@@ -61493,7 +61675,7 @@ function init(){
         var _pd=Math.max(24,Math.hypot(ptrs[_pids2[0]].x-ptrs[_pids2[1]].x,ptrs[_pids2[0]].y-ptrs[_pids2[1]].y));
         setZoom(pinch.z0*_pd/pinch.d0,true); /* zoom around the player, locked at centre */
         var _pa=Math.atan2(ptrs[_pids2[1]].y-ptrs[_pids2[0]].y,ptrs[_pids2[1]].x-ptrs[_pids2[0]].x);
-        cam.yaw=pinch.yaw0+angDiff(_pa,pinch.a0); /* twist spins, pinch zooms, same gesture */
+        cam.yaw=clampCamYaw(pinch.yaw0+angDiff(_pa,pinch.a0));camSpinHoldT=1.4; /* twist spins (clamped upright), pinch zooms, same gesture */
         if(R){cam.x=R.px;cam.y=R.py;}
       }
       return;
@@ -62088,12 +62270,14 @@ function balShow(html,actions,mode,warn,sub){
   BAL.peekT=mode==='peek'?11:0;
 }
 function balAuto(html,actions,warn,prio){
+  /* OWNER: no bottom-left overlays — auto warnings ride the toast
+     line; the full Balance panel (with its one-tap actions) opens
+     from Pause or the K key. */
   if(!R||P.dead>0||balanceOpen())return false;
   if(BAL.now<BAL.snoozeUntil)return false;
-  var p=$('balPanel');
-  if(p&&p.classList.contains('peek')&&prio<=BAL.prio)return false;
-  BAL.prio=prio;
-  balShow(html,actions,'peek',warn);
+  if(prio<BAL.prio&&BAL.now-(BAL.autoT||0)<11)return false;
+  BAL.prio=prio;BAL.autoT=BAL.now;
+  toast('☯ '+html.replace(/<[^>]+>/g,''),warn?'bad':'rare');
   buzz(12);
   return true;
 }
@@ -62359,8 +62543,8 @@ function balAsk(q){
 }
 function balQuiet(){
   BAL.snoozeUntil=BAL.now+600;balClose();
-  toast('☯ Balance will stay quiet for 10 minutes — tap the '+
-    'yin-yang anytime to call it back','rare');
+  toast('☯ Balance will stay quiet for 10 minutes — press K or '+
+    'Pause → Balance anytime to call it back','rare');
 }
 function balanceToggle(){
   if(!R)return;
@@ -62372,8 +62556,8 @@ function balanceToggle(){
 /* ---- the watch: stuck / outmatched / dying ---- */
 function balanceTick(dt){
   if(!R||!open)return;
-  var p=$('balPanel'),btn=$('balBtn');
-  if(!p||!btn)return;
+  var p=$('balPanel');
+  if(!p)return;
   if(p.classList.contains('peek')){
     BAL.peekT-=dt;
     if(BAL.peekT<=0||sheetOpen())balClose();
@@ -62391,7 +62575,7 @@ function balanceTick(dt){
   /* boss danger glow on the corner button, even when snoozed */
   var near=balBossNear(860),nearR=near?balReadiness(near.e):null;
   var alert=!!(near&&nearR.verdict==='under'&&near.d<860);
-  btn.classList.toggle('alert',alert);
+  BAL.bossAlert=alert; /* corner button removed — K / Pause opens Balance */
   /* 1) dying mid-boss-fight outranks the readiness warning */
   if(near&&near.d<780&&(near.e.alerted||near.e.hurt||near.d<560)){
     /* dying: potion / retreat, right now */
@@ -62811,7 +62995,8 @@ window.__fpBridge={
   weather:function(){return wxState},objective:objectiveTarget,
   shield:shieldEquipped,
   weaponCls:function(){return wangActive()?'wang':wpnCls()},
-  resetPitch:function(){fpPitch=0;fpLook.id=null;pinch.active=false}};
+  resetPitch:function(){fpPitch=0;fpLook.id=null;pinch.active=false;
+    cam.yaw=0;cam.tilt=0;camSpinHoldT=0}}; /* view switch lands north-upright */
 /* exposed for smoke tests */
 window.__rpg={open:openRpg,close:closeRpg,toast:toast,
   toastState:function(){var b=$('rpgToast');return{
@@ -63636,6 +63821,22 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
 @media (prefers-reduced-motion:reduce){
   #fpWeapon.smoked .smoke,#fpWeapon.smoked .shell{animation:none;opacity:0}}
 </style>
+<style>
+/* FP SWORD BIGGER (owner live verdict: 70vw still read small).
+   Portrait 390px: 420px wide (108vw), grip bottom-centre, tip
+   centre-right with the -20deg rest rotation in the overlay
+   script — blade ~320px diagonal, clear of the crosshair;
+   combat buttons (z6) stay above the viewmodel (z4). */
+#balBtn,#fpShield{display:none!important}
+#balPanel{bottom:calc(42px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#fpWeapon[data-cls="sword"]{width:min(680px,86vw);right:-60px;
+  bottom:calc(-40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media (orientation:portrait) and (max-width:700px){
+  #fpWeapon[data-cls="sword"]{width:min(460px,108vw);right:-70px;
+    bottom:calc(-46px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
+@media (max-height:500px){
+  #fpWeapon[data-cls="sword"]{width:min(520px,62vw);right:-44px}}
+</style>
 <div id="w3Compass" aria-hidden="true"><div id="w3CompassIn"></div><div id="w3QuestTick"></div><div id="w3CompassTick"></div></div>
 <div id="fpView" aria-hidden="true">
   <div id="fpSky"></div>
@@ -63644,29 +63845,6 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
   <div id="fpHurt"></div>
   <div id="fpCross"><i></i></div>
   <div id="fpHit"></div>
-  <svg id="fpShield" viewBox="0 0 200 240"><defs>
-<linearGradient id="fpShWood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a3420"/><stop offset=".28" stop-color="#7a5836"/><stop offset=".52" stop-color="#8f6a40"/><stop offset=".78" stop-color="#6e4e2e"/><stop offset="1" stop-color="#3c2a18"/></linearGradient>
-<radialGradient id="fpShBoss" cx=".38" cy=".34" r=".85"><stop offset="0" stop-color="#e8eef2"/><stop offset=".45" stop-color="#9aa4ae"/><stop offset="1" stop-color="#454e58"/></radialGradient>
-<linearGradient id="fpShRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2d98a"/><stop offset=".55" stop-color="#b8912a"/><stop offset="1" stop-color="#6e5412"/></linearGradient>
-<clipPath id="fpShClip"><path d="M100 10 L178 37 V118 Q178 192 100 230 Q22 192 22 118 V37 Z"/></clipPath></defs>
-<path d="M100 6 L182 34 V118 Q182 196 100 234 Q18 196 18 118 V34 Z" fill="url(#fpShWood)" stroke="url(#fpShRim)" stroke-width="7"/>
-<g clip-path="url(#fpShClip)">
-<path d="M52 0 V240 M100 0 V240 M148 0 V240" stroke="rgba(30,18,8,.55)" stroke-width="4"/>
-<path d="M34 20 Q40 110 34 210 M70 14 Q76 110 70 224 M128 14 Q122 110 128 224 M166 20 Q160 110 166 210" fill="none" stroke="rgba(46,30,14,.35)" stroke-width="3"/>
-<path d="M100 24 L164 46 V116 Q164 180 100 212 Q36 180 36 116 V46 Z" fill="none" stroke="rgba(255,226,160,.28)" stroke-width="3"/>
-<path d="M100 30 V198 M42 72 H158" stroke="rgba(120,34,28,.78)" stroke-width="17"/>
-<path d="M100 30 V198 M42 72 H158" stroke="rgba(168,52,42,.85)" stroke-width="11"/>
-<ellipse cx="64" cy="70" rx="52" ry="96" fill="rgba(255,240,205,.14)"/>
-<ellipse cx="158" cy="130" rx="42" ry="104" fill="rgba(10,6,2,.34)"/>
-</g>
-<circle cx="100" cy="112" r="27" fill="url(#fpShBoss)" stroke="#5e470e" stroke-width="4"/>
-<circle cx="100" cy="112" r="17" fill="none" stroke="rgba(40,48,56,.55)" stroke-width="3"/>
-<circle cx="91" cy="102" r="6" fill="#ffffff" opacity=".85"/>
-<g fill="#e8c15a" stroke="#5e470e" stroke-width="2">
-<circle cx="100" cy="26" r="4.5"/><circle cx="48" cy="44" r="4.5"/><circle cx="152" cy="44" r="4.5"/>
-<circle cx="34" cy="104" r="4.5"/><circle cx="166" cy="104" r="4.5"/>
-<circle cx="58" cy="176" r="4.5"/><circle cx="142" cy="176" r="4.5"/><circle cx="100" cy="212" r="4.5"/></g>
-</svg>
 <svg id="fpWeapon" viewBox="0 0 360 260"></svg>
   <div id="fpFlash"></div>
 </div>
@@ -63918,6 +64096,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
     if(cls==='gun'){try{var _bw=bridge(),_rw=_bw&&_bw.state();
       if(_rw&&_rw.weapon&&/pistol/i.test(_rw.weapon.name||''))cls='gunPistol';}catch(e){}}
     if(cls!==lastCls){lastCls=cls;
+      wep.dataset.cls=cls;
       wep.innerHTML=(ART[cls]||ART.sword)+(HANDS[cls]||'');
       /* pivot at the grip/hand of each weapon, never an empty corner */
       recoilX=0;recoilV=0;prevRecoil=0;swingT0=-1e9;
@@ -63985,7 +64164,10 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       var steady=1-aimBlend*.78;
       bobY=Math.abs(Math.sin(p.walkPh))*9*k*steady;
       bobX=Math.sin(p.walkPh)*5*k*steady;}
-    var rot=0,tx=bobX,ty=bobY,sc=1;
+    /* sword rests steeper (tip to centre-right, grip bottom) so
+       the bigger blade reads as a held longsword, not a dagger */
+    var rot=lastCls==='sword'?(innerWidth<innerHeight?-20:-14):0,
+        tx=bobX,ty=bobY,sc=1;
     /* ---- SWORD SWING (owner loop): endpoint to endpoint, never a wag.
        Cocked on one side, windup overshoot, fast crossing through
        centre with a scale pulse toward the camera, follow-through low
@@ -64086,7 +64268,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
     lastFace=r.face;swayX*=.86;swayY*=.86;
     wep.style.transform='translate('+(tx+swayX*(1-aimBlend*.65)).toFixed(1)+'px,'+
       (ty+swayY).toFixed(1)+'px) rotate('+rot.toFixed(1)+'deg) scale('+sc.toFixed(3)+')';
-    sh.style.transform=p.blocking?
+    if(sh)sh.style.transform=p.blocking?
       'translate(9vw,-7vh) scale(1.34) rotate(4deg)':
       'translate(0,'+(bobY*.7+(p.crouching?18:0)).toFixed(1)+'px)';
     /* muzzle flash on the firing frames — the gun is visibly firing */
