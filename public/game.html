@@ -27611,6 +27611,17 @@ function spawnGuard(x,y,opts){
         x=clamp(x,60,WORLD.w-60);y=clamp(y,60,WORLD.h-60)}
     }
   }
+  /* final recheck: the player-distance push above could shove a
+     spawn back INTO the safe zone when the hero stands near its
+     edge (owner: enemies walking in spawn) — safe ring wins last */
+  if(!dungeon){
+    var fdx=x-SAFE_ZONE.x,fdy=y-SAFE_ZONE.y,fd=Math.hypot(fdx,fdy);
+    if(fd<SAFE_ZONE.r+140){
+      var fa=fd>1?Math.atan2(fdy,fdx):Math.random()*6.28;
+      x=SAFE_ZONE.x+Math.cos(fa)*(SAFE_ZONE.r+190);
+      y=SAFE_ZONE.y+Math.sin(fa)*(SAFE_ZONE.r+190);
+    }
+  }
   return{x:x,y:y};
 }
 function addExpEnemy(type,x,y,opts){
@@ -30461,7 +30472,7 @@ function spawnWardens(){
      and magnificent. Raptor packs near the old crossings, a triceratops
      on the cinder road, and the Old Rex sleeping south-east of the
      fens, clear of the Mire Mother's lair. */
-  var packs=[[2480,880,'raptor',3],[1560,2620,'raptor',3],[3350,1520,'trike',1],
+  var packs=[[2480,880,'raptor',3],[2280,2780,'raptor',3] /* was inside safe ring */,[3350,1520,'trike',1],
     [2950,4250,'rex',1],[1250,4680,'raptor',2],[5450,1180,'trike',1],
     [4200,2620,'raptor',3],[900,360,'raptor',2]];
   packs.forEach(function(pk){
@@ -34735,11 +34746,12 @@ function fireGun(cls){
      not a magazine. Firing sets recoil/flash/aim ONLY: P.slashAnim
      is never touched, so no slash arc or swing ghost can appear. */
   var isGun=cls==='gun',isMagic=cls==='magic';
-  var range=isGun?520:isMagic?500:420,i,e;
+  var fpAim=isGun&&fpOn();
+  var range=isGun?(fpAim?700:560):isMagic?500:420,i,e;
   var aim=R.face;
   if(mouse.seen&&!joy.active&&!btnHeld.slash) /* touch button = face-aim; a stale touch point must never hijack it */
     aim=fpOn()?fpAimAngle():Math.atan2(mouse.y-(innerHeight/2),mouse.x-(innerWidth/2))-cam.yaw;
-  var cone=isGun?.30:.38,best=null,bestScore=1e9;
+  var cone=fpAim?.46:isGun?.34:.38,best=null,bestScore=1e9; /* FP: generous magnetism cone, crosshair is the truth */
   for(i=0;i<enemies.length;i++){e=enemies[i];if(e.dead)continue;
     var dx=e.x-R.px,dy=e.y-R.py,d=Math.hypot(dx,dy);
     if(d<24||d>range)continue;
@@ -34747,16 +34759,16 @@ function fireGun(cls){
     if(da>cone)continue;
     var score=da+d/range*.12;
     if(score<bestScore){bestScore=score;best=e}}
-  if(best)aim+=angDiff(Math.atan2(best.y-R.py,best.x-R.px),aim)*.5;
+  if(best)aim+=angDiff(Math.atan2(best.y-R.py,best.x-R.px),aim)*(fpAim?.88:.55);
   R.face=aim;
   /* spread: a tap is honest, holding the trigger blooms wide,
      firing on the move is worse again */
   if(time-(P.lastShotT||-9)>1.1){P.burstN=0;P.bloom=0}
   P.lastShotT=time;
   var moving=Math.hypot(P.vx,P.vy)>60;
-  var spread=(isGun?.030:isMagic?.012:.020)+(P.bloom||0)+(moving?.028:0);
+  var spread=(fpAim?.010:isGun?.026:isMagic?.012:.020)+(P.bloom||0)+(moving?(fpAim?.010:.024):0);
   var shotAng=aim+(Math.random()+Math.random()-1)*spread;
-  P.bloom=Math.min(isGun?.105:.05,(P.bloom||0)+(isGun?.016:.008));
+  P.bloom=Math.min(fpAim?.042:isGun?.09:.05,(P.bloom||0)+(fpAim?.006:isGun?.014:.008));
   /* rate: every gun cycles slower than it used to (starter rifles,
      SMGs, pistols and loot AKs alike — this normalises old saves
      too), then a rechamber pause after a sustained burst */
@@ -34786,7 +34798,7 @@ function fireGun(cls){
     var ex=e.x-R.px,ey=e.y-R.py,along=ex*cs+ey*sn;
     if(along<10||along>range)continue;
     var perp=Math.abs(-ex*sn+ey*cs);
-    if(perp<e.r*.85+4&&along<hd){hd=along;hit=e}}
+    if(perp<e.r*(fpAim?1.15:.9)+(fpAim?12:5)&&along<hd){hd=along;hit=e}}
   tracers.push({x1:mx,y1:my,x2:hit?hit.x:tx,y2:hit?hit.y-20:ty-10,t:0,life:isGun?.09:.22,
     c:isMagic?'192,132,252':isGun?'255,214,120':'159,232,106',w:isMagic?3.2:isGun?2.2:1.6});
   if(hit){var crit=Math.random()<critCh();
@@ -36355,10 +36367,17 @@ function updateEnemies(dt){
        engage near their territory; leashes end chases that leave home */
     var homeDist=Math.hypot(e.x-e.homeX,e.y-e.homeY);
     var leash=e.raid?1e9:e.boss?780:(e.campId?470:e.warden?420:680); /* boss leash: retreat, regroup, return */
-    if(homeDist>leash&&!e.hurt){e.alerted=false;e.memT=0}
+    /* HARD LEASH + SAFE BARRIER (owner: Cinder Colossus walking in
+       spawn): hurt used to exempt an enemy from leash AND safe zone
+       forever, so one shot dragged a boss into town. Leash and the
+       spawn/town ring now win over hurt — it breaks off, walks
+       home and mends. Raids/arena are the only exceptions. */
+    if(homeDist>leash&&!e.raid){e.alerted=false;e.hurt=false;e.memT=0}
+    var eSafe=!dungeon&&dist2(e.x,e.y,SAFE_ZONE.x,SAFE_ZONE.y)<SAFE_ZONE.r*SAFE_ZONE.r;
+    if(eSafe&&!e.raid&&!e.arenaWave){e.alerted=false;e.hurt=false;e.memT=0}
     var canAggro=!grace||e.hurt;
-    if(playerSafe&&!e.hurt&&!e.arenaWave)canAggro=false;
-    if(!dungeon&&!e.hurt&&!e.raid&&typeof settledAt==='function'&&settledAt(R.px,R.py)&&settledAt(e.x,e.y))canAggro=false;
+    if((playerSafe||eSafe)&&!e.raid&&!e.arenaWave)canAggro=false;
+    if(!dungeon&&!e.raid&&typeof settledAt==='function'&&settledAt(R.px,R.py)&&settledAt(e.x,e.y))canAggro=false;
     if(e.campId&&!e.hurt&&dist2(R.px,R.py,e.homeX,e.homeY)>580*580)canAggro=false;
     if(dist<aggro&&canAggro&&!(P.hidden&&!e.hurt))e.memT=7;else if(e.memT>0)e.memT-=dt*(P.hidden?3.2:1);
     var pursuing=canAggro&&P.dead<=0&&(dist<aggro||(e.alerted&&e.memT>0&&dist<aggro*1.9));
@@ -36481,8 +36500,8 @@ function updateEnemies(dt){
         var pa=Math.random()*6.28,pr2=40+Math.random()*110;
         e.patX=e.homeX+Math.cos(pa)*pr2;e.patY=e.homeY+Math.sin(pa)*pr2}
       var inSafe=!dungeon&&dist2(e.x,e.y,SAFE_ZONE.x,SAFE_ZONE.y)<SAFE_ZONE.r*SAFE_ZONE.r;
-      var tx3=inSafe&&!e.hurt?e.homeX:(hd>170?e.homeX:(e.patX!==undefined?e.patX:e.homeX));
-      var ty3=inSafe&&!e.hurt?e.homeY:(hd>170?e.homeY:(e.patY!==undefined?e.patY:e.homeY));
+      var tx3=inSafe?e.homeX:(hd>170?e.homeX:(e.patX!==undefined?e.patX:e.homeX));
+      var ty3=inSafe?e.homeY:(hd>170?e.homeY:(e.patY!==undefined?e.patY:e.homeY));
       var gx3=tx3-e.x,gy3=ty3-e.y,gd=Math.hypot(gx3,gy3);
       if(gd>26){var _sd2=steerDir(e,gx3/gd,gy3/gd);
         e.vx=lerp(e.vx,_sd2[0]*e.spd*.38,dt*2);e.vy=lerp(e.vy,_sd2[1]*e.spd*.38,dt*2);
@@ -50745,7 +50764,7 @@ function w3CragColour(cols,i,gy,t,ang,seed){
   /* painted rock: dark gullies, mossy foothill, warm scree band,
      snow settling in the gullies below the cap */
   var gully=w3Gully(ang,seed);
-  var shade=.58+gully*.5;
+  var shade=.42+gully*.62; /* gullies read dark, ribs catch light */
   var cr=shade,cg2=shade,cb=shade*1.04;
   if(t<.34){var mf=(.34-t)*1.6*(1-gully*.6);
     cr=cr*(1-mf)+.5*mf;cg2=cg2*(1-mf)+.68*mf;cb=cb*(1-mf)+.4*mf;}
@@ -50770,7 +50789,12 @@ function w3CragMesh(cg,seg,rings){
     var gy=w3GroundH(wx,wy)+3;
     if(f>=1)gy-=30; /* buried skirt under the foothill */
     verts.push(wx,gy,wy);
-    uvs.push(wx/95,wy/95);
+    /* arc-length x height UV (owner: mountain no textures): planar
+       XZ UV stretched down the face and, x15 material repeat,
+       minified to grey noise. u wraps an integer number of tiles
+       round the crag (seam-safe), v is real height — rock tiles
+       land ~150 units square on the slope itself. */
+    uvs.push(si/seg*Math.max(6,Math.round(cg.r*6.28/150)),gy/150);
     var ci=verts.length/3-1;
     cols.length=ci*3+3;
     w3CragColour(cols,ci,gy,1-f,a,cg.seed);
@@ -50843,7 +50867,7 @@ function w3CragGeo(r,h,len,seed){
       +h*.085*Math.exp(-Math.pow(t-.4,2)/.016)*(1-w3Gully(a,seed))*crest;
     if(f>=1)gy-=26;
     verts.push(ex,gy,ey);
-    uvs.push(ex/95,ey/95);
+    uvs.push(si/seg*Math.max(6,Math.round(r*6.28/150)),gy/150);
     var ci=verts.length/3-1;
     cols.length=ci*3+3;
     w3CragColour(cols,ci,gy,t,a,seed);
@@ -51438,13 +51462,13 @@ function w3MakeAssets(){
         if(mat[k]){mat[k]=mat[k].clone();mat[k].needsUpdate=true;
           mat[k].repeat.set(rx,ry);}});
     }
-    retile(_w3.mat.cliff,11,5);
+    retile(_w3.mat.cliff,1,1); /* UVs carry world scale now */
     retile(_w3.mat.snow,9,4);
     retile(_w3.mat.rock,5,3);
     retile(_w3.mat.mossRock,5,3);
     _w3.mat.peak=_w3.mat.cliff.clone();
     _w3.mat.peak.vertexColors=true;
-    retile(_w3.mat.peak,15,7);
+    retile(_w3.mat.peak,1,1);
   })();
   _w3.waterMats=[_w3.mat.water];
   _w3.geo={
@@ -52063,8 +52087,15 @@ function w3UpdateTerrain(force){
   _w3.terrainCX=cx;_w3.terrainCY=cy;
   _w3.terrain.position.set(cx,0,cy);
   var pos=_w3.terrain.geometry.attributes.position;
-  var colors=new Float32Array(pos.count*3);
-  var _hgt=new Float32Array(pos.count);
+  /* reuse buffers: allocating 2x16k floats + a new colour attribute
+     on every 300-unit recenter was a GC hitch while walking */
+  if(!_w3._terrCol||_w3._terrCol.length!==pos.count*3){
+    _w3._terrCol=new Float32Array(pos.count*3);
+    _w3._terrHgt=new Float32Array(pos.count);
+    _w3.terrain.geometry.setAttribute('color',
+      new THREE.BufferAttribute(_w3._terrCol,3));}
+  var colors=_w3._terrCol;
+  var _hgt=_w3._terrHgt;
   for(var _hi=0;_hi<pos.count;_hi++)
     _hgt[_hi]=w3GroundH(cx+pos.getX(_hi),cy+pos.getZ(_hi));
   var _seg=Math.round(Math.sqrt(pos.count))-1,_cell=4400/_seg;
@@ -52080,8 +52111,7 @@ function w3UpdateTerrain(force){
     w3GroundColor(x,y,hh,sl,tmp);
     colors[i*3]=tmp.r;colors[i*3+1]=tmp.g;colors[i*3+2]=tmp.b;
   }
-  _w3.terrain.geometry.setAttribute('color',
-    new THREE.BufferAttribute(colors,3));
+  _w3.terrain.geometry.attributes.color.needsUpdate=true;
   pos.needsUpdate=true;_w3.terrain.geometry.computeVertexNormals();
   /* offset from the ACTUAL repeat (was hardcoded /45.83 for repeat 96
      while the map repeats 18-30x: ground texture popped every
@@ -56017,7 +56047,7 @@ function drawWorld3D(){
   var _burst=now-_w3._spawnT<1400||now-(_w3._burstT||0)<1200;
   /* first breath / stepping into first person: build the visible
      town NOW, nearest-first — close folk never wait on budget */
-  _w3.budgetObj=(IS_PHONE?(autoDegrade>=2?16:autoDegrade?24:36):72)*(_burst?2:1);
+  _w3.budgetObj=(IS_PHONE?(autoDegrade>=2?8:autoDegrade?10:12):72)*(_burst?2:1); /* 36 house builds/frame was the hitch; nearest-first still */
   _w3.budgetActor=IS_PHONE?(fpOn()?(_burst?12:8):(_burst?8:5))
     :(fpOn()?12:8);
   if(!_w3._preloaded){_w3._preloaded=true;
@@ -56055,6 +56085,11 @@ function drawWorld3D(){
     _w3.mat.water.normalMap.offset.x=(time*.018)%1;
     _w3.mat.water.normalMap.offset.y=(time*.043)%1;
   }
+  /* shadows at 30Hz on phone: half the shadow-pass cost, same map
+     size/quality, motion lag imperceptible at shadow softness */
+  if(IS_PHONE){_w3.renderer.shadowMap.autoUpdate=false;
+    _w3._shTick=(_w3._shTick||0)+1;
+    if(_w3._shTick%2===0||_burst)_w3.renderer.shadowMap.needsUpdate=true;}
   _w3.renderer.render(_w3.scene,_w3.camera);
   window.__W3D=true;
   return true;
@@ -62703,7 +62738,7 @@ function balanceTick(dt){
 })();
 /* ---------- road trials & ambushes: challenges along the way ---------- */
 var ROAD_TRIALS=[
- {id:'lake-road',x:1080,y:2260,name:'Lake Road Trial',foes:['wolf','wolf','rat','rat']},
+ {id:'lake-road',x:2050,y:1350,name:'Lake Road Trial',foes:['wolf','wolf','rat','rat']},
  {id:'bridge-road',x:2500,y:1120,name:'Bridge Road Trial',foes:['pawn','pawn','wolf','spitter']},
  {id:'brick-road',x:6100,y:1720,name:'Brick Road Trial',foes:['shieldpawn','pawn','boar','spitter']},
  {id:'steppe-road',x:3000,y:3780,name:'Steppe Road Trial',foes:['wolf','wolf','boar','pawn']},
@@ -63125,6 +63160,9 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       nearestBoss:bossHomes[0]||null,
       bosses:bossHomes,
       liveBosses:liveBosses,
+      enemiesInSafeZone:enemies.filter(function(e){return !e.dead&&!e.raid&&
+        Math.hypot(e.x-SAFE_ZONE.x,e.y-SAFE_ZONE.y)<SAFE_ZONE.r})
+        .map(function(e){return (e.bossKind||e.type)+'@'+Math.round(e.x)+','+Math.round(e.y)}),
       nearestLiveBoss:liveBosses[0]||null,
       nearestCamp:campHomes[0]||null,
       camps:campHomes,
@@ -63829,6 +63867,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
    combat buttons (z6) stay above the viewmodel (z4). */
 #balBtn,#fpShield{display:none!important}
 #balPanel{bottom:calc(42px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#fpWeapon[data-cls="gun"],#fpWeapon[data-cls="gunPistol"]{width:min(620px,96vw);right:-70px;bottom:calc(-64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #fpWeapon[data-cls="sword"]{width:min(680px,86vw);right:-60px;
   bottom:calc(-40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 @media (orientation:portrait) and (max-width:700px){
@@ -63951,76 +63990,49 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
     },130);
   }
   var ART={
-    gun:'<defs><linearGradient id="fpGunMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#565d66"/><stop offset=".45" stop-color="#2e3238"/><stop offset="1" stop-color="#17191d"/></linearGradient><linearGradient id="fpGunWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a683c"/><stop offset=".55" stop-color="#7a4a26"/><stop offset="1" stop-color="#54300f"/></linearGradient></defs>'+
-      '<g transform="translate(326 238) rotate(31) scale(-1 1)">'+
-      '<path d="M-108 -14 L-24 -20 L2 8 L-26 40 L-104 34 Q-118 8 -108 -14 Z" fill="url(#fpGunWood)" stroke="#2c1a0a" stroke-width="4"/>'+
-      '<path d="M-96 24 Q-60 14 -30 28" fill="none" stroke="#4a2c14" stroke-width="5"/>'+
-      '<rect x="-22" y="-21" width="138" height="38" rx="9" fill="url(#fpGunMetal)" stroke="#0c0d10" stroke-width="4"/>'+
-      '<rect x="8" y="-13" width="52" height="15" rx="4" fill="#454c55"/>'+
-      '<rect x="-14" y="-30" width="118" height="11" rx="4" fill="#22262c"/>'+
-      '<rect x="112" y="-17" width="86" height="30" rx="9" fill="url(#fpGunWood)" stroke="#2c1a0a" stroke-width="4"/>'+
-      '<path d="M126 -6 H188 M126 4 H188" stroke="#4a2c14" stroke-width="4"/>'+
-      '<rect x="196" y="-8" width="62" height="13" rx="5" fill="#3a4048" stroke="#101216" stroke-width="3"/>'+
-      '<rect x="252" y="-12" width="24" height="21" rx="5" fill="#22262c" stroke="#0c0d10" stroke-width="3"/>'+
-      '<path d="M258 -12 V9 M267 -12 V9" stroke="#565d66" stroke-width="3"/>'+
-      '<rect x="30" y="-52" width="80" height="23" rx="11" fill="#22262c" stroke="#0c0d10" stroke-width="4"/>'+
-      '<ellipse cx="108" cy="-40" rx="7" ry="10" fill="#7fd4e8" stroke="#0c0d10" stroke-width="3"/>'+
-      '<rect x="46" y="-32" width="12" height="14" fill="#22262c"/><rect x="84" y="-32" width="12" height="14" fill="#22262c"/>'+
-      '<path d="M206 -8 L214 -30 L222 -8 Z" fill="#22262c"/>'+
-      '<path d="M44 15 L80 15 L72 66 Q54 74 38 62 Z" fill="#262a30" stroke="#0c0d10" stroke-width="4"/>'+
-      '<path d="M44 30 H76 M42 44 H74" stroke="#454c55" stroke-width="4"/>'+
-      '<path d="M-4 14 L24 14 L16 64 Q2 72 -12 60 Z" fill="#1d2025" stroke="#0c0d10" stroke-width="4"/>'+
-      '<path d="M24 18 Q38 30 30 42" fill="none" stroke="#101216" stroke-width="5"/>'+
-      /* rear hand: forearm up from the frame edge, four fingers wrapped
-         round the pistol grip (grip shows in the gaps), thumb over top */
-      '<path d="M-14 118 L-8 58 Q-6 44 8 42 L22 44 Q34 47 32 62 L28 118 Z" fill="#8a5a38" stroke="#5e3a20" stroke-width="4"/>'+
-      '<path d="M-12 92 L30 96 L29 112 L-13 108 Z" fill="#5a3d22" stroke="#3c2812" stroke-width="3"/>'+
-      '<g stroke-linecap="round" fill="none">'+
-      '<path d="M-11 30 L25 25" stroke="#5e3a20" stroke-width="14"/><path d="M-11 30 L25 25" stroke="#a06a3e" stroke-width="10.5"/>'+
-      '<path d="M-12 44 L26 39" stroke="#5e3a20" stroke-width="14"/><path d="M-12 44 L26 39" stroke="#9a683f" stroke-width="10.5"/>'+
-      '<path d="M-11 58 L24 53" stroke="#5e3a20" stroke-width="13"/><path d="M-11 58 L24 53" stroke="#8f5f36" stroke-width="9.5"/>'+
-      '<path d="M-9 71 L20 67" stroke="#5e3a20" stroke-width="12"/><path d="M-9 71 L20 67" stroke="#855631" stroke-width="8.5"/>'+
-      '<path d="M-8 38 L22 14" stroke="#5e3a20" stroke-width="13"/><path d="M-8 38 L22 14" stroke="#a87244" stroke-width="9.5"/></g>'+
-      '<g fill="#c08a54"><circle cx="24" cy="25" r="4.6"/><circle cx="25" cy="39" r="4.6"/><circle cx="23" cy="53" r="4.2"/><circle cx="19" cy="67" r="3.8"/></g>'+
-      /* support hand cupped under the forestock, fingers curled up its
-         far side, forearm dropping out of frame */
-      '<path d="M138 118 L146 34 Q148 22 160 21 L172 22 Q184 24 182 38 L180 118 Z" fill="#8a5a38" stroke="#5e3a20" stroke-width="4"/>'+
-      '<path d="M140 94 L181 96 L181 112 L140 110 Z" fill="#5a3d22" stroke="#3c2812" stroke-width="3"/>'+
-      '<g stroke-linecap="round" fill="none">'+
-      '<path d="M136 26 L132 -6" stroke="#5e3a20" stroke-width="13"/><path d="M136 26 L132 -6" stroke="#a06a3e" stroke-width="9.5"/>'+
-      '<path d="M151 28 L148 -8" stroke="#5e3a20" stroke-width="13"/><path d="M151 28 L148 -8" stroke="#9a683f" stroke-width="9.5"/>'+
-      '<path d="M166 28 L164 -6" stroke="#5e3a20" stroke-width="12"/><path d="M166 28 L164 -6" stroke="#8f5f36" stroke-width="9"/>'+
-      '<path d="M180 26 L180 -2" stroke="#5e3a20" stroke-width="11"/><path d="M180 26 L180 -2" stroke="#855631" stroke-width="8"/>'+
-      '<path d="M132 34 L116 12" stroke="#5e3a20" stroke-width="12"/><path d="M132 34 L116 12" stroke="#a87244" stroke-width="8.5"/></g>'+
-      '<g fill="#c08a54"><circle cx="132" cy="-7" r="4.2"/><circle cx="148" cy="-9" r="4.2"/><circle cx="164" cy="-7" r="4"/><circle cx="180" cy="-3" r="3.6"/></g>'+
-      '<g class="muzzle"><path d="M276 -2 L312 -26 L304 -4 L338 -6 L308 8 L330 30 L300 16 L292 42 L282 12 L262 22 L272 4 L252 -8 Z" fill="#ffd76a" stroke="#ff9a33" stroke-width="3"/><circle cx="284" cy="2" r="11" fill="#fff8dc"/></g>'+
-      '<g class="smoke"><ellipse cx="292" cy="-4" rx="17" ry="10" fill="rgba(210,214,220,.55)"/><ellipse cx="312" cy="-12" rx="13" ry="8" fill="rgba(190,196,205,.45)"/><ellipse cx="276" cy="4" rx="11" ry="7" fill="rgba(225,228,233,.5)"/></g>'+
-      '<rect class="shell" x="34" y="-34" width="7" height="13" rx="2" fill="#e8c15a" stroke="#8a6d1f" stroke-width="1.6"/>'+
-      '</g>',
-    gunPistol:'<defs><linearGradient id="fpPisMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#565d66"/><stop offset=".5" stop-color="#2e3238"/><stop offset="1" stop-color="#17191d"/></linearGradient></defs>'+
-      '<g transform="translate(318 246) rotate(26) scale(-1 1)">'+
-      '<rect x="-16" y="-24" width="168" height="34" rx="9" fill="url(#fpPisMetal)" stroke="#0c0d10" stroke-width="4"/>'+
-      '<rect x="118" y="-17" width="44" height="20" rx="5" fill="#3a4048"/>'+
-      '<path d="M132 -24 L140 -40 L148 -24 Z" fill="#22262c"/>'+
-      '<rect x="6" y="-14" width="58" height="13" rx="4" fill="#454c55"/>'+
-      '<path d="M-8 8 L30 8 L20 82 Q2 92 -16 76 Z" fill="#262a30" stroke="#0c0d10" stroke-width="4"/>'+
-      '<path d="M-4 30 H26 M-6 48 H24 M-8 66 H22" stroke="#454c55" stroke-width="4"/>'+
-      '<path d="M34 12 Q52 26 42 42" fill="none" stroke="#101216" stroke-width="5"/>'+
-      /* one-hand grip wrap: forearm from the frame edge, fingers round
-         the grip with the grip showing between them, thumb high */
-      '<path d="M-18 128 L-12 66 Q-10 50 6 48 L22 50 Q36 53 34 68 L30 128 Z" fill="#8a5a38" stroke="#5e3a20" stroke-width="4"/>'+
-      '<path d="M-16 100 L32 104 L31 120 L-17 116 Z" fill="#5a3d22" stroke="#3c2812" stroke-width="3"/>'+
-      '<g stroke-linecap="round" fill="none">'+
-      '<path d="M-13 32 L27 26" stroke="#5e3a20" stroke-width="15"/><path d="M-13 32 L27 26" stroke="#a06a3e" stroke-width="11.5"/>'+
-      '<path d="M-14 48 L27 42" stroke="#5e3a20" stroke-width="15"/><path d="M-14 48 L27 42" stroke="#9a683f" stroke-width="11.5"/>'+
-      '<path d="M-13 64 L25 58" stroke="#5e3a20" stroke-width="14"/><path d="M-13 64 L25 58" stroke="#8f5f36" stroke-width="10.5"/>'+
-      '<path d="M-11 79 L21 74" stroke="#5e3a20" stroke-width="13"/><path d="M-11 79 L21 74" stroke="#855631" stroke-width="9.5"/>'+
-      '<path d="M-10 42 L24 14" stroke="#5e3a20" stroke-width="13"/><path d="M-10 42 L24 14" stroke="#a87244" stroke-width="9.5"/></g>'+
-      '<g fill="#c08a54"><circle cx="26" cy="26" r="4.8"/><circle cx="26" cy="42" r="4.8"/><circle cx="24" cy="58" r="4.4"/><circle cx="20" cy="74" r="4"/></g>'+
-      '<g class="muzzle"><path d="M164 -8 L198 -30 L190 -8 L222 -10 L194 4 L214 26 L186 12 L178 36 L168 8 L150 16 L158 -2 L140 -12 Z" fill="#ffd76a" stroke="#ff9a33" stroke-width="3"/><circle cx="172" cy="-2" r="10" fill="#fff8dc"/></g>'+
-      '<g class="smoke"><ellipse cx="182" cy="-8" rx="15" ry="9" fill="rgba(210,214,220,.55)"/><ellipse cx="200" cy="-15" rx="11" ry="7" fill="rgba(190,196,205,.45)"/></g>'+
-      '<rect class="shell" x="26" y="-36" width="7" height="13" rx="2" fill="#e8c15a" stroke="#8a6d1f" stroke-width="1.6"/>'+
-      '</g>',
+    gun:'<defs><linearGradient id="fpGunMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a727c"/><stop offset=".45" stop-color="#33383f"/><stop offset="1" stop-color="#14171b"/></linearGradient><linearGradient id="fpGunWood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a97443"/><stop offset=".55" stop-color="#7c4e28"/><stop offset="1" stop-color="#4e2c10"/></linearGradient><linearGradient id="fpSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b57f4e"/><stop offset="1" stop-color="#7d512c"/></linearGradient></defs>'+
+      /* perspective viewmodel: muzzle small toward crosshair (upper
+         left), receiver/grip large at shoulder (lower right) — the
+         barrel line IS the aim line, not a flat side profile */
+      '<path d="M78 30 L96 38 L104 52 L88 52 Z" fill="#22262c" stroke="#0b0d10" stroke-width="3"/>' +
+      '<path d="M88 36 L150 78 L146 94 L92 54 Z" fill="url(#fpGunMetal)" stroke="#0b0d10" stroke-width="3"/>' +
+      '<path d="M104 52 L168 96 L158 122 L112 78 Z" fill="url(#fpGunWood)" stroke="#2c1a0a" stroke-width="3.5"/>' +
+      '<path d="M118 66 L162 100 M126 78 L168 110" stroke="#4a2c14" stroke-width="3.5"/>' +
+      '<path d="M150 78 L238 132 L252 176 L196 190 L158 122 Z" fill="url(#fpGunMetal)" stroke="#0b0d10" stroke-width="4"/>' +
+      '<path d="M168 96 L228 140 L222 158 L172 118 Z" fill="#454c55"/>' +
+      '<path d="M196 190 L252 176 L292 226 L330 292 L262 292 L226 232 Z" fill="url(#fpGunWood)" stroke="#2c1a0a" stroke-width="4"/>' +
+      '<path d="M186 150 L224 176 L214 228 Q196 240 182 224 L172 176 Z" fill="#20242a" stroke="#0b0d10" stroke-width="3.5"/>' +
+      '<path d="M182 178 L218 198 M180 200 L212 218" stroke="#454c55" stroke-width="4"/>' +
+      '<path d="M232 168 Q252 188 240 208" fill="none" stroke="#0b0d10" stroke-width="5"/>' +
+      /* scope aligned on the barrel line toward the crosshair */
+      '<path d="M128 58 L196 104 L188 120 L122 76 Z" fill="#1d2126" stroke="#0b0d10" stroke-width="3.5"/>' +
+      '<ellipse cx="126" cy="67" rx="7" ry="10" transform="rotate(-38 126 67)" fill="#8fd8ec" stroke="#0b0d10" stroke-width="3"/>' +
+      '<path d="M150 88 L160 104 M178 104 L186 118" stroke="#14171b" stroke-width="7"/>' +
+      '<path d="M96 30 L100 16 L106 32 Z" fill="#14171b"/>' +
+      /* support hand under handguard, forearm out of frame bottom */
+      '<path d="M132 292 L146 150 Q150 132 168 136 L184 142 Q196 148 190 166 L176 292 Z" fill="url(#fpSkin)" stroke="#5e3a20" stroke-width="4"/>' +
+      '<g stroke-linecap="round" fill="none"><path d="M132 128 L168 104" stroke="#5e3a20" stroke-width="14"/><path d="M132 128 L168 104" stroke="#a06a3e" stroke-width="10"/><path d="M140 142 L176 118" stroke="#5e3a20" stroke-width="14"/><path d="M140 142 L176 118" stroke="#9a683f" stroke-width="10"/><path d="M150 154 L184 132" stroke="#5e3a20" stroke-width="13"/><path d="M150 154 L184 132" stroke="#8f5f36" stroke-width="9"/></g>' +
+      /* firing hand wrapped on grip, forearm + cuff from bottom right */
+      '<path d="M252 292 L262 214 Q266 196 286 200 L304 206 Q318 212 312 232 L300 292 Z" fill="url(#fpSkin)" stroke="#5e3a20" stroke-width="4"/>' +
+      '<path d="M254 262 L306 272 L302 292 L250 292 Z" fill="#4c3620" stroke="#2e1f10" stroke-width="3"/>' +
+      '<g stroke-linecap="round" fill="none"><path d="M238 196 L282 178" stroke="#5e3a20" stroke-width="15"/><path d="M238 196 L282 178" stroke="#a06a3e" stroke-width="11"/><path d="M246 212 L288 194" stroke="#5e3a20" stroke-width="15"/><path d="M246 212 L288 194" stroke="#9a683f" stroke-width="11"/><path d="M254 228 L292 212" stroke="#5e3a20" stroke-width="14"/><path d="M254 228 L292 212" stroke="#8f5f36" stroke-width="10"/></g>' +
+      '<g class="muzzle"><path d="M84 38 L48 12 L62 38 L28 34 L58 50 L36 72 L68 58 L66 88 L80 58 L98 76 L90 48 L112 44 L88 38 Z" fill="#ffd76a" stroke="#ff9a33" stroke-width="3"/><circle cx="80" cy="44" r="10" fill="#fff8dc"/></g>' +
+      '<g class="smoke"><ellipse cx="66" cy="34" rx="16" ry="9" fill="rgba(210,214,220,.55)"/><ellipse cx="48" cy="24" rx="12" ry="7" fill="rgba(190,196,205,.45)"/></g>' +
+      '<rect class="shell" x="226" y="128" width="7" height="13" rx="2" fill="#e8c15a" stroke="#8a6d1f" stroke-width="1.6"/>',
+    gunPistol:'<defs><linearGradient id="fpPisMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a727c"/><stop offset=".5" stop-color="#33383f"/><stop offset="1" stop-color="#14171b"/></linearGradient><linearGradient id="fpPisSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b57f4e"/><stop offset="1" stop-color="#7d512c"/></linearGradient></defs>'+
+      '<path d="M96 42 L118 52 L122 68 L102 64 Z" fill="#22262c" stroke="#0b0d10" stroke-width="3"/>' +
+      '<path d="M104 48 L226 116 L240 150 L196 168 L116 84 Z" fill="url(#fpPisMetal)" stroke="#0b0d10" stroke-width="4"/>' +
+      '<path d="M132 72 L214 122 L206 140 L138 94 Z" fill="#454c55"/>' +
+      '<path d="M108 40 L114 26 L120 44 Z" fill="#14171b"/>' +
+      '<path d="M196 168 L240 150 L282 226 Q276 258 240 254 L214 246 L196 196 Z" fill="#20242a" stroke="#0b0d10" stroke-width="4"/>' +
+      '<path d="M216 190 L258 214 M224 212 L264 234" stroke="#454c55" stroke-width="4"/>' +
+      '<path d="M238 160 Q258 180 246 202" fill="none" stroke="#0b0d10" stroke-width="5"/>' +
+      '<path d="M238 292 L250 220 Q254 202 274 206 L292 212 Q306 218 300 238 L290 292 Z" fill="url(#fpPisSkin)" stroke="#5e3a20" stroke-width="4"/>' +
+      '<path d="M240 264 L294 274 L290 292 L238 292 Z" fill="#4c3620" stroke="#2e1f10" stroke-width="3"/>' +
+      '<g stroke-linecap="round" fill="none"><path d="M222 196 L268 178" stroke="#5e3a20" stroke-width="15"/><path d="M222 196 L268 178" stroke="#a06a3e" stroke-width="11"/><path d="M232 214 L274 196" stroke="#5e3a20" stroke-width="15"/><path d="M232 214 L274 196" stroke="#9a683f" stroke-width="11"/><path d="M242 232 L280 216" stroke="#5e3a20" stroke-width="14"/><path d="M242 232 L280 216" stroke="#8f5f36" stroke-width="10"/></g>' +
+      '<g class="muzzle"><path d="M100 50 L64 24 L78 50 L44 46 L74 62 L52 84 L84 70 L82 100 L96 70 L114 88 L106 60 L128 56 L104 50 Z" fill="#ffd76a" stroke="#ff9a33" stroke-width="3"/><circle cx="96" cy="56" r="10" fill="#fff8dc"/></g>' +
+      '<g class="smoke"><ellipse cx="82" cy="46" rx="15" ry="9" fill="rgba(210,214,220,.55)"/><ellipse cx="64" cy="36" rx="11" ry="7" fill="rgba(190,196,205,.45)"/></g>' +
+      '<rect class="shell" x="214" y="112" width="7" height="13" rx="2" fill="#e8c15a" stroke="#8a6d1f" stroke-width="1.6"/>',
     sword:'<defs>'+
       '<linearGradient id="fpBlade" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7e93a6"/><stop offset=".38" stop-color="#dfeaf2"/><stop offset=".55" stop-color="#f4fafc"/><stop offset="1" stop-color="#9db2c2"/></linearGradient>'+
       '<linearGradient id="fpBladeShade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".0"/><stop offset="1" stop-color="#33424f" stop-opacity=".45"/></linearGradient>'+
@@ -64101,8 +64113,8 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       /* pivot at the grip/hand of each weapon, never an empty corner */
       recoilX=0;recoilV=0;prevRecoil=0;swingT0=-1e9;
       poseNow={u:0,ty:0,rot:0,sc:1};
-      wep.style.transformOrigin={sword:'31% 78%',gun:'82% 104%',
-        gunPistol:'80% 111%',spear:'27% 70%',magic:'27% 75%',
+      wep.style.transformOrigin={sword:'31% 78%',gun:'76% 88%',
+        gunPistol:'74% 88%',spear:'27% 70%',magic:'27% 75%',
         dart:'29% 70%',wang:'31% 78%'}[cls]||'31% 78%'}
     var elem=null;
     try{var _b=bridge(),_r=_b&&_b.state();
@@ -64251,7 +64263,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       rot+=rk*7.5;                    /* muzzle climb around the grip */
       sc*=1+Math.max(0,rk)*.035;      /* toward the camera */
       /* settle into the aim pose while firing: up and toward centre */
-      tx-=aimBlend*16;ty-=aimBlend*12;rot-=aimBlend*2;
+      tx-=aimBlend*52;ty-=aimBlend*34;rot-=aimBlend*5; /* sights rise to crosshair */
     }else if(p.recoil>0){tx+=p.recoil*17;ty+=p.recoil*11;rot+=p.recoil*4.5;
       prevRecoil=p.recoil||0;}
     if(p.blocking){ty+=16;rot+=4}
@@ -64293,7 +64305,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
             var da=Math.atan2(dy,dx)-r.face;
             while(da>Math.PI)da-=Math.PI*2;
             while(da<-Math.PI)da+=Math.PI*2;
-            if(Math.abs(da)<(d<150?.62:.16)){hot=true;break}}
+            if(Math.abs(da)<(d<150?.62:.42)){hot=true;break}}
       }catch(e2){}
       cross.classList.toggle('hot',hot);
       cross.classList.toggle('talk',!!(b&&b.near()));
