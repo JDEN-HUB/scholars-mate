@@ -27795,10 +27795,20 @@ var eraTerritorySeq=0;
 var TOWN_PLAZAS=[]; /* every generated town registers its centre;
    the 3D layer lays a spawn-grade plaza + avenues there */
 function registerPlaza(cx,cy,kind){
+  kind=kind||'town';
   for(var i=0;i<TOWN_PLAZAS.length;i++)
-    if(Math.abs(TOWN_PLAZAS[i].x-cx)<60&&Math.abs(TOWN_PLAZAS[i].y-cy)<60)
-      return;
-  TOWN_PLAZAS.push({x:cx,y:cy,kind:kind||'town'});
+    if(Math.hypot(TOWN_PLAZAS[i].x-cx,TOWN_PLAZAS[i].y-cy)<460)
+      return; /* one floor per settlement, never stacked slabs */
+  TOWN_PLAZAS.push({x:cx,y:cy,kind:kind});
+  /* the cobble floor is ~940 across with avenues past it, so the
+     graded-flat settled ground must cover the whole town, not
+     just the old 600 core — houses and streets on hill terrain
+     buried the floor and read as a camp on grass (owner) */
+  var sr=(kind==='beach'||kind==='grove')?900:kind==='temple'?760:1280;
+  if(typeof SETTLED_CIRCLES!=='undefined'&&
+     !SETTLED_CIRCLES.some(function(c){
+       return Math.hypot(c[0]-cx,c[1]-cy)<460&&c[2]>=sr;}))
+    SETTLED_CIRCLES.push([cx,cy,sr]);
 }
 var SETTLED_CIRCLES=[[1880,1960,560],[750,3800,560],[7650,2050,640],[7550,5850,640],
   [4500,2050,560],[4200,5450,640],[7650,1960,640],[4500,1500,780],[3950,3950,780],[10260,7300,720]];
@@ -27807,6 +27817,47 @@ function settledAt(x,y){
   if(x>-820&&x<2120&&y>340&&y<3520)return true; /* Emberfall castle+expanded town+spawn */
   for(var i=0;i<SETTLED_CIRCLES.length;i++){var c=SETTLED_CIRCLES[i];
     var dx=x-c[0],dy=y-c[1];if(dx*dx+dy*dy<c[2]*c[2])return true;}
+  return false;
+}
+/* signed depth into settled ground: >0 inside (distance to the
+   edge), <0 outside. The 3D height field grades the hills down
+   across this band instead of stepping flat->hill at a hard
+   circle, so a town sits on its own levelled ground. */
+function settledDepth(x,y){
+  var dx=Math.max(-820-x,0,x-2120),dy=Math.max(340-y,0,y-3520);
+  var out=Math.hypot(dx,dy);
+  var best=out>0?-out:Math.min(x+820,2120-x,y-340,3520-y);
+  for(var i=0;i<SETTLED_CIRCLES.length;i++){var c=SETTLED_CIRCLES[i];
+    var ddx=x-c[0],ddy=y-c[1],lim=c[2]+340;
+    if(ddx*ddx+ddy*ddy>lim*lim)continue;
+    var dep=c[2]-Math.sqrt(ddx*ddx+ddy*ddy);
+    if(dep>best)best=dep;}
+  return best;
+}
+/* Emberfall town footprint (rounded rect over the whole expanded
+   town, castle to south rows): the cobblestone floor's mask.
+   Water and the royal-garden lawn stay unpaved. */
+function emberfallTownDepth(x,y){
+  var qx=Math.abs(x-500)-720,qy=Math.abs(y-1950)-810;
+  var ax=Math.max(qx,0),ay=Math.max(qy,0);
+  return 760-(Math.hypot(ax,ay)+Math.min(Math.max(qx,qy),0));
+}
+function emberfallTownAt(x,y){
+  if(emberfallTownDepth(x,y)<=0)return false;
+  if(pointInWater(x,y,24))return false;
+  if(Math.hypot(x-595,y-905)<185)return false; /* royal gardens */
+  return true;
+}
+/* standing on a paved town floor (cobble/asphalt, not beach sand
+   or grove earth): no grass tufts through the stones */
+function townFloorAt(x,y){
+  if(emberfallTownAt(x,y))return true;
+  for(var i=0;i<TOWN_PLAZAS.length;i++){var p=TOWN_PLAZAS[i];
+    if(p.kind==='beach'||p.kind==='grove')continue;
+    var dx=x-p.x,dy=y-p.y;
+    if(dx*dx+dy*dy<1180*1180)return true;
+    if(Math.abs(dx)<160&&Math.abs(dy)<1620)return true;
+    if(Math.abs(dy)<160&&Math.abs(dx)<1620)return true;}
   return false;
 }
 /* FULL SHOP SET (owner): every ally town has gun, swords, weapons,
@@ -30342,6 +30393,7 @@ function buildCitiesTemples(){
       role:'Firearms dealer · '+c.name+' — rifles, AKs & ammunition',shop:'guns'});
   });
   TEMPLES.forEach(function(tp,ti){
+    try{registerPlaza(tp.x,tp.y,'temple');}catch(e){}
     for(var a=0;a<14;a++){var an=a/14*Math.PI*2;
       addProp('pillar',tp.x+Math.cos(an)*340,tp.y+Math.sin(an)*262,{hp:999,r:34,id:'temple-'+ti+'-'+a})}
     for(var a2=0;a2<8;a2++){var an2=a2/8*Math.PI*2+.4;
@@ -30799,6 +30851,16 @@ function ensureGrandNpcs(){
         city:1,style:c[3],town:c[0]});
     }
   });
+  /* paved floors for the hand-built towns and ruins (owner:
+     no settlement sits on grass) */
+  try{
+    registerPlaza(1800,5900,'town');   /* Concrete Flats */
+    registerPlaza(7650,1550,'town');   /* Brickhaven district */
+    registerPlaza(5200,650,'enemy');   /* Cinder Ruins */
+    registerPlaza(2050,3850,'enemy');  /* Mireholt Ruins */
+    registerPlaza(5350,6050,'enemy');  /* Boneyard Ruins */
+    registerPlaza(6850,5750,'enemy');  /* Night Keep court */
+  }catch(e){}
   /* Castle keeps only 2-3 folk (owner): Willa in the gardens, Lady
      Isolde in the courtyard, the Steward inside the keep. Everyone
      else moved down into town. Guards post OUTSIDE the walls. */
@@ -32137,24 +32199,46 @@ function drawGrandGround(vx,vy,vx2,vy2){
   /* ---- Night Keep courtyard: cold slabs, violet cracks ---- */
   rect(ECAS.x0,ECAS.y0,ECAS.x1-ECAS.x0,ECAS.y1-ECAS.y0,'rgba(38,32,48,.55)');
   cobbles(ECAS.x0,ECAS.y0,ECAS.x1,ECAS.y1,'rgba(10,8,18,.5)','rgba(192,132,252,.10)');
-  /* ---- Emberfall town: terrain + worn dirt tracks, matching the
-     3D spawn (no cobbled streets or market square slab) ---- */
-  if(detail){
-    var dirt='rgba(122,96,62,.55)',dirt2='rgba(104,82,52,.5)';
-    path([[735,905],[748,1120],[755,1400],[760,1660],[760,1950],
-      [760,2250],[755,2600],[750,2950],[745,3300]],250,dirt);
-    path([[-420,1940],[-120,1930],[300,1920],[760,1920],[1150,1930],
-      [1450,1940],[1700,1960]],210,dirt);
-    path([[-420,1500],[-120,1490],[300,1480],[760,1480],[1200,1490],
-      [1600,1500],[1820,1520]],170,dirt2);
-    path([[-420,2380],[-120,2370],[300,2360],[760,2360],[1200,2370],
-      [1600,2380],[1700,2400]],170,dirt2);
-    path([[-420,2820],[-120,2810],[300,2800],[760,2800],[1200,2810],
-      [1500,2820]],170,dirt2);
+  /* ---- Emberfall town: cobblestone floor (owner) — the whole
+     town paved, matching the 3D floor; streets read darker and
+     cart-polished, garden lawn and lake left green/blue ---- */
+  if(detail||true){
+    /* paved footprint: rounded rect over castle-to-south-rows */
+    if(vx<1980&&vx2>-980&&vy<3520&&vy2>380){
+      ctx.fillStyle='rgba(122,110,90,.62)';
+      ctx.beginPath();
+      var _rx=-980,_ry=380,_rw=2960,_rh=3140,_rr=760;
+      ctx.moveTo(w2sX(_rx+_rr),w2sY(_ry));
+      ctx.lineTo(w2sX(_rx+_rw-_rr),w2sY(_ry));
+      ctx.quadraticCurveTo(w2sX(_rx+_rw),w2sY(_ry),w2sX(_rx+_rw),w2sY(_ry+_rr));
+      ctx.lineTo(w2sX(_rx+_rw),w2sY(_ry+_rh-_rr));
+      ctx.quadraticCurveTo(w2sX(_rx+_rw),w2sY(_ry+_rh),w2sX(_rx+_rw-_rr),w2sY(_ry+_rh));
+      ctx.lineTo(w2sX(_rx+_rr),w2sY(_ry+_rh));
+      ctx.quadraticCurveTo(w2sX(_rx),w2sY(_ry+_rh),w2sX(_rx),w2sY(_ry+_rh-_rr));
+      ctx.lineTo(w2sX(_rx),w2sY(_ry+_rr));
+      ctx.quadraticCurveTo(w2sX(_rx),w2sY(_ry),w2sX(_rx+_rr),w2sY(_ry));
+      ctx.closePath();ctx.fill();
+      cobbles(-980,380,1980,3520,'rgba(62,54,42,.34)','rgba(255,240,205,.12)');
+      /* worn street courses over the floor */
+      var wear='rgba(96,84,64,.5)';
+      path([[760,900],[756,1600],[752,2400],[748,3340]],300,wear);
+      path([[-460,1935],[400,1930],[1200,1938],[1720,1945]],262,wear);
+      path([[-460,1495],[500,1490],[1300,1500],[1720,1505]],214,wear);
+      path([[-460,2385],[500,2380],[1300,2390],[1720,2395]],214,wear);
+      path([[-460,2820],[500,2818],[1560,2825]],214,wear);
+      /* market square medallion */
+      ctx.strokeStyle='rgba(216,190,120,.55)';
+      ctx.lineWidth=Math.max(1.4,5*cam.scale);
+      ctx.beginPath();
+      ctx.ellipse(w2sX(760),w2sY(1810),160*cam.scale,128*cam.scale,0,0,6.29);
+      ctx.stroke();
+    }
+    /* dirt only where it leaves the cobbles */
+    var dirt2='rgba(104,82,52,.5)';
     path([[760,1520],[980,1380],[1250,1220],[1550,1120],[1850,1050],
       [2045,1030],[2240,875],[2400,655]],90,dirt2);
-    path([[1450,1940],[1560,2020],[1612,2080]],70,dirt);
-    path([[1450,2360],[1580,2420],[1650,2450]],70,dirt);
+    path([[1450,1940],[1560,2020],[1612,2080]],70,dirt2);
+    path([[1450,2360],[1580,2420],[1650,2450]],70,dirt2);
   }
   rect(3520,4760,1360,1500,'rgba(110,98,78,.32)');
   cobbles(3520,4760,4880,6260,'rgba(64,54,40,.28)','rgba(255,214,150,.10)');
@@ -33158,29 +33242,63 @@ function drawOuterGround(vx,vy,vx2,vy2){
       ctx.fillRect(w2sX(wx),w2sY(wy),cell*cam.scale+1,cell*cam.scale+1);
     }
   }
-  /* SETTLEMENT PLAZA (owner): every ally town stands on worn dirt
-     and cobble, never raw field — the ground itself says 'town'
-     before a single building loads into view. */
+  /* SETTLEMENT FLOOR (owner: towns sitting on grass look like
+     pow wows): every town stands on a cobblestone floor — wide
+     paved disc under the shop ring and houses, cobbled avenues
+     out past the outer homes, feathered worn edge. Enemy camps
+     get the same floor in cold dark stone. */
   {
     props.forEach(function(pp){
-      if(pp.kind!=='banner'||!pp.placeName||pp.noPlate||pp.enemyBanner)return;
+      if(pp.kind!=='banner'&&pp.kind!=='cbanner')return;
+      if(!pp.placeName||pp.noPlate)return;
       if(/^(lakebeach|hippiegrove|neonhaven|w2-)/.test(pp.id||''))return;
       var pcx2=pp.x,pcy2=pp.y+150;
-      if(pcx2+680<vx||pcx2-680>vx2||pcy2+540<vy||pcy2-540>vy2)return;
-      var pg2=ctx.createRadialGradient(w2sX(pcx2),w2sY(pcy2),40,w2sX(pcx2),w2sY(pcy2),640*cam.scale);
-      pg2.addColorStop(0,'rgba(116,96,64,.52)');pg2.addColorStop(.72,'rgba(100,84,58,.36)');
-      pg2.addColorStop(1,'rgba(100,84,58,0)');
+      if(pcx2+1250<vx||pcx2-1250>vx2||pcy2+1250<vy||pcy2-1250>vy2)return;
+      var foe=pp.enemyBanner||pp.kind==='cbanner';
+      var pg2=ctx.createRadialGradient(w2sX(pcx2),w2sY(pcy2),60,
+        w2sX(pcx2),w2sY(pcy2),1180*cam.scale);
+      if(foe){
+        pg2.addColorStop(0,'rgba(84,76,92,.66)');
+        pg2.addColorStop(.78,'rgba(70,64,80,.52)');
+        pg2.addColorStop(1,'rgba(70,64,80,0)');
+      }else{
+        pg2.addColorStop(0,'rgba(124,112,90,.68)');
+        pg2.addColorStop(.78,'rgba(108,96,76,.54)');
+        pg2.addColorStop(1,'rgba(108,96,76,0)');
+      }
       ctx.fillStyle=pg2;
-      ctx.beginPath();ctx.ellipse(w2sX(pcx2),w2sY(pcy2),640*cam.scale,500*cam.scale,0,0,6.29);ctx.fill();
-      ctx.fillStyle='rgba(128,110,84,.42)';
-      ctx.fillRect(w2sX(pcx2-600),w2sY(pcy2-30),1200*cam.scale,60*cam.scale);
-      ctx.fillRect(w2sX(pcx2-30),w2sY(pcy2-470),60*cam.scale,940*cam.scale);
-      for(var ci6=0;detailOn()&&ci6<110;ci6++){
+      ctx.beginPath();
+      ctx.ellipse(w2sX(pcx2),w2sY(pcy2),1180*cam.scale,1180*cam.scale,0,0,6.29);
+      ctx.fill();
+      /* cobbled avenues, both ways, past the outer houses */
+      ctx.fillStyle=foe?'rgba(96,88,106,.55)':'rgba(132,118,94,.58)';
+      ctx.fillRect(w2sX(pcx2-1580),w2sY(pcy2-131),3160*cam.scale,262*cam.scale);
+      ctx.fillRect(w2sX(pcx2-131),w2sY(pcy2-1580),262*cam.scale,3160*cam.scale);
+      /* ring street joining the stalls */
+      ctx.strokeStyle=foe?'rgba(110,100,124,.5)':'rgba(140,126,100,.5)';
+      ctx.lineWidth=Math.max(1,144*cam.scale);
+      ctx.beginPath();
+      ctx.ellipse(w2sX(pcx2),w2sY(pcy2),670*cam.scale,670*cam.scale,0,0,6.29);
+      ctx.stroke();
+      /* seeded hand-laid cobbles across floor and avenues */
+      for(var ci6=0;detailOn()&&ci6<260;ci6++){
         var chx6=hash2i(ci6*3+pcx2,ci6),chy6=hash2i(ci6,ci6*7+pcy2);
-        var cpx6=pcx2+(chx6-.5)*1120,cpy6=pcy2+(chy6-.5)*880;
+        var cpx6,cpy6;
+        if(ci6<170){ /* on the disc */
+          var ca6=chx6*6.283,cr6=Math.sqrt(chy6)*1120;
+          cpx6=pcx2+Math.cos(ca6)*cr6;cpy6=pcy2+Math.sin(ca6)*cr6;
+        }else if(ci6<215){ /* east-west avenue */
+          cpx6=pcx2+(chx6-.5)*3100;cpy6=pcy2+(chy6-.5)*240;
+        }else{ /* north-south avenue */
+          cpx6=pcx2+(chx6-.5)*240;cpy6=pcy2+(chy6-.5)*3100;
+        }
         if(cpx6<vx||cpx6>vx2||cpy6<vy||cpy6>vy2)continue;
-        ctx.fillStyle=ci6%2?'rgba(158,148,130,.5)':'rgba(104,96,82,.5)';
-        ctx.beginPath();ctx.ellipse(w2sX(cpx6),w2sY(cpy6),(4+chx6*7)*cam.scale,(3+chy6*4)*cam.scale,chx6*3,0,6.29);ctx.fill();
+        ctx.fillStyle=ci6%2?(foe?'rgba(150,142,164,.5)':'rgba(164,152,130,.55)')
+                           :(foe?'rgba(88,80,100,.55)':'rgba(104,94,76,.55)');
+        ctx.beginPath();
+        ctx.ellipse(w2sX(cpx6),w2sY(cpy6),(5+chx6*9)*cam.scale,
+          (3.4+chy6*5)*cam.scale,chx6*3,0,6.29);
+        ctx.fill();
       }
     });
   }
@@ -50276,9 +50394,17 @@ function w3GroundH(x,y){
   if(typeof dungeon!=='undefined'&&dungeon)return 0;
   var h=(w3Noise(x,y)-.5)*62+(w3Noise(x*.37+900,y*.37-400)-.5)*30;
   var flat=1;
-  try{if(settledAt(x,y))flat=.08}catch(e){}
-  if(x>-760&&x<2060&&y>380&&y<3460)flat=Math.min(flat,.08); /* expanded Emberfall */
-  if(x>60&&x<800&&y>660&&y<1250)flat=Math.min(flat,.08); /* castle */
+  /* TOWN GROUND IS LEVELLED (owner: walking through hill terrain
+     in town, no cobblestone floor): hills grade down across a
+     460-wide band at the settled edge and the town itself is
+     near-level, so the draped cobble floor, houses and streets
+     all sit on one graded town plateau — no cliff step at the
+     old hard circle, no hill swallowing the pavement. */
+  try{var dep=settledDepth(x,y);
+    if(dep>-320){var ft=clamp((dep+320)/460,0,1);
+      ft=ft*ft*(3-2*ft);flat=1-(1-.06)*ft;}
+    if(inCityZone(x,y,120))flat=Math.min(flat,.08);
+  }catch(e){}
   if(pointInWater(x,y,90))flat=Math.min(flat,.03);
   if(Math.abs(x-2045)<150)flat=Math.min(flat,.05);
   /* mountain height is NOT flattened away: the ground itself is
@@ -51410,7 +51536,8 @@ function w3UpdateSkirt(cx,cy){
       cField=new THREE.Color(0xcbb877),cForest=new THREE.Color(0x7d9470),
       cDirt=new THREE.Color(0x8a6f4c),cRock=new THREE.Color(0x8a8e88),
       cSnow=new THREE.Color(0xeef2f8),cCity=new THREE.Color(0x4a4e58),
-      cSand=new THREE.Color(0xc4ac82),tmp=new THREE.Color();
+      cSand=new THREE.Color(0xc4ac82),cStone=new THREE.Color(0x8d8474),
+      tmp=new THREE.Color();
   for(var i=0;i<pos.count;i++){
     var x=sx+pos.getX(i),y=sy+pos.getZ(i),hh=w3GroundH(x,y);
     pos.setY(i,hh);
@@ -51423,7 +51550,7 @@ function w3UpdateSkirt(cx,cy){
     if(n2<.26)tmp.lerp(cDirt,Math.min(.55,(.26-n2)*2.0));
     if(hh>110)tmp.lerp(cRock,Math.min(.88,(hh-110)/300));
     if(hh>460)tmp.lerp(cSnow,Math.min(.92,(hh-460)/320));
-    try{if(settledAt(x,y))tmp.lerp(cDirt,.22)}catch(e){}
+    try{if(settledAt(x,y))tmp.lerp(cStone,.42)}catch(e){} /* paved town ground reads stone from the horizon */
     try{if(inNeonCity(x,y,80)||inQuantumCity(x,y,80))tmp.copy(cCity)}catch(e){}
     try{if(Math.abs(x-BEYOND_CITY.x)<1800&&Math.abs(y-BEYOND_CITY.y)<1800)
       tmp.copy(cCity)}catch(e){}
@@ -51448,6 +51575,7 @@ function w3UpdateTerrain(force){
   var cGrass=new THREE.Color(0xd8dcc8),cDry=new THREE.Color(0x9a8a62),
       cDirt=new THREE.Color(0x6e5638),cSand=new THREE.Color(0xb3a078),
       cDark=new THREE.Color(0x5f7350),cRock=new THREE.Color(0x6a6e68),
+      cStone=new THREE.Color(0x7e7663),
       tmp=new THREE.Color();
   for(var i=0;i<pos.count;i++){
     var x=cx+pos.getX(i),y=cy+pos.getZ(i);
@@ -51459,7 +51587,7 @@ function w3UpdateTerrain(force){
     var hh=w3GroundH(x,y);
     if(hh>90)tmp.lerp(cRock,Math.min(.95,(hh-90)/240)); /* foothills turn to rock */
     if(hh>420)tmp.lerp(new THREE.Color(0xe8ecf2),Math.min(.94,(hh-420)/280));
-    try{if(settledAt(x,y))tmp.lerp(cDirt,.10)}catch(e){}
+    try{if(settledAt(x,y))tmp.lerp(cStone,.38)}catch(e){} /* stone-grey under the cobble floor's feathered edge */
     try{if(inNeonCity(x,y,60))tmp.setRGB(.16,.17,.20)}catch(e){}
     try{if(inQuantumCity(x,y,60))tmp.setRGB(.15,.16,.21)}catch(e){}
     try{if(Math.abs(x-BEYOND_CITY.x)<1750&&Math.abs(y-BEYOND_CITY.y)<1750)
@@ -51563,13 +51691,14 @@ function w3StaticWorld(){
     cyberCity(BC.x-1700,BC.y-1700,BC.x+1700,BC.y+1700,
       [BC.x-820,BC.x,BC.x+820],[BC.y-820,BC.y,BC.y+820],BC.x,BC.y,0xff5ac8);
   }catch(e){}
-  /* SPAWN REBUILT FROM TERRAIN (owner: destroy the spawning point
-     till it is nothing but terrain, then rebuild). The cobbled
-     grand avenue, market street, castle courtyard slab, plaza disc
-     and gold/silver inlay rings are GONE. What is left is the
-     grass terrain itself, a worn-earth clearing where feet gather,
-     and narrow dirt tracks that curve between the buildings —
-     feathered edges, irregular width, draped over the ground. */
+  /* EMBERFALL TOWN FLOOR (owner: "there is not a cobblestone
+     floor for the town; towns sitting on grass look like pow
+     wows"): the whole expanded town — castle courtyard, main
+     avenue, market square, shop rows, south bar/rose rows —
+     stands on one draped cobblestone floor with a feathered
+     worn edge, the royal-garden lawn and the lake left unpaved.
+     Dirt tracks remain only where they leave town (bridge road,
+     lake spurs, garden walk). */
   function w3Track(pts,width,opacity,lift){
     /* terrain-draped ribbon: soft wide underlay + worn core */
     [[width*1.9,opacity*.38],[width,opacity]].forEach(function(layer){
@@ -51607,45 +51736,39 @@ function w3StaticWorld(){
       m.receiveShadow=true;m.renderOrder=2;_w3.scene.add(m);
     });
   }
-  /* worn clearing at the stones: layered, irregular, earth not slab */
-  [[520,.30],[400,.34],[270,.38]].forEach(function(layer,li){
-    var seg=44,verts=[760,w3GroundH(760,1660)+1.0+li*.22,1660],
-        uvs=[.5,.5],idx=[];
-    for(var i=0;i<=seg;i++){
-      var an=i/seg*Math.PI*2;
-      var rr=layer[0]*(.84+hash2i(i*3+li*17,991)*.30);
-      var x=760+Math.cos(an)*rr,y=1660+Math.sin(an)*rr*.88;
-      verts.push(x,w3GroundH(x,y)+1.0+li*.22,y);
-      uvs.push(.5+Math.cos(an)*rr/300,.5+Math.sin(an)*rr/300);
-      if(i>0)idx.push(0,i,i+1);
-    }
-    var geo=new THREE.BufferGeometry();
-    geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
-    geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
-    geo.setIndex(idx);geo.computeVertexNormals();
-    var mat=_w3.mat.dirt.clone();
-    if(mat.map){mat.map=mat.map.clone();mat.map.needsUpdate=true;
-      mat.map.repeat.set(3.2,3.2);
-      ['normalMap','roughnessMap'].forEach(function(k){
-        if(mat[k]){mat[k]=mat[k].clone();mat[k].needsUpdate=true;
-          mat[k].repeat.set(3.2,3.2);}});}
-    mat.transparent=true;mat.opacity=layer[1];mat.depthWrite=false;
-    mat.polygonOffset=true;mat.polygonOffsetFactor=-2;
-    var m=new THREE.Mesh(geo,mat);
-    m.receiveShadow=true;m.renderOrder=2;_w3.scene.add(m);
-  });
-  /* tracks: castle road north, chapel lane south past the campfire,
-     market lane east-west between the shop rows, bridge path */
-  w3Track([[735,905],[748,1120],[755,1400],[760,1660],[760,1950],
-    [760,2250],[755,2600],[750,2950],[745,3300]],250,.82,1.15);
-  w3Track([[-420,1940],[-120,1930],[300,1920],[760,1920],[1150,1930],
-    [1450,1940],[1700,1960]],210,.78,1.1);
-  w3Track([[-420,1500],[-120,1490],[300,1480],[760,1480],[1200,1490],
-    [1600,1500],[1820,1520]],170,.72,1.05);
-  w3Track([[-420,2380],[-120,2370],[300,2360],[760,2360],[1200,2370],
-    [1600,2380],[1700,2400]],170,.72,1.05);
-  w3Track([[-420,2820],[-120,2810],[300,2800],[760,2800],[1200,2810],
-    [1500,2820]],170,.72,1.05);
+  try{
+    var cobMat=w3FloorMat(_w3.mat.cobble,null);
+    var cobFeather=w3FloorMat(_w3.mat.cobble,null,.48);
+    /* worn-earth shoulder, feathered stone edge, then the floor */
+    _w3.scene.add(w3DrapedGrid(-1180,180,2180,3720,105,
+      w3FloorMat(_w3.mat.dirt,null,.32),1.35,function(x,y){
+        return emberfallTownDepth(x,y)>-330&&!pointInWater(x,y,10)&&
+          Math.hypot(x-595,y-905)>150;}));
+    _w3.scene.add(w3DrapedGrid(-1180,180,2180,3720,105,
+      cobFeather,1.85,function(x,y){
+        return emberfallTownDepth(x,y)>-195&&!pointInWater(x,y,14)&&
+          Math.hypot(x-595,y-905)>158;}));
+    _w3.scene.add(w3DrapedGrid(-980,380,1980,3520,105,
+      cobMat,2.35,function(x,y){return emberfallTownAt(x,y);}));
+    /* main avenue + market cross read darker, cart-polished */
+    var aveMat=w3FloorMat(_w3.mat.cobble,0x8f8674);
+    _w3.scene.add(w3DrapedStrip(760,900,752,3340,300,aveMat,2.6));
+    _w3.scene.add(w3DrapedStrip(-460,1925,1720,1945,262,aveMat,2.6));
+    _w3.scene.add(w3DrapedStrip(-460,1485,1720,1505,214,aveMat,2.55));
+    _w3.scene.add(w3DrapedStrip(-460,2375,1720,2395,214,aveMat,2.55));
+    _w3.scene.add(w3DrapedStrip(-460,2815,1560,2825,214,aveMat,2.55));
+    /* market square medallion at the stones */
+    _w3.scene.add(w3DrapedAnnulus(760,1810,150,168,
+      w3FloorMat(_w3.mat.stone,null),2.8));
+    /* Night Keep courtyard: same floor, cold dark stone */
+    _w3.scene.add(w3DrapedGrid(6380,5330,7320,6170,105,
+      w3FloorMat(_w3.mat.cobble,0x6f6a7d,.5),1.8,function(x,y){
+        return x>6440&&x<7260&&y>5390&&y<6110;}));
+    _w3.scene.add(w3DrapedGrid(6510,5460,7190,6040,105,
+      w3FloorMat(_w3.mat.cobble,0x7d768c),2.35,function(){return true;}));
+  }catch(e){}
+  /* dirt tracks only where they leave the cobbles: bridge road,
+     lake spurs, garden walk */
   w3Track([[760,1520],[980,1380],[1250,1220],[1550,1120],[1850,1050],
     [2045,1030],[2240,875],[2400,655]],90,.72,1.05);
   w3Track([[1450,1940],[1560,2020],[1612,2080]],70,.72,1.05);
@@ -53852,42 +53975,185 @@ function w3SignCull(obj,dist){
   var show=cam.zoom>=.85||dist<430;
   parts.signs.forEach(function(sg){sg.visible=show});
 }
+/* ================= TOWN FLOOR (owner: "there is not a cobblestone
+   floor for the town; towns sitting on grass look like pow wows")
+   Every settlement stands on a real paved floor: a cobblestone
+   disc wide enough to carry the shop ring and the inner houses,
+   cobbled avenues running out past the outer homes, a feathered
+   worn edge where stone gives way to country. The whole floor is
+   DRAPED over w3GroundH vertex by vertex — the old flat disc at
+   centre height sank under hill terrain and floated over dips,
+   which is why towns read as buildings dropped on grass. UVs are
+   world-aligned (one texture tile per 86 units everywhere), so
+   overlapping floors and avenues meet with no seam. */
+function w3FloorMat(base,tint,opacity){
+  var m=base.clone();
+  ['map','normalMap','roughnessMap'].forEach(function(k){
+    if(m[k]){m[k]=m[k].clone();m[k].needsUpdate=true;
+      m[k].repeat.set(1,1);
+      m[k].wrapS=m[k].wrapT=THREE.RepeatWrapping;}});
+  if(m.bumpMap)m.bumpMap=m.map;
+  if(tint!==undefined&&tint!==null)m.color.setHex(tint);
+  m.vertexColors=true;
+  m.polygonOffset=true;m.polygonOffsetFactor=-2;
+  if(opacity!==undefined&&opacity<1){
+    m.transparent=true;m.opacity=opacity;m.depthWrite=false;}
+  m.needsUpdate=true;return m;
+}
+function w3FloorWear(x,y,out){
+  /* worn patches: sun-bleached stone, dirt ground into the joints
+     where feet and carts pass — never one uniform slab */
+  var n=w3Noise(x*.9+1400,y*.9-700),n2=w3Noise(x*2.6-300,y*2.6+900);
+  var t=.84+n*.22;
+  out[0]=t;out[1]=t*(.97+n2*.05);out[2]=t*(.92+n2*.07);
+  if(n>.68){var w=Math.min(.5,(n-.68)*1.7); /* dirt-worn hollow */
+    out[0]=out[0]*(1-w)+.66*w;out[1]=out[1]*(1-w)+.57*w;
+    out[2]=out[2]*(1-w)+.44*w;}
+  return out;
+}
+function w3FloorMesh(verts,uvs,cols,idx,mat,ox,oy){
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+  geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
+  geo.setIndex(idx);geo.computeVertexNormals();
+  var m=new THREE.Mesh(geo,mat);
+  if(ox||oy)m.position.set(-(ox||0),0,-(oy||0));
+  m.receiveShadow=true;m.renderOrder=1;return m;
+}
+/* draped disc: concentric rings seated on the ground itself */
+function w3DrapedDisc(cx,cy,r,mat,lift,ox,oy){
+  var seg=64,rings=Math.max(3,Math.round(r/115));
+  var verts=[],uvs=[],cols=[],idx=[],wear=[1,1,1];
+  function vert(x,y){
+    verts.push(x,w3GroundH(x,y)+lift,y);
+    uvs.push(x/86,y/86);
+    w3FloorWear(x,y,wear);cols.push(wear[0],wear[1],wear[2]);
+    return verts.length/3-1;
+  }
+  var centre=vert(cx,cy),prev=null;
+  for(var ri=1;ri<=rings;ri++){
+    var rr=r*ri/rings,ring=[];
+    for(var si=0;si<seg;si++){
+      var a=si/seg*Math.PI*2;
+      ring.push(vert(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr));
+    }
+    for(var sj=0;sj<seg;sj++){
+      var n2=(sj+1)%seg;
+      if(ri===1)idx.push(centre,ring[n2],ring[sj]);
+      else idx.push(prev[sj],prev[n2],ring[sj],
+                    prev[n2],ring[n2],ring[sj]);
+    }
+    prev=ring;
+  }
+  return w3FloorMesh(verts,uvs,cols,idx,mat,ox,oy);
+}
+/* draped annulus: feathered floor edge, plaza rings, medallion */
+function w3DrapedAnnulus(cx,cy,r0,r1,mat,lift,ox,oy){
+  var seg=64,verts=[],uvs=[],cols=[],idx=[],wear=[1,1,1];
+  for(var si=0;si<=seg;si++){
+    var a=si/seg*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
+    [[r0],[r1]].forEach(function(rd){
+      var x=cx+ca*rd[0],y=cy+sa*rd[0];
+      verts.push(x,w3GroundH(x,y)+lift,y);
+      uvs.push(x/86,y/86);
+      w3FloorWear(x,y,wear);cols.push(wear[0],wear[1],wear[2]);});
+    if(si>0){var b=(si-1)*2;
+      idx.push(b,b+2,b+1,b+1,b+2,b+3);}
+  }
+  return w3FloorMesh(verts,uvs,cols,idx,mat,ox,oy);
+}
+/* draped street strip between two points, crowned centre */
+function w3DrapedStrip(x0,y0,x1,y1,width,mat,lift,ox,oy){
+  var len=Math.hypot(x1-x0,y1-y0),steps=Math.max(2,Math.round(len/105));
+  var dx=(x1-x0)/len,dy=(y1-y0)/len,nx=-dy,ny=dx;
+  var verts=[],uvs=[],cols=[],idx=[],wear=[1,1,1];
+  for(var i=0;i<=steps;i++){
+    var px=x0+dx*len*i/steps,py=y0+dy*len*i/steps;
+    [-1,-.45,0,.45,1].forEach(function(sd){
+      var x=px+nx*width/2*sd,y=py+ny*width/2*sd;
+      verts.push(x,w3GroundH(x,y)+lift+(sd===0?.45:0),y);
+      uvs.push(x/86,y/86);
+      w3FloorWear(x,y,wear);
+      var edge=Math.abs(sd)===1?.82:1; /* darker gutter courses */
+      cols.push(wear[0]*edge,wear[1]*edge,wear[2]*edge);});
+    if(i>0){var b=(i-1)*5;
+      for(var k=0;k<4;k++)
+        idx.push(b+k,b+k+1,b+k+5,b+k+1,b+k+6,b+k+5);}
+  }
+  return w3FloorMesh(verts,uvs,cols,idx,mat,ox,oy);
+}
+/* draped grid floor over a masked footprint (Emberfall town,
+   castle courtyards): cells whose centre passes the mask */
+function w3DrapedGrid(x0,y0,x1,y1,cell,mat,lift,mask){
+  var verts=[],uvs=[],cols=[],idx=[],wear=[1,1,1],seen={};
+  function vert(ix,iy){
+    var key=ix+','+iy;
+    if(seen[key]!==undefined)return seen[key];
+    var x=x0+ix*cell,y=y0+iy*cell;
+    verts.push(x,w3GroundH(x,y)+lift,y);
+    uvs.push(x/86,y/86);
+    w3FloorWear(x,y,wear);cols.push(wear[0],wear[1],wear[2]);
+    seen[key]=verts.length/3-1;return seen[key];
+  }
+  var nx=Math.round((x1-x0)/cell),ny=Math.round((y1-y0)/cell);
+  for(var iy=0;iy<ny;iy++)for(var ix=0;ix<nx;ix++){
+    if(!mask(x0+(ix+.5)*cell,y0+(iy+.5)*cell))continue;
+    var a=vert(ix,iy),b=vert(ix+1,iy),c=vert(ix,iy+1),d=vert(ix+1,iy+1);
+    idx.push(a,c,b,b,c,d);
+  }
+  return w3FloorMesh(verts,uvs,cols,idx,mat,0,0);
+}
 function w3Plaza(pl){
   var g=new THREE.Group();
-  g.position.set(pl.x,w3GroundH(pl.x,pl.y),pl.y);
   var cyber=pl.kind==='cyber',enemy=pl.kind==='enemy';
-  var groundMat=cyber?_w3.mat.asphalt:pl.kind==='beach'?_w3.mat.sand:
-    pl.kind==='grove'?_w3.mat.dirt:_w3.mat.cobble;
-  function flat(geo,mat,x,y,z,ry){
-    var m=new THREE.Mesh(geo,mat);
-    m.rotation.x=-Math.PI/2;if(ry)m.rotation.z=ry;
-    m.position.set(x,y,z);m.receiveShadow=true;g.add(m);return m;
-  }
-  function tiled(mat,rx,ry){
-    if(!mat.map)return mat;
-    var m=mat.clone();m.map=mat.map.clone();m.map.needsUpdate=true;
-    m.map.repeat.set(rx,ry);if(m.bumpMap)m.bumpMap=m.map;
-    ['normalMap','roughnessMap'].forEach(function(k){
-      if(m[k]){m[k]=m[k].clone();m[k].needsUpdate=true;
-        m[k].repeat.set(rx,ry);}});return m;
-  }
-  flat(new THREE.CircleGeometry(348,52),tiled(groundMat,8.5,8.5),0,2,0);
-  flat(new THREE.PlaneGeometry(178,1240),tiled(groundMat,2.2,14),0,1.5,0);
-  flat(new THREE.PlaneGeometry(1240,178),tiled(groundMat,14,2.2),0,1.5,0);
+  var beach=pl.kind==='beach',grove=pl.kind==='grove';
+  var base=cyber?_w3.mat.asphalt:beach?_w3.mat.sand:
+    grove?_w3.mat.dirt:_w3.mat.cobble;
+  var temple=pl.kind==='temple';
+  var tint=enemy?0x8d7f78:temple?0x8a9478:null;
+  var lift=2.3+hash2i(Math.round(pl.x),Math.round(pl.y))*.5;
+  var R=temple?620:beach?760:grove?840:1150;
+  var aveLen=temple?1350:beach||grove?2100:3150,
+      aveW=temple?175:beach||grove?215:262;
+  var mat=w3FloorMat(base,tint);
+  var feather=w3FloorMat(base,tint,.48);
+  /* worn earth shoulder under the stone, then the floor itself */
+  g.add(w3DrapedAnnulus(pl.x,pl.y,R-30,R+215,
+    w3FloorMat(_w3.mat.dirt,null,.34),lift-.9));
+  g.add(w3DrapedDisc(pl.x,pl.y,R,mat,lift));
+  g.add(w3DrapedAnnulus(pl.x,pl.y,R-6,R+185,feather,lift-.45));
+  /* cobbled avenues out past the outer houses, both ways */
+  g.add(w3DrapedStrip(pl.x,pl.y-aveLen/2,pl.x,pl.y+aveLen/2,
+    aveW,mat,lift+.15));
+  g.add(w3DrapedStrip(pl.x-aveLen/2,pl.y,pl.x+aveLen/2,pl.y,
+    aveW,mat,lift+.15));
+  g.add(w3DrapedStrip(pl.x,pl.y-aveLen/2-150,pl.x,pl.y-aveLen/2+40,
+    aveW,feather,lift-.3));
+  g.add(w3DrapedStrip(pl.x,pl.y+aveLen/2-40,pl.x,pl.y+aveLen/2+150,
+    aveW,feather,lift-.3));
+  g.add(w3DrapedStrip(pl.x-aveLen/2-150,pl.y,pl.x-aveLen/2+40,pl.y,
+    aveW,feather,lift-.3));
+  g.add(w3DrapedStrip(pl.x+aveLen/2-40,pl.y,pl.x+aveLen/2+150,pl.y,
+    aveW,feather,lift-.3));
+  /* ring street joining the shop stalls */
+  if(!beach&&!grove&&!temple)
+    g.add(w3DrapedAnnulus(pl.x,pl.y,598,742,mat,lift+.3));
   var ringCol=cyber?0x7df9ff:enemy?0x9a5ae8:0xd8a83a;
-  (cyber||enemy?[[332,ringCol],[272,cyber?0xff5ac8:0x8a94a2]]:[])
+  (cyber||enemy?[[330,ringCol],[266,cyber?0xff5ac8:0x8a94a2]]:[])
     .forEach(function(rr){
-    var ring=w3Mesh(g,_w3.geo.torus,
-      new THREE.MeshStandardMaterial({color:rr[1],roughness:.42,
-        metalness:.5,emissive:cyber||enemy?rr[1]:0x332200,
-        emissiveIntensity:cyber||enemy?.8:.4}),
-      0,3.2,0,rr[0]*2,rr[0]*2,rr[0]*2,0,Math.PI/2);
-    ring.scale.z=.15;ring.castShadow=false;});
-  /* centre medallion around the fountain */
-  var med=w3Mesh(g,_w3.geo.torus,_w3.mat.stone,0,3,84,190,190,190,0,Math.PI/2);
-  med.scale.z=.22;med.castShadow=false;
+      var rm=new THREE.MeshStandardMaterial({color:rr[1],
+        roughness:.42,metalness:.5,emissive:rr[1],
+        emissiveIntensity:.8,vertexColors:true,
+        polygonOffset:true,polygonOffsetFactor:-3});
+      g.add(w3DrapedAnnulus(pl.x,pl.y,rr[0]-8,rr[0]+8,rm,lift+.55));
+    });
+  /* centre medallion around the fountain, seated on the floor */
+  g.add(w3DrapedAnnulus(pl.x,pl.y+84,84,99,
+    w3FloorMat(_w3.mat.stone,null),lift+.5));
   return g;
 }
+
 /* DIABLO BLOOD: dark pools soak the ground where things die */
 var _bloodPools=[];
 function w3BloodPool(x,y,r){
@@ -54037,6 +54303,27 @@ function w3HorizonCluster(e){
       cs.castShadow=false;cs.receiveShadow=false;
     }
   }
+  /* paved ground under the far settlement too: from the next
+     castle it reads as a town on stone, not rooftops on grass */
+  try{
+    var gMat=cm(neon?_w3.mat.asphalt:e.style==='grove'?
+      _w3.mat.dirt:_w3.mat.cobble);
+    gMat.vertexColors=true;gMat.needsUpdate=true;
+    if(gMat.map){gMat.map=gMat.map.clone();gMat.map.needsUpdate=true;
+      gMat.map.repeat.set(1,1);
+      gMat.map.wrapS=gMat.map.wrapT=THREE.RepeatWrapping;
+      ['normalMap','roughnessMap'].forEach(function(k){
+        if(gMat[k]){gMat[k]=gMat[k].clone();gMat[k].needsUpdate=true;
+          gMat[k].repeat.set(1,1);}});}
+    var gDisc=w3DrapedDisc(e.cx,e.cy,neon?1500:1320,gMat,1.6,e.cx,e.cy);
+    gDisc.castShadow=false;g.add(gDisc);
+    var gAve=w3DrapedStrip(e.cx,e.cy-1500,e.cx,e.cy+1500,240,
+      gMat,1.75,e.cx,e.cy);
+    gAve.castShadow=false;g.add(gAve);
+    var gAve2=w3DrapedStrip(e.cx-1500,e.cy,e.cx+1500,e.cy,240,
+      gMat,1.75,e.cx,e.cy);
+    gAve2.castShadow=false;g.add(gAve2);
+  }catch(err){}
   g.position.set(e.cx,0,e.cy);
   g.visible=false;
   return {group:g,mats:mats,e:e};
@@ -54164,13 +54451,29 @@ function w3SyncWorld(dt){
      cleanly instead of every roof/sign to the horizon */
   var shed=zoomShed();
   var maxDist=fpOn()?3200:clamp(2050/Math.sqrt(Math.max(.2,cam.zoom)),2750,5200); /* wide zoom streams houses to match what the camera can see — 500% out must not look empty */
-  /* generated-city plazas: same cobbled disc + avenues as spawn */
+  /* town floors: every settlement on cobblestone (owner), the
+     draped disc + avenues streamed in before the houses read */
   if(!dungeon&&typeof TOWN_PLAZAS!=='undefined')
     TOWN_PLAZAS.forEach(function(pl){
-      if(Math.hypot(pl.x-R.px,pl.y-R.py)>2700)return;
-      if(Math.hypot(pl.x-760,pl.y-1660)<80)return; /* spawn has its own */
+      if(Math.hypot(pl.x-R.px,pl.y-R.py)>3500)return;
+      if(Math.hypot(pl.x-760,pl.y-1660)<80)return; /* Emberfall has its full town floor */
       w3Object('plaza:'+Math.round(pl.x)+':'+Math.round(pl.y),
         function(){return w3Plaza(pl)});
+    });
+  /* castle-chain settlements with no shop-ring plaza of their
+     own (Concrete Flats, the marches, frontier strips…) still
+     get their floor — a castle means a full settlement, paved */
+  if(!dungeon&&typeof CASTLE_CHAIN!=='undefined')
+    CASTLE_CHAIN.forEach(function(e){
+      if(e.id==='emberfall'||e.id==='neonhaven'||e.id==='w2-start'||
+         e.id==='w2-beyond')return; /* hand-built floors/slabs */
+      if(Math.hypot(e.cx-R.px,e.cy-R.py)>3500)return;
+      if(typeof TOWN_PLAZAS!=='undefined'&&TOWN_PLAZAS.some(
+        function(p){return Math.hypot(p.x-e.cx,p.y-e.cy)<460;}))return;
+      var kind=(e.style==='neon'||e.style==='quantum')?'cyber':
+        e.style==='grove'?'grove':'town';
+      w3Object('chainplaza:'+e.id,function(){
+        return w3Plaza({x:e.cx,y:e.cy,kind:kind});});
     });
   if(!dungeon)enemies.forEach(function(e){
     if(!e.dead&&(e.boss||e.type==='rex'))w3BossAura(e);});
@@ -54197,6 +54500,18 @@ function w3SyncWorld(dt){
     if(hd>houseFar)return;
     var key='house:'+(h.id||h.name||i)+':'+Math.round(h.x)+':'+Math.round(h.y);
     var hobj=w3Object(key,function(){return w3House(h)});
+    /* churchyard apron: even a lone church stands on cobbles,
+       not raw grass (owner: no building on a lawn) */
+    if(h.church&&hd<2600&&!dungeon)
+      w3Object('churchfloor:'+key,function(){
+        var g=new THREE.Group();
+        g.add(w3DrapedDisc(cx,cy+40,330,
+          w3FloorMat(_w3.mat.cobble,h.ruined?0x7d7668:null),2.2));
+        g.add(w3DrapedAnnulus(cx,cy+40,324,470,
+          w3FloorMat(_w3.mat.cobble,null,.45),1.75));
+        g.add(w3DrapedStrip(cx,cy+40,cx,cy+620,150,
+          w3FloorMat(_w3.mat.cobble,null),2.3));
+        return g;});
     h._w3key=key;
     if(hobj)w3HouseTick(h,hobj,dt);
     if(hobj&&!fpOn()&&!h._ruined){
@@ -54275,6 +54590,8 @@ function w3SyncWorld(dt){
       if(typeof inQuantumCity==='function'&&inQuantumCity(jx,jy,0))return false;
       if(Math.abs(jx-BEYOND_CITY.x)<1700&&Math.abs(jy-BEYOND_CITY.y)<1700)return false;
       if(typeof onRoad==='function'&&onRoad(jx,jy))return false;
+      if(typeof townFloorAt==='function'&&townFloorAt(jx,jy))
+        return false; /* never through the cobblestone floor */
       if(R.paths&&R.paths[Math.floor(jx/52)+','+Math.floor(jy/52)])
         return false;
       for(var hi2=0;hi2<HOUSES.length;hi2++){var hh2=HOUSES[hi2];
