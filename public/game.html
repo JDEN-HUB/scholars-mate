@@ -32389,7 +32389,15 @@ function drawOuterGround(vx,vy,vx2,vy2){
   var cx1=Math.ceil(vx2/cell),cy1=Math.ceil(vy2/cell);
   for(var cx=cx0;cx<cx1;cx++)for(var cy=cy0;cy<cy1;cy++){
     var wx=cx*cell,wy=cy*cell;
-    if(wx>=0&&wy>=0&&wx+cell<=CORE.w&&wy+cell<=CORE.h)continue;
+    /* Interior core cells are covered by the baked core canvas — but
+       the west (cx 0) and north (cy 0) columns/rows must still paint:
+       the core bake feathers its edges away with destination-out
+       bites, and with no underlay those bites showed the pitch-black
+       page background as a straight black strip down the castle/town
+       west edge (owner screenshot) and along the north rim. The
+       east/south edges never showed it because their partial cells
+       (2640..3080 / 1760..2200) were always painted underneath. */
+    if(wx>=cell&&wy>=cell&&wx+cell<=CORE.w&&wy+cell<=CORE.h)continue;
     ctx.drawImage(bakeOuterCell(cx,cy),w2sX(wx),w2sY(wy),
       cell*cam.scale+1,cell*cam.scale+1);
   }
@@ -35316,7 +35324,10 @@ function render(){
   shx=Math.round(shx*DPR)/DPR;shy=Math.round(shy*DPR)/DPR;
   shake*=Math.pow(.001,1/60);if(shake<.1)shake=0;
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  ctx.fillStyle='#0a0f14';ctx.fillRect(0,0,VW,VH);
+  /* meadow, not void: if any ground seam ever misses a pixel, it
+     reads as grass — never a pitch-black strip (dungeons repaint
+     their own dark floor over this immediately below) */
+  ctx.fillStyle='#33482a';ctx.fillRect(0,0,VW,VH);
   ctx.save();ctx.translate(shx,shy);
   var viewW=VW/cam.scale,viewH=VH/cam.scale;
   var vx=cam.x-viewW/2-80,vy=cam.y-viewH/2-80,vx2=cam.x+viewW/2+80,vy2=cam.y+viewH/2+80;
