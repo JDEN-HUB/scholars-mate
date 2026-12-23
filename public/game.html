@@ -47271,12 +47271,14 @@ function m3Ensure(){
     var stone=new THREE.MeshStandardMaterial({color:0x6a5a44,roughness:.92});
     var stoneTop=new THREE.MeshStandardMaterial({color:0x8a7554,roughness:.85});
     var gold=new THREE.MeshStandardMaterial({color:0xc9a227,roughness:.32,metalness:.9});
+    /* pedestal top surface at y=0, where every fitted model's feet
+       land — boots plant on it instead of sinking through it */
     var base=new THREE.Mesh(new THREE.CylinderGeometry(1.12,1.3,.2,40),stone);
-    base.position.y=-.1;base.receiveShadow=true;ped.add(base);
+    base.position.y=-.18;base.receiveShadow=true;ped.add(base);
     var top=new THREE.Mesh(new THREE.CylinderGeometry(.94,1.05,.12,40),stoneTop);
-    top.position.y=.02;top.receiveShadow=true;ped.add(top);
+    top.position.y=-.06;top.receiveShadow=true;ped.add(top);
     var ring=new THREE.Mesh(new THREE.TorusGeometry(.97,.028,10,56),gold);
-    ring.rotation.x=Math.PI/2;ring.position.y=.085;ped.add(ring);
+    ring.rotation.x=Math.PI/2;ring.position.y=.005;ped.add(ring);
     _m3.pedestal=ped;_m3.scene.add(ped);
     var sc2=new THREE.Mesh(new THREE.CircleGeometry(2.3,36),
       new THREE.ShadowMaterial({opacity:.34}));
@@ -47350,7 +47352,8 @@ function m3Instance(key,tint,targetH){
   });
   _m3.cur={group:group,inner:inner,mixer:mixer,actions:actions,
     mats:mats,slot:'idle',h:targetH,proc:proc,bones:bones,rest:rest,
-    hipsRest:hipsRest,poseT:Math.random()*4};
+    hipsRest:hipsRest,poseT:Math.random()*4,
+    armAim:proc?m3CaptureArmAim(bones,group):null};
   if(proc)m3Pose(_m3.cur,0);
   _m3.curKey=id;_m3.instances[id]=_m3.cur;
   return _m3.cur;
@@ -47384,32 +47387,100 @@ function m3SetBone(inst,name,x,y,z){
     b.quaternion.copy(sub.rest[name]).multiply(q);
   }
 }
+/* Arm bones are aimed by world direction, not Euler angles: rigs
+   orient their arm bones differently (the Ice Witch's arm axes are
+   permuted), so the same Euler rotation that lowers one cast's
+   arms raises hers sideways. Capture each arm bone's rest world
+   direction/quaternion once, then rotate that rest frame by the
+   shortest arc onto the wanted direction — twist is preserved, so
+   elbows still bend the authored way on every rig. */
+function m3CaptureArmAim(bones,root){
+  if(root)root.updateMatrixWorld(true);
+  var aim={},pairs={LeftArm:'LeftForeArm',RightArm:'RightForeArm',
+    LeftForeArm:'LeftHand',RightForeArm:'RightHand'};
+  Object.keys(pairs).forEach(function(nm){
+    var b=bones[nm],c=bones[pairs[nm]];
+    if(!b||!c||!b.isBone||!c.isBone)return;
+    var bp=new THREE.Vector3(),cp=new THREE.Vector3();
+    b.getWorldPosition(bp);c.getWorldPosition(cp);
+    var dir=cp.sub(bp);
+    if(dir.lengthSq()<1e-8)return;
+    dir.normalize();
+    var wq=new THREE.Quaternion();b.getWorldQuaternion(wq);
+    var pq=new THREE.Quaternion();
+    if(b.parent)b.parent.getWorldQuaternion(pq);
+    aim[nm]={dir:dir,worldQ:wq,parentInv:pq.invert()};
+  });
+  return aim;
+}
+function m3AimBone(inst,name,dir,parentName){
+  var subs=inst.subs||[inst];
+  for(var si=0;si<subs.length;si++){var sub=subs[si];
+    var b=sub.bones[name],aim=sub.armAim&&sub.armAim[name];
+    if(!b||!aim)continue;
+    /* a forearm's parent is the just-aimed upper arm, so its local
+       frame must be solved against the parent's aimed world frame,
+       not the parent's rest frame, or the rotation doubles */
+    var parentWorldQ;
+    if(parentName&&sub.armAim[parentName]&&sub._aimDir&&
+       sub._aimDir[parentName]){
+      var pa=sub.armAim[parentName];
+      parentWorldQ=new THREE.Quaternion()
+        .setFromUnitVectors(pa.dir,sub._aimDir[parentName])
+        .multiply(pa.worldQ);
+    }else parentWorldQ=aim.parentInv.clone().invert();
+    var delta=new THREE.Quaternion().setFromUnitVectors(aim.dir,dir);
+    b.quaternion.copy(parentWorldQ.invert())
+      .multiply(delta.multiply(aim.worldQ));
+    sub._aimDir=sub._aimDir||{};
+    sub._aimDir[name]=dir;
+  }
+}
 function m3Pose(inst,dt){
   inst.poseT=(inst.poseT||0)+dt;
   var t=inst.poseT,slot=inst.slot;
   var breathe=Math.sin(t*1.7)*.035;
-  var laZ=-1.2+breathe,raZ=1.2-breathe,laX=0,raX=0,lfX=-.3,rfX=-.3;
+  var laX=0,raX=0,lfX=-.3,rfX=-.3,raise=0,chop=0;
   var llX=0,rlX=0,lkX=.04,rkX=.04,spX=.03+breathe*.7,spY=0;
   var headY=Math.sin(t*.45)*.14,hipsY=0;
   if(slot==='walk'){
     var ph=t*7.4,sn=Math.sin(ph),cs=Math.cos(ph);
-    llX=sn*.62;rlX=-sn*.62;
-    lkX=Math.max(0,-cs)*.75;rkX=Math.max(0,cs)*.75;
-    laX=-sn*.5;raX=sn*.5;
+    /* stride short enough and hips low enough that a foot plants
+       every step instead of the whole cycle hovering */
+    llX=sn*.46;rlX=-sn*.46;
+    lkX=Math.max(0,-cs)*.62;rkX=Math.max(0,cs)*.62;
+    laX=-sn*.42;raX=sn*.42;
     lfX=-.45-Math.max(0,sn)*.3;rfX=-.45-Math.max(0,-sn)*.3;
-    hipsY=Math.abs(cs)*.05;spX=.1;headY=0;
+    hipsY=-.035+Math.abs(cs)*.025;spX=.1;headY=0;
   }else if(slot==='attack'){
     var k=(t%0.66)/0.66;
-    var raise=k<.38?k/.38:1-(k-.38)/.62;
-    var chop=k<.38?0:Math.sin((k-.38)/.62*Math.PI);
-    raZ=1.2+raise*1.55-chop*.95;raX=-chop*1.15;rfX=-.2-raise*.55+chop*.45;
-    laZ=-1.02;laX=.4*chop;spY=-.38*raise+.5*chop;spX=.14*chop;
+    raise=k<.38?k/.38:1-(k-.38)/.62;
+    chop=k<.38?0:Math.sin((k-.38)/.62*Math.PI);
+    raX=-chop*1.15;rfX=-.2-raise*.55+chop*.45;
+    laX=.4*chop;spY=-.38*raise+.5*chop;spX=.14*chop;
     llX=.28*chop;rlX=-.22*chop;headY=0;
   }
-  m3SetBone(inst,'LeftArm',laX,0,laZ);
-  m3SetBone(inst,'RightArm',raX,0,raZ);
-  m3SetBone(inst,'LeftForeArm',lfX,0,0);
-  m3SetBone(inst,'RightForeArm',rfX,0,0);
+  /* aim upper arms by direction: out-angle from straight down,
+     forward tilt from the swing; attack raises the weapon arm
+     overhead then chops it across and forward */
+  function armDir(side,out,fwd){
+    return new THREE.Vector3(
+      Math.sin(out)*Math.cos(fwd)*side,
+      -Math.cos(out)*Math.cos(fwd),
+      Math.sin(fwd)).normalize();
+  }
+  function foreDir(dir,bend){
+    var v=dir.clone();
+    v.z+=Math.sin(bend)*.85;
+    v.y+=(1-Math.cos(bend))*.45;
+    return v.normalize();
+  }
+  var lDir=armDir(1,.38-breathe*.5-(slot==='attack'?.08:0),-laX*.85);
+  var rDir=armDir(-1,.38+breathe*.5+raise*2.15-chop*1.15,-raX*.85);
+  m3AimBone(inst,'LeftArm',lDir);
+  m3AimBone(inst,'RightArm',rDir);
+  m3AimBone(inst,'LeftForeArm',foreDir(lDir,-lfX),'LeftArm');
+  m3AimBone(inst,'RightForeArm',foreDir(rDir,-rfX),'RightArm');
   m3SetBone(inst,'Spine',spX,spY,0);
   m3SetBone(inst,'Head',0,headY,0);
   m3SetBone(inst,'LeftUpLeg',llX,0,0);
@@ -47515,12 +47586,26 @@ function chimeraSummary(parts){
 /* which slot a donor mesh belongs to, by its part name in the file.
    three.js strips '.' and ':' from node names on load
    ('old-king.crown' arrives as 'old-kingcrown'), so match on the
-   cleaned suffix, longest tail first. */
+   cleaned suffix, longest tail first. Multi-material parts arrive
+   as children named mesh_0, mesh_0_1... under a group carrying the
+   real part name ('squirebody', 'Pressure_boots', 'sheriff-hat') —
+   classifying by the mesh's own name sent every one of those to
+   'torso', which is why boots, hats and legs vanished and whole
+   suits showed up as torsos. Always use the effective part name. */
+function m3PartName(o){
+  if(o&&o.userData&&o.userData._partName)return o.userData._partName;
+  var n=String((o&&o.name)||'');
+  if(/^mesh_\d/.test(n)&&o.parent&&o.parent.name)n=o.parent.name;
+  return n;
+}
+function m3PartClean(o){
+  return m3PartName(o).toLowerCase().replace(/[^a-z]/g,'');
+}
 var _PART_TAILS=[
-  /* head */
+  /* head (collar is torso: it sits on the chest, not the skull) */
   ['headband','head'],['hairtie','head'],['helmet','head'],['crown','head'],
   ['brows','head'],['teeth','head'],['mouth','head'],['beard','head'],
-  ['visor','head'],['bandana','head'],['collar','head'],['ribbon','head'],
+  ['visor','head'],['bandana','head'],['ribbon','head'],
   ['tusks','head'],['coif','head'],['hood','head'],['mask','head'],
   ['face','head'],['hair','head'],['head','head'],['helm','head'],
   ['eyes','head'],['iris','head'],['pupils','head'],['corneas','head'],
@@ -47538,17 +47623,48 @@ var _PART_TAILS=[
   ['prop','hide'],['outline','hide'],['wand','hide'],['drill','hide'],
   ['net','hide'],['quiver','hide']
 ].sort(function(a,b){return b[0].length-a[0].length});
-function m3PartTail(meshName){
-  var clean=String(meshName||'').toLowerCase().replace(/[^a-z]/g,'');
+function m3PartSlot(o){
+  var clean=m3PartClean(o);
   for(var i=0;i<_PART_TAILS.length;i++)
     if(clean.slice(-_PART_TAILS[i][0].length)===_PART_TAILS[i][0])
-      return _PART_TAILS[i];
-  return [clean,'torso'];
+      return _PART_TAILS[i][1];
+  return 'torso';
 }
-function m3PartSlot(meshName){return m3PartTail(meshName)[1]}
-/* torso donors whose body mesh carries no head skin (head is its own
-   mesh): a skin layer under the stolen head keeps the face real */
-var _PART_NO_HEAD_SKIN={courtLady:1,miller:1,fireMage:1,troll:1,trooper:1};
+/* Full-body meshes — skin and long garments span several slots, so
+   they are worn in every slot but clipped to that slot's band: the
+   Queen's gown is the torso above the hips and the skirt below,
+   never a whole second body swallowing the stolen legs. Bands are
+   fractions of the fitted height (feet 0, crown 1) and overlap at
+   the joints so no seam ever opens: neck, hips, ankles. */
+var _PART_GARMENT=['body','suit','shell','hardware','harness','gown',
+  'mantle','fur','robe','dress','coat','cloak','cape','ghillie','trim',
+  'frost','plate','smock','tabard','armour','armor','jacket','apron',
+  'jerkin','tunic'];
+function m3PartGarment(o){
+  var clean=m3PartClean(o);
+  for(var i=0;i<_PART_GARMENT.length;i++)
+    if(clean.slice(-_PART_GARMENT[i].length)===_PART_GARMENT[i])return true;
+  return false;
+}
+var _PART_BAND={head:[.81,1.30],torso:[.38,.855],legs:[.05,.58],
+  boots:[-.06,.30]};
+/* donors whose 'body' mesh actually contains leg skin. Most body
+   meshes are head+arms only; wearing one in the legs slot clipped
+   to the legs band leaves its forearms and hands floating beside
+   the thighs. Garments in the legs slot clip lower (.46) for the
+   same reason — jacket and robe sleeves hang to hip height — and
+   garments in the boots slot clip at the ankle (.18) so a smock
+   or gown hem does not ring the shins. */
+var _PART_BODY_LEGS={gladiator:1,queen:1,werewolf:1,cryoSleeper:1,
+  troll:1,skeleton:1,barbarian:1,boxer:1,swampWitch:1,royalKnight:1};
+/* legs donors whose hems end mid-shin with no skin mesh underneath
+   (their own tall boots covered the gap): a skin underlayer from a
+   full-body donor fills the shin when short boots are stolen */
+var _PART_SHIN_SKIN={sheriff:1,boxer:1,barbarian:1,trooper:1,
+  elfRanger:1,blacksmith:1,samurai:1};
+function chimeraSkinDonor(parts,sex){
+  return _PART_SHIN_SKIN[parts.legs]?(sex==='f'?'queen':'gladiator'):null;
+}
 function m3PrepMesh(o,tint,proc,mats,real){
   o.castShadow=true;o.frustumCulled=false;
   if(!o.material)return;
@@ -47570,14 +47686,22 @@ function m3PrepMesh(o,tint,proc,mats,real){
         Math.min(1,c.b*2.6))}}
   mats.push(o.material);
 }
-/* Build the composite hero: one clone per donor, each showing only
-   its stolen slot, all posed as one body. Cached by part signature. */
+/* Build the composite hero by skeleton retargeting: ONE canonical
+   skeleton (the torso donor's) poses the whole body, and every
+   stolen part mesh is rebound onto it — donor joint names mapped to
+   canonical bones (fingers/twists fall back to their parent joint),
+   donor inverse-bind matrices kept, so a part authored for another
+   body's proportions lands exactly on this body's neck, hips and
+   ankles. The old build stacked four independently bbox-fitted
+   clones, so each part kept its donor's neck/hip/ankle heights and
+   centre offset: heads floated, legs drifted off the torso, boots
+   hovered. Cached by part signature. */
 function m3Composite(parts,sex,targetH){
   var id=chimeraKey(parts,sex)+'|'+targetH;
   if(_m3.cur&&_m3.curKey===id)return _m3.cur;
   var donors=PART_SLOTS.map(function(sl){return parts[sl[0]]});
-  if(_PART_NO_HEAD_SKIN[parts.torso])
-    donors.push(sex==='f'?'herbalist':'squire'); /* skin layer */
+  var skinKey=chimeraSkinDonor(parts,sex);
+  if(skinKey)donors.push(skinKey);
   for(var di=0;di<donors.length;di++)
     if(!_m3.cache[donors[di]])return null; /* still streaming */
   if(_m3.instances[id]){
@@ -47585,92 +47709,185 @@ function m3Composite(parts,sex,targetH){
     _m3.cur=_m3.instances[id];_m3.curKey=id;_m3.cur.group.visible=true;
     return _m3.cur}
   if(_m3.cur)_m3.cur.group.visible=false;
-  var group=new THREE.Group(),subs=[],mats=[];
-  PART_SLOTS.forEach(function(sl,si){
-    var key=parts[sl[0]],gltf=_m3.cache[key];
-    var inner=THREE.SkeletonUtils?THREE.SkeletonUtils.clone(gltf.scene)
-      :gltf.scene.clone(true);
-    /* fit by the donor's true body height (props hidden first) */
-    inner.traverse(function(o){
-      if(o.isMesh&&m3PartSlot(o.name)==='hide')o.visible=false;});
-    inner.updateMatrixWorld(true);
-    var box=new THREE.Box3().setFromObject(inner,true);
-    var size=new THREE.Vector3();box.getSize(size);
-    var fit=Math.min(targetH/Math.max(.001,size.y),
-      (targetH*1.55)/Math.max(.001,size.x,size.z));
-    inner.traverse(function(o){
-      if(!o.isMesh)return;
-      o.visible=(m3PartSlot(o.name)===sl[0]);
-      if(o.visible){m3PrepMesh(o,null,true,mats,!!M3_MODELS[key].real);
-        var clean=String(o.name||'').toLowerCase().replace(/[^a-z]/g,'');
-        if(clean.slice(-4)==='body'&&o.material&&THREE.Plane){
-          var band={head:[.78,1.2],torso:[.38,.88],legs:[.06,.54],
-            boots:[-.05,.18]}[sl[0]];
-          o.material.clippingPlanes=[
-            new THREE.Plane(new THREE.Vector3(0,1,0),-band[0]*targetH),
-            new THREE.Plane(new THREE.Vector3(0,-1,0),band[1]*targetH)];
-          o.material.clipShadows=true}}
-    });
-    inner.scale.setScalar(fit);
-    inner.position.set(-(box.min.x+box.max.x)/2*fit,-box.min.y*fit,
-      -(box.min.z+box.max.z)/2*fit);
-    group.add(inner);
-    var bones={},rest={},hipsRest=null;
-    inner.traverse(function(o){
-      var nm=String(o.name||'').replace(/^mixamorig:?/,'');
-      if(nm&&!bones[nm]){bones[nm]=o;rest[nm]=o.quaternion.clone();
-        if(nm==='Hips')hipsRest=o.position.clone()}});
-    subs.push({bones:bones,rest:rest,hipsRest:hipsRest});
+  var group=new THREE.Group(),mats=[];
+  var inner=THREE.SkeletonUtils?THREE.SkeletonUtils.clone(
+      _m3.cache[parts.torso].scene)
+    :_m3.cache[parts.torso].scene.clone(true);
+  group.add(inner);
+  var bones={},rest={},hipsRest=null;
+  inner.traverse(function(o){
+    if(!o.isBone)return;
+    var nm=String(o.name||'').replace(/^mixamorig:?/,'');
+    if(nm&&!bones[nm]){bones[nm]=o;rest[nm]=o.quaternion.clone();
+      if(nm==='Hips')hipsRest=o.position.clone()}});
+  function canonBone(donorBone){
+    var b=donorBone;
+    while(b){
+      var nm=String(b.name||'').replace(/^mixamorig:?/,'');
+      if(bones[nm])return bones[nm];
+      b=b.parent;
+    }
+    return bones.Hips;
+  }
+  /* Translation-corrected retargeting. Pure donor inverse-bind
+     retargeting rotates each segment by the difference in bone
+     orientation between rigs — the realistic and stylized casts
+     orient their shin bones differently, so trouser hems rotated
+     up and shins went missing. Instead each joint's bind matrix is
+     rebuilt as canonicalRestInverse * T * S: at rest a vertex lands
+     at canonicalJoint + S*(authored - donorJoint), so every segment
+     sits rigidly on the canonical joint with its authored shape and
+     orientation, blended weights stretch smoothly between joints,
+     and posing still rotates about the canonical joints. */
+  inner.updateMatrixWorld(true);
+  var canonCrown=new THREE.Vector3();
+  (bones.HeadTop_End||bones.Head||bones.Hips).getWorldPosition(canonCrown);
+  var canonRestInv={},canonJointPos={};
+  Object.keys(bones).forEach(function(nm){
+    canonRestInv[nm]=bones[nm].matrixWorld.clone().invert();
+    canonJointPos[nm]=new THREE.Vector3();
+    bones[nm].getWorldPosition(canonJointPos[nm]);
   });
-  if(_PART_NO_HEAD_SKIN[parts.torso]){
-    var skinKey=sex==='f'?'herbalist':'squire';
-    var skinInner=THREE.SkeletonUtils
+  function retargetSkeleton(src,donorScene){
+    var donorCrownY=0;
+    donorScene.traverse(function(o){
+      if(o.isBone&&/HeadTop_End$/.test(o.name||'')){
+        var p=new THREE.Vector3();o.getWorldPosition(p);
+        donorCrownY=p.y;}});
+    var S=donorCrownY>0.5?canonCrown.y/donorCrownY:1;
+    var scaleM=new THREE.Matrix4().makeScale(S,S,S);
+    var mapped=[],inverses=[];
+    src.skeleton.bones.forEach(function(donorBone,bi){
+      var canon=canonBone(donorBone);
+      var nm=String(canon.name||'').replace(/^mixamorig:?/,'');
+      var donorPos=new THREE.Vector3();
+      donorBone.getWorldPosition(donorPos);
+      var cp=canonJointPos[nm]||canonJointPos.Hips;
+      var t=new THREE.Matrix4().makeTranslation(
+        cp.x-S*donorPos.x,cp.y-S*donorPos.y,cp.z-S*donorPos.z);
+      mapped.push(canon);
+      /* donorRest * donorInverseBind is the mesh's dequantization
+         transform (identity on unquantized files, the meshopt
+         scale/offset on realistic-tier files) — it must stay in the
+         chain or quantized geometry renders at raw ±1 scale */
+      inverses.push((canonRestInv[nm]||canonRestInv.Hips).clone()
+        .multiply(t).multiply(scaleM)
+        .multiply(donorBone.matrixWorld)
+        .multiply(src.skeleton.boneInverses[bi]));
+    });
+    return new THREE.Skeleton(mapped,inverses);
+  }
+  function addPartMesh(src,slot,donorKey,donorScene){
+    var clean=m3PartClean(src),slotOf=m3PartSlot(src),
+        garment=m3PartGarment(src);
+    if(slotOf==='hide')return;
+    /* the Asteroid Miner's helmet is carried at the hip, not worn:
+       his head slot is the face and hair underneath */
+    if(donorKey==='asteroidMiner'&&clean.slice(-6)==='helmet')return;
+    var worn=slot==='head'
+      ?(slotOf==='head'||clean.slice(-4)==='body')
+      :(slotOf===slot||garment);
+    if(!worn)return;
+    if(slot==='legs'&&clean.slice(-4)==='body'&&
+       !_PART_BODY_LEGS[donorKey])return;
+    var mesh;
+    if(src.isSkinnedMesh&&src.skeleton){
+      mesh=new THREE.SkinnedMesh(src.geometry,src.material);
+      mesh.bind(retargetSkeleton(src,donorScene),src.bindMatrix.clone());
+    }else{
+      mesh=new THREE.Mesh(src.geometry,src.material);
+    }
+    mesh.name=src.name;
+    mesh.userData._partName=m3PartName(src);
+    m3PrepMesh(mesh,null,true,mats,!!M3_MODELS[donorKey].real);
+    /* clip to the slot's band (headgear and long hair hang free;
+       shoulder armour rises past the chin, so non-garment torso
+       pieces are only clipped at the hem) */
+    var band=null;
+    if(slot==='head'){if(clean.slice(-4)==='body')band=_PART_BAND.head}
+    else if(slot==='torso')
+      band=garment?_PART_BAND.torso:[_PART_BAND.torso[0],9];
+    else if(slot==='legs')
+      band=(garment&&clean.slice(-4)!=='body')?[.05,.46]:_PART_BAND.legs;
+    else if(slot==='boots')
+      band=garment?[-.06,.18]:_PART_BAND.boots;
+    else band=_PART_BAND[slot];
+    if(band&&mesh.material&&THREE.Plane){
+      mesh.material.clippingPlanes=[
+        new THREE.Plane(new THREE.Vector3(0,1,0),-band[0]*targetH),
+        new THREE.Plane(new THREE.Vector3(0,-1,0),band[1]*targetH)];
+      mesh.material.clipShadows=true;
+    }
+    inner.add(mesh);
+  }
+  /* the canonical clone contributes the torso slot; its other meshes
+     are stripped so nothing of the torso donor leaks into slots
+     stolen from someone else */
+  var canonMeshes=[];
+  inner.traverse(function(o){if(o.isMesh)canonMeshes.push(o)});
+  /* stamp the effective part name before detaching: mesh_0-style
+     children are only identifiable through their parent group, and
+     classification happens after removal */
+  canonMeshes.forEach(function(o){
+    o.userData._partName=m3PartName(o);
+    if(o.parent)o.parent.remove(o)});
+  PART_SLOTS.forEach(function(sl){
+    var key=parts[sl[0]],meshes=[],srcScene=inner;
+    if(sl[0]==='torso')meshes=canonMeshes;
+    else{
+      srcScene=THREE.SkeletonUtils
+        ?THREE.SkeletonUtils.clone(_m3.cache[key].scene)
+        :_m3.cache[key].scene.clone(true);
+      srcScene.updateMatrixWorld(true);
+      srcScene.traverse(function(o){if(o.isMesh)meshes.push(o)});
+    }
+    meshes.forEach(function(o){addPartMesh(o,sl[0],key,srcScene)});
+  });
+  if(skinKey){
+    var skinScene=THREE.SkeletonUtils
       ?THREE.SkeletonUtils.clone(_m3.cache[skinKey].scene)
       :_m3.cache[skinKey].scene.clone(true);
-    skinInner.traverse(function(o){
-      if(o.isMesh&&m3PartSlot(o.name)==='hide')o.visible=false;});
-    skinInner.updateMatrixWorld(true);
-    var sbox=new THREE.Box3().setFromObject(skinInner,true);
-    var ssize=new THREE.Vector3();sbox.getSize(ssize);
-    var sfit=targetH/Math.max(.001,ssize.y);
-    skinInner.traverse(function(o){
-      if(!o.isMesh)return;
-      var clean=String(o.name||'').toLowerCase().replace(/[^a-z]/g,'');
-      o.visible=(clean.slice(-4)==='body'); /* head + arms skin only */
-      if(o.visible){m3PrepMesh(o,null,true,mats);
-        if(o.material&&THREE.Plane){
-          o.material.clippingPlanes=[
-            new THREE.Plane(new THREE.Vector3(0,1,0),-.38*targetH)];
-          o.material.clipShadows=true}}
-    });
-    skinInner.scale.setScalar(sfit);
-    skinInner.position.set(-(sbox.min.x+sbox.max.x)/2*sfit,
-      -sbox.min.y*sfit,-(sbox.min.z+sbox.max.z)/2*sfit);
-    group.add(skinInner);
-    var sb={},sr={},sh=null;
-    skinInner.traverse(function(o){
-      var nm=String(o.name||'').replace(/^mixamorig:?/,'');
-      if(nm&&!sb[nm]){sb[nm]=o;sr[nm]=o.quaternion.clone();
-        if(nm==='Hips')sh=o.position.clone()}});
-    subs.push({bones:sb,rest:sr,hipsRest:sh});
+    skinScene.updateMatrixWorld(true);
+    skinScene.traverse(function(o){
+      if(o.isMesh&&m3PartClean(o).slice(-4)==='body')
+        addPartMesh(o,'legs',skinKey,skinScene)});
   }
   _m3.scene.add(group);
-  var inst={group:group,inner:group,mixer:null,actions:{},mats:mats,
-    slot:'idle',h:targetH,proc:true,subs:subs,poseT:Math.random()*4,
-    bones:subs[0].bones,rest:subs[0].rest,hipsRest:subs[0].hipsRest};
+  var sub={bones:bones,rest:rest,hipsRest:hipsRest,
+    armAim:m3CaptureArmAim(bones,group)};
+  var inst={group:group,inner:inner,mixer:null,actions:{},mats:mats,
+    slot:'idle',h:targetH,proc:true,subs:[sub],poseT:0,
+    bones:bones,rest:rest,hipsRest:hipsRest};
+  /* fit AFTER posing, by the skeleton: feet on the pedestal (lowest
+     worn mesh), crown at targetH, body axis through the hips — a
+     tall plume or a wide cape can no longer shrink or shift him */
   m3Pose(inst,0);
+  group.updateMatrixWorld(true);
+  var box=new THREE.Box3(),tmpBox=new THREE.Box3();
+  inner.traverse(function(o){
+    if(o.isMesh&&o.visible&&o.computeBoundingBox){
+      try{o.computeBoundingBox();
+        tmpBox.copy(o.boundingBox).applyMatrix4(o.matrixWorld);
+        box.union(tmpBox)}catch(e){}}});
+  var crown=new THREE.Vector3(),hips=new THREE.Vector3();
+  (bones.HeadTop_End||bones.Head||bones.Hips).getWorldPosition(crown);
+  if(bones.Hips)bones.Hips.getWorldPosition(hips);
+  var ground=isFinite(box.min.y)?box.min.y:0;
+  var fit=targetH/Math.max(.5,crown.y-ground);
+  inner.scale.setScalar(fit);
+  inner.position.set(-hips.x*fit,-ground*fit,-hips.z*fit);
+  inst.poseT=Math.random()*4;
   _m3.cur=inst;_m3.curKey=id;_m3.instances[id]=inst;
   return inst;
 }
 function m3FetchChimera(parts,sex,cb){
   var need=PART_SLOTS.map(function(sl){return parts[sl[0]]});
-  if(_PART_NO_HEAD_SKIN[parts.torso])
-    need.push(sex==='f'?'herbalist':'squire');
+  var skinKey=chimeraSkinDonor(parts,sex);
+  if(skinKey)need.push(skinKey);
   var left=need.length,done=false;
   need.forEach(function(k){
     m3Fetch(k,function(){if(--left<=0&&!done){done=true;cb()}})});
 }
-
 /* which model a creation state wears */
 function m3HeroModel(st){
   var form=heroForm(st.form||'human');
@@ -47840,8 +48057,8 @@ function m3Sprite(model,tint,h,slot,frame,dir,big,priority){
   if(_m3.failed.__gl||_m3.failed.__three)return null;
   if(isChimera){
     var need=PART_SLOTS.map(function(sl){return model.chimera[sl[0]]});
-    if(_PART_NO_HEAD_SKIN[model.chimera.torso])
-      need.push(model.sex==='f'?'herbalist':'squire');
+    var skinKey=chimeraSkinDonor(model.chimera,model.sex);
+    if(skinKey)need.push(skinKey);
     var missing=need.filter(function(k){return !_m3.cache[k]});
     if(missing.length){missing.forEach(function(k){m3Fetch(k,function(){})});
       return cousinCv}
