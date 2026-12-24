@@ -1450,7 +1450,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.23-walk2</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.23-nonet1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1604,7 +1604,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.23-walk2</p>
+    <p class="buildVer" id="pauseVer">v2026.12.23-nonet1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2570,7 +2570,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.23-walk2';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.23-nonet1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -23929,7 +23929,7 @@ requestAnimationFrame(frame);
 /* Service worker registration (installed-app plumbing; no install/widget UI). */
 (function(){
   if('serviceWorker' in navigator){
-    var registerSW=function(){navigator.serviceWorker.register('/sw.js?v=walk2').catch(function(){});};
+    var registerSW=function(){navigator.serviceWorker.register('/sw.js?v=nonet1').catch(function(){});};
     if(document.readyState==='complete')registerSW();
     else window.addEventListener('load',registerSW);
   }
@@ -48904,6 +48904,16 @@ var M3_HIDE={ /* KayKit packs ship every weapon variant visible at once */
   'Spike_Shield':1,'2H_Axe':1,'1H_Axe_Offhand':1,'Mug':1,'Spellbook':1,
   'Spellbook_open':1,'1H_Wand':1,'Knife_Offhand':1,'1H_Crossbow':1,
   '2H_Crossbow':1,'Throwable':1};
+/* three.js strips '.' and ':' from node names on load, so
+   'gladiator.net' arrives as 'gladiatornet' — a separator regex
+   never matched and the net/prop stayed visible. Match the cleaned
+   suffix (also parent group name for mesh_0 children). */
+function m3IsAuthoredProp(o){
+  var n=String((o&&o.name)||'');
+  if(/^mesh_\d/.test(n)&&o.parent&&o.parent.name)n=o.parent.name;
+  var clean=n.toLowerCase().replace(/[^a-z]/g,'');
+  return /(net|prop|quiver)$/.test(clean);
+}
 var _m3={renderer:null,scene:null,cam:null,loader:null,cache:{},pending:{},
   failed:{},threeCbs:null,cur:null,curKey:'',pedestal:null,shadowCatcher:null,
   heroGen:0,lastBossRender:0,instances:{}};
@@ -49012,7 +49022,7 @@ function m3Instance(key,tint,targetH){
   var proc=!!M3_MODELS[key].proc;
   var mats=[];
   inner.traverse(function(o){
-    if(M3_HIDE[o.name]||/(^|[.\-_])(net|prop)$/i.test(String(o.name||'')))o.visible=false;
+    if(M3_HIDE[o.name]||m3IsAuthoredProp(o))o.visible=false;
     if(o.isMesh&&/(crown|mantle|ermine|wand|prop|teeth)$/
         .test(String(o.name||'').replace(/[^a-zA-Z]/g,''))&&
         (key==='queen'||key==='iceWitch'||key==='cryoSleeper'))o.visible=false;
@@ -49540,7 +49550,7 @@ function heldMats(){
       _woodC=pbrTex('wood-c'),_woodN=pbrTex('wood-n'),
       _leathC=pbrTex('leather-c'),_fabC=pbrTex('fabric-c');
   _heldMats={
-    steel:std({map:_metalC,normalMap:_metalN,color:0xe2e9f2,roughness:.24,metalness:.94}),
+    steel:std({map:_metalC,normalMap:_metalN,color:0xf2f6fb,roughness:.34,metalness:.55,emissive:0x2a3138,emissiveIntensity:.35}),
     steelDark:std({map:_metalC,normalMap:_metalN,color:0x707882,roughness:.42,metalness:.85}),
     gunmetal:std({map:_metalC,normalMap:_metalN,color:0x9aa2ac,roughness:.4,metalness:.85}),
     brass:std({color:0xc9a227,roughness:.32,metalness:.9}),
@@ -49618,15 +49628,15 @@ function heldBuildWeapon(spec){
         new THREE.TorusGeometry(.021,.004,8,16),M.red,0,0,-.09+i*.045);
       heldCylZ(g,M.brass,0,0,-.13,.022,.018);
     }else{
-      heldMesh(g,new THREE.CylinderGeometry(.011,.011,great?.24:.20,12),
+      heldMesh(g,new THREE.CylinderGeometry(.010,.010,great?.19:.15,12),
         M.brass,0,0,.088,0,0,Math.PI/2);
       heldMesh(g,new THREE.SphereGeometry(.016,14,10),M.brass,
-        great?.12:.10,0,.088);
+        great?.095:.075,0,.088);
       heldMesh(g,new THREE.SphereGeometry(.016,14,10),M.brass,
-        great?-.12:-.10,0,.088);
-      heldCylZ(g,M.leather,0,0,0,.019,.16);
+        great?-.095:-.075,0,.088);
+      heldCylZ(g,M.leather,0,0,0,.024,.17); /* fist-sized grip, fingers wrap it */
       for(var j=0;j<3;j++)heldMesh(g,
-        new THREE.TorusGeometry(.020,.004,8,16),M.woodDark,0,0,-.05+j*.05);
+        new THREE.TorusGeometry(.025,.004,8,16),M.woodDark,0,0,-.05+j*.05);
       var pom=heldMesh(g,new THREE.SphereGeometry(.023,16,12),M.gold,
         0,0,-.095);pom.scale.set(1,1,.8);
       if(glow)heldMesh(g,new THREE.OctahedronGeometry(.016),glow,0,0,-.095);
@@ -49735,7 +49745,7 @@ function heldBuildWeapon(spec){
     flash.visible=false;g.add(flash);g.userData.flash=flash;
   }
   if(!g.userData.baseScale)
-    g.userData.baseScale=spec.cls==='sword'?1.38:1.26;
+    g.userData.baseScale=spec.cls==='sword'?.92:1.0; /* human scale: 1.38 made a 61-unit blade on a 112-unit NPC */
   return g;
 }
 function heldBuildShield(spec){
@@ -49873,7 +49883,7 @@ function m3SyncHeld(inst,spec,state,unit){
     inst.heldR.scale.setScalar(u*(inst.heldR.userData.baseScale||1));
     inst.heldR.traverse(function(o){o.frustumCulled=false;o.visible=true});}
   if(inst.heldL){inst.heldL.visible=true;
-    inst.heldL.scale.setScalar(u*1.22);
+    inst.heldL.scale.setScalar(u*.82); /* heater shield ~34 units tall, not 50 */
     inst.heldL.traverse(function(o){o.frustumCulled=false;o.visible=true});}
 }
 function m3DetachHeld(inst){m3SyncHeld(inst,null,null)}
@@ -49957,6 +49967,7 @@ function m3PlaceHeld(inst){
           .addScaledVector(_y,-_gl[1]*_bs)
           .addScaledVector(dir,-_gl[2]*_bs);
       }
+      if(spec.cls==='sword')rp.addScaledVector(dir.clone().normalize(),-.025*u); /* grip centre inside the fist, guard past knuckles */
       orient(inst.heldR,rp,dir,spec.cls==='sword'?.12:0);
       var flash=inst.heldR.userData.flash;
       if(flash){
@@ -50503,7 +50514,7 @@ function m3Composite(parts,sex,targetH){
   function addPartMesh(src,slot,donorKey,donorScene){
     var clean=m3PartClean(src),slotOf=m3PartSlot(src),
         garment=m3PartGarment(src);
-    if(slotOf==='hide')return;
+    if(slotOf==='hide'||m3IsAuthoredProp(src))return;
     /* the Asteroid Miner's helmet is carried at the hip, not worn:
        his head slot is the face and hair underneath */
     if(donorKey==='asteroidMiner'&&clean.slice(-6)==='helmet')return;
@@ -55260,7 +55271,7 @@ function w3Actor(key,model,tint,height,dist){
   var proc=!!M3_MODELS[model].proc,mats=[];
   var plainFolk=/^(npc|vil|remote):/.test(key);
   inner.traverse(function(o){
-    if(M3_HIDE[o.name]||/(^|[.\-_])(net|prop)$/i.test(String(o.name||'')))o.visible=false;
+    if(M3_HIDE[o.name]||m3IsAuthoredProp(o))o.visible=false;
     if(plainFolk&&o.isMesh&&/(crown|mantle|ermine|fur|wand|prop|ghillie|teeth)$/
         .test(String(o.name||'').replace(/[^a-zA-Z]/g,'')))o.visible=false;
     if(o.isMesh)m3PrepMesh(o,tint,proc,mats,!!M3_MODELS[model].real,!!M3_MODELS[model].quad);
@@ -56971,7 +56982,7 @@ function w3ChimeraActor(parts,sex){
      the clone's copies — the world hero syncs its equipped gear
      fresh every frame in w3PoseActor */
   var heldClones=[];
-  clone.traverse(function(o){if(o.userData&&o.userData.held)heldClones.push(o)});
+  clone.traverse(function(o){if((o.userData&&o.userData.held)||m3IsAuthoredProp(o))heldClones.push(o)});
   heldClones.forEach(function(o){if(o.parent)o.parent.remove(o)});
   var bones={},mats=[];
   clone.traverse(function(o){
