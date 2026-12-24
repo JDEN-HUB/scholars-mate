@@ -64543,6 +64543,9 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
         wep.classList.remove('smoked');void wep.offsetWidth;}}
     prevFlash=p.flashT||0;
     wep.classList.toggle('smoked',isGunCls&&now-lastFireT<450);
+    if(window.__fp3d)__fp3d.tick(lastCls,{tx:tx+swayX*(1-aimBlend*.65),
+      ty:ty+swayY,rot:rot,sc:sc,aim:aimBlend,
+      recoil:isGunCls?Math.max(0,recoilX):0,firing:firing});
     if(flashEl)flashEl.classList.toggle('on',firing);
     /* ---- crosshair: hot on a foe in the aim cone, green on Talk ---- */
     if(now-hotT>110){hotT=now;
@@ -64627,6 +64630,331 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
   }
 })();
 </script>
+<style>
+#fpWeapon3d{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:none}
+#fpCross,#fpHit{z-index:5}
+#fpView.dead #fpWeapon3d{display:none!important}
+</style>
+<script>
+/* ===== FP TRUE 3D VIEWMODEL (owner: gun cartoon/horrible, make it real,
+   COD hero-hand, much larger, stop wasting time).
+   The flat SVG viewmodel is retired for gun/pistol/sword/spear/staff:
+   a real three.js scene (own overlay renderer, alpha) renders a
+   detailed PBR weapon + gloved hands in perspective, huge in the
+   lower-right like COD. Textures are the game's existing CC0 PBR sets
+   (metal/wood/leather/fabric, Poly Haven/ambientCG) — no low-poly
+   pack, no cartoon outlines. SVG remains only as a no-WebGL fallback
+   and for dart/wang. Pose (bob/sway/swing/recoil/ADS) is driven by
+   the existing FP frame timers via __fp3d.tick — gameplay untouched. */
+(function(){
+  var canvas=document.createElement('canvas');canvas.id='fpWeapon3d';
+  var view=document.getElementById('fpView'),wep=document.getElementById('fpWeapon');
+  if(!view)return;
+  view.appendChild(canvas);
+  var R=null,scene=null,cam=null,groups={},cur=null,ready=false,flash=null,flashLight=null;
+  var SUPPORTED={gun:1,gunPistol:1,sword:1,spear:1,magic:1};
+  function tex(name,rx,ry){
+    var t=new THREE.TextureLoader().load('assets/tex/'+name+'.webp');
+    t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||2,ry||2);
+    t.colorSpace=name.slice(-2)==='-c'?THREE.SRGBColorSpace:THREE.NoColorSpace;
+    t.anisotropy=8;return t;
+  }
+  function mats(){
+    var metalC=tex('metal-c',3,3),metalN=tex('metal-n',3,3),metalR=tex('metal-r',3,3);
+    var woodC=tex('wood-c',2,2),woodN=tex('wood-n',2,2);
+    var leathC=tex('leather-c',2,2),leathN=tex('leather-n',2,2);
+    var fabC=tex('fabric-c',3,3),fabN=tex('fabric-n',3,3);
+    return {
+      gunmetal:new THREE.MeshStandardMaterial({map:metalC,normalMap:metalN,roughnessMap:metalR,color:0x8a9099,metalness:.88,roughness:.42}),
+      darkMetal:new THREE.MeshStandardMaterial({map:metalC,normalMap:metalN,color:0x3c4148,metalness:.85,roughness:.5}),
+      polymer:new THREE.MeshStandardMaterial({map:fabC,normalMap:fabN,color:0x2e3230,metalness:.05,roughness:.82}),
+      wood:new THREE.MeshStandardMaterial({map:woodC,normalMap:woodN,color:0xb98a5e,metalness:0,roughness:.62}),
+      steel:new THREE.MeshStandardMaterial({map:metalC,normalMap:metalN,color:0xd7dde6,metalness:.95,roughness:.24}),
+      brass:new THREE.MeshStandardMaterial({color:0xc9a227,metalness:.95,roughness:.32}),
+      glove:new THREE.MeshStandardMaterial({map:leathC,normalMap:leathN,color:0x6b5b43,metalness:0,roughness:.78}),
+      sleeve:new THREE.MeshStandardMaterial({map:fabC,normalMap:fabN,color:0x55604a,metalness:0,roughness:.9}),
+      glass:new THREE.MeshPhysicalMaterial({color:0x1a3038,metalness:0,roughness:.08,transparent:true,opacity:.72}),
+      black:new THREE.MeshStandardMaterial({color:0x0b0c0d,metalness:.4,roughness:.7})
+    };
+  }
+  var M=null;
+  function mesh(geo,mat,x,y,z,rx,ry,rz){
+    var m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);
+    m.rotation.set(rx||0,ry||0,rz||0);return m;
+  }
+  function box(w,h,d,mat,x,y,z,rx,ry,rz){return mesh(new THREE.BoxGeometry(w,h,d),mat,x,y,z,rx,ry,rz)}
+  function cyl(r1,r2,len,mat,x,y,z,rx,ry,rz,seg){
+    return mesh(new THREE.CylinderGeometry(r1,r2,len,seg||40),mat,x,y,z,rx,ry,rz)}
+  function capsule(r,len,mat,x,y,z,rx,ry,rz){
+    return mesh(new THREE.CapsuleGeometry(r,len,6,20),mat,x,y,z,rx,ry,rz)}
+  /* extruded side-profile (in XY, thickness along Z then rotated so
+     profile faces camera-right: shape x = weapon length -> -Z) */
+  function profile(pts,thick,mat,bevel){
+    var s=new THREE.Shape();s.moveTo(pts[0][0],pts[0][1]);
+    for(var i=1;i<pts.length;i++)s.lineTo(pts[i][0],pts[i][1]);
+    s.closePath();
+    var g=new THREE.ExtrudeGeometry(s,{depth:thick,bevelEnabled:true,
+      bevelThickness:bevel||.006,bevelSize:bevel||.006,bevelSegments:3,steps:1});
+    g.translate(0,0,-thick/2);
+    var m=new THREE.Mesh(g,mat);m.rotation.y=Math.PI/2;return m;
+  }
+  function hand(mat,sleeveMat,scale){
+    /* gloved hand: palm + 4 curled fingers + thumb, forearm to corner */
+    var g=new THREE.Group();
+    var palm=mesh(new THREE.SphereGeometry(.052,28,22),mat,0,0,0);
+    palm.scale.set(.82,1.05,1.25);g.add(palm);
+    for(var i=0;i<4;i++){
+      var f=capsule(.0135,.045,mat,-.028+i*.019,-.045,-.028,1.15,0,(i-1.5)*.1);
+      g.add(f);
+      var tip=capsule(.012,.03,mat,-.028+i*.019,-.062,.012,2.2,0,(i-1.5)*.1);
+      g.add(tip);
+    }
+    g.add(capsule(.015,.05,mat,.052,-.01,-.01,.7,0,-.9)); /* thumb */
+    var arm=capsule(.042,.34,sleeveMat,.02,-.16,.14,.95,0,-.25);
+    g.add(arm);
+    var cuff=cyl(.052,.058,.07,mat,.035,-.085,.055,.95,0,-.25);
+    g.add(cuff);
+    if(scale)g.scale.setScalar(scale);
+    return g;
+  }
+  function buildRifle(){
+    var g=new THREE.Group();
+    /* receiver + stock: extruded profile, origin at pistol grip top,
+       bore line y=.10, muzzle toward -Z (profile x+ = forward) */
+    var body=profile([[-.46,.02],[-.47,.13],[-.34,.145],[-.20,.15],[.30,.15],
+      [.34,.12],[.34,.045],[.10,.03],[.02,-.01],[-.10,-.005],[-.20,.01],
+      [-.34,-.045],[-.44,-.03]],.052,M.gunmetal,.008);
+    g.add(body);
+    /* stock cheek + butt pad */
+    g.add(box(.045,.11,.16,M.polymer,0,.055,.40,0,0,0));
+    g.add(box(.05,.15,.035,M.black,0,.05,.485));
+    /* handguard: rounded, vented */
+    var hg=cyl(.042,.046,.42,M.polymer,0,.095,-.52,Math.PI/2,0,0,36);
+    hg.scale.x=.78;g.add(hg);
+    for(var i=0;i<6;i++)for(var s=-1;s<=1;s+=2)
+      g.add(box(.006,.016,.045,M.black,s*.033,.085,-.36-i*.062));
+    g.add(box(.03,.012,.40,M.darkMetal,0,.142,-.52)); /* top rail */
+    for(var j=0;j<9;j++)g.add(box(.036,.014,.016,M.darkMetal,0,.148,-.34-j*.045));
+    /* barrel + muzzle brake with bore */
+    g.add(cyl(.013,.013,.30,M.darkMetal,0,.10,-.86,Math.PI/2,0,0,28));
+    g.add(cyl(.021,.021,.11,M.gunmetal,0,.10,-1.04,Math.PI/2,0,0,32));
+    for(var k=0;k<3;k++)g.add(box(.046,.012,.014,M.black,0,.10,-1.005-k*.035));
+    g.add(cyl(.009,.009,.012,M.black,0,.10,-1.098,Math.PI/2,0,0,20));
+    /* front sight post */
+    g.add(box(.008,.05,.01,M.darkMetal,0,.165,-.78));
+    g.add(box(.03,.008,.012,M.darkMetal,0,.142,-.78));
+    /* red-dot optic on riser: housing, glass, glowing dot */
+    g.add(box(.034,.05,.05,M.darkMetal,0,.175,-.06));
+    var optic=cyl(.037,.037,.085,M.gunmetal,0,.225,-.06,Math.PI/2,0,0,40);
+    g.add(optic);
+    g.add(cyl(.031,.031,.006,M.glass,0,.225,-.105,Math.PI/2,0,0,36));
+    var dot=mesh(new THREE.SphereGeometry(.0045,14,10),
+      new THREE.MeshBasicMaterial({color:0xff2a18}),0,.225,-.10);
+    g.add(dot);
+    g.add(cyl(.016,.016,.03,M.darkMetal,.045,.225,-.06,0,0,Math.PI/2,24)); /* turret */
+    /* ejection port, pins, selector, charging handle */
+    g.add(box(.004,.032,.11,M.black,.029,.105,-.02));
+    g.add(cyl(.007,.007,.06,M.steel,0,.07,.16,0,0,Math.PI/2,18));
+    g.add(cyl(.007,.007,.06,M.steel,0,.07,-.24,0,0,Math.PI/2,18));
+    g.add(box(.012,.014,.05,M.darkMetal,.034,.045,.10,.5,0,0));
+    g.add(box(.05,.016,.03,M.darkMetal,0,.145,.30));
+    /* curved ribbed magazine */
+    var mag=profile([[.10,.03],[.17,.03],[.20,-.16],[.185,-.24],[.10,-.235],
+      [.075,-.10]],.04,M.polymer,.006);
+    g.add(mag);
+    for(var q=0;q<4;q++)g.add(box(.046,.012,.075,M.black,0,-.06-q*.045,-.135-q*.008,.18,0,0));
+    /* pistol grip + trigger guard + trigger */
+    var grip=profile([[-.02,0],[.045,0],[.03,-.13],[-.005,-.155],[-.045,-.12],
+      [-.04,-.02]],.042,M.polymer,.008);
+    g.add(grip);
+    var guard=mesh(new THREE.TorusGeometry(.045,.007,14,32,Math.PI),M.darkMetal,0,-.015,-.085,0,Math.PI/2,Math.PI);
+    g.add(guard);
+    g.add(box(.008,.045,.012,M.darkMetal,0,-.03,-.075,.35,0,0));
+    /* hands: right on grip, left under handguard, forearms to corners */
+    var rh=hand(M.glove,M.sleeve,1.12);rh.position.set(.01,-.10,.015);
+    rh.rotation.set(.25,-.35,.15);g.add(rh);
+    var lh=hand(M.glove,M.sleeve,1.12);lh.position.set(-.01,.035,-.55);
+    lh.rotation.set(-.5,.3,2.9);g.add(lh);
+    g.userData.muzzle=new THREE.Vector3(0,.10,-1.12);
+    g.userData.sightY=.225;
+    return g;
+  }
+  function buildPistol(){
+    var g=new THREE.Group();
+    var slide=profile([[-.16,.10],[.24,.10],[.26,.055],[.24,.03],[-.14,.03],
+      [-.17,.06]],.042,M.gunmetal,.006);
+    g.add(slide);
+    g.add(box(.036,.03,.30,M.darkMetal,0,.012,-.02)); /* frame rail */
+    for(var i=0;i<5;i++)g.add(box(.046,.05,.008,M.black,0,.068,.10+i*.016)); /* serrations */
+    g.add(box(.008,.035,.01,M.darkMetal,0,.125,-.22)); /* front sight */
+    g.add(box(.04,.03,.012,M.darkMetal,0,.12,.145)); /* rear sight */
+    g.add(cyl(.011,.011,.02,M.black,0,.068,-.262,Math.PI/2,0,0,20)); /* bore */
+    var grip=profile([[-.10,.02],[.02,.02],[.045,-.17],[.0,-.20],[-.075,-.17],
+      [-.09,-.02]],.04,M.polymer,.008);
+    g.add(grip);
+    var guard=mesh(new THREE.TorusGeometry(.04,.006,14,30,Math.PI),M.darkMetal,0,-.01,-.10,0,Math.PI/2,Math.PI);
+    g.add(guard);
+    g.add(box(.007,.04,.01,M.darkMetal,0,-.025,-.09,.3,0,0));
+    var rh=hand(M.glove,M.sleeve,1.15);rh.position.set(.01,-.11,.03);
+    rh.rotation.set(.2,-.3,.1);g.add(rh);
+    var lh=hand(M.glove,M.sleeve,1.05);lh.position.set(-.045,-.13,.02);
+    lh.rotation.set(.35,.55,.5);g.add(lh);
+    g.userData.muzzle=new THREE.Vector3(0,.068,-.30);
+    g.userData.sightY=.125;
+    return g;
+  }
+  function buildSword(){
+    var g=new THREE.Group();
+    /* blade: extruded tapered profile pointing up-forward, fuller inset */
+    var blade=profile([[0,0],[.028,.06],[.024,.78],[0,.94],[-.024,.78],
+      [-.028,.06]],.009,M.steel,.003);
+    blade.rotation.y=0;g.add(blade);
+    g.add(box(.008,.66,.004,M.darkMetal,0,.42,.007));
+    g.add(box(.008,.66,.004,M.darkMetal,0,.42,-.007));
+    /* crossguard, grip with leather rings, pommel */
+    g.add(capsule(.016,.20,M.brass,0,-.015,0,0,0,Math.PI/2));
+    g.add(mesh(new THREE.SphereGeometry(.024,22,16),M.brass,.125,-.015,0));
+    g.add(mesh(new THREE.SphereGeometry(.024,22,16),M.brass,-.125,-.015,0));
+    g.add(cyl(.021,.024,.17,M.wood,0,-.11,0,0,0,0,28));
+    for(var i=0;i<5;i++)
+      g.add(mesh(new THREE.TorusGeometry(.0235,.005,12,28),M.glove,0,-.05-i*.03,0,Math.PI/2,0,0));
+    g.add(mesh(new THREE.SphereGeometry(.032,26,20),M.brass,0,-.215,0));
+    var rh=hand(M.glove,M.sleeve,1.15);rh.position.set(.015,-.115,.01);
+    rh.rotation.set(.15,-.4,.1);g.add(rh);
+    g.userData.muzzle=new THREE.Vector3(0,.94,0);
+    g.userData.sightY=0;
+    return g;
+  }
+  function buildSpear(staff){
+    var g=new THREE.Group();
+    g.add(cyl(.02,.024,1.7,M.wood,0,.35,0,0,0,0,26));
+    for(var i=0;i<4;i++)
+      g.add(mesh(new THREE.TorusGeometry(.023,.005,12,26),M.glove,0,-.28+i*.09,0,Math.PI/2,0,0));
+    if(staff){
+      var orb=mesh(new THREE.SphereGeometry(.075,32,24),
+        new THREE.MeshStandardMaterial({color:0x7fd4ff,emissive:0x2288cc,
+          emissiveIntensity:1.6,roughness:.15,metalness:0}),0,1.28,0);
+      g.add(orb);
+      g.add(cyl(.035,.05,.12,M.brass,0,1.16,0,0,0,0,26));
+    }else{
+      var head=profile([[0,0],[.045,.10],[.02,.34],[0,.44],[-.02,.34],
+        [-.045,.10]],.008,M.steel,.003);
+      head.position.y=1.18;head.rotation.y=0;g.add(head);
+      g.add(cyl(.03,.036,.09,M.brass,0,1.16,0,0,0,0,26));
+    }
+    var rh=hand(M.glove,M.sleeve,1.12);rh.position.set(.015,-.12,.01);
+    rh.rotation.set(.15,-.4,.1);g.add(rh);
+    var lh=hand(M.glove,M.sleeve,1.05);lh.position.set(-.02,.28,.02);
+    lh.rotation.set(-.2,.5,2.7);g.add(lh);
+    g.userData.muzzle=new THREE.Vector3(0,1.5,0);
+    g.userData.sightY=0;
+    return g;
+  }
+  function init(){
+    if(ready||!window.THREE)return;
+    try{
+      R=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true,
+        powerPreference:'high-performance'});
+      R.outputColorSpace=THREE.SRGBColorSpace;
+      R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.12;
+      scene=new THREE.Scene();
+      try{var pm=new THREE.PMREMGenerator(R);
+        scene.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;
+        if('environmentIntensity' in scene)scene.environmentIntensity=.85;
+      }catch(e){}
+      cam=new THREE.PerspectiveCamera(52,1,.01,10);
+      cam.position.set(0,0,0);
+      var key=new THREE.DirectionalLight(0xfff1da,2.6);key.position.set(1.2,1.6,.8);scene.add(key);
+      var fill=new THREE.DirectionalLight(0xbfd4ff,.8);fill.position.set(-1.4,.4,.6);scene.add(fill);
+      var rim=new THREE.DirectionalLight(0xffd9a0,1.4);rim.position.set(-.6,1,-1.5);scene.add(rim);
+      scene.add(new THREE.HemisphereLight(0xfff4e0,0x3a3428,.75));
+      M=mats();
+      groups.gun=buildRifle();groups.gunPistol=buildPistol();
+      groups.sword=buildSword();groups.spear=buildSpear(false);
+      groups.magic=buildSpear(true);
+      for(var k in groups){groups[k].visible=false;scene.add(groups[k])}
+      /* muzzle flash: additive sprite + light, fired by tick */
+      var fc=document.createElement('canvas');fc.width=fc.height=128;
+      var fx=fc.getContext('2d'),gr=fx.createRadialGradient(64,64,2,64,64,64);
+      gr.addColorStop(0,'rgba(255,250,220,1)');gr.addColorStop(.25,'rgba(255,200,80,.95)');
+      gr.addColorStop(.6,'rgba(255,110,30,.45)');gr.addColorStop(1,'rgba(255,80,20,0)');
+      fx.fillStyle=gr;fx.fillRect(0,0,128,128);
+      flash=new THREE.Sprite(new THREE.SpriteMaterial({
+        map:new THREE.CanvasTexture(fc),blending:THREE.AdditiveBlending,
+        depthWrite:false,transparent:true}));
+      flash.scale.set(.42,.42,1);flash.visible=false;scene.add(flash);
+      flashLight=new THREE.PointLight(0xffb050,0,3);scene.add(flashLight);
+      ready=true;
+    }catch(e){ready=false}
+  }
+  function ensureThree(){
+    if(window.THREE){init();return}
+    if(typeof m3LoadThree==='function')m3LoadThree(init);
+    else{var sc=document.createElement('script');
+      sc.src='assets/ext/c165ea08bf4c.js';sc.onload=init;
+      document.head.appendChild(sc)}
+  }
+  ensureThree();
+  var lastW=0,lastH=0;
+  window.__fp3d={
+    ready:function(cls){return ready&&!!SUPPORTED[cls]},
+    tick:function(cls,p){
+      if(!ready){ensureThree();return false}
+      if(!SUPPORTED[cls]){canvas.style.display='none';
+        if(wep)wep.style.opacity='';return false}
+      if(cur!==cls){cur=cls;
+        for(var k in groups)groups[k].visible=(k===cls);}
+      var w=innerWidth,h=innerHeight;
+      if(w!==lastW||h!==lastH){lastW=w;lastH=h;
+        var dpr=Math.min(2,devicePixelRatio||1);
+        R.setPixelRatio(dpr);R.setSize(w,h,false);
+        cam.aspect=w/h;cam.updateProjectionMatrix();}
+      canvas.style.display='block';
+      if(wep)wep.style.opacity='0'; /* SVG retired while 3D lives */
+      var g=groups[cls],portrait=h>w,aim=p.aim||0,rec=p.recoil||0;
+      var isGun=(cls==='gun'||cls==='gunPistol');
+      /* HUGE COD framing, audited against frustum: portrait half-width
+         at z=.9 is only ~.20, so hip x/yaw keep grip visible lower-right
+         and muzzle near centre; ADS dot exactly on crosshair. */
+      var POSE={
+        gun:{s:portrait?1.35:1.5,x:portrait?.13:.34,y:portrait?-.30:-.34,z:portrait?-.95:-.85,yaw:portrait?.12:.26},
+        gunPistol:{s:portrait?1.5:1.65,x:portrait?.10:.30,y:portrait?-.28:-.32,z:-.80,yaw:portrait?.18:.30},
+        sword:{s:portrait?.72:.95,x:portrait?-.04:.22,y:portrait?-.40:-.40,z:-.82,yaw:-.18,rz:portrait?-.22:-.42},
+        spear:{s:.85,x:portrait?.02:.24,y:-.42,z:-.85,yaw:-.15,rz:-.30},
+        magic:{s:.85,x:portrait?.02:.24,y:-.42,z:-.85,yaw:-.15,rz:-.30}
+      }[cls];
+      var baseScale=POSE.s,bx=POSE.x,by=POSE.y,bz=POSE.z;
+      if(isGun){
+        var ax=0,ay=-(g.userData.sightY*baseScale),az=-.78;
+        g.position.set(bx+(ax-bx)*aim+(p.tx||0)/1400,
+          by+(ay-by)*aim-(p.ty||0)/1400,bz+(az-bz)*aim+rec*.055);
+        g.rotation.set(rec*.10-aim*.01,(1-aim)*POSE.yaw,
+          (1-aim)*-.045+rec*.03);
+      }else{
+        g.position.set(bx+(p.tx||0)/900,by-(p.ty||0)/900,bz);
+        g.rotation.set(-.32,POSE.yaw,POSE.rz-((p.rot||0)*Math.PI/180));
+      }
+      g.scale.setScalar(baseScale*(p.sc||1));
+      /* muzzle flash at the real muzzle, in world space */
+      if(flash){
+        var firing=!!p.firing&&isGun;
+        flash.visible=firing;
+        if(firing){
+          g.updateMatrixWorld();
+          var mp=g.userData.muzzle.clone().applyMatrix4(g.matrixWorld);
+          flash.position.copy(mp);
+          var fs=.34+Math.random()*.22;flash.scale.set(fs,fs,1);
+          flash.material.rotation=Math.random()*Math.PI;
+          flashLight.position.copy(mp);flashLight.intensity=2.6;
+        }else flashLight.intensity=0;
+      }
+      R.render(scene,cam);
+      return true;
+    }
+  };
+})();
+</script>
+
 
 
 <style>
