@@ -1450,7 +1450,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.23-legs1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.23-aimr1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1604,7 +1604,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.23-legs1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.23-aimr1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2570,7 +2570,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.23-legs1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.23-aimr1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -23929,7 +23929,7 @@ requestAnimationFrame(frame);
 /* Service worker registration (installed-app plumbing; no install/widget UI). */
 (function(){
   if('serviceWorker' in navigator){
-    var registerSW=function(){navigator.serviceWorker.register('/sw.js?v=legs1').catch(function(){});};
+    var registerSW=function(){navigator.serviceWorker.register('/sw.js?v=aimr1').catch(function(){});};
     if(document.readyState==='complete')registerSW();
     else window.addEventListener('load',registerSW);
   }
@@ -49950,12 +49950,12 @@ function m3PlaceHeld(inst){
         var pitch=(hs.aim||hs.recoil)?0:-.04;
         pitch+=(hs.recoil||0)*.22;
         if(spec.variant==='pistol'||spec.shield){
-          dir=V(.06,Math.sin(pitch),Math.cos(pitch));
+          dir=V(-.08,Math.sin(pitch),Math.cos(pitch)); /* aim right (actor left is +X) */
         }else{
           var lp2=palm('Left');
           if(lp2)dir=V(lp2.x-rp.x,(lp2.y-rp.y)*.45+Math.sin(pitch)*.3*u,
             Math.max(.20*u,lp2.z-rp.z));
-          else dir=V(.08,Math.sin(pitch),Math.cos(pitch));
+          else dir=V(-.06,Math.sin(pitch),Math.cos(pitch));
         }
         dir.normalize();
         rp.z-=(hs.recoil||0)*.10*u;rp.y+=(hs.recoil||0)*.02*u;
@@ -65607,9 +65607,9 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
          at z=.9 is only ~.20, so hip x/yaw keep grip visible lower-right
          and muzzle near centre; ADS dot exactly on crosshair. */
       var POSE={
-        gun:{s:portrait?.62:.72,x:portrait?.15:.30,y:portrait?-.36:-.38,z:-1.08,yaw:portrait?.16:.24},
-        gunPistol:{s:portrait?.78:.88,x:portrait?.13:.28,y:portrait?-.34:-.36,z:-.92,yaw:portrait?.14:.22},
-        gunSmg:{s:portrait?.66:.76,x:portrait?.14:.29,y:portrait?-.35:-.37,z:-1.02,yaw:portrait?.15:.23},
+        gun:{s:portrait?.62:.72,x:portrait?.19:.34,y:portrait?-.36:-.38,z:-1.08,yaw:portrait?.09:.16},
+        gunPistol:{s:portrait?.78:.88,x:portrait?.17:.32,y:portrait?-.34:-.36,z:-.92,yaw:portrait?.07:.14},
+        gunSmg:{s:portrait?.66:.76,x:portrait?.18:.33,y:portrait?-.35:-.37,z:-1.02,yaw:portrait?.08:.15},
         sword:{s:portrait?.56:.78,x:portrait?.11:.26,y:portrait?-.47:-.44,z:-.84,yaw:-.38,rz:portrait?-.58:-.52},
         spear:{s:.85,x:portrait?.02:.24,y:-.42,z:-.85,yaw:-.15,rz:-.30},
         magic:{s:.85,x:portrait?.02:.24,y:-.42,z:-.85,yaw:-.15,rz:-.30}
