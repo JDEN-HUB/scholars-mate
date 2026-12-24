@@ -1450,7 +1450,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.24-vidfix1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.24-legs2</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1604,7 +1604,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.24-vidfix1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.24-legs2</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2570,7 +2570,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.24-vidfix1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.24-legs2';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -23929,7 +23929,7 @@ requestAnimationFrame(frame);
 /* Service worker registration (installed-app plumbing; no install/widget UI). */
 (function(){
   if('serviceWorker' in navigator){
-    var registerSW=function(){navigator.serviceWorker.register('/sw.js?v=vidfix1').catch(function(){});};
+    var registerSW=function(){navigator.serviceWorker.register('/sw.js?v=legs2').catch(function(){});};
     if(document.readyState==='complete')registerSW();
     else window.addEventListener('load',registerSW);
   }
@@ -49264,8 +49264,8 @@ function m3Pose(inst,dt){
     var amp=inst._gaitK===undefined?1:clamp(inst._gaitK,0,1);
     var rate=inst._locoRate===undefined?6.2:inst._locoRate;
     var k=clamp((rate-3.6)/7.2,0,1); /* NPC stroll ~.15, hero ~.55, dash 1 */
-    var stride=(.40+.20*k)*amp; /* owner: legs actually move — big visible step */
-    var lift=(.11+.11*k)*amp; /* clear ground, no dragging toes */
+    var stride=(.34+.15*k)*amp; /* visible step, no split/crouch */
+    var lift=(.10+.09*k)*amp; /* clear ground, no dragging toes */
     function _foot(ph){ /* ph: this leg's cycle angle, sin=forward */
       var s=Math.sin(ph),c=Math.cos(ph);
       var f=stride*s;
@@ -49306,7 +49306,7 @@ function m3Pose(inst,dt){
     /* pelvis: bob twice per cycle (low at each plant), gentle
        yaw/roll toward the stance leg, lean grows with speed */
     hipsY=-(.998-Math.sqrt(Math.max(.6,.998*.998-
-      Math.pow(stride*Math.sin(th),2))))*.85*amp; /* pelvis drops as legs split, foot stays planted */
+      Math.pow(stride*Math.sin(th),2))))*.38*amp; /* gentle pelvis bob, no plant crouch */
     hipsYaw=Math.sin(th)*(.05+.05*k)*amp;
     hipsRoll=Math.sin(th)*(.035+.03*k)*amp;
     hipsX=Math.sin(th)*.012*amp;hipsZ=0;
@@ -49502,7 +49502,7 @@ function m3Pose(inst,dt){
       for(var _bn in sub.bones){var _b=sub.bones[_bn];
         if(!_b||!_b.quaternion)continue;
         var _pq=sub._prevQ[_bn];
-        if(_pq)_b.quaternion.slerpQuaternions(_pq,_b.quaternion,_sk);
+        if(_pq)_b.quaternion.slerp(_pq,1-_sk); /* NOT slerpQuaternions(_pq,this): three copies qa into this, then slerps toward itself — every joint froze at frame one and bodies slid */
         sub._prevQ[_bn]=_b.quaternion.clone();
       }});
   }
