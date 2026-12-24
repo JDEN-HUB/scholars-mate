@@ -1450,7 +1450,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.24-legs3</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.24-pose1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1604,7 +1604,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.24-legs3</p>
+    <p class="buildVer" id="pauseVer">v2026.12.24-pose1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2570,7 +2570,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.24-legs3';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.24-pose1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -49413,7 +49413,11 @@ function m3Pose(inst,dt){
       if(perp.lengthSq()<1e-6)perp.set(side,0,0);perp.normalize();
       var elbow=sh.clone().add(dir.clone().multiplyScalar(a))
         .add(perp.multiplyScalar(h));
-      return [elbow.sub(sh).normalize(),tg.sub(elbow).normalize()];
+      /* pose1: elbow.sub(sh) mutates elbow, so tg.sub(elbow) then
+         subtracted the upper-arm vector, not the elbow point —
+         shoulder height leaked in and both forearms pointed
+         straight up (hands-up pose, sword in the air) */
+      return [elbow.clone().sub(sh).normalize(),tg.sub(elbow).normalize()];
     }
     var aimK=(hs.aim||hs.recoil)?1:.78;
     if(held.cls==='gun'||held.cls==='dart'){
@@ -49935,7 +49939,7 @@ function m3PlaceHeld(inst){
           ck=ck*ck*(3-2*ck);
           dir=V(-.48+.85*ck,.98-1.18*ck,-.34+1.30*ck);
         }else if(hs.blocking)dir=V(-.15,.75,.55); /* blade up guarding the face */
-        else dir=V(-.18,.62,.72+Math.sin(t*1.65)*.05); /* ready carry, tip past the shoulder */
+        else dir=V(-.22,-.20,.95+Math.sin(t*1.65)*.04); /* pose1 ready carry: tip forward and down at waist height, not in the air */
       }else if(spec.cls==='spear'){
         if(slot==='attack'){
           var k2=(t%0.66)/0.66,tk=k2<.3?k2/.3:Math.max(0,1-(k2-.3)/.7);
