@@ -1450,7 +1450,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.24-pose1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.24-smooth1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1604,7 +1604,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.24-pose1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.24-smooth1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2570,7 +2570,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.24-pose1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.24-smooth1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -43283,10 +43283,10 @@ function dayPhase(){
      FULL CONTRAST, no wash over daylight at all. */
   var name=w<.06?'Witching hour':w<.22?'Night':w<.30?'Dawn':w<.55?'Day':
     w<.66?'Golden hour':w<.74?'Dusk':w<.92?'Night':'Witching hour';
-  var KF=[[0,.72,.46,10,12,34],[.06,.64,.42,16,22,52],[.22,.64,.42,16,22,52],
+  var KF=dayPhase._KF||(dayPhase._KF=[[0,.72,.46,10,12,34],[.06,.64,.42,16,22,52],[.22,.64,.42,16,22,52],
     [.30,.34,.26,70,52,30],[.40,0,0,0,0,0],[.55,0,0,0,0,0],
     [.66,.26,.20,80,44,16],[.74,.45,.32,30,26,58],[.84,.64,.42,16,22,52],
-    [.92,.72,.46,10,12,34],[1,.72,.46,10,12,34]];
+    [.92,.72,.46,10,12,34],[1,.72,.46,10,12,34]]);
   var i=0;while(i<KF.length-2&&w>KF[i+1][0])i++;
   var a=KF[i],b=KF[i+1],t=b[0]>a[0]?clamp((w-a[0])/(b[0]-a[0]),0,1):0;
   t=t*t*(3-2*t); /* smoothstep: no velocity jump at keyframes either */
@@ -49824,12 +49824,18 @@ function heldVariant(cls,name,elem){
   }
   return cls;
 }
+var _heldSpecCache={};
 function heldSpecFromWeapon(w,shield){
   if(!w&&!shield)return null;
   var cls=(w&&w.cls)||'sword';
-  return{cls:cls,name:(w&&w.name)||'',elem:(w&&w.elem)||null,
+  /* smooth1: specs are read-only; share identical ones instead of
+     allocating per actor per frame */
+  var _k=cls+'|'+((w&&w.name)||'')+'|'+((w&&w.elem)||'')+'|'+
+    (shield?shield.mat||'wood':'');
+  return _heldSpecCache[_k]||(_heldSpecCache[_k]=
+    {cls:cls,name:(w&&w.name)||'',elem:(w&&w.elem)||null,
     variant:heldVariant(cls,w&&w.name,w&&w.elem),
-    shield:!!shield,shieldMat:(shield&&shield.mat)||'wood'};
+    shield:!!shield,shieldMat:(shield&&shield.mat)||'wood'});
 }
 function heroHeldSpec(){
   if(typeof R==='undefined'||!R)return null;
@@ -49858,8 +49864,8 @@ function enemyHeldSpec(e){
     m=boss[e.bossKind]||m;
   }
   if(!m)return null;
-  return{cls:m[0],name:'',elem:null,variant:heldVariant(m[0],'',null),
-    shield:!!m[1],shieldMat:m[1]||'wood'};
+  return heldSpecFromWeapon({cls:m[0],name:''},
+    m[1]?{mat:m[1]}:null);
 }
 /* Attach (or detach) the held meshes for spec; cached per instance
    so swapping weapons rebuilds once, and a shared instance baked
@@ -51225,8 +51231,20 @@ function w3PeakBump(x,y){
   }
   return bump;
 }
+var _ghCache=new Float64Array(1024*3),_ghSet=new Uint8Array(1024);
 function w3GroundH(x,y){
   if(typeof dungeon!=='undefined'&&dungeon)return 0;
+  /* smooth1: height field is static — exact-value cache. This ran
+     3 noise fields + settled circles + peak cells for every prop,
+     actor, particle and terrain vertex, every frame. */
+  var _gi=(((x*73856093)^(y*19349663))>>>0)&1023,_go=_gi*3;
+  if(_ghSet[_gi]&&_ghCache[_go]===x&&_ghCache[_go+1]===y)
+    return _ghCache[_go+2];
+  var _gh=w3GroundHRaw(x,y);
+  _ghSet[_gi]=1;_ghCache[_go]=x;_ghCache[_go+1]=y;_ghCache[_go+2]=_gh;
+  return _gh;
+}
+function w3GroundHRaw(x,y){
   /* ROLLING COUNTRY (owner: land looks really flat and bare):
      broad swells, medium hills and a ridged fold so valleys and
      crests read at every zoom — towns still grade flat below. */
@@ -53979,17 +53997,21 @@ function w3TreeTick(t,obj,dt){
       o.userData._s0=o.scale.clone();});
   }
   var parts=u._treeParts;
-  var qYaw=new THREE.Quaternion().setFromAxisAngle(
+  /* smooth1: was 2-3 Vector3/Quaternion allocs per tree per frame */
+  if(!parts.qYaw)parts.qYaw=new THREE.Quaternion().setFromAxisAngle(
     new THREE.Vector3(0,1,0),parts.yaw);
+  var qYaw=parts.qYaw;
+  if(!w3TreeTick._axis){w3TreeTick._axis=new THREE.Vector3();
+    w3TreeTick._q=new THREE.Quaternion();}
   if(t.dead&&t._fallAt!==undefined){
     var ft=time-t._fallAt;
     if(ft>8.6){t._gone=true;obj.visible=false;return;}
     var k=clamp(ft/1.25,0,1);
     var ang=1.42*(k*k*(3-2*k))+
       (k>=1?Math.sin((ft-1.25)*9)*.045*Math.exp(-(ft-1.25)*2.4):0);
-    var axis=new THREE.Vector3(Math.sin(t._fallDir),0,
+    var axis=w3TreeTick._axis.set(Math.sin(t._fallDir),0,
       -Math.cos(t._fallDir));
-    var qFall=new THREE.Quaternion().setFromAxisAngle(axis,ang);
+    var qFall=w3TreeTick._q.setFromAxisAngle(axis,ang);
     obj.quaternion.copy(qFall).multiply(qYaw);
     if(k>=1&&!t._groundHit){
       t._groundHit=true;
@@ -54007,9 +54029,9 @@ function w3TreeTick(t,obj,dt){
   if(t._dmg>0||t._shakeT>0){
     t._shakeT=Math.max(0,(t._shakeT||0)-dt);
     var lean=Math.sin(time*42+t.x)*.055*(t._shakeT||0);
-    var axis2=new THREE.Vector3(Math.sin(t._leanDir||0),0,
+    var axis2=w3TreeTick._axis.set(Math.sin(t._leanDir||0),0,
       -Math.cos(t._leanDir||0));
-    var qLean=new THREE.Quaternion().setFromAxisAngle(axis2,lean);
+    var qLean=w3TreeTick._q.setFromAxisAngle(axis2,lean);
     obj.quaternion.copy(qLean).multiply(qYaw);
     parts.canopy.forEach(function(o){ /* canopy never shrinks */
       var s0=o.userData._s0;o.scale.copy(s0);});
@@ -55214,6 +55236,17 @@ function w3Object(key,builder){
     if(_w3.budgetObj<=0)return null; /* stream in over a few frames */
     _w3.budgetObj--;
     obj=builder();_w3.scene.add(obj);_w3.objects[key]=obj;
+    /* smooth1: streamed world pieces are static below the root —
+       freeze descendant local matrices so three.js stops recomposing
+       thousands of matrices per frame. Animated subtrees (flames,
+       door leaves, crystals, rings, canopy) keep updating; the root
+       still moves/shakes/rotates exactly as before. */
+    (function freeze(o,anim){
+      var a=anim||o.name==='flame'||o.name==='crystal'||o.name==='ring'||
+        o.name==='leaf'||o.name==='festoonLamp'||o.name==='canopy';
+      if(o!==obj&&!a){o.updateMatrix();o.matrixAutoUpdate=false;}
+      for(var i=0;i<o.children.length;i++)freeze(o.children[i],a);
+    })(obj,false);
   }
   obj.visible=true;_w3.seen[key]=time;return obj;
 }
@@ -55412,7 +55445,8 @@ function w3NpcStyle(n){
     guns0:{model:'thief',cloth:'#c94f6d',sex:'f',body:1},
     guns1:{model:'castleGuard',cloth:'#37424a',sex:'m',body:1.18}
   };
-  if(named[n.id])return Object.assign({},n,named[n.id]);
+  if(named[n.id])return n._w3style||
+    (n._w3style=Object.assign({},n,named[n.id]));
   return n;
 }
 function heroGaitSlot(){var s=Math.hypot(P.vx,P.vy);
@@ -55469,6 +55503,8 @@ function w3SyncActors(dt){
     NPC.moving?'walk':'idle',NPC.moving?NPC.walkPh/7.4:time,false,0,'Miller Bram');
   NPCS.forEach(function(n){
     if(n.id==='bram'||n.hostile)return;
+    var _ndx=n.x-R.px,_ndy=n.y-R.py;
+    if(_ndx*_ndx+_ndy*_ndy>maxDist*maxDist)return; /* smooth1: cull before style/held allocs */
     var st=w3NpcStyle(n);
     if(n.id==='pip')return; /* child handled below at child scale */
     var model=n.bot?'asteroidMiner':m3PersonModel(st);
@@ -55500,6 +55536,8 @@ function w3SyncActors(dt){
   if(pip)add('npc:pip',pip.x,pip.y,pip.face,'squire',m3TintFrom('#6a5a34'),
     64,pip.moving?'walk':'idle',pip.moving?pip.walkPh/7.4:time+7.7,false,0,pip.name);
   VILLAGERS.forEach(function(v,i){
+    var _vdx=v.x-R.px,_vdy=v.y-R.py;
+    if(_vdx*_vdx+_vdy*_vdy>maxDist*maxDist)return;
     eraLookFor(v);
     var model=m3PersonModel(v),tint=(v.outfit==='knight'||v.outfit==='soldier')
       ?'#e8e4da':m3PersonTint(v);
@@ -55518,6 +55556,8 @@ function w3SyncActors(dt){
   });
   enemies.forEach(function(e,i){
     if(e.dead)return;
+    var _edx=e.x-R.px,_edy=e.y-R.py;
+    if(_edx*_edx+_edy*_edy>maxDist*maxDist)return;
     var def=e.bossKind?M3_BOSS[e.bossKind]:M3_ENEMY[e.type];
     var model=def?def.m:(e.type==='wolf'||e.type==='rat'?'wolf':'castleGuard');
     var upgrade={troll:'werewolf',fireMage:'fireMage',oldKing:'oldKing',
@@ -56179,17 +56219,25 @@ function w3SyncWorld(dt){
      the horizon fills in behind it — never the reverse. */
   function _housePass(nearOnly){HOUSES.forEach(function(h,i){
     var cx=h.x+h.w/2,cy=h.y+h.h/2;
-    var hd=Math.hypot(cx-R.px,cy-R.py);
-    if((hd<1350)!==nearOnly)return;
+    var _dx=cx-R.px,_dy=cy-R.py;
+    /* smooth1: axis reject + squared distance; sqrt only for survivors */
+    if(nearOnly&&(Math.abs(_dx)>=1350||Math.abs(_dy)>=1350))return;
+    var hd2=_dx*_dx+_dy*_dy;
+    if((hd2<1350*1350)!==nearOnly)return;
     /* castle-chain keeps stream from the horizon (one per
        settlement, cheap); churches join at mid range */
     var houseFar=h.keepH?12500:h.church?6800:maxDist+420;
-    if(hd>houseFar)return;
-    var key='house:'+(h.id||h.name||i)+':'+Math.round(h.x)+':'+Math.round(h.y);
-    var hobj=w3Object(key,function(){return w3House(h)});
+    if(hd2>houseFar*houseFar)return;
+    var hd=Math.sqrt(hd2);
+    var key=h._w3key||(h._w3key='house:'+(h.id||h.name||i)+':'+
+      Math.round(h.x)+':'+Math.round(h.y));
+    var hobj=_w3.objects[key]?w3Object(key,null)
+      :w3Object(key,function(){return w3House(h)});
     /* churchyard apron: even a lone church stands on cobbles,
        not raw grass (owner: no building on a lawn) */
-    if(h.church&&hd<2600&&!dungeon)
+    if(h.church&&hd<2600&&!dungeon&&_w3.objects['churchfloor:'+key])
+      w3Object('churchfloor:'+key,null);
+    else if(h.church&&hd<2600&&!dungeon)
       w3Object('churchfloor:'+key,function(){
         var g=new THREE.Group();
         g.add(w3DrapedDisc(cx,cy+40,330,
@@ -56199,7 +56247,6 @@ function w3SyncWorld(dt){
         g.add(w3DrapedStrip(cx,cy+40,cx,cy+620,150,
           w3FloorMat(_w3.mat.paving,0xe2dccf,undefined,340),2.3));
         return g;});
-    h._w3key=key;
     if(hobj)w3HouseTick(h,hobj,dt);
     if(hobj&&!fpOn()&&!h._ruined){
       /* ROOF FADE (owner): a roof between the camera and the hero,
@@ -56218,20 +56265,26 @@ function w3SyncWorld(dt){
   });}
   _housePass(true);_housePass(false);
   function _treePass(nearOnly){trees.forEach(function(t){
-    var td=Math.hypot(t.x-R.px,t.y-R.py);
-    if((td<1150)!==nearOnly)return;
+    var _dx=t.x-R.px,_dy=t.y-R.py;
+    if(nearOnly&&(Math.abs(_dx)>=1150||Math.abs(_dy)>=1150))return;
+    var td2=_dx*_dx+_dy*_dy;
+    if((td2<1150*1150)!==nearOnly)return;
     var falling=t.dead&&t._fallAt!==undefined&&!t._gone;
-    if((t.dead&&!falling)||td>
-       Math.min(maxDist,shed===2?1750:IS_PHONE?2400:2800))return;
-    var tobj=w3Object('tree:'+(t.id||Math.round(t.x)+':'+Math.round(t.y)),
-      function(){return w3Tree(t)});
+    var _tf=Math.min(maxDist,shed===2?1750:IS_PHONE?2400:2800);
+    if((t.dead&&!falling)||td2>_tf*_tf)return;
+    var _tk=t._w3key||(t._w3key='tree:'+
+      (t.id||Math.round(t.x)+':'+Math.round(t.y)));
+    var tobj=_w3.objects[_tk]?w3Object(_tk,null)
+      :w3Object(_tk,function(){return w3Tree(t)});
     if(tobj)w3TreeTick(t,tobj,dt);
   });}
   _treePass(true);_treePass(false);
   var _lampNear=[];
   function _propPass(nearOnly){props.forEach(function(p){
-    var pd=Math.hypot(p.x-R.px,p.y-R.py);
-    if((pd<1150)!==nearOnly)return;
+    var _dx=p.x-R.px,_dy=p.y-R.py;
+    if(nearOnly&&(Math.abs(_dx)>=1150||Math.abs(_dy)>=1150))return;
+    var pd2=_dx*_dx+_dy*_dy;
+    if((pd2<1150*1150)!==nearOnly)return;
     /* render distance by size: stalls/tents/banners read from
        afar, knee-high clutter culls early instead of popping late */
     var propFar=p.kind==='landmark'?(IS_PHONE?8600:10800):
@@ -56242,8 +56295,11 @@ function w3SyncWorld(dt){
        p.kind==='barrel'||p.kind==='pot'||p.kind==='hay')?
         Math.min(maxDist,shed===2?1300:1750):
       Math.min(maxDist,shed===2?1850:2600);
-    if(p.dead||pd>propFar)return;
-    var obj=w3Object('prop:'+p.id,function(){return w3Prop(p)});
+    if(p.dead||pd2>propFar*propFar)return;
+    var pd=Math.sqrt(pd2);
+    var _pk=p._w3key||(p._w3key='prop:'+p.id);
+    var obj=_w3.objects[_pk]?w3Object(_pk,null)
+      :w3Object(_pk,function(){return w3Prop(p)});
     if(!obj)return;
     var _shx=p.shake>0?Math.sin(time*46+p.x)*p.shake*13:0;
     obj.position.set(p.x+_shx,w3GroundH(p.x,p.y),p.y);
@@ -56323,12 +56379,22 @@ function w3SyncWorld(dt){
         tufts.push({x:jx,y:jy,h:20+hash2i(jx,jy)*16,
           ph:hash2i(jy,jx)*6.28,shade:hash2i(jx*7,jy*7)});
       }
-    if(_w3.grass){_w3.scene.remove(_w3.grass);_w3.grass.dispose();}
-    var bladeGeo=new THREE.PlaneGeometry(27,33);
-    bladeGeo.translate(0,16.5,0);
-    _w3.grass=new THREE.InstancedMesh(bladeGeo,_w3.mat.blade,
-      Math.max(1,tufts.length*3));
-    var dummy=new THREE.Object3D(),col=new THREE.Color();
+    /* smooth1: reuse one capacity-sized instanced mesh — disposing
+       and reallocating ~10k instances every 160u cell was a walking
+       hitch. Same blades, same count, matrices rewritten in place. */
+    if(!_w3.grass){
+      var bladeGeo=new THREE.PlaneGeometry(27,33);
+      bladeGeo.translate(0,16.5,0);
+      _w3.grass=new THREE.InstancedMesh(bladeGeo,_w3.mat.blade,
+        (IS_PHONE?3600:5400)*3);
+      _w3.grass.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      _w3.grass.frustumCulled=false; /* always centred on the hero */
+      _w3.grass.receiveShadow=true;
+      _w3.scene.add(_w3.grass);
+    }
+    _w3.grass.count=Math.max(1,tufts.length*3);
+    var dummy=_w3._dummy||(_w3._dummy=new THREE.Object3D()),
+        col=_w3._col||(_w3._col=new THREE.Color());
     tufts.forEach(function(g,i){
       for(var k=0;k<3;k++){
         dummy.position.set(g.x,w3GroundH(g.x,g.y)-1,g.y);
@@ -56343,8 +56409,7 @@ function w3SyncWorld(dt){
     });
     _w3.grass.instanceMatrix.needsUpdate=true;
     if(_w3.grass.instanceColor)_w3.grass.instanceColor.needsUpdate=true;
-    _w3.grass.receiveShadow=true;_w3.grass.visible=true;
-    _w3.scene.add(_w3.grass);
+    _w3.grass.visible=true;
   }
   /* drops */
   drops.forEach(function(d,i){
@@ -56387,7 +56452,7 @@ function w3SyncWorld(dt){
     var pc=_w3.particles.geometry.attributes.color;
     var ps=_w3.particles.geometry.attributes.aSize;
     var pa=_w3.particles.geometry.attributes.aAlpha;
-    var n=0,tmpC=new THREE.Color();
+    var n=0,tmpC=_w3._col||(_w3._col=new THREE.Color());
     for(var i=0;i<particles.length&&n<700;i++){var p=particles[i];
       if(p.ring||p.pillar||p.ghost)continue; /* rings/pillars have their own meshes */
       var lf=p.life?clamp(1-(p.t||0)/p.life,0,1):1;
@@ -56406,14 +56471,15 @@ function w3SyncWorld(dt){
       n++;
     }
     _w3.particles.geometry.setDrawRange(0,n);
-    pp.needsUpdate=true;pc.needsUpdate=true;
-    ps.needsUpdate=true;pa.needsUpdate=true;
+    if(n>0||_w3._pN>0){pp.needsUpdate=true;pc.needsUpdate=true;
+      ps.needsUpdate=true;pa.needsUpdate=true;}
+    _w3._pN=n;
   }
   /* tracers + enemy shots */
   if(_w3.lines){
     var lp=_w3.lines.geometry.attributes.position;
     var lc=_w3.lines.geometry.attributes.color;
-    var li=0,tmpC2=new THREE.Color();
+    var li=0,tmpC2=_w3._col||(_w3._col=new THREE.Color());
     function seg(x1,y1,x2,y2,color,h){
       if(li>=160)return;
       lp.setXYZ(li*2,x1,w3GroundH(x1,y1)+(h||62),y1);
@@ -56427,7 +56493,8 @@ function w3SyncWorld(dt){
     eShots.forEach(function(s){
       seg(s.x,s.y,s.x-(s.vx||0)*.055,s.y-(s.vy||0)*.055,'#a8e86a',58);});
     _w3.lines.geometry.setDrawRange(0,li*2);
-    lp.needsUpdate=true;lc.needsUpdate=true;
+    if(li>0||_w3._lN>0){lp.needsUpdate=true;lc.needsUpdate=true;}
+    _w3._lN=li;
   }
   /* campfire / portal / beacon animation */
   if(_w3.campfire){
@@ -56576,12 +56643,17 @@ function w3Lighting(){
   var phase=dayPhase(),dark=phase.dark;
   var w=R?R.worldTime:.3;
   var sunA=(w-.25)*Math.PI*2;
-  var sunDir=new THREE.Vector3(Math.cos(sunA)*.72,
+  /* smooth1: reused temps — was ~9 Color/Vector3 allocs per frame */
+  if(!w3Lighting._sunDir){w3Lighting._sunDir=new THREE.Vector3();
+    w3Lighting._top=new THREE.Color();w3Lighting._hor=new THREE.Color();
+    w3Lighting._c1=new THREE.Color();w3Lighting._c2=new THREE.Color();}
+  var sunDir=w3Lighting._sunDir.set(Math.cos(sunA)*.72,
     Math.max(.08,Math.sin(sunA)),.38).normalize();
   if(dungeon){
     /* warm interior light: hearth-lit room, not a black void */
     _w3.scene.fog.color.set(0x241a10);_w3.scene.fog.density=.00010;
-    _w3.scene.background=new THREE.Color(0x1d140c);
+    if(!w3Lighting._dunBg)w3Lighting._dunBg=new THREE.Color(0x1d140c);
+    _w3.scene.background=w3Lighting._dunBg;
     _w3.hemi.intensity=1.05;_w3.hemi.color.set(0xffe2bc);
     _w3.sun.intensity=.85;_w3.sun.color.set(0xffd9a0);
     _w3.sun.position.set(R.px+500,900,R.py+700);
@@ -56590,13 +56662,15 @@ function w3Lighting(){
   }
   _w3.scene.background=null;
   _w3.sky.visible=true;
-  var top=new THREE.Color(0x1478e8).lerp(new THREE.Color(0x060a1e),dark);
-  var horizon=new THREE.Color(0xbfe6ff).lerp(new THREE.Color(0x1c2438),dark);
+  var top=w3Lighting._top.setHex(0x1478e8)
+    .lerp(w3Lighting._c1.setHex(0x060a1e),dark);
+  var horizon=w3Lighting._hor.setHex(0xbfe6ff)
+    .lerp(w3Lighting._c1.setHex(0x1c2438),dark);
   if(phase.name==='Golden hour'||phase.name==='Dusk'||phase.name==='Dawn')
-    horizon.lerp(new THREE.Color(0xffb36b),.48);
+    horizon.lerp(w3Lighting._c1.setHex(0xffb36b),.48);
   if(wxState==='overcast'||wxState==='rain'||wxState==='storm'){
-    top.lerp(new THREE.Color(0x5a6a7a),.62);
-    horizon.lerp(new THREE.Color(0x9aa8b4),.58);
+    top.lerp(w3Lighting._c1.setHex(0x5a6a7a),.62);
+    horizon.lerp(w3Lighting._c1.setHex(0x9aa8b4),.58);
   }
   _w3.sky.material.uniforms.top.value.copy(top);
   _w3.sky.material.uniforms.horizon.value.copy(horizon);
@@ -56616,7 +56690,7 @@ function w3Lighting(){
     (wxState==='rain'||wxState==='storm')?.00019:.000066)*
     (fpOn()?1:clamp(cam.zoom,.22,1)); /* zoomed out, air clears so the wide view actually reads */
   _w3.hemi.intensity=.74-dark*.38;
-  _w3.hemi.color.copy(top).lerp(new THREE.Color(0xffffff),.55);
+  _w3.hemi.color.copy(top).lerp(w3Lighting._c2.setHex(0xffffff),.55);
   _w3.sun.intensity=2.68-dark*2.1;
   if(_w3.fill){_w3.fill.intensity=.40-dark*.30;
     _w3.fill.position.set(R.px-sunDir.x*1800,1400,R.py-sunDir.z*1800);
@@ -56643,13 +56717,23 @@ function w3Camera(dt){
        screen): probe ahead of the eye; a wall face closer than arm's
        length eases the eye back so plaster never swallows the view. */
     var _fx=Math.cos(yaw),_fz=Math.sin(yaw),_hit=0;
+    /* smooth1: probe candidates prefiltered once (was 7 full scans) */
+    var _probeH=w3Camera._probeH||(w3Camera._probeH=[]);_probeH.length=0;
+    for(var _phi=0;_phi<HOUSES.length;_phi++){var _ph=HOUSES[_phi];
+      if(_ph.x<R.px+60&&_ph.x+_ph.w>R.px-60&&
+         _ph.y<R.py+60&&_ph.y+_ph.h>R.py-60)_probeH.push(_ph);}
+    var _probeB=w3Camera._probeB||(w3Camera._probeB=[]);_probeB.length=0;
+    if(typeof BARRIERS!=='undefined')
+      for(var _pbi=0;_pbi<BARRIERS.length;_pbi++){var _pb=BARRIERS[_pbi];
+        if(_pb.x<R.px+60&&_pb.x+_pb.w>R.px-60&&
+           _pb.y<R.py+60&&_pb.y+_pb.h>R.py-60)_probeB.push(_pb);}
     for(var _pd=8;_pd<=44;_pd+=6){
       var _px=R.px+_fx*_pd,_py=R.py+_fz*_pd,_in=false;
-      for(var _hi=0;_hi<HOUSES.length;_hi++){var _hh=HOUSES[_hi];
+      for(var _hi=0;_hi<_probeH.length;_hi++){var _hh=_probeH[_hi];
         if(_px>_hh.x&&_px<_hh.x+_hh.w&&_py>_hh.y+30&&_py<_hh.y+_hh.h){
           _in=true;break}}
-      if(!_in&&typeof BARRIERS!=='undefined')
-        for(var _bi=0;_bi<BARRIERS.length;_bi++){var _bb=BARRIERS[_bi];
+      if(!_in)
+        for(var _bi=0;_bi<_probeB.length;_bi++){var _bb=_probeB[_bi];
           if(_bb.door&&(_bb.door.dead||_bb.door.open))continue;
           if(_px>_bb.x&&_px<_bb.x+_bb.w&&_py>_bb.y&&_py<_bb.y+_bb.h){
             _in=true;break}}
@@ -56657,7 +56741,7 @@ function w3Camera(dt){
     }
     if(_hit){var _back=(46-_hit)*.72;ex-=_fx*_back;ez-=_fz*_back;}
     cam3.position.set(ex,ey,ez);
-    var look=new THREE.Vector3(
+    var look=(w3Camera._look||(w3Camera._look=new THREE.Vector3())).set(
       ex+Math.cos(yaw)*Math.cos(pitch)*420,
       ey+Math.sin(pitch)*420,
       ez+Math.sin(yaw)*Math.cos(pitch)*420);
@@ -56678,15 +56762,16 @@ function w3Camera(dt){
     var _tp=1;
     var dist=clamp(1150/Math.max(2.0,cam.zoom),340,560); /* owner: tighten distance */
     var _indoors=!!dungeon;
-    if(!_indoors)for(var _ih=0;_ih<HOUSES.length;_ih++){var _hh2=HOUSES[_ih];
-      if(R.px>_hh2.x&&R.px<_hh2.x+_hh2.w&&R.py>_hh2.y&&R.py<_hh2.y+_hh2.h){
-        _indoors=true;break}}
+    /* smooth1: single house scan, reused array (was scan + filter alloc) */
+    var nearHouses=w3Camera._near||(w3Camera._near=[]);nearHouses.length=0;
+    for(var _ih=0;_ih<HOUSES.length;_ih++){var _hh2=HOUSES[_ih];
+      if(!_indoors&&R.px>_hh2.x&&R.px<_hh2.x+_hh2.w&&
+         R.py>_hh2.y&&R.py<_hh2.y+_hh2.h)_indoors=true;
+      if(Math.abs(_hh2.x+_hh2.w/2-R.px)<1700&&
+         Math.abs(_hh2.y+_hh2.h/2-R.py)<1700)nearHouses.push(_hh2);}
     if(_indoors)dist=Math.min(dist,320);
     _w3._camDist=dist;
     var _oyaw=cam.yaw||0,_osx=Math.sin(_oyaw),_osy=Math.cos(_oyaw);
-    var nearHouses=HOUSES.filter(function(hh){
-      return Math.abs(hh.x+hh.w/2-R.px)<1700&&
-        Math.abs(hh.y+hh.h/2-R.py)<1700;});
     /* pull in rather than clip through a house behind the hero —
        behind = wherever the orbited camera currently sits */
     for(var t=.18;t<=1;t+=.09){
@@ -56802,15 +56887,16 @@ function w3DetailField(){
   if(_w3.detail&&Math.abs(gx-_w3.detailCX)<1&&Math.abs(gy-_w3.detailCY)<1){
     _w3.detail.visible=true;return;}
   _w3.detailCX=gx;_w3.detailCY=gy;
-  if(_w3.detail){_w3.scene.remove(_w3.detail);
-    _w3.detail.children.forEach(function(c){c.dispose&&c.dispose()});}
-  var grp=new THREE.Group();_w3.detail=grp;
+  /* smooth1: persistent detail meshes rewritten in place — was
+     dispose + realloc of 3 instanced meshes every 220u cell */
+  var grp=_w3.detail;
+  if(!grp){grp=new THREE.Group();_w3.detail=grp;_w3.scene.add(grp);}
   var cyber=(typeof inNeonCity==='function'&&inNeonCity(R.px,R.py,200))||
     (typeof inQuantumCity==='function'&&inQuantumCity(R.px,R.py,200))||
     (Math.abs(R.px-BEYOND_CITY.x)<1900&&Math.abs(R.py-BEYOND_CITY.y)<1900);
   var pts=[];
   var nearHouses=HOUSES.filter(function(hh){
-    return Math.abs(hh.x+hh.w/2-gx)<1250&&Math.abs(hh.y+hh.h/2-gy)<1250;});
+    return Math.abs(hh.x+hh.w/2-gx)<2100&&Math.abs(hh.y+hh.h/2-gy)<2100;});
   for(var ix=-7;ix<=7;ix++)for(var iy=-7;iy<=7;iy++){
     var cx0=gx+ix*220,cy0=gy+iy*220;
     for(var k=0;k<14;k++){
@@ -56821,7 +56907,7 @@ function w3DetailField(){
       if(Math.hypot(x-SPAWN.x,y-SPAWN.y)<300)continue;
       if(!cyber&&typeof onRoad==='function'&&onRoad(x,y))continue;
       var inHouse=false;
-      for(var hi=0;hi<HOUSES.length;hi++){var hh=HOUSES[hi];
+      for(var hi=0;hi<nearHouses.length;hi++){var hh=nearHouses[hi];
         if(x>hh.x-14&&x<hh.x+hh.w+14&&y>hh.y-14&&y<hh.y+hh.h+20){inHouse=true;break}}
       if(inHouse)continue;
       pts.push({x:x,y:y,h:hash2i(x*3,y*5),h2:hash2i(x*7,y*2)});
@@ -56832,10 +56918,18 @@ function w3DetailField(){
     var _stride=pts.length/cap,_even=[];
     for(var _ei=0;_ei<cap;_ei++)_even.push(pts[Math.floor(_ei*_stride)]);
     pts=_even;}
-  var dummy=new THREE.Object3D(),col=new THREE.Color();
+  var dummy=_w3._dummy||(_w3._dummy=new THREE.Object3D()),
+      col=_w3._col||(_w3._col=new THREE.Color());
   if(cyber){
-    var shard=new THREE.InstancedMesh(_w3.geo.octa,_w3.mat.crystal,
-      Math.max(1,pts.length));
+    if(_w3._detPeb)_w3._detPeb.visible=false;
+    if(_w3._detFlo)_w3._detFlo.visible=false;
+    if(_w3._detBush)_w3._detBush.visible=false;
+    var shard=_w3._detShard;
+    if(!shard){shard=new THREE.InstancedMesh(_w3.geo.octa,
+      _w3.mat.crystal,cap);
+      shard.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      shard.frustumCulled=false;grp.add(shard);_w3._detShard=shard;}
+    shard.visible=true;shard.count=Math.max(1,pts.length);
     pts.forEach(function(p,i){
       var sc=5+p.h*13;
       dummy.position.set(p.x,w3GroundH(p.x,p.y)+sc*.7,p.y);
@@ -56845,14 +56939,20 @@ function w3DetailField(){
       col.setHSL(.52+p.h*.38,.85,.62);shard.setColorAt(i,col);});
     shard.instanceMatrix.needsUpdate=true;
     if(shard.instanceColor)shard.instanceColor.needsUpdate=true;
-    grp.add(shard);
   }else{
-    var peb=new THREE.InstancedMesh(_w3.geo.pebble||(_w3.geo.pebble=new THREE.IcosahedronGeometry(.5,2)),_w3.mat.mossRock,
-      Math.max(1,pts.length));
-    var flo=new THREE.InstancedMesh(_w3.geo.plane,_w3.mat.flowerWild,
-      Math.max(1,pts.length));
-    var bush=new THREE.InstancedMesh(_w3.geo.ico,_w3.mat.leafDark,
-      Math.max(1,pts.length));
+    if(_w3._detShard)_w3._detShard.visible=false;
+    var peb=_w3._detPeb,flo=_w3._detFlo,bush=_w3._detBush;
+    if(!peb){
+      peb=new THREE.InstancedMesh(_w3.geo.pebble||(_w3.geo.pebble=new THREE.IcosahedronGeometry(.5,2)),_w3.mat.mossRock,cap);
+      flo=new THREE.InstancedMesh(_w3.geo.plane,_w3.mat.flowerWild,cap);
+      bush=new THREE.InstancedMesh(_w3.geo.ico,_w3.mat.leafDark,cap);
+      [peb,flo,bush].forEach(function(m){
+        m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        m.frustumCulled=false;m.receiveShadow=true;grp.add(m);});
+      bush.castShadow=false;
+      _w3._detPeb=peb;_w3._detFlo=flo;_w3._detBush=bush;
+    }
+    peb.visible=flo.visible=bush.visible=true;
     var pi=0,fi=0,bi=0;
     pts.forEach(function(p){
       /* streets stay streets (owner screenshots: boulders + neon
@@ -56899,13 +56999,12 @@ function w3DetailField(){
       }
     });
     peb.count=Math.max(1,pi);flo.count=Math.max(1,fi);
-    bush.count=Math.max(1,bi);bush.castShadow=false;
+    bush.count=Math.max(1,bi);
     [peb,flo,bush].forEach(function(m){
       m.instanceMatrix.needsUpdate=true;
-      if(m.instanceColor)m.instanceColor.needsUpdate=true;
-      m.receiveShadow=true;grp.add(m);});
+      if(m.instanceColor)m.instanceColor.needsUpdate=true;});
   }
-  _w3.scene.add(grp);
+  grp.visible=true;
 }
 
 function drawWorld3D(){
