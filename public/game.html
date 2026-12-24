@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.24-dist1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.24-fps1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.24-dist1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.24-fps1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2571,7 +2571,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.24-dist1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.24-fps1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -23930,7 +23930,7 @@ requestAnimationFrame(frame);
 /* Service worker registration (installed-app plumbing; no install/widget UI). */
 (function(){
   if('serviceWorker' in navigator){
-    var registerSW=function(){navigator.serviceWorker.register('/sw.js?v=dist1').catch(function(){});};
+    var registerSW=function(){navigator.serviceWorker.register('/sw.js?v=fps1').catch(function(){});};
     if(document.readyState==='complete')registerSW();
     else window.addEventListener('load',registerSW);
   }
@@ -49116,11 +49116,20 @@ function m3Play(inst,slot){
    in T-pose with no clips: arms come down into a hero stance, idle
    breathes, walk swings arms/legs, attack raises and chops the
    weapon arm. Bone rotations are applied over the rest pose. */
+/* FPS1: pose path is allocation-free. It used to allocate a fresh
+   Quaternion/Euler/Vector3 for every bone of every actor every
+   frame (hero chimera = up to 5 subs x ~160 objects; 18 actors on
+   phone = thousands/frame) — GC pauses were the leg chop + lag.
+   Scratch objects below are reused; math is identical. */
+var _m3Scr={};
+function m3Scr(k,make){return _m3Scr[k]||(_m3Scr[k]=make())}
 function m3SetBone(inst,name,x,y,z){
   var subs=inst.subs||[inst];
+  var q=m3Scr('q1',function(){return new THREE.Quaternion()});
+  var e=m3Scr('e1',function(){return new THREE.Euler()});
+  e.set(x,y,z);q.setFromEuler(e);
   for(var si=0;si<subs.length;si++){var sub=subs[si];
     var b=sub.bones[name];if(!b)continue;
-    var q=new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z));
     b.quaternion.copy(sub.rest[name]).multiply(q);
   }
 }
@@ -49181,11 +49190,12 @@ function m3CurlFingers(inst,leftGrip,rightGrip){
   for(var si=0;si<subs.length;si++){var sub=subs[si];
     var fingers=sub.armAim&&sub.armAim._fingers;
     if(!fingers)continue;
+    var q=m3Scr('q2',function(){return new THREE.Quaternion()});
     for(var nm in fingers){var f=fingers[nm],b=sub.bones[nm];
       if(!b)continue;
       var grip=f.side==='Left'?leftGrip:rightGrip;
       var base=f.finger==='Thumb'?.42:[0,.95,1.12,.78][f.joint];
-      var q=new THREE.Quaternion().setFromAxisAngle(f.axis,base*grip);
+      q.setFromAxisAngle(f.axis,base*grip);
       b.quaternion.copy(f.rest).multiply(q);
     }
   }
@@ -49198,19 +49208,23 @@ function m3AimBone(inst,name,dir,parentName){
     /* a forearm's parent is the just-aimed upper arm, so its local
        frame must be solved against the parent's aimed world frame,
        not the parent's rest frame, or the rotation doubles */
-    var parentWorldQ;
+    var parentWorldQ=m3Scr('q3',function(){return new THREE.Quaternion()});
     if(parentName&&sub.armAim[parentName]&&sub._aimDir&&
        sub._aimDir[parentName]){
       var pa=sub.armAim[parentName];
-      parentWorldQ=new THREE.Quaternion()
-        .setFromUnitVectors(pa.dir,sub._aimDir[parentName])
+      parentWorldQ.setFromUnitVectors(pa.dir,sub._aimDir[parentName])
         .multiply(pa.worldQ);
-    }else parentWorldQ=aim.parentInv.clone().invert();
-    var delta=new THREE.Quaternion().setFromUnitVectors(aim.dir,dir);
+    }else parentWorldQ.copy(aim.parentInv).invert();
+    var delta=m3Scr('q4',function(){return new THREE.Quaternion()});
+    delta.setFromUnitVectors(aim.dir,dir);
     b.quaternion.copy(parentWorldQ.invert())
       .multiply(delta.multiply(aim.worldQ));
     sub._aimDir=sub._aimDir||{};
-    sub._aimDir[name]=dir;
+    /* copy into a persistent vector: callers now pass reused
+       scratch dirs, so storing the reference would corrupt the
+       parent direction the child solve depends on */
+    if(sub._aimDir[name])sub._aimDir[name].copy(dir);
+    else sub._aimDir[name]=dir.clone();
   }
 }
 /* REAL MOCAP GAIT (owner: walking worse, find real animations):
@@ -49381,22 +49395,29 @@ function m3Pose(inst,dt){
   /* aim upper arms by direction: out-angle from straight down,
      forward tilt from the swing; attack raises the weapon arm
      overhead then chops it across and forward */
-  function armDir(side,out,fwd){
-    return new THREE.Vector3(
+  var _ds=inst._dirScr||(inst._dirScr={
+    lDir:new THREE.Vector3(),rDir:new THREE.Vector3(),
+    lFore:new THREE.Vector3(),rFore:new THREE.Vector3(),
+    lLeg:new THREE.Vector3(),rLeg:new THREE.Vector3(),
+    lShin:new THREE.Vector3(),rShin:new THREE.Vector3(),
+    lFootD:new THREE.Vector3(),rFootD:new THREE.Vector3()});
+  function armDir(v,side,out,fwd){
+    return v.set(
       Math.sin(out)*Math.cos(fwd)*side,
       -Math.cos(out)*Math.cos(fwd),
       Math.sin(fwd)).normalize();
   }
-  function foreDir(dir,bend,side){
-    var v=dir.clone();
+  function foreDir(v,dir,bend,side){
+    v.copy(dir);
     v.z+=Math.sin(bend)*.88;
     v.y+=(1-Math.cos(bend))*.46;
     v.x+=side*Math.sin(bend)*.10; /* elbows track slightly outward */
     return v.normalize();
   }
-  var lDir=armDir(1,laOut,-laX*.88);
-  var rDir=armDir(-1,raOut,-raX*.88);
-  var lFore=foreDir(lDir,-lfX,1),rFore=foreDir(rDir,-rfX,-1);
+  var lDir=armDir(_ds.lDir,1,laOut,-laX*.88);
+  var rDir=armDir(_ds.rDir,-1,raOut,-raX*.88);
+  var lFore=foreDir(_ds.lFore,lDir,-lfX,1),
+      rFore=foreDir(_ds.rFore,rDir,-rfX,-1);
   /* HELD-WEAPON STANCES (owner: character isn't holding weapons or
      shields, invisible guns/holdables are bad): when something is
      in the hands the arms take a real grip stance for it — two
@@ -49416,60 +49437,61 @@ function m3Pose(inst,dt){
     var bob=slot==='walk'?Math.sin(t*7.4)*.028:Math.sin(t*1.65)*.010;
     var swing=slot==='walk'?Math.sin(t*7.4)*.16:Math.sin(t*1.65)*.02; /* held arms visibly counter-swing (video: stiff arms) */
     rightGrip=1;
-    function armIK(side,tx,ty,tz){
-      var sh=new THREE.Vector3(side*.235,1.50,0);
-      var tg=new THREE.Vector3(tx,ty+bob,tz);
+    function armIK(side,tx,ty,tz,outUpper,outFore){
+      var sh=m3Scr('v1',function(){return new THREE.Vector3()}).set(side*.235,1.50,0);
+      var tg=m3Scr('v2',function(){return new THREE.Vector3()}).set(tx,ty+bob,tz);
       var L1=.34,L2=.33,d=sh.distanceTo(tg);
       var maxD=(L1+L2)*.985;
       if(d>maxD){tg.sub(sh).multiplyScalar(maxD/d).add(sh);d=maxD}
-      var dir=tg.clone().sub(sh).normalize();
+      var dir=m3Scr('v3',function(){return new THREE.Vector3()})
+        .copy(tg).sub(sh).normalize();
       var a=(L1*L1-L2*L2+d*d)/(2*d);
       var h=Math.sqrt(Math.max(0,L1*L1-a*a));
-      var pole=new THREE.Vector3(side*.85,-.75,-.45);
-      var perp=pole.sub(dir.clone().multiplyScalar(pole.dot(dir)));
+      var pole=m3Scr('v4',function(){return new THREE.Vector3()})
+        .set(side*.85,-.75,-.45);
+      var tmp=m3Scr('v5',function(){return new THREE.Vector3()});
+      var perp=pole.sub(tmp.copy(dir).multiplyScalar(pole.dot(dir)));
       if(perp.lengthSq()<1e-6)perp.set(side,0,0);perp.normalize();
-      var elbow=sh.clone().add(dir.clone().multiplyScalar(a))
+      var elbow=m3Scr('v6',function(){return new THREE.Vector3()})
+        .copy(sh).add(tmp.copy(dir).multiplyScalar(a))
         .add(perp.multiplyScalar(h));
-      /* pose1: elbow.sub(sh) mutates elbow, so tg.sub(elbow) then
-         subtracted the upper-arm vector, not the elbow point —
-         shoulder height leaked in and both forearms pointed
-         straight up (hands-up pose, sword in the air) */
-      return [elbow.clone().sub(sh).normalize(),tg.sub(elbow).normalize()];
+      /* pose1 lesson kept: never subtract a mutated elbow point */
+      outUpper.copy(elbow).sub(sh).normalize();
+      outFore.copy(tg).sub(elbow).normalize();
     }
     var aimK=(hs.aim||hs.recoil)?1:.78;
     if(held.cls==='gun'||held.cls==='dart'){
       if(held.variant==='pistol'){
-        var rp2=armIK(-1,-.17,1.24,.34);rDir=rp2[0];rFore=rp2[1];
+        armIK(-1,-.17,1.24,.34,rDir,rFore);
         if(!held.shield){leftGrip=.95;
-          var lp2=armIK(1,-.10,1.20,.36);lDir=lp2[0];lFore=lp2[1];}
+          armIK(1,-.10,1.20,.36,lDir,lFore);}
       }else{ /* rifle/SMG/crossbow: right grip, left on forestock */
-        var rg=armIK(-1,-.19,1.22,.24);rDir=rg[0];rFore=rg[1];
+        armIK(-1,-.19,1.22,.24,rDir,rFore);
         leftGrip=1;
-        var lf2=armIK(1,-.13,1.24,.52);lDir=lf2[0];lFore=lf2[1];
+        armIK(1,-.13,1.24,.52,lDir,lFore);
       }
       if(hs.recoil){rFore.y+=hs.recoil*.10;rFore.normalize();
         lFore.y+=hs.recoil*.06;lFore.normalize()}
     }else if(held.cls==='sword'){
       if(slot!=='attack'){
-        var sw2=hs.blocking?armIK(-1,-.24,1.30,.34)
-          :armIK(-1,-.30,1.02,.24+swing*.4);
-        rDir=sw2[0];rFore=sw2[1];
+        if(hs.blocking)armIK(-1,-.24,1.30,.34,rDir,rFore);
+        else armIK(-1,-.30,1.02,.24+swing*.4,rDir,rFore);
       }
       if(!held.shield){leftGrip=.45;
-        var fr=armIK(1,.27,.92,.06-swing*1.6);lDir=fr[0];lFore=fr[1];}
+        armIK(1,.27,.92,.06-swing*1.6,lDir,lFore);}
     }else if(held.cls==='spear'){
-      var sp2=armIK(-1,-.27,1.12,.30);rDir=sp2[0];rFore=sp2[1];
+      armIK(-1,-.27,1.12,.30,rDir,rFore);
       if(!held.shield){leftGrip=.9;
-        var sp3=armIK(1,.08,1.32,.44);lDir=sp3[0];lFore=sp3[1];}
+        armIK(1,.08,1.32,.44,lDir,lFore);}
     }else if(held.cls==='magic'){
-      var mg=armIK(-1,-.29,1.16,.28);rDir=mg[0];rFore=mg[1];
+      armIK(-1,-.29,1.16,.28,rDir,rFore);
       if(!held.shield){leftGrip=.45;
-        var fr2=armIK(1,.27,.92,.06-swing*1.6);lDir=fr2[0];lFore=fr2[1];}
+        armIK(1,.27,.92,.06-swing*1.6,lDir,lFore);}
     }
     if(held.shield){
       leftGrip=.95;
-      var sh2=hs.blocking?armIK(1,.06,1.34,.42):armIK(1,.20,1.26,.34);
-      lDir=sh2[0];lFore=sh2[1];
+      if(hs.blocking)armIK(1,.06,1.34,.42,lDir,lFore);
+      else armIK(1,.20,1.26,.34,lDir,lFore);
     }
   }
   m3AimBone(inst,'LeftArm',lDir);
@@ -49491,20 +49513,20 @@ function m3Pose(inst,dt){
      front-to-back, shin trails by the knee bend, foot rolls
      heel-to-toe. Euler convention above had forward = -llX and
      knee bend lkX pulling the shin back, hence the signs. */
-  function legDir(side,swing){
+  function legDir(v,side,swing){
     /* feet under the hips, slight adduction — never splayed wide */
-    return new THREE.Vector3(side*-.018,-Math.cos(swing),
+    return v.set(side*-.018,-Math.cos(swing),
       Math.sin(swing)).normalize();
   }
-  function footDir(side,pitch){ /* pitch = toe up/down from flat */
-    return new THREE.Vector3(side*-.012,Math.sin(pitch),Math.cos(pitch)).normalize();
+  function footDir(v,side,pitch){ /* pitch = toe up/down from flat */
+    return v.set(side*-.012,Math.sin(pitch),Math.cos(pitch)).normalize();
   }
-  m3AimBone(inst,'LeftUpLeg',legDir(1,-llX));
-  m3AimBone(inst,'RightUpLeg',legDir(-1,-rlX));
-  m3AimBone(inst,'LeftLeg',legDir(1,-llX-lkX),'LeftUpLeg');
-  m3AimBone(inst,'RightLeg',legDir(-1,-rlX-rkX),'RightUpLeg');
-  m3AimBone(inst,'LeftFoot',footDir(1,lFoot),'LeftLeg');
-  m3AimBone(inst,'RightFoot',footDir(-1,rFoot),'RightLeg');
+  m3AimBone(inst,'LeftUpLeg',legDir(_ds.lLeg,1,-llX));
+  m3AimBone(inst,'RightUpLeg',legDir(_ds.rLeg,-1,-rlX));
+  m3AimBone(inst,'LeftLeg',legDir(_ds.lShin,1,-llX-lkX),'LeftUpLeg');
+  m3AimBone(inst,'RightLeg',legDir(_ds.rShin,-1,-rlX-rkX),'RightUpLeg');
+  m3AimBone(inst,'LeftFoot',footDir(_ds.lFootD,1,lFoot),'LeftLeg');
+  m3AimBone(inst,'RightFoot',footDir(_ds.rFootD,-1,rFoot),'RightLeg');
   m3SetBone(inst,'LeftToeBase',lToe,0,0);
   m3SetBone(inst,'RightToeBase',rToe,0,0);
   (inst.subs||[inst]).forEach(function(sub){
@@ -49518,14 +49540,20 @@ function m3Pose(inst,dt){
      phase-source jumps without lagging the swing (fast rate). */
   var _pdt=inst._poseDt||0;
   if(_pdt>0){
-    var _sk=1-Math.exp(-_pdt*80);
+    /* FPS1: rate 80 left 26% of last frame's pose blended in at
+       60fps but only 7% at 30fps, so leg lag swung with frame
+       rate and the gait chopped whenever fps wobbled. Rate 200
+       keeps a whisper of transition easing with near-constant,
+       near-zero lag at any fps. Prev quats are reused, not cloned. */
+    var _sk=1-Math.exp(-_pdt*200);
     (inst.subs||[inst]).forEach(function(sub){
       sub._prevQ=sub._prevQ||{};
       for(var _bn in sub.bones){var _b=sub.bones[_bn];
         if(!_b||!_b.quaternion)continue;
         var _pq=sub._prevQ[_bn];
         if(_pq)_b.quaternion.slerp(_pq,1-_sk); /* NOT slerpQuaternions(_pq,this): three copies qa into this, then slerps toward itself — every joint froze at frame one and bodies slid */
-        sub._prevQ[_bn]=_b.quaternion.clone();
+        else _pq=sub._prevQ[_bn]=new THREE.Quaternion();
+        _pq.copy(_b.quaternion);
       }});
   }
 }
@@ -49923,33 +49951,45 @@ function m3PlaceHeld(inst){
   if(!inst||(!inst.heldR&&!inst.heldL)||!inst.heldSpec)return;
   var spec=inst.heldSpec,hs=inst.heldState||{};
   var slot=inst.slot,t=inst.poseT||0,u=inst.heldUnit||1;
-  inst.group.updateMatrixWorld(true);
+  /* FPS1: was group.updateMatrixWorld(true) — a full subtree
+     matrix rebuild per actor per frame, then the renderer did it
+     again. getWorldPosition already refreshes the bone's ancestor
+     chain; only the group's own world matrix is needed here. */
+  inst.group.updateWorldMatrix(true,false);
   var bones=(inst.subs&&inst.subs[0]&&inst.subs[0].bones)||inst.bones||{};
+  var _ps=inst._palmScr||(inst._palmScr={
+    Right:new THREE.Vector3(),Left:new THREE.Vector3()});
   function palm(side){
     var hand=bones[side+'Hand'];
     if(!hand)return null;
-    var p=new THREE.Vector3();hand.getWorldPosition(p);
-    p=inst.group.worldToLocal(p);
+    var p=_ps[side];hand.getWorldPosition(p);
+    inst.group.worldToLocal(p);
     var mid=bones[side+'HandMiddle1'];
-    if(mid){var mp=new THREE.Vector3();mid.getWorldPosition(mp);
-      mp=inst.group.worldToLocal(mp);
+    if(mid){var mp=m3Scr('v7',function(){return new THREE.Vector3()});
+      mid.getWorldPosition(mp);
+      inst.group.worldToLocal(mp);
       var d=mp.sub(p);
       if(d.lengthSq()>1e-8)p.add(d.normalize().multiplyScalar(.055*u));}
     return p;
   }
   function orient(obj,pos,dir,roll){
-    var z=dir.clone().normalize();
-    var up=Math.abs(z.y)>.92?new THREE.Vector3(0,0,1)
-      :new THREE.Vector3(0,1,0);
-    var x=new THREE.Vector3().crossVectors(up,z).normalize();
-    var y=new THREE.Vector3().crossVectors(z,x).normalize();
-    var m=new THREE.Matrix4().makeBasis(x,y,z);
+    var z=m3Scr('v8',function(){return new THREE.Vector3()})
+      .copy(dir).normalize();
+    var up=m3Scr('v9',function(){return new THREE.Vector3()});
+    if(Math.abs(z.y)>.92)up.set(0,0,1);else up.set(0,1,0);
+    var x=m3Scr('v10',function(){return new THREE.Vector3()})
+      .crossVectors(up,z).normalize();
+    var y=m3Scr('v11',function(){return new THREE.Vector3()})
+      .crossVectors(z,x).normalize();
+    var m=m3Scr('m1',function(){return new THREE.Matrix4()})
+      .makeBasis(x,y,z);
     obj.quaternion.setFromRotationMatrix(m);
     if(roll)obj.rotateZ(roll);
     obj.position.copy(pos);
     obj.visible=true;
   }
-  var V=function(x,y,z){return new THREE.Vector3(x,y,z)};
+  var _dirV=m3Scr('v12',function(){return new THREE.Vector3()});
+  var V=function(x,y,z){return _dirV.set(x,y,z)};
   var bob=slot==='walk'?Math.sin(t*7.4)*.02*u:Math.sin(t*1.65)*.008*u;
   if(inst.heldR){
     var rp=palm('Right');
@@ -49990,13 +50030,16 @@ function m3PlaceHeld(inst){
         rp.z-=(hs.recoil||0)*.10*u;rp.y+=(hs.recoil||0)*.02*u;
         var _gl=inst.heldR.userData.gripLocal||[0,-.105,-.06];
         var _bs=(inst.heldR.userData.baseScale||1)*u;
-        var _up=V(0,1,0),_x=new THREE.Vector3().crossVectors(_up,dir).normalize();
-        var _y=new THREE.Vector3().crossVectors(dir,_x).normalize();
+        var _up=m3Scr('v13',function(){return new THREE.Vector3()}).set(0,1,0);
+        var _x=m3Scr('v14',function(){return new THREE.Vector3()})
+          .crossVectors(_up,dir).normalize();
+        var _y=m3Scr('v15',function(){return new THREE.Vector3()})
+          .crossVectors(dir,_x).normalize();
         rp.addScaledVector(_x,-_gl[0]*_bs)
           .addScaledVector(_y,-_gl[1]*_bs)
           .addScaledVector(dir,-_gl[2]*_bs);
       }
-      if(spec.cls==='sword')rp.addScaledVector(dir.clone().normalize(),-.025*u); /* grip centre inside the fist, guard past knuckles */
+      if(spec.cls==='sword')rp.addScaledVector(m3Scr('v16',function(){return new THREE.Vector3()}).copy(dir).normalize(),-.025*u); /* grip centre inside the fist, guard past knuckles */
       orient(inst.heldR,rp,dir,spec.cls==='sword'?.12:0);
       var flash=inst.heldR.userData.flash;
       if(flash){
@@ -55457,7 +55500,7 @@ function w3PoseActor(a,slot,phase,dt,flash,held,heldState){
   if(a.mats)a.mats.forEach(function(m){
     if(m.emissive)m.emissive.setHex(flash?0x777777:0x000000)});
 }
-function w3PlaceActor(a,x,y,face,lift,smooth){
+function w3PlaceActor(a,x,y,face,lift,smooth,dt){
   a.group.position.set(x,w3GroundH(x,y)+(lift||0),y);
   var target=Math.atan2(Math.cos(face||0),Math.sin(face||0));
   if(a._yaw===undefined||!smooth)a._yaw=target;
@@ -55465,7 +55508,13 @@ function w3PlaceActor(a,x,y,face,lift,smooth){
     var d=target-a._yaw;
     while(d>Math.PI)d-=Math.PI*2;
     while(d<-Math.PI)d+=Math.PI*2;
-    a._yaw+=Math.abs(d)>2.4?d:d*smooth; /* turn like a person, never snap-glitch */
+    /* FPS1: turn rate is per-second, not per-frame — fixed .62/.16
+       factors turned twice as fast at 120fps as at 60 and half
+       as fast at 30, so bodies swung unevenly as fps wobbled.
+       Rates match the old factors at 60fps exactly. */
+    var _rate=smooth>.4?58:10.5;
+    var _k=dt>0?1-Math.exp(-dt*_rate):smooth;
+    a._yaw+=Math.abs(d)>2.4?d:d*_k; /* turn like a person, never snap-glitch */
   }
   a.group.rotation.y=a._yaw;
 }
@@ -55516,7 +55565,7 @@ function w3SyncActors(dt){
       var hPhase2=hSlot2==='walk'?P.walkPh/7.4:
         hSlot2==='attack'?(1-P.slashAnim/.2)*.5:time;
       var ha=w3ChimeraActor(parts,sex);w3HeroBoost(ha);
-      w3PlaceActor(ha,R.px,R.py,R.face,P.crouching?-34:0,.62);
+      w3PlaceActor(ha,R.px,R.py,R.face,P.crouching?-34:0,.62,dt);
       w3PoseActor(ha,hSlot2,hPhase2,dt,P.flash>0,
         heroHeldSpec(),heroHeldState());
       /* clipping bands are world-space: follow the hero's ground */
@@ -55665,10 +55714,22 @@ function w3SyncActors(dt){
       }
     }
     w3HeroBoost(a); /* every actor gets the hero material grade: anisotropy, relief, env light */
-    w3PlaceActor(a,it.x,it.y,it.face,it.lift,it.key==='hero'?.62:.16);
+    w3PlaceActor(a,it.x,it.y,it.face,it.lift,it.key==='hero'?.62:.16,dt);
     if(/^(npc|vil):/.test(it.key)){var _wh=0;for(var _wi=0;_wi<it.key.length;_wi++)_wh=(_wh*13+it.key.charCodeAt(_wi))>>>0;
       var _ww=.90+(_wh%11)*.018;a.group.scale.set(_ww,1,_ww);} /* build width varies per soul */
-    w3PoseActor(a,it.slot,it.phase,dt,it.flash,it.held,it.heldState);
+    /* FPS1 pose tiers: hero + near folk pose every frame exactly
+       as before; distant actors (a few dozen px tall) pose every
+       2nd/3rd frame, staggered, with accumulated dt so gaitK,
+       smoothing and phase stay true. Position/turn/label still
+       update every frame — nothing on screen changes except the
+       CPU bill, which is where the fps was going. */
+    a._poseAcc=(a._poseAcc||0)+dt;
+    var _tier=it.key==='hero'||it.d<700?1:(it.d<1300?2:3);
+    if(_tier===1||((frame._count+(a._poseStagger||
+        (a._poseStagger=(it.key.length*7+it.key.charCodeAt(0))%3)))%_tier===0)){
+      w3PoseActor(a,it.slot,it.phase,Math.min(a._poseAcc,.12),it.flash,it.held,it.heldState);
+      a._poseAcc=0;
+    }
     /* the held sword/staff shares the near-fade: body mats fade but
        the shared weapon mats never did, leaving a giant opaque blade
        filling the FP screen at point blank */
@@ -57054,7 +57115,14 @@ function drawWorld3D(){
   if(!R||!P)return false;
   if(!w3Ensure())return false;
   var now=performance.now();
-  var dt=clamp((now-(_w3.lastT||now))/1000,.001,.05);_w3.lastT=now;
+  /* FPS1: use the frame loop's dt (same value update() moved the
+     hero with) instead of a second clock — pose/camera smoothing
+     and hero motion now agree frame for frame. Warm-up calls
+     outside the loop fall back to wall time. */
+  var dt;
+  if(window._efFrameDt>0){dt=clamp(window._efFrameDt,.001,.05);
+    window._efFrameDt=0;_w3.lastT=now;}
+  else{dt=clamp((now-(_w3.lastT||now))/1000,.001,.05);_w3.lastT=now;}
   var pr=Math.min(window.devicePixelRatio||1,
     quality==='high'?2.8:quality==='medium'?2.25:1.6)*dynScale; /* resolution up (owner); dynScale steps only under sustained load to hold 60 */
   if(_w3.renderer.domElement.width!==Math.round(VW*pr)||
@@ -59861,18 +59929,21 @@ function frame(ts){
     }else{frame._badT=0;frame._upT=0;}
   }
   var dt=rawDt;
-  /* STABILITY: smooth rAF dt jitter (motion speed judder) without
-     drifting from real time; hitches pass through unsmoothed. */
-  if(rawDt<.04){frame._dtS=frame._dtS===undefined?rawDt:lerp(frame._dtS,rawDt,.45);dt=frame._dtS;}
-  else frame._dtS=rawDt;
+  /* FPS1: dt smoothing removed. Blending dt toward its average
+     decouples sim time from display time: on alternating
+     8/25ms frames hero speed + leg phase oscillated +-20% while
+     the screen interval oscillated the other way — judder, not
+     smoothness. Raw dt moves the hero exactly as far as the
+     frame interval says, so feet stay locked to the ground. */
   if(hitstop>0){hitstop-=rawDt;dt=rawDt*.08}
+  window._efFrameDt=dt; /* render/pose/camera share this exact dt */
   if(particles.length>420)particles.splice(0,particles.length-420);
   if(floaters.length>26)floaters.splice(0,floaters.length-26);
   var _w0=performance.now();
   if(R&&!sheetOpen())update(dt);
   else if(R){time+=dt*.25;updateFx(dt*.25)}
   if(R&&typeof balanceTick==='function')balanceTick(rawDt);
-  render();
+  render();window._efFrameDt=0;
   frame._workEMA=lerp(frame._workEMA||8,Math.min(performance.now()-_w0,40),.12);
   var fpsEl=$('rpgFps');
   if(fpsEl&&((ts/500)|0)!==frame._fpsTick){
