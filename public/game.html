@@ -31807,6 +31807,39 @@ function buildGrandPlaces(){
   vb.placeName='Emberfall Town';vb.placeSub='shops · potions · goods · swaps';
   var cs=addProp('banner',430,1260,{hp:999,r:18,id:'castle-signpost',solid:false});
   cs.placeName='Emberfall Castle \u2191';cs.placeSub='keep · courtyard · royal gardens';
+  /* SPAWN VILLAGE REDESIGN (owner: village same): four new cottages
+     flank the south avenue, a welcome arch + fountain plaza at
+     Bram's post, coloured market stalls, lantern pairs and flower
+     rows up the avenue — the first screen is a new place. */
+  [[-420,2920,'Hessa Cottage','Hessa'],[1560,2920,'Corin Cottage','Corin'],
+   [-420,3320,'Alba Cottage','Alba'],[1560,3320,'Berta Cottage','Berta']
+  ].forEach(function(hh){
+    if(!HOUSES.some(function(h){return h.name===hh[2]}))
+      HOUSES.push({x:hh[0],y:hh[1],w:340,h:240,name:hh[2],resident:hh[3]});});
+  addProp('fountain',1085,3380,{hp:999,r:34,id:'spawn-fountain'});
+  lights.push({x:1085,y:3350,r:300,c:'150,210,255',flick:.7});
+  addProp('pillar',505,3260,{hp:999,r:26,id:'spawn-arch-l'});
+  addProp('pillar',1015,3260,{hp:999,r:26,id:'spawn-arch-r'});
+  var sb=addProp('banner',760,3240,{hp:999,r:18,id:'spawn-banner',solid:false});
+  sb.placeName='Emberfall Fields';sb.placeSub='shops north · castle beyond · journey south';
+  [[430,3080,'BAKERY','#c0392b'],[1090,3080,'FLOWERS','#c2185b'],
+   [430,2720,'ALE','#ca6f1e'],[1090,2720,'CLOTH','#2471a3']
+  ].forEach(function(st,i){
+    var sp2=addProp('stall',st[0],st[1],{hp:999,r:42,id:'spawn-stall-'+i});
+    sp2.sign=st[2];sp2.col=st[3];
+    lights.push({x:st[0],y:st[1]-56,r:190,c:'255,196,120',flick:.8});});
+  for(var ly=3180;ly>=1580;ly-=320){
+    addProp('lantern',500,ly,{hp:999,r:13,id:'ave-lamp-l'+ly});
+    addProp('lantern',1020,ly,{hp:999,r:13,id:'ave-lamp-r'+ly});
+    lights.push({x:500,y:ly-34,r:220,c:'255,190,110',flick:.9});
+    lights.push({x:1020,y:ly-34,r:220,c:'255,190,110',flick:.9});}
+  flowerBed(430,3420,5,2,46,'spawn-flower-a',0);
+  flowerBed(1090,3180,5,2,46,'spawn-flower-b',0);
+  flowerBed(430,2880,5,1,46,'spawn-flower-c',0);
+  [[430,3520],[1090,3520],[430,2520],[1090,2520]].forEach(function(o,i){
+    addProp('bench',o[0],o[1],{hp:999,r:22,id:'spawn-bench'+i});
+    addProp('hedge',o[0],o[1]+70,{hp:999,r:26,id:'spawn-hedge'+i});});
+  addProp('statue',430,3380,{hp:999,r:24,id:'spawn-statue'});
   /* ---- Lanternwick town dressing ---- */
   addProp('well',4210,5260,{hp:999,r:30,id:'lantern-well'});
   flowerBed(4210,5140,7,2,42,'lantern-flower',0);
@@ -50263,6 +50296,8 @@ function m3PrepMesh(o,tint,proc,mats,real,creature){
       var tc=new THREE.Color(tint);
       tc.lerp(new THREE.Color(0xffffff),creature?.42:.05);
       m.color.multiply(tc);
+      if(!creature&&!m.map){var _th0={h:0,s:0,l:0};new THREE.Color(tint).getHSL(_th0);
+        m.color.setHSL(_th0.h,Math.min(.85,_th0.s+.25),.42);}
       if(!creature&&m.map){
         var _th={h:0,s:0,l:0};new THREE.Color(tint).getHSL(_th);
         var _hue=_th.h.toFixed(4),_sat=Math.min(.85,_th.s+.18).toFixed(3);
@@ -50848,15 +50883,15 @@ function m3TintFrom(hex){
   function hx(v){return ('0'+v.toString(16)).slice(-2)}
   return '#'+hx(q(r))+hx(q(g))+hx(q(b));
 }
-var M3_PALETTE=['#b85c48','#3e7a78','#7a4a72','#c9a13e','#8a5a7d','#8a3040',
- '#54677d','#b07a3e','#7a3e5d','#3e4a8a','#c47a8a','#d8c8a8','#8a6a3e',
- '#a86a4a','#4a7ab0','#9b7d9b','#5d3e8a','#c8b088','#6e2434','#4a5d7d',
- '#d09a3e','#a83e5d','#b06a5a','#8a8ab0','#6e4a2f','#5a7d9b','#c9b458','#94504a',
- '#2e6e8a','#b85c8a','#7d4a2e','#4a3e7d']; /* greens out: authored gown is already green */
+var M3_PALETTE=['#c0392b','#2471a3','#7d3c98','#d4ac0d','#a93226','#1a5276',
+ '#6c3483','#ca6f1e','#922b21','#2e4057','#c2185b','#e67e22','#8e44ad',
+ '#b03a2e','#2166ac','#d81b60','#5d4037','#f39c12','#4a235a','#a0402a',
+ '#154360','#b7950b','#7b241c','#283593','#ad1457','#6d4c41','#00838f',
+ '#c62828','#4527a0','#ef6c00','#880e4f','#33691e']; /* vivid, one green only */
 function m3PersonTint(o){
   /* one cloth colour per soul, from their own name — neighbours in
      the same town no longer share a skin+tint pair (owner) */
-  var seed=0,nm=String((o&&o.id)||'')+'|'+String((o&&o.name)||'');
+  var seed=0,nm=String((o&&o.id)||'')+'|'+String((o&&o.name)||'')+'|'+Math.round((o&&o.homeX)||(o&&o.x)||0)+'|'+Math.round((o&&o.homeY)||(o&&o.y)||0);
   for(var i=0;i<nm.length;i++)seed=(seed*31+nm.charCodeAt(i))>>>0;
   return M3_PALETTE[seed%M3_PALETTE.length];
 }
@@ -51854,8 +51889,8 @@ function w3MakeAssets(){
     clayRoof:std(roofTex,0xb87355,.9),cliff:std(stoneTex,0x8d9299,1),
     leather:std(woodTex,0x8a5a38,.78),terrazzo:std(stoneTex,0xd8d2c4,.34),
     mossRock:std(stoneTex,0x93a884,1),
-    water:w3WaterShader(new THREE.MeshStandardMaterial({color:0x1a4a5e,roughness:.08,
-      metalness:0,transparent:true,opacity:.92,normalMap:waterTex,
+    water:w3WaterShader(new THREE.MeshStandardMaterial({color:0x1a6a9e,roughness:.08,
+      metalness:0,transparent:true,opacity:.97,side:THREE.DoubleSide,normalMap:waterTex,
       normalScale:new THREE.Vector2(.85,.85),envMapIntensity:1.7,
       depthWrite:false})), /* WATER DETAIL: recessed, foam outline, waves */
     blade:(function(){var bm=new THREE.MeshStandardMaterial(
@@ -52546,10 +52581,10 @@ function w3WaterShader(mat){
       +sh.fragmentShader
       .replace('#include <color_fragment>',
         '#include <color_fragment>\n'+
-        '{ vec3 shallow=vec3(0.10,0.46,0.64);'+
-        '  vec3 deep=vec3(0.03,0.24,0.44);'+
+        '{ vec3 shallow=vec3(0.16,0.62,0.88);'+
+        '  vec3 deep=vec3(0.04,0.34,0.72);'+
         '  diffuseColor.rgb=mix(shallow,deep,smoothstep(0.0,1.0,vEdge));'+
-        '  diffuseColor.a=mix(0.74,0.96,smoothstep(0.0,0.85,vEdge)); }')
+        '  diffuseColor.a=mix(0.90,0.99,smoothstep(0.0,0.85,vEdge)); }')
       .replace('#include <emissivemap_fragment>',
         '#include <emissivemap_fragment>\n'+
         '{ float foamN=wnoise(vec2(vFlow*0.055,vEdge*7.0-uWaterT*0.55))'+
@@ -52824,12 +52859,12 @@ function w3StaticWorld(){
        yellow. Now: narrow muted wet-earth bank, low lip, and the
        blue surface sits recessed just below it, fully visible. */
     var prof=[
-      [-34,function(x,y){return w3GroundH(x,y)+.5},[.46,.44,.34]],
-      [-10,function(x,y,f){return Math.max(w3GroundH(x,y)+.8,1.7)*(1-f)+.3*f},[.42,.39,.30]],
-      [-2,function(x,y,f){return 1.45*(1-f)+.15*f},[.36,.33,.26]],
-      [8,function(x,y,f){return -2.2*(1-f)-.4*f},[.28,.27,.21]],
-      [30,function(x,y,f){return -3.2*(1-f)-.25*f},[.24,.24,.19]],
-      [0,function(x,y,f){return -3.6*(1-f)-.25*f},[.20,.21,.17]]];
+      [-34,function(x,y){return w3GroundH(x,y)+.5},[.42,.48,.38]],
+      [-10,function(x,y,f){return Math.max(w3GroundH(x,y)+.6,1.55)*(1-f)+.3*f},[.40,.46,.38]],
+      [-2,function(x,y,f){return 1.38*(1-f)+.15*f},[.36,.42,.36]],
+      [8,function(x,y,f){return -2.2*(1-f)-.4*f},[.22,.30,.30]],
+      [30,function(x,y,f){return -3.2*(1-f)-.25*f},[.16,.24,.28]],
+      [0,function(x,y,f){return -3.6*(1-f)-.25*f},[.12,.20,.26]]];
     var bv=[],bu=[],bc=[],bi=[];
     rows.forEach(function(y,ri){
       var f=cross(y),lx=riverEdgeX(y,-1),rx=riverEdgeX(y,1),cx=(lx+rx)/2;
@@ -52853,7 +52888,7 @@ function w3StaticWorld(){
     bgeo.setAttribute('uv',new THREE.Float32BufferAttribute(bu,2));
     bgeo.setAttribute('color',new THREE.Float32BufferAttribute(bc,3));
     bgeo.setIndex(bi);bgeo.computeVertexNormals();
-    var bankMat=_w3.mat.dirt.clone();bankMat.vertexColors=true;bankMat.color=new THREE.Color(0x9a8f78);
+    var bankMat=_w3.mat.dirt.clone();bankMat.vertexColors=true;bankMat.color=new THREE.Color(0xb8c0b0);
     var bank=new THREE.Mesh(bgeo,bankMat);
     bank.receiveShadow=true;bank.renderOrder=1;_w3.scene.add(bank);
     /* water surface, 7 across, below the lip */
@@ -52862,7 +52897,7 @@ function w3StaticWorld(){
       var lx=riverEdgeX(y,-1)-10,rx=riverEdgeX(y,1)+10;
       across.forEach(function(t){
         var x=lx+(rx-lx)*t;
-        wv.push(x,.85,y);wu.push(x/64,y/64); /* recessed below the 1.7 lip, still seen */
+        wv.push(x,1.25,y);wu.push(x/64,y/64); /* BLUE surface above bed, below lip */
         we.push(Math.sin(t*Math.PI));wf.push(y);});
       if(ri>0){var b0=(ri-1)*across.length;
         for(var k=0;k<across.length-1;k++)
