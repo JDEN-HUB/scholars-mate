@@ -27314,7 +27314,7 @@ function drawRiverLive(vx,vy,vx2,vy2){
   if(vx2>RIVER.x0-90&&vx<RIVER.x1+90)for(var _fd=0;_fd<FORDS.length;_fd++){
     var _fy0=FORDS[_fd][0],_fy1=FORDS[_fd][1];
     if(_fy1<vy||_fy0>vy2)continue;
-    ctx.fillStyle='rgba(214,196,150,.55)';
+    ctx.fillStyle='rgba(74,150,180,.38)'; /* ford shallows are BLUE water, never yellow */
     ctx.fillRect(w2sX(RIVER.x0-46),w2sY(_fy0),(RIVER.x1-RIVER.x0+92)*cam.scale,(_fy1-_fy0)*cam.scale);
     for(var _fs=0;_fs<26;_fs++){
       var _sx=RIVER.x0-30+hash2i(_fd*31+_fs,7)*(RIVER.x1-RIVER.x0+60),
@@ -27329,16 +27329,16 @@ function drawRiverLive(vx,vy,vx2,vy2){
   var y0=Math.max(vy-70,-70),y1=Math.min(vy2+70,WORLD.h+70);
   /* sand bank, then the dark wet waterline, then the water itself */
   riverPath(y0,y1,30);
-  ctx.fillStyle='rgba(172,146,102,.85)';ctx.fill();
+  ctx.fillStyle='rgba(116,106,78,.8)';ctx.fill(); /* muted wet bank, not yellow sand */
   riverPath(y0,y1,13);
   ctx.fillStyle='rgba(104,88,58,.9)';ctx.fill();
   riverPath(y0,y1,4);
   ctx.fillStyle='rgba(52,62,52,.85)';ctx.fill();
   riverPath(y0,y1,0);
   var rg=ctx.createLinearGradient(w2sX(1960),0,w2sX(2130),0);
-  rg.addColorStop(0,'#2a5a74');rg.addColorStop(.28,'#2f6d8c');
-  rg.addColorStop(.5,'#26536e');rg.addColorStop(.74,'#2f6d8c');
-  rg.addColorStop(1,'#234c63');
+  rg.addColorStop(0,'#2e7fa8');rg.addColorStop(.28,'#3593c2');
+  rg.addColorStop(.5,'#1f6a96');rg.addColorStop(.74,'#3593c2');
+  rg.addColorStop(1,'#2a76a2');
   ctx.fillStyle=rg;ctx.fill();
   /* deep channel down the meandering middle */
   ctx.strokeStyle='rgba(14,38,56,.5)';ctx.lineCap='round';ctx.lineJoin='round';
@@ -36246,6 +36246,12 @@ var NPC_WANDER={
 };
 var FRIENDLY_CHAT=['Morning.','Mind the road.','Town shops are open.','Fine day for it.',
   'Guns east, swords west.','Hay prices are up.','Stay safe out there.','The gardens look well.'];
+function npcAreaR(a){ /* DESIGNATED AREA (owner): each soul owns a patch — Bram his spawn post, vendors their stall, villagers their corner. Nobody roams the whole town. */
+  if(a.id==='bram')return 120;
+  if(a.shop)return 170;
+  if(a.territory)return 240;
+  if(a._homeWander)return 190;
+  return 300;}
 function friendlyPois(a){
   if(a._homeWander){var hwx=a.homeX!==undefined?a.homeX:a.x,hwy=a.homeY!==undefined?a.homeY:a.y;
     return [[hwx,hwy],[hwx+95,hwy+45],[hwx-95,hwy+40],[hwx+55,hwy-70],[hwx-60,hwy-65],[hwx+130,hwy-10]];}
@@ -36254,8 +36260,11 @@ function friendlyPois(a){
   if(a.id&&NPC_WANDER[a.id])return NPC_WANDER[a.id];
   var hx=a.homeX!==undefined?a.homeX:a.x,hy=a.homeY!==undefined?a.homeY:a.y;
   if(hx>CASTLE.x0&&hx<CASTLE.x1&&hy>CASTLE.y0&&hy<CASTLE.y1)return FRIENDLY_POIS.castle;
-  if(hx>3000)return FRIENDLY_POIS.lantern;
-  return FRIENDLY_POIS.village;
+  var _all=(hx>3000)?FRIENDLY_POIS.lantern:FRIENDLY_POIS.village;
+  var _R=npcAreaR(a);
+  var _near=_all.filter(function(p){return Math.hypot(p[0]-hx,p[1]-hy)<=_R});
+  if(_near.length)return _near;
+  return [[hx,hy],[hx+_R*.55,hy+40],[hx-_R*.55,hy+35],[hx+40,hy-_R*.5],[hx-45,hy+_R*.45]];
 }
 function friendlyInit(a){
   if(a._fInit)return;a._fInit=1;
@@ -36278,7 +36287,8 @@ function friendlyPickPoi(a){
   for(var i=0;i<nm.length;i++)seed=(seed*31+nm.charCodeAt(i))>>>0;
   var pA=pois[seed%pois.length],pB=pois[(seed>>3)%pois.length];
   if(pB===pA)pB=pois[(seed+1)%pois.length];
-  var visit=[hx+((seed>>5)%2?150:-150),hy+((seed>>7)%2?90:-70)];
+  var _aR=npcAreaR(a);
+  var visit=[hx+((seed>>5)%2?1:-1)*Math.min(150,_aR*.6),hy+((seed>>7)%2?1:-1)*Math.min(90,_aR*.45)];
   var route=[[hx,hy],pA,visit,pB,[hx,hy],pB,visit,pA];
   if(a._stage===undefined)a._stage=seed%route.length; /* staggered start: village never moves in lockstep */
   a._stage=(a._stage+1)%route.length;
@@ -36288,6 +36298,9 @@ function friendlyPickPoi(a){
   var lane=((seed>>9)%5-2)*12+24; /* trained right-hand lane (sim: head-ons -67%) */
   a._tx=dest[0]+(-dy/d)*lane+(hash2i(seed,a._stage)-.5)*22;
   a._ty=dest[1]+(dx/d)*lane+(hash2i(a._stage,seed)-.5)*16;
+  /* clamp the destination inside the designated patch */
+  var _cdx=a._tx-hx,_cdy=a._ty-hy,_cd=Math.hypot(_cdx,_cdy);
+  if(_cd>_aR){a._tx=hx+_cdx/_cd*_aR;a._ty=hy+_cdy/_cd*_aR;}
   var atHome=(dest[0]===hx&&dest[1]===hy);
   a._waitStage=atHome?9+hash2i(seed,3)*9:5+hash2i(3,seed)*7; /* trained dwell: folk stay somewhere on purpose */
   a._faceAt=atHome?pA:[hx,hy]; /* face the town from home, home from town */
@@ -36316,6 +36329,12 @@ function friendlyStep(a,dt,agents){
       else{a._tx=a.x;a._ty=a.y;a._wait=.4;}}
   }
   var pdx=R.px-a.x,pdy=R.py-a.y,pd=Math.hypot(pdx,pdy);
+  /* DESIGNATED AREA hard edge: drifted outside your patch (shoved,
+     fled, old save) — walk straight back in, no wandering out there */
+  var _hdx=a.x-a.homeX,_hdy=a.y-a.homeY,_hd=Math.hypot(_hdx,_hdy),_aR2=npcAreaR(a);
+  if(_hd>_aR2+90){var _cl=(_aR2+90)/_hd;
+    a.x=a.homeX+_hdx*_cl;a.y=a.homeY+_hdy*_cl;_hd=_aR2+90;}
+  if(_hd>_aR2+24&&!a._danger){a._tx=a.homeX;a._ty=a.homeY;a._wait=0;}
   /* danger: flee home, faster */
   var fleeing=false;
   if(a._think<=0){
@@ -52419,10 +52438,10 @@ function w3WaterShader(mat){
       +sh.fragmentShader
       .replace('#include <color_fragment>',
         '#include <color_fragment>\n'+
-        '{ vec3 shallow=vec3(0.16,0.42,0.48);'+
-        '  vec3 deep=vec3(0.05,0.20,0.30);'+
+        '{ vec3 shallow=vec3(0.10,0.46,0.64);'+
+        '  vec3 deep=vec3(0.03,0.24,0.44);'+
         '  diffuseColor.rgb=mix(shallow,deep,smoothstep(0.0,1.0,vEdge));'+
-        '  diffuseColor.a=mix(0.58,0.94,smoothstep(0.0,0.85,vEdge)); }')
+        '  diffuseColor.a=mix(0.74,0.96,smoothstep(0.0,0.85,vEdge)); }')
       .replace('#include <emissivemap_fragment>',
         '#include <emissivemap_fragment>\n'+
         '{ float foamN=wnoise(vec2(vFlow*0.055,vEdge*7.0-uWaterT*0.55))'+
@@ -52691,13 +52710,18 @@ function w3StaticWorld(){
       return flat;
     }
     /* bank+bed profile across: [edgeOffset, heightFn, colour] */
+    /* SPAWN RIVER REDESIGN (owner: yellow band = the river): the old
+       profile was 300 wide of yellow sand with the blue water sunk
+       4 units below a high lip — from the hero camera you saw ONLY
+       yellow. Now: narrow muted wet-earth bank, low lip, and the
+       blue surface sits recessed just below it, fully visible. */
     var prof=[
-      [-78,function(x,y){return w3GroundH(x,y)+.7},[.78,.70,.52]],
-      [-16,function(x,y,f){return Math.max(w3GroundH(x,y)+1.2,3.4)*(1-f)+.4*f},[.72,.64,.46]],
-      [-3,function(x,y,f){return 2.7*(1-f)+.2*f},[.62,.54,.38]],
-      [9,function(x,y,f){return -3.6*(1-f)-.6*f},[.42,.38,.28]],
-      [36,function(x,y,f){return Math.max(w3GroundH(x,y)+.4,-4.4)*(1-f)-.3*f},[.36,.34,.26]],
-      [0,function(x,y,f){return -4.8*(1-f)-.3*f},[.30,.30,.24]]];
+      [-34,function(x,y){return w3GroundH(x,y)+.5},[.46,.44,.34]],
+      [-10,function(x,y,f){return Math.max(w3GroundH(x,y)+.8,1.7)*(1-f)+.3*f},[.42,.39,.30]],
+      [-2,function(x,y,f){return 1.45*(1-f)+.15*f},[.36,.33,.26]],
+      [8,function(x,y,f){return -2.2*(1-f)-.4*f},[.28,.27,.21]],
+      [30,function(x,y,f){return -3.2*(1-f)-.25*f},[.24,.24,.19]],
+      [0,function(x,y,f){return -3.6*(1-f)-.25*f},[.20,.21,.17]]];
     var bv=[],bu=[],bc=[],bi=[];
     rows.forEach(function(y,ri){
       var f=cross(y),lx=riverEdgeX(y,-1),rx=riverEdgeX(y,1),cx=(lx+rx)/2;
@@ -52721,16 +52745,16 @@ function w3StaticWorld(){
     bgeo.setAttribute('uv',new THREE.Float32BufferAttribute(bu,2));
     bgeo.setAttribute('color',new THREE.Float32BufferAttribute(bc,3));
     bgeo.setIndex(bi);bgeo.computeVertexNormals();
-    var bankMat=_w3.mat.sand.clone();bankMat.vertexColors=true;
+    var bankMat=_w3.mat.dirt.clone();bankMat.vertexColors=true;bankMat.color=new THREE.Color(0x9a8f78);
     var bank=new THREE.Mesh(bgeo,bankMat);
     bank.receiveShadow=true;bank.renderOrder=1;_w3.scene.add(bank);
     /* water surface, 7 across, below the lip */
     var wv=[],wu=[],we=[],wf=[],wi=[],across=[0,.18,.38,.5,.62,.82,1];
     rows.forEach(function(y,ri){
-      var lx=riverEdgeX(y,-1)-4,rx=riverEdgeX(y,1)+4;
+      var lx=riverEdgeX(y,-1)-10,rx=riverEdgeX(y,1)+10;
       across.forEach(function(t){
         var x=lx+(rx-lx)*t;
-        wv.push(x,-.5,y);wu.push(x/64,y/64);
+        wv.push(x,.85,y);wu.push(x/64,y/64); /* recessed below the 1.7 lip, still seen */
         we.push(Math.sin(t*Math.PI));wf.push(y);});
       if(ri>0){var b0=(ri-1)*across.length;
         for(var k=0;k<across.length-1;k++)
@@ -52812,7 +52836,8 @@ function w3StaticWorld(){
       rim.push(w3GroundH(x+Math.cos(aa)*rx,y+Math.sin(aa)*ry));}
     rim.sort(function(a,b){return a-b});
     var waterY=rim[8]-1.8;
-    var bank=new THREE.Mesh(blobGeo(rx,ry,seed,1.20),_w3.mat.sand);
+    var _bankMat2=_w3.mat.dirt.clone();_bankMat2.color=new THREE.Color(0x8f8266);
+    var bank=new THREE.Mesh(blobGeo(rx,ry,seed,1.20),_bankMat2);
     bank.position.y=waterY+1.2;bank.receiveShadow=true;bank.renderOrder=1;g.add(bank);
     var mudMat=_w3.mat.dirt.clone();mudMat.color=new THREE.Color(0x7a6a4e);
     var mud=new THREE.Mesh(blobGeo(rx,ry,seed,1.07),mudMat);
@@ -52945,6 +52970,46 @@ function w3StaticWorld(){
   var pl=new THREE.PointLight(0xffb066,1.15,430,1.9);
   pl.position.y=34;portal.add(pl);
   _w3.portal=portal;_w3.scene.add(portal);
+  /* SPAWN REDESIGN (owner: perfect beginning): the avenue from spawn
+     to Bram to the shops reads as a designed place — stone edging,
+     flower beds, lantern posts, banners at Bram's post. All visual,
+     all off the walking line, nothing to get stuck on. */
+  try{(function(){
+    var sg=new THREE.Group();_w3.scene.add(sg);
+    function gy(x,y){return w3GroundH(x,y)}
+    [-1,1].forEach(function(sd){
+      for(var ey=2960;ey<=3580;ey+=62){
+        if(Math.abs(ey-3480)<70&&sd<0)continue; /* campfire gap */
+        var ex=760+sd*168+(hash2i(ey,sd*3)-.5)*10;
+        var st=w3Mesh(sg,_w3.geo.rock,_w3.mat.mossRock,ex,gy(ex,ey)+7,ey,
+          30+hash2i(ey,sd)*14,15,24,hash2i(sd,ey)*6.28);
+        st.castShadow=false;}
+      [3050,3250,3450].forEach(function(ly){
+        var lx2=760+sd*196;
+        w3Cyl(sg,_w3.mat.darkWood,lx2,gy(lx2,ly)+62,ly,5,124);
+        var lamp=w3Box(sg,new THREE.MeshStandardMaterial({color:0xffd9a0,
+          emissive:0xffb45e,emissiveIntensity:1.6,roughness:.4}),
+          lx2,gy(lx2,ly)+132,ly,20,24,20);
+        lamp.castShadow=false;
+        w3Mesh(sg,_w3.geo.cone,_w3.mat.darkWood,lx2,gy(lx2,ly)+152,ly,34,18,34);});
+      [3120,3320,3520].forEach(function(fy,fi){
+        var fx=760+sd*238;
+        w3Box(sg,_w3.mat.dirt,fx,gy(fx,fy)+5,fy,92,10,150);
+        for(var fk=0;fk<14;fk++){
+          var px=fx+(hash2i(fk,fy)-.5)*76,pz=fy+(hash2i(fy,fk)-.5)*132;
+          var fl=w3Mesh(sg,_w3.geo.plane,
+            _w3.mat.flowerMats[(fk+fi)%_w3.mat.flowerMats.length],
+            px,gy(px,pz)+24,pz,34,30,1,hash2i(fk,fi)*6.28);
+          fl.castShadow=false;}});
+    });
+    /* banners flanking Bram's post */
+    [-1,1].forEach(function(sd){
+      var bx=760+sd*120,by=3362;
+      w3Cyl(sg,_w3.mat.darkWood,bx,gy(bx,by)+88,by,5,176);
+      var bn=w3Box(sg,_w3.mat.red,bx-sd*24,gy(bx,by)+128,by,44,86,3);
+      bn.castShadow=false;
+      w3Box(sg,_w3.mat.gold,bx-sd*24,gy(bx,by)+88,by,44,8,4);});
+  })();}catch(e){}
   /* objective beacon */
   var beacon=new THREE.Group();
   var beam=new THREE.Mesh(new THREE.CylinderGeometry(9,17,380,20,1,true),
@@ -53011,7 +53076,7 @@ function w3StaticWorld(){
     _w3.pollenPos[pi2*3+2]=(Math.random()-.5)*1500;}
   pgeo2.setAttribute('position',new THREE.BufferAttribute(_w3.pollenPos,3));
   _w3.pollen=new THREE.Points(pgeo2,new THREE.PointsMaterial({size:3.1,
-    map:w3DotTex(),color:0xffe9a8,transparent:true,opacity:.34,
+    map:w3DotTex(),color:0xffe9a8,transparent:true,opacity:.5,
     depthWrite:false,blending:THREE.AdditiveBlending}));
   _w3.pollen.frustumCulled=false;_w3.scene.add(_w3.pollen);
   /* slash arc (third person) + interact ring */
