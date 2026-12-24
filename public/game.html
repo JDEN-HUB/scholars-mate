@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.24-tall1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.24-lag1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.24-tall1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.24-lag1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2571,7 +2571,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.24-tall1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.24-lag1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -23930,7 +23930,7 @@ requestAnimationFrame(frame);
 /* Service worker registration (installed-app plumbing; no install/widget UI). */
 (function(){
   if('serviceWorker' in navigator){
-    var registerSW=function(){navigator.serviceWorker.register('/sw.js?v=tall1').catch(function(){});};
+    var registerSW=function(){navigator.serviceWorker.register('/sw.js?v=lag1').catch(function(){});};
     if(document.readyState==='complete')registerSW();
     else window.addEventListener('load',registerSW);
   }
@@ -52611,7 +52611,7 @@ function w3SkyAndLights(){
   _w3.scene.add(_w3.fill);_w3.scene.add(_w3.fill.target);
   _w3.sun=new THREE.DirectionalLight(0xffe8bb,2.5);
   _w3.sun.castShadow=true;
-  var sm=IS_PHONE?1536:2048; /* crisp shadows; phone map sized for 60fps */
+  var sm=IS_PHONE?1024:2048; /* LAG1: 1536 shadow pass over the whole town was a top GPU cost; PCFSoft radius keeps edges soft */
   _w3.sun.shadow.mapSize.set(sm,sm);
   _w3.sun.shadow.camera.left=-660;_w3.sun.shadow.camera.right=660;
   _w3.sun.shadow.camera.top=660;_w3.sun.shadow.camera.bottom=-660;
@@ -53490,8 +53490,9 @@ function* w3EnsureSteps(){
   try{
     _w3.canvas=document.getElementById('rpgWorld3d');
     if(!_w3.canvas){_w3.failed=true;return false}
-    var r=new THREE.WebGLRenderer({canvas:_w3.canvas,antialias:true,
-      powerPreference:'high-performance'});
+    var r=new THREE.WebGLRenderer({canvas:_w3.canvas,
+      antialias:!IS_PHONE,stencil:false,alpha:false,
+      powerPreference:'high-performance'}); /* LAG1: phone renders >2x supersampled — MSAA on top was pure GPU cost; opaque canvas skips composite blending */
     r.outputColorSpace=THREE.SRGBColorSpace;
     r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.08; /* Diablo grade, lifted: deep shadows, hot highlights, no mud */
     r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -53697,7 +53698,7 @@ var _dust=null;
 function w3LampPool(near){
   if(!_w3.ready)return;
   if(!_w3._lampLights){_w3._lampLights=[];
-    for(var i=0;i<5;i++){var pl=new THREE.PointLight(0xffb36b,0,620,1.9);
+    for(var i=0;i<(IS_PHONE?3:5);i++){var pl=new THREE.PointLight(0xffb36b,0,620,1.9); /* LAG1 */
       _w3.scene.add(pl);_w3._lampLights.push(pl);}}
   var dark=dayPhase().dark;
   var want=dungeon?0:clamp((dark-.12)/.5,0,1);
@@ -55834,9 +55835,10 @@ function w3Parts(obj){
 function w3RoofFade(obj,target){
   var parts=w3Parts(obj);
   if(!parts.mats.length)return;
+  if(parts.op===target&&parts._opApplied===target)return; /* LAG1: settled roofs cost nothing */
   var op=parts.op+(target-parts.op)*.22;
   if(Math.abs(op-target)<.02)op=target;
-  parts.op=op;
+  parts.op=op;parts._opApplied=op;
   parts.mats.forEach(function(m){
     m.transparent=op<.995;m.opacity=op;m.depthWrite=op>.55;});
   parts.roofs.forEach(function(m){
@@ -56251,12 +56253,12 @@ function w3Horizon(){
 function w3FarField(){
   if(dungeon){if(_w3.farField)_w3.farField.visible=false;return}
   var gx=Math.round(R.px/700)*700,gy=Math.round(R.py/700)*700;
-  if(_w3.farField&&Math.abs(gx-_w3.farCX)<1&&Math.abs(gy-_w3.farCY)<1){
+  if(_w3.farField&&Math.abs(R.px-_w3.farCX)<=1000&&Math.abs(R.py-_w3.farCY)<=1000){ /* LAG1 hysteresis: was rebuild every 700 cell */
     _w3.farField.visible=true;return}
   _w3.farCX=gx;_w3.farCY=gy;
-  if(_w3.farField){_w3.scene.remove(_w3.farField);
-    _w3.farField.children.forEach(function(c){c.dispose&&c.dispose()});}
-  var grp=new THREE.Group();_w3.farField=grp;
+  var grp=_w3.farField; /* LAG1: persistent group + meshes rewritten in place below */
+  if(!grp){grp=new THREE.Group();_w3.farField=grp;_w3.scene.add(grp);}
+  grp.visible=true;
   var RAD=4200,CELL=170; /* DIST1: was 6400 */
   var pines=[],leafs=[],rocks=[];
   var cap=IS_PHONE?2200:3000; /* DIST1 */
@@ -56296,16 +56298,20 @@ function w3FarField(){
   }
   _w3.farCounts={trees:pines.length+leafs.length,rocks:rocks.length};
   var dummy=new THREE.Object3D(),col=new THREE.Color();
+  var _farSlot=0;
   function inst(geo,mat,list,place){
-    if(!list.length)return;
-    var im=new THREE.InstancedMesh(geo,mat,Math.max(1,list.length));
+    var slot=_farSlot++;
+    var im=grp.children[slot];
+    if(!im){im=new THREE.InstancedMesh(geo,mat,cap+700);
+      im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      im.castShadow=false;im.receiveShadow=true;im.frustumCulled=false;
+      grp.add(im);}
+    im.count=Math.max(1,list.length);im.visible=list.length>0;
     list.forEach(function(t,i){place(t,i,dummy,col);
       dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);
       if(col)im.setColorAt(i,col);});
     im.instanceMatrix.needsUpdate=true;
     if(im.instanceColor)im.instanceColor.needsUpdate=true;
-    im.castShadow=false;im.receiveShadow=true;im.frustumCulled=false;
-    grp.add(im);
   }
   var trunkMat=_w3.mat.bark,leafMat=_w3.mat.leafDark;
   var all=pines.concat(leafs);
@@ -56335,7 +56341,6 @@ function w3FarField(){
       d.position.set(t.x,t.gh+sc*.22,t.y);
       d.rotation.set(t.h*3,t.h*6.28,t.h*2);
       d.scale.set(sc,sc*.72,sc);c.setRGB(.92,.94,.96);});
-  _w3.scene.add(grp);
 }
 
 function w3SyncWorld(dt){
@@ -56512,7 +56517,7 @@ function w3SyncWorld(dt){
      red carpet (owner screenshot) — dungeon/interior = no grass. */
   var gx=Math.round(R.px/160)*160,gy=Math.round(R.py/160)*160;
   if(dungeon){if(_w3.grass)_w3.grass.visible=false;_w3.grassCX=1e9;}
-  else if(!_w3.grass||Math.abs(gx-_w3.grassCX)>1||Math.abs(gy-_w3.grassCY)>1){
+  else if(!_w3.grass||Math.abs(R.px-_w3.grassCX)>260||Math.abs(R.py-_w3.grassCY)>260){ /* LAG1: rebuild ~3x less often while walking; field is +-820 so coverage holds */
     _w3.grassCX=gx;_w3.grassCY=gy;
     var tufts=[];
     var _nearHouses=HOUSES.filter(function(hh){
@@ -57053,7 +57058,7 @@ function w3SkyBridges(){
 function w3DetailField(){
   if(dungeon){if(_w3.detail)_w3.detail.visible=false;_w3.detailCX=1e9;return;}
   var gx=Math.round(R.px/220)*220,gy=Math.round(R.py/220)*220;
-  if(_w3.detail&&Math.abs(gx-_w3.detailCX)<1&&Math.abs(gy-_w3.detailCY)<1){
+  if(_w3.detail&&Math.abs(R.px-_w3.detailCX)<=340&&Math.abs(R.py-_w3.detailCY)<=340){ /* LAG1 hysteresis */
     _w3.detail.visible=true;return;}
   _w3.detailCX=gx;_w3.detailCY=gy;
   /* smooth1: persistent detail meshes rewritten in place — was
@@ -57189,7 +57194,7 @@ function drawWorld3D(){
     window._efFrameDt=0;_w3.lastT=now;}
   else{dt=clamp((now-(_w3.lastT||now))/1000,.001,.05);_w3.lastT=now;}
   var pr=Math.min(window.devicePixelRatio||1,
-    quality==='high'?2.8:quality==='medium'?2.25:1.6)*dynScale; /* resolution up (owner); dynScale steps only under sustained load to hold 60 */
+    quality==='high'?2.4:quality==='medium'?1.9:1.5)*dynScale; /* LAG1: was 2.8/2.25 — fill-rate was the lag; still supersampled past the 2D canvas, tuner trims further only if needed */
   if(_w3.renderer.domElement.width!==Math.round(VW*pr)||
      _w3.renderer.domElement.height!==Math.round(VH*pr)){
     _w3.renderer.setPixelRatio(pr);
@@ -57244,7 +57249,7 @@ function drawWorld3D(){
      size/quality, motion lag imperceptible at shadow softness */
   if(IS_PHONE){_w3.renderer.shadowMap.autoUpdate=false;
     _w3._shTick=(_w3._shTick||0)+1;
-    if(_w3._shTick%2===0||_burst)_w3.renderer.shadowMap.needsUpdate=true;}
+    if(_w3._shTick%3===0||_burst)_w3.renderer.shadowMap.needsUpdate=true;} /* LAG1: 20Hz shadows */
   _w3.renderer.render(_w3.scene,_w3.camera);
   window.__W3D=true;
   return true;
@@ -59978,13 +59983,13 @@ function frame(ts){
   frame._msEMA=lerp(frame._msEMA||16.7,Math.min(realDt*1000,50),.15);
   if(ts-(frame._dynT||0)>350&&ts>(frame._graceUntil||0)){frame._dynT=ts;
     var _work=frame._workEMA||8,_iv=frame._msEMA;
-    var _struggling=_work>12.5||(_iv>19&&_work>10);
-    var _comfy=_work<9.5&&_iv<18; /* STABILITY: stricter comfort bar */
+    var _struggling=_work>12.5||_iv>20.5; /* LAG1: interval alone counts — GPU-bound lag shows low CPU work, old rule never shed */
+    var _comfy=_work<9.5&&_iv<17.8; /* STABILITY: stricter comfort bar */
     if(_struggling){
-      frame._badT=(frame._badT||0)+350;frame._upT=0;
+      frame._badT=(frame._badT||0)+(_iv>27?700:350);frame._upT=0; /* LAG1: bad lag sheds in one tick, not two */
       if(frame._badT>=700){frame._badT=0; /* STABILITY: sustained struggle only */
         if(autoDegrade<3)autoDegrade++; /* garnish first */
-        else if(dynScale>.75){dynScale=Math.max(.75,dynScale-.05);resize();} /* then small res steps */
+        else if(dynScale>.7){dynScale=Math.max(.7,dynScale-.07);resize();} /* then res steps */
       }
     }else if(_comfy&&(autoDegrade>0||dynScale<1)){
       frame._badT=0;frame._upT=(frame._upT||0)+350;
