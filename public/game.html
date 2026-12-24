@@ -26659,7 +26659,7 @@ function atkDmg(){var b=13+R.stats.STR*1.6+R.weapon.dmg;b*=drugMods().dmg;
 function moveSpd(){var _hp=(typeof heroPregnancy==='function')?heroPregnancy():null;
   return (205+R.stats.DEX*4+(R.cls==='ninja'?30:R.cls==='gangster'?10:R.cls==='cop'?6:0))*
     drugMods().move*(_hp?1-.09*_hp.progress:1)*(1+(skillLvl('agility')-1)*.0025)} /* late pregnancy: a touch slower */
-function slashCdMax(){return clamp((.42-R.stats.DEX*.008-(R.cls==='ninja'?.06:0))*drugMods().cd*(1-(skillLvl('attack')-1)*.002),.12,.6)}
+function slashCdMax(){return clamp((.34-R.stats.DEX*.008-(R.cls==='ninja'?.06:0))*drugMods().cd*(1-(skillLvl('attack')-1)*.002),.12,.6)}
 function critCh(){return clamp(.05+R.stats.DEX*.008+(R.cls==='ninja'?.07:R.cls==='gunner'?.05:0)+drugMods().crit+(Math.max(skillLvl('attack'),skillLvl('shooting'),skillLvl('magic'))-1)*.001,0,.75)}
 function xpNeed(){return 60+(R.level-1)*50}
 function potionHeal(){return Math.round(maxHp()*(.38+R.stats.INT*.012)*(R.cls==='mage'?1.45:1)*(1+(skillLvl('alchemy')-1)*.01))}
@@ -35865,7 +35865,7 @@ function update(dt){
        at ground speed instead of skating. Old fixed cadence ran
        ~40% too fast at jog speed and read as shuffling. */
     if(_spdNow>10){
-      var _stepLen=clamp(50+_spdNow*.23,56,120);
+      var _stepLen=clamp(44+_spdNow*.14,50,86); /* matches visual stride: quicker steps, feet plant */
       P.walkPh+=dt*_spdNow/_stepLen*Math.PI;
     }
   }
@@ -36374,7 +36374,7 @@ function friendlyStep(a,dt,agents){
   turnFace(a,Math.atan2(sd[1],sd[0]),dt,4.4);
   /* legs only move as far as the body did — no marching in place
      against a wall */
-  a.walkPh+=dt*7.2*clamp(moved/Math.max(.001,spd*dt),0,1);
+  a.walkPh+=moved/46*Math.PI; /* phase from ground distance */
   a.moving=moved>spd*dt*.25;
   /* stuck detection: sidestep once, then pick a new destination */
   a._stuckT+=dt;
@@ -36480,7 +36480,7 @@ function guardStep(a,dt){
   var _gm=npcStepCollide(a,sd[0]*spd*dt,sd[1]*spd*dt,16);
   a.moving=_gm>spd*dt*.25;
   turnFace(a,Math.atan2(sd[1],sd[0]),dt,6);
-  a.walkPh+=dt*7.2*clamp(_gm/Math.max(.001,spd*dt),0,1);
+  a.walkPh+=_gm/46*Math.PI;
   /* guard stuck recovery: clear sidestep, then next patrol point */
   a._gStuckT=(a._gStuckT||0)+dt;
   if(a._gStuckT>.8){
@@ -36629,7 +36629,7 @@ function updateEnemies(dt){
           var _fsd=steerDir(e,_ftd[0],_ftd[1]); /* flee AROUND walls/trees, not into them */
           e.vx=lerp(e.vx,_fsd[0]*e.spd*1.12,1-Math.pow(.001,dt));
           e.vy=lerp(e.vy,_fsd[1]*e.spd*1.12,1-Math.pow(.001,dt));
-          e.walkPh+=dt*13;
+          e.walkPh+=dt*Math.hypot(e.vx,e.vy)/42*Math.PI;
         }else{e.hp=Math.min(e.maxHp,e.hp+dt*e.maxHp*.06);fleeing=e.hp<e.maxHp*.55}
       }
       if(!fleeing&&e.behavior==='ranged'){
@@ -36640,7 +36640,7 @@ function updateEnemies(dt){
           var _rsd=steerDir(e,dx/dist*dirS,dy/dist*dirS);
           e.vx=lerp(e.vx,_rsd[0]*e.spd,1-Math.pow(.001,dt));
           e.vy=lerp(e.vy,_rsd[1]*e.spd,1-Math.pow(.001,dt));
-          e.walkPh+=dt*8;
+          e.walkPh+=dt*Math.hypot(e.vx,e.vy)/42*Math.PI;
         }else{
           e.vx=lerp(e.vx,Math.cos(e.face+Math.PI/2)*44,dt*2); /* slow strafe */
           e.vy=lerp(e.vy,Math.sin(e.face+Math.PI/2)*44,dt*2);
@@ -36672,7 +36672,7 @@ function updateEnemies(dt){
           }
           e.vx=lerp(e.vx,mx2*sp,1-Math.pow(.001,dt));
           e.vy=lerp(e.vy,my2*sp,1-Math.pow(.001,dt));
-          e.walkPh+=dt*(e.type==='wolf'?15:9);
+          e.walkPh+=dt*Math.hypot(e.vx,e.vy)/(e.type==='wolf'?34:42)*Math.PI;
         }else{
           e.vx=lerp(e.vx,0,1-Math.pow(.0001,dt));
           e.vy=lerp(e.vy,0,1-Math.pow(.0001,dt));
@@ -36685,7 +36685,7 @@ function updateEnemies(dt){
             /* no token: circle and wait for an opening instead of stacking */
             e.vx=lerp(e.vx,Math.cos(e.face+Math.PI/2*(e.flank||1))*e.spd*.55,dt*3);
             e.vy=lerp(e.vy,Math.sin(e.face+Math.PI/2*(e.flank||1))*e.spd*.55,dt*3);
-            e.walkPh+=dt*9;
+            e.walkPh+=dt*Math.hypot(e.vx,e.vy)/42*Math.PI;
           }
         }
       }
@@ -36703,7 +36703,7 @@ function updateEnemies(dt){
       var gx3=tx3-e.x,gy3=ty3-e.y,gd=Math.hypot(gx3,gy3);
       if(gd>26){var _sd2=steerDir(e,gx3/gd,gy3/gd);
         e.vx=lerp(e.vx,_sd2[0]*e.spd*.38,dt*2);e.vy=lerp(e.vy,_sd2[1]*e.spd*.38,dt*2);
-        turnFace(e,Math.atan2(gy3,gx3),dt,5);e.walkPh+=dt*6}
+        turnFace(e,Math.atan2(gy3,gx3),dt,5);e.walkPh+=dt*Math.hypot(e.vx,e.vy)/42*Math.PI}
       else{e.vx*=Math.pow(.01,dt);e.vy*=Math.pow(.01,dt);
         if(e.hp<e.maxHp)e.hp=Math.min(e.maxHp,e.hp+dt*e.maxHp*.03)}
     }
@@ -49184,11 +49184,11 @@ function m3Pose(inst,dt){
     /* arms counter-swing against same-side leg; elbow pumps shut
        as the hand comes forward, opens as it goes back */
     var armAmp=(.30+.20*spdK)*amp;
-    laX=-cs*armAmp;raX=cs*armAmp; /* hand fwd at same-side heel strike */
-    laOut=.24+Math.max(0,cs)*.035*amp;raOut=.24+Math.max(0,-cs)*.035*amp;
-    lfX=-(.34+.34*spdK)*amp-Math.max(0,cs)*.34*amp-.10;
-    rfX=-(.34+.34*spdK)*amp-Math.max(0,-cs)*.34*amp-.10;
-    lHandX=-cs*.14*amp;rHandX=cs*.14*amp;
+    laX=cs*armAmp;raX=-cs*armAmp; /* hand fwd opposite same-side leg */
+    laOut=.24+Math.max(0,-cs)*.035*amp;raOut=.24+Math.max(0,cs)*.035*amp;
+    lfX=-(.34+.34*spdK)*amp-Math.max(0,-cs)*.34*amp-.10;
+    rfX=-(.34+.34*spdK)*amp-Math.max(0,cs)*.34*amp-.10;
+    lHandX=cs*.14*amp;rHandX=-cs*.14*amp;
     lHandZ=.08+cs*.025*amp;rHandZ=-.08+cs*.025*amp;
     /* pelvis: lateral shift over stance foot, obliquity drop to
        swing side, yaw with swing leg, vertical bob 2x/cycle */
@@ -49202,12 +49202,12 @@ function m3Pose(inst,dt){
     neckX=-(.02+.05*spdK)*amp;neckY=-sn*.03*amp;
     headX=-(.01+.03*spdK)*amp-Math.cos(ph*2)*.010*amp;
     headY=-sn*.025*amp;headRoll=cs*.022*amp;
-    lShX=-cs*.10*amp;rShX=cs*.10*amp;
+    lShX=cs*.10*amp;rShX=-cs*.10*amp;
     lShZ=.025+cs*.018*amp;rShZ=-.025+cs*.018*amp;
   }else if(slot==='attack'){
-    var k=(t%0.66)/0.66;
-    raise=k<.34?k/.34:Math.max(0,1-(k-.34)/.66);
-    chop=k<.34?0:Math.sin((k-.34)/.66*Math.PI);
+    var k=(t%0.5)/0.5;
+    raise=k<.30?k/.30:Math.max(0,1-(k-.30)/.70);
+    chop=k<.30?0:Math.sin((k-.30)/.70*Math.PI);
     var recover=k>.78?(k-.78)/.22:0;
     raX=-chop*1.22+raise*.18;rfX=-.18-raise*.72+chop*.52;
     laX=.18*raise+.48*chop;lfX=-.42-.28*chop;
@@ -49359,6 +49359,21 @@ function m3Pose(inst,dt){
       sub.bones.Hips.position.y=sub.hipsRest.y+hipsY;
       sub.bones.Hips.position.z=sub.hipsRest.z+hipsZ;
     }});
+  /* BONE SMOOTHING (owner: smoother): slerp every joint from last
+     frame's pose — kills walk/attack/idle transition snaps and
+     phase-source jumps without lagging the swing (fast rate). */
+  var _pdt=inst._poseDt||0;
+  if(_pdt>0){
+    var _sk=1-Math.exp(-_pdt*24);
+    (inst.subs||[inst]).forEach(function(sub){
+      sub._prevQ=sub._prevQ||{};
+      for(var _bn in sub.bones){var _b=sub.bones[_bn];
+        if(!_b||!_b.quaternion)continue;
+        var _pq=sub._prevQ[_bn];
+        if(_pq)_b.quaternion.slerpQuaternions(_pq,_b.quaternion,_sk);
+        sub._prevQ[_bn]=_b.quaternion.clone();
+      }});
+  }
 }
 function m3Animate(inst,dt){
   if(inst.proc)m3Pose(inst,dt);else inst.mixer.update(dt);
@@ -49781,7 +49796,7 @@ function m3PlaceHeld(inst){
       var dir;
       if(spec.cls==='sword'){
         if(slot==='attack'){
-          var k=(t%0.66)/0.66;
+          var k=(t%0.5)/0.5;
           var ck=k<.34?0:Math.min(1,(k-.34)/.42);
           ck=ck*ck*(3-2*ck);
           dir=V(-.48+.85*ck,.98-1.18*ck,-.34+1.30*ck);
@@ -50554,7 +50569,7 @@ function drawBossModel(e){
   var now=performance.now();
   var dt=Math.min(.06,Math.max(.001,(now-(_m3.lastBossRender||now))/1000));
   _m3.lastBossRender=now;
-  m3Animate(inst,dt*(slot==='walk'?1.15:1));
+  m3Animate(inst,dt*(slot==='walk'?1.35:1.2));
   m3PlaceHeld(inst);
   /* face the heading: screen south = toward the camera */
   inst.group.rotation.y=Math.atan2(Math.cos(e.face||0),Math.sin(e.face||0));
@@ -50673,7 +50688,7 @@ function m3Sprite(model,tint,h,slot,frame,dir,big,priority,held,heldState){
   if(inst.proc){
     inst.slot=slot;
     inst.poseT=slot==='walk'?frame/12*(Math.PI*2/7.4):
-      slot==='attack'?frame/8*.66:
+      slot==='attack'?frame/8*.5:
       slot==='dance'?frame/12*(Math.PI*2/7.0):
       slot==='sit'?frame/6*3.8:frame/6*3.8;
     m3Pose(inst,0);
@@ -55046,8 +55061,8 @@ function w3PoseActor(a,slot,phase,dt,flash,held,heldState){
      (phase source changed) and read as a glitch-step */
   var _wantG=slot==='walk'?1:0;
   a._gaitK=a._gaitK===undefined?_wantG:
-    a._gaitK+(_wantG-a._gaitK)*(1-Math.exp(-dt*6.5));
-  if(slot==='attack')a._gaitK=0;
+    a._gaitK+(_wantG-a._gaitK)*(1-Math.exp(-dt*11));
+  if(slot==='attack')a._gaitK*=Math.exp(-dt*14);
   var _poseSlot=(slot==='walk'||(slot==='idle'&&a._gaitK>.03))?'walk':slot;
   a.slot=_poseSlot;
   /* held weapon/shield in the palms (owner): sync before posing so
@@ -55066,7 +55081,7 @@ function w3PoseActor(a,slot,phase,dt,flash,held,heldState){
       a._lastWalkPhase=(a._lastWalkPhase===undefined?phase:
         a._lastWalkPhase)+dt*.45;a.poseT=a._lastWalkPhase;}
     else a.poseT=phase;
-    m3Pose(a,0);
+    a._poseDt=dt;m3Pose(a,0);
   }else{
     m3Play(a,slot==='sit'||slot==='dance'?'idle':slot);
     a.mixer.update(dt);
@@ -55131,7 +55146,7 @@ function w3SyncActors(dt){
       var parts=chimeraParts(R.look);
       var hSlot2=heroGaitSlot();
       var hPhase2=hSlot2==='walk'?P.walkPh/7.4:
-        hSlot2==='attack'?(1-P.slashAnim/.2)*.66:time;
+        hSlot2==='attack'?(1-P.slashAnim/.2)*.5:time;
       var ha=w3ChimeraActor(parts,sex);w3HeroBoost(ha);
       w3PlaceActor(ha,R.px,R.py,R.face,P.crouching?-34:0,.62);
       w3PoseActor(ha,hSlot2,hPhase2,dt,P.flash>0,
@@ -55154,7 +55169,7 @@ function w3SyncActors(dt){
     }
     var hSlot=heroGaitSlot();
     var hPhase=hSlot==='walk'?P.walkPh/7.4:
-      hSlot==='attack'?(1-P.slashAnim/.2)*.66:time;
+      hSlot==='attack'?(1-P.slashAnim/.2)*.5:time;
     if(!(R.look&&R.look.parts))
       add('hero',R.px,R.py,R.face,model,tint,124,hSlot,hPhase,P.flash>0,
         P.crouching?-34:0,heroName(),heroHeldSpec(),heroHeldState());
@@ -55222,7 +55237,7 @@ function w3SyncActors(dt){
     var moving=Math.hypot(e.vx||0,e.vy||0)>14||e.state==='pursue';
     var slot=(e.tele>0||e.atkAnimT>0)?'attack':moving?'walk':'idle';
     var phase=slot==='walk'?(e.walkPh||0)/7.4:
-      slot==='attack'?time%0.66:time+(e.slot||0);
+      slot==='attack'?time%0.5:time+(e.slot||0);
     add('enemy:'+(e.id||i),e.x,e.y,e.face,model,tint,height,slot,phase,
       e.flash>0,def&&def.lift?def.lift:0,e.bossKind?e.name:null,
       enemyHeldSpec(e),{aim:slot==='attack'?1:0});
