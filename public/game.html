@@ -1450,7 +1450,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.23-nonet1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.23-legs1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1604,7 +1604,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.23-nonet1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.23-legs1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2570,7 +2570,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.23-nonet1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.23-legs1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -23929,7 +23929,7 @@ requestAnimationFrame(frame);
 /* Service worker registration (installed-app plumbing; no install/widget UI). */
 (function(){
   if('serviceWorker' in navigator){
-    var registerSW=function(){navigator.serviceWorker.register('/sw.js?v=nonet1').catch(function(){});};
+    var registerSW=function(){navigator.serviceWorker.register('/sw.js?v=legs1').catch(function(){});};
     if(document.readyState==='complete')registerSW();
     else window.addEventListener('load',registerSW);
   }
@@ -35911,7 +35911,7 @@ function update(dt){
        at ground speed instead of skating. Old fixed cadence ran
        ~40% too fast at jog speed and read as shuffling. */
     if(_spdNow>10){
-      var _stepLen=clamp(36+_spdNow*.22,46,80); /* human step length; old 89 forced a split stride */
+      var _stepLen=clamp(30+_spdNow*.12,38,54); /* cadence matches foot travel, no skating */ /* human step length; old 89 forced a split stride */
       P.walkPh+=dt*_spdNow/_stepLen*Math.PI;
     }
   }
@@ -36439,7 +36439,7 @@ function friendlyStep(a,dt,agents){
   turnFace(a,Math.atan2(sd[1],sd[0]),dt,4.4);
   /* legs only move as far as the body did — no marching in place
      against a wall */
-  a.walkPh+=moved/46*Math.PI; /* phase from ground distance */
+  a.walkPh+=moved/36*Math.PI; /* phase from ground distance */
   a.moving=moved>spd*dt*.25;
   /* stuck detection: sidestep once, then pick a new destination */
   a._stuckT+=dt;
@@ -49263,8 +49263,8 @@ function m3Pose(inst,dt){
     var amp=inst._gaitK===undefined?1:clamp(inst._gaitK,0,1);
     var rate=inst._locoRate===undefined?6.2:inst._locoRate;
     var k=clamp((rate-3.6)/7.2,0,1); /* NPC stroll ~.15, hero ~.55, dash 1 */
-    var stride=(.27+.15*k)*amp;
-    var lift=(.055+.085*k)*amp;
+    var stride=(.30+.12*k)*amp;
+    var lift=(.075+.075*k)*amp; /* clear ground, no dragging toes */
     function _foot(ph){ /* ph: this leg's cycle angle, sin=forward */
       var s=Math.sin(ph),c=Math.cos(ph);
       var f=stride*s;
@@ -49275,9 +49275,9 @@ function m3Pose(inst,dt){
          reachable (.99 leg-lengths) at every stride point —
          a fixed deep dn put the foot target beyond the leg,
          which is what bent knees and floated feet before */
-      var dn=Math.sqrt(Math.max(.6,.99*.99-f*f))
+      var dn=Math.sqrt(Math.max(.6,.995*.995-f*f))
         -lift*Math.pow(Math.max(0,c),.85);
-      dn=dn*amp+.99*(1-amp);
+      dn=dn*amp+.995*(1-amp);
       var d=clamp(Math.hypot(f,dn),.4,.995);
       var line=Math.atan2(f,dn);
       var al=Math.acos(clamp((.48*.48+d*d-.52*.52)/(2*.48*d),-1,1));
@@ -49304,7 +49304,7 @@ function m3Pose(inst,dt){
     lHandZ=.08;rHandZ=-.08;
     /* pelvis: bob twice per cycle (low at each plant), gentle
        yaw/roll toward the stance leg, lean grows with speed */
-    hipsY=-(.99-Math.sqrt(Math.max(.6,.99*.99-
+    hipsY=-(.995-Math.sqrt(Math.max(.6,.995*.995-
       Math.pow(stride*Math.sin(th),2))))*.85*amp; /* pelvis drops as legs split, foot stays planted */
     hipsYaw=Math.sin(th)*(.05+.05*k)*amp;
     hipsRoll=Math.sin(th)*(.035+.03*k)*amp;
