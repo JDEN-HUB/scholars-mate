@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.24-sign1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.24-gun1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.24-sign1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.24-gun1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2571,7 +2571,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.24-sign1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.24-gun1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -49505,16 +49505,41 @@ function m3Pose(inst,dt){
       outUpper.copy(elbow).sub(sh).normalize();
       outFore.copy(tg).sub(elbow).normalize();
     }
-    var aimK=(hs.aim||hs.recoil)?1:.78;
+    /* GUN CARRY (owner: they carry guns poorly): aimK was computed
+       and never used, so idle/walk held a full chest-high aim
+       forever, and the rifle support target sat 0.686m from the
+       left shoulder — beyond the 0.67m arm — so IK clamped it
+       dead straight, arm stuck out like a signpost. Now carry and
+       aim are separate hand targets blended by a smoothed aimK:
+       carry = low ready at the waist, muzzle forward-down, both
+       elbows bent, support palm on the forestock line; aim =
+       shouldered, support hand under the handguard. Every target
+       is inside 0.63m of its shoulder, so no arm ever clamps
+       straight. m3PlaceHeld reads _gunAimK for the barrel line. */
+    var _aimT=(hs.aim||hs.recoil||slot==='attack')?1:0;
+    if(inst._gunAimK===undefined||!dt)inst._gunAimK=_aimT;
+    else inst._gunAimK+=(_aimT-inst._gunAimK)*
+      (1-Math.exp(-dt*11));
+    var aimK=inst._gunAimK,carK=1-aimK;
+    var gSwing=swing*carK; /* carry sways with the walk, aim stays locked */
+    function mix3(c,a){return[c[0]*carK+a[0]*aimK,
+      c[1]*carK+a[1]*aimK,c[2]*carK+a[2]*aimK]}
     if(held.cls==='gun'||held.cls==='dart'){
       if(held.variant==='pistol'){
-        armIK(-1,-.17,1.24,.34,rDir,rFore);
-        if(!held.shield){leftGrip=.95;
-          armIK(1,-.10,1.20,.36,lDir,lFore);}
+        var _pr=mix3([-.27,1.00,.14+gSwing*.35],[-.10,1.36,.38]);
+        armIK(-1,_pr[0],_pr[1],_pr[2],rDir,rFore);
+        if(!held.shield){
+          if(aimK>.02){leftGrip=.95;
+            var _pl=mix3([.27,.92,.06-gSwing*1.6],[-.04,1.34,.40]);
+            armIK(1,_pl[0],_pl[1],_pl[2],lDir,lFore);}
+          else{leftGrip=.45; /* support hand free at the side in carry */
+            armIK(1,.27,.92,.06-gSwing*1.6,lDir,lFore);}}
       }else{ /* rifle/SMG/crossbow: right grip, left on forestock */
-        armIK(-1,-.19,1.22,.24,rDir,rFore);
+        var _rr=mix3([-.14,1.14,.14+gSwing*.30],[-.16,1.28,.24]);
+        var _rl=mix3([-.073,1.092,.366+gSwing*.30],[-.11,1.29,.47]);
+        armIK(-1,_rr[0],_rr[1],_rr[2],rDir,rFore);
         leftGrip=1;
-        armIK(1,-.13,1.24,.52,lDir,lFore);
+        armIK(1,_rl[0],_rl[1],_rl[2],lDir,lFore);
       }
       if(hs.recoil){rFore.y+=hs.recoil*.10;rFore.normalize();
         lFore.y+=hs.recoil*.06;lFore.normalize()}
@@ -50062,15 +50087,20 @@ function m3PlaceHeld(inst){
            right palm through the support palm, extended forward;
            origin is backed off by the grip's local offset so the
            grip mesh itself sits inside the curled fingers. */
-        var pitch=(hs.aim||hs.recoil)?0:-.04;
-        pitch+=(hs.recoil||0)*.22;
-        if(spec.variant==='pistol'||spec.shield){
-          dir=V(-.08,Math.sin(pitch),Math.cos(pitch)); /* aim right (actor left is +X) */
+        /* barrel line matches the m3Pose hand targets: carry
+           muzzle forward-down across the body, aim level forward;
+           support palm sits on this line, so no palm-derived yaw
+           veering the muzzle sideways */
+        var _ak=inst._gunAimK===undefined?
+          ((hs.aim||hs.recoil)?1:0):inst._gunAimK;
+        var pitch=(-.30*(1-_ak))+(hs.recoil||0)*.22;
+        if(spec.variant==='pistol'){
+          /* carry: muzzle down at the side; aim: level forward */
+          dir=V(-.10*(1-_ak)-.02*_ak,
+            Math.sin(pitch-.55*(1-_ak)),
+            Math.cos(pitch-.55*(1-_ak))*.55+.45*_ak);
         }else{
-          var lp2=palm('Left');
-          if(lp2)dir=V(lp2.x-rp.x,(lp2.y-rp.y)*.45+Math.sin(pitch)*.3*u,
-            Math.max(.20*u,lp2.z-rp.z));
-          else dir=V(-.06,Math.sin(pitch),Math.cos(pitch));
+          dir=V(.28*(1-_ak)+.10*_ak,Math.sin(pitch),Math.cos(pitch));
         }
         dir.normalize();
         rp.z-=(hs.recoil||0)*.10*u;rp.y+=(hs.recoil||0)*.02*u;
