@@ -48966,7 +48966,7 @@ function m3Instance(key,tint,targetH){
   var proc=!!M3_MODELS[key].proc;
   var mats=[];
   inner.traverse(function(o){
-    if(M3_HIDE[o.name])o.visible=false;
+    if(M3_HIDE[o.name]||/(^|[.\-_])(net|prop)$/i.test(String(o.name||'')))o.visible=false;
     if(o.isMesh&&/(crown|mantle|ermine|wand|prop|teeth)$/
         .test(String(o.name||'').replace(/[^a-zA-Z]/g,''))&&
         (key==='queen'||key==='iceWitch'||key==='cryoSleeper'))o.visible=false;
@@ -49194,23 +49194,23 @@ function m3Pose(inst,dt){
     var amp=inst._gaitK===undefined?1:clamp(inst._gaitK,0,1);
     var spdK=inst._locoSpeedK===undefined?.5:clamp(inst._locoSpeedK,0,1);
     var D=Math.PI/180,u=ph/(Math.PI*2);
-    var _ga=gaitSample(spdK<.5?GAIT_CLIPS.formal:GAIT_CLIPS.jog,u,inst._gA||(inst._gA=[]));
+    var _ga=gaitSample(spdK<.5?GAIT_CLIPS.walk:GAIT_CLIPS.jog,u,inst._gA||(inst._gA=[]));
     var _gb=gaitSample(spdK<.5?GAIT_CLIPS.jog:GAIT_CLIPS.sprint,u,inst._gB||(inst._gB=[]));
     var _gf=spdK<.5?spdK*2:(spdK-.5)*2,_c=inst._gC||(inst._gC=[]);
     for(var _gk=0;_gk<20;_gk++)_c[_gk]=_ga[_gk]+(_gb[_gk]-_ga[_gk])*_gf;
-    llX=-_c[0]*D*amp*.58;lkX=Math.max(.02,_c[1]*D*amp*.78); /* NARROW STANCE (owner video: legs split wide): mocap jog thigh swing softened, feet track under hips */
-    lFoot=clamp((_c[2]+34)*D,-.42,.34)*amp;lToe=_c[3]*D*amp*.6;
-    rlX=-_c[4]*D*amp*.58;rkX=Math.max(.02,_c[5]*D*amp*.78);
-    rFoot=clamp((_c[6]+34)*D,-.42,.34)*amp;rToe=_c[7]*D*amp*.6;
-    laX=laX*(1-amp)+(-_c[8]*D/.88)*amp;laOut=laOut*(1-amp)+_c[9]*D*amp*.45;
+    llX=-_c[0]*D*amp*.46;lkX=Math.min(.82,Math.max(.03,_c[1]*D*amp*.55)); /* NARROW STANCE (owner video: legs split wide): mocap jog thigh swing softened, feet track under hips */
+    lFoot=clamp((_c[2]+40)*D,-.30,.26)*amp;lToe=_c[3]*D*amp*.6;
+    rlX=-_c[4]*D*amp*.46;rkX=Math.min(.82,Math.max(.03,_c[5]*D*amp*.55));
+    rFoot=clamp((_c[6]+40)*D,-.30,.26)*amp;rToe=_c[7]*D*amp*.6;
+    laX=laX*(1-amp)+(-_c[8]*D/.88)*amp;laOut=laOut*(1-amp)+Math.min(.34,_c[9]*D*.30)*amp;
     lfX=lfX*(1-amp)+Math.max(-2.2,-_c[10]*D*1.15)*amp;
-    raX=raX*(1-amp)+(-_c[11]*D/.88)*amp;raOut=raOut*(1-amp)+_c[12]*D*amp*.45;
+    raX=raX*(1-amp)+(-_c[11]*D/.88)*amp;raOut=raOut*(1-amp)+Math.min(.34,_c[12]*D*.30)*amp;
     rfX=rfX*(1-amp)+Math.max(-2.2,-_c[13]*D*1.15)*amp;
     lHandX=-.08-_c[10]*D*.18*amp;rHandX=-.08-_c[13]*D*.18*amp;
     lHandZ=.08;rHandZ=-.08;
-    hipsY=_c[14]/220*amp;hipsYaw=_c[15]*D*amp*.8;hipsRoll=_c[16]*D*amp*.55;
+    hipsY=_c[14]/340*amp;hipsYaw=_c[15]*D*amp*.5;hipsRoll=_c[16]*D*amp*.35;
     hipsX=_c[17]/200*amp;hipsZ=0; /* half lateral sway: no wide waddle */
-    spY=_c[18]*D*amp*.45;spX=_c[19]*D*amp;spRoll=-hipsRoll*.6;
+    spY=_c[18]*D*amp*.3;spX=Math.min(.16,_c[19]*D)*amp;spRoll=-hipsRoll*.6;
     neckY=-spY*.35;headY=-spY*.45;neckX=-spX*.35;headX=-spX*.3;
     headRoll=-hipsRoll*.5;
     lShX=-_c[8]*D*.22*amp;rShX=-_c[11]*D*.22*amp;
@@ -55114,7 +55114,7 @@ function w3Actor(key,model,tint,height,dist){
   var proc=!!M3_MODELS[model].proc,mats=[];
   var plainFolk=/^(npc|vil|remote):/.test(key);
   inner.traverse(function(o){
-    if(M3_HIDE[o.name])o.visible=false;
+    if(M3_HIDE[o.name]||/(^|[.\-_])(net|prop)$/i.test(String(o.name||'')))o.visible=false;
     if(plainFolk&&o.isMesh&&/(crown|mantle|ermine|fur|wand|prop|ghillie|teeth)$/
         .test(String(o.name||'').replace(/[^a-zA-Z]/g,'')))o.visible=false;
     if(o.isMesh)m3PrepMesh(o,tint,proc,mats,!!M3_MODELS[model].real,!!M3_MODELS[model].quad);
@@ -64559,7 +64559,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
    combat buttons (z6) stay above the viewmodel (z4). */
 #balBtn,#fpShield{display:none!important}
 #balPanel{bottom:calc(42px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-#fpWeapon[data-cls="gun"],#fpWeapon[data-cls="gunPistol"]{width:min(620px,96vw);right:-70px;bottom:calc(-64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#fpWeapon[data-cls="gun"],#fpWeapon[data-cls="gunPistol"],#fpWeapon[data-cls="gunSmg"]{width:min(620px,96vw);right:-70px;bottom:calc(-64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #fpWeapon[data-cls="sword"]{width:min(680px,86vw);right:-60px;
   bottom:calc(-40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 @media (orientation:portrait) and (max-width:700px){
@@ -64568,11 +64568,11 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
 @media (max-height:500px){
   #fpWeapon[data-cls="sword"]{width:min(520px,62vw);right:-44px}}
 /* FP GUN COD VIEWMODEL + WINDOW ZFIGHT FIX / FIRE BIG (owner screenshot: cartoon, small) */
-#fpWeapon[data-cls="gun"],#fpWeapon[data-cls="gunPistol"]{width:min(780px,78vw);right:-86px;bottom:calc(-78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#fpWeapon[data-cls="gun"],#fpWeapon[data-cls="gunPistol"],#fpWeapon[data-cls="gunSmg"]{width:min(780px,78vw);right:-86px;bottom:calc(-78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 @media (orientation:portrait) and (max-width:700px){
-  #fpWeapon[data-cls="gun"],#fpWeapon[data-cls="gunPistol"]{width:min(560px,128vw);right:-118px;bottom:calc(-92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
+  #fpWeapon[data-cls="gun"],#fpWeapon[data-cls="gunPistol"],#fpWeapon[data-cls="gunSmg"]{width:min(560px,128vw);right:-118px;bottom:calc(-92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
 @media (max-height:500px){
-  #fpWeapon[data-cls="gun"],#fpWeapon[data-cls="gunPistol"]{width:min(620px,66vw);right:-64px;bottom:calc(-58px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
+  #fpWeapon[data-cls="gun"],#fpWeapon[data-cls="gunPistol"],#fpWeapon[data-cls="gunSmg"]{width:min(620px,66vw);right:-64px;bottom:calc(-58px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
 #rpgSlash{width:88px;height:88px;right:calc(10px + var(--safeR,0px));bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #rpgSlash .ico{font-size:31px}
 #rpgSlash .ico svg{width:42px;height:42px}
@@ -64854,7 +64854,8 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       '<g fill="#c08a54"><circle cx="117" cy="194" r="4.6"/><circle cx="127" cy="189" r="4.6"/>'+
       '<circle cx="136" cy="186" r="4.2"/><circle cx="143" cy="185" r="3.8"/></g></g>';
   }
-  var HANDS={gun:'',gunPistol:'',
+  ART.gunSmg=ART.gunPistol;
+  var HANDS={gun:'',gunPistol:'',gunSmg:'',
     sword:swordHand(),spear:hand(96,182,42)+hand(150,132,42),
     magic:hand(96,196,42),dart:hand(104,182,30)+hand(170,112,-18),wang:''};
   function bridge(){return window.__fpBridge||null}
@@ -64865,7 +64866,9 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
   function paintWeapon(){
     var cls=weaponCls();
     if(cls==='gun'){try{var _bw=bridge(),_rw=_bw&&_bw.state();
-      if(_rw&&_rw.weapon&&/pistol/i.test(_rw.weapon.name||''))cls='gunPistol';}catch(e){}}
+      var _wn=(_rw&&_rw.weapon&&_rw.weapon.name)||'';
+      if(/pistol/i.test(_wn))cls='gunPistol';
+      else if(/smg/i.test(_wn)||(_rw&&_rw.cls==='gangster'))cls='gunSmg';}catch(e){}}
     if(cls!==lastCls){lastCls=cls;
       wep.dataset.cls=cls;
       wep.innerHTML=(ART[cls]||ART.sword)+(HANDS[cls]||'');
@@ -64873,7 +64876,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       recoilX=0;recoilV=0;prevRecoil=0;swingT0=-1e9;
       poseNow={u:0,ty:0,rot:0,sc:1};
       wep.style.transformOrigin={sword:'31% 78%',gun:'76% 88%',
-        gunPistol:'74% 88%',spear:'27% 70%',magic:'27% 75%',
+        gunPistol:'74% 88%',gunSmg:'74% 88%',spear:'27% 70%',magic:'27% 75%',
         dart:'29% 70%',wang:'31% 78%'}[cls]||'31% 78%'}
     var elem=null;
     try{var _b=bridge(),_r=_b&&_b.state();
@@ -64926,7 +64929,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
     var spd=Math.hypot(p.vx,p.vy),moving=spd>24;
     var dtF=lastNow?Math.min(.05,Math.max(0,(now-lastNow)/1000)):0.016;
     lastNow=now;
-    var isGunCls=(lastCls==='gun'||lastCls==='gunPistol');
+    var isGunCls=(lastCls==='gun'||lastCls==='gunPistol'||lastCls==='gunSmg');
     var aiming=isGunCls&&(p.aimT>0||p.recoil>0||p.flashT>0);
     aimBlend+= ((aiming?1:0)-aimBlend)*Math.min(1,dtF*14);
     var bobY=0,bobX=0;
@@ -65043,7 +65046,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       'translate(9vw,-7vh) scale(1.34) rotate(4deg)':
       'translate(0,'+(bobY*.7+(p.crouching?18:0)).toFixed(1)+'px)';
     /* muzzle flash on the firing frames — the gun is visibly firing */
-    var firing=!dead&&p.flashT>0&&(lastCls==='gun'||lastCls==='gunPistol'||
+    var firing=!dead&&p.flashT>0&&(lastCls==='gun'||lastCls==='gunPistol'||lastCls==='gunSmg'||
       lastCls==='dart'||lastCls==='magic');
     wep.classList.toggle('firing',firing);
     if(firing){lastFireT=now;
@@ -65160,7 +65163,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
   if(!view)return;
   view.appendChild(canvas);
   var R=null,scene=null,cam=null,groups={},cur=null,ready=false,flash=null,flashLight=null;
-  var SUPPORTED={gun:1,gunPistol:1,sword:1,spear:1,magic:1};
+  var SUPPORTED={gun:1,gunPistol:1,gunSmg:1,sword:1,spear:1,magic:1};
   function tex(name,rx,ry){
     var t=new THREE.TextureLoader().load('assets/tex/'+name+'.webp');
     t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||2,ry||2);
@@ -65237,7 +65240,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
     g.add(box(.045,.11,.16,M.polymer,0,.055,.40,0,0,0));
     g.add(box(.05,.15,.035,M.black,0,.05,.485));
     /* handguard: rounded, vented */
-    var hg=cyl(.042,.046,.42,M.polymer,0,.095,-.52,Math.PI/2,0,0,36);
+    var hg=cyl(.033,.036,.42,M.polymer,0,.095,-.52,Math.PI/2,0,0,36);
     hg.scale.x=.78;g.add(hg);
     for(var i=0;i<6;i++)for(var s=-1;s<=1;s+=2)
       g.add(box(.006,.016,.045,M.black,s*.033,.085,-.36-i*.062));
@@ -65252,14 +65255,14 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
     g.add(box(.008,.05,.01,M.darkMetal,0,.165,-.78));
     g.add(box(.03,.008,.012,M.darkMetal,0,.142,-.78));
     /* red-dot optic on riser: housing, glass, glowing dot */
-    g.add(box(.034,.05,.05,M.darkMetal,0,.175,-.06));
-    var optic=cyl(.037,.037,.085,M.gunmetal,0,.225,-.06,Math.PI/2,0,0,40);
+    g.add(box(.028,.04,.04,M.darkMetal,0,.165,-.16));
+    var optic=cyl(.024,.024,.11,M.gunmetal,0,.205,-.16,Math.PI/2,0,0,32);
     g.add(optic);
-    g.add(cyl(.031,.031,.006,M.glass,0,.225,-.105,Math.PI/2,0,0,36));
+    g.add(cyl(.019,.019,.006,M.glass,0,.205,-.218,Math.PI/2,0,0,28));
     var dot=mesh(new THREE.SphereGeometry(.0045,14,10),
-      new THREE.MeshBasicMaterial({color:0xff2a18}),0,.225,-.10);
+      new THREE.MeshBasicMaterial({color:0xff2a18}),0,.205,-.212);
     g.add(dot);
-    g.add(cyl(.016,.016,.03,M.darkMetal,.045,.225,-.06,0,0,Math.PI/2,24)); /* turret */
+    g.add(cyl(.011,.011,.024,M.darkMetal,.032,.205,-.16,0,0,Math.PI/2,20)); /* turret */
     /* ejection port, pins, selector, charging handle */
     g.add(box(.004,.032,.11,M.black,.029,.105,-.02));
     g.add(cyl(.007,.007,.06,M.steel,0,.07,.16,0,0,Math.PI/2,18));
@@ -65284,7 +65287,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
     var lh=hand(M.glove,M.sleeve,1.12);lh.position.set(-.01,.035,-.55);
     lh.rotation.set(-.5,.3,2.9);g.add(lh);
     g.userData.muzzle=new THREE.Vector3(0,.10,-1.12);
-    g.userData.sightY=.225;
+    g.userData.sightY=.205;
     return g;
   }
   function buildPistol(){
@@ -65310,6 +65313,25 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
     g.userData.muzzle=new THREE.Vector3(0,.068,-.30);
     g.userData.sightY=.125;
     return g;
+  }
+  function buildSmg(){
+    var g=new THREE.Group();
+    var body=profile([[-.30,.02],[-.30,.12],[.28,.12],[.32,.07],[.30,.02],[.05,-.01],[-.18,0]],.046,M.darkMetal,.007);
+    g.add(body);
+    g.add(cyl(.030,.033,.34,M.gunmetal,0,.075,-.46,Math.PI/2,0,0,32)); /* shroud */
+    for(var i=0;i<5;i++)g.add(box(.066,.012,.018,M.black,0,.075,-.34-i*.06));
+    g.add(cyl(.011,.011,.16,M.darkMetal,0,.075,-.70,Math.PI/2,0,0,24));
+    g.add(cyl(.017,.017,.07,M.black,0,.075,-.80,Math.PI/2,0,0,24));
+    g.add(box(.008,.04,.01,M.darkMetal,0,.145,-.58)); /* iron sights, NO scope */
+    g.add(box(.034,.026,.012,M.darkMetal,0,.135,.24));
+    var drum=cyl(.085,.085,.045,M.polymer,0,-.13,-.08,0,0,Math.PI/2,36);g.add(drum);
+    g.add(cyl(.028,.028,.052,M.brass,0,-.13,-.08,0,0,Math.PI/2,24));
+    var grip=profile([[-.06,0],[.035,0],[.02,-.15],[-.035,-.17],[-.07,-.10]],.04,M.wood,.008);g.add(grip);
+    g.add(box(.04,.025,.20,M.wood,0,-.035,-.38));
+    g.add(box(.05,.09,.16,M.wood,0,.02,.36,.12,0,0)); /* short stock */
+    var rh=hand(M.glove,M.sleeve,1.05);rh.position.set(.01,-.10,.01);rh.rotation.set(.25,-.35,.15);g.add(rh);
+    var lh=hand(M.glove,M.sleeve,1.05);lh.position.set(-.01,-.055,-.40);lh.rotation.set(-.4,.3,2.9);g.add(lh);
+    g.userData.muzzle=new THREE.Vector3(0,.075,-.86);g.userData.sightY=.145;return g;
   }
   function buildSword(){
     var g=new THREE.Group();
@@ -65376,7 +65398,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       var rim=new THREE.DirectionalLight(0xffd9a0,1.4);rim.position.set(-.6,1,-1.5);scene.add(rim);
       scene.add(new THREE.HemisphereLight(0xfff4e0,0x3a3428,.75));
       M=mats();
-      groups.gun=buildRifle();groups.gunPistol=buildPistol();
+      groups.gun=buildRifle();groups.gunPistol=buildPistol();groups.gunSmg=buildSmg();
       groups.sword=buildSword();groups.spear=buildSpear(false);
       groups.magic=buildSpear(true);
       for(var k in groups){groups[k].visible=false;scene.add(groups[k])}
@@ -65419,13 +65441,14 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       canvas.style.display='block';
       if(wep)wep.style.opacity='0'; /* SVG retired while 3D lives */
       var g=groups[cls],portrait=h>w,aim=p.aim||0,rec=p.recoil||0;
-      var isGun=(cls==='gun'||cls==='gunPistol');
+      var isGun=(cls==='gun'||cls==='gunPistol'||cls==='gunSmg');
       /* HUGE COD framing, audited against frustum: portrait half-width
          at z=.9 is only ~.20, so hip x/yaw keep grip visible lower-right
          and muzzle near centre; ADS dot exactly on crosshair. */
       var POSE={
-        gun:{s:portrait?1.35:1.5,x:portrait?.13:.34,y:portrait?-.30:-.34,z:portrait?-.95:-.85,yaw:portrait?.12:.26},
-        gunPistol:{s:portrait?1.5:1.65,x:portrait?.10:.30,y:portrait?-.28:-.32,z:-.80,yaw:portrait?.18:.30},
+        gun:{s:portrait?.62:.72,x:portrait?.15:.30,y:portrait?-.36:-.38,z:-1.08,yaw:portrait?.16:.24},
+        gunPistol:{s:portrait?.78:.88,x:portrait?.13:.28,y:portrait?-.34:-.36,z:-.92,yaw:portrait?.14:.22},
+        gunSmg:{s:portrait?.66:.76,x:portrait?.14:.29,y:portrait?-.35:-.37,z:-1.02,yaw:portrait?.15:.23},
         sword:{s:portrait?.56:.78,x:portrait?.11:.26,y:portrait?-.47:-.44,z:-.84,yaw:-.38,rz:portrait?-.58:-.52},
         spear:{s:.85,x:portrait?.02:.24,y:-.42,z:-.85,yaw:-.15,rz:-.30},
         magic:{s:.85,x:portrait?.02:.24,y:-.42,z:-.85,yaw:-.15,rz:-.30}
