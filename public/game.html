@@ -65177,7 +65177,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       darkMetal:new THREE.MeshStandardMaterial({map:metalC,normalMap:metalN,color:0x3c4148,metalness:.85,roughness:.5}),
       polymer:new THREE.MeshStandardMaterial({map:fabC,normalMap:fabN,color:0x2e3230,metalness:.05,roughness:.82}),
       wood:new THREE.MeshStandardMaterial({map:woodC,normalMap:woodN,color:0xb98a5e,metalness:0,roughness:.62}),
-      steel:new THREE.MeshStandardMaterial({map:metalC,normalMap:metalN,color:0xd7dde6,metalness:.95,roughness:.24}),
+      steel:new THREE.MeshStandardMaterial({normalMap:metalN,color:0xe9eff7,metalness:.82,roughness:.27,emissive:0x2a3138,emissiveIntensity:.55}),
       brass:new THREE.MeshStandardMaterial({color:0xc9a227,metalness:.95,roughness:.32}),
       glove:new THREE.MeshStandardMaterial({map:leathC,normalMap:leathN,color:0x6b5b43,metalness:0,roughness:.78}),
       sleeve:new THREE.MeshStandardMaterial({map:fabC,normalMap:fabN,color:0x55604a,metalness:0,roughness:.9}),
@@ -65314,11 +65314,10 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
   function buildSword(){
     var g=new THREE.Group();
     /* blade: extruded tapered profile pointing up-forward, fuller inset */
-    var blade=profile([[0,0],[.028,.06],[.024,.78],[0,.94],[-.024,.78],
-      [-.028,.06]],.009,M.steel,.003);
+    var blade=profile([[0,0],[.019,.05],[.016,.64],[0,.80],[-.016,.64],
+      [-.019,.05]],.007,M.steel,.002);
     blade.rotation.y=0;g.add(blade);
-    g.add(box(.008,.66,.004,M.darkMetal,0,.42,.007));
-    g.add(box(.008,.66,.004,M.darkMetal,0,.42,-.007));
+    g.add(box(.004,.54,.002,M.brass,0,.36,.005));
     /* crossguard, grip with leather rings, pommel */
     g.add(capsule(.016,.20,M.brass,0,-.015,0,0,0,Math.PI/2));
     g.add(mesh(new THREE.SphereGeometry(.024,22,16),M.brass,.125,-.015,0));
@@ -65427,7 +65426,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       var POSE={
         gun:{s:portrait?1.35:1.5,x:portrait?.13:.34,y:portrait?-.30:-.34,z:portrait?-.95:-.85,yaw:portrait?.12:.26},
         gunPistol:{s:portrait?1.5:1.65,x:portrait?.10:.30,y:portrait?-.28:-.32,z:-.80,yaw:portrait?.18:.30},
-        sword:{s:portrait?.72:.95,x:portrait?-.04:.22,y:portrait?-.40:-.40,z:-.82,yaw:-.18,rz:portrait?-.22:-.42},
+        sword:{s:portrait?.56:.78,x:portrait?.11:.26,y:portrait?-.47:-.44,z:-.84,yaw:-.38,rz:portrait?-.58:-.52},
         spear:{s:.85,x:portrait?.02:.24,y:-.42,z:-.85,yaw:-.15,rz:-.30},
         magic:{s:.85,x:portrait?.02:.24,y:-.42,z:-.85,yaw:-.15,rz:-.30}
       }[cls];
