@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.24-lag1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.24-sign1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.24-lag1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.24-sign1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2571,7 +2571,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.24-lag1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.24-sign1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -27174,7 +27174,7 @@ var VILLAGERS=[
  {name:'Lina',x:1080,y:2520,homeX:1080,homeY:2520,ph:6.1}
 ];
 var fishes=[];
-var SIGN={x:880,y:1500};
+var SIGN={x:545,y:3585}; /* SIGN1: the ONE Emberfall town sign, west edge of the south avenue entrance by spawn (was 880,1500 mid-plaza beside the CASTLE sign) */
 var CAMPFIRE={x:610,y:3480}; /* beside the new spawn, west of the avenue */
 var HOUSES=[ /* EMBERFALL, THINNED OUT (owner: keep NPCs and shops,
    fewer buildings): the cottage rows are demolished — Bram, Marta,
@@ -32734,7 +32734,7 @@ function* buildWorldSteps(){ /* LOAD1: same order, same seed — yields let the 
   [[2240,360],[2560,360],[2240,680],[2560,680],[2400,300]].forEach(function(p){
     addProp('pillar',p[0],p[1],{hp:999,r:34})});
   addProp('chest',2400,640,{hp:999,r:30});
-  addProp('sign',SIGN.x,SIGN.y,{hp:2,r:16});
+  var _esg=addProp('sign',SIGN.x,SIGN.y,{hp:2,r:16,id:'emberfall-town-sign'});_esg.signText='EMBERFALL';
   /* lanterns / torches = point lights */
   [[1150,1180],[1930,1030],[2160,1030],[2320,470],[2480,470]].forEach(function(l){
     addProp('lantern',l[0],l[1],{hp:1,r:13});
@@ -55180,11 +55180,14 @@ function w3Prop(p){
       [-38,38].forEach(function(x){w3Cyl(g,_w3.mat.cloth,x,112,0,6,34);
         w3Mesh(g,_w3.geo.sphere,_w3.mat.window,x,136,0,13,18,13);});
       break;
-    case 'sign':
-      w3Cyl(g,_w3.mat.darkWood,-34,58,0,7,116);
-      w3Cyl(g,_w3.mat.darkWood,34,58,0,7,116);
-      w3Sign(g,(p.label||p.placeName||'EMBERFALL').toUpperCase(),0,112,4,112,0);
-      break;
+    case 'sign':{ /* SIGN1: board shows the sign's OWN text. Before, signText was ignored in 3D and every one of the 29 sign props (town/journey/road/neon/reactor) rendered 'EMBERFALL' — the duplicate Emberfall signs by the watchtower were SIGN + the CASTLE town-sign. */
+      var _st=(p.signText||p.label||p.placeName||'EMBERFALL').toUpperCase();
+      var _swd=Math.min(196,Math.max(112,_st.length*5.6));
+      var _spo=Math.max(34,_swd/2-18);
+      w3Cyl(g,_w3.mat.darkWood,-_spo,64,0,7,128);
+      w3Cyl(g,_w3.mat.darkWood,_spo,64,0,7,128);
+      w3Sign(g,_st,0,116,4,_swd,0);
+      break;}
     case 'statue':{
       var smoss=_w3.mat.stone.clone();smoss.color=new THREE.Color(0xb4bda9);
       w3Box(g,smoss,0,16,0,72,32,72);
