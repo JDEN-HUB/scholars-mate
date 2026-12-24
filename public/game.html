@@ -25021,7 +25021,7 @@ function detailOn(){return quality!=='low'&&autoDegrade<2&&cam.zoom>=.8}
    garnish, grass density and entity detail scale down so the wide
    view stays smooth instead of drawing 4x the world at full cost */
 function zoomShed(){return cam.zoom<.62?2:cam.zoom<.8?1:0}
-var cam={x:760,y:3480,scale:1,base:1,baseTarget:1,zoom:1,zoomTarget:1,leadX:0,leadY:0,offX:0,offY:0,yaw:0,tilt:0,tp:0,tpOff:0}; /* yaw: top-down orbit around hero (0 = camera south, looking north); tilt: drag up = higher/more top-down */
+var cam={x:760,y:3480,scale:1,base:1,baseTarget:1,zoom:1,zoomTarget:1,leadX:0,leadY:0,offX:0,offY:0,yaw:0,tilt:0,tp:0,tpOff:0,tpOn:0,tpYaw:0}; /* yaw: top-down orbit around hero (0 = camera south, looking north); tilt: drag up = higher/more top-down */
 var zoomChipT=null;
 /* ===== FIRST PERSON (QA rebuild) =====
    Same game, same world, same controls underneath — only the camera
@@ -25125,9 +25125,16 @@ function clampCamYaw(y){
 }
 function spinCamera(dYaw,dTilt){
   if(fpOn()){if(R)R.face+=dYaw;fpPitchSet(fpPitch+(dTilt||0)*128);}
-  else if((cam.tp||0)>.5){ /* third-person: drag orbits around the hero */
-    cam.tpOff=clamp((cam.tpOff||0)+dYaw,-1.25,1.25);
-    cam.tilt=clamp((cam.tilt||0)+(dTilt||0),-.45,.38);
+  else if(cam.tpOn||(cam.tp||0)>.5){ /* THIRD PERSON: drag orbits the
+       camera itself, full circle, and it STAYS where you put it.
+       The old build chased R.face every frame while movement was
+       camera-relative: hold the stick right and hero+camera spun
+       in circles forever. Camera yaw is the player's now. */
+    cam.yaw=(cam.yaw||0)+dYaw;
+    while(cam.yaw>Math.PI)cam.yaw-=Math.PI*2;
+    while(cam.yaw<-Math.PI)cam.yaw+=Math.PI*2;
+    cam.tpYaw=cam.yaw; /* entry swing never fights the drag */
+    cam.tilt=clamp((cam.tilt||0)+(dTilt||0),-.18,.35);
     camSpinHoldT=1.4;}
   else{cam.yaw=clampCamYaw((cam.yaw||0)+dYaw);
     cam.tilt=clamp((cam.tilt||0)+(dTilt||0),-.28,.38);
@@ -25135,32 +25142,64 @@ function spinCamera(dYaw,dTilt){
 }
 function resetCameraNorth(){
   if(fpOn()){fpPitch=0;if(R)R.face=-Math.PI/2;}
-  else{cam.yaw=0;cam.tilt=0;cam.tpOff=0;camSpinHoldT=0;}
+  else{var _wasTp=cam.tpOn;cam.tpOn=0;cam.tp=0;cam.yaw=0;cam.tilt=0;
+    cam.tpOff=0;camSpinHoldT=0;
+    if(_wasTp&&cam.zoom>1.9)setZoom(1.9);} /* N is the escape hatch */
 }
-/* per-frame: hold while a spin gesture is live, then glide north */
+/* per-frame camera mode + upright lock */
 function camNorthTick(dt){
-  if(fpOn()){cam.tp=0;return}
-  /* THIRD PERSON (owner: top-down could not go behind the character):
-     pinch in past ~215% or drag the camera down and top-down becomes
-     a behind-the-hero shoulder camera that follows your facing;
-     pinch back out and it glides home to north-upright top-down.
-     Drag still orbits (tpOff) and eases back behind you. */
-  var tpWant=(typeof R!=='undefined'&&R&&(cam.zoom>=2.15||(cam.tilt||0)<=-.15))?1:0;
-  cam.tp=(cam.tp||0)+(tpWant-(cam.tp||0))*Math.min(1,dt*3.2);
-  if(cam.tp<.01)cam.tp=tpWant?cam.tp:0;
-  if(cam.tp>.02&&typeof R!=='undefined'&&R){
-    if(camSpinHoldT>0)camSpinHoldT-=dt;
-    else cam.tpOff=(cam.tpOff||0)*Math.exp(-dt*.3);
-    var desired=Math.atan2(-Math.cos(R.face),-Math.sin(R.face))+(cam.tpOff||0);
-    cam.yaw=(cam.yaw||0)+angDiff(desired,cam.yaw||0)*Math.min(1,dt*2.7);
+  if(fpOn()){cam.tp=0;cam.tpOn=0;return}
+  if(typeof R==='undefined'||!R)return;
+  /* THIRD PERSON, rebuilt (owner: messed up, camera ruined):
+     pinch IN past 230% = behind-the-hero shoulder camera;
+     pinch back OUT under 190% = top-down again. Hysteresis, so
+     hovering at the boundary never flickers modes. Dragging the
+     camera down no longer triggers it (that trapped players:
+     tilt stayed past the trigger, so pinch-out never exited).
+     On entry the camera swings once to behind your facing
+     (snapshot, not a live chase); after that only your drag
+     moves it. Movement stays camera-relative and stable:
+     stick-up runs away from camera, stick-right runs right. */
+  if(!cam.tpOn&&cam.zoom>=2.3){
+    cam.tpOn=1;cam.tilt=0;
+    cam.tpYaw=Math.atan2(-Math.cos(R.face),-Math.sin(R.face));
+  }else if(cam.tpOn&&cam.zoom<=1.9){cam.tpOn=0;cam.tilt=0;}
+  var tpWant=cam.tpOn?1:0;
+  cam.tp=(cam.tp||0)+(tpWant-(cam.tp||0))*Math.min(1,dt*3.0);
+  if(tpWant&&cam.tp>.995)cam.tp=1;
+  if(!tpWant&&cam.tp<.005)cam.tp=0;
+  if(tpWant){
+    /* auto-track only: no stick held, so easing behind the hero
+       cannot feed back into movement. Manual play never chases. */
+    if(typeof AUTO!=='undefined'&&AUTO.track&&!joy.active&&
+       fpLook.id===null&&!pinch.active){
+      var _behind=Math.atan2(-Math.cos(R.face),-Math.sin(R.face));
+      cam.tpYaw=(cam.tpYaw||0)+
+        angDiff(_behind,cam.tpYaw||0)*Math.min(1,dt*.8);
+    }
+    if(fpLook.id===null&&!pinch.active){
+      cam.yaw=(cam.yaw||0)+clamp(
+        angDiff(cam.tpYaw||0,cam.yaw||0)*Math.min(1,dt*3.4),
+        -dt*2.6,dt*2.6); /* capped swing: never a whip */
+      while(cam.yaw>Math.PI)cam.yaw-=Math.PI*2;
+      while(cam.yaw<-Math.PI)cam.yaw+=Math.PI*2;
+    }
+    return;
+  }
+  if(cam.tp>0){ /* exiting: glide home north-upright, never the
+       old clamp snap from behind-the-hero straight to +-65deg */
+    cam.yaw=(cam.yaw||0)+clamp(
+      angDiff(0,cam.yaw||0)*Math.min(1,dt*3.0),-dt*2.2,dt*2.2);
     while(cam.yaw>Math.PI)cam.yaw-=Math.PI*2;
     while(cam.yaw<-Math.PI)cam.yaw+=Math.PI*2;
+    cam.tilt=(cam.tilt||0)*Math.exp(-dt*3);
     return;
   }
   cam.yaw=clampCamYaw(cam.yaw||0); /* a yaw saved spun by an old build heals here */
-  if(!cam.yaw)return;
   if(pinch.active||fpLook.id!==null){camSpinHoldT=1.4;return;}
   if(camSpinHoldT>0){camSpinHoldT-=dt;return;}
+  if(cam.tilt)cam.tilt*=Math.exp(-dt*1.6); /* pitch eases level too */
+  if(!cam.yaw)return;
   var step=clamp(cam.yaw*dt*2.9,-dt*1.75,dt*1.75);
   cam.yaw-=step;
   if(Math.abs(cam.yaw)<.006)cam.yaw=0;
@@ -35665,7 +35704,7 @@ function update(dt){
         R.px=CAMPFIRE.x+50;R.py=CAMPFIRE.y+30;buildWorld()}
       if(R.savePoint){R.px=R.savePoint.x;R.py=R.savePoint.y+46}else if(R.home){R.px=R.home.x;R.py=R.home.y}else{R.px=SPAWN.x;R.py=SPAWN.y;R.face=-Math.PI/2} /* wake at the new spawn, Bram waiting ahead */
       R.hp=maxHp();R.stam=maxStam();
-      cam.x=R.px;cam.y=R.py;cam.yaw=0;cam.tilt=0;camSpinHoldT=0;fpPitch=0;fpPitchHoldT=0;
+      cam.x=R.px;cam.y=R.py;cam.yaw=0;cam.tilt=0;cam.tp=0;cam.tpOn=0;camSpinHoldT=0;fpPitch=0;fpPitchHoldT=0;
       grantGodMode(false);P.graceT=35;
       /* respawn is safe: nothing camps the campfire */
       enemies.forEach(function(e2){if(e2.dead||e2.boss)return;
@@ -55923,7 +55962,7 @@ function w3Camera(dt){
        + tight clamp ate most of both ends. */
     var dist=clamp(1260/Math.max(.2,cam.zoom),185,dungeon?2600:5800); /* SPACIOUS (owner: too cramped): camera stands farther back at every zoom */
     var _tp=cam.tp||0;
-    if(_tp>0)dist=dist*(1-_tp)+clamp(760/Math.max(.2,cam.zoom),300,560)*_tp; /* shoulder distance in third person */
+    if(_tp>0)dist=dist*(1-_tp)+clamp(1180/Math.max(.2,cam.zoom),430,660)*_tp; /* shoulder distance: far enough to see hero + road ahead, not the old 300-unit face-full */
     _w3._camDist=dist;
     var _oyaw=cam.yaw||0,_osx=Math.sin(_oyaw),_osy=Math.cos(_oyaw);
     var nearHouses=HOUSES.filter(function(hh){
@@ -55932,11 +55971,11 @@ function w3Camera(dt){
     /* pull in rather than clip through a house behind the hero —
        behind = wherever the orbited camera currently sits */
     for(var t=.18;t<=1;t+=.09){
-      var hx=R.px+_osx*dist*.74*t,hy=R.py+_osy*dist*.74*t,inside=false;
+      var hx=R.px+_osx*dist*(.74+.20*_tp)*t,hy=R.py+_osy*dist*(.74+.20*_tp)*t,inside=false;
       for(var hi=0;hi<nearHouses.length;hi++){var hh=nearHouses[hi];
         if(hx>hh.x-14&&hx<hh.x+hh.w+14&&hy>hh.y-14&&hy<hh.y+hh.h+14){
           inside=true;break}}
-      if(inside){dist*=Math.max(.34,t-.10);break}
+      if(inside){dist*=Math.max(.38,t-.08);break}
     }
     var gy=w3GroundH(R.px,R.py);
     /* WIDE-ZOOM ANGLE (owner: 50% zoom is wrong): zoomed out the
@@ -55947,14 +55986,22 @@ function w3Camera(dt){
     var _tilt=cam.tilt||0;
     var hgt=dist*clamp(.82-.17*wide+_tilt,.34,1.25),
         back=dist*clamp(.74+.15*wide-_tilt*.8,.30,1.05);
-    if(_tp>0){hgt=hgt*(1-_tp)+dist*.40*_tp;back=back*(1-_tp)+dist*.94*_tp;}
+    if(_tp>0){hgt=hgt*(1-_tp)+
+        dist*clamp(.44+_tilt*.6,.30,.68)*_tp;
+      back=back*(1-_tp)+dist*clamp(.90-_tilt*.35,.72,1.0)*_tp;}
     /* ORBIT: camera swings around the hero so you can look around
        corners and behind buildings at any zoom */
-    cam3.position.set(R.px+_osx*back,gy+hgt,R.py+_osy*back);
+    var _cx=R.px+_osx*back,_cz=R.py+_osy*back,_cy=gy+hgt;
+    if(_tp>0){ /* low shoulder camera never sinks under a hillside */
+      var _cg=w3GroundH(_cx,_cz)+85;
+      if(_cg>_cy)_cy+=Math.min(_cg-_cy,240)*_tp;}
+    cam3.position.set(_cx,_cy,_cz);
     cam3.up.set(0,1,0);
-    cam3.lookAt(R.px-_osx*(28+46*wide)*(1-_tp)+Math.cos(R.face)*95*_tp,
-      gy+42+38*_tp,R.py-_osy*(28+46*wide)*(1-_tp)+Math.sin(R.face)*95*_tp);
-    cam3.fov=(aspect<.72?78:68)+4*_tp;
+    /* look along the CAMERA's forward, never R.face: turning the
+       hero must not pan the view (old face-look whipped on turns) */
+    var _look=(28+46*wide)*(1-_tp)+78*_tp;
+    cam3.lookAt(R.px-_osx*_look,gy+42+34*_tp,R.py-_osy*_look);
+    cam3.fov=(aspect<.72?78:68)+2*_tp;
   }
   cam3.aspect=aspect;cam3.near=10;cam3.far=dungeon?5200:23000; /* near 10: trim stops z-fight jumping */ /* keeps, peaks and skyscrapers to the horizon */
   cam3.updateProjectionMatrix();
@@ -61794,7 +61841,7 @@ function init(){
         var _pd=Math.max(24,Math.hypot(ptrs[_pids2[0]].x-ptrs[_pids2[1]].x,ptrs[_pids2[0]].y-ptrs[_pids2[1]].y));
         setZoom(pinch.z0*_pd/pinch.d0,true); /* zoom around the player, locked at centre */
         var _pa=Math.atan2(ptrs[_pids2[1]].y-ptrs[_pids2[0]].y,ptrs[_pids2[1]].x-ptrs[_pids2[0]].x);
-        cam.yaw=clampCamYaw(pinch.yaw0+angDiff(_pa,pinch.a0));camSpinHoldT=1.4; /* twist spins (clamped upright), pinch zooms, same gesture */
+        cam.yaw=(cam.tpOn||(cam.tp||0)>.5)?pinch.yaw0+angDiff(_pa,pinch.a0):clampCamYaw(pinch.yaw0+angDiff(_pa,pinch.a0));if(cam.tpOn)cam.tpYaw=cam.yaw;camSpinHoldT=1.4; /* twist spins: clamped upright top-down, full orbit third person */
         if(R){cam.x=R.px;cam.y=R.py;}
       }
       return;
@@ -63115,7 +63162,7 @@ window.__fpBridge={
   shield:shieldEquipped,
   weaponCls:function(){return wangActive()?'wang':wpnCls()},
   resetPitch:function(){fpPitch=0;fpLook.id=null;pinch.active=false;
-    cam.yaw=0;cam.tilt=0;camSpinHoldT=0}}; /* view switch lands north-upright */
+    cam.yaw=0;cam.tilt=0;cam.tp=0;cam.tpOn=0;camSpinHoldT=0}}; /* view switch lands north-upright */
 /* exposed for smoke tests */
 window.__rpg={open:openRpg,close:closeRpg,toast:toast,
   toastState:function(){var b=$('rpgToast');return{
