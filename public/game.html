@@ -25174,15 +25174,23 @@ function camNorthTick(dt){
   if(_commanded||camSpinHoldT>0||_strafeHold){
     cam.tpYaw=cam.yaw; /* hold the commanded spot, no drift */
   }else{
-    if(!cam._tpReturn) /* N return: fixed snapshot, never chase */
-      cam.tpYaw=Math.atan2(-Math.cos(R.face),-Math.sin(R.face));
+    if(!cam._tpReturn){ /* follow a SMOOTHED hero heading: R.face
+       snaps to the stick, and chasing the snap swung the whole
+       camera (and camera-relative movement) in a feedback curve.
+       The smoothed heading turns like a person; camera follows. */
+      if(cam._faceSm===undefined)cam._faceSm=R.face;
+      var _spdF=(typeof P!=='undefined'&&P)?Math.hypot(P.vx||0,P.vy||0):0;
+      if(_spdF>26)cam._faceSm+=clamp(angDiff(R.face,cam._faceSm)*
+        Math.min(1,dt*2.4),-dt*1.9,dt*1.9);
+      cam.tpYaw=Math.atan2(-Math.cos(cam._faceSm),-Math.sin(cam._faceSm));
+    }
     if(cam.tilt)cam.tilt*=Math.exp(-dt*2.4);
     if(Math.abs(angDiff(cam.tpYaw,cam.yaw||0))<.01)cam._tpReturn=0;
   }
   if(fpLook.id===null&&!pinch.active){
     cam.yaw=(cam.yaw||0)+clamp(
-      angDiff(cam.tpYaw||0,cam.yaw||0)*Math.min(1,dt*3.4),
-      -dt*2.6,dt*2.6); /* capped swing: never a whip */
+      angDiff(cam.tpYaw||0,cam.yaw||0)*Math.min(1,dt*2.7),
+      -dt*1.8,dt*1.8); /* capped swing: never a whip */
     while(cam.yaw>Math.PI)cam.yaw-=Math.PI*2;
     while(cam.yaw<-Math.PI)cam.yaw+=Math.PI*2;
   }
@@ -35715,7 +35723,7 @@ function update(dt){
     var _av=autoTrackVec(dt);if(_av)mv=_av;}
   autoTick(dt);
   if(P.dashT>0){
-    P.dashT-=dt;
+    P.dashT-=dt;P.walkPh+=dt*13; /* legs keep driving through the dash */
     burst(R.px,R.py-14,2,['rgba(200,220,255,.8)'],40,.35,4,0);
   }else{
     var spd=moveSpd()*pathSpeedMul(R.px,R.py)*(typeof onRoad==='function'&&onRoad(R.px,R.py)?1.28:1)*(P.crouching?.46:1)*(R.shieldOff?1.08:1)*(P.blocking?.42:1)*(P.slashAnim>0&&wpnCls()==='sword'?.55:1)*((P.recoil||0)>.4?.88:1);
@@ -35723,9 +35731,15 @@ function update(dt){
     P.vy=lerp(P.vy,mv.y*spd,1-Math.pow(.0001,dt));
     if(fpOn()&&keys.arrowleft)R.face-=2.7*dt;
     if(fpOn()&&keys.arrowright)R.face+=2.7*dt;
-    if(mv.m>.1&&!P.blocking&&!fpOn()&&!trigLook.looking) /* FP + trigger-look: movement/auto-track never steals your look direction */
-      R.face=Math.atan2(mv.y,mv.x);
-    if(mv.m>.1)P.walkPh+=dt*11*mv.m;
+    if(mv.m>.1&&!P.blocking&&!fpOn()&&!trigLook.looking){ /* FP + trigger-look: movement/auto-track never steals your look direction */
+      /* turn toward travel at a human rate — the old instant snap
+         made the body teleport around while legs kept striding */
+      var _faceT=Math.atan2(mv.y,mv.x);
+      R.face+=clamp(angDiff(_faceT,R.face),-dt*11,dt*11);}
+    /* stride phase from ACTUAL speed, not stick input: feet match
+       the ground on start/stop/turn instead of skating */
+    var _spdNow=Math.hypot(P.vx,P.vy);
+    if(_spdNow>10)P.walkPh+=dt*(3.6+_spdNow*.028);
   }
   /* stepped collision: move in <=10px sub-steps, colliding at each,
      so a dash (880 u/s) can never tunnel through a gate, door or thorn
@@ -48981,23 +48995,30 @@ function m3Pose(inst,dt){
   var lHandX=sway*.16+gest*.08,rHandX=-sway*.16-gest*.06,lHandZ=.09,rHandZ=-.09;
   if(slot==='walk'){
     var ph=t*7.4,sn=Math.sin(ph),cs=Math.cos(ph),sn2=Math.sin(ph*2);
-    /* full gait: opposite arm/leg swing, elbow pump, torso counter-
-       rotation, hip roll, knee lift, ankle + toe roll through stance */
-    llX=sn*.52;rlX=-sn*.52;
-    lkX=.05+Math.max(0,-cs)*.78+Math.max(0,-sn)*.10;
-    rkX=.05+Math.max(0,cs)*.78+Math.max(0,sn)*.10;
-    lFoot=-.16+cs*.24-Math.max(0,sn)*.10;
-    rFoot=-.16-cs*.24-Math.max(0,-sn)*.10;
-    lToe=Math.max(0,-sn)*.34;rToe=Math.max(0,sn)*.34;
-    laX=-sn*.50;raX=sn*.50;
-    laOut=.30+Math.max(0,-sn)*.07;raOut=.30+Math.max(0,sn)*.07;
-    lfX=-.48-Math.max(0,-sn)*.42;rfX=-.48-Math.max(0,sn)*.42;
-    lHandX=-sn*.28;rHandX=sn*.28;lHandZ=.10+sn*.05;rHandZ=-.10+sn*.05;
-    hipsX=sn2*.012;hipsY=-.042+Math.abs(cs)*.030;hipsZ=cs*.016;
-    hipsYaw=sn*.13;hipsRoll=cs*.075;
-    spX=.105+sn2*.018;spY=-sn*.16;spRoll=-cs*.055;
-    neckX=-.045;neckY=sn*.045;headX=-.025+sn2*.018;headY=sn*.035;headRoll=-cs*.035;
-    lShX=-sn*.16;rShX=sn*.16;lShZ=.035+cs*.035;rShZ=-.035+cs*.035;
+    /* gait, human scale (owner: hero walks extremely weird): the
+       old .52rad thigh / .78 knee / big hip-roll read as a puppet
+       march. Shorter stride, soft knee, quiet hips/shoulders, and
+       _gaitK blends stride in/out so start/stop never snaps. */
+    var amp=inst._gaitK===undefined?1:clamp(inst._gaitK,0,1);
+    llX=sn*.40*amp;rlX=-sn*.40*amp;
+    lkX=.05+(Math.max(0,-cs)*.55+Math.max(0,-sn)*.06)*amp;
+    rkX=.05+(Math.max(0,cs)*.55+Math.max(0,sn)*.06)*amp;
+    lFoot=-.10+(cs*.17-Math.max(0,sn)*.07)*amp;
+    rFoot=-.10+(-cs*.17-Math.max(0,-sn)*.07)*amp;
+    lToe=Math.max(0,-sn)*.22*amp;rToe=Math.max(0,sn)*.22*amp;
+    laX=-sn*.34*amp;raX=sn*.34*amp;
+    laOut=.27+Math.max(0,-sn)*.05*amp;raOut=.27+Math.max(0,sn)*.05*amp;
+    lfX=-.42-Math.max(0,-sn)*.30*amp;rfX=-.42-Math.max(0,sn)*.30*amp;
+    lHandX=-sn*.18*amp;rHandX=sn*.18*amp;
+    lHandZ=.09+sn*.03*amp;rHandZ=-.09+sn*.03*amp;
+    hipsX=sn2*.006*amp;hipsY=-.012-.018*amp+Math.abs(cs)*.018*amp;
+    hipsZ=cs*.009*amp;
+    hipsYaw=sn*.07*amp;hipsRoll=cs*.040*amp;
+    spX=.045+.045*amp+sn2*.010*amp;spY=-sn*.085*amp;spRoll=-cs*.030*amp;
+    neckX=-.03*amp;neckY=sn*.025*amp;headX=-.015*amp+sn2*.010*amp;
+    headY=sn*.02*amp;headRoll=-cs*.02*amp;
+    lShX=-sn*.09*amp;rShX=sn*.09*amp;
+    lShZ=.03+cs*.02*amp;rShZ=-.03+cs*.02*amp;
   }else if(slot==='attack'){
     var k=(t%0.66)/0.66;
     raise=k<.34?k/.34:Math.max(0,1-(k-.34)/.66);
@@ -54656,12 +54677,24 @@ function w3PoseActor(a,slot,phase,dt,flash,held,heldState){
       a.heldL.quaternion.identity();}
     return;
   }
-  a.slot=slot;
+  /* gait blend: stride fades in/out over ~0.3s with phase held
+     continuous — switching walk<->idle used to snap the pose
+     (phase source changed) and read as a glitch-step */
+  var _wantG=slot==='walk'?1:0;
+  a._gaitK=a._gaitK===undefined?_wantG:
+    a._gaitK+(_wantG-a._gaitK)*(1-Math.exp(-dt*6.5));
+  if(slot==='attack')a._gaitK=0;
+  var _poseSlot=(slot==='walk'||(slot==='idle'&&a._gaitK>.03))?'walk':slot;
+  a.slot=_poseSlot;
   /* held weapon/shield in the palms (owner): sync before posing so
      the arms take the grip stance, seat the meshes after */
   m3SyncHeld(a,held||null,heldState||null,a.chimera?1:(a.h||124)/2.12);
   if(a.proc){
-    a.poseT=phase;
+    if(slot==='walk'){a.poseT=phase;a._lastWalkPhase=phase;}
+    else if(_poseSlot==='walk'){
+      a._lastWalkPhase=(a._lastWalkPhase===undefined?phase:
+        a._lastWalkPhase)+dt*.45;a.poseT=a._lastWalkPhase;}
+    else a.poseT=phase;
     m3Pose(a,0);
   }else{
     m3Play(a,slot==='sit'||slot==='dance'?'idle':slot);
@@ -54705,6 +54738,10 @@ function w3NpcStyle(n){
   if(named[n.id])return Object.assign({},n,named[n.id]);
   return n;
 }
+function heroGaitSlot(){var s=Math.hypot(P.vx,P.vy);
+  if(P.slashAnim>0)return'attack';
+  P._hWalk=P._hWalk?s>10:s>26; /* hysteresis: no walk/idle flicker */
+  return P._hWalk?'walk':'idle';}
 function w3SyncActors(dt){
   var maxDist=fpOn()?2700:2300;
   var list=[];
@@ -54721,11 +54758,11 @@ function w3SyncActors(dt){
     var sex=heroFemale()?'f':'m',model,tint=null;
     if(R.look&&R.look.parts){
       var parts=chimeraParts(R.look);
-      var hSlot2=P.slashAnim>0?'attack':Math.hypot(P.vx,P.vy)>24?'walk':'idle';
+      var hSlot2=heroGaitSlot();
       var hPhase2=hSlot2==='walk'?P.walkPh/7.4:
         hSlot2==='attack'?(1-P.slashAnim/.2)*.66:time;
       var ha=w3ChimeraActor(parts,sex);w3HeroBoost(ha);
-      w3PlaceActor(ha,R.px,R.py,R.face,P.crouching?-34:0,.45);
+      w3PlaceActor(ha,R.px,R.py,R.face,P.crouching?-34:0,.62);
       w3PoseActor(ha,hSlot2,hPhase2,dt,P.flash>0,
         heroHeldSpec(),heroHeldState());
       /* clipping bands are world-space: follow the hero's ground */
@@ -54744,7 +54781,7 @@ function w3SyncActors(dt){
         gear:R.gear||{},cls:R.cls});
       tint=m3HeroTint({form:(R.look&&R.look.form)||'human'});
     }
-    var hSlot=P.slashAnim>0?'attack':Math.hypot(P.vx,P.vy)>24?'walk':'idle';
+    var hSlot=heroGaitSlot();
     var hPhase=hSlot==='walk'?P.walkPh/7.4:
       hSlot==='attack'?(1-P.slashAnim/.2)*.66:time;
     if(!(R.look&&R.look.parts))
@@ -54868,7 +54905,7 @@ function w3SyncActors(dt){
       }
     }
     w3HeroBoost(a); /* every actor gets the hero material grade: anisotropy, relief, env light */
-    w3PlaceActor(a,it.x,it.y,it.face,it.lift,it.key==='hero'?.45:.16);
+    w3PlaceActor(a,it.x,it.y,it.face,it.lift,it.key==='hero'?.62:.16);
     if(/^(npc|vil):/.test(it.key)){var _wh=0;for(var _wi=0;_wi<it.key.length;_wi++)_wh=(_wh*13+it.key.charCodeAt(_wi))>>>0;
       var _ww=.90+(_wh%11)*.018;a.group.scale.set(_ww,1,_ww);} /* build width varies per soul */
     w3PoseActor(a,it.slot,it.phase,dt,it.flash,it.held,it.heldState);
@@ -55937,6 +55974,7 @@ function w3Camera(dt){
     cam3.lookAt(look);
     var _spd=Math.hypot(P.vx||0,P.vy||0);
     var _kick=clamp((_spd-320)/900,0,1)*5+(P.dashT>0?3:0);
+    _w3._tpPos=null;_w3._tpLook=null;
     cam3.fov=clamp(fpFovDeg()+_kick,52,116); /* wide eye, speed widens it a touch more */
   }else{
     /* TRUE ZOOM (owner: full zoom-out wasn't working): distance is
@@ -55992,12 +56030,34 @@ function w3Camera(dt){
     if(_tp>0){ /* low shoulder camera never sinks under a hillside */
       var _cg=w3GroundH(_cx,_cz)+85;
       if(_cg>_cy)_cy+=Math.min(_cg-_cy,240)*_tp;}
-    cam3.position.set(_cx,_cy,_cz);
+    /* FOLLOW (owner: camera must follow the character better):
+       critically-damped position + look with a velocity lead, so
+       the hero stays framed through turns instead of the rigid
+       glued offset juddering with every facing snap. Snap only
+       on teleport/respawn-scale jumps. */
+    var _leadX=clamp((P.vx||0)*.17,-48,48),
+        _leadY=clamp((P.vy||0)*.17,-48,48);
+    _cx+=_leadX;_cz+=_leadY;
+    if(!_w3._tpPos||Math.hypot(_cx-_w3._tpPos.x,_cz-_w3._tpPos.z)>950)
+      _w3._tpPos={x:_cx,y:_cy,z:_cz};
+    else{var _kp=1-Math.exp(-dt*7.5);
+      _w3._tpPos.x+=(_cx-_w3._tpPos.x)*_kp;
+      _w3._tpPos.y+=(_cy-_w3._tpPos.y)*_kp;
+      _w3._tpPos.z+=(_cz-_w3._tpPos.z)*_kp;}
+    cam3.position.set(_w3._tpPos.x,_w3._tpPos.y,_w3._tpPos.z);
     cam3.up.set(0,1,0);
     /* look along the CAMERA's forward, never R.face: turning the
        hero must not pan the view (old face-look whipped on turns) */
     var _look=(28+46*wide)*(1-_tp)+78*_tp;
-    cam3.lookAt(R.px-_osx*_look,gy+42+34*_tp,R.py-_osy*_look);
+    var _lx=R.px-_osx*_look+_leadX*.8,_ly=gy+42+34*_tp,
+        _lz=R.py-_osy*_look+_leadY*.8;
+    if(!_w3._tpLook||Math.hypot(_lx-_w3._tpLook.x,_lz-_w3._tpLook.z)>950)
+      _w3._tpLook={x:_lx,y:_ly,z:_lz};
+    else{var _kl=1-Math.exp(-dt*11);
+      _w3._tpLook.x+=(_lx-_w3._tpLook.x)*_kl;
+      _w3._tpLook.y+=(_ly-_w3._tpLook.y)*_kl;
+      _w3._tpLook.z+=(_lz-_w3._tpLook.z)*_kl;}
+    cam3.lookAt(_w3._tpLook.x,_w3._tpLook.y,_w3._tpLook.z);
     cam3.fov=(aspect<.72?78:68)+2*_tp;
   }
   cam3.aspect=aspect;cam3.near=10;cam3.far=dungeon?5200:23000; /* near 10: trim stops z-fight jumping */ /* keeps, peaks and skyscrapers to the horizon */
