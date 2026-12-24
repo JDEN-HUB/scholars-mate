@@ -1450,7 +1450,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.23-aimr1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.24-cloth1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1604,7 +1604,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.23-aimr1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.24-cloth1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2570,7 +2570,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.23-aimr1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.24-cloth1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -23929,7 +23929,7 @@ requestAnimationFrame(frame);
 /* Service worker registration (installed-app plumbing; no install/widget UI). */
 (function(){
   if('serviceWorker' in navigator){
-    var registerSW=function(){navigator.serviceWorker.register('/sw.js?v=aimr1').catch(function(){});};
+    var registerSW=function(){navigator.serviceWorker.register('/sw.js?v=cloth1').catch(function(){});};
     if(document.readyState==='complete')registerSW();
     else window.addEventListener('load',registerSW);
   }
@@ -41331,7 +41331,7 @@ function drawPerson(x,y,s,o){
 function drawNpc(){
   var x=w2sX(NPC.x),y=w2sY(NPC.y),s=cam.scale;
   drawPerson(x,y,s,{name:'Miller Bram',robe:'#5d4a32',apron:'#d8cbb0',skin:'#9c6b4a',
-    beard:'#8f8a7c',hat:'cap',dust:true,ph:0,model:'gladiator',cloth:'#8a6a44',body:1.12,
+    beard:'#8f8a7c',hat:'cap',dust:true,ph:0,model:'miller',cloth:'#8a6a44',body:1.12,
     face:NPC.face,moving:NPC.moving,walkPh:NPC.walkPh});
   /* lantern in hand */
   var bob=Math.sin(time*2)*1.3*s;
@@ -41373,11 +41373,11 @@ function drawOtherNpcs(){
   };
   /* realistic tier wherever the identity fits (owner: NPCs at the
      Night Gardener standard or better); fetched on first sight */
-  var MODEL_BY_ID={sella:'queen',tam:'gladiator',marta:'iceWitch',
-    anselm:'gladiator',fen:'gladiator',wren:'iceWitch',guns0:'iceWitch',
-    guns1:'gladiator',arenaMaster:'gladiator',gardener:'queen',
-    guardCap:'gladiator',cSmith:'gladiator',cPotions:'iceWitch',
-    cGoods:'gladiator',cSwap:'queen',clothier:'queen'}; /* realistic, era-locked */
+  var MODEL_BY_ID={sella:'courtLady',tam:'blacksmith',marta:'swampWitch',
+    anselm:'fireMage',fen:'archer',wren:'elfRanger',guns0:'thief',
+    guns1:'castleGuard',arenaMaster:'gladiator',gardener:'herbalist',
+    guardCap:'royalKnight',cSmith:'blacksmith',cPotions:'herbalist',
+    cGoods:'squire',cSwap:'courtLady',clothier:'queen'}; /* clothed, era-locked: gladiator only in the arena */
   NPCS.forEach(function(n){
     if(n.id==='bram'||n.hostile)return;
     var st=styles[n.id]||(n.outfit?n:null);if(!st)return;
@@ -48891,7 +48891,7 @@ var M3_BOSS={
   drowned:{m:'ghost',tint:'#4e8a84',h:2.7},
   alpha:{m:'werewolf',tint:null,h:2.3},
   thorn:{m:'spider',tint:'#7a4e9c',h:2.4},
-  hollowking:{m:'gladiator',tint:'#5e4e8a',h:2.9},
+  hollowking:{m:'oldKing',tint:'#5e4e8a',h:2.9},
   reedqueen:{m:'iceWitch',tint:'#d8f0e0',h:2.5},
   stormshep:{m:'werewolf',tint:'#5e7aa8',h:2.9},
   briarsaint:{m:'iceWitch',tint:'#8fce6e',h:2.5},
@@ -49225,8 +49225,8 @@ function m3Pose(inst,dt){
   var sway=Math.sin(t*.83),sway2=Math.sin(t*.47+1.7);
   var gest=Math.sin(t*.31+(inst._seed||0)*2.7);
   var laX=sway*.07+gest*.05,raX=-sway*.07-gest*.03;
-  var laOut=.20+breathe*.02+gest*.03,raOut=.21+breathe*.02-gest*.03;
-  var lfX=-.38-sway*.07-gest*.10,rfX=-.36+sway*.07+gest*.08,raise=0,chop=0;
+  var laOut=.11+breathe*.015+gest*.02,raOut=.12+breathe*.015-gest*.02;
+  var lfX=-.22-sway*.05-gest*.06,rfX=-.22+sway*.05+gest*.05,raise=0,chop=0;
   var llX=sway*.025,rlX=-sway*.025,lkX=.055+Math.max(0,sway)*.05;
   var rkX=.055+Math.max(0,-sway)*.05;
   var lFoot=-.03+sway*.035,rFoot=-.03-sway*.035,lToe=0,rToe=0;
@@ -49429,11 +49429,11 @@ function m3Pose(inst,dt){
     }else if(held.cls==='sword'){
       if(slot!=='attack'){
         var sw2=hs.blocking?armIK(-1,-.24,1.30,.34)
-          :armIK(-1,-.31,1.10,.27+swing*.4);
+          :armIK(-1,-.30,1.02,.24+swing*.4);
         rDir=sw2[0];rFore=sw2[1];
       }
       if(!held.shield){leftGrip=.45;
-        var fr=armIK(1,.30,1.04,.10-swing);lDir=fr[0];lFore=fr[1];}
+        var fr=armIK(1,.27,.92,.06-swing);lDir=fr[0];lFore=fr[1];}
     }else if(held.cls==='spear'){
       var sp2=armIK(-1,-.27,1.12,.30);rDir=sp2[0];rFore=sp2[1];
       if(!held.shield){leftGrip=.9;
@@ -49441,7 +49441,7 @@ function m3Pose(inst,dt){
     }else if(held.cls==='magic'){
       var mg=armIK(-1,-.29,1.16,.28);rDir=mg[0];rFore=mg[1];
       if(!held.shield){leftGrip=.45;
-        var fr2=armIK(1,.30,1.04,.10-swing);lDir=fr2[0];lFore=fr2[1];}
+        var fr2=armIK(1,.27,.92,.06-swing);lDir=fr2[0];lFore=fr2[1];}
     }
     if(held.shield){
       leftGrip=.95;
@@ -50059,28 +50059,28 @@ var PART_DONORS={
 /* HERO MODERN PACK (owner: hero poly terrible, modern textures/packs):
    creation offers only the realistic 65-bone donors; legacy stylized
    donor ids in old saves upgrade to their modern equivalent. */
-var PART_DONOR_IDS=['asteroidMiner','gladiator','queen','iceWitch',
-  'werewolf','sniper','sheriff','boxer','welder','cryoSleeper','bombTech'];
-var PART_UPGRADE={trooper:'asteroidMiner',oldKing:'gladiator',
-  castleGuard:'gladiator',royalKnight:'gladiator',paladin:'gladiator',
-  troll:'werewolf',courtLady:'queen',miller:'gladiator',
-  herbalist:'iceWitch',elfRanger:'iceWitch',fireMage:'iceWitch',
-  swampWitch:'iceWitch',vampire:'queen',skeleton:'gladiator',
-  barbarian:'gladiator',blacksmith:'gladiator',archer:'gladiator',
-  thief:'gladiator',samurai:'gladiator',squire:'gladiator'};
+var PART_DONOR_IDS=['royalKnight','paladin','castleGuard','squire',
+  'miller','blacksmith','archer','thief','samurai','oldKing',
+  'queen','iceWitch','courtLady','herbalist','elfRanger','fireMage',
+  'swampWitch','vampire','sheriff','sniper','asteroidMiner','welder',
+  'bombTech','cryoSleeper','werewolf','gladiator','boxer'];
+var PART_UPGRADE={trooper:'asteroidMiner',troll:'werewolf',
+  skeleton:'oldKing',barbarian:'samurai'}; /* clothed donors keep their own armour/tunics */
 /* legacy donors upgrade to era-realistic equivalents — a knight
    never wakes up in a bomb suit (owner regression) */
 var PART_SLOTS=[['head','HEAD'],['torso','TORSO'],['legs','LEGS'],['boots','BOOTS']];
-function partDonor(id){return PART_DONORS[PART_UPGRADE[id]||id]||PART_DONORS.gladiator}
+function partDonor(id){return PART_DONORS[PART_UPGRADE[id]||id]||PART_DONORS.royalKnight}
 function chimeraParts(st){
   var p=(st&&st.parts)||{};
   function up(id,def){id=PART_UPGRADE[id]||id;
     return PART_DONOR_IDS.indexOf(id)>=0?id:def}
   var _fem=st&&(st.sex==='f');
-  return {head:up(p.head,_fem?'queen':'gladiator'),
-    torso:up(p.torso,_fem?'queen':'gladiator'),
-    legs:up(p.legs,_fem?'queen':'gladiator'),
-    boots:up(p.boots,_fem?'queen':'gladiator')};
+  /* saved all-gladiator defaults (the old forced upgrade) become armour */
+  if(p.head==='gladiator'&&p.torso==='gladiator'&&p.legs==='gladiator'&&p.boots==='gladiator')p={};
+  return {head:up(p.head,_fem?'courtLady':'squire'),
+    torso:up(p.torso,_fem?'queen':'royalKnight'),
+    legs:up(p.legs,_fem?'iceWitch':'castleGuard'),
+    boots:up(p.boots,_fem?'queen':'royalKnight')};
   /* default hero = full realistic medieval set, face and hair
      showing; cyber parts only when the player chose them */
 }
@@ -50181,7 +50181,7 @@ var _PART_BODY_LEGS={gladiator:1,queen:1,werewolf:1,cryoSleeper:1,
 var _PART_SHIN_SKIN={sheriff:1,boxer:1,barbarian:1,trooper:1,
   elfRanger:1,blacksmith:1,samurai:1};
 function chimeraSkinDonor(parts,sex){
-  return _PART_SHIN_SKIN[parts.legs]?(sex==='f'?'queen':'gladiator'):null;
+  return _PART_SHIN_SKIN[parts.legs]?(sex==='f'?'queen':'royalKnight'):null;
 }
 /* TEXTURE-SLOT REPAIR (owner screenshots: NPCs pitch-black silhouettes
    with white teeth, skeleton horror face, hero black in creation).
@@ -50630,25 +50630,25 @@ function m3FetchChimera(parts,sex,cb){
 /* which model a creation state wears */
 function m3HeroModel(st){
   var form=heroForm(st.form||'human');
-  var byForm={knight:'gladiator',miller:'gladiator',
-    noble:st.sex==='f'?'queen':'gladiator',elf:'iceWitch',
-    fairy:'iceWitch',cyborg:'asteroidMiner',pawn:'gladiator',
-    shieldpawn:'gladiator',hollowking:'gladiator',sentinel:'asteroidMiner',
+  var byForm={knight:'royalKnight',miller:'miller',
+    noble:st.sex==='f'?'queen':'oldKing',elf:'elfRanger',
+    fairy:'iceWitch',cyborg:'asteroidMiner',pawn:'squire',
+    shieldpawn:'castleGuard',hollowking:'oldKing',sentinel:'asteroidMiner',
     wolf:'wolf',boar:'bull',biohound:'wolf',raptor:'raptor',
     spider:'spider',beetle:'crab',bat:'demon'};
   if(byForm[form.id])return byForm[form.id];
   var chest=String((st.gear&&st.gear.chest)||'');
   var pre=chest.split('_')[0];
-  var byGear={warden:'gladiator',royal:'gladiator',gild:'gladiator',
-    frost:'iceWitch',crimson:'gladiator',ember:'gladiator',
-    gym:'boxer',noble:st.sex==='f'?'queen':'gladiator',
+  var byGear={warden:'castleGuard',royal:'royalKnight',gild:'paladin',
+    frost:'iceWitch',crimson:'samurai',ember:'fireMage',
+    gym:'boxer',noble:st.sex==='f'?'queen':'oldKing',
     butterfly:'queen',rose:'queen',sunday:'queen',forest:'sniper',
     shadow:'sniper',neon:'asteroidMiner',quantum:'asteroidMiner',
     fusion:'asteroidMiner',arc:'asteroidMiner',doom:'cryoSleeper'};
   if(byGear[pre])return byGear[pre];
-  var byClass={warrior:'gladiator',mage:'iceWitch',gunner:'sniper',
-    ninja:'sniper',cop:'sheriff',gangster:'sheriff',spearman:'gladiator'};
-  return byClass[st.cls]||(st.sex==='f'?'iceWitch':'gladiator');
+  var byClass={warrior:'royalKnight',mage:'fireMage',gunner:'sniper',
+    ninja:'thief',cop:'sheriff',gangster:'sheriff',spearman:'castleGuard'};
+  return byClass[st.cls]||(st.sex==='f'?'iceWitch':'squire');
 }
 function m3HeroTint(st){
   var form=heroForm(st.form||'human');
@@ -50785,13 +50785,13 @@ function m3PreloadWorld(){
   /* realistic town trio FIRST (every living adult wears one of
      these three) and in parallel, so first-person close-ups are
      real people within seconds — legacy donors stream after */
-  var trio=['gladiator','queen','iceWitch'];
+  var trio=['royalKnight','queen','castleGuard','squire','miller','blacksmith','archer','courtLady','herbalist','iceWitch'];
   queue=trio.concat(queue.filter(function(k){return trio.indexOf(k)<0}));
   ['boxer','wolf','skeleton','werewolf','asteroidMiner'].forEach(function(k){
     if(queue.indexOf(k)<0)queue.push(k)});
   Object.keys(M3_MODELS).forEach(function(k){
     if(queue.indexOf(k)<0)queue.push(k)});
-  queue.splice(0,3).forEach(function(k){m3Fetch(k,function(){})});
+  queue.splice(0,6).forEach(function(k){m3Fetch(k,function(){})});
   (function next(){
     var k=queue.shift();if(!k)return;
     m3Fetch(k,function(){setTimeout(next,60)});
@@ -50973,45 +50973,35 @@ function m3PersonModel(o){
   var female=o.sex==='f';
   var cyber=o.outfit&&o.outfit.indexOf('cyber')===0;
   if(cyber)return 'asteroidMiner';
-  var upgrade={gladiator:'gladiator',queen:'queen',iceWitch:'iceWitch',
-    boxer:'boxer',squire:'gladiator',royalKnight:'gladiator',
-    paladin:'gladiator',castleGuard:'gladiator',miller:'gladiator',
-    blacksmith:'gladiator',archer:'gladiator',barbarian:'gladiator',
-    samurai:'gladiator',oldKing:'gladiator',trooper:'gladiator',
-    bombTech:'gladiator',sniper:'gladiator',welder:'gladiator',
-    sheriff:'gladiator',cryoSleeper:'gladiator',skeleton:'gladiator',
-    troll:'gladiator',werewolf:'gladiator',
-    thief:female?'iceWitch':'gladiator',
-    elfRanger:female?'iceWitch':'gladiator',
-    fireMage:female?'iceWitch':'gladiator',
-    vampire:female?'queen':'gladiator',
-    herbalist:'iceWitch',swampWitch:'iceWitch',courtLady:'queen',
-    asteroidMiner:'gladiator'};
-  if(o.model)return upgrade[o.model]||(female?'queen':'gladiator');
-  var seed=0,nm=String(o.id||'')+'|'+String(o.name||''); /* id in seed: same-name folk in one town still differ */
+  /* CLOTHED TOWN FOLK: armour, tunics, robes and dresses from the
+     model library. Gladiator/boxer (shirtless) only when explicitly
+     that identity (arena), never the default man. */
+  var keep={royalKnight:1,paladin:1,castleGuard:1,squire:1,miller:1,
+    blacksmith:1,archer:1,thief:1,samurai:1,oldKing:1,queen:1,
+    iceWitch:1,courtLady:1,herbalist:1,elfRanger:1,fireMage:1,
+    swampWitch:1,vampire:1,sheriff:1,sniper:1,gladiator:1,boxer:1};
+  var seed=0,nm=String(o.id||'')+'|'+String(o.name||'');
   for(var i=0;i<nm.length;i++)seed=(seed*31+nm.charCodeAt(i))>>>0;
   seed=(seed+Math.round((o.ph||0)*97))>>>0;
   function pick(list){return list[seed%list.length]}
-  /* DIVERSITY (owner: duplicate queens Mirela/Elowen same town):
-     no outfit maps to one body any more — every woman rolls queen
-     or iceWitch by her own seed, town men roll gladiator/boxer,
-     and m3PersonTint + body variance finish the separation. */
-  var by={knight:female?'iceWitch':'gladiator',soldier:'gladiator',
-    noble:female?pick(['queen','iceWitch']):'gladiator',
-    blouseDress:pick(['queen','iceWitch']),sundress:pick(['queen','iceWitch']),
-    skirtCrop:pick(['iceWitch','queen']),fionaGown:'queen',
+  if(o.model&&keep[o.model])return o.model;
+  var men=['squire','miller','archer','thief','blacksmith','samurai'];
+  var women=['courtLady','herbalist','queen','iceWitch','elfRanger'];
+  var by={knight:female?'paladin':'royalKnight',soldier:pick(['castleGuard','squire','archer']),
+    noble:female?pick(['queen','courtLady']):pick(['oldKing','vampire','paladin']),
+    blouseDress:pick(['courtLady','herbalist','queen']),sundress:pick(['herbalist','courtLady','queen']),
+    skirtCrop:pick(['elfRanger','thief','herbalist']),fionaGown:'queen',
     bikini:pick(['iceWitch','queen']),
-    shorts:female?pick(['iceWitch','queen']):'gladiator',
-    workM:pick(['gladiator','gladiator','boxer']),shirtless:'boxer',
-    hippie:female?pick(['iceWitch','queen']):pick(['gladiator','boxer']),
-    hippieM:pick(['gladiator','boxer']),
-    townM:pick(['gladiator','gladiator','boxer']),
-    townF:pick(['queen','iceWitch'])};
+    shorts:female?pick(['elfRanger','herbalist']):pick(['archer','thief','squire']),
+    workM:pick(['blacksmith','miller','squire']),shirtless:'boxer',
+    hippie:female?pick(women):pick(['archer','herbalist','thief']),
+    hippieM:pick(['archer','thief','squire']),
+    townM:pick(men),townF:pick(women)};
   if(o.outfit&&by[o.outfit])return by[o.outfit];
-  if(o.prop==='staff')return female?'iceWitch':'gladiator';
-  if(o.prop==='purse')return female?'queen':'gladiator';
-  if(o.apron)return 'gladiator';
-  return female?pick(['queen','iceWitch']):'gladiator';
+  if(o.prop==='staff')return female?'fireMage':'swampWitch';
+  if(o.prop==='purse')return female?pick(women):pick(['squire','thief','miller']);
+  if(o.apron)return pick(['miller','blacksmith']);
+  return female?pick(women):pick(men);
 }
 /* one adult person as a real 3D model; false = use the 2D fallback.
    Children and dome/thruster folk keep their drawn bodies (no adult
@@ -51046,7 +51036,7 @@ function drawPersonModel(x,y,s,o){
 var M3_ENEMY={
   wolf:{m:'wolf',tint:'#6e675e',h:.88,dispH:60}, /* grey-brown, dog-sized */
   pawn:{m:'skeleton',tint:'#8d97a5',h:1.95,dispH:88}, /* Hollow Pawn: undead, steel-grey rags — never a town guard */
-  captain:{m:'gladiator',tint:'#7a5c48',h:2.25,dispH:102},
+  captain:{m:'castleGuard',tint:'#7a5c48',h:2.25,dispH:102},
   elite:{m:'werewolf',tint:'#a88a7a',h:2.5,dispH:118},
   rat:{m:'wolf',tint:'#a88a6a',h:.62,dispH:46},
   beetle:{m:'crab',tint:'#d8a85a',h:.78,dispH:54},
@@ -55383,22 +55373,22 @@ function w3PlaceActor(a,x,y,face,lift,smooth){
 }
 function w3NpcStyle(n){
   var named={ /* realistic donors; who they are reads from tint, held gear and build */
-    sella:{model:'queen',cloth:'#8a3f34',sex:'f',body:1},
-    tam:{model:'gladiator',cloth:'#4c4038',sex:'m',body:1.18},
-    marta:{model:'iceWitch',cloth:'#3e3a4a',sex:'f',body:.95},
-    anselm:{model:'gladiator',cloth:'#7a4a8a',sex:'m',body:1.05},
-    fen:{model:'gladiator',cloth:'#44503c',sex:'m',body:1.1},
-    wren:{model:'iceWitch',cloth:'#3c4a3a',sex:'f',body:.94},
+    sella:{model:'courtLady',cloth:'#8a3f34',sex:'f',body:1},
+    tam:{model:'blacksmith',cloth:'#4c4038',sex:'m',body:1.18},
+    marta:{model:'swampWitch',cloth:'#3e3a4a',sex:'f',body:.95},
+    anselm:{model:'fireMage',cloth:'#7a4a8a',sex:'m',body:1.05},
+    fen:{model:'archer',cloth:'#44503c',sex:'m',body:1.1},
+    wren:{model:'elfRanger',cloth:'#3c4a3a',sex:'f',body:.94},
     arenaMaster:{model:'gladiator',cloth:'#6e2f26',sex:'m',body:1.24},
-    gardener:{model:'queen',cloth:'#5da244',sex:'f',body:.98,tint:'#b8e6a8'},
-    guardCap:{model:'gladiator',cloth:'#8a6d2f',sex:'m',body:1.2,tint:'#e8d9a8'},
-    cSmith:{model:'gladiator',cloth:'#4c3428',sex:'m',body:1.2},
-    cPotions:{model:'iceWitch',cloth:'#2e5a44',sex:'f',body:1},
-    cGoods:{model:'gladiator',cloth:'#6e5a2a',sex:'m',body:1.1},
-    cSwap:{model:'queen',cloth:'#4a90c2',sex:'f',body:1},
+    gardener:{model:'herbalist',cloth:'#5da244',sex:'f',body:.98,tint:'#b8e6a8'},
+    guardCap:{model:'royalKnight',cloth:'#8a6d2f',sex:'m',body:1.2,tint:'#e8d9a8'},
+    cSmith:{model:'blacksmith',cloth:'#4c3428',sex:'m',body:1.2},
+    cPotions:{model:'herbalist',cloth:'#2e5a44',sex:'f',body:1},
+    cGoods:{model:'squire',cloth:'#6e5a2a',sex:'m',body:1.1},
+    cSwap:{model:'courtLady',cloth:'#4a90c2',sex:'f',body:1},
     clothier:{model:'queen',cloth:'#a04a7a',sex:'f',body:1},
-    guns0:{model:'iceWitch',cloth:'#c94f6d',sex:'f',body:1},
-    guns1:{model:'gladiator',cloth:'#37424a',sex:'m',body:1.18}
+    guns0:{model:'thief',cloth:'#c94f6d',sex:'f',body:1},
+    guns1:{model:'castleGuard',cloth:'#37424a',sex:'m',body:1.18}
   };
   if(named[n.id])return Object.assign({},n,named[n.id]);
   return n;
@@ -55453,7 +55443,7 @@ function w3SyncActors(dt){
       add('hero',R.px,R.py,R.face,model,tint,124,hSlot,hPhase,P.flash>0,
         P.crouching?-34:0,heroName(),heroHeldSpec(),heroHeldState());
   }
-  add('bram',NPC.x,NPC.y,NPC.face,'gladiator',m3TintFrom('#8a6a44'),118,
+  add('bram',NPC.x,NPC.y,NPC.face,'miller',m3TintFrom('#8a6a44'),118,
     NPC.moving?'walk':'idle',NPC.moving?NPC.walkPh/7.4:time,false,0,'Miller Bram');
   NPCS.forEach(function(n){
     if(n.id==='bram'||n.hostile)return;
@@ -55507,8 +55497,8 @@ function w3SyncActors(dt){
   enemies.forEach(function(e,i){
     if(e.dead)return;
     var def=e.bossKind?M3_BOSS[e.bossKind]:M3_ENEMY[e.type];
-    var model=def?def.m:(e.type==='wolf'||e.type==='rat'?'wolf':'gladiator');
-    var upgrade={troll:'werewolf',fireMage:'iceWitch',oldKing:'gladiator',
+    var model=def?def.m:(e.type==='wolf'||e.type==='rat'?'wolf':'castleGuard');
+    var upgrade={troll:'werewolf',fireMage:'fireMage',oldKing:'oldKing',
       courtLady:'queen',castleGuard:'skeleton'}; /* undead foes stay undead; no foe wears a living guard's body */
     if(upgrade[model])model=upgrade[model];
     var tint=def?def.tint:null;
@@ -56973,7 +56963,7 @@ function w3ChimeraActor(parts,sex){
     try{inst=m3Composite(parts,sex,2.12)}catch(e){}
   if(!inst){
     m3FetchChimera(parts,sex,function(){});
-    return w3Actor(key,'gladiator',null,124);
+    return w3Actor(key,'royalKnight',null,124);
   }
   if(a){_w3.scene.remove(a.group);delete _w3.actors[key]}
   var clone=THREE.SkeletonUtils?THREE.SkeletonUtils.clone(inst.group)
@@ -57081,7 +57071,7 @@ var _statueSprites={};
 function m3StatueSprite(variant){
   if(_statueSprites[variant])return _statueSprites[variant];
   if(typeof _spinRaf!=='undefined'&&_spinRaf)return null; /* creation owns the renderer */
-  var key='gladiator'; /* realistic donor under the stone, every variant */
+  var key=['royalKnight','paladin','castleGuard'][Math.abs(variant|0)%3]; /* armoured donor under the stone */
   if(!_m3.cache[key]){m3Fetch(key,function(){});return null}
   if(!m3Ensure())return null;
   var inst=m3Instance(key,'#9aa0a8',2.3);
@@ -57975,7 +57965,7 @@ function openCreation(){
     outfit:null,accent:null,cape:'none',
     build:'classic',faceShape:'classic',eye:'#3a2413',facial:'none',
     makeup:'natural',marking:'none',hair2:null,
-    parts:{head:'gladiator',torso:'gladiator',legs:'gladiator',boots:'gladiator'},
+    parts:{head:'squire',torso:'royalKnight',legs:'castleGuard',boots:'royalKnight'},
     gear:{helm:null,chest:'town_chest',legs:'town_legs',boots:'town_boots'}};
   var skins=[['#f0c8a0','Pale'],['#d9a06b','Tan'],['#b07a4a','Bronze'],
     ['#8a5a38','Brown'],['#5d3a22','Deep'],['#3a2415','Richest']];
