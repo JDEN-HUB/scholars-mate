@@ -51891,7 +51891,7 @@ function w3LoadPBR(){
   swap(M.roofGreen,'shingle',0xa9b09a,1.05); /* moss-grey, not green */
   swap(M.bark,'bark',0x9a7a58,1.3);
   [M.bark.map,M.bark.normalMap,M.bark.roughnessMap].forEach(function(t){
-    if(t)t.repeat.set(1,2.5);}); /* bark tile near-square on trunk, no 3x stretch */
+    if(t)t.repeat.set(2,3);}); /* bark tile near-square on trunk, no 3x stretch */
   swap(M.rock,'rock',0xb9bec2,1);
   swap(M.sand,'sand',0xd6c096,.65);        /* real sand, not tinted dirt */
   swap(M.snow,'snow',0xffffff,.8);
@@ -51938,8 +51938,8 @@ function w3LoadPBR(){
   /* TOWER WINDOWS (owner: blank): lit-window canvas IS the facade;
      downloaded glass lends normals only — never replaces the map */
   M.tower.emissiveIntensity=.95;M.tower.metalness=.15;M.tower.roughness=.42;
-  M.tower.normalMap=tex('glass','n',3,6,false);
-  M.tower.normalScale=new THREE.Vector2(.5,.5);
+  M.tower.normalMap=tex('glass','n',1,1,false);
+  M.tower.normalScale=new THREE.Vector2(.35,.35);M.tower.envMapIntensity=1.3;
   M.tower.roughnessMap=tex('metal','r',1,1,false);
   M.tower.needsUpdate=true;
   /* neon roads: downloaded asphalt under glowing painted lines */
@@ -53179,10 +53179,12 @@ function w3BlockMat(base,rx,ry){
   m.needsUpdate=true;
   return w3BlockShader(m);
 }
-function w3BlockGeo(count){
+function w3BlockGeo(count,offsets){
   var geo=_w3.geo.box.clone();
   var uv=new Float32Array(count*2);
-  for(var i=0;i<count;i++){uv[i*2]=Math.random();uv[i*2+1]=Math.random();}
+  for(var i=0;i<count;i++){
+    if(offsets&&offsets[i]){uv[i*2]=offsets[i][0];uv[i*2+1]=offsets[i][1];}
+    else{uv[i*2]=Math.random();uv[i*2+1]=Math.random();}}
   geo.setAttribute('aBlockUv',
     new THREE.InstancedBufferAttribute(uv,2));
   return geo;
@@ -53454,7 +53456,7 @@ function w3HouseBlocks(g,h,wallMat,wallKey,wallH,neon,castle){
         x:cx+Math.cos(ry)*along,y:14+bh*(row+.5),
         z:cz-Math.sin(ry)*along,
         rx:0,ry:ry,rz:j1*.012,
-        sx:cw-2.6,sy:bh-2.6,sz:depth,
+        sx:cw-(neon?1.4:2.6),sy:bh-(neon?1.4:2.6),sz:depth,
         tilt:0,tiltZ:0,off:j2*2.4});
     }
   }
@@ -53466,15 +53468,18 @@ function w3HouseBlocks(g,h,wallMat,wallKey,wallH,neon,castle){
   wall(3,h.h-depth*2,-h.w/2+depth/2,0,-Math.PI/2);
   blocks.forEach(function(b){
     b.x+=Math.sin(b.ry)*b.off;b.z+=Math.cos(b.ry)*b.off;});
-  var mat=w3BlockMat(wallMat,bw/150,bh/150);
-  var im=new THREE.InstancedMesh(w3BlockGeo(blocks.length),mat,
+  /* FACADE-ALIGNED tower windows: floors line up across seams */
+  var mat=neon?w3BlockMat(wallMat,1/3,1/10):w3BlockMat(wallMat,bw/150,bh/150);
+  var _offs=neon?blocks.map(function(b){
+    return [((b.col+b.face*2)%3)/3,(b.row%10)/10];}):null;
+  var im=new THREE.InstancedMesh(w3BlockGeo(blocks.length,_offs),mat,
     blocks.length);
   im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;
   im.userData.keep=1;
   var col=new THREE.Color();
   blocks.forEach(function(b,i){
     b.idx=i;
-    var t=.88+hash2i(seedBase+i*3,i)*.2;
+    var t=neon?.96+hash2i(seedBase+i*3,i)*.07:.88+hash2i(seedBase+i*3,i)*.2;
     col.setRGB(t,t*(.95+hash2i(i,seedBase)*.08),
       t*(.92+hash2i(i*7,seedBase)*.08));
     im.setColorAt(i,col);});
@@ -53482,9 +53487,10 @@ function w3HouseBlocks(g,h,wallMat,wallKey,wallH,neon,castle){
   g.add(im);w3QueueCompile(mat,im.geometry);
   /* torn interior core: dark room revealed as blocks tear away */
   var coreMat=new THREE.MeshStandardMaterial({
-    map:_w3.mat.darkWood.map||null,color:0x5a4632,roughness:.96});
+    map:neon?null:(_w3.mat.darkWood.map||null),
+    color:neon?0x0e1626:0x5a4632,roughness:.96});
   var core=new THREE.Mesh(_w3.geo.box,coreMat);
-  core.scale.set(h.w-38,wallH,h.h-38);
+  core.scale.set(h.w-(neon?58:38),wallH,h.h-(neon?58:38));
   core.position.set(0,14+wallH/2,0);
   core.receiveShadow=true;core.userData.keep=1;g.add(core);
   var dest={h:h,blocks:blocks,wallIM:im,roofIM:null,core:core,
@@ -54100,26 +54106,26 @@ function w3Tree(t){
     else if(biome==='neon'||biome==='quantum')fam=v<.6?7:(v<.85?4:1);
     else if(v>.965)fam=6; /* blossom is rare in the home fields */
   }catch(e){}
-  var trunkH=228+t.r*2.3; /* TALL TREES (owner): canopy bottom clears the TP camera so walking under never loses the hero in foliage */
+  var trunkH=185+t.r*1.9; /* TALL TREES (owner): canopy bottom clears the TP camera so walking under never loses the hero in foliage */
   /* tapered, slightly leaning trunk in two segments so it bends like
      a tree instead of standing as a striped pole */
   var lean=(hash2i(seed,3)-.5)*.14,lean2=(hash2i(3,seed)-.5)*.2;
   var trunk=w3Mesh(g,_w3.geo.trunk,_w3.mat.bark,0,trunkH*.3,0,
-    31+t.r*.44,trunkH*.62,35+t.r*.44); /* NO HYDROPole: thick tapered trunk */
+    32+t.r*.55,trunkH*.62,32+t.r*.55); /* NO HYDROPole: thick tapered trunk */
   trunk.rotation.z=lean;
   var trunkTop=w3Mesh(g,_w3.geo.trunk,_w3.mat.bark,
     -Math.sin(lean)*trunkH*.3,trunkH*.78,0,
-    19+t.r*.28,trunkH*.52,22+t.r*.28);
+    21+t.r*.34,trunkH*.58,21+t.r*.34);
   trunkTop.rotation.z=lean+lean2;
   var root=w3Mesh(g,_w3.geo.trunk,_w3.mat.bark,0,9,0,
-    46+t.r*.62,34,52+t.r*.62,seed); /* root flare */
+    40+t.r*.7,34,40+t.r*.7,seed); /* root flare */
   /* branches: short, thin, high, reaching INTO the canopy — the old
      long bare sticks poked out of the foliage like scaffolding */
   for(var i=0;i<7;i++){
     var a=seed+i*1.62,br=w3Mesh(g,_w3.geo.trunk,_w3.mat.bark,
-      Math.cos(a)*t.r*.42,trunkH*(.60+(i%4)*.11),Math.sin(a)*t.r*.42,
-      8.5,t.r*1.45,8.5);
-    br.rotation.z=Math.cos(a)*.58;br.rotation.x=-Math.sin(a)*.58;
+      Math.cos(a)*t.r*.45,trunkH*(.60+(i%3)*.17),Math.sin(a)*t.r*.45,
+      9.5,t.r*1.7,9.5);
+    br.rotation.z=Math.cos(a)*.72;br.rotation.x=-Math.sin(a)*.72;
   }
   /* BLOSSOM (owner: pink blob tree): the canopy body stays GREEN;
      pink lives only in the alpha leaf-cards on the shell, so a
@@ -54136,7 +54142,7 @@ function w3Tree(t){
   if(fam===0||fam===5){ /* pine / swamp conifer: drooping foliage
      tiers (displaced blobs), never smooth party-hat cones */
     for(var i=0;i<5;i++){
-      var rr=t.r*(2.05-i*.3),yy=trunkH*.76+i*t.r*.62;
+      var rr=t.r*(2.5-i*.38),yy=trunkH*.68+i*t.r*.78;
       var tier=w3Mesh(g,_w3.geo.ico,i%2?leafMat:_w3.mat.leafDark,
         (hash2i(seed,i)-.5)*t.r*.22,yy,(hash2i(i,seed)-.5)*t.r*.22,
         rr,rr*.52,rr,seed+i*1.7);
@@ -54156,11 +54162,11 @@ function w3Tree(t){
     /* layered canopy: dark heart, mid ring, lit outer puffs —
        reads as foliage volume, not five green blobs */
     var heart=w3Mesh(g,_w3.geo.ico,_w3.mat.leafDark,0,
-      trunkH+t.r*.48,0,t.r*2.1,t.r*1.8,t.r*2.1,seed);
+      trunkH+t.r*.55,0,t.r*2.6,t.r*2.05,t.r*2.6,seed);
     heart.castShadow=true;heart.name='canopy';
     for(var i=0;i<12;i++){
-      var a=seed*2+i*2.39,rr=t.r*(.5+hash2i(seed,i)*.72);
-      var s=t.r*(.95+hash2i(i,seed)*.65);
+      var a=seed*2+i*2.39,rr=t.r*(.65+hash2i(seed,i)*.9);
+      var s=t.r*(1.25+hash2i(i,seed)*.75);
       var blob=w3Mesh(g,_w3.geo.ico,i%3===2?_w3.mat.leafDark:leafMat,
         Math.cos(a)*rr,trunkH+t.r*(.34+(i%4)*.36),Math.sin(a)*rr,
         s,s*.92,s,a*1.7);
@@ -54169,15 +54175,15 @@ function w3Tree(t){
     }
     var crown=w3Mesh(g,_w3.geo.ico,leafMat,(hash2i(seed,9)-.5)*t.r*.5,
       trunkH+t.r*1.55,(hash2i(9,seed)-.5)*t.r*.5,
-      t.r*1.45,t.r*1.2,t.r*1.45,seed*3);
+      t.r*1.9,t.r*1.55,t.r*1.9,seed*3);
     crown.castShadow=true;crown.name='canopy';
     /* alpha leaf-cards on the canopy shell: ragged living edge with
        sky showing through, instead of a solid blob silhouette */
-    for(var ci=0;ci<15;ci++){
-      var ca=seed*3.1+ci*2.4,cr=t.r*(.95+hash2i(ci,seed*7)*.8);
+    for(var ci=0;ci<18;ci++){
+      var ca=seed*3.1+ci*2.4,cr=t.r*(1.25+hash2i(ci,seed*7)*.9);
       var card=w3Mesh(g,_w3.geo.plane,ci%3?cardMat:_w3.mat.leafDark,
         Math.cos(ca)*cr,trunkH+t.r*(.40+(ci%5)*.34),Math.sin(ca)*cr,
-        t.r*1.12,t.r*.95,1,ca+1.57);
+        t.r*1.45,t.r*1.2,1,ca+1.57);
       card.rotation.x=(hash2i(seed,ci)-.5)*.9;
       card.castShadow=false;card.receiveShadow=true;card.name='canopy';
     }
@@ -55799,7 +55805,7 @@ function w3FarField(){
     }
     if(pines.length+leafs.length>=cap)continue;
     var tree={x:x,y:y,gh:gh,h:h,
-      th:340+hash2i(x*.07,y*.05)*150,
+      th:290+hash2i(x*.07,y*.05)*140,
       k:eraKAt(x,y)};
     if(hash2i(x*.11,y*.13)<.46)pines.push(tree);else leafs.push(tree);
   }
@@ -55820,9 +55826,9 @@ function w3FarField(){
   var all=pines.concat(leafs);
   inst(new THREE.CylinderGeometry(.32,.5,1,6),trunkMat,all,
     function(t,i,d,c){
-      d.position.set(t.x,t.gh+t.th*.34,t.y);
+      d.position.set(t.x,t.gh+t.th*.30,t.y);
       d.rotation.set(0,t.h*6.28,0);
-      d.scale.set(46,t.th*.72,46);c.setRGB(1,1,1);});
+      d.scale.set(34,t.th*.62,34);c.setRGB(1,1,1);});
   inst(new THREE.ConeGeometry(.5,1,8),leafMat,pines,
     function(t,i,d,c){
       d.position.set(t.x,t.gh+t.th*.72,t.y);
