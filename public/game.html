@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.24-fps1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.24-safe1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.24-fps1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.24-safe1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2571,7 +2571,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.24-fps1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.24-safe1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -23930,7 +23930,7 @@ requestAnimationFrame(frame);
 /* Service worker registration (installed-app plumbing; no install/widget UI). */
 (function(){
   if('serviceWorker' in navigator){
-    var registerSW=function(){navigator.serviceWorker.register('/sw.js?v=fps1').catch(function(){});};
+    var registerSW=function(){navigator.serviceWorker.register('/sw.js?v=safe1').catch(function(){});};
     if(document.readyState==='complete')registerSW();
     else window.addEventListener('load',registerSW);
   }
@@ -27240,7 +27240,7 @@ var POOLS=[ /* fen / coast water: ellipse obstacles, like the lake.
   {x:-1750,y:3300,rx:330,ry:170},{x:2750,y:4750,rx:260,ry:140},
   {x:5550,y:2850,rx:380,ry:200},{x:8500,y:600,rx:300,ry:150},
   {x:5900,y:3950,rx:300,ry:160}];
-var SHELTER_SITES=[[3450,1420],[1560,2760],[4750,760],[6400,1750],[3550,3050],
+var SHELTER_SITES=[[3450,1420],[2350,2760],[4750,760],[6400,1750],[3550,3050],
   [5050,3950],[6600,2900],[900,5050],[3900,5200],[6900,6100],[2400,1250],[5450,2050]];
 /* ===== WATER THAT BEHAVES LIKE WATER (owner: "water is terrible,
    the spawn point of where the rivers are is terrible; buildings
@@ -27752,26 +27752,64 @@ function factionScale(){return 1+(factionLevel()-1)*.12+Math.max(0,((R&&R.day)||
    approach from visible distance or not at all. Fixed placements
    (wardens, dungeon guards) opt out explicitly. */
 var SAFE_ZONE={x:760,y:2250,r:1350}; /* Emberfall town + new south spawn */
+/* SAFE1 (owner: enemies in friendly spawn): friendly ground is
+   tracked separately from settled ground. SETTLED_CIRCLES also
+   contains enemy camps/ruins, so the old guard treated a camp's
+   own garrison as town spawn and shoved it 760 from the nearest
+   DEV_TOWN centre — still inside the town floor (1180) and the
+   settled circle (up to 1520), sometimes INTO a friendly town.
+   Now: ambient hostiles are pushed fully out of every friendly
+   circle, the Emberfall rect and the safe ring, last, after the
+   player-distance push. Camp/shrine garrisons (opts.camp) and
+   fixed placements (dungeon guards, road trials) stay where
+   they belong. */
+var FRIENDLY_CIRCLES=[[1880,1960,560],[750,3800,560],[7650,2050,640],
+  [7550,5850,640],[4500,2050,560],[4200,5450,640],[7650,1960,640],
+  [4500,1500,780],[3950,3950,780],[10260,7300,720]];
+function friendlySettledAt(x,y){
+  if(x>-820&&x<2120&&y>340&&y<3680)return true; /* Emberfall + spawn */
+  for(var i=0;i<FRIENDLY_CIRCLES.length;i++){var c=FRIENDLY_CIRCLES[i];
+    var dx=x-c[0],dy=y-c[1];if(dx*dx+dy*dy<c[2]*c[2])return true;}
+  return false;
+}
+function friendlyPushPos(x,y,margin){
+  /* push a point out of all friendly ground; margin past the edge */
+  for(var pass=0;pass<3;pass++){
+    var moved=false;
+    var sdx=x-SAFE_ZONE.x,sdy=y-SAFE_ZONE.y,sd=Math.hypot(sdx,sdy);
+    if(sd<SAFE_ZONE.r+margin){
+      var sa=sd>1?Math.atan2(sdy,sdx):Math.PI/2;
+      x=SAFE_ZONE.x+Math.cos(sa)*(SAFE_ZONE.r+margin);
+      y=SAFE_ZONE.y+Math.sin(sa)*(SAFE_ZONE.r+margin);moved=true;
+    }
+    var rx0=-820-margin,rx1=2120+margin,ry0=340-margin,ry1=3680+margin;
+    if(x>rx0&&x<rx1&&y>ry0&&y<ry1){
+      var dl=x-rx0,dr=rx1-x,dt2=y-ry0,db=ry1-y,mn=Math.min(dl,dr,dt2,db);
+      if(mn===dl)x=rx0;else if(mn===dr)x=rx1;
+      else if(mn===dt2)y=ry0;else y=ry1;
+      moved=true;
+    }
+    for(var i=0;i<FRIENDLY_CIRCLES.length;i++){var c=FRIENDLY_CIRCLES[i];
+      var dx=x-c[0],dy=y-c[1],rr=c[2]+margin;
+      if(Math.abs(dx)>=rr||Math.abs(dy)>=rr)continue;
+      var d=Math.hypot(dx,dy);
+      if(d<rr){
+        var a=d>1?Math.atan2(dy,dx):Math.PI/2;
+        x=c[0]+Math.cos(a)*rr;y=c[1]+Math.sin(a)*rr;moved=true;
+      }
+    }
+    if(!moved)break;
+  }
+  return{x:x,y:y};
+}
 function spawnGuard(x,y,opts){
   if(opts&&opts.fixed)return{x:x,y:y};
-  var minD=(opts&&opts.minDist)||620;
-  if(!dungeon&&typeof settledAt==='function'&&settledAt(x,y)&&!(opts&&opts.raid)){
-    /* town centres stay friendly: push ambient hostiles to the edge */
-    var _tc=(typeof DEV_TOWNS!=='undefined')?DEV_TOWNS.concat(
-      typeof W2_TOWNS!=='undefined'?W2_TOWNS:[]):null,_bd=1e18,_bx=x,_by=y;
-    if(_tc)_tc.forEach(function(t){var d=dist2(x,y,t.x,t.y);if(d<_bd){_bd=d;_bx=t.x;_by=t.y}});
-    var _a=Math.atan2(y-_by,x-_bx)||0;
-    x=_bx+Math.cos(_a)*760;y=_by+Math.sin(_a)*760;
+  var camp=!!(opts&&opts.camp);
+  var minD=opts&&opts.minDist!==undefined?opts.minDist:(camp?0:620);
+  if(!dungeon&&!camp){
+    var fp=friendlyPushPos(x,y,140);x=fp.x;y=fp.y;
   }
-  if(!dungeon){
-    var sdx=x-SAFE_ZONE.x,sdy=y-SAFE_ZONE.y,sd=Math.hypot(sdx,sdy);
-    if(sd<SAFE_ZONE.r+90){
-      var sa=sd>1?Math.atan2(sdy,sdx):Math.random()*6.28;
-      x=SAFE_ZONE.x+Math.cos(sa)*(SAFE_ZONE.r+140);
-      y=SAFE_ZONE.y+Math.sin(sa)*(SAFE_ZONE.r+140);
-    }
-  }
-  if(R){
+  if(R&&minD>0){
     var dx=x-R.px,dy=y-R.py,d=Math.hypot(dx,dy);
     if(d<minD){
       var a=d>1?Math.atan2(dy,dx):Math.random()*6.28;
@@ -27780,16 +27818,10 @@ function spawnGuard(x,y,opts){
         x=clamp(x,60,WORLD.w-60);y=clamp(y,60,WORLD.h-60)}
     }
   }
-  /* final recheck: the player-distance push above could shove a
-     spawn back INTO the safe zone when the hero stands near its
-     edge (owner: enemies walking in spawn) — safe ring wins last */
-  if(!dungeon){
-    var fdx=x-SAFE_ZONE.x,fdy=y-SAFE_ZONE.y,fd=Math.hypot(fdx,fdy);
-    if(fd<SAFE_ZONE.r+140){
-      var fa=fd>1?Math.atan2(fdy,fdx):Math.random()*6.28;
-      x=SAFE_ZONE.x+Math.cos(fa)*(SAFE_ZONE.r+190);
-      y=SAFE_ZONE.y+Math.sin(fa)*(SAFE_ZONE.r+190);
-    }
+  /* friendly ground wins last: the player-distance push must
+     never shove a spawn back into a friendly town or spawn */
+  if(!dungeon&&!camp){
+    var fp2=friendlyPushPos(x,y,190);x=fp2.x;y=fp2.y;
   }
   return{x:x,y:y};
 }
@@ -27886,8 +27918,8 @@ function addShelterAt(x,y,announce){
   dressShelter(x,y,ix);
   clearBuildingEntrances(); /* its door — and any door it rose beside — stays clear */
   lights.push({x:x,y:y-20,r:200,c:'255,120,70',flick:1.4});
-  addExpEnemy('pawn',x-70,y+50,{pack:true});addExpEnemy('pawn',x+70,y+50,{pack:true});
-  addExpEnemy('wolf',x,y+110,{pack:true});
+  addExpEnemy('pawn',x-70,y+50,{pack:true,camp:true});addExpEnemy('pawn',x+70,y+50,{pack:true,camp:true});
+  addExpEnemy('wolf',x,y+110,{pack:true,camp:true});
   if(announce){sfx.growl();
     toast('<b>Enemy shelter raised</b> in '+regionAt(x,y).name+' — burn it before it breeds a garrison','bad')}
   saveGame(true);
@@ -27943,7 +27975,7 @@ function factionTick(dt){
     }
     if(F.raidT<=0){
       F.raidT=Math.max(170,430-lv*48);F.raidWarned=false;
-      if(!sheetOpen())launchRaid();else F.raidT=30;
+      if(!sheetOpen()&&!friendlySettledAt(R.px,R.py))launchRaid();else F.raidT=30; /* SAFE1: raids never drop on friendly spawn/towns */
     }
   }
   /* nests breed vermin while they stand */
@@ -28103,6 +28135,12 @@ function registerPlaza(cx,cy,kind){
      just the old 600 core — houses and streets on hill terrain
      buried the floor and read as a camp on grass (owner) */
   var sr=(kind==='beach'||kind==='grove')?980:kind==='temple'?900:1520;
+  /* SAFE1: friendly towns feed the spawn guard; enemy ruins and
+     guarded temples do not (their garrisons belong there) */
+  if(kind!=='enemy'&&kind!=='temple'&&typeof FRIENDLY_CIRCLES!=='undefined'&&
+     !FRIENDLY_CIRCLES.some(function(c){
+       return Math.hypot(c[0]-cx,c[1]-cy)<460&&c[2]>=sr;}))
+    FRIENDLY_CIRCLES.push([cx,cy,sr]);
   if(typeof SETTLED_CIRCLES!=='undefined'&&
      !SETTLED_CIRCLES.some(function(c){
        return Math.hypot(c[0]-cx,c[1]-cy)<460&&c[2]>=sr;}))
@@ -28516,7 +28554,7 @@ function buildEnemyTerritory(cx,cy,opts){
   var foes=[];
   for(var i=0;i<4;i++){ /* fewer, spaced — no crowding */
     var ang=i/4*Math.PI*2+.8;
-    var e=addExpEnemy(pool[i%pool.length],cx+Math.cos(ang)*320,cy+Math.sin(ang)*235,{pack:true});
+    var e=addExpEnemy(pool[i%pool.length],cx+Math.cos(ang)*320,cy+Math.sin(ang)*235,{pack:true,camp:true});
     if(e){e.campId=idBase;e.homeX=e.x;e.homeY=e.y;e.cyber=k;
       var sc=1+k*.9;e.hp=e.maxHp=Math.round(e.hp*sc);e.dmg=Math.round(e.dmg*(1+k*.55));
       e.xp=Math.round(e.xp*(1+k));if(opts.chunk)e.ch=opts.chunk;foes.push(e);}
@@ -30646,7 +30684,7 @@ function spawnWardens(){
      fens, clear of the Mire Mother's lair. */
   var packs=[[2480,880,'raptor',3],[2680,2960,'raptor',3] /* east of the river, clear of town */,[3350,1520,'trike',1],
     [2950,4250,'rex',1],[1250,4680,'raptor',2],[5450,1180,'trike',1],
-    [4200,2620,'raptor',3],[900,360,'raptor',2]];
+    [4200,2620,'raptor',3],[2450,360,'raptor',2]];
   packs.forEach(function(pk){
     for(var i=0;i<pk[3];i++){
       var e=addExpEnemy(pk[2],pk[0]+(i-1)*90,pk[1]+(i%2)*70,{pack:pk[3]>1,fixed:true});
@@ -30834,10 +30872,10 @@ function buildCamp(c,chunkKey){
     var spots=[[-120,50],[130,40],[-230,-130],[240,-140],[0,200],[-60,-110],[190,150],[-200,160]];
     var n=Math.min(spots.length,c.mix.length+(c.tier>=2?1:0)+(c.tier>=4?1:0));
     for(var gi=0;gi<n;gi++){
-      var g=addExpEnemy(c.mix[gi%c.mix.length],c.x+spots[gi][0],c.y+spots[gi][1],{pack:true});
+      var g=addExpEnemy(c.mix[gi%c.mix.length],c.x+spots[gi][0],c.y+spots[gi][1],{pack:true,camp:true});
       if(g){scaleFoe(g,c.tier);g.campId=c.id;if(chunkKey)g.ch=chunkKey}
     }
-    var chief=addExpEnemy(c.tier>=2?'shieldpawn':'pawn',c.x,c.y-110,{pack:true});
+    var chief=addExpEnemy(c.tier>=2?'shieldpawn':'pawn',c.x,c.y-110,{pack:true,camp:true});
     if(chief){
       chief.hp=chief.maxHp=170+c.tier*85;chief.dmg=15+c.tier*3;chief.r=32;
       chief.xp=70+c.tier*32;chief.name=c.chief;chief.campChief=c.id;
@@ -32785,10 +32823,10 @@ function* buildWorldSteps(){ /* LOAD1: same order, same seed — yields let the 
   spawnEnemies();
   spawnWardens();
   /* temple guardians: the spears are not given, they are kept */
-  addExpEnemy('shieldpawn',TEMPLES[0].x-120,TEMPLES[0].y+60,{pack:true});
-  addExpEnemy('spider',TEMPLES[0].x+130,TEMPLES[0].y+40,{pack:true});
-  addExpEnemy('shieldpawn',TEMPLES[1].x-120,TEMPLES[1].y+60,{pack:true});
-  addExpEnemy('spider',TEMPLES[1].x+130,TEMPLES[1].y+40,{pack:true});
+  addExpEnemy('shieldpawn',TEMPLES[0].x-120,TEMPLES[0].y+60,{pack:true,camp:true});
+  addExpEnemy('spider',TEMPLES[0].x+130,TEMPLES[0].y+40,{pack:true,camp:true});
+  addExpEnemy('shieldpawn',TEMPLES[1].x-120,TEMPLES[1].y+60,{pack:true,camp:true});
+  addExpEnemy('spider',TEMPLES[1].x+130,TEMPLES[1].y+40,{pack:true,camp:true});
   buildCampsDungeons();
   yield;
   buildGrandPlaces();
@@ -32826,12 +32864,15 @@ function spawnEnemies(){
       atkCd:rng()*.6,tele:0,teleKind:'',stagger:0,flash:0,vx:0,vy:0,walkPh:rng()*6,dead:false,slamCd:3});
   }
   /* the pack (side quest) */
-  add('wolf',1500,700,true); /* lone wolf, not a pack of three */
-  add('pawn',1620,640,true);add('pawn',1400,720,true);
+  /* SAFE1: these sat inside the Emberfall friendly rect (east
+     edge x2120) — moved to the wilds east of town; Captain Vex
+     at the mill stays, he is the first quest, not ambient spawn */
+  add('wolf',2350,700,true); /* lone wolf, not a pack of three */
+  add('pawn',2470,640,true);add('pawn',2250,720,true);
   /* field stalkers + bridge/ruin guards */
-  add('wolf',1680,1180,false);
-  add('pawn',1880,900,false);add('pawn',2220,900,false);add('pawn',2520,820,false);
-  if(!(R&&R.eliteDead))add('elite',2400,520,false);
+  add('wolf',2530,1180,false);
+  add('pawn',2730,900,false);add('pawn',3070,900,false);add('pawn',3370,820,false);
+  if(!(R&&R.eliteDead))add('elite',3250,520,false);
   if(!(R&&R.targets&&R.targets.captainDead)){
     enemies.push({type:'captain',x:MILL.x,y:MILL.y+10,homeX:MILL.x,homeY:MILL.y+10,hp:300,maxHp:300,spd:104,
       dmg:20,r:34,xp:130,name:'Captain Vex',pack:false,face:0,state:'idle',
@@ -36627,8 +36668,9 @@ function updateFriendly(dt){
 function updateEnemies(dt){
   var night=factionLevel()>=2&&dayPhase().dark>.5; /* Lv2+: they hunt better after dark — an edge you can feel */
   var grace=P.graceT>0;
-  var playerSafe=!dungeon&&(dist2(R.px,R.py,SAFE_ZONE.x,SAFE_ZONE.y)<SAFE_ZONE.r*SAFE_ZONE.r||
-    (R.px>CASTLE.x0&&R.px<CASTLE.x1&&R.py>CASTLE.y0&&R.py<CASTLE.y1)); /* friendly castle = safe area */
+  var playerSafe=!dungeon&&(friendlySettledAt(R.px,R.py)||
+    dist2(R.px,R.py,SAFE_ZONE.x,SAFE_ZONE.y)<SAFE_ZONE.r*SAFE_ZONE.r||
+    (R.px>CASTLE.x0&&R.px<CASTLE.x1&&R.py>CASTLE.y0&&R.py<CASTLE.y1)); /* friendly ground = safe area */
   /* attack tokens: at most 3 telegraphs at once — the rest circle */
   var teleCount=0;
   for(var ti=0;ti<enemies.length;ti++){var te=enemies[ti];
@@ -36654,11 +36696,14 @@ function updateEnemies(dt){
        spawn/town ring now win over hurt — it breaks off, walks
        home and mends. Raids/arena are the only exceptions. */
     if(homeDist>leash&&!e.raid){e.alerted=false;e.hurt=false;e.memT=0}
-    var eSafe=!dungeon&&dist2(e.x,e.y,SAFE_ZONE.x,SAFE_ZONE.y)<SAFE_ZONE.r*SAFE_ZONE.r;
+    var eSafe=!dungeon&&!e.campId&&!e.dungeonGuard&&!e.dungeonWarden&&
+      !e.roadTrial&&!friendlySettledAt(e.homeX,e.homeY)&&
+      (dist2(e.x,e.y,SAFE_ZONE.x,SAFE_ZONE.y)<SAFE_ZONE.r*SAFE_ZONE.r||
+       friendlySettledAt(e.x,e.y));
     if(eSafe&&!e.raid&&!e.arenaWave){e.alerted=false;e.hurt=false;e.memT=0}
     var canAggro=!grace||e.hurt;
     if((playerSafe||eSafe)&&!e.raid&&!e.arenaWave)canAggro=false;
-    if(!dungeon&&!e.raid&&typeof settledAt==='function'&&settledAt(R.px,R.py)&&settledAt(e.x,e.y))canAggro=false;
+    if(!dungeon&&!e.raid&&friendlySettledAt(R.px,R.py)&&friendlySettledAt(e.x,e.y))canAggro=false;
     if(e.campId&&!e.hurt&&dist2(R.px,R.py,e.homeX,e.homeY)>580*580)canAggro=false;
     if(dist<aggro&&canAggro&&!(P.hidden&&!e.hurt))e.memT=7;else if(e.memT>0)e.memT-=dt*(P.hidden?3.2:1);
     var pursuing=canAggro&&P.dead<=0&&(dist<aggro||(e.alerted&&e.memT>0&&dist<aggro*1.9));
@@ -36812,17 +36857,18 @@ function updateEnemies(dt){
     if(_esp>_ecap){e.vx=e.vx/_esp*_ecap;e.vy=e.vy/_esp*_ecap}
     var _want=Math.hypot(e.vx,e.vy)*dt*smul;
     var _movedE=npcStepCollide(e,e.vx*dt*smul,e.vy*dt*smul,e.r*.8);
-    /* TOWN BARRIER (owner: dino in town): a non-raid hostile body
-       never stands inside the Emberfall safe ring — pushed back
-       out to the ring, aggro dropped, home it goes. */
-    if(!dungeon&&!e.raid&&!e.arenaWave){
-      var _bdx=e.x-SAFE_ZONE.x,_bdy=e.y-SAFE_ZONE.y,_bd=Math.hypot(_bdx,_bdy);
-      if(_bd<SAFE_ZONE.r){
-        var _ba=_bd>1?Math.atan2(_bdy,_bdx):Math.atan2(e.homeY-SAFE_ZONE.y,e.homeX-SAFE_ZONE.x);
-        e.x=SAFE_ZONE.x+Math.cos(_ba)*(SAFE_ZONE.r+30);
-        e.y=SAFE_ZONE.y+Math.sin(_ba)*(SAFE_ZONE.r+30);
-        e.alerted=false;e.hurt=false;e.memT=0;
-      }
+    /* TOWN BARRIER (owner: dino in town; SAFE1: every friendly
+       town + spawn, not just Emberfall): a non-raid hostile body
+       never stands on friendly ground — pushed back out to the
+       edge, aggro dropped, home it goes. Deliberate placements
+       (camp garrisons, dungeon guards, road trials, quest foes
+       homed in town like Captain Vex) are exempt. */
+    if(!dungeon&&!e.raid&&!e.arenaWave&&!e.campId&&!e.dungeonGuard&&
+       !e.dungeonWarden&&!e.roadTrial&&!friendlySettledAt(e.homeX,e.homeY)&&
+       friendlySettledAt(e.x,e.y)){
+      var _bp=friendlyPushPos(e.x,e.y,30);
+      e.x=_bp.x;e.y=_bp.y;
+      e.alerted=false;e.hurt=false;e.memT=0;
     }
     if(_want>2&&_movedE<_want*.25){
       /* body barely moved: stop grinding, stop marching in place */
