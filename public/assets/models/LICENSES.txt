@@ -22,3 +22,9 @@ three.js (assets/three.min.js): MIT License, three.js authors.
 
 meshopt decoder (assets/meshopt-decoder.js): meshoptimizer,
 MIT License, Arseny Kapoulkine.
+
+Locomotion animation (walk/jog/sprint gait data baked into code):
+  Quaternius Universal Animation Library (Standard) — CC0 1.0
+  Public Domain Dedication, https://quaternius.itch.io/universal-animation-library
+  Walk_Loop / Jog_Fwd_Loop / Sprint_Loop sampled and retargeted
+  onto the character rigs in code. No attribution required.
