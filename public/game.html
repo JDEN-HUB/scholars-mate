@@ -1450,7 +1450,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.24-legs1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.24-vidfix1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1604,7 +1604,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.24-legs1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.24-vidfix1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2570,7 +2570,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.24-legs1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.24-vidfix1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -23929,7 +23929,7 @@ requestAnimationFrame(frame);
 /* Service worker registration (installed-app plumbing; no install/widget UI). */
 (function(){
   if('serviceWorker' in navigator){
-    var registerSW=function(){navigator.serviceWorker.register('/sw.js?v=legs1').catch(function(){});};
+    var registerSW=function(){navigator.serviceWorker.register('/sw.js?v=vidfix1').catch(function(){});};
     if(document.readyState==='complete')registerSW();
     else window.addEventListener('load',registerSW);
   }
@@ -35647,6 +35647,7 @@ var PROP_FOOT={tent:[70,58],shelter:[70,58],pshelter:[70,58],
   sentry:[26,26],neon:[26,26],flightsuit:[26,26],
   /* benches/pews are low street furniture you step over/around —
      no footprint, they never block the walking lane (owner) */
+  bench:[44,16],pew:[44,16],signpost:[14,14],
   pot:[26,26],efire:[30,30],pcamp:[30,30],camp:[30,30],
   b_camp:[30,30],sign:[38,14],banner:[16,16],cbanner:[16,16]};
 /* ROCK SOLID (owner: standing inside a rock): a landmark mountain is
@@ -35754,7 +35755,7 @@ function collideWorld(o,r){
       if(_nearProps.indexOf(_cell[_ci])<0)_nearProps.push(_cell[_ci]);
   }
   for(i=0;i<_nearProps.length;i++){var p=_nearProps[i];
-    if(p.dead||!p.solid||p.kind==='bench'||p.kind==='pew')continue;
+    if(p.dead||!p.solid)continue;
     var _lim=p.kind==='landmark'?340:170;
     if(Math.abs(o.x-p.x)>_lim||Math.abs(o.y-p.y)>_lim)continue;
     var foot=propFoot(p);
@@ -36138,7 +36139,7 @@ function propBlocked(x,y,r){
   for(var ix=cx-1;ix<=cx+1;ix++)for(var iy=cy-1;iy<=cy+1;iy++){
     var cell=g[ix+':'+iy];if(!cell)continue;
     for(var i=0;i<cell.length;i++){var p=cell[i];
-      if(p.dead||!p.solid||p.kind==='bench'||p.kind==='pew')continue;
+      if(p.dead||!p.solid)continue;
       var foot=typeof propFoot==='function'?propFoot(p):null;
       if(foot){if(Math.abs(x-p.x)<foot[0]+r&&Math.abs(y-p.y)<foot[1]+r)
         return true;continue;}
@@ -49395,7 +49396,7 @@ function m3Pose(inst,dt){
        metres (hero 2.12): x left+, y up, z forward. Walk bob +
        counter-swing ride the targets so held arms still move. */
     var bob=slot==='walk'?Math.sin(t*7.4)*.028:Math.sin(t*1.65)*.010;
-    var swing=slot==='walk'?Math.sin(t*7.4)*.07:Math.sin(t*1.65)*.02;
+    var swing=slot==='walk'?Math.sin(t*7.4)*.16:Math.sin(t*1.65)*.02; /* held arms visibly counter-swing (video: stiff arms) */
     rightGrip=1;
     function armIK(side,tx,ty,tz){
       var sh=new THREE.Vector3(side*.235,1.50,0);
@@ -49433,7 +49434,7 @@ function m3Pose(inst,dt){
         rDir=sw2[0];rFore=sw2[1];
       }
       if(!held.shield){leftGrip=.45;
-        var fr=armIK(1,.27,.92,.06-swing);lDir=fr[0];lFore=fr[1];}
+        var fr=armIK(1,.27,.92,.06-swing*1.6);lDir=fr[0];lFore=fr[1];}
     }else if(held.cls==='spear'){
       var sp2=armIK(-1,-.27,1.12,.30);rDir=sp2[0];rFore=sp2[1];
       if(!held.shield){leftGrip=.9;
@@ -49441,7 +49442,7 @@ function m3Pose(inst,dt){
     }else if(held.cls==='magic'){
       var mg=armIK(-1,-.29,1.16,.28);rDir=mg[0];rFore=mg[1];
       if(!held.shield){leftGrip=.45;
-        var fr2=armIK(1,.27,.92,.06-swing);lDir=fr2[0];lFore=fr2[1];}
+        var fr2=armIK(1,.27,.92,.06-swing*1.6);lDir=fr2[0];lFore=fr2[1];}
     }
     if(held.shield){
       leftGrip=.95;
@@ -49550,7 +49551,7 @@ function heldMats(){
       _woodC=pbrTex('wood-c'),_woodN=pbrTex('wood-n'),
       _leathC=pbrTex('leather-c'),_fabC=pbrTex('fabric-c');
   _heldMats={
-    steel:std({map:_metalC,normalMap:_metalN,color:0xf2f6fb,roughness:.34,metalness:.55,emissive:0x2a3138,emissiveIntensity:.35}),
+    steel:std({normalMap:_metalN,color:0xdfe8f2,roughness:.28,metalness:.35,emissive:0x8a97a8,emissiveIntensity:.55}),
     steelDark:std({map:_metalC,normalMap:_metalN,color:0x707882,roughness:.42,metalness:.85}),
     gunmetal:std({map:_metalC,normalMap:_metalN,color:0x9aa2ac,roughness:.4,metalness:.85}),
     brass:std({color:0xc9a227,roughness:.32,metalness:.9}),
@@ -50337,10 +50338,13 @@ function m3PrepMesh(o,tint,proc,mats,real,creature){
       tc.lerp(new THREE.Color(0xffffff),creature?.42:.05);
       m.color.multiply(tc);
       if(!creature&&!m.map){var _th0={h:0,s:0,l:0};new THREE.Color(tint).getHSL(_th0);
-        m.color.setHSL(_th0.h,Math.min(.85,_th0.s+.25),.42);}
+        var _ah={h:0,s:0,l:0};m.color.getHSL(_ah);
+        var _skinHue=_ah.h>.02&&_ah.h<.13&&_ah.l>.35; /* skin/hair tones keep authored colour */
+        if(!_skinHue)m.color.setHSL(_th0.h,Math.min(.38,_th0.s*.55),
+          Math.max(.22,Math.min(.62,_ah.l*.75+.12)));}
       if(!creature&&m.map){
         var _th={h:0,s:0,l:0};new THREE.Color(tint).getHSL(_th);
-        var _hue=_th.h.toFixed(4),_sat=Math.min(.85,_th.s+.18).toFixed(3);
+        var _hue=_th.h.toFixed(4),_sat=Math.min(.45,_th.s*.6).toFixed(3);
         m.onBeforeCompile=function(sh){
           sh.fragmentShader=('vec3 efRgb2hsv(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);'+
           'vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));'+
@@ -50354,7 +50358,7 @@ function m3PrepMesh(o,tint,proc,mats,real,creature){
           '{vec3 _hsv=efRgb2hsv(diffuseColor.rgb);'+
           'float _grey=1.-smoothstep(.04,.16,_hsv.y);'+ /* leave whites/greys/metal alone */
           '_hsv.x=mix('+_hue+',_hsv.x,_grey);'+
-          '_hsv.y=mix(clamp(_hsv.y*.55+'+_sat+'*.65,0.,.92),_hsv.y,_grey);'+
+          '_hsv.y=mix(clamp(_hsv.y*.5+'+_sat+'*.5,0.,.6),_hsv.y,_grey);'+
           'diffuseColor.rgb=efHsv2rgb(_hsv);}');
         };
         m.customProgramCacheKey=function(){return 'efClothHue'+_hue+'_'+_sat};
@@ -50923,11 +50927,11 @@ function m3TintFrom(hex){
   function hx(v){return ('0'+v.toString(16)).slice(-2)}
   return '#'+hx(q(r))+hx(q(g))+hx(q(b));
 }
-var M3_PALETTE=['#c0392b','#2471a3','#7d3c98','#d4ac0d','#a93226','#1a5276',
- '#6c3483','#ca6f1e','#922b21','#2e4057','#c2185b','#e67e22','#8e44ad',
- '#b03a2e','#2166ac','#d81b60','#5d4037','#f39c12','#4a235a','#a0402a',
- '#154360','#b7950b','#7b241c','#283593','#ad1457','#6d4c41','#00838f',
- '#c62828','#4527a0','#ef6c00','#880e4f','#33691e']; /* vivid, one green only */
+var M3_PALETTE=['#8a4a3a','#4a5d6e','#6e5a7a','#a88a4a','#7a3f34','#3f5468',
+ '#5d4a6e','#9a6a42','#6e3830','#4a4a52','#8a4a5e','#a8703f','#6a5578',
+ '#7d463c','#4c6274','#96566a','#5d4636','#b08a4a','#54425e','#8a5a44',
+ '#3d4f5e','#9c843f','#6b3a34','#4a4f6e','#8a4662','#6d5648','#4a6a6e',
+ '#8c4238','#554a72','#a86438','#74384e','#55663f']; /* earthy cloth, never solid blue/green mannequins (video) */
 function m3PersonTint(o){
   /* one cloth colour per soul, from their own name — neighbours in
      the same town no longer share a skin+tint pair (owner) */
@@ -60963,7 +60967,7 @@ function autoCellBlocked(x,y,r,blacklist){
     for(var ix=pcx-1;ix<=pcx+1;ix++)for(var iy=pcy-1;iy<=pcy+1;iy++){
       var pc=g[ix+':'+iy];if(!pc)continue;
       for(i=0;i<pc.length;i++){p=pc[i];
-        if(p.dead||!p.solid||p.kind==='bench'||p.kind==='pew')continue;
+        if(p.dead||!p.solid)continue;
         var foot2=typeof propFoot==='function'?propFoot(p):null;
         if(foot2){if(Math.abs(x-p.x)<foot2[0]+r*.8&&
                      Math.abs(y-p.y)<foot2[1]+r*.8)return true;continue;}
