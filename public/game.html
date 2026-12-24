@@ -1450,7 +1450,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.23-notents1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.23-walk2</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1604,7 +1604,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.23-notents1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.23-walk2</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2570,7 +2570,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.23-notents1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.23-walk2';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -23929,7 +23929,7 @@ requestAnimationFrame(frame);
 /* Service worker registration (installed-app plumbing; no install/widget UI). */
 (function(){
   if('serviceWorker' in navigator){
-    var registerSW=function(){navigator.serviceWorker.register('/sw.js?v=notents1').catch(function(){});};
+    var registerSW=function(){navigator.serviceWorker.register('/sw.js?v=walk2').catch(function(){});};
     if(document.readyState==='complete')registerSW();
     else window.addEventListener('load',registerSW);
   }
@@ -35911,7 +35911,7 @@ function update(dt){
        at ground speed instead of skating. Old fixed cadence ran
        ~40% too fast at jog speed and read as shuffling. */
     if(_spdNow>10){
-      var _stepLen=clamp(34+_spdNow*.27,46,94); /* clip stride: walk 46 -> jog 89 -> sprint 94, feet plant */
+      var _stepLen=clamp(36+_spdNow*.22,46,80); /* human step length; old 89 forced a split stride */
       P.walkPh+=dt*_spdNow/_stepLen*Math.PI;
     }
   }
@@ -49228,65 +49228,81 @@ function m3Pose(inst,dt){
   var lShX=sway*.05,rShX=-sway*.05,lShZ=.02+breathe*.025,rShZ=-.02-breathe*.025;
   var lHandX=sway*.16+gest*.08,rHandX=-sway*.16-gest*.06,lHandZ=.09,rHandZ=-.09;
   if(slot==='walk'){
-    /* REAL MOCAP LOCOMOTION (owner: walking even worse, steal real
-       animations): Quaternius UAL CC0 Walk/Jog/Sprint loops baked
-       into GAIT_CLIPS and retargeted to this rig — foot plant,
-       heel roll, toe-off, swing clearance, arm pump, pelvis bob/
-       yaw/roll and trunk lean all come from the captured clips,
-       blended walk->jog->sprint by actual phase rate. Phase is
-       locked to ground distance at the caller with step length
-       matched to the clip stride, so feet plant, not skate. */
-    var ph=t*7.4;
+    /* LOCOMOTION REBUILT FROM SCRATCH (owner: walking mechanic is
+       fucked up still). The mocap retarget is gone from the walk:
+       its jog clip (thigh +45/-52deg, knee to 120deg) was blended
+       in at normal hero speed, so everybody ran with a split
+       stance, bent knees and ballet feet. This is a clean analytic
+       gait designed for this rig and camera:
+       - phase theta = walkPh, pi per step, locked to ground
+         distance at the caller, so cadence follows real speed;
+       - each foot follows a simple trajectory: forward/back sine,
+         flat on the ground through stance, lifted only through
+         swing, heel-strike -> flat -> toe-off pitch roll;
+       - thigh/shin solved by exact 2-bone IK from that foot
+         target (knee only bends as much as the foot position
+         demands — no independent joint scaling, no crouch);
+       - stride amplitude stays human (<=0.48 leg-lengths even at
+         dash) so legs never split; intensity k from actual phase
+         rate scales stride, lift, arm pump and lean smoothly;
+       - arms counter-swing against the same-side leg, elbows
+         pumping; pelvis bobs twice per cycle, yaws/rolls gently;
+       - amp (gait blend) eases the whole pose to neutral stance
+         on start/stop instead of snapping. */
+    var th=t*7.4;
     var amp=inst._gaitK===undefined?1:clamp(inst._gaitK,0,1);
-    var spdK=inst._locoSpeedK===undefined?.5:clamp(inst._locoSpeedK,0,1);
-    var D=Math.PI/180,u=ph/(Math.PI*2);
-    var _ga=gaitSample(spdK<.5?GAIT_CLIPS.walk:GAIT_CLIPS.jog,u,inst._gA||(inst._gA=[]));
-    var _gb=gaitSample(spdK<.5?GAIT_CLIPS.jog:GAIT_CLIPS.sprint,u,inst._gB||(inst._gB=[]));
-    var _gf=spdK<.5?spdK*2:(spdK-.5)*2,_c=inst._gC||(inst._gC=[]);
-    for(var _gk=0;_gk<20;_gk++)_c[_gk]=_ga[_gk]+(_gb[_gk]-_ga[_gk])*_gf;
-    /* LEGS: reconstruct each foot target from the baked thigh/knee
-       (foot fwd/down in leg-lengths), rescale jog/sprint crouch so
-       stance reaches the ground, then solve exact 2-bone IK.
-       Prior passes scaled thigh x.46 / knee x.55 independently,
-       which broke IK: feet never planted, knees stayed bent,
-       stance split. No independent joint scaling any more. */
-    var _legK=spdK<.5?1+spdK*.28:1.14-(spdK-.5)*.16; /* walk1 jog1.14 sprint1.06 */
-    function _leg(th,kn){
-      var thr=th*D,knr=kn*D;
-      var f=(.48*Math.sin(thr)+.52*Math.sin(thr-knr))*_legK;
-      var dn=(.48*Math.cos(thr)+.52*Math.cos(thr-knr))*_legK;
-      f*=amp;dn=dn*amp+.97*(1-amp); /* blend to neutral stance */
-      var d=clamp(Math.hypot(f,dn),.35,.995);
+    var rate=inst._locoRate===undefined?6.2:inst._locoRate;
+    var k=clamp((rate-3.6)/7.2,0,1); /* NPC stroll ~.15, hero ~.55, dash 1 */
+    var stride=(.27+.15*k)*amp;
+    var lift=(.055+.085*k)*amp;
+    function _foot(ph){ /* ph: this leg's cycle angle, sin=forward */
+      var s=Math.sin(ph),c=Math.cos(ph);
+      var f=stride*s;
+      /* swing is c>0 (foot travelling forward): lift peaks
+         mid-swing, zero at toe-off (s=-1) and plant (s=+1);
+         stance c<0 stays planted at full leg reach */
+      /* dn from leg geometry: hip-to-ankle distance stays
+         reachable (.99 leg-lengths) at every stride point —
+         a fixed deep dn put the foot target beyond the leg,
+         which is what bent knees and floated feet before */
+      var dn=Math.sqrt(Math.max(.6,.99*.99-f*f))
+        -lift*Math.pow(Math.max(0,c),.85);
+      dn=dn*amp+.99*(1-amp);
+      var d=clamp(Math.hypot(f,dn),.4,.995);
       var line=Math.atan2(f,dn);
       var al=Math.acos(clamp((.48*.48+d*d-.52*.52)/(2*.48*d),-1,1));
       var inter=Math.acos(clamp((.48*.48+.52*.52-d*d)/(2*.48*.52),-1,1));
-      return [-(line+al),Math.PI-inter]; /* llX convention: fwd=-llX */
+      /* foot pitch: toe up at plant, flat mid-stance, toe down
+         through toe-off, near-flat in swing */
+      var pitch=(.26*s-.20*Math.max(0,-s))*amp;
+      var toe=.5*Math.max(0,-s)*Math.max(0,-c)*amp;
+      return [-(line+al),Math.PI-inter,pitch,toe];
     }
-    var _lL=_leg(_c[0],_c[1]),_lR=_leg(_c[4],_c[5]);
-    llX=_lL[0];lkX=_lL[1];rlX=_lR[0];rkX=_lR[1];
-    /* foot pitch: baked flat ~= -28deg (ankle->ball), heel-strike
-       -6, toe-off -58; offset +28 so flat reads flat, not toe-up */
-    lFoot=clamp((_c[2]+28)*D,-.52,.38)*amp;lToe=_c[3]*D*amp*.7;
-    rFoot=clamp((_c[6]+28)*D,-.52,.38)*amp;rToe=_c[7]*D*amp*.7;
-    /* ARMS: baked upper-arm angle is back-biased (walk mean -11,
-       jog -41, sprint -47) and out-angle was scaled to .04 rad
-       (arms glued to torso). De-bias + centre, real out-angle. */
-    var _uaMean=spdK<.5?-11-spdK*60:-41-(spdK-.5)*12;
-    var _uaL=((_c[8]-_uaMean)*.78-4)*D,_uaR=((_c[11]-_uaMean)*.78-4)*D;
-    laX=laX*(1-amp)+(-_uaL/.88)*amp;
-    laOut=laOut*(1-amp)+(.13+_c[9]*D*.55)*amp;
-    lfX=lfX*(1-amp)+(-Math.max(.18,_c[10]*D*.82))*amp;
-    raX=raX*(1-amp)+(-_uaR/.88)*amp;
-    raOut=raOut*(1-amp)+(.13+_c[12]*D*.55)*amp;
-    rfX=rfX*(1-amp)+(-Math.max(.18,_c[13]*D*.82))*amp;
-    lHandX=-.08-_c[10]*D*.18*amp;rHandX=-.08-_c[13]*D*.18*amp;
+    var _lL=_foot(th),_lR=_foot(th+Math.PI);
+    llX=_lL[0];lkX=_lL[1];lFoot=_lL[2];lToe=_lL[3];
+    rlX=_lR[0];rkX=_lR[1];rFoot=_lR[2];rToe=_lR[3];
+    /* arms counter-swing: left arm forward as right leg lands */
+    var armAmp=(.26+.34*k)*amp;
+    var lArmF=-Math.sin(th)*armAmp,rArmF=Math.sin(th)*armAmp;
+    laX=laX*(1-amp)+(-lArmF/.88)*amp;
+    raX=raX*(1-amp)+(-rArmF/.88)*amp;
+    laOut=laOut*(1-amp)+(.14+.05*k)*amp;
+    raOut=raOut*(1-amp)+(.14+.05*k)*amp;
+    lfX=lfX*(1-amp)+(-(.34+.5*k+.28*Math.max(0,lArmF)))*amp;
+    rfX=rfX*(1-amp)+(-(.34+.5*k+.28*Math.max(0,rArmF)))*amp;
+    lHandX=-.06+lArmF*.25;rHandX=-.06+rArmF*.25;
     lHandZ=.08;rHandZ=-.08;
-    hipsY=_c[14]/230*amp;hipsYaw=_c[15]*D*amp*.8;hipsRoll=_c[16]*D*amp*.7;
-    hipsX=_c[17]/200*amp;hipsZ=0; /* half lateral sway: no wide waddle */
-    spY=_c[18]*D*amp*.6;spX=Math.min(.16,_c[19]*D)*amp;spRoll=-hipsRoll*.6;
+    /* pelvis: bob twice per cycle (low at each plant), gentle
+       yaw/roll toward the stance leg, lean grows with speed */
+    hipsY=-(.99-Math.sqrt(Math.max(.6,.99*.99-
+      Math.pow(stride*Math.sin(th),2))))*.85*amp; /* pelvis drops as legs split, foot stays planted */
+    hipsYaw=Math.sin(th)*(.05+.05*k)*amp;
+    hipsRoll=Math.sin(th)*(.035+.03*k)*amp;
+    hipsX=Math.sin(th)*.012*amp;hipsZ=0;
+    spY=-hipsYaw*.65;spX=(.04+.13*k)*amp;spRoll=-hipsRoll*.6;
     neckY=-spY*.35;headY=-spY*.45;neckX=-spX*.35;headX=-spX*.3;
     headRoll=-hipsRoll*.5;
-    lShX=-_c[8]*D*.22*amp;rShX=-_c[11]*D*.22*amp;
+    lShX=lArmF*.35;rShX=rArmF*.35;
     lShZ=.02;rShZ=-.02;
   }else if(slot==='attack'){
     var k=(t%0.5)/0.5;
@@ -49469,7 +49485,7 @@ function m3Pose(inst,dt){
      phase-source jumps without lagging the swing (fast rate). */
   var _pdt=inst._poseDt||0;
   if(_pdt>0){
-    var _sk=1-Math.exp(-_pdt*42);
+    var _sk=1-Math.exp(-_pdt*80);
     (inst.subs||[inst]).forEach(function(sub){
       sub._prevQ=sub._prevQ||{};
       for(var _bn in sub.bones){var _b=sub.bones[_bn];
@@ -55320,8 +55336,12 @@ function w3PoseActor(a,slot,phase,dt,flash,held,heldState){
     /* locomotion speed for gait scaling, from actual phase rate */
     if(slot==='walk'&&dt>0&&a._prevPhase!==undefined){
       var _dph=(phase-a._prevPhase)*7.4/dt;
-      if(_dph>0&&_dph<30)
-        a._locoSpeedK=clamp((_dph-4.4)/6.5,0,1); /* walk 0 -> hero jog .5 -> sprint 1 */
+      if(_dph>0&&_dph<30){
+        /* smoothed phase rate drives gait intensity: raw rate
+           jumped frame to frame and the pose pumped with it */
+        a._locoRate=a._locoRate===undefined?_dph:
+          a._locoRate+(_dph-a._locoRate)*(1-Math.exp(-dt*6));
+        a._locoSpeedK=clamp((a._locoRate-4.4)/6.5,0,1);}
     }
     a._prevPhase=phase;
     if(slot==='walk'){a.poseT=phase;a._lastWalkPhase=phase;}
