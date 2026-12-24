@@ -24901,10 +24901,15 @@ var WORLD={w:8850,h:6640}; /* EXPANSION: ~10x the original 2800x2100 area.
    The original Emberfall (village, Millfort, lake, ruin) survives intact in
    the north-west as CORE; everything east and south is new frontier. */
 var CORE={w:2800,h:2100};
-var RIVER={x0:1980,x1:2110,bridgeY0:965,bridgeY1:1095};
-var BRIDGES=[[965,1095],[3180,3310],[5380,5510]]; /* every river crossing, north to south */
+var RIVER={x0:1980,x1:2110,bridgeY0:5380,bridgeY1:5510};
+/* OWNER (tents + river gone from spawn): the river no longer runs
+   through Emberfall village — dry, walkable ground north of
+   RIVER_DRY_Y; the water resumes south of the village. */
+var RIVER_DRY_Y=3750;
+var BRIDGES=[[5380,5510]]; /* crossings on the remaining southern river */
 var FORDS=BRIDGES.map(function(b){return [b[1]+80,b[1]+320]}); /* shallow stone ford just south of each bridge: walk around, never bridge-locked */
-function riverCrossableY(y){for(var i=0;i<BRIDGES.length;i++)if(y>BRIDGES[i][0]+6&&y<BRIDGES[i][1]-6)return true;for(var j=0;j<FORDS.length;j++)if(y>FORDS[j][0]&&y<FORDS[j][1])return true;return false}
+function riverCrossableY(y){if(y<RIVER_DRY_Y)return true; /* dry village ground */
+  for(var i=0;i<BRIDGES.length;i++)if(y>BRIDGES[i][0]+6&&y<BRIDGES[i][1]-6)return true;for(var j=0;j<FORDS.length;j++)if(y>FORDS[j][0]&&y<FORDS[j][1])return true;return false}
 /* NEON HAVEN MEGA-CITY (owner: a big cyber futuristic city, bigger
    than NYC): the old cyber town was one plaza ring in the Hollow
    Deep. The city now sprawls 4500x3700 east and south past the known
@@ -27194,7 +27199,7 @@ var QUESTS={
   fish:{title:'Still Water',desc:'Fen at Mirror Lake will lend you a rod. Catch 3 fish from the lake.',
     target:function(){return{x:LAKE.dockX,y:LAKE.dockY}},need:3,reward:{xp:60,gold:17},
     rewardText:'60 XP · 17 gold · Fishing Rod (kept)'},
-  ruin:{main:true,title:'The Ruin Warden',desc:'Cross the bridge east and clear the ruin — slay the Warden.',
+  ruin:{main:true,title:'The Ruin Warden',desc:'Head east past the village and clear the ruin — slay the Warden.',
     target:function(){return{x:2400,y:520}},need:1,reward:{xp:180,gold:60},
     rewardText:'180 XP · 60 gold · Emberbrand (Rare sword)'},
   hay:{title:'Hay for Winter',desc:'Trim tall grass and burst haystacks. Bring Bram 12 hay.',
@@ -27206,12 +27211,20 @@ var QUESTS={
 };
 var propSeq=0;
 function addProp(kind,x,y,o){
-  o=o||{};var p={id:o.id||(kind+'-'+(propSeq++)),kind:kind,x:x,y:y,
+  o=o||{};
+  /* OWNER (tents gone from spawn): no tent/stall canopies anywhere
+     in Emberfall village — shop buildings and vendors remain, and
+     player-built props (b_*) are untouched. Suppressed props are
+     born dead/non-solid so streaming never re-adds them. */
+  var _noTent=(kind==='stall'||kind==='tent'||kind==='shelter'||
+    kind==='roseTent'||kind==='barTent')&&
+    x>-1000&&x<2350&&y>-500&&y<RIVER_DRY_Y;
+  var p={id:o.id||(kind+'-'+(propSeq++)),kind:kind,x:x,y:y,
     hp:o.hp||1,maxHp:o.hp||1,r:o.r||26,
     /* nameplate banners are signs, not walls: the castle gate plate
        sat dead-centre in the gate mouth, solid, blocking the door */
-    solid:o.solid!==undefined?!!o.solid:(kind!=='banner'&&kind!=='cbanner'),
-    dead:false,
+    solid:_noTent?false:(o.solid!==undefined?!!o.solid:(kind!=='banner'&&kind!=='cbanner')),
+    dead:_noTent,
     rot:o.rot||0,seed:rng()*10,ambush:!!o.ambush,shake:0};
   props.push(p);return p;
 }
@@ -27261,7 +27274,7 @@ function riverEdgeX(y,side){
 }
 function pointInWater(x,y,margin){
   margin=margin||0;
-  if(y>-30&&y<WORLD.h+30&&x>RIVER.x0-margin&&x<RIVER.x1+margin)return true;
+  if(y>=RIVER_DRY_Y&&y<WORLD.h+30&&x>RIVER.x0-margin&&x<RIVER.x1+margin)return true;
   var ldx=(x-LAKE.x)/(LAKE.rx+margin),ldy=(y-LAKE.y)/(LAKE.ry+margin);
   if(ldx*ldx+ldy*ldy<1)return true;
   for(var i=0;i<POOLS.length;i++){
@@ -27273,7 +27286,7 @@ function pointInWater(x,y,margin){
 }
 /* shift a building footprint off the river to the nearer bank */
 function clearOfWaterX(x,y,w,h){
-  if(y+h<0||y>WORLD.h)return x;
+  if(y+h<RIVER_DRY_Y||y>WORLD.h)return x;
   if(x<RIVER.x1+8&&x+w>RIVER.x0-8){
     var west=RIVER.x0-w-48,east=RIVER.x1+48;
     return Math.abs(x-west)<Math.abs(x-east)?west:east;
@@ -27283,7 +27296,7 @@ function clearOfWaterX(x,y,w,h){
 /* pull a prop/NPC out of the water toward its home bank */
 function waterSafePos(x,y,homeX){
   if(!pointInWater(x,y,10))return[x,y];
-  if(y>-30&&y<WORLD.h+30&&x>RIVER.x0-40&&x<RIVER.x1+40)
+  if(y>=RIVER_DRY_Y&&y<WORLD.h+30&&x>RIVER.x0-40&&x<RIVER.x1+40)
     return[(homeX!==undefined&&homeX>2045)?RIVER.x1+72:RIVER.x0-72,y];
   return[homeX!==undefined?homeX:x,y];
 }
@@ -27324,9 +27337,9 @@ function drawRiverLive(vx,vy,vx2,vy2){
       ctx.fillStyle='rgba(255,255,255,.28)';
       ctx.beginPath();ctx.ellipse(w2sX(_sx-5),w2sY(_sy-4),8*cam.scale,4*cam.scale,0,0,6.29);ctx.fill();}}
 
-  if(vx2<1880||vx>2210||vy2<-60||vy>WORLD.h+60)return;
+  if(vx2<1880||vx>2210||vy2<RIVER_DRY_Y||vy>WORLD.h+60)return;
   var s=cam.scale;
-  var y0=Math.max(vy-70,-70),y1=Math.min(vy2+70,WORLD.h+70);
+  var y0=Math.max(vy-70,RIVER_DRY_Y),y1=Math.min(vy2+70,WORLD.h+70);
   /* sand bank, then the dark wet waterline, then the water itself */
   riverPath(y0,y1,30);
   ctx.fillStyle='rgba(116,106,78,.8)';ctx.fill(); /* muted wet bank, not yellow sand */
@@ -32492,7 +32505,7 @@ function drawGrandGround(vx,vy,vx2,vy2){
   function rect(x,y,w,h,fill){if(x>vx2||x+w<vx||y>vy2||y+h<vy)return;
     ctx.fillStyle=fill;
     /* never pave over the river: split any rect crossing its strip */
-    if(x<RIVER.x1+14&&x+w>RIVER.x0-14&&y<WORLD.h&&y+h>0){
+    if(x<RIVER.x1+14&&x+w>RIVER.x0-14&&y<WORLD.h&&y>=RIVER_DRY_Y){
       if(RIVER.x0-14>x)ctx.fillRect(w2sX(x),w2sY(y),(RIVER.x0-14-x)*cam.scale,h*cam.scale);
       if(x+w>RIVER.x1+14)ctx.fillRect(w2sX(RIVER.x1+14),w2sY(y),(x+w-RIVER.x1-14)*cam.scale,h*cam.scale);
       return}
@@ -32511,7 +32524,7 @@ function drawGrandGround(vx,vy,vx2,vy2){
             jr=hash2i(gx*13,gy*17);
         var px=(gx+.18+jx*.64)*step,py=(gy+.2+jy*.6)*step;
         if(px<x0||px>x1||py<y0||py>y1)continue;
-        if(px>RIVER.x0-16&&px<RIVER.x1+16&&py>-30&&py<WORLD.h+30)continue; /* river stays uncovered */
+        if(px>RIVER.x0-16&&px<RIVER.x1+16&&py>=RIVER_DRY_Y&&py<WORLD.h+30)continue; /* river stays uncovered */
         var rw=step*(.3+jr*.16)*cam.scale,rh=rw*(.58+jy*.2);
         groundPatchPath(ctx,w2sX(px),w2sY(py),rw,rh,jr*1.2-.6,
           gx*17.31+gy*29.73,1,true);
@@ -52843,7 +52856,35 @@ function w3StaticWorld(){
      stone outline along the lip. Fords/bridges flatten the lip. */
   (function(){
     var step=IS_PHONE?54:42,rows=[];
-    for(var y=-240;y<=WORLD.h+240;y+=step)rows.push(y);
+    /* OWNER (river gone from spawn): cobble village ground fills the
+       old channel north of RIVER_DRY_Y; boulders mask the southern
+       source where the remaining river resumes. */
+    (function(){var dv=[],du=[],di=[],dxs=[1925,1990,2045,2100,2165];
+      for(var yy=-300;yy<=RIVER_DRY_Y;yy+=60)dxs.forEach(function(xx){
+        var xxx=(yy>1900&&yy<2260)?Math.max(xx,2035):xx; /* never pave Mirror Lake */
+        dv.push(xxx,w3GroundH(xxx,yy)+.7,yy);du.push(xxx/128,yy/128);});
+      var nrow=Math.floor((RIVER_DRY_Y+300)/60)+1;
+      for(var ri2=0;ri2<nrow-1;ri2++)for(var kk=0;kk<dxs.length-1;kk++){
+        var b2=ri2*dxs.length+kk;
+        di.push(b2,b2+dxs.length,b2+1,b2+1,b2+dxs.length,b2+dxs.length+1);}
+      var dg=new THREE.BufferGeometry();
+      dg.setAttribute('position',new THREE.Float32BufferAttribute(dv,3));
+      dg.setAttribute('uv',new THREE.Float32BufferAttribute(du,2));
+      dg.setIndex(di);dg.computeVertexNormals();
+      var dm=_w3.mat.cobble.clone();dm.polygonOffset=true;
+      dm.polygonOffsetFactor=-2;dm.polygonOffsetUnits=-2;
+      var dry=new THREE.Mesh(dg,dm);dry.receiveShadow=true;
+      dry.renderOrder=1;dry.frustumCulled=false;_w3.scene.add(dry);
+      var src=new THREE.InstancedMesh(_w3.geo.rock,_w3.mat.mossRock,7);
+      var dum=new THREE.Object3D();
+      for(var si2=0;si2<7;si2++){var sx2=1975+si2*24,
+          ss2=20+hash2i(si2,41)*16;
+        dum.position.set(sx2,w3GroundH(sx2,RIVER_DRY_Y)+4,RIVER_DRY_Y+6);
+        dum.rotation.set(0,hash2i(si2,7)*6.28,0);
+        dum.scale.set(ss2*1.7,ss2*.95,ss2*1.45);
+        dum.updateMatrix();src.setMatrixAt(si2,dum.matrix);}
+      src.castShadow=false;src.receiveShadow=true;_w3.scene.add(src);})();
+    for(var y=RIVER_DRY_Y;y<=WORLD.h+240;y+=step)rows.push(y);
     function cross(y){
       var flat=0;
       try{var cs=[].concat(BRIDGES,FORDS);
@@ -52914,7 +52955,7 @@ function w3StaticWorld(){
     river.renderOrder=2;river.frustumCulled=false;_w3.scene.add(river);
     /* outline stones along both lips, skipped at crossings */
     var spots=[];
-    for(var sy=40;sy<WORLD.h;sy+=58){
+    for(var sy=RIVER_DRY_Y;sy<WORLD.h;sy+=58){
       if(cross(sy)>.25)continue;
       [-1,1].forEach(function(sd){
         if(hash2i(sy,sd*7)<.28)return;
@@ -58418,7 +58459,7 @@ function screenToWorld(cx,cy){
 function placeValid(kind,x,y){
   var d=BUILDS[kind];
   if(dungeon)return false;
-  if(x>RIVER.x0-10&&x<RIVER.x1+10&&y>-40&&y<WORLD.h+40){
+  if(x>RIVER.x0-10&&x<RIVER.x1+10&&y>=RIVER_DRY_Y&&y<WORLD.h+40){
     var onB=false;for(var i=0;i<BRIDGES.length;i++)if(y>BRIDGES[i][0]+8&&y<BRIDGES[i][1]-8)onB=true;
     if(!onB)return false;
   }
@@ -59253,7 +59294,7 @@ function drawRpgMap(cvEl,mode){
   }
   /* river: a meandering band with soft banks, not a blue ruler */
   (function(){
-    var ry0=Math.max(y0,0),ry1=Math.min(y1,WORLD.h);
+    var ry0=Math.max(y0,RIVER_DRY_Y),ry1=Math.min(y1,WORLD.h);
     if(ry1<=ry0||RIVER.x1<x0||RIVER.x0>x1)return;
     g.fillStyle='rgba(46,95,125,.35)';g.beginPath();
     for(var t2=ry0;t2<=ry1;t2+=160){
