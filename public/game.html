@@ -25171,7 +25171,7 @@ function camNorthTick(dt){
     if(keys.s||keys.arrowdown)_my+=1;}
   var _mm=Math.hypot(_mx,_my);
   var _strafeHold=_mm>.3&&_my>-.6*_mm&&!cam._tpReturn;
-  if(_commanded||camSpinHoldT>0||_strafeHold){
+  if(_commanded||camSpinHoldT>0){ /* owner: locked behind hero, strafe no longer holds it off */
     cam.tpYaw=cam.yaw; /* hold the commanded spot, no drift */
   }else{
     if(!cam._tpReturn){ /* follow a SMOOTHED hero heading: R.face
@@ -25180,8 +25180,8 @@ function camNorthTick(dt){
        The smoothed heading turns like a person; camera follows. */
       if(cam._faceSm===undefined)cam._faceSm=R.face;
       var _spdF=(typeof P!=='undefined'&&P)?Math.hypot(P.vx||0,P.vy||0):0;
-      if(_spdF>26)cam._faceSm+=clamp(angDiff(R.face,cam._faceSm)*
-        Math.min(1,dt*2.4),-dt*1.9,dt*1.9);
+      if(_spdF>12)cam._faceSm+=clamp(angDiff(R.face,cam._faceSm)*
+        Math.min(1,dt*4.2),-dt*3.4,dt*3.4);
       cam.tpYaw=Math.atan2(-Math.cos(cam._faceSm),-Math.sin(cam._faceSm));
     }
     if(cam.tilt)cam.tilt*=Math.exp(-dt*2.4);
@@ -25189,8 +25189,8 @@ function camNorthTick(dt){
   }
   if(fpLook.id===null&&!pinch.active){
     cam.yaw=(cam.yaw||0)+clamp(
-      angDiff(cam.tpYaw||0,cam.yaw||0)*Math.min(1,dt*2.7),
-      -dt*1.8,dt*1.8); /* capped swing: never a whip */
+      angDiff(cam.tpYaw||0,cam.yaw||0)*Math.min(1,dt*5.2),
+      -dt*3.6,dt*3.6); /* locked behind hero, still no whip */
     while(cam.yaw>Math.PI)cam.yaw-=Math.PI*2;
     while(cam.yaw<-Math.PI)cam.yaw+=Math.PI*2;
   }
@@ -49611,8 +49611,9 @@ function m3PlaceHeld(inst){
         dir=(hs.aim||hs.recoil)?V(-.06,.52,.84):V(-.16,.94,.18); /* upright, leaning out past the shoulder */
         if(hs.recoil)rp.z-=hs.recoil*.05*u;
       }else{ /* gun / dart: barrel where the hero faces */
-        rp.y+=(spec.variant==='pistol'?.06:.15)*u; /* palm on the grip, gun up at chest height */
-        rp.z+=.11*u; /* barrel clears the torso so it reads from top-down */
+        rp.y+=(spec.variant==='pistol'?.08:.20)*u; /* chest height */
+        rp.z+=(spec.variant==='pistol'?.16:.34)*u; /* owner: gun glitched in body — whole gun forward of torso, stock clears chest */
+        rp.x-=.10*u; /* right shoulder line, not centre-body */
         var pitch=(hs.aim||hs.recoil)?0:-.07;
         pitch+=(hs.recoil||0)*.24;
         dir=V(spec.variant==='pistol'?.10:.20,Math.sin(pitch),Math.cos(pitch));
@@ -49624,7 +49625,7 @@ function m3PlaceHeld(inst){
           if(lp2){
             var fore=rp.clone().add(dir.clone().multiplyScalar(.28*u));
             fore.y-=.045*u;
-            rp.add(lp2.sub(fore).multiplyScalar(.58));
+            rp.add(lp2.sub(fore).multiplyScalar(.22)); /* gentle blend only: .58 dragged gun into torso */
           }
         }
       }
@@ -55995,12 +55996,12 @@ function w3Camera(dt){
        behind the hero, pinch range ~500 close .. ~820 far.
        Indoors/dungeon pulls in so walls never swallow it. */
     var _tp=1;
-    var dist=clamp(1610/Math.max(2.0,cam.zoom),500,820);
+    var dist=clamp(1150/Math.max(2.0,cam.zoom),340,560); /* owner: tighten distance */
     var _indoors=!!dungeon;
     if(!_indoors)for(var _ih=0;_ih<HOUSES.length;_ih++){var _hh2=HOUSES[_ih];
       if(R.px>_hh2.x&&R.px<_hh2.x+_hh2.w&&R.py>_hh2.y&&R.py<_hh2.y+_hh2.h){
         _indoors=true;break}}
-    if(_indoors)dist=Math.min(dist,430);
+    if(_indoors)dist=Math.min(dist,320);
     _w3._camDist=dist;
     var _oyaw=cam.yaw||0,_osx=Math.sin(_oyaw),_osy=Math.cos(_oyaw);
     var nearHouses=HOUSES.filter(function(hh){
