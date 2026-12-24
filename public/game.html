@@ -35743,7 +35743,14 @@ function update(dt){
     /* stride phase from ACTUAL speed, not stick input: feet match
        the ground on start/stop/turn instead of skating */
     var _spdNow=Math.hypot(P.vx,P.vy);
-    if(_spdNow>10)P.walkPh+=dt*(3.6+_spdNow*.028);
+    /* phase locked to DISTANCE: one half-cycle (pi) per step, step
+       length grows with speed, so the planted foot moves backward
+       at ground speed instead of skating. Old fixed cadence ran
+       ~40% too fast at jog speed and read as shuffling. */
+    if(_spdNow>10){
+      var _stepLen=clamp(50+_spdNow*.23,56,120);
+      P.walkPh+=dt*_spdNow/_stepLen*Math.PI;
+    }
   }
   /* stepped collision: move in <=10px sub-steps, colliding at each,
      so a dash (880 u/s) can never tunnel through a gate, door or thorn
@@ -49007,31 +49014,77 @@ function m3Pose(inst,dt){
   var lShX=sway*.05,rShX=-sway*.05,lShZ=.02+breathe*.025,rShZ=-.02-breathe*.025;
   var lHandX=sway*.16+gest*.08,rHandX=-sway*.16-gest*.06,lHandZ=.09,rHandZ=-.09;
   if(slot==='walk'){
-    var ph=t*7.4,sn=Math.sin(ph),cs=Math.cos(ph),sn2=Math.sin(ph*2);
-    /* gait, human scale (owner: hero walks extremely weird): the
-       old .52rad thigh / .78 knee / big hip-roll read as a puppet
-       march. Shorter stride, soft knee, quiet hips/shoulders, and
-       _gaitK blends stride in/out so start/stop never snaps. */
+    /* REAL LOCOMOTION (owner: hero needs better walking): a true
+       gait cycle, not sine puppet legs. Per leg, phase u runs
+       heel-strike(0) -> loading -> midstance -> toe-off(.5) ->
+       swing -> heel-strike, interpolated through measured human
+       hip/knee/ankle keyframes (degrees, cosine-eased): knee
+       stays near-straight through stance, flexes hard only in
+       swing for foot clearance; ankle dorsiflexes over the stance
+       foot then plantar-flexes into toe-off push; toe bends at
+       push-off. Pelvis drops/rolls to the stance side, yaws with
+       the swing leg, bobs twice per cycle (low at double support,
+       high at midstance); shoulders counter-rotate against the
+       pelvis; arms swing opposite their leg with elbows pumping;
+       head stays level against the bob. Phase itself is locked
+       to ground distance at the caller, so feet plant instead of
+       skating. _gaitK blends in/out, _locoSpeedK (from phase
+       rate) scales walk -> jog: longer stride, more lean, more
+       knee lift, tighter elbows. */
+    var ph=t*7.4;
     var amp=inst._gaitK===undefined?1:clamp(inst._gaitK,0,1);
-    llX=sn*.40*amp;rlX=-sn*.40*amp;
-    lkX=.05+(Math.max(0,-cs)*.55+Math.max(0,-sn)*.06)*amp;
-    rkX=.05+(Math.max(0,cs)*.55+Math.max(0,sn)*.06)*amp;
-    lFoot=-.10+(cs*.17-Math.max(0,sn)*.07)*amp;
-    rFoot=-.10+(-cs*.17-Math.max(0,-sn)*.07)*amp;
-    lToe=Math.max(0,-sn)*.22*amp;rToe=Math.max(0,sn)*.22*amp;
-    laX=-sn*.34*amp;raX=sn*.34*amp;
-    laOut=.27+Math.max(0,-sn)*.05*amp;raOut=.27+Math.max(0,sn)*.05*amp;
-    lfX=-.42-Math.max(0,-sn)*.30*amp;rfX=-.42-Math.max(0,sn)*.30*amp;
-    lHandX=-sn*.18*amp;rHandX=sn*.18*amp;
-    lHandZ=.09+sn*.03*amp;rHandZ=-.09+sn*.03*amp;
-    hipsX=sn2*.006*amp;hipsY=-.012-.018*amp+Math.abs(cs)*.018*amp;
-    hipsZ=cs*.009*amp;
-    hipsYaw=sn*.07*amp;hipsRoll=cs*.040*amp;
-    spX=.045+.045*amp+sn2*.010*amp;spY=-sn*.085*amp;spRoll=-cs*.030*amp;
-    neckX=-.03*amp;neckY=sn*.025*amp;headX=-.015*amp+sn2*.010*amp;
-    headY=sn*.02*amp;headRoll=-cs*.02*amp;
-    lShX=-sn*.09*amp;rShX=sn*.09*amp;
-    lShZ=.03+cs*.02*amp;rShZ=-.03+cs*.02*amp;
+    var spdK=inst._locoSpeedK===undefined?.62:clamp(inst._locoSpeedK,0,1);
+    var strideK=(.72+.48*spdK)*amp;         /* hip excursion scale */
+    var kneeK=(.82+.38*spdK)*amp;
+    var D=Math.PI/180;
+    var KEYS=[ /* u, hipFwd, knee, ankle(dorsi+), toe */
+      [0,   26,  6,  6,  4],[.12, 16, 19, -6,  2],[.25,  1,  9,  8,  6],
+      [.40,-18,  9, 13, 22],[.50,-23, 36,-21, 48],[.62, -6, 62, -6, 12],
+      [.75, 17, 46,  5,  2],[.87, 26, 16,  8,  2],[1,   26,  6,  6,  4]];
+    function gaitAt(u){
+      u=((u%1)+1)%1;
+      for(var i=0;i<KEYS.length-1;i++){
+        var a=KEYS[i],b=KEYS[i+1];
+        if(u>=a[0]&&u<=b[0]){
+          var f=(u-a[0])/Math.max(1e-6,b[0]-a[0]);
+          f=.5-.5*Math.cos(f*Math.PI); /* cosine ease between keys */
+          return [a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,
+                  a[3]+(b[3]-a[3])*f,a[4]+(b[4]-a[4])*f];
+        }
+      }
+      return KEYS[0].slice(1);
+    }
+    var uL=ph/(Math.PI*2),uR=uL+.5;
+    var gL=gaitAt(uL),gR=gaitAt(uR);
+    /* llX convention: positive = leg back, so hip-forward negates */
+    llX=-gL[0]*D*strideK;rlX=-gR[0]*D*strideK;
+    lkX=Math.max(.03,gL[1]*D*kneeK);rkX=Math.max(.03,gR[1]*D*kneeK);
+    lFoot=gL[2]*D*amp-.04;rFoot=gR[2]*D*amp-.04;
+    lToe=gL[3]*D*amp;rToe=gR[3]*D*amp;
+    var sn=Math.sin(ph),cs=Math.cos(ph),sn2=Math.sin(ph*2);
+    /* arms counter-swing against same-side leg; elbow pumps shut
+       as the hand comes forward, opens as it goes back */
+    var armAmp=(.30+.20*spdK)*amp;
+    laX=-cs*armAmp;raX=cs*armAmp; /* hand fwd at same-side heel strike */
+    laOut=.24+Math.max(0,cs)*.035*amp;raOut=.24+Math.max(0,-cs)*.035*amp;
+    lfX=-(.34+.34*spdK)*amp-Math.max(0,cs)*.34*amp-.10;
+    rfX=-(.34+.34*spdK)*amp-Math.max(0,-cs)*.34*amp-.10;
+    lHandX=-cs*.14*amp;rHandX=cs*.14*amp;
+    lHandZ=.08+cs*.025*amp;rHandZ=-.08+cs*.025*amp;
+    /* pelvis: lateral shift over stance foot, obliquity drop to
+       swing side, yaw with swing leg, vertical bob 2x/cycle */
+    hipsX=sn*.011*amp;
+    hipsY=(-.010-.020*spdK-Math.cos(ph*2)*.011)*amp;
+    hipsZ=sn2*.004*amp;
+    hipsYaw=-sn*.085*amp;hipsRoll=cs*.045*amp;
+    /* trunk leans into speed, counter-rotates against pelvis */
+    spX=(.035+.085*spdK)*amp+Math.cos(ph*2)*.008*amp;
+    spY=sn*.095*amp;spRoll=-cs*.032*amp;
+    neckX=-(.02+.05*spdK)*amp;neckY=-sn*.03*amp;
+    headX=-(.01+.03*spdK)*amp-Math.cos(ph*2)*.010*amp;
+    headY=-sn*.025*amp;headRoll=cs*.022*amp;
+    lShX=-cs*.10*amp;rShX=cs*.10*amp;
+    lShZ=.025+cs*.018*amp;rShZ=-.025+cs*.018*amp;
   }else if(slot==='attack'){
     var k=(t%0.66)/0.66;
     raise=k<.34?k/.34:Math.max(0,1-(k-.34)/.66);
@@ -54714,6 +54767,13 @@ function w3PoseActor(a,slot,phase,dt,flash,held,heldState){
      the arms take the grip stance, seat the meshes after */
   m3SyncHeld(a,held||null,heldState||null,a.chimera?1:(a.h||124)/2.12);
   if(a.proc){
+    /* locomotion speed for gait scaling, from actual phase rate */
+    if(slot==='walk'&&dt>0&&a._prevPhase!==undefined){
+      var _dph=(phase-a._prevPhase)*7.4/dt;
+      if(_dph>0&&_dph<30)
+        a._locoSpeedK=clamp((_dph-4.6)/4.4,0,1);
+    }
+    a._prevPhase=phase;
     if(slot==='walk'){a.poseT=phase;a._lastWalkPhase=phase;}
     else if(_poseSlot==='walk'){
       a._lastWalkPhase=(a._lastWalkPhase===undefined?phase:
