@@ -25125,22 +25125,22 @@ function clampCamYaw(y){
 }
 function spinCamera(dYaw,dTilt){
   if(fpOn()){if(R)R.face+=dYaw;fpPitchSet(fpPitch+(dTilt||0)*128);return;}
-  /* GTA THIRD PERSON: drag orbits the camera around the hero,
-     full circle, and it STAYS where you put it. It never chases
-     R.face while you move (that spun hero+camera in circles:
-     movement is camera-relative, so stick-up always runs away
-     from camera and stick-right always runs right). */
+  /* GTA THIRD PERSON, swing-and-return (owner): drag/twist/
+     keys swing the camera around the hero only while commanded;
+     let go and it always swings back to the behind-hero spot.
+     It never chases R.face while you strafe (that spun hero+
+     camera in circles: movement is camera-relative). */
   cam.yaw=(cam.yaw||0)+dYaw;
   while(cam.yaw>Math.PI)cam.yaw-=Math.PI*2;
   while(cam.yaw<-Math.PI)cam.yaw+=Math.PI*2;
-  cam.tpYaw=cam.yaw;
+  cam.tpYaw=cam.yaw;cam._tpReturn=0;
   cam.tilt=clamp((cam.tilt||0)+(dTilt||0),-.18,.35);
-  camSpinHoldT=1.4;
+  camSpinHoldT=.9; /* brief hold, then swing back behind hero */
 }
 function resetCameraNorth(){ /* N / button: camera back behind hero */
   if(fpOn()){fpPitch=0;if(R)R.face=-Math.PI/2;return;}
   if(R)cam.tpYaw=Math.atan2(-Math.cos(R.face),-Math.sin(R.face));
-  cam.tilt=0;camSpinHoldT=0;
+  cam.tilt=0;camSpinHoldT=0;cam._tpReturn=1; /* N: return now */
 }
 /* per-frame: GTA third person is the only non-FP mode */
 function camNorthTick(dt){
@@ -25154,13 +25154,30 @@ function camNorthTick(dt){
     cam.tpYaw=Math.atan2(-Math.cos(R.face),-Math.sin(R.face));
     cam.yaw=cam.tpYaw;return;
   }
-  /* auto-track only: no stick held, so easing behind the hero
-     cannot feed back into movement. Manual play never chases. */
-  if(typeof AUTO!=='undefined'&&AUTO.track&&!joy.active&&
-     fpLook.id===null&&!pinch.active){
-    var _behind=Math.atan2(-Math.cos(R.face),-Math.sin(R.face));
-    cam.tpYaw=(cam.tpYaw||0)+
-      angDiff(_behind,cam.tpYaw||0)*Math.min(1,dt*.8);
+  /* SWING BACK (owner): commanded swing holds while you drag/
+     twist and for a beat after; then the camera always swings
+     back to the original behind-hero spot, tilt levelling too.
+     While you strafe/back up with the stick held the swing
+     waits — returning mid-strafe would rotate your movement
+     under you. Release the stick (or run forward) and it
+     comes home. Auto-track counts as no manual stick. */
+  var _commanded=(fpLook.id!==null||pinch.active);
+  if(camSpinHoldT>0&&!_commanded)camSpinHoldT-=dt;
+  var _mx=(joy.active?joy.dx:0),_my=(joy.active?joy.dy:0);
+  if(typeof keys!=='undefined'&&keys){
+    if(keys.a||keys.arrowleft)_mx-=1;
+    if(keys.d||keys.arrowright)_mx+=1;
+    if(keys.w||keys.arrowup)_my-=1;
+    if(keys.s||keys.arrowdown)_my+=1;}
+  var _mm=Math.hypot(_mx,_my);
+  var _strafeHold=_mm>.3&&_my>-.6*_mm&&!cam._tpReturn;
+  if(_commanded||camSpinHoldT>0||_strafeHold){
+    cam.tpYaw=cam.yaw; /* hold the commanded spot, no drift */
+  }else{
+    if(!cam._tpReturn) /* N return: fixed snapshot, never chase */
+      cam.tpYaw=Math.atan2(-Math.cos(R.face),-Math.sin(R.face));
+    if(cam.tilt)cam.tilt*=Math.exp(-dt*2.4);
+    if(Math.abs(angDiff(cam.tpYaw,cam.yaw||0))<.01)cam._tpReturn=0;
   }
   if(fpLook.id===null&&!pinch.active){
     cam.yaw=(cam.yaw||0)+clamp(
@@ -48160,7 +48177,7 @@ function openPause(openCat){
     '<span style="color:#b9ac84;font-size:12px">'+_zMax+'%</span>'+
     '<button class="rpgGhost" id="rpgZoomReset" type="button">'+_zDef+'%</button></div>';
   html+='<p style="text-align:center;color:#b9ac84;margin:10px 0 6px">Camera — GTA third person, or first person above<br>'+
-    '<span style="font-size:12.5px">Drag the right side to orbit around your hero, pinch for camera distance, twist two fingers, hold \u27f2 \u27f3, middle-drag, or <b>,</b> <b>.</b> keys. Drag up/down tilts.</span></p>'+
+    '<span style="font-size:12.5px">Drag the right side to swing the camera around your hero — let go and it swings back behind them. Pinch for camera distance, twist two fingers, hold \u27f2 \u27f3, middle-drag, or <b>,</b> <b>.</b> keys. Drag up/down tilts.</span></p>'+
     '<div style="display:flex;gap:8px"><button class="rpgGhost" id="rpgSpinL" type="button" style="flex:1">\u27f2 Spin</button>'+
     '<button class="rpgGhost" id="rpgSpinN" type="button" style="flex:1">Behind hero</button>'+
     '<button class="rpgGhost" id="rpgSpinR" type="button" style="flex:1">Spin \u27f3</button></div>';
@@ -61821,7 +61838,7 @@ function init(){
         var _pd=Math.max(24,Math.hypot(ptrs[_pids2[0]].x-ptrs[_pids2[1]].x,ptrs[_pids2[0]].y-ptrs[_pids2[1]].y));
         setZoom(pinch.z0*_pd/pinch.d0,true); /* zoom around the player, locked at centre */
         var _pa=Math.atan2(ptrs[_pids2[1]].y-ptrs[_pids2[0]].y,ptrs[_pids2[1]].x-ptrs[_pids2[0]].x);
-        cam.yaw=pinch.yaw0+angDiff(_pa,pinch.a0);cam.tpYaw=cam.yaw;camSpinHoldT=1.4; /* twist orbits the GTA camera, pinch sets its distance */
+        cam.yaw=pinch.yaw0+angDiff(_pa,pinch.a0);cam.tpYaw=cam.yaw;cam._tpReturn=0;camSpinHoldT=.9; /* twist orbits the GTA camera, pinch sets its distance */
         if(R){cam.x=R.px;cam.y=R.py;}
       }
       return;
