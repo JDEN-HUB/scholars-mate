@@ -25162,6 +25162,10 @@ function camNorthTick(dt){
      under you. Release the stick (or run forward) and it
      comes home. Auto-track counts as no manual stick. */
   var _commanded=(fpLook.id!==null||pinch.active);
+  /* WEAPON HELD = CAMERA STILL (owner): no follow, no swing-back
+     while Slash/Fire is held, so auto-face can't swing the view.
+     A deliberate other-thumb drag/pinch still commands it. */
+  if(typeof btnHeld!=='undefined'&&btnHeld.slash&&!_commanded)return;
   if(camSpinHoldT>0&&!_commanded)camSpinHoldT-=dt;
   var _mx=(joy.active?joy.dx:0),_my=(joy.active?joy.dy:0);
   if(typeof keys!=='undefined'&&keys){
@@ -36961,7 +36965,9 @@ function render(){
       fpYaw=R.face;fpPitch=0;fpPitchHoldT=0;} /* teleport/door/world-hop: horizon level, no victory spin */
     render._fpPX=R.px;render._fpPY=R.py;
     var _dyaw=angDiff(R.face,fpYaw);
-    if(Math.abs(_dyaw)<.0015)fpYaw=R.face;
+    if(typeof btnHeld!=='undefined'&&btnHeld.slash&&fpLook.id===null){
+      /* weapon held: eye yaw frozen, auto-face never pans view */}
+    else if(Math.abs(_dyaw)<.0015)fpYaw=R.face;
     else{var _step=_dyaw*(1-Math.exp(-11*_fdt));
       var _cap=6.5*_fdt+.002;
       fpYaw+=clamp(_step,-_cap,_cap);}
@@ -43337,9 +43343,9 @@ function syncAtkBtn(){
   if(lab)lab.textContent=d[0];
   var _ranged=(c==='gun'||c==='dart'||c==='magic');
   b.setAttribute('aria-label',_ranged
-    ?d[0]+' — hold still to shoot, drag to look around without firing, slide back to centre to shoot again'
+    ?d[0]+' — hold to shoot; the camera stays put'
     :d[0]);
-  b.title=_ranged?d[0]+' · hold: shoot · drag: look (no firing)':d[0];
+  b.title=_ranged?d[0]+' · hold: shoot (camera stays put)':d[0];
   /* ranged weapons get a melee Punch button (owner) */
   var pb=$('rpgPunch');
   if(pb)pb.classList.toggle('show',
@@ -43361,6 +43367,13 @@ function syncBars(){
     var _dfs=_df.toFixed(2);
     if(syncBars._dash!==_dfs){syncBars._dash=_dfs;
       _dEl.style.setProperty('--cd',_dfs);_dEl.classList.toggle('cooling',_df>0)}}
+  /* BLOCK BUTTON BACK (owner): shown whenever a shield is held/
+     raised, hidden when no shield or shield stowed. */
+  var _blkEl=$('rpgBlock');
+  if(_blkEl){var _hasShield=typeof shieldEquipped==='function'&&shieldEquipped();
+    if(syncBars._blk!==_hasShield){syncBars._blk=_hasShield;
+      _blkEl.style.display=_hasShield?'flex':'none';
+      if(!_hasShield&&typeof btnHeld!=='undefined')btnHeld.block=false;}}
   var amEl2=$('rpgAmmo');
   if(amEl2){var rg2=wpnCls()==='gun'||wpnCls()==='dart'||wpnCls()==='magic';
     if(syncBars._ammo!==rg2){syncBars._ammo=rg2;
@@ -48162,7 +48175,7 @@ function openPause(openCat){
   html+='</details><details class="acc" data-cat="hud"><summary>Controls / HUD</summary>';
   html+=hudRowsHtml();
   html+='<h3>BUILD &amp; FARM</h3><p style="text-align:left">Tap <b>Build</b>: <b>Farm</b> (soil plots, seeds, well, scarecrow, chicken coop, fences), <b>Paths</b> (dirt, sidewalk, cobble &amp; brick roads — drag to paint, walk faster on them, villagers prefer them), <b>Decor</b> (flowers, hedges, trees, lamps, benches, signs, banners, fountains, statues), <b>Shelter</b> (tent, campfire, bed = heal + respawn, storage chest, cooking pot, gate) and <b>Defense</b> (walls, spikes, watch post). Tap the ground to place, <b>Rotate</b> to turn, <b>Remove</b> refunds half. Crops grow while you play — water them, guard them from crows, harvest food and healing herbs, eat from your Bag or cook bigger meals. Sell surplus to any vendor. Enemies smash builds; tap a damaged one to repair.</p>';
-  html+='<h3>HOW TO FIGHT</h3><p><b>Balance</b> — your assistant, in <b>Pause</b> or on the <b>K</b> key: it warns you on the toast line when you look stuck, when a boss outmatches you, or when your health is nearly gone mid-fight, and opening it anytime gives where-next, a boss-readiness check and one-tap help (track the objective, track to a shop, drink a potion). <b>Quiet</b> in its panel snoozes the auto warnings for 10 minutes.<br><b>Left thumb</b> joystick moves · <b>Slash</b> trims grass, bursts hay, smashes barrels, crates &amp; fences · with a gun, <b>hold Fire still to shoot — drag on Fire to look around without firing</b> (finger stays on the trigger; slide back to centre to shoot again, tap Fire for one shot) · <b>Punch</b> lives alone on the right edge, mid-screen, out of the way of both thumbs · hold <b>Block</b> to guard — free, no stamina — tap it the instant a blow lands to <b>parry</b> — next slash ×2 · <b>Dash</b> through danger · <b>Potion</b> heals · <b>Talk</b> appears near <b>anyone</b> — every villager, vendor, guard and resident chats, remembers you, and obeys orders typed in chat: <i>follow me, help me fight, stay, go home, guard here, patrol, gather, heal me, give me gold, trade, open the gate, go to the castle, dance, sit, sleep, work</i>.<br>'+
+  html+='<h3>HOW TO FIGHT</h3><p><b>Balance</b> — your assistant, in <b>Pause</b> or on the <b>K</b> key: it warns you on the toast line when you look stuck, when a boss outmatches you, or when your health is nearly gone mid-fight, and opening it anytime gives where-next, a boss-readiness check and one-tap help (track the objective, track to a shop, drink a potion). <b>Quiet</b> in its panel snoozes the auto warnings for 10 minutes.<br><b>Left thumb</b> joystick moves · <b>Slash</b> trims grass, bursts hay, smashes barrels, crates &amp; fences · with a gun, <b>hold Fire to shoot — the camera never moves while you use the weapon button</b> (look around with the other thumb) · <b>Punch</b> lives alone on the right edge, mid-screen, out of the way of both thumbs · hold <b>Block</b> to guard — free, no stamina — tap it the instant a blow lands to <b>parry</b> — next slash ×2 · <b>Dash</b> through danger · <b>Potion</b> heals · <b>Talk</b> appears near <b>anyone</b> — every villager, vendor, guard and resident chats, remembers you, and obeys orders typed in chat: <i>follow me, help me fight, stay, go home, guard here, patrol, gather, heal me, give me gold, trade, open the gate, go to the castle, dance, sit, sleep, work</i>.<br>'+
     '<b>STREET LIFE:</b> Potions shops stock <b>Boner Pills</b> (your wang becomes a thrusting weapon — Attack = THRUST, +55% damage, huge knockback), <b>cocaine</b> and seven other <b>drugs</b> — Moonleaf, Dreamcap, Black Poppy, Crystal, Heartbloom, Void Salt — each with its own onset, peak, comedown, screen effect, addiction and withdrawal. Use them from <b>Bag &gt; Drugs</b>.<br><b>BARS &amp; ALCOHOL:</b> every town has a signed <b>BAR</b> building (The Drunken Pawn in south Emberfall) — walk in, or tap the counter. Bartenders pour <b>ale ~19g, wine ~45g, whiskey ~67g, moonshine ~38g</b> (say "pour me a whiskey") and keep <b>cocaine ~144g under the counter</b> (say "give me cocaine"). Drinks stack: tipsy → drunk → hammered → blind drunk, with sway, double vision and bar-room damage. Bottles ride in <b>Bag &gt; Alcohol</b>. Drunk patrons beg rounds and spill secrets; a cocaine dealer works the bar alley. You can even <b>build your own Bar</b> (Build &gt; Town). Town has <b>homeless</b> folk (give coin or food: "here is 10 gold", "take this meal"), <b>addicts</b> (give or sell them a dose, or help them get clean with a meal + 15 gold, three times) and the <b>wealthy</b> (ask for a loan, invest 100 gold, sell them party drugs, fetch pelts for pay). <b>DRUG FARMS:</b> Build &gt; Farm &gt; <b>Drug Farm Plot</b> (6 Timber, 4 Hay, 40g) — plant moonleaf, dreamcap, heartbloom, black poppy or coca, water it, harvest the doses, then talk to an addict and tap <b>Sell a dose</b> / <b>Sell all doses</b>. Their own drug pays best and each addict buys up to 6 doses a day, so work more than one town. Scarecrows add yield; crows peck unguarded plots.<br><b>THE ROSE (brothels):</b> red-light houses in south Emberfall, Lanternwick, the city districts and every ally town — walk in, chat with the <b>madam</b> and <b>workers</b> (adults, orderable like all NPCs), ask <b>prices</b>: company 30g, massage 70g, private evening 160g, fade to black, heal + buff. Some workers share the addicts bad habits; rich clients slip in discreetly; guards tolerate the licensed house but raid it now and then.<br>'+
     '<b>SHABANG &amp; FAMILY:</b> chat with an adult and tap <b>Shabang 💋</b> (male hero) or <b>Be shabammed 💋</b> (female hero) — or just type <i>shabang</i>. Townsfolk need rapport 25 (flirt, compliment, gift); Rose workers and handsome men name a price. It can cause <b>pregnancy</b> (~3 minutes, belly grows, Boner Pills + Heartbloom raise the odds). <b>Female heroes keep up to 3 offspring; male heroes choose up to 5</b> at birth as followers/fighters (the rest stay with mum, claimable later). Offspring have their own AI chat, obey orders, follow in formation, and <b>grow baby → child → teen → adult fighter</b>. Rename them in their chat.<br>'+
     '<b>YOUR HERO — THE CHIMERA FORGE:</b> character creation steals a <b>head, torso, legs and boots</b> from anyone in the game — cyborg head, the King\'s body, the Warden\'s legs, cyborg shoes, 160,000 mixes — and every stolen part grants its donor\'s trait (+1 STR/DEX/VIT/INT), so your look is your build. Re-stitch any time from <b>Change outfit</b> on the start screen. Towns keep more women than men, with handsome men in the square, castle, shops and Rose to chat and flirt with.<br>'+
@@ -53740,7 +53753,7 @@ function w3Tree(t){
     else if(biome==='neon'||biome==='quantum')fam=v<.6?7:(v<.85?4:1);
     else if(v>.965)fam=6; /* blossom is rare in the home fields */
   }catch(e){}
-  var trunkH=92+t.r*1.65;
+  var trunkH=228+t.r*2.3; /* TALL TREES (owner): canopy bottom clears the TP camera so walking under never loses the hero in foliage */
   /* tapered, slightly leaning trunk in two segments so it bends like
      a tree instead of standing as a striped pole */
   var lean=(hash2i(seed,3)-.5)*.14,lean2=(hash2i(3,seed)-.5)*.2;
@@ -53770,19 +53783,19 @@ function w3Tree(t){
   if(fam===0||fam===5){ /* pine / swamp conifer: drooping foliage
      tiers (displaced blobs), never smooth party-hat cones */
     for(var i=0;i<5;i++){
-      var rr=t.r*(1.9-i*.3),yy=trunkH*.62+i*t.r*.78;
+      var rr=t.r*(1.9-i*.3),yy=trunkH*.98+i*t.r*.62;
       var tier=w3Mesh(g,_w3.geo.ico,i%2?leafMat:_w3.mat.leafDark,
         (hash2i(seed,i)-.5)*t.r*.22,yy,(hash2i(i,seed)-.5)*t.r*.22,
         rr,rr*.52,rr,seed+i*1.7);
       tier.rotation.x=hash2i(i,seed*5)*.5;tier.castShadow=true;tier.name='canopy';
     }
-    var tip=w3Mesh(g,_w3.geo.ico,leafMat,0,trunkH*.62+5*t.r*.78,0,
+    var tip=w3Mesh(g,_w3.geo.ico,leafMat,0,trunkH*.98+5*t.r*.62,0,
       t.r*.62,t.r*.95,t.r*.62,seed*2);
     tip.castShadow=true;tip.name='canopy';
     for(var pi=0;pi<8;pi++){ /* drooping needle cards per tier */
       var pa=seed*2.2+pi*2.4,pt=pi%4,pr=t.r*(1.75-pt*.36);
       var pcard=w3Mesh(g,_w3.geo.plane,pi%2?leafMat:_w3.mat.leafDark,
-        Math.cos(pa)*pr,trunkH*.62+pt*t.r*.78+t.r*.2,Math.sin(pa)*pr,
+        Math.cos(pa)*pr,trunkH*.98+pt*t.r*.62+t.r*.2,Math.sin(pa)*pr,
         t.r*1.35,t.r*.8,1,pa+1.57);
       pcard.rotation.x=.55;pcard.castShadow=false;pcard.name='canopy';
     }
@@ -54484,10 +54497,10 @@ function w3Prop(p){
         bcard.castShadow=false;}
       break;}
     case 'b_tree':case 'tree':
-      w3Mesh(g,_w3.geo.cyl,_w3.mat.bark,0,72,0,24,144,28);
+      w3Mesh(g,_w3.geo.cyl,_w3.mat.bark,0,150,0,24,300,28); /* tall: canopy above camera */
       for(var i=0;i<6;i++){var a=seed+i*2.39;
         w3Mesh(g,_w3.geo.ico,_w3.mat.leaf,Math.cos(a)*(i?44:0),
-          176+(i%3)*34,Math.sin(a)*(i?44:0),i?86:128,i?72:106,i?86:128,a);}
+          338+(i%3)*42,Math.sin(a)*(i?44:0),i?86:128,i?72:106,i?86:128,a);}
       break;
     case 'b_lamp':case 'lamp':case 'b_torch':case 'torch':
       w3Cyl(g,_w3.mat.darkWood,0,58,0,7,116);
@@ -55406,7 +55419,7 @@ function w3FarField(){
     }
     if(pines.length+leafs.length>=cap)continue;
     var tree={x:x,y:y,gh:gh,h:h,
-      th:215+hash2i(x*.07,y*.05)*135,
+      th:340+hash2i(x*.07,y*.05)*150,
       k:eraKAt(x,y)};
     if(hash2i(x*.11,y*.13)<.46)pines.push(tree);else leafs.push(tree);
   }
@@ -55427,19 +55440,19 @@ function w3FarField(){
   var all=pines.concat(leafs);
   inst(new THREE.CylinderGeometry(.32,.5,1,6),trunkMat,all,
     function(t,i,d,c){
-      d.position.set(t.x,t.gh+t.th*.24,t.y);
+      d.position.set(t.x,t.gh+t.th*.34,t.y);
       d.rotation.set(0,t.h*6.28,0);
-      d.scale.set(26,t.th*.5,26);c.setRGB(1,1,1);});
+      d.scale.set(26,t.th*.72,26);c.setRGB(1,1,1);});
   inst(new THREE.ConeGeometry(.5,1,8),leafMat,pines,
     function(t,i,d,c){
-      d.position.set(t.x,t.gh+t.th*.68,t.y);
+      d.position.set(t.x,t.gh+t.th*.80,t.y);
       d.rotation.set(0,t.h*6.28,0);
       var w=t.th*.62;d.scale.set(w,t.th*.78,w);
       if(t.k>.62)c.setHSL(.46,.32,.30+t.h*.14);
       else c.setHSL(.29+t.h*.05,.42,.30+t.h*.16);});
   inst(new THREE.IcosahedronGeometry(.5,1),leafMat,leafs,
     function(t,i,d,c){
-      d.position.set(t.x,t.gh+t.th*.72,t.y);
+      d.position.set(t.x,t.gh+t.th*.84,t.y);
       d.rotation.set(t.h*2,t.h*6.28,t.h);
       var w=t.th*.78;d.scale.set(w,t.th*.62,w);
       if(t.k>.62)c.setHSL(.72,.30,.32+t.h*.14);
@@ -59492,8 +59505,7 @@ function bindTrigger(el){
     btnHeld.slash=false;
     el.classList.remove('held');el.classList.remove('looking');
     if(wasLooking)setLabel(false);
-    /* a quick tap on the trigger still shoots once */
-    if(wasPending&&!cancelled&&!sheetOpen())playerSlash();}
+    /* shot already fired on press; release never refires */}
   el.addEventListener('pointerdown',function(e){
     if(trigLook.id!==null)return;
     e.preventDefault();audioInit();
@@ -59505,30 +59517,16 @@ function bindTrigger(el){
     trigLook.looking=false;trigLook.pending=false;
     el.classList.add('held');
     try{el.setPointerCapture(e.pointerId)}catch(_e){}
-    if(ranged()){
-      trigLook.pending=true;
-      trigLook.timer=setTimeout(startFire,150);
-    }else{btnHeld.slash=true;playerSlash();}
+    /* WEAPON BUTTON NEVER MOVES CAMERA (owner): press/hold/drag
+       on Fire/Slash only uses the weapon. No trigger-look, no
+       pending beat — firing starts now and dragging changes
+       nothing about the camera. Look with the other thumb. */
+    btnHeld.slash=true;playerSlash();
   });
   el.addEventListener('pointermove',function(e){
     if(trigLook.id===null||e.pointerId!==trigLook.id)return;
     e.preventDefault();
-    var dx=e.clientX-trigLook.x,dy=e.clientY-trigLook.y;
-    var fromStart=Math.hypot(e.clientX-trigLook.sx,e.clientY-trigLook.sy);
-    if(!trigLook.looking){
-      if(ranged()&&fromStart>22){
-        /* the whole drag so far counts as looking, not a jump */
-        if(R){R.face+=(e.clientX-trigLook.sx)*.0075;
-          if(fpOn())fpPitchSet(fpPitch-(e.clientY-trigLook.sy)*.45);}
-        enterLook();
-      }
-    }else{
-      if(R&&!sheetOpen()){
-        R.face+=dx*.0075;
-        if(fpOn())fpPitchSet(fpPitch-dy*.45);}
-      var toCentre=Math.hypot(e.clientX-trigLook.cx,e.clientY-trigLook.cy);
-      if(toCentre<16||fromStart<12)exitLookToFire();
-    }
+    /* drag on the weapon button: camera/face untouched */
     trigLook.x=e.clientX;trigLook.y=e.clientY;
   });
   el.addEventListener('pointerup',function(e){end(e,false)});
@@ -61663,7 +61661,7 @@ function init(){
   }
   setInterval(syncMenuBar,900); /* belt & braces: visibility can never stick wrong */
   syncMenuBar();
-  bindTrigger($('rpgSlash')); /* hold = attack · drag on Fire = look without firing */
+  bindTrigger($('rpgSlash')); /* hold/drag = attack only, camera never moves */
   bindHold($('rpgBlock'),function(){btnHeld.block=true},
     function(){btnHeld.block=false});
   bindHold($('rpgPunch'),function(){playerPunch()});
@@ -64086,6 +64084,10 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
 #rpgSlash small{font-size:11px}
 #rpgPotion{right:calc(104px + var(--safeR,0px));bottom:calc(82px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #rpgTrack{right:calc(106px + var(--safeR,0px));bottom:calc(132px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+/* BLOCK BACK (owner): big, clear of Fire/Dash/Potion, shield only */
+#rpgBlock{width:62px;height:62px;right:calc(78px + var(--safeR,0px));bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:7}
+#rpgBlock .ico svg{width:30px;height:30px}
+#rpgBlock small{font-size:10.5px}
 </style>
 <div id="w3Compass" aria-hidden="true"><div id="w3CompassIn"></div><div id="w3QuestTick"></div><div id="w3CompassTick"></div></div>
 <div id="fpView" aria-hidden="true">
