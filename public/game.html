@@ -46485,7 +46485,7 @@ function npcMoveTo(a,tx,ty,dt,speed,stopDist){
     var _sm=npcStepCollide(a,a._ordSideX*speed*.85*dt,
       a._ordSideY*speed*.85*dt,16);
     turnFace(a,Math.atan2(a._ordSideY,a._ordSideX),dt,8);
-    a.walkPh+=dt*7.6*clamp(_sm/Math.max(.001,speed*dt),0,1);
+    a.walkPh+=_sm/52*Math.PI; /* distance-locked, was fixed 7.6 rad/s skating */
     a.moving=_sm>speed*dt*.22;
     if(a.id==='bram'){NPC.x=a.x;NPC.y=a.y;}
     return d;
@@ -46495,7 +46495,7 @@ function npcMoveTo(a,tx,ty,dt,speed,stopDist){
   var sd=steerDir(a,_otd[0],_otd[1]);
   var moved=npcStepCollide(a,sd[0]*speed*dt,sd[1]*speed*dt,16);
   turnFace(a,Math.atan2(sd[1],sd[0]),dt,8);
-  a.walkPh+=dt*7.6*clamp(moved/Math.max(.001,speed*dt),0,1);
+  a.walkPh+=moved/52*Math.PI;
   a.moving=moved>speed*dt*.22;
   /* stuck while far from target: sidestep around it first; only a
      third wedge in a row earns the blink, and it lands on clear
@@ -49169,8 +49169,8 @@ function m3Pose(inst,dt){
   var sway=Math.sin(t*.83),sway2=Math.sin(t*.47+1.7);
   var gest=Math.sin(t*.31+(inst._seed||0)*2.7);
   var laX=sway*.07+gest*.05,raX=-sway*.07-gest*.03;
-  var laOut=.26+breathe*.03+gest*.045,raOut=.34+breathe*.025-gest*.04;
-  var lfX=-.52-sway*.09-gest*.14,rfX=-.40+sway*.09+gest*.10,raise=0,chop=0;
+  var laOut=.20+breathe*.02+gest*.03,raOut=.21+breathe*.02-gest*.03;
+  var lfX=-.38-sway*.07-gest*.10,rfX=-.36+sway*.07+gest*.08,raise=0,chop=0;
   var llX=sway*.025,rlX=-sway*.025,lkX=.055+Math.max(0,sway)*.05;
   var rkX=.055+Math.max(0,-sway)*.05;
   var lFoot=-.03+sway*.035,rFoot=-.03-sway*.035,lToe=0,rToe=0;
@@ -49198,19 +49198,46 @@ function m3Pose(inst,dt){
     var _gb=gaitSample(spdK<.5?GAIT_CLIPS.jog:GAIT_CLIPS.sprint,u,inst._gB||(inst._gB=[]));
     var _gf=spdK<.5?spdK*2:(spdK-.5)*2,_c=inst._gC||(inst._gC=[]);
     for(var _gk=0;_gk<20;_gk++)_c[_gk]=_ga[_gk]+(_gb[_gk]-_ga[_gk])*_gf;
-    llX=-_c[0]*D*amp*.46;lkX=Math.min(.82,Math.max(.03,_c[1]*D*amp*.55)); /* NARROW STANCE (owner video: legs split wide): mocap jog thigh swing softened, feet track under hips */
-    lFoot=clamp((_c[2]+40)*D,-.30,.26)*amp;lToe=_c[3]*D*amp*.6;
-    rlX=-_c[4]*D*amp*.46;rkX=Math.min(.82,Math.max(.03,_c[5]*D*amp*.55));
-    rFoot=clamp((_c[6]+40)*D,-.30,.26)*amp;rToe=_c[7]*D*amp*.6;
-    laX=laX*(1-amp)+(-_c[8]*D/.88)*amp;laOut=laOut*(1-amp)+Math.min(.34,_c[9]*D*.30)*amp;
-    lfX=lfX*(1-amp)+Math.max(-2.2,-_c[10]*D*1.15)*amp;
-    raX=raX*(1-amp)+(-_c[11]*D/.88)*amp;raOut=raOut*(1-amp)+Math.min(.34,_c[12]*D*.30)*amp;
-    rfX=rfX*(1-amp)+Math.max(-2.2,-_c[13]*D*1.15)*amp;
+    /* LEGS: reconstruct each foot target from the baked thigh/knee
+       (foot fwd/down in leg-lengths), rescale jog/sprint crouch so
+       stance reaches the ground, then solve exact 2-bone IK.
+       Prior passes scaled thigh x.46 / knee x.55 independently,
+       which broke IK: feet never planted, knees stayed bent,
+       stance split. No independent joint scaling any more. */
+    var _legK=spdK<.5?1+spdK*.28:1.14-(spdK-.5)*.16; /* walk1 jog1.14 sprint1.06 */
+    function _leg(th,kn){
+      var thr=th*D,knr=kn*D;
+      var f=(.48*Math.sin(thr)+.52*Math.sin(thr-knr))*_legK;
+      var dn=(.48*Math.cos(thr)+.52*Math.cos(thr-knr))*_legK;
+      f*=amp;dn=dn*amp+.97*(1-amp); /* blend to neutral stance */
+      var d=clamp(Math.hypot(f,dn),.35,.995);
+      var line=Math.atan2(f,dn);
+      var al=Math.acos(clamp((.48*.48+d*d-.52*.52)/(2*.48*d),-1,1));
+      var inter=Math.acos(clamp((.48*.48+.52*.52-d*d)/(2*.48*.52),-1,1));
+      return [-(line+al),Math.PI-inter]; /* llX convention: fwd=-llX */
+    }
+    var _lL=_leg(_c[0],_c[1]),_lR=_leg(_c[4],_c[5]);
+    llX=_lL[0];lkX=_lL[1];rlX=_lR[0];rkX=_lR[1];
+    /* foot pitch: baked flat ~= -28deg (ankle->ball), heel-strike
+       -6, toe-off -58; offset +28 so flat reads flat, not toe-up */
+    lFoot=clamp((_c[2]+28)*D,-.52,.38)*amp;lToe=_c[3]*D*amp*.7;
+    rFoot=clamp((_c[6]+28)*D,-.52,.38)*amp;rToe=_c[7]*D*amp*.7;
+    /* ARMS: baked upper-arm angle is back-biased (walk mean -11,
+       jog -41, sprint -47) and out-angle was scaled to .04 rad
+       (arms glued to torso). De-bias + centre, real out-angle. */
+    var _uaMean=spdK<.5?-11-spdK*60:-41-(spdK-.5)*12;
+    var _uaL=((_c[8]-_uaMean)*.78-4)*D,_uaR=((_c[11]-_uaMean)*.78-4)*D;
+    laX=laX*(1-amp)+(-_uaL/.88)*amp;
+    laOut=laOut*(1-amp)+(.13+_c[9]*D*.55)*amp;
+    lfX=lfX*(1-amp)+(-Math.max(.18,_c[10]*D*.82))*amp;
+    raX=raX*(1-amp)+(-_uaR/.88)*amp;
+    raOut=raOut*(1-amp)+(.13+_c[12]*D*.55)*amp;
+    rfX=rfX*(1-amp)+(-Math.max(.18,_c[13]*D*.82))*amp;
     lHandX=-.08-_c[10]*D*.18*amp;rHandX=-.08-_c[13]*D*.18*amp;
     lHandZ=.08;rHandZ=-.08;
-    hipsY=_c[14]/340*amp;hipsYaw=_c[15]*D*amp*.5;hipsRoll=_c[16]*D*amp*.35;
+    hipsY=_c[14]/230*amp;hipsYaw=_c[15]*D*amp*.8;hipsRoll=_c[16]*D*amp*.7;
     hipsX=_c[17]/200*amp;hipsZ=0; /* half lateral sway: no wide waddle */
-    spY=_c[18]*D*amp*.3;spX=Math.min(.16,_c[19]*D)*amp;spRoll=-hipsRoll*.6;
+    spY=_c[18]*D*amp*.6;spX=Math.min(.16,_c[19]*D)*amp;spRoll=-hipsRoll*.6;
     neckY=-spY*.35;headY=-spY*.45;neckX=-spX*.35;headX=-spX*.3;
     headRoll=-hipsRoll*.5;
     lShX=-_c[8]*D*.22*amp;rShX=-_c[11]*D*.22*amp;
@@ -49289,45 +49316,65 @@ function m3Pose(inst,dt){
   var held=inst.heldSpec,hs=inst.heldState||{};
   var leftGrip=.22,rightGrip=.22; /* relaxed curl when empty-handed */
   if(held&&slot!=='sit'&&slot!=='dance'){
-    var V=function(x,y,z){return new THREE.Vector3(x,y,z).normalize()};
-    var bob=slot==='walk'?Math.sin(t*7.4)*.045:Math.sin(t*1.65)*.018;
+    /* ARM IK (owner: arms wrong all / gun hold wrong): hands are
+       placed on real grip points by 2-bone IK from approximate
+       shoulders, elbows poled out-down-back. Guessed direction
+       vectors never landed palms on grips. Targets in actor
+       metres (hero 2.12): x left+, y up, z forward. Walk bob +
+       counter-swing ride the targets so held arms still move. */
+    var bob=slot==='walk'?Math.sin(t*7.4)*.028:Math.sin(t*1.65)*.010;
+    var swing=slot==='walk'?Math.sin(t*7.4)*.07:Math.sin(t*1.65)*.02;
     rightGrip=1;
-    if(held.shield){
-      leftGrip=.92;
-      if(hs.blocking){lDir=V(.30,-.60,.66);lFore=V(-.40,-.02,.91)}
-      else{lDir=V(.50,-.72,.44+bob);lFore=V(-.30,-.10,.94)}
+    function armIK(side,tx,ty,tz){
+      var sh=new THREE.Vector3(side*.235,1.50,0);
+      var tg=new THREE.Vector3(tx,ty+bob,tz);
+      var L1=.34,L2=.33,d=sh.distanceTo(tg);
+      var maxD=(L1+L2)*.985;
+      if(d>maxD){tg.sub(sh).multiplyScalar(maxD/d).add(sh);d=maxD}
+      var dir=tg.clone().sub(sh).normalize();
+      var a=(L1*L1-L2*L2+d*d)/(2*d);
+      var h=Math.sqrt(Math.max(0,L1*L1-a*a));
+      var pole=new THREE.Vector3(side*.85,-.75,-.45);
+      var perp=pole.sub(dir.clone().multiplyScalar(pole.dot(dir)));
+      if(perp.lengthSq()<1e-6)perp.set(side,0,0);perp.normalize();
+      var elbow=sh.clone().add(dir.clone().multiplyScalar(a))
+        .add(perp.multiplyScalar(h));
+      return [elbow.sub(sh).normalize(),tg.sub(elbow).normalize()];
     }
+    var aimK=(hs.aim||hs.recoil)?1:.78;
     if(held.cls==='gun'||held.cls==='dart'){
-      var aimK=(hs.aim||hs.recoil)?1:.72; /* ready carry: both hands up on the gun, visible from above */
-      rDir=V(-.30,-.90,.10);
-      rFore=V(.30,-.50+.52*aimK,.82+.14*aimK);
-      if(held.variant!=='pistol'){ /* support hand on the forestock */
+      if(held.variant==='pistol'){
+        var rp2=armIK(-1,-.17,1.24,.34);rDir=rp2[0];rFore=rp2[1];
+        if(!held.shield){leftGrip=.95;
+          var lp2=armIK(1,-.10,1.20,.36);lDir=lp2[0];lFore=lp2[1];}
+      }else{ /* rifle/SMG/crossbow: right grip, left on forestock */
+        var rg=armIK(-1,-.19,1.22,.24);rDir=rg[0];rFore=rg[1];
         leftGrip=1;
-        lDir=V(-.18,-.70,.69);
-        lFore=V(-.82,-.20+.08*aimK,.48+.08*aimK);
+        var lf2=armIK(1,-.13,1.24,.52);lDir=lf2[0];lFore=lf2[1];
       }
-      if(hs.recoil){rFore.y+=hs.recoil*.12;rFore.normalize();
-        if(held.variant!=='pistol'){lFore.y+=hs.recoil*.08;lFore.normalize()}}
+      if(hs.recoil){rFore.y+=hs.recoil*.10;rFore.normalize();
+        lFore.y+=hs.recoil*.06;lFore.normalize()}
     }else if(held.cls==='sword'){
       if(slot!=='attack'){
-        if(hs.blocking){rDir=V(-.62,-.70,-.02);rFore=V(-.22,-.52,.78)}
-        else{rDir=V(-.52,-.79,.30+bob);rFore=V(-.10,-.26,.95)}
+        var sw2=hs.blocking?armIK(-1,-.24,1.30,.34)
+          :armIK(-1,-.31,1.10,.27+swing*.4);
+        rDir=sw2[0];rFore=sw2[1];
       }
-      if(!held.shield&&slot==='attack'){ /* free hand guards the chest */
-        lDir=V(.48,-.66,.52);lFore=V(-.34,.06,.92);leftGrip=.55;
-      }
+      if(!held.shield){leftGrip=.45;
+        var fr=armIK(1,.30,1.04,.10-swing);lDir=fr[0];lFore=fr[1];}
     }else if(held.cls==='spear'){
-      if(slot==='attack'){ /* two-handed thrust */
-        rDir=V(-.42,-.62,.66);rFore=V(-.04,-.04,1);
-        lDir=V(.34,-.72,.58);lFore=V(-.52,.02,.86);leftGrip=1;
-      }else{
-        rDir=V(-.54,-.78,.26+bob);rFore=V(-.08,-.34,.93);
-        if(!held.shield){lDir=V(.46,-.74,.42);lFore=V(-.58,-.18,.78);
-          leftGrip=.8}
-      }
+      var sp2=armIK(-1,-.27,1.12,.30);rDir=sp2[0];rFore=sp2[1];
+      if(!held.shield){leftGrip=.9;
+        var sp3=armIK(1,.08,1.32,.44);lDir=sp3[0];lFore=sp3[1];}
     }else if(held.cls==='magic'){
-      if(hs.aim||hs.recoil){rDir=V(-.44,-.72,.50);rFore=V(-.06,.18,.97)}
-      else{rDir=V(-.52,-.80,.24+bob);rFore=V(-.08,-.42,.90)}
+      var mg=armIK(-1,-.29,1.16,.28);rDir=mg[0];rFore=mg[1];
+      if(!held.shield){leftGrip=.45;
+        var fr2=armIK(1,.30,1.04,.10-swing);lDir=fr2[0];lFore=fr2[1];}
+    }
+    if(held.shield){
+      leftGrip=.95;
+      var sh2=hs.blocking?armIK(1,.06,1.34,.42):armIK(1,.20,1.26,.34);
+      lDir=sh2[0];lFore=sh2[1];
     }
   }
   m3AimBone(inst,'LeftArm',lDir);
@@ -49376,7 +49423,7 @@ function m3Pose(inst,dt){
      phase-source jumps without lagging the swing (fast rate). */
   var _pdt=inst._poseDt||0;
   if(_pdt>0){
-    var _sk=1-Math.exp(-_pdt*24);
+    var _sk=1-Math.exp(-_pdt*42);
     (inst.subs||[inst]).forEach(function(sub){
       sub._prevQ=sub._prevQ||{};
       for(var _bn in sub.bones){var _b=sub.bones[_bn];
@@ -49613,7 +49660,8 @@ function heldBuildWeapon(spec){
       }else if(glow)heldBox(g,glow,0,.045,.30,.066,.012,.30);
       g.userData.muzzleZ=smg?.78:.90;
     }
-    g.userData.baseScale=pistol?1.75:1.58; /* owner: tiny invisible black stick — HUGE readable weapon */
+    g.userData.baseScale=pistol?1.18:.88; /* real proportions: 1.58x made a 2.1m rifle no hand could grip */
+    g.userData.gripLocal=pistol?[0,-.055,-.035]:[0,-.105,-.06];
     /* muzzle flash, shown only on the firing frames */
     var flash=new THREE.Group();
     flash.position.set(0,pistol?.035:.028,g.userData.muzzleZ+.05);
@@ -49822,24 +49870,30 @@ function m3PlaceHeld(inst){
       }else if(spec.cls==='magic'){
         dir=(hs.aim||hs.recoil)?V(-.06,.52,.84):V(-.16,.94,.18); /* upright, leaning out past the shoulder */
         if(hs.recoil)rp.z-=hs.recoil*.05*u;
-      }else{ /* gun / dart: barrel where the hero faces */
-        rp.y+=(spec.variant==='pistol'?.08:.20)*u; /* chest height */
-        rp.z+=(spec.variant==='pistol'?.16:.34)*u; /* owner: gun glitched in body — whole gun forward of torso, stock clears chest */
-        rp.x-=.10*u; /* right shoulder line, not centre-body */
-        var pitch=(hs.aim||hs.recoil)?0:-.07;
-        pitch+=(hs.recoil||0)*.24;
-        dir=V(spec.variant==='pistol'?.10:.20,Math.sin(pitch),Math.cos(pitch));
-        rp.z-=(hs.recoil||0)*.13*u;rp.y+=(hs.recoil||0)*.025*u+bob;
-        /* two hands: blend the grip toward the support palm so the
-           forestock lands in the left hand, not beside it */
-        if(spec.variant!=='pistol'){
+      }else{ /* gun / dart: GRIP IN THE PALM (owner: gun hold
+           wrong) — no floating offsets. Barrel axis runs from the
+           right palm through the support palm, extended forward;
+           origin is backed off by the grip's local offset so the
+           grip mesh itself sits inside the curled fingers. */
+        var pitch=(hs.aim||hs.recoil)?0:-.04;
+        pitch+=(hs.recoil||0)*.22;
+        if(spec.variant==='pistol'||spec.shield){
+          dir=V(.06,Math.sin(pitch),Math.cos(pitch));
+        }else{
           var lp2=palm('Left');
-          if(lp2){
-            var fore=rp.clone().add(dir.clone().multiplyScalar(.28*u));
-            fore.y-=.045*u;
-            rp.add(lp2.sub(fore).multiplyScalar(.22)); /* gentle blend only: .58 dragged gun into torso */
-          }
+          if(lp2)dir=V(lp2.x-rp.x,(lp2.y-rp.y)*.45+Math.sin(pitch)*.3*u,
+            Math.max(.20*u,lp2.z-rp.z));
+          else dir=V(.08,Math.sin(pitch),Math.cos(pitch));
         }
+        dir.normalize();
+        rp.z-=(hs.recoil||0)*.10*u;rp.y+=(hs.recoil||0)*.02*u;
+        var _gl=inst.heldR.userData.gripLocal||[0,-.105,-.06];
+        var _bs=(inst.heldR.userData.baseScale||1)*u;
+        var _up=V(0,1,0),_x=new THREE.Vector3().crossVectors(_up,dir).normalize();
+        var _y=new THREE.Vector3().crossVectors(dir,_x).normalize();
+        rp.addScaledVector(_x,-_gl[0]*_bs)
+          .addScaledVector(_y,-_gl[1]*_bs)
+          .addScaledVector(dir,-_gl[2]*_bs);
       }
       orient(inst.heldR,rp,dir,spec.cls==='sword'?.12:0);
       var flash=inst.heldR.userData.flash;
@@ -65282,10 +65336,10 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
     g.add(guard);
     g.add(box(.008,.045,.012,M.darkMetal,0,-.03,-.075,.35,0,0));
     /* hands: right on grip, left under handguard, forearms to corners */
-    var rh=hand(M.glove,M.sleeve,1.12);rh.position.set(.01,-.10,.015);
-    rh.rotation.set(.25,-.35,.15);g.add(rh);
-    var lh=hand(M.glove,M.sleeve,1.12);lh.position.set(-.01,.035,-.55);
-    lh.rotation.set(-.5,.3,2.9);g.add(lh);
+    var rh=hand(M.glove,M.sleeve,1.12);rh.position.set(.015,-.085,-.005);
+    rh.rotation.set(.35,-.45,.25);g.add(rh);
+    var lh=hand(M.glove,M.sleeve,1.12);lh.position.set(-.015,.040,-.55);
+    lh.scale.x*=-1;lh.rotation.set(.9,.35,-.35);g.add(lh); /* palm up under handguard, forearm down-left */
     g.userData.muzzle=new THREE.Vector3(0,.10,-1.12);
     g.userData.sightY=.205;
     return g;
@@ -65308,8 +65362,8 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
     g.add(box(.007,.04,.01,M.darkMetal,0,-.025,-.09,.3,0,0));
     var rh=hand(M.glove,M.sleeve,1.15);rh.position.set(.01,-.11,.03);
     rh.rotation.set(.2,-.3,.1);g.add(rh);
-    var lh=hand(M.glove,M.sleeve,1.05);lh.position.set(-.045,-.13,.02);
-    lh.rotation.set(.35,.55,.5);g.add(lh);
+    var lh=hand(M.glove,M.sleeve,1.05);lh.position.set(-.038,-.115,.015);
+    lh.scale.x*=-1;lh.rotation.set(.45,-.5,-.4);g.add(lh); /* support hand wraps grip */
     g.userData.muzzle=new THREE.Vector3(0,.068,-.30);
     g.userData.sightY=.125;
     return g;
@@ -65330,7 +65384,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
     g.add(box(.04,.025,.20,M.wood,0,-.035,-.38));
     g.add(box(.05,.09,.16,M.wood,0,.02,.36,.12,0,0)); /* short stock */
     var rh=hand(M.glove,M.sleeve,1.05);rh.position.set(.01,-.10,.01);rh.rotation.set(.25,-.35,.15);g.add(rh);
-    var lh=hand(M.glove,M.sleeve,1.05);lh.position.set(-.01,-.055,-.40);lh.rotation.set(-.4,.3,2.9);g.add(lh);
+    var lh=hand(M.glove,M.sleeve,1.05);lh.position.set(-.015,-.085,-.40);lh.scale.x*=-1;lh.rotation.set(.9,.35,-.35);g.add(lh);
     g.userData.muzzle=new THREE.Vector3(0,.075,-.86);g.userData.sightY=.145;return g;
   }
   function buildSword(){
