@@ -51703,6 +51703,7 @@ function w3MakeAssets(){
     terrain:w3TerrainDetail(std(grassTex,0xffffff,1,{vertexColors:true,bumpMap:grassTex,bumpScale:1.4})),
     dirt:std(dirtTex,0xffffff,1,{bumpMap:dirtTex,bumpScale:1.6}),cobble:std(cobbleTex,0xffffff,.96,{bumpMap:cobbleTex,bumpScale:2.6}),
     stone:std(stoneTex,0xffffff,.95,{bumpMap:stoneTex,bumpScale:3.2}),
+    paving:std(stoneTex,0xd8d2c8,.96,{bumpMap:stoneTex,bumpScale:3.0}), /* REAL STONE FLOOR: CC0 flagstone paving */
     plaster:std(plasterTex,0xffffff,.94,{bumpMap:plasterTex,bumpScale:.6}),
     plasterWarm:std(plasterTex,0xe8c9a0,.94,{bumpMap:plasterTex,bumpScale:.6}),
     plasterPale:std(plasterTex,0xf2e6cc,.94,{bumpMap:plasterTex,bumpScale:.6}),
@@ -51876,6 +51877,7 @@ function w3LoadPBR(){
   swap(M.dirt,'forest',0xa8906c,.9);      /* Poly Haven forest leaves floor */
   swap(M.cobble,'cobble',0xb8b4ac,.7);
   swap(M.stone,'stonewall',0xffffff,1.05); /* Poly Haven old stone wall */
+  if(M.paving)swap(M.paving,'paving',0xe6e0d4,1.25); /* real flagstones, grey, dark mortar */
   swap(M.plaster,'plaster',0xcdbb9c,.55);
   swap(M.plasterWarm,'plaster',0xd3ba96,.55);
   swap(M.plasterPale,'plaster',0xdcccae,.55);
@@ -51933,8 +51935,9 @@ function w3LoadPBR(){
   [M.glass,M.crystal,M.window].forEach(function(gm){
     gm.normalMap=tex('glass','n',1,1,false);
     gm.normalScale=new THREE.Vector2(.35,.35);gm.needsUpdate=true;});
-  M.tower.map=tex('glass','c',3,6,true); /* facade = downloaded glass PBR;
-     canvas stays only as the lit-window emissive layer */
+  /* TOWER WINDOWS (owner: blank): lit-window canvas IS the facade;
+     downloaded glass lends normals only — never replaces the map */
+  M.tower.emissiveIntensity=.95;M.tower.metalness=.15;M.tower.roughness=.42;
   M.tower.normalMap=tex('glass','n',3,6,false);
   M.tower.normalScale=new THREE.Vector2(.5,.5);
   M.tower.roughnessMap=tex('metal','r',1,1,false);
@@ -52671,20 +52674,20 @@ function w3StaticWorld(){
        medallion, nine draped layers z-fighting over each other —
        is now a single cobble floor and the main avenue running
        from the castle gate to the new spawn. */
-    var cobMat=w3FloorMat(_w3.mat.stone,0xb9bcc0,undefined,272); /* stonewall flagstone floor */
+    var cobMat=w3FloorMat(_w3.mat.paving,0xe2dccf,undefined,340); /* REAL STONE FLOOR flagstones */
     _w3.scene.add(w3DrapedGrid(-980,380,1980,3560,105,
       cobMat,2.35,function(x,y){return emberfallTownAt(x,y);}));
-    var aveMat=w3FloorMat(_w3.mat.cobble,0x9a948a,undefined,384);
+    var aveMat=w3FloorMat(_w3.mat.paving,0xd6cfc0,undefined,340);
     _w3.scene.add(w3DrapedStrip(760,900,756,3520,300,aveMat,2.6));
     /* spawn ring medallion, flat on the avenue end */
     _w3.scene.add(w3DrapedAnnulus(SPAWN.x,SPAWN.y,118,134,
-      w3FloorMat(_w3.mat.stone,null,undefined,272),2.8));
+      w3FloorMat(_w3.mat.paving,null,undefined,340),2.8));
     /* Night Keep courtyard: same floor, cold dark stone */
     _w3.scene.add(w3DrapedGrid(6380,5330,7320,6170,105,
-      w3FloorMat(_w3.mat.cobble,0x6f6a7d,.5),1.8,function(x,y){
+      w3FloorMat(_w3.mat.paving,0x8a8fa0,.5,340),1.8,function(x,y){
         return x>6440&&x<7260&&y>5390&&y<6110;}));
     _w3.scene.add(w3DrapedGrid(6510,5460,7190,6040,105,
-      w3FloorMat(_w3.mat.cobble,0x7d768c),2.35,function(){return true;}));
+      w3FloorMat(_w3.mat.paving,0x9aa0b0,undefined,340),2.35,function(){return true;}));
   }catch(e){}
   /* dirt tracks only where they leave the cobbles: bridge road,
      lake spurs, garden walk */
@@ -54102,20 +54105,20 @@ function w3Tree(t){
      a tree instead of standing as a striped pole */
   var lean=(hash2i(seed,3)-.5)*.14,lean2=(hash2i(3,seed)-.5)*.2;
   var trunk=w3Mesh(g,_w3.geo.trunk,_w3.mat.bark,0,trunkH*.3,0,
-    17+t.r*.26,trunkH*.62,20+t.r*.26);
+    31+t.r*.44,trunkH*.62,35+t.r*.44); /* NO HYDROPole: thick tapered trunk */
   trunk.rotation.z=lean;
   var trunkTop=w3Mesh(g,_w3.geo.trunk,_w3.mat.bark,
     -Math.sin(lean)*trunkH*.3,trunkH*.78,0,
-    11+t.r*.17,trunkH*.52,13+t.r*.17);
+    19+t.r*.28,trunkH*.52,22+t.r*.28);
   trunkTop.rotation.z=lean+lean2;
   var root=w3Mesh(g,_w3.geo.trunk,_w3.mat.bark,0,9,0,
-    26+t.r*.4,26,30+t.r*.4,seed); /* root flare */
+    46+t.r*.62,34,52+t.r*.62,seed); /* root flare */
   /* branches: short, thin, high, reaching INTO the canopy — the old
      long bare sticks poked out of the foliage like scaffolding */
-  for(var i=0;i<4;i++){
+  for(var i=0;i<7;i++){
     var a=seed+i*1.62,br=w3Mesh(g,_w3.geo.trunk,_w3.mat.bark,
-      Math.cos(a)*t.r*.3,trunkH*(.86+(i%2)*.14),Math.sin(a)*t.r*.3,
-      5.2,t.r*1.05,5.2);
+      Math.cos(a)*t.r*.42,trunkH*(.60+(i%4)*.11),Math.sin(a)*t.r*.42,
+      8.5,t.r*1.45,8.5);
     br.rotation.z=Math.cos(a)*.58;br.rotation.x=-Math.sin(a)*.58;
   }
   /* BLOSSOM (owner: pink blob tree): the canopy body stays GREEN;
@@ -54124,10 +54127,16 @@ function w3Tree(t){
   var leafMat=fam===3||fam===8?_w3.mat.leafAutumn:
     fam===0||fam===4||fam===6?_w3.mat.leafDark:_w3.mat.leaf;
   var cardMat=fam===6?_w3.mat.leafBlossom:leafMat;
+  for(var mi=0;mi<5;mi++){ /* foliage down the trunk, never a bare pole */
+    var ma=seed*1.7+mi*2.51,ms=t.r*(1.05+hash2i(mi,seed)*.5);
+    var mid=w3Mesh(g,_w3.geo.ico,mi%2?leafMat:_w3.mat.leafDark,
+      Math.cos(ma)*t.r*.55,trunkH*(.56+mi*.10),Math.sin(ma)*t.r*.55,
+      ms,ms*.82,ms,ma);
+    mid.castShadow=true;mid.name='canopy';}
   if(fam===0||fam===5){ /* pine / swamp conifer: drooping foliage
      tiers (displaced blobs), never smooth party-hat cones */
     for(var i=0;i<5;i++){
-      var rr=t.r*(1.9-i*.3),yy=trunkH*.98+i*t.r*.62;
+      var rr=t.r*(2.05-i*.3),yy=trunkH*.76+i*t.r*.62;
       var tier=w3Mesh(g,_w3.geo.ico,i%2?leafMat:_w3.mat.leafDark,
         (hash2i(seed,i)-.5)*t.r*.22,yy,(hash2i(i,seed)-.5)*t.r*.22,
         rr,rr*.52,rr,seed+i*1.7);
@@ -54139,7 +54148,7 @@ function w3Tree(t){
     for(var pi=0;pi<8;pi++){ /* drooping needle cards per tier */
       var pa=seed*2.2+pi*2.4,pt=pi%4,pr=t.r*(1.75-pt*.36);
       var pcard=w3Mesh(g,_w3.geo.plane,pi%2?leafMat:_w3.mat.leafDark,
-        Math.cos(pa)*pr,trunkH*.98+pt*t.r*.62+t.r*.2,Math.sin(pa)*pr,
+        Math.cos(pa)*pr,trunkH*.76+pt*t.r*.62+t.r*.2,Math.sin(pa)*pr,
         t.r*1.35,t.r*.8,1,pa+1.57);
       pcard.rotation.x=.55;pcard.castShadow=false;pcard.name='canopy';
     }
@@ -54147,19 +54156,19 @@ function w3Tree(t){
     /* layered canopy: dark heart, mid ring, lit outer puffs —
        reads as foliage volume, not five green blobs */
     var heart=w3Mesh(g,_w3.geo.ico,_w3.mat.leafDark,0,
-      trunkH+t.r*.92,0,t.r*1.95,t.r*1.7,t.r*1.95,seed);
+      trunkH+t.r*.48,0,t.r*2.1,t.r*1.8,t.r*2.1,seed);
     heart.castShadow=true;heart.name='canopy';
     for(var i=0;i<12;i++){
       var a=seed*2+i*2.39,rr=t.r*(.5+hash2i(seed,i)*.72);
       var s=t.r*(.95+hash2i(i,seed)*.65);
       var blob=w3Mesh(g,_w3.geo.ico,i%3===2?_w3.mat.leafDark:leafMat,
-        Math.cos(a)*rr,trunkH+t.r*(.78+(i%4)*.36),Math.sin(a)*rr,
+        Math.cos(a)*rr,trunkH+t.r*(.34+(i%4)*.36),Math.sin(a)*rr,
         s,s*.92,s,a*1.7);
       blob.rotation.x=hash2i(i,seed*3)*.9;
       blob.castShadow=true;blob.name='canopy';
     }
     var crown=w3Mesh(g,_w3.geo.ico,leafMat,(hash2i(seed,9)-.5)*t.r*.5,
-      trunkH+t.r*1.95,(hash2i(9,seed)-.5)*t.r*.5,
+      trunkH+t.r*1.55,(hash2i(9,seed)-.5)*t.r*.5,
       t.r*1.45,t.r*1.2,t.r*1.45,seed*3);
     crown.castShadow=true;crown.name='canopy';
     /* alpha leaf-cards on the canopy shell: ragged living edge with
@@ -54167,7 +54176,7 @@ function w3Tree(t){
     for(var ci=0;ci<15;ci++){
       var ca=seed*3.1+ci*2.4,cr=t.r*(.95+hash2i(ci,seed*7)*.8);
       var card=w3Mesh(g,_w3.geo.plane,ci%3?cardMat:_w3.mat.leafDark,
-        Math.cos(ca)*cr,trunkH+t.r*(.85+(ci%5)*.34),Math.sin(ca)*cr,
+        Math.cos(ca)*cr,trunkH+t.r*(.40+(ci%5)*.34),Math.sin(ca)*cr,
         t.r*1.12,t.r*.95,1,ca+1.57);
       card.rotation.x=(hash2i(seed,ci)-.5)*.9;
       card.castShadow=false;card.receiveShadow=true;card.name='canopy';
@@ -55377,8 +55386,8 @@ function w3FloorMat(base,tint,opacity,tile){
       '#include <map_fragment>\n'+
       '{ vec3 det=texture2D(map,vMapUv*5.31+vec2(0.417,0.229)).rgb;'+
       '  vec3 mac=texture2D(map,vMapUv*0.213+vec2(0.731,0.113)).rgb;'+
-      '  diffuseColor.rgb*=0.82+0.36*det.g;'+
-      '  diffuseColor.rgb*=0.88+0.24*mac.g; }');};
+      '  diffuseColor.rgb*=0.90+0.20*det.g;'+
+      '  diffuseColor.rgb*=0.92+0.16*mac.g; }');};
   m.customProgramCacheKey=function(){return 'floorDetail1'};
   m.needsUpdate=true;return m;
 }
@@ -55501,15 +55510,15 @@ function w3Plaza(pl){
   var cyber=pl.kind==='cyber',enemy=pl.kind==='enemy';
   var beach=pl.kind==='beach',grove=pl.kind==='grove';
   var base=cyber?_w3.mat.asphalt:beach?_w3.mat.sand:
-    grove?_w3.mat.dirt:_w3.mat.cobble;
+    grove?_w3.mat.dirt:_w3.mat.paving;
   var temple=pl.kind==='temple';
   var tint=enemy?0x8d7f78:temple?0x8a9478:null;
   var lift=2.3+hash2i(Math.round(pl.x),Math.round(pl.y))*.5;
   var R=temple?720:beach?860:grove?940:1340;
   var aveLen=temple?1550:beach||grove?2350:3650,
       aveW=temple?175:beach||grove?215:262;
-  var mat=w3FloorMat(base,tint);
-  var feather=w3FloorMat(base,tint,.48);
+  var mat=w3FloorMat(base,tint,undefined,340);
+  var feather=w3FloorMat(base,tint,.48,340);
   /* worn earth shoulder under the stone, then the floor itself */
   g.add(w3DrapedAnnulus(pl.x,pl.y,R-30,R+215,
     w3FloorMat(_w3.mat.dirt,null,.34),lift-.9));
@@ -55542,7 +55551,7 @@ function w3Plaza(pl){
     });
   /* centre medallion around the fountain, seated on the floor */
   g.add(w3DrapedAnnulus(pl.x,pl.y+84,84,99,
-    w3FloorMat(_w3.mat.stone,null),lift+.5));
+    w3FloorMat(_w3.mat.paving,null,undefined,340),lift+.5));
   return g;
 }
 
@@ -55813,19 +55822,19 @@ function w3FarField(){
     function(t,i,d,c){
       d.position.set(t.x,t.gh+t.th*.34,t.y);
       d.rotation.set(0,t.h*6.28,0);
-      d.scale.set(26,t.th*.72,26);c.setRGB(1,1,1);});
+      d.scale.set(46,t.th*.72,46);c.setRGB(1,1,1);});
   inst(new THREE.ConeGeometry(.5,1,8),leafMat,pines,
     function(t,i,d,c){
-      d.position.set(t.x,t.gh+t.th*.80,t.y);
+      d.position.set(t.x,t.gh+t.th*.72,t.y);
       d.rotation.set(0,t.h*6.28,0);
-      var w=t.th*.62;d.scale.set(w,t.th*.78,w);
+      var w=t.th*.80;d.scale.set(w,t.th*.92,w);
       if(t.k>.62)c.setHSL(.46,.32,.30+t.h*.14);
       else c.setHSL(.29+t.h*.05,.42,.30+t.h*.16);});
   inst(new THREE.IcosahedronGeometry(.5,1),leafMat,leafs,
     function(t,i,d,c){
-      d.position.set(t.x,t.gh+t.th*.84,t.y);
+      d.position.set(t.x,t.gh+t.th*.74,t.y);
       d.rotation.set(t.h*2,t.h*6.28,t.h);
-      var w=t.th*.78;d.scale.set(w,t.th*.62,w);
+      var w=t.th*.98;d.scale.set(w,t.th*.74,w);
       if(t.k>.62)c.setHSL(.72,.30,.32+t.h*.14);
       else if(t.h>.86)c.setHSL(.07,.55,.38+t.h*.1);
       else c.setHSL(.25+t.h*.07,.46,.32+t.h*.17);});
@@ -55902,11 +55911,11 @@ function w3SyncWorld(dt){
       w3Object('churchfloor:'+key,function(){
         var g=new THREE.Group();
         g.add(w3DrapedDisc(cx,cy+40,330,
-          w3FloorMat(_w3.mat.cobble,h.ruined?0x7d7668:null),2.2));
+          w3FloorMat(_w3.mat.paving,h.ruined?0x9a9488:0xe2dccf,undefined,340),2.2));
         g.add(w3DrapedAnnulus(cx,cy+40,324,470,
-          w3FloorMat(_w3.mat.cobble,null,.45),1.75));
+          w3FloorMat(_w3.mat.paving,0xe2dccf,.45,340),1.75));
         g.add(w3DrapedStrip(cx,cy+40,cx,cy+620,150,
-          w3FloorMat(_w3.mat.cobble,null),2.3));
+          w3FloorMat(_w3.mat.paving,0xe2dccf,undefined,340),2.3));
         return g;});
     h._w3key=key;
     if(hobj)w3HouseTick(h,hobj,dt);
