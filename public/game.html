@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.24-safe1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.24-tall1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.24-safe1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.24-tall1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2571,7 +2571,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.24-safe1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.24-tall1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -23930,7 +23930,7 @@ requestAnimationFrame(frame);
 /* Service worker registration (installed-app plumbing; no install/widget UI). */
 (function(){
   if('serviceWorker' in navigator){
-    var registerSW=function(){navigator.serviceWorker.register('/sw.js?v=safe1').catch(function(){});};
+    var registerSW=function(){navigator.serviceWorker.register('/sw.js?v=tall1').catch(function(){});};
     if(document.readyState==='complete')registerSW();
     else window.addEventListener('load',registerSW);
   }
@@ -54239,10 +54239,14 @@ function w3House(h){
      keepH to its spire; futuristic towers use their neonH scaled
      up so the skyline reads REALLY far away and resolves as you
      close in. Church spires join the chain too. */
+  /* TALL1 (owner: scale buildings taller): houses were 124-190
+     wall on 310-370 footprints with a 124 hero — squat cottages.
+     Walls x1.6, roofs x1.45, church/neon up too; keep spires
+     keep their keepH total (the part the next castle sees). */
   var wallH=neon?(h.keepH?h.keepH-175:
-      Math.min(1900,Math.max(540,(h.neonH||520)*1.45))):
-    castle?(h.keepH?Math.round(h.keepH/1.42):330):church?300:
-    124+hash2i(h.x*.1,h.y*.1)*66;
+      Math.min(2500,Math.max(720,(h.neonH||520)*1.8))):
+    castle?(h.keepH?Math.round(h.keepH/1.42):430):church?430:
+    (124+hash2i(h.x*.1,h.y*.1)*66)*1.6;
   /* NO BARRACKS ROWS (owner): every house rolls its own wall,
      roof and paint from the village palette, so a street reads
      as homes that grew over years, never identical units. */
@@ -54355,15 +54359,15 @@ function w3House(h){
       beacon.castShadow=false;
     }
   }else{
-    var roofH=church?118:56+hash2i(h.y,h.x)*62;
+    var roofH=church?165:(56+hash2i(h.y,h.x)*62)*1.45;
     w3BlockRoof(g,h,roofMat,church?'roofBlue':_roofPick,wallMat,wallH,roofH,dest);
     [-1,1].forEach(function(sd){
       var gable=w3Box(g,_w3.mat.darkWood,sd*(h.w/2+20),wallH+12+roofH/2,0,7,roofH*.92,10);
       gable.rotation.x=0;});
     var _chx=(_hv-.5)*h.w*.72;
-    w3Box(g,_w3.mat.stone,_chx,wallH+74,-h.h*.16,30,92,30);
-    w3Box(g,_w3.mat.stone,_chx,wallH+122,-h.h*.16,42,12,42); /* chimney cap */
-    w3Cyl(g,_w3.mat.brick,_chx,wallH+140,-h.h*.16,10,26);
+    w3Box(g,_w3.mat.stone,_chx,wallH+roofH*.55,-h.h*.16,30,110,30);
+    w3Box(g,_w3.mat.stone,_chx,wallH+roofH*.55+58,-h.h*.16,42,12,42); /* chimney cap */
+    w3Cyl(g,_w3.mat.brick,_chx,wallH+roofH*.55+76,-h.h*.16,10,26);
     if(church){
       w3Box(g,_w3.mat.stone,-h.w*.34,wallH*.78,h.h*.22,72,wallH*1.05,72);
       w3Cone(g,roofMat,-h.w*.34,wallH*1.32+66,h.h*.22,58,170);
@@ -54379,7 +54383,7 @@ function w3House(h){
     w3Box(g,_w3.mat.darkWood,-h.w/2-3,wallH*.52+14,0,7,10,h.h+8);
     /* dormers breaking the roof slope, lit like the windows */
     (_hv<.3?[0]:_hv<.65?[-.3,.3]:[-.34,0,.34]).forEach(function(f){
-      var dx=f*h.w+(_hv2-.5)*26,dy=wallH+12+(church?118:74)*.42;
+      var dx=f*h.w+(_hv2-.5)*26,dy=wallH+12+(church?165:107)*.42;
       w3Box(g,wallMat,dx,dy,h.h/2-6,44,52,40);
       w3Box(g,_w3.mat.window,dx,dy,h.h/2+15,28,36,5);
       w3Box(g,_w3.mat.darkWood,dx,dy,h.h/2+18,32,5,3);
@@ -54398,7 +54402,7 @@ function w3House(h){
       var ix=(hash2i(h.y,h.x)>.5?1:-1)*(h.w/2-16);
       for(var iv=0;iv<4;iv++){
         var blob=w3Mesh(g,_w3.geo.ico,iv%2?_w3.mat.leafDark:_w3.mat.leaf,
-          ix+(hash2i(iv,h.x)-.5)*22,34+iv*30,h.h/2+4,
+          ix+(hash2i(iv,h.x)-.5)*22,40+iv*52,h.h/2+4,
           44-iv*5,40,26,iv*1.7);
         blob.castShadow=false;}
     }
@@ -54482,6 +54486,15 @@ function w3House(h){
       w3Mesh(g,_w3.geo.ico,i%2?_w3.mat.leafBlossom:_w3.mat.leaf,
         f*h.w+dx,wallH*.58-36,h.h/2+13,17,13,13,dx);});
   });
+  if(!castle&&!church)[-.34,.34].forEach(function(f){
+    /* TALL1 ground-floor row, beside the door */
+    w3Box(g,_w3.mat.darkWood,f*h.w,82,h.h/2+5,46,56,6);
+    w3Box(g,hash2i(h.x+f*40,h.y+7)>.72?_w3.mat.glass:_w3.mat.window,
+      f*h.w,82,h.h/2+9,34,44,5);
+    w3Box(g,_w3.mat.darkWood,f*h.w,82,h.h/2+13,40,5,4);
+    w3Box(g,_w3.mat.darkWood,f*h.w,82,h.h/2+13,5,50,4);
+    w3Box(g,_w3.mat.stone,f*h.w,50,h.h/2+10,52,8,14);
+  });
   [-1,1].forEach(function(side){
     [-.24,.24].forEach(function(f){
       /* side windows get the same frame/mullions/sill as the front */
@@ -54491,6 +54504,12 @@ function w3House(h){
       w3Box(g,_w3.mat.darkWood,side*(h.w/2+12),wallH*.58,f*h.h,4,52,5);
       w3Box(g,_w3.mat.darkWood,side*(h.w/2+12),wallH*.58,f*h.h,4,5,38);
       w3Box(g,_w3.mat.stone,side*(h.w/2+10),wallH*.58-33,f*h.h,14,8,52);
+      if(!castle&&!church){ /* TALL1 ground-floor side window */
+        w3Box(g,_w3.mat.darkWood,side*(h.w/2+5),82,f*h.h,6,52,42);
+        var win2=w3Box(g,_w3.mat.window,side*(h.w/2+9),82,f*h.h,5,40,30);
+        win2.castShadow=false;
+        w3Box(g,_w3.mat.stone,side*(h.w/2+10),52,f*h.h,14,8,48);
+      }
     });
   });
   } /* end !neon door/windows */
@@ -56125,8 +56144,8 @@ function w3HorizonCluster(e){
       var rr=(.18+hash2i(i,seedBase*2)*.82)*R;
       var x=e.cx+Math.cos(a)*rr,z=e.cy+Math.sin(a)*rr*.82;
       if(Math.hypot(x-e.kx,z-e.ky)<300)continue;
-      var hh=(e.skyline?560:440)+
-        hash2i(i*7,seedBase)*(e.skyline?1080:780)*(1.18-rr/R);
+      var hh=(e.skyline?730:570)+
+        hash2i(i*7,seedBase)*(e.skyline?1400:1010)*(1.18-rr/R);
       var w=220+hash2i(seedBase,i*5)*150;
       var t=w3Box(g,towerMat,x-e.cx,
         w3GroundH(x,z)+hh/2-14,z-e.cy,w,hh,w*.86,hash2i(i,seedBase)*.6);
@@ -56153,13 +56172,13 @@ function w3HorizonCluster(e){
       if(Math.hypot(x2-e.kx,z2-e.ky)<330)continue;
       if(pointInWater(x2,z2,60))continue;
       var w2=230+hash2i(seedBase*2,j)*140,d2=190+hash2i(j*3,seedBase)*90;
-      var wh=140+hash2i(j*7,seedBase)*120,gy=w3GroundH(x2,z2);
+      var wh=225+hash2i(j*7,seedBase)*195,gy=w3GroundH(x2,z2);
       var ry=hash2i(j,seedBase*5)*Math.PI+(hash2i(seedBase,j*9)-.5)*.3; /* grown, not barracks rows */
       var wall=w3Box(g,wallMat,x2-e.cx,gy+wh/2-10,z2-e.cy,w2,wh,d2,ry);
       wall.castShadow=false;wall.receiveShadow=false;
       var roof=new THREE.Mesh(w3PrismGeo(),roofMat);
       roof.position.set(x2-e.cx,gy+wh-12,z2-e.cy);
-      roof.scale.set(w2+36,86+hash2i(j*11,seedBase)*46,d2+36);
+      roof.scale.set(w2+36,122+hash2i(j*11,seedBase)*64,d2+36);
       roof.rotation.y=ry;roof.castShadow=false;roof.receiveShadow=false;
       g.add(roof);
       if(j%4===0){
@@ -56411,7 +56430,7 @@ function w3SyncWorld(dt){
     }
     /* no sprite plate duplicating the physical shop sign */
     if(h.name&&!h.shopSign&&(h.castle||cam.zoom>=1.6)&&hd<980)
-      w3Label(key,h.name,cx,w3GroundH(cx,cy)+((h.keepH||470)+40),cy,96,'#ffe9a8');
+      w3Label(key,h.name,cx,w3GroundH(cx,cy)+((h.keepH||640)+40),cy,96,'#ffe9a8');
   });}
   _housePass(true);_housePass(false);
   function _treePass(nearOnly){trees.forEach(function(t){
