@@ -1450,7 +1450,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.24-legs2</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.24-legs3</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1604,7 +1604,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.24-legs2</p>
+    <p class="buildVer" id="pauseVer">v2026.12.24-legs3</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2570,7 +2570,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.24-legs2';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.24-legs3';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -35912,7 +35912,7 @@ function update(dt){
        at ground speed instead of skating. Old fixed cadence ran
        ~40% too fast at jog speed and read as shuffling. */
     if(_spdNow>10){
-      var _stepLen=clamp(44+_spdNow*.10,52,74); /* cadence matches foot travel, no skating */ /* human step length; old 89 forced a split stride */
+      var _stepLen=clamp(34+_spdNow*.10,40,60); /* legs3 cadence: step = 2*stride*leg (~55u) so the planted foot travels with the ground; old 52-74 outran foot travel 18-24% and skated */
       P.walkPh+=dt*_spdNow/_stepLen*Math.PI;
     }
   }
@@ -36440,7 +36440,7 @@ function friendlyStep(a,dt,agents){
   turnFace(a,Math.atan2(sd[1],sd[0]),dt,4.4);
   /* legs only move as far as the body did — no marching in place
      against a wall */
-  a.walkPh+=moved/50*Math.PI; /* phase from ground distance */
+  a.walkPh+=moved/(clamp(30+spd*.14,34,48)*(a.id==='pip'?.68:1))*Math.PI; /* legs3: step=2*stride*leg, planted foot matches ground (was /50, ~29% skate at stroll) */
   a.moving=moved>spd*dt*.25;
   /* stuck detection: sidestep once, then pick a new destination */
   a._stuckT+=dt;
@@ -36546,7 +36546,7 @@ function guardStep(a,dt){
   var _gm=npcStepCollide(a,sd[0]*spd*dt,sd[1]*spd*dt,16);
   a.moving=_gm>spd*dt*.25;
   turnFace(a,Math.atan2(sd[1],sd[0]),dt,6);
-  a.walkPh+=_gm/48*Math.PI;
+  a.walkPh+=_gm/clamp(30+spd*.14,34,48)*Math.PI; /* legs3 cadence, was /48 */
   /* guard stuck recovery: clear sidestep, then next patrol point */
   a._gStuckT=(a._gStuckT||0)+dt;
   if(a._gStuckT>.8){
@@ -36695,7 +36695,7 @@ function updateEnemies(dt){
           var _fsd=steerDir(e,_ftd[0],_ftd[1]); /* flee AROUND walls/trees, not into them */
           e.vx=lerp(e.vx,_fsd[0]*e.spd*1.12,1-Math.pow(.001,dt));
           e.vy=lerp(e.vy,_fsd[1]*e.spd*1.12,1-Math.pow(.001,dt));
-          e.walkPh+=dt*Math.hypot(e.vx,e.vy)/50*Math.PI;
+          e.walkPh+=dt*Math.hypot(e.vx,e.vy)/(clamp(26+Math.hypot(e.vx,e.vy)*.12,32,50)*(e.bossKind?1.5:1))*Math.PI /* legs3 cadence, was /50 */;
         }else{e.hp=Math.min(e.maxHp,e.hp+dt*e.maxHp*.06);fleeing=e.hp<e.maxHp*.55}
       }
       if(!fleeing&&e.behavior==='ranged'){
@@ -36706,10 +36706,11 @@ function updateEnemies(dt){
           var _rsd=steerDir(e,dx/dist*dirS,dy/dist*dirS);
           e.vx=lerp(e.vx,_rsd[0]*e.spd,1-Math.pow(.001,dt));
           e.vy=lerp(e.vy,_rsd[1]*e.spd,1-Math.pow(.001,dt));
-          e.walkPh+=dt*Math.hypot(e.vx,e.vy)/50*Math.PI;
+          e.walkPh+=dt*Math.hypot(e.vx,e.vy)/(clamp(26+Math.hypot(e.vx,e.vy)*.12,32,50)*(e.bossKind?1.5:1))*Math.PI /* legs3 cadence, was /50 */;
         }else{
           e.vx=lerp(e.vx,Math.cos(e.face+Math.PI/2)*44,dt*2); /* slow strafe */
           e.vy=lerp(e.vy,Math.sin(e.face+Math.PI/2)*44,dt*2);
+          e.walkPh+=dt*Math.hypot(e.vx,e.vy)/(clamp(26+Math.hypot(e.vx,e.vy)*.12,32,50)*(e.bossKind?1.5:1))*Math.PI; /* legs3: strafe legs froze mid-pose while the body slid */
           if(e.shootCd<=0&&dist<430){e.shootCd=2.3+Math.random()*.7;enemyShoot(e)}
         }
       }else if(!fleeing){
@@ -36738,7 +36739,7 @@ function updateEnemies(dt){
           }
           e.vx=lerp(e.vx,mx2*sp,1-Math.pow(.001,dt));
           e.vy=lerp(e.vy,my2*sp,1-Math.pow(.001,dt));
-          e.walkPh+=dt*Math.hypot(e.vx,e.vy)/(e.type==='wolf'?38:50)*Math.PI;
+          e.walkPh+=dt*Math.hypot(e.vx,e.vy)/(e.type==='wolf'?38:(clamp(26+Math.hypot(e.vx,e.vy)*.12,32,50)*(e.bossKind?1.5:1)))*Math.PI;
         }else{
           e.vx=lerp(e.vx,0,1-Math.pow(.0001,dt));
           e.vy=lerp(e.vy,0,1-Math.pow(.0001,dt));
@@ -36751,7 +36752,7 @@ function updateEnemies(dt){
             /* no token: circle and wait for an opening instead of stacking */
             e.vx=lerp(e.vx,Math.cos(e.face+Math.PI/2*(e.flank||1))*e.spd*.55,dt*3);
             e.vy=lerp(e.vy,Math.sin(e.face+Math.PI/2*(e.flank||1))*e.spd*.55,dt*3);
-            e.walkPh+=dt*Math.hypot(e.vx,e.vy)/50*Math.PI;
+            e.walkPh+=dt*Math.hypot(e.vx,e.vy)/(clamp(26+Math.hypot(e.vx,e.vy)*.12,32,50)*(e.bossKind?1.5:1))*Math.PI /* legs3 cadence, was /50 */;
           }
         }
       }
@@ -36769,7 +36770,7 @@ function updateEnemies(dt){
       var gx3=tx3-e.x,gy3=ty3-e.y,gd=Math.hypot(gx3,gy3);
       if(gd>26){var _sd2=steerDir(e,gx3/gd,gy3/gd);
         e.vx=lerp(e.vx,_sd2[0]*e.spd*.38,dt*2);e.vy=lerp(e.vy,_sd2[1]*e.spd*.38,dt*2);
-        turnFace(e,Math.atan2(gy3,gx3),dt,5);e.walkPh+=dt*Math.hypot(e.vx,e.vy)/50*Math.PI}
+        turnFace(e,Math.atan2(gy3,gx3),dt,5);e.walkPh+=dt*Math.hypot(e.vx,e.vy)/(clamp(26+Math.hypot(e.vx,e.vy)*.12,32,50)*(e.bossKind?1.5:1))*Math.PI /* legs3 cadence, was /50 */}
       else{e.vx*=Math.pow(.01,dt);e.vy*=Math.pow(.01,dt);
         if(e.hp<e.maxHp)e.hp=Math.min(e.maxHp,e.hp+dt*e.maxHp*.03)}
     }
@@ -46532,7 +46533,7 @@ function npcMoveTo(a,tx,ty,dt,speed,stopDist){
     var _sm=npcStepCollide(a,a._ordSideX*speed*.85*dt,
       a._ordSideY*speed*.85*dt,16);
     turnFace(a,Math.atan2(a._ordSideY,a._ordSideX),dt,8);
-    a.walkPh+=_sm/50*Math.PI; /* distance-locked, was fixed 7.6 rad/s skating */
+    a.walkPh+=_sm/clamp(30+speed*.12,34,58)*Math.PI; /* legs3 distance-locked step */
     a.moving=_sm>speed*dt*.22;
     if(a.id==='bram'){NPC.x=a.x;NPC.y=a.y;}
     return d;
@@ -46542,7 +46543,7 @@ function npcMoveTo(a,tx,ty,dt,speed,stopDist){
   var sd=steerDir(a,_otd[0],_otd[1]);
   var moved=npcStepCollide(a,sd[0]*speed*dt,sd[1]*speed*dt,16);
   turnFace(a,Math.atan2(sd[1],sd[0]),dt,8);
-  a.walkPh+=moved/50*Math.PI;
+  a.walkPh+=moved/(clamp(30+speed*.14,34,58)*(a.id==='pip'?.68:1))*Math.PI; /* legs3 cadence */
   a.moving=moved>speed*dt*.22;
   /* stuck while far from target: sidestep around it first; only a
      third wedge in a row earns the blink, and it lands on clear
@@ -55356,7 +55357,20 @@ function w3PoseActor(a,slot,phase,dt,flash,held,heldState){
     else a.poseT=phase;
     a._poseDt=dt;m3Pose(a,0);
   }else{
-    m3Play(a,slot==='sit'||slot==='dance'?'idle':slot);
+    var _cSlot=slot==='sit'||slot==='dance'?'idle':slot;
+    m3Play(a,_cSlot);
+    /* legs3: baked-clip creatures (wolf/spider/raptor) scale clip
+       rate to ground phase; native-rate clips skated at any speed
+       but the clip's authored one */
+    var _act=a.actions&&a.actions[_cSlot];
+    if(_act){
+      if(_cSlot==='walk'&&dt>0&&a._prevPhase!==undefined){
+        var _crate=(phase-a._prevPhase)*7.4/dt;
+        if(_crate>0&&_crate<30)
+          _act.timeScale=clamp(_crate/(Math.PI*2)*_act.getClip().duration,.45,2.2);
+      }else _act.timeScale=1;
+    }
+    a._prevPhase=phase;
     a.mixer.update(dt);
   }
   m3PlaceHeld(a);
@@ -59937,7 +59951,8 @@ function mmoTick(dt){
     var p=MMO.players[id];
     var dx=p.tx-p.x,dy=p.ty-p.y;
     p.moving=Math.hypot(dx,dy)>2;
-    if(p.moving)p.walkPh+=dt*7.6;
+    var _rmv=Math.hypot(dx*k,dy*k); /* legs3: remote legs distance-locked; fixed 7.6rad/s skated ~55% at jog speed */
+    if(p.moving&&dt>0)p.walkPh+=_rmv/clamp(30+_rmv/dt*.14,34,50)*Math.PI;
     p.x+=dx*k;p.y+=dy*k;
     if(p.actT>0)p.actT-=dt;
   }
