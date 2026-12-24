@@ -30634,7 +30634,7 @@ function spawnWardens(){
      and magnificent. Raptor packs near the old crossings, a triceratops
      on the cinder road, and the Old Rex sleeping south-east of the
      fens, clear of the Mire Mother's lair. */
-  var packs=[[2480,880,'raptor',3],[2280,2780,'raptor',3] /* was inside safe ring */,[3350,1520,'trike',1],
+  var packs=[[2480,880,'raptor',3],[2680,2960,'raptor',3] /* east of the river, clear of town */,[3350,1520,'trike',1],
     [2950,4250,'rex',1],[1250,4680,'raptor',2],[5450,1180,'trike',1],
     [4200,2620,'raptor',3],[900,360,'raptor',2]];
   packs.forEach(function(pk){
@@ -36747,6 +36747,18 @@ function updateEnemies(dt){
     if(_esp>_ecap){e.vx=e.vx/_esp*_ecap;e.vy=e.vy/_esp*_ecap}
     var _want=Math.hypot(e.vx,e.vy)*dt*smul;
     var _movedE=npcStepCollide(e,e.vx*dt*smul,e.vy*dt*smul,e.r*.8);
+    /* TOWN BARRIER (owner: dino in town): a non-raid hostile body
+       never stands inside the Emberfall safe ring — pushed back
+       out to the ring, aggro dropped, home it goes. */
+    if(!dungeon&&!e.raid&&!e.arenaWave){
+      var _bdx=e.x-SAFE_ZONE.x,_bdy=e.y-SAFE_ZONE.y,_bd=Math.hypot(_bdx,_bdy);
+      if(_bd<SAFE_ZONE.r){
+        var _ba=_bd>1?Math.atan2(_bdy,_bdx):Math.atan2(e.homeY-SAFE_ZONE.y,e.homeX-SAFE_ZONE.x);
+        e.x=SAFE_ZONE.x+Math.cos(_ba)*(SAFE_ZONE.r+30);
+        e.y=SAFE_ZONE.y+Math.sin(_ba)*(SAFE_ZONE.r+30);
+        e.alerted=false;e.hurt=false;e.memT=0;
+      }
+    }
     if(_want>2&&_movedE<_want*.25){
       /* body barely moved: stop grinding, stop marching in place */
       e.vx*=.25;e.vy*=.25;
@@ -49185,9 +49197,9 @@ function m3Pose(inst,dt){
     var _gb=gaitSample(spdK<.5?GAIT_CLIPS.jog:GAIT_CLIPS.sprint,u,inst._gB||(inst._gB=[]));
     var _gf=spdK<.5?spdK*2:(spdK-.5)*2,_c=inst._gC||(inst._gC=[]);
     for(var _gk=0;_gk<20;_gk++)_c[_gk]=_ga[_gk]+(_gb[_gk]-_ga[_gk])*_gf;
-    llX=-_c[0]*D*amp;lkX=Math.max(.02,_c[1]*D*amp);
+    llX=-_c[0]*D*amp*.76;lkX=Math.max(.02,_c[1]*D*amp); /* NARROW STANCE (owner video: legs split wide): mocap jog thigh swing softened, feet track under hips */
     lFoot=_c[2]*D*amp;lToe=_c[3]*D*amp;
-    rlX=-_c[4]*D*amp;rkX=Math.max(.02,_c[5]*D*amp);
+    rlX=-_c[4]*D*amp*.76;rkX=Math.max(.02,_c[5]*D*amp);
     rFoot=_c[6]*D*amp;rToe=_c[7]*D*amp;
     laX=laX*(1-amp)+(-_c[8]*D/.88)*amp;laOut=laOut*(1-amp)+_c[9]*D*amp;
     lfX=lfX*(1-amp)+Math.max(-2.2,-_c[10]*D*1.15)*amp;
@@ -49195,8 +49207,8 @@ function m3Pose(inst,dt){
     rfX=rfX*(1-amp)+Math.max(-2.2,-_c[13]*D*1.15)*amp;
     lHandX=-.08-_c[10]*D*.18*amp;rHandX=-.08-_c[13]*D*.18*amp;
     lHandZ=.08;rHandZ=-.08;
-    hipsY=_c[14]/100*amp;hipsYaw=_c[15]*D*amp;hipsRoll=_c[16]*D*amp;
-    hipsX=_c[17]/100*amp;hipsZ=0;
+    hipsY=_c[14]/100*amp;hipsYaw=_c[15]*D*amp*.8;hipsRoll=_c[16]*D*amp*.55;
+    hipsX=_c[17]/200*amp;hipsZ=0; /* half lateral sway: no wide waddle */
     spY=_c[18]*D*amp;spX=_c[19]*D*amp;spRoll=-hipsRoll*.6;
     neckY=-spY*.35;headY=-spY*.45;neckX=-spX*.35;headX=-spX*.3;
     headRoll=-hipsRoll*.5;
@@ -49337,11 +49349,12 @@ function m3Pose(inst,dt){
      heel-to-toe. Euler convention above had forward = -llX and
      knee bend lkX pulling the shin back, hence the signs. */
   function legDir(side,swing){
-    return new THREE.Vector3(side*.055,-Math.cos(swing),
+    /* feet under the hips, slight adduction — never splayed wide */
+    return new THREE.Vector3(side*-.018,-Math.cos(swing),
       Math.sin(swing)).normalize();
   }
   function footDir(side,pitch){ /* pitch = toe up/down from flat */
-    return new THREE.Vector3(side*.04,Math.sin(pitch),Math.cos(pitch)).normalize();
+    return new THREE.Vector3(side*-.012,Math.sin(pitch),Math.cos(pitch)).normalize();
   }
   m3AimBone(inst,'LeftUpLeg',legDir(1,-llX));
   m3AimBone(inst,'RightUpLeg',legDir(-1,-rlX));
@@ -50187,10 +50200,35 @@ function m3PrepMesh(o,tint,proc,mats,real,creature){
         Math.min(1,hsl.l*.99));}
     if(tint&&m.color&&!protectedPart){
       /* cloth tint only: skin, hair, eyes and teeth keep their own
-         authored PBR colours instead of being dyed the shirt colour */
+         authored PBR colours instead of being dyed the shirt colour.
+         HUE-RECOLOUR (owner: duplicate green NPCs): multiplying a
+         green authored gown by any tint stays green, so cloth hue
+         is rotated to the soul's own colour in-shader, keeping the
+         texture's shading/detail — every gown actually differs. */
       var tc=new THREE.Color(tint);
       tc.lerp(new THREE.Color(0xffffff),creature?.42:.05);
       m.color.multiply(tc);
+      if(!creature&&m.map){
+        var _th={h:0,s:0,l:0};new THREE.Color(tint).getHSL(_th);
+        var _hue=_th.h.toFixed(4),_sat=Math.min(.85,_th.s+.18).toFixed(3);
+        m.onBeforeCompile=function(sh){
+          sh.fragmentShader=('vec3 efRgb2hsv(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);'+
+          'vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));'+
+          'vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));'+
+          'float d=q.x-min(q.w,q.y);float e=1e-10;'+
+          'return vec3(abs(q.z+(q.w-q.y)/(6.*d+e)),d/(q.x+e),q.x);}'+
+          'vec3 efHsv2rgb(vec3 c){vec3 p=abs(fract(c.xxx+vec3(0.,2./3.,1./3.))*6.-3.);'+
+          'return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y);}\n')+
+          sh.fragmentShader.replace('#include <map_fragment>',
+          '#include <map_fragment>\n'+
+          '{vec3 _hsv=efRgb2hsv(diffuseColor.rgb);'+
+          'float _grey=1.-smoothstep(.04,.16,_hsv.y);'+ /* leave whites/greys/metal alone */
+          '_hsv.x=mix('+_hue+',_hsv.x,_grey);'+
+          '_hsv.y=mix(clamp(_hsv.y*.55+'+_sat+'*.65,0.,.92),_hsv.y,_grey);'+
+          'diffuseColor.rgb=efHsv2rgb(_hsv);}');
+        };
+        m.customProgramCacheKey=function(){return 'efClothHue'+_hue+'_'+_sat};
+      }
     }
     if(creature){ /* dinosaurs/beasts (owner: poly dinos): reptile
        scale bump over the authored texture, matte hide, and no
@@ -50755,10 +50793,11 @@ function m3TintFrom(hex){
   function hx(v){return ('0'+v.toString(16)).slice(-2)}
   return '#'+hx(q(r))+hx(q(g))+hx(q(b));
 }
-var M3_PALETTE=['#b85c48','#3e7a78','#7a4a72','#c9a13e','#7d9b62','#8a3040',
- '#54677d','#b07a3e','#5d7040','#3e4a8a','#c47a8a','#d8c8a8','#6b7248',
- '#a86a4a','#4a7ab0','#9b7d9b','#2f5c3e','#c8b088','#6e2434','#4a5d7d',
- '#d09a3e','#3e8a6e','#b06a5a','#8a8ab0','#6e4a2f','#5a7d9b','#c9b458','#94504a'];
+var M3_PALETTE=['#b85c48','#3e7a78','#7a4a72','#c9a13e','#8a5a7d','#8a3040',
+ '#54677d','#b07a3e','#7a3e5d','#3e4a8a','#c47a8a','#d8c8a8','#8a6a3e',
+ '#a86a4a','#4a7ab0','#9b7d9b','#5d3e8a','#c8b088','#6e2434','#4a5d7d',
+ '#d09a3e','#a83e5d','#b06a5a','#8a8ab0','#6e4a2f','#5a7d9b','#c9b458','#94504a',
+ '#2e6e8a','#b85c8a','#7d4a2e','#4a3e7d']; /* greens out: authored gown is already green */
 function m3PersonTint(o){
   /* one cloth colour per soul, from their own name — neighbours in
      the same town no longer share a skin+tint pair (owner) */
@@ -51720,8 +51759,22 @@ function w3MakeAssets(){
     sand:std(dirtTex,0xd8c090,1),
     glass:new THREE.MeshStandardMaterial({color:0x9fd4e8,roughness:.12,
       metalness:.25,transparent:true,opacity:.72,emissive:0x224455,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),
-    window:new THREE.MeshStandardMaterial({color:0xffd98a,roughness:.25,
-      emissive:0xffaa33,emissiveIntensity:.85,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),
+    window:(function(){ /* real panes: warm gradient, curtain edge, muntin cross — never a blank cream slab */
+      var cv=document.createElement('canvas');cv.width=cv.height=128;
+      var g=cv.getContext('2d');
+      var gr=g.createLinearGradient(0,0,0,128);
+      gr.addColorStop(0,'#ffe9b0');gr.addColorStop(.55,'#f7c46a');gr.addColorStop(1,'#d98f3a');
+      g.fillStyle=gr;g.fillRect(0,0,128,128);
+      g.fillStyle='rgba(122,58,44,.85)';g.fillRect(0,0,20,128);g.fillRect(108,0,20,128);
+      g.fillStyle='rgba(90,40,30,.9)';g.fillRect(0,0,128,12);
+      g.fillStyle='rgba(255,255,240,.35)';g.fillRect(28,16,26,96);
+      g.fillStyle='#3a2a1c';g.fillRect(60,0,8,128);g.fillRect(0,60,128,8);
+      g.strokeStyle='#2c1e12';g.lineWidth=10;g.strokeRect(0,0,128,128);
+      var tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;
+      tx.anisotropy=8;
+      return new THREE.MeshStandardMaterial({map:tx,color:0xffffff,roughness:.3,
+        emissive:0xffaa33,emissiveMap:tx,emissiveIntensity:.55,
+        polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});})(),
     neon:new THREE.MeshStandardMaterial({color:0x22304a,roughness:.35,
       metalness:.35,emissive:0x113355,emissiveIntensity:.7}),
     tower:new THREE.MeshStandardMaterial({map:towerTex,roughness:.32,
@@ -54120,8 +54173,13 @@ function w3House(h){
   });
   [-1,1].forEach(function(side){
     [-.24,.24].forEach(function(f){
-      var win=w3Box(g,_w3.mat.window,side*(h.w/2+7),wallH*.58,f*h.h,6,48,34);
+      /* side windows get the same frame/mullions/sill as the front */
+      w3Box(g,_w3.mat.darkWood,side*(h.w/2+5),wallH*.58,f*h.h,6,60,46);
+      var win=w3Box(g,_w3.mat.window,side*(h.w/2+9),wallH*.58,f*h.h,5,48,34);
       win.castShadow=false;
+      w3Box(g,_w3.mat.darkWood,side*(h.w/2+12),wallH*.58,f*h.h,4,52,5);
+      w3Box(g,_w3.mat.darkWood,side*(h.w/2+12),wallH*.58,f*h.h,4,5,38);
+      w3Box(g,_w3.mat.stone,side*(h.w/2+10),wallH*.58-33,f*h.h,14,8,52);
     });
   });
   } /* end !neon door/windows */
