@@ -52230,7 +52230,7 @@ function w3SkyAndLights(){
       'float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);',
       'return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),',
       'mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}',
-      'void main(){vec3 vd=vd;float y=vd.y;',
+      'void main(){vec3 vd=normalize(vDir); /* VIBRANT BLUE SKY fix: was self-init black */float y=vd.y;',
       'vec3 col=mix(horizon,top,pow(clamp(y,0.0,1.0),0.46));',
       'col=mix(horizon*1.03,col,smoothstep(-0.06,0.20,y));',
       'float sun=max(dot(vd,normalize(sunDir)),0.0);',
@@ -56314,8 +56314,8 @@ function w3Lighting(){
   }
   _w3.scene.background=null;
   _w3.sky.visible=true;
-  var top=new THREE.Color(0x2a5f96).lerp(new THREE.Color(0x060a1e),dark);
-  var horizon=new THREE.Color(0x9db4bc).lerp(new THREE.Color(0x1c2438),dark);
+  var top=new THREE.Color(0x1478e8).lerp(new THREE.Color(0x060a1e),dark);
+  var horizon=new THREE.Color(0xbfe6ff).lerp(new THREE.Color(0x1c2438),dark);
   if(phase.name==='Golden hour'||phase.name==='Dusk'||phase.name==='Dawn')
     horizon.lerp(new THREE.Color(0xffb36b),.48);
   if(wxState==='overcast'||wxState==='rain'||wxState==='storm'){
