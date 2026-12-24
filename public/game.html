@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.24-load1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.24-dist1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.24-load1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.24-dist1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2571,7 +2571,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.24-load1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.24-dist1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -23930,7 +23930,7 @@ requestAnimationFrame(frame);
 /* Service worker registration (installed-app plumbing; no install/widget UI). */
 (function(){
   if('serviceWorker' in navigator){
-    var registerSW=function(){navigator.serviceWorker.register('/sw.js?v=load1').catch(function(){});};
+    var registerSW=function(){navigator.serviceWorker.register('/sw.js?v=dist1').catch(function(){});};
     if(document.readyState==='complete')registerSW();
     else window.addEventListener('load',registerSW);
   }
@@ -52507,7 +52507,7 @@ function w3SkyAndLights(){
       'col+=(hash(gl_FragCoord.xy)-0.5)*0.022;',
       'gl_FragColor=vec4(col,1.0);}'].join('')
   });
-  _w3.sky=new THREE.Mesh(new THREE.SphereGeometry(15500,32,18),skyMat);
+  _w3.sky=new THREE.Mesh(new THREE.SphereGeometry(9000,32,18),skyMat);
   try{new THREE.TextureLoader().load('assets/tex/sky-c.webp',function(t){
     t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;
     skyMat.uniforms.skyTex.value=t;skyMat.uniforms.skyMix.value=.8;
@@ -52554,9 +52554,9 @@ function w3Terrain(){
   skMat.color=new THREE.Color(0xffffff);
   ['map','normalMap','roughnessMap'].forEach(function(k){
     if(skMat[k]){skMat[k]=skMat[k].clone();skMat[k].needsUpdate=true;
-      skMat[k].repeat.set(265,265);}});
+      skMat[k].repeat.set(186,186);}});
   skMat.bumpMap=null;
-  var skGeo=new THREE.PlaneGeometry(27000,27000,128,128);
+  var skGeo=new THREE.PlaneGeometry(19000,19000,128,128);
   skGeo.rotateX(-Math.PI/2);
   _w3.skirt=new THREE.Mesh(skGeo,skMat);
   _w3.skirt.receiveShadow=false;_w3.skirt.frustumCulled=false;
@@ -53409,8 +53409,8 @@ function* w3EnsureSteps(){
     r.localClippingEnabled=true;
     _w3.renderer=r;
     _w3.scene=new THREE.Scene();
-    _w3.scene.fog=new THREE.FogExp2(0xbfe3f2,.000085);
-    _w3.camera=new THREE.PerspectiveCamera(74,1,.8,23000); /* peaks, keeps + skyline to the horizon */
+    _w3.scene.fog=new THREE.FogExp2(0xbfe3f2,.00014);
+    _w3.camera=new THREE.PerspectiveCamera(74,1,.8,11500); /* DIST1: shortened render distance (was 23000) */
     yield* w3MakeAssetsSteps();yield;w3SkyAndLights();yield;w3Terrain();yield;yield* w3StaticWorldSteps();
     _w3.ready=true;window.__W3D=true;
     _w3.canvas.style.display='block';
@@ -55497,7 +55497,7 @@ function heroGaitSlot(){var s=Math.hypot(P.vx,P.vy);
   P._hWalk=P._hWalk?s>10:s>26; /* hysteresis: no walk/idle flicker */
   return P._hWalk?'walk':'idle';}
 function w3SyncActors(dt){
-  var maxDist=fpOn()?2700:2300;
+  var maxDist=fpOn()?2200:1900; /* DIST1 */
   var list=[];
   function add(key,x,y,face,model,tint,height,slot,phase,flash,lift,name,
       held,heldState){
@@ -56105,13 +56105,13 @@ function w3Horizon(){
     var d=Math.hypot(e.cx-R.px,e.cy-R.py);
     var rec=_w3.horizon[e.id];
     if(!rec){
-      if(d>16500||built>=2)continue;
+      if(d>9500||built>=2)continue; /* DIST1 */
       rec=w3HorizonCluster(e);_w3.horizon[e.id]=rec;
       _w3.scene.add(rec.group);built++;
     }
     /* fade in as real houses stream out; hold to the horizon */
     var op=clamp((d-2550)/950,0,1);
-    rec.group.visible=d<16500&&op>.01;
+    rec.group.visible=d<9500&&op>.01; /* DIST1 */
     if(rec.group.visible){
       rec.mats.forEach(function(m){
         m.opacity=op;m.depthWrite=op>.92;});
@@ -56131,10 +56131,10 @@ function w3FarField(){
   if(_w3.farField){_w3.scene.remove(_w3.farField);
     _w3.farField.children.forEach(function(c){c.dispose&&c.dispose()});}
   var grp=new THREE.Group();_w3.farField=grp;
-  var RAD=6400,CELL=170;
+  var RAD=4200,CELL=170; /* DIST1: was 6400 */
   var pines=[],leafs=[],rocks=[];
-  var cap=IS_PHONE?3400:4600;
-  for(var ix=-38;ix<=38;ix++)for(var iz=-38;iz<=38;iz++){
+  var cap=IS_PHONE?2200:3000; /* DIST1 */
+  for(var ix=-25;ix<=25;ix++)for(var iz=-25;iz<=25;iz++){ /* DIST1 */
     var cx0=gx+ix*CELL,cy0=gy+iz*CELL;
     var dc=Math.hypot(cx0-R.px,cy0-R.py);
     if(dc>RAD||dc<920)continue; /* forest closes the top-down ring gap; near detailed trees own the centre */
@@ -56216,12 +56216,12 @@ function w3SyncWorld(dt){
   /* zoomed-out shed: at 50% the wide view draws the near town
      cleanly instead of every roof/sign to the horizon */
   var shed=zoomShed();
-  var maxDist=fpOn()?3400:clamp(2150/Math.sqrt(Math.max(.2,cam.zoom)),2950,5400); /* wide zoom streams houses to match what the camera can see — 500% out must not look empty */
+  var maxDist=fpOn()?2600:clamp(1650/Math.sqrt(Math.max(.2,cam.zoom)),2300,3800); /* DIST1: shortened (was fp3400 / up to 5400) */
   /* town floors: every settlement on cobblestone (owner), the
      draped disc + avenues streamed in before the houses read */
   if(!dungeon&&typeof TOWN_PLAZAS!=='undefined')
     TOWN_PLAZAS.forEach(function(pl){
-      if(Math.hypot(pl.x-R.px,pl.y-R.py)>3500)return;
+      if(Math.hypot(pl.x-R.px,pl.y-R.py)>2800)return; /* DIST1 */
       if(Math.hypot(pl.x-760,pl.y-1660)<80)return; /* Emberfall has its full town floor */
       w3Object('plaza:'+Math.round(pl.x)+':'+Math.round(pl.y),
         function(){return w3Plaza(pl)});
@@ -56233,7 +56233,7 @@ function w3SyncWorld(dt){
     CASTLE_CHAIN.forEach(function(e){
       if(e.id==='emberfall'||e.id==='neonhaven'||e.id==='w2-start'||
          e.id==='w2-beyond')return; /* hand-built floors/slabs */
-      if(Math.hypot(e.cx-R.px,e.cy-R.py)>3500)return;
+      if(Math.hypot(e.cx-R.px,e.cy-R.py)>2800)return; /* DIST1 */
       if(typeof TOWN_PLAZAS!=='undefined'&&TOWN_PLAZAS.some(
         function(p){return Math.hypot(p.x-e.cx,p.y-e.cy)<460;}))return;
       var kind=(e.style==='neon'||e.style==='quantum')?'cyber':
@@ -56247,12 +56247,12 @@ function w3SyncWorld(dt){
        detailed and climbable near, range silhouettes to the
        horizon so the country always has mountains in it */
     var pgx=Math.floor(R.px/3400),pgy=Math.floor(R.py/3400);
-    var peakFar=IS_PHONE?9800:12200;
-    for(var pix=pgx-4;pix<=pgx+4;pix++)for(var piy=pgy-4;piy<=pgy+4;piy++){
+    var peakFar=IS_PHONE?6200:7600; /* DIST1 */
+    for(var pix=pgx-3;pix<=pgx+3;pix++)for(var piy=pgy-3;piy<=pgy+3;piy++){ /* DIST1 */
       var pk=w3PeakCell(pix,piy);if(!pk)continue;
       var pkd=Math.hypot(pk.x-R.px,pk.y-R.py);
       if(pkd>peakFar)continue;
-      var far=pkd>4600;
+      var far=pkd>3400; /* DIST1 */
       w3Object('peak:'+pix+':'+piy+(far?':far':''),(function(p,f){return function(){
         return f?w3PeakFar(p):w3Peak(p)}})(pk,far));
     }
@@ -56269,7 +56269,7 @@ function w3SyncWorld(dt){
     if((hd2<1350*1350)!==nearOnly)return;
     /* castle-chain keeps stream from the horizon (one per
        settlement, cheap); churches join at mid range */
-    var houseFar=h.keepH?12500:h.church?6800:maxDist+420;
+    var houseFar=h.keepH?9000:h.church?4800:maxDist+420; /* DIST1 */
     if(hd2>houseFar*houseFar)return;
     var hd=Math.sqrt(hd2);
     var key=h._w3key||(h._w3key='house:'+(h.id||h.name||i)+':'+
@@ -56313,7 +56313,7 @@ function w3SyncWorld(dt){
     var td2=_dx*_dx+_dy*_dy;
     if((td2<1150*1150)!==nearOnly)return;
     var falling=t.dead&&t._fallAt!==undefined&&!t._gone;
-    var _tf=Math.min(maxDist,shed===2?1750:IS_PHONE?2400:2800);
+    var _tf=Math.min(maxDist,shed===2?1750:IS_PHONE?1900:2200); /* DIST1 */
     if((t.dead&&!falling)||td2>_tf*_tf)return;
     var _tk=t._w3key||(t._w3key='tree:'+
       (t.id||Math.round(t.x)+':'+Math.round(t.y)));
@@ -56330,14 +56330,14 @@ function w3SyncWorld(dt){
     if((pd2<1150*1150)!==nearOnly)return;
     /* render distance by size: stalls/tents/banners read from
        afar, knee-high clutter culls early instead of popping late */
-    var propFar=p.kind==='landmark'?(IS_PHONE?8600:10800):
+    var propFar=p.kind==='landmark'?(IS_PHONE?6200:7600): /* DIST1 */
       (p.kind==='tent'||p.kind==='shelter'||p.kind==='stall'||
        p.kind==='banner'||p.kind==='cbanner'||p.kind==='roseTent'||
-       p.kind==='barTent'||p.kind==='shrine')?Math.min(maxDist,3050):
+       p.kind==='barTent'||p.kind==='shrine')?Math.min(maxDist,2400): /* DIST1 */
       (p.kind==='flower'||p.kind==='crate'||p.kind==='bench'||
        p.kind==='barrel'||p.kind==='pot'||p.kind==='hay')?
-        Math.min(maxDist,shed===2?1300:1750):
-      Math.min(maxDist,shed===2?1850:2600);
+        Math.min(maxDist,shed===2?1300:1450): /* DIST1 */
+      Math.min(maxDist,shed===2?1600:2100); /* DIST1 */
     if(p.dead||pd2>propFar*propFar)return;
     var pd=Math.sqrt(pd2);
     var _pk=p._w3key||(p._w3key='prop:'+p.id);
@@ -56729,9 +56729,9 @@ function w3Lighting(){
   _w3.scene.fog.color.copy(horizon);
   /* clear air (owner: next castle must be VISIBLE): haze only
      softens the far skyline, it never swallows a settlement */
-  _w3.scene.fog.density=(wxState==='fog'?.00034:
-    (wxState==='rain'||wxState==='storm')?.00019:.000066)*
-    (fpOn()?1:clamp(cam.zoom,.22,1)); /* zoomed out, air clears so the wide view actually reads */
+  _w3.scene.fog.density=(wxState==='fog'?.00042:
+    (wxState==='rain'||wxState==='storm')?.00024:.00013)*
+    (fpOn()?1:clamp(cam.zoom,.45,1)); /* DIST1: haze masks the shorter cut */
   _w3.hemi.intensity=.74-dark*.38;
   _w3.hemi.color.copy(top).lerp(w3Lighting._c2.setHex(0xffffff),.55);
   _w3.sun.intensity=2.68-dark*2.1;
@@ -56879,7 +56879,7 @@ function w3Camera(dt){
     cam3.lookAt(_w3._tpLook.x,_w3._tpLook.y,_w3._tpLook.z);
     cam3.fov=(aspect<.72?78:68)+2*_tp;
   }
-  cam3.aspect=aspect;cam3.near=10;cam3.far=dungeon?5200:23000; /* near 10: trim stops z-fight jumping */ /* keeps, peaks and skyscrapers to the horizon */
+  cam3.aspect=aspect;cam3.near=10;cam3.far=dungeon?5200:11500; /* DIST1: shortened render distance; near 10 trims z-fight */
   cam3.updateProjectionMatrix();
 }
 /* WORLD 2 SKY BRIDGES IN 3D: glass decks linking the Quantum towers
@@ -56940,7 +56940,7 @@ function w3DetailField(){
   var pts=[];
   var nearHouses=HOUSES.filter(function(hh){
     return Math.abs(hh.x+hh.w/2-gx)<2100&&Math.abs(hh.y+hh.h/2-gy)<2100;});
-  for(var ix=-7;ix<=7;ix++)for(var iy=-7;iy<=7;iy++){
+  for(var ix=-6;ix<=6;ix++)for(var iy=-6;iy<=6;iy++){ /* DIST1 */
     var cx0=gx+ix*220,cy0=gy+iy*220;
     for(var k=0;k<14;k++){
       var hx=hash2i(cx0+k*13,cy0-k*7),hy=hash2i(cx0-k*3,cy0+k*17);
@@ -56956,7 +56956,7 @@ function w3DetailField(){
       pts.push({x:x,y:y,h:hash2i(x*3,y*5),h2:hash2i(x*7,y*2)});
     }
   }
-  var cap=IS_PHONE?1500:2200;
+  var cap=IS_PHONE?1200:1700; /* DIST1 */
   if(pts.length>cap){ /* even stride sample — truncation starved one corner */
     var _stride=pts.length/cap,_even=[];
     for(var _ei=0;_ei<cap;_ei++)_even.push(pts[Math.floor(_ei*_stride)]);
