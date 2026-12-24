@@ -51390,7 +51390,7 @@ function w3MakeAssets(){
         g.restore();}
       for(var j=0;j<1400;j++){g.fillStyle=hi;
         g.beginPath();g.ellipse(rnd()*s,rnd()*s,4+rnd()*6,2.4+rnd()*3,rnd()*3,0,6.29);g.fill();}
-    },2,2);
+    },1.25,1.25);
   }
   var leafTex=leafCluster('leaf',
     ['#3e6e2e','#548c3a','#2f5c28','#6ea34a','#87b45a','#477a34','#5d9c42'],
@@ -51579,8 +51579,8 @@ function w3MakeAssets(){
     roofBlue:std(roofTex,0x8a98bc,.9,{bumpMap:roofTex,bumpScale:2.6}),
     roofGreen:std(roofTex,0x7fae82,.9,{bumpMap:roofTex,bumpScale:2.6}),
     bark:std(barkTex,0xffffff,1,{bumpMap:barkTex,bumpScale:2.2}),
-    leaf:std(leafTex,0xffffff,1,{alphaTest:.42,side:THREE.DoubleSide}),
-    leafDark:std(leafTex,0xa9c496,1,{alphaTest:.42,side:THREE.DoubleSide}),
+    leaf:std(leafTex,0xffffff,1,{alphaTest:.42,side:THREE.DoubleSide,emissive:0x16280f,emissiveMap:leafTex,emissiveIntensity:.55}),
+    leafDark:std(leafTex,0xa9c496,1,{alphaTest:.42,side:THREE.DoubleSide,emissive:0x101f0a,emissiveMap:leafTex,emissiveIntensity:.5}),
     leafAutumn:std(leafAutumnTex,0xffffff,1,{alphaTest:.42,side:THREE.DoubleSide}),
     leafBlossom:std(leafBlossomTex,0xffffff,1,{alphaTest:.42,side:THREE.DoubleSide}),
     rock:std(stoneTex,0x9aa0a4,1), /* smooth-shaded: flat facets = poly style, out */
@@ -51613,10 +51613,10 @@ function w3MakeAssets(){
     clayRoof:std(roofTex,0xb87355,.9),cliff:std(stoneTex,0x8d9299,1),
     leather:std(woodTex,0x8a5a38,.78),terrazzo:std(stoneTex,0xd8d2c4,.34),
     mossRock:std(stoneTex,0x93a884,1),
-    water:new THREE.MeshPhysicalMaterial({color:0x14384c,roughness:.09,
-      metalness:0,transparent:true,opacity:.88,normalMap:waterTex,
-      normalScale:new THREE.Vector2(.8,.8),clearcoat:.7,
-      clearcoatRoughness:.12,envMapIntensity:1.6}),
+    water:w3WaterShader(new THREE.MeshStandardMaterial({color:0x1a4a5e,roughness:.08,
+      metalness:0,transparent:true,opacity:.92,normalMap:waterTex,
+      normalScale:new THREE.Vector2(.85,.85),envMapIntensity:1.7,
+      depthWrite:false})), /* WATER DETAIL: recessed, foam outline, waves */
     blade:(function(){var bm=new THREE.MeshStandardMaterial(
       {map:bladeTex,alphaTest:.32,side:THREE.DoubleSide,roughness:1});
       bm.onBeforeCompile=function(sh){
@@ -51686,6 +51686,11 @@ function w3MakeAssets(){
       v.multiplyScalar(n);pos.setXYZ(i,v.x,v.y,v.z);}
     geo.computeVertexNormals();
   });
+  (function(){var cg=_w3.geo.cyl,n=cg.attributes.position.count;
+    var ae=new Float32Array(n),af=new Float32Array(n);
+    for(var i=0;i<n;i++){ae[i]=.85;af[i]=i*.37;}
+    cg.setAttribute('aEdge',new THREE.BufferAttribute(ae,1));
+    cg.setAttribute('aFlow',new THREE.BufferAttribute(af,1));})();
   try{w3LoadPBR()}catch(e){}
 }
 
@@ -51748,7 +51753,9 @@ function w3LoadPBR(){
   swap(M.roof,'shingle',0xbfae9c,1.05);   /* Poly Haven grey roof tiles, warmed */
   swap(M.roofBlue,'shingle',0x9aa3ab,1.05); /* weathered slate, not blue */
   swap(M.roofGreen,'shingle',0xa9b09a,1.05); /* moss-grey, not green */
-  swap(M.bark,'bark',0x9a7a58,1.15);
+  swap(M.bark,'bark',0x9a7a58,1.3);
+  [M.bark.map,M.bark.normalMap,M.bark.roughnessMap].forEach(function(t){
+    if(t)t.repeat.set(1,2.5);}); /* bark tile near-square on trunk, no 3x stretch */
   swap(M.rock,'rock',0xb9bec2,1);
   swap(M.sand,'sand',0xd6c096,.65);        /* real sand, not tinted dirt */
   swap(M.snow,'snow',0xffffff,.8);
@@ -51783,12 +51790,12 @@ function w3LoadPBR(){
      stays as colour+alpha; the photo lends only surface normals. */
   [M.leaf,M.leafDark,M.leafAutumn,M.leafBlossom].forEach(function(lm){
     lm.alphaMap=null;
-    lm.normalMap=tex('leaf','n',2,2,false);
+    lm.normalMap=tex('leaf','n',1.25,1.25,false); /* HQ leaf normal matches cluster */
     lm.normalScale=new THREE.Vector2(.45,.45);
     lm.alphaTest=.42;lm.needsUpdate=true;});
   /* glass / crystal / lit windows get real surface normals */
-  M.water.normalMap=tex('glass','n',6,6,false); /* real surface normals on water */
-  M.water.normalScale=new THREE.Vector2(.55,.55);M.water.needsUpdate=true;
+  M.water.normalMap=tex('glass','n',1,1,false); /* world-UV water: one normal tile per 64 units */
+  M.water.normalScale=new THREE.Vector2(.8,.8);M.water.needsUpdate=true;
   [M.glass,M.crystal,M.window].forEach(function(gm){
     gm.normalMap=tex('glass','n',1,1,false);
     gm.normalScale=new THREE.Vector2(.35,.35);gm.needsUpdate=true;});
@@ -51872,7 +51879,7 @@ function w3Contact(parent,w,d){
   }
   var m=new THREE.Mesh(_w3.geo.plane,new THREE.MeshBasicMaterial({
     map:_w3.contactTex,transparent:true,depthWrite:false}));
-  m.rotation.x=-Math.PI/2;m.position.y=3.4;
+  m.rotation.x=-Math.PI/2;m.position.y=4.4;
   m.scale.set(w,d,1);m.renderOrder=1;parent.add(m);return m;
 }
 function w3Mesh(parent,geo,mat,x,y,z,sx,sy,sz,ry,rx,rz){
@@ -52076,37 +52083,46 @@ function w3SkyAndLights(){
     uniforms:{top:{value:new THREE.Color(0x2f7fd0)},
       horizon:{value:new THREE.Color(0xbfe3f2)},
       sunDir:{value:new THREE.Vector3(.45,.72,.35)},
-      night:{value:0},time:{value:0}},
+      night:{value:0},time:{value:0},cloudCover:{value:.45},cloudDark:{value:0},skyTex:{value:null},skyMix:{value:0}},
     vertexShader:'varying vec3 vDir;void main(){vDir=normalize(position);'+
       'gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
     fragmentShader:[
-      'varying vec3 vDir;uniform vec3 top;uniform vec3 horizon;',
+      'varying vec3 vDir;uniform vec3 top;uniform vec3 horizon;uniform float cloudCover;uniform float cloudDark;uniform sampler2D skyTex;uniform float skyMix;',
       'uniform vec3 sunDir;uniform float night;uniform float time;',
       'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
       'float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);',
       'return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),',
       'mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}',
-      'void main(){float y=vDir.y;',
+      'void main(){vec3 vd=vd;float y=vd.y;',
       'vec3 col=mix(horizon,top,pow(clamp(y,0.0,1.0),0.46));',
       'col=mix(horizon*1.03,col,smoothstep(-0.06,0.20,y));',
-      'float sun=max(dot(normalize(vDir),normalize(sunDir)),0.0);',
+      'float sun=max(dot(vd,normalize(sunDir)),0.0);',
       'col+=vec3(1.0,0.88,0.62)*pow(sun,650.0)*2.6;',
       'col+=vec3(1.0,0.80,0.48)*pow(sun,90.0)*0.55*(1.0-night);',
       'col+=vec3(1.0,0.72,0.38)*pow(sun,6.0)*0.22*(1.0-night);',
       'col+=vec3(1.0,0.62,0.30)*pow(sun,3.0)*smoothstep(0.34,0.0,y)*0.30*(1.0-night);',
       /* domain-warped clouds, faded at the horizon: the raw planar
          projection stretched into hard horizontal bands (owner) */
-      'vec2 cp=vDir.xz/(max(vDir.y,0.0)+0.85)*1.35+vec2(time*0.006,time*0.002);',
+      'vec2 cp=vd.xz/(max(vd.y,0.0)+0.85)*1.35+vec2(time*0.006,time*0.002);',
       'cp+=vec2(noise(cp*1.7+3.1),noise(cp*1.7+7.7))*0.55;',
       'float cl=noise(cp)*0.46+noise(cp*2.3)*0.27+noise(cp*5.1)*0.17+noise(cp*11.0)*0.10;',
       'float cl2=noise(cp*0.55+vec2(time*0.003,4.7));',
-      'float cloud=smoothstep(0.52,0.88,cl)*smoothstep(0.10,0.42,vDir.y);',
-      'cloud=max(cloud,smoothstep(0.58,0.92,cl2)*smoothstep(0.16,0.5,vDir.y)*0.55);',
-      'vec3 cloudCol=mix(vec3(0.82,0.86,0.92),vec3(1.05,1.02,0.98),cl);',
-      'col=mix(col,mix(cloudCol,vec3(0.16,0.18,0.28),night),cloud*0.50);',
+      'float cloud=smoothstep(1.02-cloudCover*0.62,1.28-cloudCover*0.62,cl)*smoothstep(0.10,0.42,vd.y);',
+      'cloud=max(cloud,smoothstep(0.58,0.92,cl2)*smoothstep(0.16,0.5,vd.y)*0.55);',
+      'vec3 cloudCol=mix(vec3(0.62,0.66,0.74),vec3(1.08,1.04,0.99),cl);',
+      'cloudCol*=1.0-cloudDark*0.55;',
+      'cloudCol+=vec3(1.0,0.82,0.55)*pow(sun,8.0)*0.35*(1.0-night);',
+      'float cir=noise(cp*vec2(0.55,2.6)+vec2(time*0.004,0.0));',
+      'cloud=max(cloud,smoothstep(0.62,0.92,cir)*smoothstep(0.18,0.55,vd.y)*0.20);',
+      'vec2 equv=vec2(atan(vd.z,vd.x)/6.28318+0.5,acos(clamp(vd.y,-1.0,1.0))/3.14159);',
+      'vec3 photo=texture2D(skyTex,equv).rgb;',
+      'float photoCloud=smoothstep(0.45,0.85,dot(photo,vec3(0.333)))*smoothstep(0.03,0.30,vd.y);',
+      'cloud=max(cloud,photoCloud*skyMix*(1.0-cloudDark*0.4));',
+      'cloudCol=mix(cloudCol,photo*1.06,skyMix*0.55);',
+      'col=mix(col,mix(cloudCol,vec3(0.16,0.18,0.28),night),cloud*0.62);',
       'col=mix(horizon,col,smoothstep(-0.02,0.14,y)*0.85+0.15);',
-      'vec2 sp=floor(vDir.xz/(abs(vDir.y)+0.35)*90.0);',
-      'float star=step(0.997,hash(sp))*night*smoothstep(0.08,0.45,vDir.y);',
+      'vec2 sp=floor(vd.xz/(abs(vd.y)+0.35)*90.0);',
+      'float star=step(0.997,hash(sp))*night*smoothstep(0.08,0.45,vd.y);',
       'col+=vec3(star);',
       /* aurora curtains: Emberfall nights + cyber skies */
       'float aurBand=smoothstep(0.12,0.42,y)*smoothstep(0.95,0.45,y);',
@@ -52115,13 +52131,17 @@ function w3SkyAndLights(){
       'col+=mix(vec3(0.10,0.85,0.55),vec3(0.55,0.25,0.95),y)*aur*0.34;',
       /* moon disc + halo opposite the sun */
       'vec3 moonDir=normalize(vec3(-sunDir.x,0.62,-sunDir.z));',
-      'float moon=max(dot(normalize(vDir),moonDir),0.0);',
+      'float moon=max(dot(vd,moonDir),0.0);',
       'col+=vec3(0.92,0.96,1.0)*smoothstep(0.9993,0.9997,moon)*night*1.4;',
       'col+=vec3(0.55,0.65,0.9)*pow(moon,180.0)*night*0.35;',
       'col+=(hash(gl_FragCoord.xy)-0.5)*0.022;',
       'gl_FragColor=vec4(col,1.0);}'].join('')
   });
   _w3.sky=new THREE.Mesh(new THREE.SphereGeometry(15500,32,18),skyMat);
+  try{new THREE.TextureLoader().load('assets/tex/sky-c.webp',function(t){
+    t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;
+    skyMat.uniforms.skyTex.value=t;skyMat.uniforms.skyMix.value=.8;
+    skyMat.needsUpdate=true;});}catch(e){} /* CC0 Poly Haven sky photo detail */
   _w3.sky.frustumCulled=false;_w3.scene.add(_w3.sky);
   _w3.hemi=new THREE.HemisphereLight(0xcfe8ff,0x6a7a52,.85);
   _w3.scene.add(_w3.hemi);
@@ -52249,6 +52269,59 @@ function w3TerrainDetail(mat){
       '    clamp(vsat*3.4,0.22,1.0)); }');
   };
   mat.customProgramCacheKey=function(){return 'terrainDetail1'};
+  return mat;
+}
+
+/* WATER DETAIL (owner: water sits flat on stone, better outlines):
+   shoreline-pinned waves, depth colour/alpha by aEdge, animated
+   foam outline at the waterline, sun glint + sky fresnel. Geometry
+   supplies aEdge (0 shore -> 1 centre) and aFlow (along flow). */
+function w3WaterShader(mat){
+  _w3._waterT=_w3._waterT||{value:0};
+  _w3._sunDirU=_w3._sunDirU||{value:new THREE.Vector3(.45,.72,.35)};
+  _w3._horizonU=_w3._horizonU||{value:new THREE.Color(0x9db4bc)};
+  mat.onBeforeCompile=function(sh){
+    sh.uniforms.uWaterT=_w3._waterT;
+    sh.uniforms.uSunDir=_w3._sunDirU;
+    sh.uniforms.uHorizon=_w3._horizonU;
+    sh.vertexShader=('attribute float aEdge;attribute float aFlow;'+
+      'varying float vEdge;varying float vFlow;varying vec3 vWPos;'+
+      'uniform float uWaterT;\n')+sh.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\n'+
+      'vEdge=aEdge;vFlow=aFlow;'+
+      'vec4 wp0=modelMatrix*vec4(position,1.0);vWPos=wp0.xyz;'+
+      'transformed.y+=sin(wp0.x*0.11+uWaterT*1.7)*'+
+      'sin(wp0.z*0.09-uWaterT*1.3)*1.35*aEdge;');
+    sh.fragmentShader=('varying float vEdge;varying float vFlow;'+
+      'varying vec3 vWPos;uniform float uWaterT;uniform vec3 uSunDir;'+
+      'uniform vec3 uHorizon;\n'+
+      'float whash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n'+
+      'float wnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);'+
+      'return mix(mix(whash(i),whash(i+vec2(1,0)),f.x),'+
+      'mix(whash(i+vec2(0,1)),whash(i+vec2(1,1)),f.x),f.y);}\n')
+      +sh.fragmentShader
+      .replace('#include <color_fragment>',
+        '#include <color_fragment>\n'+
+        '{ vec3 shallow=vec3(0.16,0.42,0.48);'+
+        '  vec3 deep=vec3(0.05,0.20,0.30);'+
+        '  diffuseColor.rgb=mix(shallow,deep,smoothstep(0.0,1.0,vEdge));'+
+        '  diffuseColor.a=mix(0.58,0.94,smoothstep(0.0,0.85,vEdge)); }')
+      .replace('#include <emissivemap_fragment>',
+        '#include <emissivemap_fragment>\n'+
+        '{ float foamN=wnoise(vec2(vFlow*0.055,vEdge*7.0-uWaterT*0.55))'+
+        '    *0.6+wnoise(vec2(vFlow*0.16+9.0,uWaterT*0.35))*0.4;'+
+        '  float foam=smoothstep(0.20,0.03,vEdge)*smoothstep(0.42,0.78,foamN);'+
+        '  totalEmissiveRadiance+=vec3(0.92,0.97,1.0)*foam*0.55;'+
+        '  vec3 vdir=normalize(cameraPosition-vWPos);'+
+        '  float fres=pow(1.0-max(vdir.y,0.0),2.0);'+
+        '  totalEmissiveRadiance+=uHorizon*fres*0.16;'+
+        '  vec3 rdir=reflect(-vdir,vec3(0.0,1.0,0.0));'+
+        '  float glint=pow(max(dot(rdir,normalize(uSunDir)),0.0),160.0);'+
+        '  totalEmissiveRadiance+=vec3(1.0,0.90,0.68)*glint*'+
+        '    (0.35+0.65*wnoise(vWPos.xz*0.14+uWaterT*0.7)); }');
+  };
+  mat.customProgramCacheKey=function(){return 'waterDetail1'};
   return mat;
 }
 function w3UpdateSkirt(cx,cy){
@@ -52464,14 +52537,14 @@ function w3StaticWorld(){
        medallion, nine draped layers z-fighting over each other —
        is now a single cobble floor and the main avenue running
        from the castle gate to the new spawn. */
-    var cobMat=w3FloorMat(_w3.mat.cobble,null);
+    var cobMat=w3FloorMat(_w3.mat.stone,0xb9bcc0,undefined,272); /* stonewall flagstone floor */
     _w3.scene.add(w3DrapedGrid(-980,380,1980,3560,105,
       cobMat,2.35,function(x,y){return emberfallTownAt(x,y);}));
-    var aveMat=w3FloorMat(_w3.mat.cobble,0x8f8674);
+    var aveMat=w3FloorMat(_w3.mat.cobble,0x9a948a,undefined,384);
     _w3.scene.add(w3DrapedStrip(760,900,756,3520,300,aveMat,2.6));
     /* spawn ring medallion, flat on the avenue end */
     _w3.scene.add(w3DrapedAnnulus(SPAWN.x,SPAWN.y,118,134,
-      w3FloorMat(_w3.mat.stone,null),2.8));
+      w3FloorMat(_w3.mat.stone,null,undefined,272),2.8));
     /* Night Keep courtyard: same floor, cold dark stone */
     _w3.scene.add(w3DrapedGrid(6380,5330,7320,6170,105,
       w3FloorMat(_w3.mat.cobble,0x6f6a7d,.5),1.8,function(x,y){
@@ -52487,18 +52560,92 @@ function w3StaticWorld(){
   w3Track([[1450,2360],[1580,2420],[1650,2450]],70,.72,1.05);
   w3Track([[430,1120],[560,1010],[700,950],[735,905]],58,.6,1.0);
   /* river ribbon + lake + pools */
-  var verts=[],uvs=[],idx=[],step=90,row=0;
-  for(var y=-240;y<=WORLD.h+240;y+=step,row++){
-    verts.push(riverEdgeX(y,-1)-8,1.5,y,riverEdgeX(y,1)+8,1.5,y);
-    uvs.push(0,y/90,1,y/90);
-    if(row>0){var b0=(row-1)*2;idx.push(b0,b0+1,b0+2,b0+1,b0+3,b0+2);}
-  }
-  var rgeo=new THREE.BufferGeometry();
-  rgeo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
-  rgeo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
-  rgeo.setIndex(idx);rgeo.computeVertexNormals();
-  var river=new THREE.Mesh(rgeo,_w3.mat.water);river.receiveShadow=true;
-  _w3.scene.add(river);
+  /* RECESSED RIVER (owner: water flat on stone): bank lip above,
+     water below it, mud bed under, foam outline in the shader,
+     stone outline along the lip. Fords/bridges flatten the lip. */
+  (function(){
+    var step=IS_PHONE?54:42,rows=[];
+    for(var y=-240;y<=WORLD.h+240;y+=step)rows.push(y);
+    function cross(y){
+      var flat=0;
+      try{var cs=[].concat(BRIDGES,FORDS);
+        for(var i=0;i<cs.length;i++){
+          var d=y<cs[i][0]?cs[i][0]-y:y>cs[i][1]?y-cs[i][1]:0;
+          flat=Math.max(flat,clamp(1-d/90,0,1));}}catch(e){}
+      return flat;
+    }
+    /* bank+bed profile across: [edgeOffset, heightFn, colour] */
+    var prof=[
+      [-78,function(x,y){return w3GroundH(x,y)+.7},[.78,.70,.52]],
+      [-16,function(x,y,f){return Math.max(w3GroundH(x,y)+1.2,3.4)*(1-f)+.4*f},[.72,.64,.46]],
+      [-3,function(x,y,f){return 2.7*(1-f)+.2*f},[.62,.54,.38]],
+      [9,function(x,y,f){return -3.6*(1-f)-.6*f},[.42,.38,.28]],
+      [36,function(x,y,f){return Math.max(w3GroundH(x,y)+.4,-4.4)*(1-f)-.3*f},[.36,.34,.26]],
+      [0,function(x,y,f){return -4.8*(1-f)-.3*f},[.30,.30,.24]]];
+    var bv=[],bu=[],bc=[],bi=[];
+    rows.forEach(function(y,ri){
+      var f=cross(y),lx=riverEdgeX(y,-1),rx=riverEdgeX(y,1),cx=(lx+rx)/2;
+      var pts=[];
+      prof.forEach(function(p){pts.push([lx-p[0]*-1,p]);});
+      /* build left-to-right: mirror profile around centre */
+      var seq=[];
+      for(var i=0;i<prof.length-1;i++)seq.push([lx-prof[i][0]*-1,prof[i]]);
+      seq.push([cx,prof[prof.length-1]]);
+      for(var j=prof.length-2;j>=0;j--)seq.push([rx+prof[j][0]*-1,prof[j]]);
+      seq.forEach(function(q){
+        var x=q[0];
+        bv.push(x,q[1][1](x,y,f),y);bu.push(x/96,y/96);
+        bc.push(q[1][2][0],q[1][2][1],q[1][2][2]);});
+      if(ri>0){var b0=(ri-1)*seq.length;
+        for(var k=0;k<seq.length-1;k++)
+          bi.push(b0+k,b0+k+seq.length,b0+k+1,b0+k+1,b0+k+seq.length,b0+k+seq.length+1);}
+    });
+    var bgeo=new THREE.BufferGeometry();
+    bgeo.setAttribute('position',new THREE.Float32BufferAttribute(bv,3));
+    bgeo.setAttribute('uv',new THREE.Float32BufferAttribute(bu,2));
+    bgeo.setAttribute('color',new THREE.Float32BufferAttribute(bc,3));
+    bgeo.setIndex(bi);bgeo.computeVertexNormals();
+    var bankMat=_w3.mat.sand.clone();bankMat.vertexColors=true;
+    var bank=new THREE.Mesh(bgeo,bankMat);
+    bank.receiveShadow=true;bank.renderOrder=1;_w3.scene.add(bank);
+    /* water surface, 7 across, below the lip */
+    var wv=[],wu=[],we=[],wf=[],wi=[],across=[0,.18,.38,.5,.62,.82,1];
+    rows.forEach(function(y,ri){
+      var lx=riverEdgeX(y,-1)-4,rx=riverEdgeX(y,1)+4;
+      across.forEach(function(t){
+        var x=lx+(rx-lx)*t;
+        wv.push(x,-.5,y);wu.push(x/64,y/64);
+        we.push(Math.sin(t*Math.PI));wf.push(y);});
+      if(ri>0){var b0=(ri-1)*across.length;
+        for(var k=0;k<across.length-1;k++)
+          wi.push(b0+k,b0+k+1,b0+k+across.length,
+                  b0+k+1,b0+k+across.length+1,b0+k+across.length);}
+    });
+    var wgeo=new THREE.BufferGeometry();
+    wgeo.setAttribute('position',new THREE.Float32BufferAttribute(wv,3));
+    wgeo.setAttribute('uv',new THREE.Float32BufferAttribute(wu,2));
+    wgeo.setAttribute('aEdge',new THREE.Float32BufferAttribute(we,1));
+    wgeo.setAttribute('aFlow',new THREE.Float32BufferAttribute(wf,1));
+    wgeo.setIndex(wi);wgeo.computeVertexNormals();
+    var river=new THREE.Mesh(wgeo,_w3.mat.water);
+    river.renderOrder=2;river.frustumCulled=false;_w3.scene.add(river);
+    /* outline stones along both lips, skipped at crossings */
+    var spots=[];
+    for(var sy=40;sy<WORLD.h;sy+=58){
+      if(cross(sy)>.25)continue;
+      [-1,1].forEach(function(sd){
+        if(hash2i(sy,sd*7)<.28)return;
+        spots.push([riverEdgeX(sy,sd)+sd*7,sy+(hash2i(sd,sy)-.5)*30]);});}
+    var inst=new THREE.InstancedMesh(_w3.geo.rock,_w3.mat.mossRock,spots.length);
+    var dummy=new THREE.Object3D();
+    spots.forEach(function(p,i){
+      var sc=9+hash2i(i,3)*15;
+      dummy.position.set(p[0],2.2,p[1]);
+      dummy.rotation.set(0,hash2i(i,5)*6.28,0);
+      dummy.scale.set(sc*1.7,sc*.95,sc*1.45);
+      dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix);});
+    inst.castShadow=false;inst.receiveShadow=true;_w3.scene.add(inst);
+  })();
   /* NATURAL WATER (owner: random pond in the ground): no perfect
      ellipse discs. Every lake/pool gets a lobed shoreline, a pale
      shallow shelf inside a deeper heart, a wet sand-and-mud bank,
@@ -52510,20 +52657,21 @@ function w3StaticWorld(){
       +.05*Math.sin(a*9+seed*2.3);
   }
   function blobGeo(rx,ry,seed,scale){
-    var seg=56,verts=[0,0,0],uvs=[.5,.5],idx=[];
-    for(var ri=1;ri<=3;ri++){
-      var f=ri/3;
+    var seg=56,verts=[0,0,0],uvs=[.5,.5],idx=[],edges=[1],flows=[0];
+    for(var ri=1;ri<=5;ri++){
+      var f=ri/5;
       for(var si=0;si<seg;si++){
         var a=si/seg*Math.PI*2;
         var rr=shoreR(a,seed)*scale*f;
         verts.push(Math.cos(a)*rx*rr,0,Math.sin(a)*ry*rr);
-        uvs.push(Math.cos(a)*rr*.5+.5,Math.sin(a)*rr*.5+.5);
+        uvs.push(Math.cos(a)*rr*2.2,Math.sin(a)*rr*2.2);
+        edges.push(1-f);flows.push(a*90);
       }
     }
     for(var sj=0;sj<seg;sj++){
       var n2=(sj+1)%seg;
       idx.push(0,1+n2,1+sj);
-      for(var rj=0;rj<2;rj++){
+      for(var rj=0;rj<4;rj++){
         var b0=1+rj*seg;
         idx.push(b0+sj,b0+n2,b0+seg+n2,b0+sj,b0+seg+n2,b0+seg+sj);
       }
@@ -52531,6 +52679,8 @@ function w3StaticWorld(){
     var geo=new THREE.BufferGeometry();
     geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
     geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+    geo.setAttribute('aEdge',new THREE.Float32BufferAttribute(edges,1));
+    geo.setAttribute('aFlow',new THREE.Float32BufferAttribute(flows,1));
     geo.setIndex(idx);geo.computeVertexNormals();
     return geo;
   }
@@ -52538,18 +52688,25 @@ function w3StaticWorld(){
     var seed=hash2i(Math.round(x*.1),Math.round(y*.1))*20;
     var g=new THREE.Group();g.position.set(x,0,y);
     var gy=w3GroundH(x,y);
-    /* wet bank, then pale shallows, then the deep heart */
-    var bank=new THREE.Mesh(blobGeo(rx,ry,seed,1.14),_w3.mat.sand);
-    bank.position.y=gy+.6;bank.receiveShadow=true;g.add(bank);
-    var mudMat=_w3.mat.dirt.clone();mudMat.color=new THREE.Color(0x8a7a5c);
-    var mud=new THREE.Mesh(blobGeo(rx,ry,seed,1.04),mudMat);
-    mud.position.y=gy+1.0;mud.receiveShadow=true;g.add(mud);
-    var shallowMat=_w3.mat.water.clone();
-    shallowMat.color=new THREE.Color(0x2e6a80);shallowMat.opacity=.82;
-    var shallow=new THREE.Mesh(blobGeo(rx,ry,seed,.97),shallowMat);
-    shallow.position.y=gy+1.7;shallow.receiveShadow=true;g.add(shallow);
-    var deep=new THREE.Mesh(blobGeo(rx,ry,seed+2.1,.68),_w3.mat.water);
-    deep.position.y=gy+2.1;deep.receiveShadow=true;g.add(deep);
+    /* RECESSED LAKE (owner: water flat on stone): rim sampled,
+       waterline below the bank, mud wall + dark bed under one
+       foam-outlined surface — no stacked plateau discs. */
+    var rim=[];
+    for(var ra2=0;ra2<16;ra2++){var aa=ra2/16*6.283;
+      rim.push(w3GroundH(x+Math.cos(aa)*rx,y+Math.sin(aa)*ry));}
+    rim.sort(function(a,b){return a-b});
+    var waterY=rim[8]-1.8;
+    var bank=new THREE.Mesh(blobGeo(rx,ry,seed,1.20),_w3.mat.sand);
+    bank.position.y=waterY+1.2;bank.receiveShadow=true;bank.renderOrder=1;g.add(bank);
+    var mudMat=_w3.mat.dirt.clone();mudMat.color=new THREE.Color(0x7a6a4e);
+    var mud=new THREE.Mesh(blobGeo(rx,ry,seed,1.07),mudMat);
+    mud.position.y=waterY+2.6;mud.receiveShadow=true;mud.renderOrder=1;g.add(mud);
+    var bedMat=_w3.mat.sand.clone();bedMat.color=new THREE.Color(0x5e5a42);
+    var bed=new THREE.Mesh(blobGeo(rx,ry,seed,.99),bedMat);
+    bed.position.y=waterY-8;bed.receiveShadow=true;g.add(bed);
+    var surf=new THREE.Mesh(blobGeo(rx,ry,seed,1.0),_w3.mat.water);
+    surf.position.y=waterY;surf.renderOrder=2;g.add(surf);
+    var gy2=waterY;
     /* reeds in clumps around the slack edges */
     for(var i=0;i<26;i++){
       if(hash2i(i,Math.round(seed*10))<.3)continue;
@@ -52559,13 +52716,13 @@ function w3StaticWorld(){
       for(var k=0;k<4;k++){
         var rh=34+hash2i(i*4+k,seed)*30;
         var reed=w3Mesh(g,_w3.geo.trunk,_w3.mat.leafDark,
-          px+(hash2i(k,i)-.5)*16,gy+rh/2,pz+(hash2i(i,k)-.5)*16,
+          px+(hash2i(k,i)-.5)*16,gy2+rh/2-5,pz+(hash2i(i,k)-.5)*16,
           3.4,rh,3.4);
         reed.rotation.z=(hash2i(k,seed)-.5)*.22;
         reed.castShadow=false;
       }
       if(i%3===0){ /* cattail head */
-        var ct=w3Mesh(g,_w3.geo.cyl,_w3.mat.darkWood,px,gy+52,pz,5,20,5);
+        var ct=w3Mesh(g,_w3.geo.cyl,_w3.mat.darkWood,px,gy2+47,pz,5,20,5);
         ct.castShadow=false;}
     }
     /* rocks breaking the surface + lily pads with one bloom */
@@ -52573,7 +52730,7 @@ function w3StaticWorld(){
       var ra=hash2i(j,seed*3)*6.28,rf=.45+hash2i(seed,j)*.45;
       var rpx=Math.cos(ra)*rx*rf,rpz=Math.sin(ra)*ry*rf;
       var rs=16+hash2i(j*3,seed)*26;
-      var rk=w3Mesh(g,_w3.geo.rock,_w3.mat.mossRock,rpx,gy+rs*.22,rpz,
+      var rk=w3Mesh(g,_w3.geo.rock,_w3.mat.mossRock,rpx,gy2+rs*.16,rpz,
         rs*1.7,rs*.8,rs*1.5,ra);
       rk.castShadow=false;
     }
@@ -52583,11 +52740,11 @@ function w3StaticWorld(){
       var la=hash2i(l,seed*7)*6.28,lf=.3+hash2i(seed,l*3)*.55;
       var pad=new THREE.Mesh(new THREE.CircleGeometry(11+hash2i(l,seed)*9,9,0,5.4),lilyMat);
       pad.rotation.x=-Math.PI/2;pad.rotation.z=la*2;
-      pad.position.set(Math.cos(la)*rx*lf,gy+2.6,Math.sin(la)*ry*lf);
+      pad.position.set(Math.cos(la)*rx*lf,gy2+.8,Math.sin(la)*ry*lf);pad.renderOrder=3;
       pad.receiveShadow=true;g.add(pad);
       if(l===2){
         var bloom=w3Mesh(g,_w3.geo.plane,_w3.mat.flowerMats[0],
-          pad.position.x,gy+12,pad.position.z,30,24,1,la);
+          pad.position.x,gy2+11,pad.position.z,30,24,1,la);
         bloom.castShadow=false;}
     }
     _w3.scene.add(g);
@@ -54353,12 +54510,23 @@ function w3Prop(p){
       w3Box(g,_w3.mat.red,0,128,-30,76,142,18);
       w3Box(g,_w3.mat.gold,0,206,-30,54,18,12);
       break;
-    case 'fountain':case 'well':case 'bank':case 'stonebath':
+    case 'fountain':case 'well':case 'bank':case 'stonebath':{
       w3Cyl(g,_w3.mat.stone,0,30,0,72,60);
-      var water=w3Cyl(g,_w3.mat.water,0,58,0,60,7);water.castShadow=false;
+      var rim=w3Mesh(g,_w3.geo.torus,_w3.mat.stone,0,60,0,132,132,20,0,Math.PI/2);
+      rim.castShadow=false;
+      if(kind!=='bank'){ /* recessed below the rim, never on top */
+        var water=w3Cyl(g,_w3.mat.water,0,kind==='well'?26:53,0,60,5);
+        water.castShadow=false;water.renderOrder=2;}
       w3Cyl(g,_w3.mat.stone,0,82,0,18,82);
       w3Cyl(g,_w3.mat.stone,0,128,0,38,16);
-      break;
+      if(kind==='fountain'){
+        var upper=w3Cyl(g,_w3.mat.water,0,133,0,32,4);
+        upper.castShadow=false;upper.renderOrder=2;
+        for(var fi=0;fi<6;fi++){var fa=fi/6*6.283;
+          var stream=w3Cyl(g,_w3.mat.water,Math.cos(fa)*46,94,Math.sin(fa)*46,3.2,76);
+          stream.rotation.z=Math.cos(fa)*.32;stream.rotation.x=-Math.sin(fa)*.32;
+          stream.castShadow=false;stream.renderOrder=2;}}
+      break;}
     case 'dummy':{
       /* training dummy: straw-stuffed tapered torso bound with
          rope, sack head, painted target — a thing someone made,
@@ -55057,11 +55225,12 @@ function w3SignCull(obj,dist){
    which is why towns read as buildings dropped on grass. UVs are
    world-aligned (one texture tile per 86 units everywhere), so
    overlapping floors and avenues meet with no seam. */
-function w3FloorMat(base,tint,opacity){
+function w3FloorMat(base,tint,opacity,tile){
   var m=base.clone();
+  var _rep=128/(tile||320); /* HQ stone floor: big flagstones, not gravel */
   ['map','normalMap','roughnessMap'].forEach(function(k){
     if(m[k]){m[k]=m[k].clone();m[k].needsUpdate=true;
-      m[k].repeat.set(1,1);
+      m[k].repeat.set(_rep,_rep);
       m[k].wrapS=m[k].wrapT=THREE.RepeatWrapping;}});
   if(m.bumpMap)m.bumpMap=m.map;
   if(tint!==undefined&&tint!==null)m.color.setHex(tint);
@@ -55069,6 +55238,14 @@ function w3FloorMat(base,tint,opacity){
   m.polygonOffset=true;m.polygonOffsetFactor=-2;
   if(opacity!==undefined&&opacity<1){
     m.transparent=true;m.opacity=opacity;m.depthWrite=false;}
+  m.onBeforeCompile=function(sh){
+    sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',
+      '#include <map_fragment>\n'+
+      '{ vec3 det=texture2D(map,vMapUv*5.31+vec2(0.417,0.229)).rgb;'+
+      '  vec3 mac=texture2D(map,vMapUv*0.213+vec2(0.731,0.113)).rgb;'+
+      '  diffuseColor.rgb*=0.82+0.36*det.g;'+
+      '  diffuseColor.rgb*=0.88+0.24*mac.g; }');};
+  m.customProgramCacheKey=function(){return 'floorDetail1'};
   m.needsUpdate=true;return m;
 }
 function w3FloorWear(x,y,out){
@@ -56001,6 +56178,11 @@ function w3Lighting(){
   _w3.sky.material.uniforms.sunDir.value.copy(sunDir);
   _w3.sky.material.uniforms.night.value=dark;
   _w3.sky.material.uniforms.time.value=time;
+  var _cc=wxState==='storm'?1:wxState==='rain'?.95:wxState==='overcast'?.85:wxState==='fog'?.7:.45;
+  _w3.sky.material.uniforms.cloudCover.value=_cc;
+  _w3.sky.material.uniforms.cloudDark.value=wxState==='storm'?.7:wxState==='rain'?.55:wxState==='overcast'?.35:0;
+  if(_w3._sunDirU)_w3._sunDirU.value.copy(sunDir);
+  if(_w3._horizonU)_w3._horizonU.value.copy(horizon);
   _w3.sky.position.set(R.px,0,R.py);
   _w3.scene.fog.color.copy(horizon);
   /* clear air (owner: next castle must be VISIBLE): haze only
@@ -56353,9 +56535,10 @@ function drawWorld3D(){
   /* shader compiler queue: one block/dust program compiled per
      frame on a scratch scene — prewarmed, never a long block */
   w3ShaderQueueTick();
+  if(_w3._waterT)_w3._waterT.value=time;
   if(_w3.mat.water.normalMap){
-    _w3.mat.water.normalMap.offset.x=(time*.018)%1;
-    _w3.mat.water.normalMap.offset.y=(time*.043)%1;
+    _w3.mat.water.normalMap.offset.x=(time*.014)%1;
+    _w3.mat.water.normalMap.offset.y=(time*.032)%1;
   }
   /* shadows at 30Hz on phone: half the shadow-pass cost, same map
      size/quality, motion lag imperceptible at shadow softness */
