@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.24-gun1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.24-qa1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.24-gun1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.24-qa1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2571,7 +2571,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.24-gun1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.24-qa1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -26517,7 +26517,7 @@ function freshState(){
     drugState:{active:{},addiction:{},uses:{},withdrawal:{},debt:0,invest:0,buff:null},
     targets:{millfort:false,captainDead:false},
     faction:{threat:10,level:1,buildT:170,raidT:330,raidWarned:false,raidsBeaten:0,sheltersBuilt:2,
-      shelters:[{x:3450,y:1420},{x:1560,y:2760}]},
+      shelters:[{x:3450,y:1420},{x:2350,y:2760}]},
     hunts:{mire:'available',cinder:'available',drowned:'available',alpha:'available',thorn:'available',hollowking:'available',reedqueen:'available',stormshep:'available',briarsaint:'available',glasswyrm:'available',boneduchess:'available',nightgardener:'available'},
     bossDead:{},regionsFound:{core:true},
     quests:{ruin:'available',hay:'available',pack:'available',mill:'available',fish:'available'},
@@ -34568,6 +34568,7 @@ function contractProg(c){
 var _chainBusy=false,_chainT=0;
 function ensureChain(){
   if(!R||_chainBusy)return;
+  if(R.faction&&R.faction.shelters)R.faction.shelters.forEach(function(sh){if(sh.x===1560&&sh.y===2760){sh.x=2350;}}); /* QA1 shelter out of Emberfall */
   if(!R.chain||typeof R.chain!=='object')
     R.chain={idx:0,place:false,contract:null,contractsDone:0};
   var now=performance.now();
@@ -34824,7 +34825,7 @@ function lifeTrackTarget(){
 /* the one objective the tracker + gold arrow agree on; never empty */
 function currentObjective(){
   ensureChain();
-  var ids=['mill','ruin','pack','hay','fish'],i,id;
+  var ids=['hay','pack','fish','mill','ruin'],i,id;
   for(i=0;i<ids.length;i++){id=ids[i];
     if(R.quests[id]==='ready')
       return{kind:'early',id:id,title:QUESTS[id].title,ready:true,
@@ -34836,7 +34837,7 @@ function currentObjective(){
         main:!!QUESTS[id].main};}
   var earlyLeft=ids.some(function(k){return R.quests[k]==='available'});
   var storyStarted=R.chain&&R.chain.idx>0;
-  if(earlyLeft&&!storyStarted&&R.level<4)
+  if(earlyLeft)
     return{kind:'bram',title:R.metBram?'Pick a job from Miller Bram':'Talk to Miller Bram',prog:0,need:1};
   if(R.chain&&R.chain.idx<CHAIN.length){
     var ch=CHAIN[R.chain.idx];
@@ -36154,7 +36155,7 @@ function update(dt){
   saveTimer+=dt;
   if(saveTimer>6){saveTimer=0;saveGame(true)}
   update._barT=(update._barT||0)-dt; /* PC PERF: DOM HUD sync at 12Hz, not per frame */
-  if(update._barT<=0){update._barT=.08;syncBars()}
+  if(update._barT<=0){update._barT=.08;syncBars();if(typeof syncTracker==='function')syncTracker()}
 }
 function updateFx(dt){
   for(var ti=tracers.length-1;ti>=0;ti--){tracers[ti].t+=dt;
@@ -48167,7 +48168,7 @@ function openChat(id){
       chatPush('me','🌐 '+wt,'me');mmoChatSend(wt);return;
     }
     var history=chatLog.slice(-10).map(function(m){
-      return {role:m.who==='me'?'player':'npc',text:m.text}});
+      return {role:m.who==='me'?'user':'assistant',content:m.text}});
     chatPush('me',v,'me');gainSkill('speech',6);
     /* Local engine always runs: it updates npcMem (facts, relationship,
        opinions) from this exchange and its reply is the silent fallback
@@ -48182,7 +48183,7 @@ function openChat(id){
        guarantee, cloud is optional colour for ordinary chat.
        Boundaries (child/offspring/sentry) also answer
        locally, in character. No thinking-bubble hang either. */
-    if(npcRomanceKind(id,v)){
+    if(npcRomanceKind(id,v)||(typeof npcMem==='function'&&npcMem(id).lastTopic==='command')){ /* QA1 executed order: local confirmation stands, cloud cannot contradict */
       setTimeout(function(){if(chatNpc===id)chatPush('npc',localReply)},260);
       return;
     }
@@ -49341,7 +49342,7 @@ function m3Pose(inst,dt){
     var th=t*7.4;
     var amp=inst._gaitK===undefined?1:clamp(inst._gaitK,0,1);
     var rate=inst._locoRate===undefined?6.2:inst._locoRate;
-    var k=clamp((rate-3.6)/7.2,0,1); /* NPC stroll ~.15, hero ~.55, dash 1 */
+    var k=clamp((rate-3.6)/15,0,1); /* QA1 NPC stroll ~.1, hero ~.58, dash 1 */
     var stride=(.34+.15*k)*amp; /* visible step, no split/crouch */
     var lift=(.10+.09*k)*amp; /* clear ground, no dragging toes */
     function _foot(ph){ /* ph: this leg's cycle angle, sin=forward */
@@ -49517,9 +49518,10 @@ function m3Pose(inst,dt){
        is inside 0.63m of its shoulder, so no arm ever clamps
        straight. m3PlaceHeld reads _gunAimK for the barrel line. */
     var _aimT=(hs.aim||hs.recoil||slot==='attack')?1:0;
-    if(inst._gunAimK===undefined||!dt)inst._gunAimK=_aimT;
+    var _gdt=dt||inst._poseDt||0;
+    if(inst._gunAimK===undefined||!_gdt)inst._gunAimK=_aimT;
     else inst._gunAimK+=(_aimT-inst._gunAimK)*
-      (1-Math.exp(-dt*11));
+      (1-Math.exp(-_gdt*11));
     var aimK=inst._gunAimK,carK=1-aimK;
     var gSwing=swing*carK; /* carry sways with the walk, aim stays locked */
     function mix3(c,a){return[c[0]*carK+a[0]*aimK,
@@ -54484,10 +54486,10 @@ function w3House(h){
   /* door + windows on the south face (not on neon towers: their
      facade texture + glass entrance already carry the face) */
   if(!neon){
-  w3Box(g,_w3.mat.stone,0,62,h.h/2+3,62,118,6); /* door surround */
-  w3Box(g,castle||church?_w3.mat.wood:paintMat,0,58,h.h/2+5,48,104,8);
+  w3Box(g,_w3.mat.stone,0,76,h.h/2+3,66,152,6); /* QA1 door surround taller than 124 hero */
+  w3Box(g,castle||church?_w3.mat.wood:paintMat,0,72,h.h/2+5,52,144,8);
   [-16,0,16].forEach(function(dx){
-    w3Box(g,_w3.mat.darkWood,dx,58,h.h/2+10,4,100,3);}); /* door planks */
+    w3Box(g,_w3.mat.darkWood,dx,72,h.h/2+10,4,140,3);}); /* door planks */
   w3Box(g,_w3.mat.metal,0,86,h.h/2+10,46,6,3);
   w3Box(g,_w3.mat.metal,0,32,h.h/2+10,46,6,3);
   w3Box(g,_w3.mat.gold,15,58,h.h/2+12,7,7,6);
@@ -64837,7 +64839,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
 <style>
 /* ✕ minimizer on every pop-up window, same as Settings */
 .popXHost{position:relative!important}
-.popX{position:absolute;top:8px;right:8px;z-index:80;flex:0 0 50px;width:50px;height:50px;min-height:50px;
+.popX{position:sticky;float:right;top:8px;margin:8px 8px -58px 0;z-index:80;flex:0 0 50px;width:50px;height:50px;min-height:50px;
   border-radius:13px;border:1.5px solid rgba(232,193,90,.75);background:rgba(20,14,8,.92);
   color:#ffe9a8;font:800 22px Manrope,system-ui,sans-serif;line-height:1;cursor:pointer;
   display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.5)}
@@ -66038,7 +66040,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
   function init(){
     if(ready||!window.THREE)return;
     try{
-      R=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true,
+      R=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:!(window.matchMedia&&matchMedia('(pointer:coarse)').matches),
         powerPreference:'high-performance'});
       R.outputColorSpace=THREE.SRGBColorSpace;
       R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.12;
@@ -66091,7 +66093,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
         for(var k in groups)groups[k].visible=(k===cls);}
       var w=innerWidth,h=innerHeight;
       if(w!==lastW||h!==lastH){lastW=w;lastH=h;
-        var dpr=Math.min(2,devicePixelRatio||1);
+        var dpr=Math.min((window.matchMedia&&matchMedia('(pointer:coarse)').matches)?1.5:2,devicePixelRatio||1);
         R.setPixelRatio(dpr);R.setSize(w,h,false);
         cam.aspect=w/h;cam.updateProjectionMatrix();}
       canvas.style.display='block';
