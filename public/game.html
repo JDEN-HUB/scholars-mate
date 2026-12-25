@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.24-qa1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.24-qa2</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.24-qa1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.24-qa2</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2571,7 +2571,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.24-qa1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.24-qa2';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -25190,7 +25190,7 @@ function camNorthTick(dt){
        The smoothed heading turns like a person; camera follows. */
       if(cam._faceSm===undefined)cam._faceSm=R.face;
       var _spdF=(typeof P!=='undefined'&&P)?Math.hypot(P.vx||0,P.vy||0):0;
-      if(_spdF>12)cam._faceSm+=clamp(angDiff(R.face,cam._faceSm)*
+      if(_spdF>12&&!_strafeHold)cam._faceSm+=clamp(angDiff(R.face,cam._faceSm)*
         Math.min(1,dt*4.2),-dt*3.4,dt*3.4);
       cam.tpYaw=Math.atan2(-Math.cos(cam._faceSm),-Math.sin(cam._faceSm));
     }
@@ -25240,7 +25240,7 @@ function atkLockAcquire(){
     var dx=obj.x-R.px,dy=obj.y-R.py;d=Math.hypot(dx,dy);
     if(d>maxD||d<8)return;
     da=Math.abs(angDiff(Math.atan2(dy,dx),ref));
-    if(ranged&&kind==='enemy'&&da>1.9)return; /* gun: wide front cone */
+    if(da>(ranged?.65:1.25))return; /* QA2 lock cone: no behind-you lock */
     score=d+da*170+pri;
     if(score<bs){bs=score;best=obj;bk=kind}
   }
@@ -65274,7 +65274,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
     b.type='button';b.className='popX';b.textContent='\u2715';
     b.setAttribute('aria-label','Minimize / close this window');
     b.addEventListener('click',function(e){e.stopPropagation();closeHost(host)});
-    host.appendChild(b);
+    host.insertBefore(b,host.firstChild); /* QA2 sticky X at top */
   }
   function scanX(){
     document.querySelectorAll('.rpgSheetWrap .rpgSheet,#invPanel,#chatPanel,#lootCard,#objSheet,#advisor')
