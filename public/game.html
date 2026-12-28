@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-fog1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-quest1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-fog1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-quest1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2571,7 +2571,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-fog1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-quest1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -26660,7 +26660,7 @@ function skillsHtml(){
 }
 
 function maxHp(){return 85+R.stats.VIT*5+(R.charm&&R.charm.stat==='VIT'?R.charm.val*5:0)+(R.cls==='warrior'?25:0)+Math.round((skillLvl('constitution')-1)*.8)}
-function maxStam(){return 70+R.stats.VIT*4+R.stats.DEX*2}
+function maxStam(){return 70+R.stats.VIT*4+R.stats.DEX*2+Math.round((skillLvl('constitution')-1)*.5)}
 function atkDmg(){var b=13+R.stats.STR*1.6+R.weapon.dmg;b*=drugMods().dmg;
   if(R.cls==='mage')b+=R.stats.INT*1.15;if(R.cls==='warrior')b*=1.12;
   if(R.cls==='gunner')b+=R.stats.DEX*.45;return b}
@@ -34323,7 +34323,7 @@ function wpnLabel(w){
   return (w.elem?ELEM[w.elem].n+' ':'')+clsN+' · +'+w.dmg+' damage';
 }
 function dropLoot(x,y,kind,rarity,extra,item){
-  var d={x:x+(Math.random()-.5)*36,y:y+(Math.random()-.5)*36,kind:kind,
+  var d={id:'d'+(++dropLoot._n||(dropLoot._n=1)),x:x+(Math.random()-.5)*36,y:y+(Math.random()-.5)*36,kind:kind,
     rarity:rarity||'common',extra:extra||0,item:item||null,t:0,bob:Math.random()*6.28};
   if(kind==='weapon')d.wpn=rollWeaponFor(x,y,d.rarity,extra||0);
   drops.push(d);return d;
@@ -34350,32 +34350,9 @@ function rollPropLoot(p){
   }else if(p.kind==='pwall'||p.kind==='pshelter'||p.kind==='pcamp'){
     /* player-built: no loot, and it is forgotten via R.built above */
   }else if(p.kind==='oreRock'){
-    /* MINING rock: grey boulder, orange ore flecks, cracks as it chips */
-    shadow(x,y+8*s,40*s,11*s);
-    var _of=1-(p.hp/Math.max(1,p.maxHp))*.18;
-    ctx.fillStyle='#565b60';ctx.beginPath();
-    ctx.moveTo(x-34*s,y+8*s);ctx.lineTo(x-26*s,y-26*s*_of);ctx.lineTo(x-6*s,y-44*s*_of);
-    ctx.lineTo(x+18*s,y-38*s*_of);ctx.lineTo(x+34*s,y-14*s*_of);ctx.lineTo(x+30*s,y+8*s);
-    ctx.closePath();ctx.fill();
-    ctx.fillStyle='#767c82';ctx.beginPath();
-    ctx.moveTo(x-26*s,y-26*s*_of);ctx.lineTo(x-6*s,y-44*s*_of);ctx.lineTo(x+4*s,y-20*s*_of);
-    ctx.lineTo(x-12*s,y-6*s);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#3d4146';ctx.beginPath();
-    ctx.moveTo(x+18*s,y-38*s*_of);ctx.lineTo(x+34*s,y-14*s*_of);ctx.lineTo(x+30*s,y+8*s);
-    ctx.lineTo(x+8*s,y+2*s);ctx.closePath();ctx.fill();
-    var _og=.65+Math.sin(time*2.4+p.seed)*.3;
-    ctx.fillStyle='rgba(255,150,60,'+_og+')';
-    [[-16,-24],[6,-32],[20,-16],[-4,-10],[12,-4]].forEach(function(o){
-      ctx.beginPath();ctx.arc(x+o[0]*s,y+o[1]*s*_of,3.4*s,0,6.29);ctx.fill()});
-    ctx.fillStyle='rgba(255,215,106,'+_og+')';
-    [[-10,-30],[14,-24]].forEach(function(o){
-      ctx.beginPath();ctx.arc(x+o[0]*s,y+o[1]*s*_of,2.2*s,0,6.29);ctx.fill()});
-    if(p.hp<p.maxHp){ctx.strokeStyle='rgba(16,18,20,.75)';ctx.lineWidth=1.8*s;ctx.beginPath();
-      ctx.moveTo(x-6*s,y-42*s*_of);ctx.lineTo(x-1*s,y-22*s);ctx.lineTo(x-9*s,y-4*s);
-      ctx.moveTo(x+16*s,y-34*s*_of);ctx.lineTo(x+10*s,y-14*s);ctx.stroke();
-      hpPips(x,y-56*s,p.hp,p.maxHp,'#e07b39')}
-    if(R&&dist2(R.px,R.py,p.x,p.y)<300*300)
-      placeLabel('\u26CF ORE ROCK — slash to mine',x,y-66*s,p.x,p.y,'#ffd9a8',3,true);
+    dropLoot(p.x,p.y,'item','common',0,'ore');
+    if(r<.5)dropLoot(p.x+22,p.y+10,'item','common',0,'stone');
+    if(r>.85)dropLoot(p.x-22,p.y+10,'item','rare',0,'ruinsteel');
   }else if(p.kind==='bones'){
     if(r<.6)dropLoot(p.x,p.y,'gold','common',3+((Math.random()*9)|0));
     if(r>.55&&r<=.7)dropLoot(p.x,p.y,'item','common',0,'stone');
@@ -34949,9 +34926,26 @@ function bumpQuest(id,n){
   R.questProg[id]+=n;
   if(R.questProg[id]>=QUESTS[id].need){
     R.questProg[id]=QUESTS[id].need;R.quests[id]='ready';
-    sfx.quest();toast('<b>'+QUESTS[id].title+'</b> complete — return to Miller Bram','rare');
+    sfx.quest();buzz(45);
+    burst(R.px,R.py-40,36,['#ffd76a','#9fe8a8','#fff3c4'],240,.9,4,-50);
+    toast('<b>'+QUESTS[id].title+'</b> complete — return to Miller Bram for '+QUESTS[id].rewardText,'rare');
+  }else{
+    floater(R.px,R.py-92,QUESTS[id].title+' · '+R.questProg[id]+' / '+QUESTS[id].need,'#ffe9a8',true);
+    buzz(12);
   }
   syncTracker();saveGame(true);
+}
+function questMarkerFor(npcId){ /* ! new quest · ? turn-in · … in progress */
+  if(!R||!R.quests)return'';
+  var mark='';
+  for(var qid in QUEST_NPC){
+    if(QUEST_NPC[qid]!==npcId&&npcId!=='bram')continue;
+    var st=R.quests[qid];
+    if(st==='ready')return' ?';
+    if(st==='available')mark=' !';
+    else if(st==='active'&&!mark)mark=' …';
+  }
+  return mark;
 }
 var QUEST_NPC={fish:'fen',hay:'bram',pack:'wren',ruin:'marta',mill:'guardCap'};
 function acceptQuest(id){
@@ -35426,6 +35420,9 @@ function damageEnemy(e,dmg,crit,riposte,noProc){
       dropLoot(e.x+30,e.y+10,'gold','epic',Math.round(hunt.reward.gold*.6));
       dropLoot(e.x,e.y+16,'potion','rare');dropLoot(e.x-30,e.y+16,'potion','rare');
       if(R.bossLosses)R.bossLosses[e.bossKind]=0;
+      burst(e.x,e.y-50,90,['#ffd76a','#c084fc','#ff8ab0','#fff3c4','#9fe8d8'],420,1.3,5,-80);
+      floater(e.x,e.y-e.r-70,'EPIC LOOT!','#c084fc',true);
+      shake=Math.max(shake,7);buzz(70);
       toast('<b>'+hunt.name+' has fallen!</b> +4 Laurels — the frontier breathes easier.','epic');sfx.quest();
       if(hunt.gear)grantGear(hunt.gear);
       gainXp(hunt.reward.xp);
@@ -55783,7 +55780,7 @@ function w3SyncActors(dt){
         P.crouching?-34:0,heroName(),heroHeldSpec(),heroHeldState());
   }
   add('bram',NPC.x,NPC.y,NPC.face,'miller',m3TintFrom('#8a6a44'),118,
-    NPC.moving?'walk':'idle',NPC.moving?NPC.walkPh/7.4:time,false,0,'Miller Bram');
+    NPC.moving?'walk':'idle',NPC.moving?NPC.walkPh/7.4:time,false,0,'Miller Bram'+questMarkerFor('bram'));
   NPCS.forEach(function(n){
     if(n.id==='bram'||n.hostile)return;
     var _ndx=n.x-R.px,_ndy=n.y-R.py;
@@ -55813,7 +55810,7 @@ function w3SyncActors(dt){
       :n.prop==='hammer'?heldSpecFromWeapon({cls:'sword',name:'Hammer'},null)
       :n.prop==='rod'?heldSpecFromWeapon({cls:'spear',name:'Fishing Rod'},null):null;
     add('npc:'+n.id,n.x,n.y,n.face,model,tint,112*body*m3BodyVar(st),slot,phase,false,
-      lift,n.name,npcHeld);
+      lift,n.name+questMarkerFor(n.id),npcHeld);
   });
   var pip=NPCS.filter(function(n){return n.id==='pip'})[0];
   if(pip)add('npc:pip',pip.x,pip.y,pip.face,'squire',m3TintFrom('#6a5a34'),
@@ -55853,7 +55850,7 @@ function w3SyncActors(dt){
     var phase=slot==='walk'?(e.walkPh||0)/7.4:
       slot==='attack'?time%0.5:time+(e.slot||0);
     add('enemy:'+(e.id||i),e.x,e.y,e.face,model,tint,height,slot,phase,
-      e.flash>0,def&&def.lift?def.lift:0,e.bossKind?e.name:null,
+      e.flash>0,def&&def.lift?def.lift:0,(e.bossKind||e.type==='elite'||e.type==='captain')?e.name:null,
       enemyHeldSpec(e),{aim:slot==='attack'?1:0});
   });
   if(typeof MMO!=='undefined'&&MMO.players){
@@ -56724,13 +56721,23 @@ function w3SyncWorld(dt){
     var obj=w3Object('drop:'+(d.id||i)+':'+Math.round(d.x)+':'+Math.round(d.y),
       function(){
         var g=new THREE.Group();
-        var mat=new THREE.MeshStandardMaterial({
-          color:d.kind==='gold'?0xf5c542:d.kind==='potion'?0xc94f6d:0xc084fc,
-          roughness:.3,metalness:.55,emissive:0x332200});
-        var gem=w3Mesh(g,_w3.geo.octa,mat,0,34,0,34,46,34);
-        gem.name='gem';
-        var ring=w3Mesh(g,_w3.geo.torus,_w3.mat.gold,0,8,0,58,58,58,0,Math.PI/2);
+        var _rc=d.kind==='gold'?0xf5c542:d.kind==='potion'?0xc94f6d:
+          d.rarity==='epic'?0xc084fc:d.rarity==='rare'?0x6ab4ff:
+          d.rarity==='magic'?0x9fe86a:0xd8cba4;
+        var _rs=d.rarity==='epic'?1.7:d.rarity==='rare'?1.35:
+          d.rarity==='magic'?1.15:.85;
+        var mat=new THREE.MeshStandardMaterial({color:_rc,
+          roughness:.25,metalness:.55,emissive:_rc,emissiveIntensity:.35});
+        var gem=w3Mesh(g,_w3.geo.octa,mat,0,34*_rs,0,34*_rs,46*_rs,34*_rs);
+        gem.name='gem';gem.castShadow=false;
+        var ring=w3Mesh(g,_w3.geo.torus,_w3.mat.gold,0,8,0,58*_rs,58*_rs,58*_rs,0,Math.PI/2);
         ring.castShadow=false;
+        if(d.rarity&&d.rarity!=='common'){ /* Diablo beam, visible through fog */
+          var beam=new THREE.Mesh(new THREE.CylinderGeometry(7*_rs,13*_rs,340,10,1,true),
+            new THREE.MeshBasicMaterial({color:_rc,transparent:true,
+              opacity:d.rarity==='epic'?.5:.34,side:THREE.DoubleSide,
+              depthWrite:false,blending:THREE.AdditiveBlending}));
+          beam.position.y=170;beam.castShadow=false;g.add(beam);}
         return g;
       });
     if(!obj)return;
