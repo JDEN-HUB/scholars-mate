@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-ios1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-perf1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-ios1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-perf1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2571,7 +2571,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-ios1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-perf1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -25205,7 +25205,7 @@ function camNorthTick(dt){
   }
   if(fpLook.id===null&&!pinch.active){
     cam.yaw=(cam.yaw||0)+clamp(
-      angDiff(cam.tpYaw||0,cam.yaw||0)*Math.min(1,dt*5.2),
+      angDiff(cam.tpYaw||0,cam.yaw||0)*Math.min(1,dt*7),
       -dt*3.6,dt*3.6); /* locked behind hero, still no whip */
     while(cam.yaw>Math.PI)cam.yaw-=Math.PI*2;
     while(cam.yaw<-Math.PI)cam.yaw+=Math.PI*2;
@@ -37243,8 +37243,8 @@ function render(){
       /* weapon held, no lock: eye yaw frozen. With a lock the eye
          eases round to the target with the hero (owner). */}
     else if(Math.abs(_dyaw)<.0015)fpYaw=R.face;
-    else{var _step=_dyaw*(1-Math.exp(-11*_fdt));
-      var _cap=6.5*_fdt+.002;
+    else{var _step=_dyaw*(1-Math.exp(-14*_fdt));
+      var _cap=8*_fdt+.002;
       fpYaw+=clamp(_step,-_cap,_cap);}
     fpRot=-fpYaw-Math.PI/2;window.__fpRot=fpRot;
     var _spd2=Math.hypot(P.vx,P.vy);
@@ -51001,7 +51001,7 @@ function m3Sprite(model,tint,h,slot,frame,dir,big,priority,held,heldState){
     if(!_m3.cache[model]){m3Fetch(model,function(){});return cousinCv}
   }
   if(time!==_m3spr.lastT){_m3spr.lastT=time;
-    _m3spr.budget=(typeof IS_PHONE!=='undefined'&&IS_PHONE)?4:8}
+    _m3spr.budget=(typeof IS_PHONE!=='undefined'&&IS_PHONE)?2:8}
   if(_m3spr.budget<=0&&!priority)return cousinCv; /* hero never waits */
   _m3spr.budget--;
   if(!m3Ensure())return cousinCv;
@@ -57236,7 +57236,7 @@ function drawWorld3D(){
     window._efFrameDt=0;_w3.lastT=now;}
   else{dt=clamp((now-(_w3.lastT||now))/1000,.001,.05);_w3.lastT=now;}
   var pr=Math.min(window.devicePixelRatio||1,
-    IS_IOS?1.25:quality==='high'?2.4:quality==='medium'?1.9:1.5)*dynScale; /* LAG1: was 2.8/2.25 — fill-rate was the lag; still supersampled past the 2D canvas, tuner trims further only if needed */
+    IS_IOS?1.25:quality==='high'?2.2:quality==='medium'?1.6:1.3)*dynScale; /* LAG1: was 2.8/2.25 — fill-rate was the lag; still supersampled past the 2D canvas, tuner trims further only if needed */
   if(_w3.renderer.domElement.width!==Math.round(VW*pr)||
      _w3.renderer.domElement.height!==Math.round(VH*pr)){
     _w3.renderer.setPixelRatio(pr);
@@ -57248,8 +57248,8 @@ function drawWorld3D(){
   var _burst=now-_w3._spawnT<1400||now-(_w3._burstT||0)<1200;
   /* first breath / stepping into first person: build the visible
      town NOW, nearest-first — close folk never wait on budget */
-  _w3.budgetObj=(IS_PHONE?(autoDegrade>=2?8:autoDegrade?10:12):72)*(_burst?2:1); /* 36 house builds/frame was the hitch; nearest-first still */
-  _w3.budgetActor=IS_PHONE?(fpOn()?(_burst?12:8):(_burst?8:5))
+  _w3.budgetObj=(IS_PHONE?(autoDegrade>=2?5:autoDegrade?6:7):72)*(_burst?1.5:1); /* PERF1: streaming builds spread thinner, no transition hitches */ /* 36 house builds/frame was the hitch; nearest-first still */
+  _w3.budgetActor=IS_PHONE?(fpOn()?(_burst?7:5):(_burst?6:4))
     :(fpOn()?12:8);
   if(!_w3._preloaded){_w3._preloaded=true;
     try{m3PreloadWorld()}catch(e){}} /* NPC models stream before you reach them */
@@ -60023,19 +60023,19 @@ function frame(ts){
      Recovery restores resolution first, then garnish, and its
      thresholds are reachable at 60Hz. Contrast/colour never change. */
   frame._msEMA=lerp(frame._msEMA||16.7,Math.min(realDt*1000,50),.15);
-  if(ts-(frame._dynT||0)>350&&ts>(frame._graceUntil||0)){frame._dynT=ts;
+  if(ts-(frame._dynT||0)>250&&ts>(frame._graceUntil||0)){frame._dynT=ts;
     var _work=frame._workEMA||8,_iv=frame._msEMA;
-    var _struggling=_work>12.5||_iv>20.5; /* LAG1: interval alone counts — GPU-bound lag shows low CPU work, old rule never shed */
+    var _struggling=_work>11.5||_iv>19.5; /* LAG1: interval alone counts — GPU-bound lag shows low CPU work, old rule never shed */
     var _comfy=_work<9.5&&_iv<17.8; /* STABILITY: stricter comfort bar */
     if(_struggling){
-      frame._badT=(frame._badT||0)+(_iv>27?700:350);frame._upT=0; /* LAG1: bad lag sheds in one tick, not two */
-      if(frame._badT>=700){frame._badT=0; /* STABILITY: sustained struggle only */
+      frame._badT=(frame._badT||0)+(_iv>27?500:250);frame._upT=0; /* LAG1: bad lag sheds in one tick, not two */
+      if(frame._badT>=500){frame._badT=0; /* STABILITY: sustained struggle only */
         if(autoDegrade<3)autoDegrade++; /* garnish first */
         else if(dynScale>.7){dynScale=Math.max(.7,dynScale-.07);resize();} /* then res steps */
       }
     }else if(_comfy&&(autoDegrade>0||dynScale<1)){
-      frame._badT=0;frame._upT=(frame._upT||0)+350;
-      if(frame._upT>=4000){frame._upT=0; /* 4s comfy before restoring — degrade/recover pumping read as flicker + canvas realloc flashes */
+      frame._badT=0;frame._upT=(frame._upT||0)+250;
+      if(frame._upT>=6000){frame._upT=0; /* 4s comfy before restoring — degrade/recover pumping read as flicker + canvas realloc flashes */
         if(dynScale<1){dynScale=Math.min(1,dynScale+.05);resize();} /* sharpness back first */
         else autoDegrade--;}
     }else{frame._badT=0;frame._upT=0;}
