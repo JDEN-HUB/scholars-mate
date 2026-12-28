@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-polish2</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-polish3</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-polish2</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-polish3</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2571,7 +2571,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-polish2';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-polish3';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -55925,6 +55925,14 @@ function w3SyncActors(dt){
     add('enemy:'+(e.id||i),e.x,e.y,e.face,model,tint,height,slot,phase,
       e.flash>0,def&&def.lift?def.lift:0,(e.bossKind||e.type==='elite'||e.type==='captain')?e.name:null,
       enemyHeldSpec(e),{aim:slot==='attack'?1:0});
+    /* POLISH3 AAA: overhead health bar once a foe is hurt */
+    if(e.maxHp&&e.hp<e.maxHp&&e.hp>0&&_edx*_edx+_edy*_edy<900*900){
+      var _hf=clamp(e.hp/e.maxHp,0,1),_hb=Math.round(_hf*10);
+      var _bar='';for(var _bi=0;_bi<10;_bi++)_bar+=_bi<_hb?'\u2588':'\u2591';
+      w3Label('ehp:'+(e.id||i)+':'+_hb,_bar,e.x,
+        w3GroundH(e.x,e.y)+height+34,e.y,44,
+        _hf>.5?'#ff8a7a':_hf>.25?'#ffb36b':'#ff5a5a');
+    }
   });
   if(typeof MMO!=='undefined'&&MMO.players){
     for(var id in MMO.players){var p=MMO.players[id];
