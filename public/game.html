@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-easy1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-kd1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-easy1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-kd1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2571,7 +2571,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-easy1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-kd1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -35087,6 +35087,12 @@ function fireGun(cls){
     if(along<10||along>range)continue;
     var perp=Math.abs(-ex*sn+ey*cs);
     if(perp<e.r*(fpAim?1.15:.9)+(fpAim?12:5)&&along<hd){hd=along;hit=e}}
+  if(!hit){var _fl=[NPC].concat(NPCS,VILLAGERS);
+    for(i=0;i<_fl.length;i++){var _fa=_fl[i];
+      if(!_fa||_fa.hostile||_fa.id==='pip'||_fa._kdT>0)continue;
+      var _ex=_fa.x-R.px,_ey=_fa.y-R.py,_al=_ex*cs+_ey*sn;
+      if(_al<10||_al>range)continue;
+      if(Math.abs(-_ex*sn+_ey*cs)<26){knockFriendly(_fa,cs,sn);break;}}}
   tracers.push({x1:mx,y1:my,x2:hit?hit.x:tx,y2:hit?hit.y-20:ty-10,t:0,life:isGun?.09:.22,
     c:isMagic?'192,132,252':isGun?'255,214,120':'159,232,106',w:isMagic?3.2:isGun?2.2:1.6});
   if(hit){var crit=Math.random()<critCh();
@@ -35166,6 +35172,7 @@ function playerSlash(opts){ var autoOnly=!!(opts&&opts.autoOnly);
       floater(e.x,e.y-e.r-40,crit?'CRITICAL WANG!':'WANG THRUST!','#ff8ab0',crit);}
     hitAny=true;
   }
+  if(!autoOnly&&knockFriendlyInArc(range,arc,P.slashDir))hitAny=true;
   /* props: ONLY your builds, enemy structures, resources — town
      items never break, and auto-attack never touches any of it */
   if(!autoOnly)for(i=0;i<props.length;i++){p=props[i];
@@ -35285,6 +35292,7 @@ function playerPunch(){
     g.cut=1;g.regrow=42+Math.random()*26;cutList.push(g);cut++;R.grassCut++;});
   if(cut>0){R.hay+=cut>=10?1:0;gainSkill('foraging',Math.min(8,cut*.4))}
   var dmg=atkDmg()*.95,hitAny=false,i;
+  if(knockFriendlyInArc(168,1.7,R.face))hitAny=true;
   for(i=0;i<enemies.length;i++){var e=enemies[i];if(e.dead)continue;
     var ed=Math.hypot(e.x-R.px,e.y-R.py);
     if(ed>168+e.r)continue;
@@ -36109,13 +36117,13 @@ function update(dt){
   var _isFollower=function(n){var o=R.npcOrders&&R.npcOrders[n.id];
     return o&&(o.mode==='follow'||o.mode==='fight')};
   var _lock=(typeof talkLock!=='undefined'&&talkLock&&talkLock.until>time)?talkLock.id:null;
-  NPCS.slice().sort(function(a,b){return fpOn()?((b.x-R.px)*Math.cos(fpYaw)+(b.y-R.py)*Math.sin(fpYaw))-((a.x-R.px)*Math.cos(fpYaw)+(a.y-R.py)*Math.sin(fpYaw)):a.y-b.y}).forEach(function(n){if(n.hostile)return;
+  NPCS.slice().sort(function(a,b){return fpOn()?((b.x-R.px)*Math.cos(fpYaw)+(b.y-R.py)*Math.sin(fpYaw))-((a.x-R.px)*Math.cos(fpYaw)+(a.y-R.py)*Math.sin(fpYaw)):a.y-b.y}).forEach(function(n){if(n.hostile||n._kdT>2.7)return; /* down folk can't chat */
     if(_isFollower(n)&&n.id!==_lock)return; /* followers never steal Talk */
     var dd=dist2(R.px,R.py,n.x,n.y);
     if(n.id===_lock&&dd<170*170){bestNpc=n;bnd=dd;return}
     if(bestNpc&&bestNpc.id===_lock)return;
     if(dd<bnd){bnd=dd;bestNpc=n}});
-  if(!dungeon)VILLAGERS.forEach(function(n){
+  if(!dungeon)VILLAGERS.forEach(function(n){if(n._kdT>2.7)return;
     if(bestNpc&&bestNpc.id===_lock)return;
     if(_isFollower(n)&&n.id!==_lock)return;
     var dd=dist2(R.px,R.py,n.x,n.y);if(dd<bnd){bnd=dd;bestNpc=n}});
@@ -36440,6 +36448,38 @@ function friendlyPickPoi(a){
   a._wait=0;
 }
 var _friendlyHolder={x:0,y:0};
+
+/* ===== FRIENDLY KNOCKDOWN (owner): friendly folk can be attacked,
+   they fall over, get back up, act confused, then forget after
+   3 seconds. They NEVER die and can never be killed — no HP is
+   touched, hits while down do nothing. ===== */
+function knockFriendly(a,dirx,diry){
+  if(!a||a.hostile||a.id==='pip')return false; /* never the child */
+  if(a._kdT>0)return false; /* already down: nothing more happens */
+  a._kdT=5.4;a._kdSlide=190;a._kdDx=dirx;a._kdDy=diry;
+  a._kdSaid=0;a.moving=false;a._danger=false;
+  floater(a.x,a.y-96,'Ow!','#ffd76a',true);
+  burst(a.x,a.y-40,14,['#ffe9a8','#fff3c4','#c9b586'],190,.55,3.4,-60);
+  buzz(18);return true;
+}
+function kdFrac(a){ /* 0 standing .. 1 flat on their back */
+  if(!a||!(a._kdT>0))return 0;
+  var el=5.4-a._kdT;
+  if(el<.35)return el/.35*(2-el/.35); /* fall, easing out */
+  if(el<2.0)return 1; /* down */
+  if(el<2.7)return 1-(el-2.0)/.7; /* get back up */
+  return 0; /* confused, on their feet */
+}
+function knockFriendlyInArc(range,arc,dir){
+  var hit=false,list=[NPC].concat(NPCS,VILLAGERS);
+  for(var i=0;i<list.length;i++){var a=list[i];
+    if(!a||a.hostile||a.id==='pip'||a._kdT>0)continue;
+    var dd=Math.hypot(a.x-R.px,a.y-R.py);
+    if(dd>range+22)continue;
+    if(Math.abs(angDiff(Math.atan2(a.y-R.py,a.x-R.px),dir))>arc/2&&dd>44)continue;
+    if(knockFriendly(a,Math.cos(dir),Math.sin(dir)))hit=true;}
+  return hit;
+}
 function friendlyStep(a,dt,agents){
   friendlyInit(a);
   a.moving=false;
@@ -36459,6 +36499,20 @@ function friendlyStep(a,dt,agents){
       else{a._tx=a.x;a._ty=a.y;a._wait=.4;}}
   }
   var pdx=R.px-a.x,pdy=R.py-a.y,pd=Math.hypot(pdx,pdy);
+  if(a._kdT>0){ /* knocked down: fall, lie, rise, confused, forget */
+    a._kdT-=dt;a.moving=false;a._curSpd=0;
+    if(a._kdSlide>0){npcStepCollide(a,a._kdDx*a._kdSlide*dt,
+      a._kdDy*a._kdSlide*dt,16);a._kdSlide*=Math.pow(.02,dt);}
+    var _el=5.4-a._kdT;
+    if(_el>=2.7&&!a._kdSaid){a._kdSaid=1;
+      floater(a.x,a.y-96,'? ? ?','#cfe4ff',true);}
+    if(_el>2.7){ /* confused: look around, small unsteady turns */
+      a.face+=Math.sin(time*2.6+(a.ph||0))*dt*1.8;}
+    if(a._kdT<=0){a._kdT=0;a._danger=false;a._chatCd=14+Math.random()*16;
+      a._wait=1.2; /* forgotten — back to normal life, no grudge */
+      floater(a.x,a.y-96,'...what was I doing?','#d8e8ff');}
+    return;
+  }
   if(a._anchored){ /* EASY1: stay put, face the player, chat rarely */
     a.moving=false;a._curSpd=0;
     if(pd<300)turnFace(a,Math.atan2(pdy,pdx),dt,3.2);
@@ -36669,7 +36723,8 @@ function updateFriendly(dt){
     for(i=0;i<NPCS.length;i++)
       if(R.npcOrders[NPCS[i].id])ordered[NPCS[i].id]=NPCS[i];
   }
-  for(var oid in ordered)npcOrderStep(ordered[oid],dt);
+  for(var oid in ordered){if(ordered[oid]._kdT>0)friendlyStep(ordered[oid],dt,_friendlyAgents);
+    else npcOrderStep(ordered[oid],dt);}
   if(dungeon)return;
   for(i=0;i<VILLAGERS.length;i++)
     if(!ordered[VILLAGERS[i].id])_friendlyAgents.push(VILLAGERS[i]);
@@ -55689,7 +55744,7 @@ function w3SyncActors(dt){
     if(d>maxDist)return;
     list.push({key:key,x:x,y:y,face:face,model:model,tint:tint,height:height,
       slot:slot,phase:phase,flash:flash,lift:lift||0,name:name,d:d,
-      held:held||null,heldState:heldState||null});
+      held:held||null,heldState:heldState||null,kd:0});
   }
   /* hero (third person; hidden at the eye in first person) */
   if(!fpOn()){
@@ -55850,6 +55905,13 @@ function w3SyncActors(dt){
     }
     w3HeroBoost(a); /* every actor gets the hero material grade: anisotropy, relief, env light */
     w3PlaceActor(a,it.x,it.y,it.face,it.lift,it.key==='hero'?.62:.16,dt);
+    /* FRIENDLY KNOCKDOWN: tip the body over, then back up */
+    var _kdEnt=it.key==='bram'?NPC:null;
+    if(!_kdEnt&&/^(npc|vil):/.test(it.key)){
+      var _kdId=it.key.slice(4);
+      _kdEnt=NPCS.filter(function(n){return n.id===_kdId})[0]||
+        VILLAGERS.filter(function(v){return (v.id||v.name)===_kdId})[0];}
+    a.group.rotation.x=_kdEnt?-1.45*kdFrac(_kdEnt):0;
     if(/^(npc|vil):/.test(it.key)){var _wh=0;for(var _wi=0;_wi<it.key.length;_wi++)_wh=(_wh*13+it.key.charCodeAt(_wi))>>>0;
       var _ww=.90+(_wh%11)*.018;a.group.scale.set(_ww,1,_ww);} /* build width varies per soul */
     /* FPS1 pose tiers: hero + near folk pose every frame exactly
