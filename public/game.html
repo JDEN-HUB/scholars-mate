@@ -35096,7 +35096,7 @@ function fireGun(cls){
   /* CROSS2 (owner COD): gun shoots where the crosshair points —
      camera forward in TP, eye forward in FP. Hero turns to it. */
   var aim=isGun?(fpOn()?R.face:Math.atan2(-Math.cos(cam.yaw||0),-Math.sin(cam.yaw||0))):R.face;
-  if(mouse.seen&&!joy.active&&!btnHeld.slash) /* touch button = face-aim; a stale touch point must never hijack it */
+  if(!isGun&&mouse.seen&&!joy.active&&!btnHeld.slash)
     aim=fpOn()?fpAimAngle():Math.atan2(mouse.y-(innerHeight/2),mouse.x-(innerWidth/2))-cam.yaw;
   var cone=fpAim?.46:isGun?.34:.38,best=null,bestScore=1e9; /* FP: generous magnetism cone, crosshair is the truth */
   for(i=0;i<enemies.length;i++){e=enemies[i];if(e.dead)continue;
