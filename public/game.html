@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-flower2</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-scale1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-flower2</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-scale1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-flower2';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-scale1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -52122,7 +52122,7 @@ function* w3MakeAssetsSteps(){ /* LOAD1: yield between texture bakes */
         g.quadraticCurveTo(dir*L*.5,8,0,3);g.fill();g.restore();}
     }
     /* basal foliage */
-    for(var b=0;b<90;b++){
+    for(var b=0;b<36;b++){ /* FLOWER3 clean base */
       var ba=rnd()*6.28,br=Math.pow(rnd(),.6)*s*.3;
       var fx=s*.5+Math.cos(ba)*br,fy=s*.94+Math.sin(ba)*br*.16;
       g.fillStyle=['#33582a','#406e30','#527f38','#639544'][(rnd()*4)|0];
@@ -53575,12 +53575,12 @@ function* w3StaticWorldSteps(){ /* LOAD1: yield between static sections */
         st.castShadow=false;}
       [3050,3250,3450].forEach(function(ly){
         var lx2=760+sd*196;
-        w3Cyl(sg,_w3.mat.darkWood,lx2,gy(lx2,ly)+62,ly,5,124);
+        w3Cyl(sg,_w3.mat.darkWood,lx2,gy(lx2,ly)+48,ly,4,96); /* SCALE1 lamp human scale */
         var lamp=w3Box(sg,new THREE.MeshStandardMaterial({color:0xffd9a0,
           emissive:0xffb45e,emissiveIntensity:1.6,roughness:.4}),
-          lx2,gy(lx2,ly)+132,ly,20,24,20);
+          lx2,gy(lx2,ly)+102,ly,15,18,15);
         lamp.castShadow=false;
-        w3Mesh(sg,_w3.geo.cone,_w3.mat.darkWood,lx2,gy(lx2,ly)+152,ly,34,18,34);});
+        w3Mesh(sg,_w3.geo.cone,_w3.mat.darkWood,lx2,gy(lx2,ly)+118,ly,26,14,26);});
       [3120,3320,3520].forEach(function(fy,fi){
         var fx=760+sd*238;
         /* FLOWER2 dirt slab deleted, blooms on grass */
