@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-perf1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-easy1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-perf1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-easy1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2571,7 +2571,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-perf1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-easy1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -27177,7 +27177,18 @@ var VILLAGERS=[
  {name:'Alba',x:520,y:2380,homeX:520,homeY:2380,ph:5.1},
  {name:'Berta',x:980,y:1620,homeX:980,homeY:1620,ph:2.2},
  {name:'Odo',x:-120,y:2050,homeX:-120,homeY:2050,ph:4.4},
- {name:'Lina',x:1080,y:2520,homeX:1080,homeY:2520,ph:6.1}
+ {name:'Lina',x:1080,y:2520,homeX:1080,homeY:2520,ph:6.1},
+ /* EASY1: more folk who stay put — findable faces at fixed posts */
+ {name:'Moss',x:520,y:2050,homeX:520,homeY:2050,ph:1.7,post:true},
+ {name:'Tilda',x:760,y:2180,homeX:760,homeY:2180,ph:2.9,post:true},
+ {name:'Bramley',x:420,y:2620,homeX:420,homeY:2620,ph:4.1,post:true},
+ {name:'Sorrel',x:1120,y:2620,homeX:1120,homeY:2620,ph:5.3,post:true},
+ {name:'Fenwick',x:640,y:3050,homeX:640,homeY:3050,ph:0.6,post:true},
+ {name:'Alder',x:905,y:3050,homeX:905,homeY:3050,ph:3.8,post:true},
+ {name:'Willa',x:760,y:1760,homeX:760,homeY:1760,ph:2.2,post:true},
+ {name:'Caspar',x:300,y:1500,homeX:300,homeY:1500,ph:4.9,post:true},
+ {name:'Odette',x:1220,y:1500,homeX:1220,homeY:1500,ph:1.1,post:true},
+ {name:'Rusk',x:430,y:1260,homeX:430,homeY:1260,ph:5.8,post:true}
 ];
 var fishes=[];
 var SIGN={x:545,y:3585}; /* SIGN1: the ONE Emberfall town sign, west edge of the south avenue entrance by spawn (was 880,1500 mid-plaza beside the CASTLE sign) */
@@ -36384,7 +36395,14 @@ function friendlyInit(a){
   a.r=18;a.face=Math.PI/2;a.walkPh=Math.random()*6;a.moving=false;
   a._wait=Math.random()*3;a._tx=a.x;a._ty=a.y;a._think=Math.random()*.5;
   a._stuckT=0;a._lastX=a.x;a._lastY=a.y;a._stuckN=0;a._chatCd=8+Math.random()*20;
-  a._spd=(a.socialClass==='homeless'?44:a.socialClass==='addict'?82:a.socialClass==='drunk'?40:a.socialClass==='bartender'?52:a.socialClass==='rich'?56:68)+Math.random()*16;
+  a._spd=((a.socialClass==='homeless'?44:a.socialClass==='addict'?82:a.socialClass==='drunk'?40:a.socialClass==='bartender'?52:a.socialClass==='rich'?56:68)+Math.random()*16)*.78; /* EASY1 calmer stroll */
+  /* EASY1: most folk stay at their post — town reads calm, faces
+     are findable, nobody drifts into your fight or your camera.
+     Wanderers are the minority and run short, slow routines. */
+  var _seed=0,_nm=String(a.id||a.name||'');
+  for(var _si=0;_si<_nm.length;_si++)_seed=(_seed*31+_nm.charCodeAt(_si))>>>0;
+  a._anchored=!!(a.post||a.shop||a.id==='bram'||(!NPC_WANDER[a.id]&&!a.territory&&!a.guardPost&&_seed%10<6));
+  a._postFace=a.face;
 }
 function friendlyPickPoi(a){
   /* PURPOSEFUL ROUTINES (owner: NPCs look aimless): nobody picks a
@@ -36414,7 +36432,7 @@ function friendlyPickPoi(a){
   var _cdx=a._tx-hx,_cdy=a._ty-hy,_cd=Math.hypot(_cdx,_cdy);
   if(_cd>_aR){a._tx=hx+_cdx/_cd*_aR;a._ty=hy+_cdy/_cd*_aR;}
   var atHome=(dest[0]===hx&&dest[1]===hy);
-  a._waitStage=atHome?9+hash2i(seed,3)*9:5+hash2i(3,seed)*7; /* trained dwell: folk stay somewhere on purpose */
+  a._waitStage=atHome?15+hash2i(seed,3)*12:9+hash2i(3,seed)*9; /* EASY1 longer stays */ /* trained dwell: folk stay somewhere on purpose */
   a._faceAt=atHome?pA:[hx,hy]; /* face the town from home, home from town */
   if(envBlocked(a._tx,a._ty,20,a)){
     if(!envBlocked(hx,hy,20,a)){a._tx=hx;a._ty=hy;a._waitStage=2.5;}
@@ -36441,6 +36459,15 @@ function friendlyStep(a,dt,agents){
       else{a._tx=a.x;a._ty=a.y;a._wait=.4;}}
   }
   var pdx=R.px-a.x,pdy=R.py-a.y,pd=Math.hypot(pdx,pdy);
+  if(a._anchored){ /* EASY1: stay put, face the player, chat rarely */
+    a.moving=false;a._curSpd=0;
+    if(pd<300)turnFace(a,Math.atan2(pdy,pdx),dt,3.2);
+    else if(a._postFace!==undefined)turnFace(a,a._postFace,dt,1.6);
+    a._chatCd-=dt;
+    if(a._chatCd<=0&&pd<340){a._chatCd=34+Math.random()*36;
+      floater(a.x,a.y-86,FRIENDLY_CHAT[(Math.random()*FRIENDLY_CHAT.length)|0],'#d8e8ff');}
+    return;
+  }
   /* DESIGNATED AREA hard edge: drifted outside your patch (shoved,
      fled, old save) — walk straight back in, no wandering out there */
   var _hdx=a.x-a.homeX,_hdy=a.y-a.homeY,_hd=Math.hypot(_hdx,_hdy),_aR2=npcAreaR(a);
@@ -60055,6 +60082,8 @@ function frame(ts){
   if(R&&!sheetOpen())update(dt);
   else if(R){time+=dt*.25;updateFx(dt*.25)}
   if(R&&typeof balanceTick==='function')balanceTick(rawDt);
+  if(IS_PHONE&&R&&P.dead<=0&&R.potions>0&&R.hp<maxHp()*.35&&
+     ts-(frame._potT||0)>2500){frame._potT=ts;usePotion();} /* EASY1 */
   render();window._efFrameDt=0;
   frame._workEMA=lerp(frame._workEMA||8,Math.min(performance.now()-_w0,40),.12);
   var fpsEl=$('rpgFps');
@@ -65251,6 +65280,29 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
 #rpgBlock .ico svg{width:30px;height:30px}
 #rpgBlock small{font-size:10.5px}
 </style>
+<style>
+/* ===== EASY1 (owner): two fingers, no mispresses. Phone HUD keeps
+   only Slash/Fire, Dash, Block (shield only), Talk (only when
+   someone is near) and Pause. Everything else lives in Pause.
+   Big targets, wide gaps, nothing under the movement thumb. ===== */
+@media (pointer:coarse) and (max-width:900px){
+  #rpgPunch,#rpgCrouch,#rpgTrack,#rpgPotion,#rpgGearBtn,#rpgBuildBtn,
+  #rpgBagBtn,#rpgStatsBtn,#rpgWorldBtn,#rpgFps,#mmoStatus,#rpgSky{display:none!important}
+  #rpgSlash{width:92px;height:92px;right:calc(16px + var(--safeR,0px));
+    bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #rpgDash{width:66px;height:66px;right:calc(29px + var(--safeR,0px));
+    bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #rpgBlock{width:66px;height:66px;right:calc(122px + var(--safeR,0px));
+    bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #rpgInteract{width:74px;height:74px;right:calc(25px + var(--safeR,0px));
+    bottom:calc(228px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #rpgRoot .rpgMini{width:52px;height:52px;min-width:52px;min-height:52px}
+  #rpgTracker{pointer-events:none;max-width:58vw;opacity:.92}
+  #rpgTracker .qMeta{display:none}
+  #rpgBars,#rpgXpBar{width:min(190px,44vw)}
+}
+</style>
+
 <div id="w3Compass" aria-hidden="true"><div id="w3CompassIn"></div><div id="w3QuestTick"></div><div id="w3CompassTick"></div></div>
 <div id="fpView" aria-hidden="true">
   <div id="fpSky"></div>
