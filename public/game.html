@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-fog3</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-fps100</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-fog3</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-fps100</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2571,7 +2571,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-fog3';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-fps100';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -52775,7 +52775,7 @@ function w3SkyAndLights(){
   _w3.scene.add(_w3.fill);_w3.scene.add(_w3.fill.target);
   _w3.sun=new THREE.DirectionalLight(0xffe8bb,2.5);
   _w3.sun.castShadow=true;
-  var sm=IS_IOS?512:IS_PHONE?768:2048; /* LAG1: 1536 shadow pass over the whole town was a top GPU cost; PCFSoft radius keeps edges soft */
+  var sm=IS_IOS?512:IS_PHONE?512:2048; /* LAG1: 1536 shadow pass over the whole town was a top GPU cost; PCFSoft radius keeps edges soft */
   _w3.sun.shadow.mapSize.set(sm,sm);
   _w3.sun.shadow.camera.left=-660;_w3.sun.shadow.camera.right=660;
   _w3.sun.shadow.camera.top=660;_w3.sun.shadow.camera.bottom=-660;
@@ -55914,7 +55914,7 @@ function w3SyncActors(dt){
      remaining slots backfill nearest-first. Phone cap raised
      14->18 with the distance tiers doing the perf work — far
      actors only fill slots the near ones did not need. */
-  var cap=IS_PHONE?14:32; /* FOG3 perf */
+  var cap=IS_PHONE?12:32; /* FPS100 */
   var isPerson=function(it){return it.key==='hero'||it.key==='bram'||
     /^(npc|vil|remote):/.test(it.key)};
   var folk=list.filter(isPerson),foes=list.filter(function(it){return !isPerson(it)});
@@ -57420,7 +57420,8 @@ function drawWorld3D(){
     window._efFrameDt=0;_w3.lastT=now;}
   else{dt=clamp((now-(_w3.lastT||now))/1000,.001,.05);_w3.lastT=now;}
   var pr=Math.min(window.devicePixelRatio||1,
-    IS_IOS?1.25:quality==='high'?2.2:quality==='medium'?1.6:1.3)*dynScale; /* LAG1: was 2.8/2.25 — fill-rate was the lag; still supersampled past the 2D canvas, tuner trims further only if needed */
+    IS_IOS?1.25:IS_PHONE?(quality==='high'?1.5:quality==='medium'?1.35:1.15)
+    :(quality==='high'?2.2:quality==='medium'?1.6:1.3))*dynScale; /* FPS100 fill-rate */ /* LAG1: was 2.8/2.25 — fill-rate was the lag; still supersampled past the 2D canvas, tuner trims further only if needed */
   if(_w3.renderer.domElement.width!==Math.round(VW*pr)||
      _w3.renderer.domElement.height!==Math.round(VH*pr)){
     _w3.renderer.setPixelRatio(pr);
@@ -60188,11 +60189,11 @@ function frame(ts){
   if(!open)return;
   rafId=requestAnimationFrame(frame);
   if(efLoading){lastT=ts;nextDueR=0;return;} /* LOAD1: no update/render behind the loading screen (half-built world, wasted GPU); warm frames drive drawWorld3D directly */
-  if(IS_PHONE){ /* 60fps cap via due-time accumulator (90/120Hz panels average it) */
+  if(IS_PHONE){ /* FPS100 (owner): aim 100fps on 120Hz panels */
     if(!nextDueR)nextDueR=ts;
-    if(ts<nextDueR-3.5)return; /* STABILITY: wider due tolerance, fewer missed-deadline 33ms frames */
-    nextDueR+=1000/60;
-    if(nextDueR<ts-1000/60)nextDueR=ts+1000/60;
+    if(ts<nextDueR-2)return;
+    nextDueR+=1000/100;
+    if(nextDueR<ts-1000/100)nextDueR=ts+1000/100;
   }else nextDueR=0;
   var realDt=Math.min(.25,(ts-lastT)/1000||.016);
   var rawDt=Math.min(.05,realDt);lastT=ts;
@@ -60209,8 +60210,8 @@ function frame(ts){
   frame._msEMA=lerp(frame._msEMA||16.7,Math.min(realDt*1000,50),.15);
   if(ts-(frame._dynT||0)>250&&ts>(frame._graceUntil||0)){frame._dynT=ts;
     var _work=frame._workEMA||8,_iv=frame._msEMA;
-    var _struggling=_work>11.5||_iv>19.5; /* LAG1: interval alone counts — GPU-bound lag shows low CPU work, old rule never shed */
-    var _comfy=_work<9.5&&_iv<17.8; /* STABILITY: stricter comfort bar */
+    var _struggling=_work>8.5||_iv>11.8; /* FPS100: 10ms frame budget */
+    var _comfy=_work<7&&_iv<10.8;
     if(_struggling){
       frame._badT=(frame._badT||0)+(_iv>27?500:250);frame._upT=0; /* LAG1: bad lag sheds in one tick, not two */
       if(frame._badT>=500){frame._badT=0; /* STABILITY: sustained struggle only */
