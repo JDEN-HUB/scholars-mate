@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-flower1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-arrow2</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-flower1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-arrow2</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-flower1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-arrow2';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -60399,11 +60399,22 @@ function frame(ts){
     var _tb=document.getElementById('rpgTrack');
     if(_tb){var _ico=_tb.querySelector('.ico');
       var _d=(typeof autoQuestDest==='function')?autoQuestDest():null;
+      /* ARROW2: lock one quest until beaten/selected anew */
+      if(_d&&(!frame._lockDest||frame._lockDest.label!==_d.label||
+         Math.hypot(frame._lockDest.x-R.px,frame._lockDest.y-R.py)<60))
+        frame._lockDest={x:_d.x,y:_d.y,label:_d.label};
+      _d=frame._lockDest||_d;
       if(_ico&&_d&&R){var _bear=Math.atan2(_d.y-R.py,_d.x-R.px);
         var _fwd=fpOn()?R.face:Math.atan2(-Math.cos(cam.yaw||0),-Math.sin(cam.yaw||0));
         var _rel=_bear-_fwd;
+        while(_rel>Math.PI)_rel-=Math.PI*2;
+        while(_rel<-Math.PI)_rel+=Math.PI*2;
+        if(frame._arrowDeg===undefined)frame._arrowDeg=_rel*57.2958-90;
+        var _tgt=_rel*57.2958-90,_dd=_tgt-frame._arrowDeg;
+        while(_dd>180)_dd-=360;while(_dd<-180)_dd+=360;
+        frame._arrowDeg+=_dd*.35;
         _ico.textContent='\u27a4';
-        _ico.style.transform='rotate('+(_rel*57.2958-90)+'deg)';}}}
+        _ico.style.transform='rotate('+frame._arrowDeg+'deg)';}}}
   if(frame._jumpBtn)frame._jumpBtn.style.display=
     (open&&!sheetOpen()&&IS_PHONE)?'block':'none';
   if(R&&(R._jv||R._jh)){R._jh=(R._jh||0)+(R._jv||0)*dt;
