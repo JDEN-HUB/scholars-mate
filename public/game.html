@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-cross2</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-loot2</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-cross2</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-loot2</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-cross2';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-loot2';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -56814,8 +56814,8 @@ function w3SyncWorld(dt){
         var _rc=d.kind==='gold'?0xf5c542:d.kind==='potion'?0xff5a7a:
           d.rarity==='epic'?0xc084fc:d.rarity==='rare'?0x6ab4ff:
           d.rarity==='magic'?0x9fe86a:0xd8cba4;
-        var _rs=d.rarity==='epic'?1.6:d.rarity==='rare'?1.3:
-          d.rarity==='magic'?1.12:.9;
+        var _rs=(d.rarity==='epic'?1.6:d.rarity==='rare'?1.3:
+          d.rarity==='magic'?1.12:.9)*.58; /* LOOT2 owner: drops were huge blobs */
         var mat=new THREE.MeshStandardMaterial({color:_rc,
           roughness:.25,metalness:.45,emissive:_rc,emissiveIntensity:.32});
         var steel=new THREE.MeshStandardMaterial({color:0xdfe6ee,
@@ -56825,9 +56825,9 @@ function w3SyncWorld(dt){
         /* LOOT1 (owner): the drop LOOKS like what it is, floating
            over its ring — coins, bottle, sword, crate, key, charm */
         if(d.kind==='gold'){
-          for(var _ci=0;_ci<3;_ci++)
-            w3Mesh(g,_w3.geo.cyl,mat,(_ci-1)*13*_rs,(30+_ci*9)*_rs,0,
-              34*_rs,8*_rs,34*_rs).castShadow=false;
+          for(var _ci=0;_ci<4;_ci++)
+            w3Mesh(g,_w3.geo.cyl,mat,(_ci%2?7:-7)*_rs,(26+_ci*7)*_rs,(_ci<2?5:-5)*_rs,
+              26*_rs,6*_rs,26*_rs).castShadow=false;
         }else if(d.kind==='potion'){
           w3Mesh(g,_w3.geo.sphere,mat,0,38*_rs,0,40*_rs,46*_rs,40*_rs).castShadow=false;
           w3Mesh(g,_w3.geo.cyl,wood,0,68*_rs,0,15*_rs,20*_rs,15*_rs).castShadow=false;
@@ -56868,7 +56868,7 @@ function w3SyncWorld(dt){
         d.kind==='key'?'Golden Token':d.kind==='charm'?'Charm':
         d.kind==='item1000'?(d.name1000||'Rare loot'):
         (ITEMS[d.item]?ITEMS[d.item].name:d.item);
-      w3Label('drop:'+(d.id||i),_dl,d.x,w3GroundH(d.x,d.y)+118,d.y,54,
+      w3Label('drop:'+(d.id||i),_dl,d.x,w3GroundH(d.x,d.y)+92,d.y,40,
         d.rarity==='epic'?'#e3c2ff':d.rarity==='rare'?'#a8d4ff':'#ffe9a8');
     }
   });
