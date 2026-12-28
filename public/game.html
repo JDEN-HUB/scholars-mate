@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-loot2</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-crate1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-loot2</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-crate1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-loot2';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-crate1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -55048,8 +55048,18 @@ function w3Prop(p){
         band.scale.z=.35;});
       break;
     case 'crate':case 'dchest':case 'chest':
+      /* CRATE1: framed crate, never a plain block */
       w3Box(g,_w3.mat.wood,0,30,0,64,60,64,seed);
       w3Box(g,_w3.mat.darkWood,0,63,0,68,10,68,seed);
+      [[-30,-30],[30,-30],[-30,30],[30,30]].forEach(function(c){
+        w3Box(g,_w3.mat.darkWood,c[0],30,c[1],9,62,9,seed);});
+      [6,54].forEach(function(y){
+        w3Box(g,_w3.mat.darkWood,0,y,33,66,9,5,seed);
+        w3Box(g,_w3.mat.darkWood,0,y,-33,66,9,5,seed);
+        w3Box(g,_w3.mat.darkWood,33,y,0,5,9,66,seed);
+        w3Box(g,_w3.mat.darkWood,-33,y,0,5,9,66,seed);});
+      var _diag=w3Box(g,_w3.mat.darkWood,0,30,33,76,10,5,seed);
+      _diag.rotation.z=.72;
       if(kind!=='crate'){w3Box(g,_w3.mat.gold,0,42,34,16,20,6,seed);}
       break;
     case 'fence':case 'pwall':
