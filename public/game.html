@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-pc2</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-fast1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-pc2</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-fast1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-pc2';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-fast1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -52834,7 +52834,7 @@ function w3SkyAndLights(){
   _w3.scene.add(_w3.fill);_w3.scene.add(_w3.fill.target);
   _w3.sun=new THREE.DirectionalLight(0xffe8bb,2.5);
   _w3.sun.castShadow=true;
-  var sm=IS_IOS?512:IS_PHONE?512:1024; /* PC1 */ /* LAG1: 1536 shadow pass over the whole town was a top GPU cost; PCFSoft radius keeps edges soft */
+  var sm=IS_IOS?384:IS_PHONE?384:1024; /* FAST1 */ /* LAG1: 1536 shadow pass over the whole town was a top GPU cost; PCFSoft radius keeps edges soft */
   _w3.sun.shadow.mapSize.set(sm,sm);
   _w3.sun.shadow.camera.left=-660;_w3.sun.shadow.camera.right=660;
   _w3.sun.shadow.camera.top=660;_w3.sun.shadow.camera.bottom=-660;
@@ -53714,7 +53714,7 @@ function* w3EnsureSteps(){
     _w3.canvas=document.getElementById('rpgWorld3d');
     if(!_w3.canvas){_w3.failed=true;return false}
     var r=new THREE.WebGLRenderer({canvas:_w3.canvas,
-      antialias:true,stencil:false,alpha:false, /* GFX1 owner best visuals: MSAA on, edges clean */
+      antialias:!IS_PHONE,stencil:false,alpha:false, /* FAST1 phone speed, PC clean edges */
       powerPreference:'high-performance'}); /* LAG1: phone renders >2x supersampled — MSAA on top was pure GPU cost; opaque canvas skips composite blending */
     r.outputColorSpace=THREE.SRGBColorSpace;
     r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.16; /* GFX1 richer light */ /* Diablo grade, lifted: deep shadows, hot highlights, no mud */
@@ -55996,7 +55996,7 @@ function w3SyncActors(dt){
      remaining slots backfill nearest-first. Phone cap raised
      14->18 with the distance tiers doing the perf work — far
      actors only fill slots the near ones did not need. */
-  var cap=IS_PHONE?12:22; /* PC1 */
+  var cap=IS_PHONE?10:22; /* FAST1 */
   var isPerson=function(it){return it.key==='hero'||it.key==='bram'||
     /^(npc|vil|remote):/.test(it.key)};
   var folk=list.filter(isPerson),foes=list.filter(function(it){return !isPerson(it)});
@@ -56603,7 +56603,7 @@ function w3SyncWorld(dt){
   /* zoomed-out shed: at 50% the wide view draws the near town
      cleanly instead of every roof/sign to the horizon */
   var shed=zoomShed();
-  var maxDist=IS_PHONE?(fpOn()?1250:clamp(850/Math.sqrt(Math.max(.2,cam.zoom)),1100,1600))
+  var maxDist=IS_PHONE?(fpOn()?1050:clamp(750/Math.sqrt(Math.max(.2,cam.zoom)),950,1350)) /* FAST1 */
     :(fpOn()?2600:clamp(1650/Math.sqrt(Math.max(.2,cam.zoom)),2300,3800)); /* FOG1 */
   /* town floors: every settlement on cobblestone (owner), the
      draped disc + avenues streamed in before the houses read */
@@ -57526,7 +57526,7 @@ function drawWorld3D(){
   var _burst=now-_w3._spawnT<1400||now-(_w3._burstT||0)<1200;
   /* first breath / stepping into first person: build the visible
      town NOW, nearest-first — close folk never wait on budget */
-  _w3.budgetObj=(IS_PHONE?(autoDegrade>=2?5:autoDegrade?6:7):72)*(_burst?1.5:1); /* PERF1: streaming builds spread thinner, no transition hitches */ /* 36 house builds/frame was the hitch; nearest-first still */
+  _w3.budgetObj=(IS_PHONE?(autoDegrade>=2?8:autoDegrade?12:16):72)*(_burst?1.5:1); /* FAST1 fastest streaming */ /* PERF1: streaming builds spread thinner, no transition hitches */ /* 36 house builds/frame was the hitch; nearest-first still */
   _w3.budgetActor=IS_PHONE?(fpOn()?(_burst?7:5):(_burst?6:4))
     :(fpOn()?12:8);
   if(!_w3._preloaded){_w3._preloaded=true;
