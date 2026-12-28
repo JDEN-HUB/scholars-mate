@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-fog6</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-barrier1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-fog6</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-barrier1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-fog6';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-barrier1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -55985,7 +55985,7 @@ function w3SyncActors(dt){
     var phase=slot==='walk'?(e.walkPh||0)/7.4:
       slot==='attack'?time%0.5:time+(e.slot||0);
     add('enemy:'+(e.id||i),e.x,e.y,e.face,model,tint,height,slot,phase,
-      e.flash>0,def&&def.lift?def.lift:0,(e.bossKind||e.type==='elite'||e.type==='captain')?e.name:null,
+      e.flash>0,def&&def.lift?def.lift:8, /* AI1 feet on ground */(e.bossKind||e.type==='elite'||e.type==='captain')?e.name:null,
       enemyHeldSpec(e),{aim:slot==='attack'?1:0});
     /* POLISH3 AAA: overhead health bar once a foe is hurt */
     if(e.maxHp&&e.hp<e.maxHp&&e.hp>0&&_edx*_edx+_edy*_edy<900*900){
@@ -60386,6 +60386,14 @@ function frame(ts){
     document.addEventListener('keydown',function(e){
       if(e.code==='Space'&&open&&!sheetOpen()&&R&&!(R._jh>0)){R._jv=520;e.preventDefault();}});
   }
+  /* BARRIER1: enemies never enter friendly towns — pushed to
+     the wilds/camps edge every frame, quest pack stays north */
+  if(open&&typeof enemies!=='undefined'&&typeof friendlyPushPos==='function')
+    for(var _bi=0;_bi<enemies.length;_bi++){var _be=enemies[_bi];
+      if(_be.dead||_be.boss)continue;
+      if(typeof friendlySettledAt==='function'&&friendlySettledAt(_be.x,_be.y)){
+        var _bp=friendlyPushPos(_be.x,_be.y,40);
+        _be.x=_bp.x;_be.y=_bp.y;_be.homeX=_bp.x;_be.homeY=_bp.y;}}
   /* ARROW1: track arrow points at quest, camera-relative */
   if(open&&(!frame._arrowT||time-frame._arrowT>.12)){frame._arrowT=time;
     var _tb=document.getElementById('rpgTrack');
