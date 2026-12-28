@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.24-qa2</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-ios1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.24-qa2</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-ios1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2571,7 +2571,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.24-qa2';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-ios1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -25017,7 +25017,13 @@ var open=false,rafId=0,lastT=0,time=0,hitstop=0,shake=0,nextDueR=0;
    resolution + auto-degrade then protect the frame rate live. */
 var IS_PHONE=(window.matchMedia&&matchMedia('(pointer:coarse)').matches&&
   Math.min(innerWidth,innerHeight)<900);
-var quality=IS_PHONE?'medium':'high',fpsEMA=60,autoDegrade=0,dynScale=1;
+/* IOS1: iPhone Safari kills the tab ("A problem repeatedly occurred")
+   at ~82% loading — memory spike from full model preload, sprite
+   bakes, shader compile of the whole scene and 1.9x supersampling.
+   iOS gets a light lane; Android/desktop untouched. */
+var IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||
+  (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var quality=IS_IOS?'low':IS_PHONE?'medium':'high',fpsEMA=60,autoDegrade=0,dynScale=1;
 function detailOn(){return quality!=='low'&&autoDegrade<2&&cam.zoom>=.8}
 /* zoomed-out shed level: 1 under 80% zoom, 2 at the 50% floor —
    garnish, grass density and entity detail scale down so the wide
@@ -48989,7 +48995,7 @@ function m3LoadThree(cb){
   _m3.threeCbs=[cb];
   var done=function(){var cbs=_m3.threeCbs;_m3.threeCbs=null;
     (cbs||[]).forEach(function(f){try{f()}catch(e){}})};
-  var fail=function(){_m3.threeCbs=null;_m3.failed.__three=1};
+  var fail=function(){if(!_m3.threeRetry){_m3.threeRetry=1;var sc2=document.createElement('script');sc2.src='assets/ext/c165ea08bf4c.js';sc2.onload=sc.onload;sc2.onerror=fail;document.head.appendChild(sc2);return}_m3.threeCbs=null;_m3.failed.__three=1};
   var sc=document.createElement('script');
   sc.src='assets/ext/c165ea08bf4c.js';
   sc.onload=function(){ /* creature models are meshopt-compressed */
@@ -49004,7 +49010,7 @@ function m3Ensure(){
   if(_m3.renderer)return true;
   if(!window.THREE||!THREE.GLTFLoader)return false;
   try{
-    var r=new THREE.WebGLRenderer({alpha:true,antialias:true,
+    var r=new THREE.WebGLRenderer({alpha:true,antialias:!IS_IOS,
       preserveDrawingBuffer:true,powerPreference:'high-performance'});
     r.outputColorSpace=THREE.SRGBColorSpace;
     r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.3;
@@ -49024,7 +49030,7 @@ function m3Ensure(){
     fill.position.set(-2.5,2.2,5);_m3.scene.add(fill);
     var key=new THREE.DirectionalLight(0xffe2b0,3.1);
     key.position.set(3.2,5.5,4);key.castShadow=true;
-    key.shadow.mapSize.set(1024,1024);
+    key.shadow.mapSize.set(IS_IOS?512:1024,IS_IOS?512:1024);
     key.shadow.camera.left=-2.4;key.shadow.camera.right=2.4;
     key.shadow.camera.top=3;key.shadow.camera.bottom=-1;
     key.shadow.bias=-.0004;
@@ -49069,7 +49075,7 @@ function m3Fetch(key,cb){
       function(gltf){_m3.cache[key]=gltf;var c=_m3.pending[key];
         delete _m3.pending[key];c.forEach(function(f){try{f(gltf)}catch(e){}})},
       undefined,
-      function(){_m3.failed[key]=1;var c=_m3.pending[key];
+      function(){if(!_m3.retry)_m3.retry={};if(!_m3.retry[key]){_m3.retry[key]=1;setTimeout(function(){if(_m3.pending[key])_m3.loader.load('assets/models/'+M3_MODELS[key].file+'.glb',function(gltf){_m3.cache[key]=gltf;var c=_m3.pending[key];delete _m3.pending[key];c.forEach(function(f){try{f(gltf)}catch(e){}})},undefined,function(){_m3.failed[key]=1;var c=_m3.pending[key];delete _m3.pending[key];c.forEach(function(f){f(null)})})},1500);return}_m3.failed[key]=1;var c=_m3.pending[key];
         delete _m3.pending[key];c.forEach(function(f){f(null)})});
   });
 }
@@ -50440,7 +50446,7 @@ function m3PrepMesh(o,tint,proc,mats,real,creature){
     var m=src.clone();m.flatShading=false;
     m3RepairSlots(m);
     var maxAniso=16;
-    try{maxAniso=Math.min(16,_m3.renderer.capabilities.getMaxAnisotropy())}catch(e){}
+    try{maxAniso=Math.min(IS_IOS?4:16,_m3.renderer.capabilities.getMaxAnisotropy())}catch(e){}
     ['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap',
      'bumpMap','alphaMap'].forEach(function(slot){
       var tex=m[slot];if(!tex)return;
@@ -50942,9 +50948,10 @@ function m3PreloadWorld(){
   queue=trio.concat(queue.filter(function(k){return trio.indexOf(k)<0}));
   ['boxer','wolf','skeleton','werewolf','asteroidMiner'].forEach(function(k){
     if(queue.indexOf(k)<0)queue.push(k)});
-  Object.keys(M3_MODELS).forEach(function(k){
+  if(!IS_IOS)Object.keys(M3_MODELS).forEach(function(k){
     if(queue.indexOf(k)<0)queue.push(k)});
-  queue.splice(0,6).forEach(function(k){m3Fetch(k,function(){})});
+  else queue=queue.slice(0,12); /* IOS1: town trio + hero donors only; rest stream on demand */
+  queue.splice(0,IS_IOS?2:6).forEach(function(k){m3Fetch(k,function(){})});
   (function next(){
     var k=queue.shift();if(!k)return;
     m3Fetch(k,function(){setTimeout(next,60)});
@@ -51023,7 +51030,7 @@ function m3Sprite(model,tint,h,slot,frame,dir,big,priority,held,heldState){
   }
   m3PlaceHeld(inst);
   inst.group.rotation.y=dir*Math.PI/8;
-  var W=big?448:320,H=big?512:384; /* hero crispest, NPCs close behind */
+  var W=IS_IOS?(big?320:224):big?448:320,H=IS_IOS?(big?384:268):big?512:384; /* IOS1 smaller bakes */
   var el=m3Render(W,H,h*.82,h*.46,h*1.78); /* tighter eye framing */
   if(!el)return null;
   var cv=document.createElement('canvas');cv.width=W;cv.height=H;
@@ -51031,7 +51038,7 @@ function m3Sprite(model,tint,h,slot,frame,dir,big,priority,held,heldState){
   _m3spr.map[key]={cv:cv,_t:++_m3spr.clock};
   _m3spr.byModel[modelKey+'|'+(tint||'')+'|'+h]=key;
   _m3spr.order.push(key);
-  while(_m3spr.order.length>220){ /* LRU: larger bakes, bounded memory */
+  while(_m3spr.order.length>(IS_IOS?60:220)){ /* LRU: larger bakes, bounded memory; IOS1 tighter */
     var oldI=0,oldT=1e18;
     for(var oi=0;oi<_m3spr.order.length;oi++){
       var oc=_m3spr.map[_m3spr.order[oi]];
@@ -51550,7 +51557,7 @@ function w3CanvasTex(name,size,draw,rx,ry){
   tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
   tex.repeat.set(rx||1,ry||1);
   tex.colorSpace=THREE.SRGBColorSpace;
-  tex.anisotropy=_w3.renderer.capabilities.getMaxAnisotropy();
+  tex.anisotropy=Math.min(IS_IOS?4:16,_w3.renderer.capabilities.getMaxAnisotropy());
   tex.generateMipmaps=true;
   tex.minFilter=THREE.LinearMipmapLinearFilter;
   tex.magFilter=THREE.LinearFilter;
@@ -52197,7 +52204,7 @@ function w3MakeAssets(){var g=w3MakeAssetsSteps(),r;do{r=g.next()}while(!r.done)
 function w3LoadPBR(){
   if(_w3._pbr)return;_w3._pbr=true;
   var loader=new THREE.TextureLoader();
-  var maxAniso=_w3.renderer.capabilities.getMaxAnisotropy();
+  var maxAniso=Math.min(IS_IOS?4:16,_w3.renderer.capabilities.getMaxAnisotropy());
   function tex(name,kind,rx,ry,srgb){
     var t=loader.load('assets/tex/'+name+'-'+kind+'.webp',function(){
       t.needsUpdate=true;});
@@ -52643,7 +52650,7 @@ function w3SkyAndLights(){
   _w3.scene.add(_w3.fill);_w3.scene.add(_w3.fill.target);
   _w3.sun=new THREE.DirectionalLight(0xffe8bb,2.5);
   _w3.sun.castShadow=true;
-  var sm=IS_PHONE?1024:2048; /* LAG1: 1536 shadow pass over the whole town was a top GPU cost; PCFSoft radius keeps edges soft */
+  var sm=IS_IOS?512:IS_PHONE?1024:2048; /* LAG1: 1536 shadow pass over the whole town was a top GPU cost; PCFSoft radius keeps edges soft */
   _w3.sun.shadow.mapSize.set(sm,sm);
   _w3.sun.shadow.camera.left=-660;_w3.sun.shadow.camera.right=660;
   _w3.sun.shadow.camera.top=660;_w3.sun.shadow.camera.bottom=-660;
@@ -53607,7 +53614,7 @@ function w3BlockMat(base,rx,ry){
         m[k].repeat.set(rx,ry);
         m[k].wrapS=m[k].wrapT=THREE.RepeatWrapping;
         m[k].anisotropy=_w3.renderer?
-          _w3.renderer.capabilities.getMaxAnisotropy():8;
+          Math.min(IS_IOS?4:16,_w3.renderer.capabilities.getMaxAnisotropy()):8;
         m[k].generateMipmaps=true;
         m[k].minFilter=THREE.LinearMipmapLinearFilter;
         m[k].magFilter=THREE.LinearFilter;
@@ -55527,7 +55534,7 @@ function w3Actor(key,model,tint,height,dist){
 }
 function w3HeroBoost(a){
   if(!a||a._boosted||!a.mats)return;a._boosted=true;
-  var maxAniso=_w3.renderer.capabilities.getMaxAnisotropy();
+  var maxAniso=Math.min(IS_IOS?4:16,_w3.renderer.capabilities.getMaxAnisotropy());
   a.mats.forEach(function(m){
     if(m.envMapIntensity!==undefined)
       m.envMapIntensity=Math.min(m.envMapIntensity,.55);
@@ -57229,7 +57236,7 @@ function drawWorld3D(){
     window._efFrameDt=0;_w3.lastT=now;}
   else{dt=clamp((now-(_w3.lastT||now))/1000,.001,.05);_w3.lastT=now;}
   var pr=Math.min(window.devicePixelRatio||1,
-    quality==='high'?2.4:quality==='medium'?1.9:1.5)*dynScale; /* LAG1: was 2.8/2.25 — fill-rate was the lag; still supersampled past the 2D canvas, tuner trims further only if needed */
+    IS_IOS?1.25:quality==='high'?2.4:quality==='medium'?1.9:1.5)*dynScale; /* LAG1: was 2.8/2.25 — fill-rate was the lag; still supersampled past the 2D canvas, tuner trims further only if needed */
   if(_w3.renderer.domElement.width!==Math.round(VW*pr)||
      _w3.renderer.domElement.height!==Math.round(VH*pr)){
     _w3.renderer.setPixelRatio(pr);
@@ -60164,16 +60171,17 @@ function efThreeReady(timeoutMs){
    then stop once ~650ms of warm frames have run (30 max). */
 async function efWarmFrames(gen,onSub){
   if(!R||!P||typeof _w3==='undefined'||!_w3.ready)return;
-  var t0=performance.now(),n=0;
-  while(n<30){
+  var t0=performance.now(),n=0,_maxW=IS_IOS?4:30;
+  while(n<_maxW){
     try{if(!drawWorld3D())break}catch(e){break}
     n++;if(onSub)onSub(n/30);
-    if(n>=8&&performance.now()-t0>=650)break;
+    if(n>=(IS_IOS?3:8)&&performance.now()-t0>=(IS_IOS?250:650))break;
     await efFrame();
     if(gen!==efLoadGen)return;
   }
 }
 async function efCompileWarm(gen){
+  if(IS_IOS)return; /* IOS1: whole-scene compile spike is the crash point */
   if(typeof _w3==='undefined'||!_w3.ready||!_w3.renderer)return;
   try{
     if(_w3.renderer.compileAsync){
@@ -60224,6 +60232,7 @@ async function efStartRun(state,after){
    Play tap does not pay the download. Skipped on Save-Data. */
 var efWarmed=false;
 function efIdleWarm(){
+  if(IS_IOS)return; /* IOS1: no background preload before Play */
   if(efWarmed)return;efWarmed=true;
   try{if(navigator.connection&&navigator.connection.saveData)return}catch(e){}
   var go=function(){
