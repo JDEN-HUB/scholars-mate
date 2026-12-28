@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-crate1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-detail1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-crate1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-detail1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-crate1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-detail1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -54755,11 +54755,16 @@ function w3Tree(t){
     40+t.r*.7,34,40+t.r*.7,seed); /* root flare */
   /* branches: short, thin, high, reaching INTO the canopy — the old
      long bare sticks poked out of the foliage like scaffolding */
-  for(var i=0;i<7;i++){
+  for(var i=0;i<11;i++){ /* DETAIL1: layered branches + twigs */
     var a=seed+i*1.62,br=w3Mesh(g,_w3.geo.trunk,_w3.mat.bark,
-      Math.cos(a)*t.r*.45,trunkH*(.60+(i%3)*.17),Math.sin(a)*t.r*.45,
-      9.5,t.r*1.7,9.5);
-    br.rotation.z=Math.cos(a)*.72;br.rotation.x=-Math.sin(a)*.72;
+      Math.cos(a)*t.r*.45,trunkH*(.58+(i%4)*.13),Math.sin(a)*t.r*.45,
+      9.5-i*.45,t.r*(1.55+hash2i(i,seed)*.5),9.5-i*.45);
+    br.rotation.z=Math.cos(a)*(.62+hash2i(seed,i)*.28);
+    br.rotation.x=-Math.sin(a)*(.62+hash2i(i,seed*3)*.28);
+    var tw=w3Mesh(g,_w3.geo.trunk,_w3.mat.bark,
+      Math.cos(a)*t.r*.95,trunkH*(.72+(i%4)*.13),Math.sin(a)*t.r*.95,
+      4.5,t.r*.95,4.5);
+    tw.rotation.z=Math.cos(a+0.7)*.95;tw.rotation.x=-Math.sin(a+0.7)*.95;
   }
   /* BLOSSOM (owner: pink blob tree): the canopy body stays GREEN;
      pink lives only in the alpha leaf-cards on the shell, so a
@@ -54813,7 +54818,7 @@ function w3Tree(t){
     crown.castShadow=true;crown.name='canopy';
     /* alpha leaf-cards on the canopy shell: ragged living edge with
        sky showing through, instead of a solid blob silhouette */
-    for(var ci=0;ci<18;ci++){
+    for(var ci=0;ci<26;ci++){ /* DETAIL1 leaf shell */
       var ca=seed*3.1+ci*2.4,cr=t.r*(1.25+hash2i(ci,seed*7)*.9);
       var card=w3Mesh(g,_w3.geo.plane,ci%3?cardMat:_w3.mat.leafDark,
         Math.cos(ca)*cr,trunkH+t.r*(.40+(ci%5)*.34),Math.sin(ca)*cr,
@@ -56790,25 +56795,26 @@ function w3SyncWorld(dt){
       var bladeGeo=new THREE.PlaneGeometry(27,33);
       bladeGeo.translate(0,16.5,0);
       _w3.grass=new THREE.InstancedMesh(bladeGeo,_w3.mat.blade,
-        (IS_PHONE?3600:5400)*3);
+        (IS_PHONE?3600:5400)*5); /* DETAIL1 5 blades/tuft */
       _w3.grass.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       _w3.grass.frustumCulled=false; /* always centred on the hero */
       _w3.grass.receiveShadow=true;
       _w3.scene.add(_w3.grass);
     }
-    _w3.grass.count=Math.max(1,tufts.length*3);
+    _w3.grass.count=Math.max(1,tufts.length*5);
     var dummy=_w3._dummy||(_w3._dummy=new THREE.Object3D()),
         col=_w3._col||(_w3._col=new THREE.Color());
     tufts.forEach(function(g,i){
-      for(var k=0;k<3;k++){
-        dummy.position.set(g.x,w3GroundH(g.x,g.y)-1,g.y);
-        dummy.rotation.set(0,g.ph+k*Math.PI/3,0);
+      for(var k=0;k<5;k++){
+        dummy.position.set(g.x+Math.cos(g.ph+k*2.4)*4,w3GroundH(g.x,g.y)-1,
+          g.y+Math.sin(g.ph+k*2.4)*4);
+        dummy.rotation.set((k%2?.10:-.10),g.ph+k*Math.PI/5,(k%3-1)*.09);
         var sc=(g.h||34)/58; /* shorter, tidier tufts */
         dummy.scale.set(sc*1.22,sc*(0.66+g.shade*.26),sc*1.22);
         dummy.updateMatrix();
-        _w3.grass.setMatrixAt(i*3+k,dummy.matrix);
-        col.setHSL(.24+g.shade*.03,.34,.30+g.shade*.12); /* Diablo olive blades, matched to terrain */
-        _w3.grass.setColorAt(i*3+k,col);
+        _w3.grass.setMatrixAt(i*5+k,dummy.matrix);
+        col.setHSL(.22+g.shade*.07,.38+g.shade*.22,.26+g.shade*.20); /* DETAIL1 living colour variation */
+        _w3.grass.setColorAt(i*5+k,col);
       }
     });
     _w3.grass.instanceMatrix.needsUpdate=true;
