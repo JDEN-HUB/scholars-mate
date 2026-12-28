@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-hip1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-spawn1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-hip1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-spawn1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-hip1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-spawn1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -32918,7 +32918,7 @@ function* buildWorldSteps(){ /* LOAD1: same order, same seed — yields let the 
   });
   if(typeof FRIENDLY_CIRCLES!=='undefined')
     enemies=enemies.filter(function(e){
-      if(e.pack||e.camp||e.boss)return true;
+      if(e.boss)return true; /* SPAWN1 owner: enemy spawners deleted in friendly towns, packs/camps too */
       for(var ci=0;ci<FRIENDLY_CIRCLES.length;ci++){var c=FRIENDLY_CIRCLES[ci];
         var dx=e.x-c[0],dy=e.y-c[1];
         if(dx*dx+dy*dy<c[2]*c[2])return false;}
@@ -32930,6 +32930,14 @@ function* buildWorldSteps(){ /* LOAD1: same order, same seed — yields let the 
       if(!/^(crate|barrel|pot|bones|hay|tent|stall|bench)$/.test(p.kind))return;
       var k=Math.round(p.x/46)+','+Math.round(p.y/46);
       if(seen[k]){p.dead=true;p.solid=false;}else seen[k]=1;});
+  })();
+  /* SPAWN1: one NPC per spawner/post — duplicates at a post removed */
+  (function(){var seen={};
+    [NPCS,VILLAGERS].forEach(function(list){
+      for(var i=list.length-1;i>=0;i--){var n=list[i];
+        var k=Math.round((n.homeX||n.x)/60)+','+Math.round((n.homeY||n.y)/60);
+        if(seen[k]||seen['n:'+n.name])list.splice(i,1);
+        else{seen[k]=1;seen['n:'+n.name]=1;}}});
   })();
   clearBuildingEntrances(); /* no glow flowers / clutter in any doorway */
   pruneTreesInBuilt(); /* no trees in buildings or on paths (owner) */
