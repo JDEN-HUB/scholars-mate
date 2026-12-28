@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-fps240</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-best1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-fps240</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-best1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2457,9 +2457,7 @@ function initialQuality(){
   if(savedQuality)return savedQuality; /* manual choice restored before auto tier */
   if(!PHONE)return 'high';
   var cores=navigator.hardwareConcurrency||0,mem=navigator.deviceMemory||0;
-  if(cores>=8&&mem>=8)return 'high';
-  if(cores&&cores<=3)return 'low';
-  return 'medium'; /* unsure -> medium, auto-degrade handles the rest */
+  return 'high'; /* BEST1 owner: best automatically; auto-degrade sheds garnish if a phone struggles */
 }
 initGL();resize();
 
@@ -2571,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-fps240';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-best1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -25024,7 +25022,7 @@ var IS_PHONE=(window.matchMedia&&matchMedia('(pointer:coarse)').matches&&
    iOS gets a light lane; Android/desktop untouched. */
 var IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||
   (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-var quality=IS_IOS?'low':IS_PHONE?'medium':'high',fpsEMA=60,autoDegrade=0,dynScale=1;
+var quality=IS_IOS?'low':'high' /* BEST1 owner: best setting automatically, tuner protects fps */,fpsEMA=60,autoDegrade=0,dynScale=1;
 function detailOn(){return quality!=='low'&&autoDegrade<2&&cam.zoom>=.8}
 /* zoomed-out shed level: 1 under 80% zoom, 2 at the 50% floor —
    garnish, grass density and entity detail scale down so the wide
