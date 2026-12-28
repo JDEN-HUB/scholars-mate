@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-best1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-cross2</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-best1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-cross2</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-best1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-cross2';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -35092,8 +35092,10 @@ function fireGun(cls){
      is never touched, so no slash arc or swing ghost can appear. */
   var isGun=cls==='gun',isMagic=cls==='magic';
   var fpAim=isGun&&fpOn();
-  var range=isGun?(fpAim?700:560):isMagic?500:420,i,e;
-  var aim=R.face;
+  var range=isGun?700:isMagic?500:420,i,e;
+  /* CROSS2 (owner COD): gun shoots where the crosshair points —
+     camera forward in TP, eye forward in FP. Hero turns to it. */
+  var aim=isGun?(fpOn()?R.face:Math.atan2(-Math.cos(cam.yaw||0),-Math.sin(cam.yaw||0))):R.face;
   if(mouse.seen&&!joy.active&&!btnHeld.slash) /* touch button = face-aim; a stale touch point must never hijack it */
     aim=fpOn()?fpAimAngle():Math.atan2(mouse.y-(innerHeight/2),mouse.x-(innerWidth/2))-cam.yaw;
   var cone=fpAim?.46:isGun?.34:.38,best=null,bestScore=1e9; /* FP: generous magnetism cone, crosshair is the truth */
@@ -35108,7 +35110,7 @@ function fireGun(cls){
   if(atkLockValid()&&atkLock.kind==='enemy'&&
      Math.hypot(atkLock.obj.x-R.px,atkLock.obj.y-R.py)<=range)
     best=atkLock.obj;
-  if(best)aim+=angDiff(Math.atan2(best.y-R.py,best.x-R.px),aim)*(fpAim?.88:(best===atkLock.obj?.92:.55));
+  if(best)aim+=angDiff(Math.atan2(best.y-R.py,best.x-R.px),aim)*((fpAim||isGun)?.88:(best===atkLock.obj?.92:.55));
   R.face=aim;
   /* spread: a tap is honest, holding the trigger blooms wide,
      firing on the move is worse again */
