@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-scale2</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-flower4</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-scale2</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-flower4</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-scale2';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-flower4';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -52102,10 +52102,10 @@ function* w3MakeAssetsSteps(){ /* LOAD1: yield between texture bakes */
   var flowerTex=w3CanvasTex('flower',512,function(g,s){
     g.clearRect(0,0,s,s);
     var heads=[];
-    for(var i=0;i<30;i++){
-      var bx=s*.5+(rnd()-.5)*s*.34;
+    for(var i=0;i<52;i++){
+      var bx=s*.5+(rnd()-.5)*s*.34; /* FLOWER4 more blooms */
       var hx=s*.08+rnd()*s*.84,hy=s*.06+Math.pow(rnd(),1.4)*s*.52;
-      heads.push([hx,hy,13+rnd()*17]);
+      heads.push([hx,hy,16+rnd()*20]);
       var gr=g.createLinearGradient(0,s,0,hy);
       gr.addColorStop(0,'#2e4c22');gr.addColorStop(1,'#5d8a3c');
       g.strokeStyle=gr;g.lineWidth=2.4+rnd()*1.6;g.lineCap='round';
@@ -53584,7 +53584,7 @@ function* w3StaticWorldSteps(){ /* LOAD1: yield between static sections */
       [3120,3320,3520].forEach(function(fy,fi){
         var fx=760+sd*238;
         /* FLOWER2 dirt slab deleted, blooms on grass */
-        for(var fk=0;fk<14;fk++){
+        for(var fk=0;fk<30;fk++){ /* FLOWER4 denser beds */
           var px=fx+(hash2i(fk,fy)-.5)*76,pz=fy+(hash2i(fy,fk)-.5)*132;
           var fl=w3Mesh(sg,_w3.geo.plane,
             _w3.mat.flowerMats[(fk+fi)%_w3.mat.flowerMats.length],
