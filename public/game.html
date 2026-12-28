@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-fog5</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-cross1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-fog5</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-cross1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2571,7 +2571,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-fog5';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-cross1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -24815,6 +24815,7 @@ requestAnimationFrame(frame);
   <div id="rpgFade" aria-live="polite"></div>
   <div class="rpgHud" id="rpgFps"></div>
   <div class="rpgHud" id="rpgToast" aria-live="polite"></div>
+  <div id="tpCross" aria-hidden="true"><i></i></div>
   <div id="rpgPrize" aria-live="polite"><div class="card"><div class="kick" id="rpgPrizeKick">PRIZE CLAIMED</div><div class="ttl" id="rpgPrizeTtl"></div><div class="sub" id="rpgPrizeSub"></div></div></div>
   <div id="rpgStick"><div id="rpgNub"></div></div>
   <div id="w3Vignette" aria-hidden="true"></div>
@@ -60297,6 +60298,26 @@ function frame(ts){
   if(IS_PHONE&&R&&P.dead<=0&&R.potions>0&&R.hp<maxHp()*.35&&
      ts-(frame._potT||0)>2500){frame._potT=ts;usePotion();} /* EASY1 */
   render();window._efFrameDt=0;
+  /* CROSS1: TP crosshair — hot when a foe sits in the aim cone,
+     spreads while moving/firing like COD hip-fire */
+  if(ts-(frame._crossT||0)>90){frame._crossT=ts;
+    var _tc=$('tpCross');
+    if(_tc){var _show=R&&P&&P.dead<=0&&!fpOn()&&!sheetOpen();
+      _tc.style.display=_show?'block':'none';
+      if(_show){var _hot=false;
+        for(var _ei=0;_ei<enemies.length;_ei++){var _e=enemies[_ei];
+          if(_e.dead)continue;
+          var _dx=_e.x-R.px,_dy=_e.y-R.py,_d=Math.hypot(_dx,_dy);
+          if(_d<30||_d>620)continue;
+          var _da=Math.atan2(_dy,_dx)-R.face;
+          while(_da>Math.PI)_da-=Math.PI*2;
+          while(_da<-Math.PI)_da+=Math.PI*2;
+          if(Math.abs(_da)<(_d<170?.55:.34)){_hot=true;break}}
+        _tc.classList.toggle('hot',_hot);
+        var _mv=Math.hypot(P.vx||0,P.vy||0)>40;
+        var _sp=1+(_mv?.35:0)+Math.min(.8,(P.bloom||0)*5);
+        _tc.style.transform='translate(-50%,-50%) scale('+_sp.toFixed(2)+')';
+      }}}
   frame._workEMA=lerp(frame._workEMA||8,Math.min(performance.now()-_w0,40),.12);
   var fpsEl=$('rpgFps');
   if(fpsEl&&((ts/500)|0)!==frame._fpsTick){
@@ -65131,6 +65152,21 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
 #fpQuestTick{position:absolute;top:16px;left:50%;width:0;height:0;margin-left:-6px;
   border-left:6px solid transparent;border-right:6px solid transparent;
   border-top:9px solid #ffd76a;filter:drop-shadow(0 1px 2px #000);display:none}
+/* CROSS1 (owner COD): third-person crosshair, centre screen */
+#tpCross{position:fixed;left:50%;top:50%;width:30px;height:30px;z-index:30;
+  transform:translate(-50%,-50%);pointer-events:none;display:none;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.85))}
+#tpCross:before,#tpCross:after{content:"";position:absolute;
+  background:rgba(255,255,255,.95);border-radius:2px}
+#tpCross:before{left:50%;top:0;width:2.5px;height:100%;transform:translateX(-50%);
+  background:linear-gradient(rgba(255,255,255,.95) 0 32%,transparent 32% 68%,rgba(255,255,255,.95) 68%)}
+#tpCross:after{top:50%;left:0;height:2.5px;width:100%;transform:translateY(-50%);
+  background:linear-gradient(90deg,rgba(255,255,255,.95) 0 32%,transparent 32% 68%,rgba(255,255,255,.95) 68%)}
+#tpCross i{position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;
+  background:#fff;transform:translate(-50%,-50%)}
+#tpCross.hot:before{background:linear-gradient(#ff5a3d 0 32%,transparent 32% 68%,#ff5a3d 68%)}
+#tpCross.hot:after{background:linear-gradient(90deg,#ff5a3d 0 32%,transparent 32% 68%,#ff5a3d 68%)}
+#tpCross.hot i{background:#ff5a3d;width:6px;height:6px}
 #fpCross{position:absolute;left:50%;top:50%;width:26px;height:26px;
   transform:translate(-50%,-50%);filter:drop-shadow(0 1px 2px rgba(0,0,0,.9))}
 #fpCross:before,#fpCross:after{content:"";position:absolute;background:rgba(255,233,168,.95);border-radius:2px}
