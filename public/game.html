@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-town1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-polish1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-town1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-polish1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2571,7 +2571,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-town1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-polish1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -32905,6 +32905,25 @@ function* buildWorldSteps(){ /* LOAD1: same order, same seed — yields let the 
        !isBuiltProp(p)){p.dead=true;p.solid=false;}});
   enemies=enemies.filter(function(e){
     return !(e.x>-820&&e.x<2120&&e.y>900&&e.y<3680&&!e.pack);});
+  /* POLISH1 (owner AAA pass): nothing out of place anywhere —
+     clutter never inside a house or on a road, no wild enemies
+     inside friendly town circles, no folk posted inside walls. */
+  props.forEach(function(p){
+    if(p.dead||isBuiltProp(p))return;
+    if(!/^(crate|barrel|pot|bones|hay|nest|thorn|flower|shrub)$/.test(p.kind))return;
+    for(var hi=0;hi<HOUSES.length;hi++){var hh=HOUSES[hi];
+      if(p.x>hh.x-24&&p.x<hh.x+hh.w+24&&p.y>hh.y-24&&p.y<hh.y+hh.h+24){
+        p.dead=true;p.solid=false;return;}}
+    if(typeof onRoad==='function'&&onRoad(p.x,p.y)&&p.kind!=='flower'){
+      p.dead=true;p.solid=false;}
+  });
+  if(typeof FRIENDLY_CIRCLES!=='undefined')
+    enemies=enemies.filter(function(e){
+      if(e.pack||e.camp||e.boss)return true;
+      for(var ci=0;ci<FRIENDLY_CIRCLES.length;ci++){var c=FRIENDLY_CIRCLES[ci];
+        var dx=e.x-c[0],dy=e.y-c[1];
+        if(dx*dx+dy*dy<c[2]*c[2])return false;}
+      return true;});
   clearBuildingEntrances(); /* no glow flowers / clutter in any doorway */
   pruneTreesInBuilt(); /* no trees in buildings or on paths (owner) */
   yield* renderGroundSteps();
