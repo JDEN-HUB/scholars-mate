@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-arrow1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-aim1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-arrow1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-aim1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-arrow1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-aim1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -35113,7 +35113,7 @@ function fireGun(cls){
   var aim=isGun?(fpOn()?R.face:Math.atan2(-Math.cos(cam.yaw||0),-Math.sin(cam.yaw||0))):R.face;
   if(!isGun&&mouse.seen&&!joy.active&&!btnHeld.slash)
     aim=fpOn()?fpAimAngle():Math.atan2(mouse.y-(innerHeight/2),mouse.x-(innerWidth/2))-cam.yaw;
-  var cone=fpAim?.46:isGun?.34:.38,best=null,bestScore=1e9; /* FP: generous magnetism cone, crosshair is the truth */
+  var cone=fpAim?.18:isGun?.16:.38, /* AIM1 tiny assist */best=null,bestScore=1e9; /* FP: generous magnetism cone, crosshair is the truth */
   for(i=0;i<enemies.length;i++){e=enemies[i];if(e.dead)continue;
     var dx=e.x-R.px,dy=e.y-R.py,d=Math.hypot(dx,dy);
     if(d<24||d>range)continue;
@@ -35122,17 +35122,17 @@ function fireGun(cls){
     var score=da+d/range*.12;
     if(score<bestScore){bestScore=score;best=e}}
   if(typeof atkLockAcquire==='function')atkLockAcquire();
-  if(atkLockValid()&&atkLock.kind==='enemy'&&
+  if(!isGun&&atkLockValid()&&atkLock.kind==='enemy'&&
      Math.hypot(atkLock.obj.x-R.px,atkLock.obj.y-R.py)<=range)
-    best=atkLock.obj;
-  if(best)aim+=angDiff(Math.atan2(best.y-R.py,best.x-R.px),aim)*((fpAim||isGun)?.88:(best===atkLock.obj?.92:.55));
+    best=atkLock.obj; /* AIM1 guns never lock */
+  if(best)aim+=angDiff(Math.atan2(best.y-R.py,best.x-R.px),aim)*((fpAim||isGun)?.15:(best===atkLock.obj?.92:.55)); /* AIM1 */
   R.face=aim;
   /* spread: a tap is honest, holding the trigger blooms wide,
      firing on the move is worse again */
   if(time-(P.lastShotT||-9)>1.1){P.burstN=0;P.bloom=0}
   P.lastShotT=time;
   var moving=Math.hypot(P.vx,P.vy)>60;
-  var spread=(fpAim?.010:isGun?.026:isMagic?.012:.020)+(P.bloom||0)+(moving?(fpAim?.010:.024):0);
+  var spread=(fpAim?.022:isGun?.040:isMagic?.012:.020)+(P.bloom||0)+(moving?(fpAim?.010:.024):0);
   var shotAng=aim+(Math.random()+Math.random()-1)*spread;
   P.bloom=Math.min(fpAim?.042:isGun?.09:.05,(P.bloom||0)+(fpAim?.006:isGun?.014:.008));
   /* rate: every gun cycles slower than it used to (starter rifles,
