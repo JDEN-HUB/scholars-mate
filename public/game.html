@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-fast2</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-life1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-fast2</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-life1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-fast2';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-life1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -36614,8 +36614,19 @@ function friendlyStep(a,dt,agents){
       a.x+=_sdx*_push;a.y+=_sdy*_push;
       if(a._anchored){a.homeX+=_sdx*_push;a.homeY+=_sdy*_push;}
     }}
-  if(a._anchored){ /* EASY1: stay put, face the player, chat rarely */
-    a.moving=false;a._curSpd=0;
+  if(a._anchored){ /* LIFE1 owner: folk stroll around their post, never statues */
+    if(a._strollT===undefined){a._strollT=Math.random()*4;
+      a._sx=a.homeX;a._sy=a.homeY;}
+    a._strollT-=dt;
+    if(a._strollT<=0){a._strollT=3+Math.random()*5;
+      var _sa=Math.random()*6.283,_sr=30+Math.random()*80;
+      a._sx=a.homeX+Math.cos(_sa)*_sr;a._sy=a.homeY+Math.sin(_sa)*_sr;}
+    var _sdx2=a._sx-a.x,_sdy2=a._sy-a.y,_sd3=Math.hypot(_sdx2,_sdy2);
+    if(_sd3>8&&pd>130){a.moving=true;a._curSpd=42;
+      turnFace(a,Math.atan2(_sdy2,_sdx2),dt,4);
+      npcStepCollide(a,_sdx2/_sd3*42*dt,_sdy2/_sd3*42*dt,16);
+      a.walkPh=(a.walkPh||0)+dt*7.4;
+    }else{a.moving=false;a._curSpd=0;}
     if(pd<300)turnFace(a,Math.atan2(pdy,pdx),dt,3.2);
     else if(a._postFace!==undefined)turnFace(a,a._postFace,dt,1.6);
     a._chatCd-=dt;
@@ -57513,7 +57524,7 @@ function drawWorld3D(){
     window._efFrameDt=0;_w3.lastT=now;}
   else{dt=clamp((now-(_w3.lastT||now))/1000,.001,.05);_w3.lastT=now;}
   var pr=Math.min(window.devicePixelRatio||1,
-    IS_IOS?1.1:IS_PHONE?(quality==='high'?1.15:quality==='medium'?1.0:.9) /* FAST2 fill-rate */
+    IS_IOS?1.2:IS_PHONE?(quality==='high'?1.35:quality==='medium'?1.15:1.0) /* FAST3 sharp again */
     :(quality==='high'?1.6:quality==='medium'?1.35:1.15))*dynScale; /* PC1 fps */ /* FPS100 fill-rate */ /* LAG1: was 2.8/2.25 — fill-rate was the lag; still supersampled past the 2D canvas, tuner trims further only if needed */
   if(_w3.renderer.domElement.width!==Math.round(VW*pr)||
      _w3.renderer.domElement.height!==Math.round(VH*pr)){
