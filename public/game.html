@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-life1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-text1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-life1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-text1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-life1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-text1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -52724,7 +52724,7 @@ function w3Label(key,text,x,y,z,scale,color){
   if(!sp){
     var cv=document.createElement('canvas');cv.width=1024;cv.height=144;
     var g=cv.getContext('2d');
-    g.font='700 66px Manrope,sans-serif';g.textAlign='center';
+    g.font='800 78px Manrope,sans-serif'; /* TEXT1 readable names */g.textAlign='center';
     g.textBaseline='middle';
     var tw=Math.min(984,g.measureText(text).width+60);
     g.fillStyle='rgba(8,12,18,.52)';
@@ -52742,7 +52742,7 @@ function w3Label(key,text,x,y,z,scale,color){
      name plates are close-up information. Zoomed out, only the hero
      and whoever is right beside you keep a plate; place plates need
      a nearer zoom or a nearer place. */
-  var base=scale||90,dist=1e9;
+  var base=(scale||90)*1.45,dist=1e9; /* TEXT1 bigger plates */
   try{dist=Math.hypot(x-R.px,z-R.py)}catch(e){}
   var zoom=(typeof cam!=='undefined'&&cam.zoom)||1;
   var isHero=key==='hero';
@@ -57151,8 +57151,8 @@ function w3Lighting(){
     Math.max(.08,Math.sin(sunA)),.38).normalize();
   if(dungeon){
     /* warm interior light: hearth-lit room, not a black void */
-    _w3.scene.fog.color.set(0x241a10);_w3.scene.fog.density=.00010;
-    if(!w3Lighting._dunBg)w3Lighting._dunBg=new THREE.Color(0x1d140c);
+    _w3.scene.fog.color.set(0x17110c);_w3.scene.fog.density=.00006;
+    if(!w3Lighting._dunBg)w3Lighting._dunBg=new THREE.Color(0x120e0a); /* TEXT1 interior not brown sky */
     _w3.scene.background=w3Lighting._dunBg;
     _w3.hemi.intensity=1.05;_w3.hemi.color.set(0xffe2bc);
     _w3.sun.intensity=.85;_w3.sun.color.set(0xffd9a0);
