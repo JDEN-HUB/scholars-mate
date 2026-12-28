@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-pc1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-gfx2</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-pc1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-gfx2</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-pc1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-gfx2';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -52228,8 +52228,8 @@ function* w3MakeAssetsSteps(){ /* LOAD1: yield between texture bakes */
     roofBlue:std(roofTex,0x8a98bc,.9,{bumpMap:roofTex,bumpScale:2.6}),
     roofGreen:std(roofTex,0x7fae82,.9,{bumpMap:roofTex,bumpScale:2.6}),
     bark:std(barkTex,0xffffff,1,{bumpMap:barkTex,bumpScale:2.2}),
-    leaf:std(leafTex,0xffffff,1,{alphaTest:.42,side:THREE.DoubleSide,emissive:0x16280f,emissiveMap:leafTex,emissiveIntensity:.55}),
-    leafDark:std(leafTex,0xa9c496,1,{alphaTest:.42,side:THREE.DoubleSide,emissive:0x101f0a,emissiveMap:leafTex,emissiveIntensity:.5}),
+    leaf:std(leafTex,0xcfe0bd,1,{alphaTest:.42,side:THREE.DoubleSide,emissive:0x0d1a08,emissiveMap:leafTex,emissiveIntensity:.16}) /* GFX2 no neon canopy */,
+    leafDark:std(leafTex,0x9db88c,1,{alphaTest:.42,side:THREE.DoubleSide,emissive:0x0a1606,emissiveMap:leafTex,emissiveIntensity:.14}),
     leafAutumn:std(leafAutumnTex,0xffffff,1,{alphaTest:.42,side:THREE.DoubleSide}),
     leafBlossom:std(leafBlossomTex,0xffffff,1,{alphaTest:.42,side:THREE.DoubleSide}),
     rock:std(stoneTex,0x9aa0a4,1), /* smooth-shaded: flat facets = poly style, out */
@@ -52273,7 +52273,7 @@ function* w3MakeAssetsSteps(){ /* LOAD1: yield between texture bakes */
     snow:std(dirtTex,0xeef4f8,.82),marble:std(stoneTex,0xf2eee6,.38),
     panel:std(asphaltTex,0x8fa4b8,.42,{metalness:.72}),
     blueplate:std(asphaltTex,0x3a6ea8,.45,{metalness:.7}),
-    clayRoof:std(roofTex,0xb87355,.9),cliff:std(stoneTex,0x8d9299,1),
+    clayRoof:std(roofTex,0xb87355,.9),cliff:std(stoneTex,0xa8a29a,1) /* GFX2 warm rock */,
     leather:std(woodTex,0x8a5a38,.78),terrazzo:std(stoneTex,0xd8d2c4,.34),
     mossRock:std(stoneTex,0x93a884,1),
     water:w3WaterShader(new THREE.MeshStandardMaterial({color:0x1a6a9e,roughness:.08,
@@ -57139,8 +57139,8 @@ function w3Lighting(){
   _w3.sky.visible=true;
   var top=w3Lighting._top.setHex(0x1478e8)
     .lerp(w3Lighting._c1.setHex(0x060a1e),dark);
-  var horizon=w3Lighting._hor.setHex(0x9fd2f2) /* FOG5: fog matches sky, no white ghosts */
-    .lerp(w3Lighting._c1.setHex(0x1c2438),dark);
+  var horizon=w3Lighting._hor.setHex(0x8fc3e8) /* FOG5: fog matches sky, no white ghosts */
+    .lerp(w3Lighting._c1.setHex(0x141c2c),dark); /* GFX2 dusk horizon deep, no pale ghosts */
   if(phase.name==='Golden hour'||phase.name==='Dusk'||phase.name==='Dawn')
     horizon.lerp(w3Lighting._c1.setHex(0xffb36b),.48);
   if(wxState==='overcast'||wxState==='rain'||wxState==='storm'){
@@ -57163,7 +57163,7 @@ function w3Lighting(){
      softens the far skyline, it never swallows a settlement */
   _w3.scene.fog.density=(IS_PHONE?
     (wxState==='fog'?.00068:
-     (wxState==='rain'||wxState==='storm')?.00052:.00038): /* FOG5 screenshot: still soupy, clearer */
+     (wxState==='rain'||wxState==='storm')?.00046:.00030): /* FOG5 screenshot: still soupy, clearer */
     (wxState==='fog'?.00042:
      (wxState==='rain'||wxState==='storm')?.00024:.00013))*
     (fpOn()?1:clamp(cam.zoom,.45,1)); /* FOG1 (owner): short render distance hidden in fog */
