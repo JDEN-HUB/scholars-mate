@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-fast1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-fast2</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-fast1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-fast2</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-fast1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-fast2';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -52834,7 +52834,7 @@ function w3SkyAndLights(){
   _w3.scene.add(_w3.fill);_w3.scene.add(_w3.fill.target);
   _w3.sun=new THREE.DirectionalLight(0xffe8bb,2.5);
   _w3.sun.castShadow=true;
-  var sm=IS_IOS?384:IS_PHONE?384:1024; /* FAST1 */ /* LAG1: 1536 shadow pass over the whole town was a top GPU cost; PCFSoft radius keeps edges soft */
+  var sm=IS_IOS?256:IS_PHONE?256:1024; /* FAST2 */ /* LAG1: 1536 shadow pass over the whole town was a top GPU cost; PCFSoft radius keeps edges soft */
   _w3.sun.shadow.mapSize.set(sm,sm);
   _w3.sun.shadow.camera.left=-660;_w3.sun.shadow.camera.right=660;
   _w3.sun.shadow.camera.top=660;_w3.sun.shadow.camera.bottom=-660;
@@ -57513,7 +57513,7 @@ function drawWorld3D(){
     window._efFrameDt=0;_w3.lastT=now;}
   else{dt=clamp((now-(_w3.lastT||now))/1000,.001,.05);_w3.lastT=now;}
   var pr=Math.min(window.devicePixelRatio||1,
-    IS_IOS?1.25:IS_PHONE?(quality==='high'?1.5:quality==='medium'?1.35:1.15)
+    IS_IOS?1.1:IS_PHONE?(quality==='high'?1.15:quality==='medium'?1.0:.9) /* FAST2 fill-rate */
     :(quality==='high'?1.6:quality==='medium'?1.35:1.15))*dynScale; /* PC1 fps */ /* FPS100 fill-rate */ /* LAG1: was 2.8/2.25 — fill-rate was the lag; still supersampled past the 2D canvas, tuner trims further only if needed */
   if(_w3.renderer.domElement.width!==Math.round(VW*pr)||
      _w3.renderer.domElement.height!==Math.round(VH*pr)){
