@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-fog2</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-crowd1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-fog2</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-crowd1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2571,7 +2571,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-fog2';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-crowd1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -36510,6 +36510,19 @@ function friendlyStep(a,dt,agents){
       floater(a.x,a.y-96,'...what was I doing?','#d8e8ff');}
     return;
   }
+  /* CROWD1 (owner screenshot): several spawners drop folk on the
+     same spot — gently shuffle apart until everyone has elbow
+     room, post included, so piles never form again. */
+  if(agents)for(var _si=0;_si<agents.length;_si++){var _so=agents[_si];
+    if(_so===a||_so._kdT>0)continue;
+    var _sdx=a.x-_so.x,_sdy=a.y-_so.y,_sd2=_sdx*_sdx+_sdy*_sdy;
+    if(_sd2<52*52){
+      var _sd=Math.sqrt(_sd2);
+      if(_sd<1){_sdx=Math.cos((a.ph||1)*7);_sdy=Math.sin((a.ph||1)*7);_sd=1}
+      var _push=(52-_sd)*Math.min(1,dt*2.2)/_sd;
+      a.x+=_sdx*_push;a.y+=_sdy*_push;
+      if(a._anchored){a.homeX+=_sdx*_push;a.homeY+=_sdy*_push;}
+    }}
   if(a._anchored){ /* EASY1: stay put, face the player, chat rarely */
     a.moving=false;a._curSpd=0;
     if(pd<300)turnFace(a,Math.atan2(pdy,pdx),dt,3.2);
