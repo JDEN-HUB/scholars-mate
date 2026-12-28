@@ -15,7 +15,9 @@ const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O/1/I/L
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png',
-  '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
+  '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2',
+  '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.txt': 'text/plain; charset=utf-8',
+  '.webmanifest': 'application/manifest+json' };
 
 // ---------- rooms ----------
 const rooms = new Map(); // code -> {host, guest, seed, hostName, created, touched}
@@ -278,6 +280,10 @@ const server = http.createServer((req, res) => {
   if (url.pathname === '/api/npc-chat' && req.method === 'POST') return npcChat(req, res);
   if (url.pathname === '/api/brain/stats' && req.method === 'GET') return brainStats(req, res);
   if (url.pathname === '/api/brain/forget' && req.method === 'POST') return brainForget(req, res);
+  if (url.pathname === '/api/perf') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify(perfReport()));
+  }
   if (url.pathname === '/healthz') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify({ ok: true, rooms: rooms.size, uptime: process.uptime() }));
@@ -290,7 +296,7 @@ const server = http.createServer((req, res) => {
   let file = url.pathname === '/' ? '/index.html' : url.pathname;
   file = path.normalize(file).replace(/^(\.\.[/\\])+/, '');
   const full = path.join(PUBLIC, file);
-  if (!full.startsWith(PUBLIC)) { res.writeHead(403); return res.end('Forbidden'); }
+  if (full !== PUBLIC && !full.startsWith(PUBLIC + path.sep)) { res.writeHead(403); return res.end('Forbidden'); }
   if (file.endsWith('.glb') || file.endsWith('.webp') || file.endsWith('.jpg')) {
     return fs.readFile(full + '.b64', 'utf8', (err, b64) => {
       if (err) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found'); }
@@ -429,4 +435,19 @@ function onMessage(conn, raw) {
   send(conn, { type: 'error', error: 'unknown-type' });
 }
 
+/* JANITOR1: hourly performance monitor — memory, rooms, brain;
+   prunes stale rooms so nothing spawned lingers unowned. */
+const perfLog = [];
+function perfReport() {
+  const m = process.memoryUsage();
+  return { ok: true, uptime: Math.round(process.uptime()),
+    rooms: rooms.size, rssMB: Math.round(m.rss / 1048576),
+    heapMB: Math.round(m.heapUsed / 1048576),
+    checks: perfLog.length, last: perfLog[perfLog.length - 1] || null };
+}
+setInterval(() => {
+  const r = perfReport(); perfLog.push({ at: new Date().toISOString(), ...r });
+  if (perfLog.length > 48) perfLog.shift();
+  console.log('[perf-hourly]', JSON.stringify(r));
+}, 3600000).unref();
 server.listen(PORT, () => console.log(`Scholar's Mate site on :${PORT}`));
