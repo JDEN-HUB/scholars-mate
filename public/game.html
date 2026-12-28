@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-polish5</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-fog5</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-polish5</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-fog5</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2571,7 +2571,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-polish5';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-fog5';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -56663,7 +56663,7 @@ function w3SyncWorld(dt){
     var td2=_dx*_dx+_dy*_dy;
     if((td2<1150*1150)!==nearOnly)return;
     var falling=t.dead&&t._fallAt!==undefined&&!t._gone;
-    var _tf=Math.min(maxDist,shed===2?1750:IS_PHONE?1900:2200); /* DIST1 */
+    var _tf=Math.min(maxDist,shed===2?1400:IS_PHONE?1500:2200); /* FOG5: trees fade before pillar silhouettes */
     if((t.dead&&!falling)||td2>_tf*_tf)return;
     var _tk=t._w3key||(t._w3key='tree:'+
       (t.id||Math.round(t.x)+':'+Math.round(t.y)));
@@ -57114,7 +57114,7 @@ function w3Lighting(){
   _w3.sky.visible=true;
   var top=w3Lighting._top.setHex(0x1478e8)
     .lerp(w3Lighting._c1.setHex(0x060a1e),dark);
-  var horizon=w3Lighting._hor.setHex(0xbfe6ff)
+  var horizon=w3Lighting._hor.setHex(0x9fd2f2) /* FOG5: fog matches sky, no white ghosts */
     .lerp(w3Lighting._c1.setHex(0x1c2438),dark);
   if(phase.name==='Golden hour'||phase.name==='Dusk'||phase.name==='Dawn')
     horizon.lerp(w3Lighting._c1.setHex(0xffb36b),.48);
@@ -57137,8 +57137,8 @@ function w3Lighting(){
   /* clear air (owner: next castle must be VISIBLE): haze only
      softens the far skyline, it never swallows a settlement */
   _w3.scene.fog.density=(IS_PHONE?
-    (wxState==='fog'?.00080:
-     (wxState==='rain'||wxState==='storm')?.00060:.00048): /* FOG4 owner: too foggy, dialled back */
+    (wxState==='fog'?.00068:
+     (wxState==='rain'||wxState==='storm')?.00052:.00038): /* FOG5 screenshot: still soupy, clearer */
     (wxState==='fog'?.00042:
      (wxState==='rain'||wxState==='storm')?.00024:.00013))*
     (fpOn()?1:clamp(cam.zoom,.45,1)); /* FOG1 (owner): short render distance hidden in fog */
