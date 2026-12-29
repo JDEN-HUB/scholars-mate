@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-dash1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-wipe3</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-dash1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-wipe3</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-dash1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-wipe3';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -31803,6 +31803,7 @@ function buildGrandPlaces(){
      shops/houses stand clear. Hay country starts beyond town. */
   trees=trees.filter(function(t){return !(t.x>-760&&t.x<2060&&t.y>380&&t.y<3680)});
   grass=grass.filter(function(g){return !(g.x>-760&&g.x<2060&&g.y>380&&g.y<3680)});
+  HOUSES=HOUSES.filter(function(h){return !(h.x>-200&&h.x<1750&&h.y>1200&&h.y<3800)}); /* WIPE3 buildings */
   props=props.filter(function(pr){
     if(pr.id.indexOf('built-')===0)return true;
     if(pr.kind==='hay'&&settledAt(pr.x,pr.y))return false;
@@ -31944,6 +31945,7 @@ function buildGrandPlaces(){
     addProp('hedge',o[0],o[1]+70,{hp:999,r:26,id:'spawn-hedge'+i});});
   addProp('statue',430,3380,{hp:999,r:24,id:'spawn-statue'});
   /* VILLAGE2: clean plaza ring, avenue kept empty, quests same */
+  HOUSES=HOUSES.filter(function(h){return !(h.x>-200&&h.x<1750&&h.y>1200&&h.y<3800)}); /* WIPE3 buildings */
   props=props.filter(function(pr){
     if(pr.x>-200&&pr.x<1750&&pr.y>1200&&pr.y<3800 /* WIPE1 */&&
        (true||pr.kind==='crate' /* WIPE2 all props */||pr.kind==='barrel'||pr.kind==='pot'||pr.kind==='bones'||pr.kind==='tent'||pr.kind==='bridge'||((pr.kind==='pillar'||pr.kind==='wall'||pr.kind==='gate'||pr.kind==='doorleaf'||pr.kind==='fence'||pr.kind==='hedge')&&!(pr.id&&pr.id.indexOf('spawn-')===0))) /* VILLAGE4 arch back */ /* PILLAR1 */ /* BRIDGE1 deleted */)
