@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-bench1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-tower1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-bench1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-tower1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-bench1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-tower1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -28335,9 +28335,6 @@ function townShopSet(cx,cy,idBase,name,ctx,types,chunk,ring){ ring=ring||1.55; /
    than the last. cx,cy = settlement centre, kx,ky = keep centre,
    h = total keep/spire height. */
 var CASTLE_CHAIN=[
- {id:'emberfall',name:'Emberfall Castle',cx:430,cy:1245,kx:255,ky:837,h:1120,style:'stone',main:1,existing:1},
- {id:'lakebeach',name:'Mirror Lake Beach',cx:1650,cy:2450,kx:810,ky:3200,h:800,style:'stone'},
- {id:'hippiegrove',name:'The Free Grove',cx:750,cy:3800,kx:-130,ky:2920,h:780,style:'grove'},
  {id:'x-marches',name:'Emberfall Marches',cx:1250,cy:-1760,kx:370,ky:-2640,h:860,style:'stone'},
  {id:'cinderfall',name:'Cinderfall',cx:4500,cy:1500,kx:4500,ky:620,h:880,style:'iron'},
  {id:'x-market',name:'Market Towns Reach',cx:4200,cy:2810,kx:3320,ky:1930,h:860,style:'brick'},
@@ -28374,6 +28371,7 @@ var CASTLE_ROAD_LINKS=[
 ];
 function castleKeepHouse(e){
   if(e.existing)return null;
+  if(typeof SPAWN_ZONE!=='undefined'&&SPAWN_ZONE&&inSpawnZone(e.kx,e.ky,400))return null; /* TOWER1 */
   var hid=e.id+'-keep';
   for(var i=0;i<HOUSES.length;i++)if(HOUSES[i].id===hid)return HOUSES[i];
   var neon=e.style==='neon'||e.style==='quantum';
@@ -28413,6 +28411,7 @@ function registerCastleKeep(cx,cy,idBase,name,chunk){
 
 function buildAllyTerritory(cx,cy,opts){
   opts=opts||{};
+  if(typeof SPAWN_ZONE!=='undefined'&&SPAWN_ZONE&&inSpawnZone(cx,cy,900))return null; /* TOWER1 hub stays clean */
   var k=eraKAt(cx,cy),ctx=opts.ctx||(k>.62?'cyber':k>.34?'town':'wild');
   var name=opts.name||(inWorld2(cx,cy)?
     (k>.85?'Beyond Chrome Rest':k>.62?'Reactor Rest':k>.38?'Cyborg Rest':k>.16?'Helix Rest':'Quantum Rest'):
@@ -28536,6 +28535,7 @@ function buildAllyTerritory(cx,cy,opts){
 }
 function buildEnemyTerritory(cx,cy,opts){
   opts=opts||{};
+  if(typeof SPAWN_ZONE!=='undefined'&&SPAWN_ZONE&&inSpawnZone(cx,cy,900))return null; /* TOWER1 */
   var k=eraKAt(cx,cy);
   var idBase=opts.id||('foe-'+Math.round(cx)+'-'+Math.round(cy));
   if(props.some(function(p){return p.id===idBase+'-banner'}))return null;
@@ -28580,8 +28580,6 @@ var eraPlacesBuilt=false;
 function buildEraPlaces(){
   if(eraPlacesBuilt)return;eraPlacesBuilt=true;
   /* handcrafted ally territories across the ages (5 women : 1 man each) */
-  buildAllyTerritory(1650,2450,{id:'lakebeach',name:'Mirror Lake Beach',ctx:'beach'});
-  buildAllyTerritory(750,3800,{id:'hippiegrove',name:'The Free Grove',ctx:'grove'}); /* relocated clear of Beach + Mire lair: settlements never interlock (owner: too crowded) */
   buildAllyTerritory(7650,2050,{id:'brickhaven-rest',name:'Brickhaven Rest',ctx:'town'});
   buildAllyTerritory(NEON_CITY.cx,NEON_CITY.cy,{id:'neonhaven',name:'Neon Haven',ctx:'cyber'});
   buildAllyTerritory(4500,2050,{id:'cinder-rest',name:'Cinderfall Rest',ctx:'town'});
@@ -28595,23 +28593,7 @@ function buildEraPlaces(){
         place:'Lanternwick',skin:ERA_SKINS[i+1],hair:ERA_HAIRS[i+2],
         cloth:ERA_CLOTH[i*2],cloth2:ERA_CLOTH[i*2+3],body:.95+i*.12,ph:i*2.1});
       eraPersona(nid,v[0],'f',v[3],'Lanternwick',eraKAt(v[1],v[2]));});
-  /* formal castle guard: broad armoured knights + a noble lady.
-     Formal ground — no leisure dress, ever. */
-  /* knights guard OUTSIDE from the towers (owner); only Lady Isolde
-     (courtyard) + Willa (gardens) + the Steward (keep) are inside */
-  [['Ser Aldric',150,1305,'knight','m',[30,1270],[[150,1305],[430,1305],[82,1304],[35,980]]],
-   ['Ser Bramwell',710,1305,'knight','m',[830,1270],[[710,1305],[430,1305],[778,1304],[825,980]]],
-   ['Lady Isolde',560,1010,'noble','f',null,null]].forEach(function(v,i){
-    var nid='castlefolk-'+i;
-    if(NPCS.some(function(n){return n.id===nid}))return;
-    var npc={id:nid,x:v[1],y:v[2],homeX:v[1],homeY:v[2],name:v[0],
-      role:v[3]==='knight'?'Wall knight · guard tower duty':'Noble of Emberfall Castle',
-      shop:null,sex:v[4],outfit:v[3],place:'Emberfall Castle',
-      skin:'#d9a06b',hair:'#4a2c17',cloth:'#8a6d2f',cloth2:'#27436e',body:1.25,ph:i*1.9};
-    if(v[5])npc.guardPost={tower:v[5],patrol:v[6]};
-    else npc.territory='castle';
-    NPCS.push(npc);
-    eraPersona(nid,v[0],v[4],v[3],'Emberfall Castle',0);});
+  /* TOWER1 castle guard folk deleted */
   /* FULL SHOP SET in the grand ally towns (owner) */
   townShopSet(4200,5450,'lanternwick','Lanternwick','town');
   townShopSet(7650,1960,'brickhaven','Brickhaven','town');
@@ -29216,8 +29198,6 @@ var DEV_TOWNS=[
  {id:'x-cyberfoe',name:'Cyber War-Camp Deep',x:10260,y:10570,sub:'enemy cyber camp \u00b7 grand'},
  {id:'village',name:'Emberfall Village',x:760,y:3480,sub:'new spawn \u00b7 shops north \u00b7 journey south'},
  {id:'castle',name:'Emberfall Castle',x:430,y:1245,sub:'keep \u00b7 courtyard \u00b7 gardens'},
- {id:'lakebeach',name:'Mirror Lake Beach',x:1880,y:2110,sub:'beach camp \u00b7 shops'},
- {id:'hippiegrove',name:'The Free Grove',x:750,y:3950,sub:'grove camp \u00b7 shops'},
  {id:'cinderfall',name:'Cinderfall',x:4500,y:1720,sub:'gun-smoke city \u00b7 shops'},
  {id:'cinder-rest',name:'Cinderfall Rest',x:4500,y:2200,sub:'ally rest \u00b7 shops'},
  {id:'steppehaven',name:'Steppehaven',x:3950,y:4170,sub:'rail town \u00b7 shops'},
@@ -31178,8 +31158,8 @@ function placeDiscoveryTick(){
    outside the walls working four guard towers, churches everywhere;
    (4) QA — __rpg.grandProbe() drives doors/interiors headless. */
 var CASTLE={name:'Emberfall Castle',x0:-9000,x1:-8320,y0:-9000,y1:-8470, /* WIPE6 castle gone */
-  keep:{x:125,y:725,w:260,h:225,name:'Emberfall Keep',resident:'Castle Steward',castle:1},
-  arena:{x:595,y:905,r:165},gateX:430};
+  keep:{x:-8875,y:-8775,w:260,h:225,name:'Emberfall Keep',resident:'Castle Steward',castle:1}, /* TOWER1 deleted from hub */
+  arena:{x:-8405,y:-8595,r:165},gateX:-8570};
 var ECAS={name:'The Night Keep',x0:6510,x1:7190,y0:5460,y1:6040,
   keep:{x:6560,y:5500,w:300,h:235,name:'Night Keep Hall',resident:'',castle:1,enemy:1},
   gateX:6850};
@@ -31194,29 +31174,23 @@ function socialNpc(n){
 }
 function ensureGrandNpcs(){
   if(grandOnce)return;grandOnce=true;
-  HOUSES.push(CASTLE.keep);HOUSES.push(ECAS.keep);
+  HOUSES.push(ECAS.keep); /* TOWER1 castle keep deleted */
   /* Lanternwick: an ally town in the Boneyards */
   [[3680,4860,'Lanternwick Bakery','Baker Odile'],[4380,4860,'Lanternwick Chapel','Sister Vane'],
    [3620,5420,'Lanternwick Smithy','Smith Corv'],[4440,5420,'Lanternwick Inn','Innkeeper Pell'],
    [4030,5980,'Lanternwick Watch House','Watch Captain Rill']].forEach(function(h){
     HOUSES.push({x:h[0],y:h[1],w:340,h:240,name:h[2],resident:h[3],town:'Lanternwick'});
   });
-  /* TOWN SHOPS — proper buildings on the main street (owner) */
-  [[-260,1260,'Emberfall Weapons Shop','Haldor','WEAPONS','#4a3b2c',.08],
-   [1420,1260,'Emberfall Gun Shop','Odric','GUNS','#33373c',-.09],
-   [1420,2860,"Tilda's Swap Shop",'Tilda','SWAP','#27436e',.10]].forEach(function(h){
-    HOUSES.push({x:h[0],y:h[1],w:370,h:240,rot:h[6],name:h[2],resident:h[3],
-      shopSign:h[4],shopCol:h[5],town:'Emberfall'});
-  });
+  /* TOWER1 old town shops deleted, hub rows replace them */
   /* CHURCHES — ally, resident priest + congregation inside, all over
      the world so the road keeps finding quiet doors (owner) */
-  [[1680,1320,'Emberfall Church','Sister Anselma'],[3250,1750,'Ashen Chapel','Father Corin'],
+  [[3250,1750,'Ashen Chapel','Father Corin'],
    [5050,2650,'Steppes Church','Father Hale'],
    [6250,2750,'Thorn Chapel','Sister Wren'],[2450,2350,'Bridgewater Church','Father Ansel'],
    [4600,3350,'Steppehaven Church','Sister Odile'],[2850,4550,'Mire Church','Father Fenwick'],
    [5850,1650,'Thornwatch Church','Sister Alba'],[7050,3950,'Hollow Chapel','Father Corv'],
    [950,5450,'Emberwaste Church','Sister Rhea'],[7400,2450,'Brickhaven Church','Father Mason'],
-   [3950,1250,'Ashen Road Chapel','Sister Vane'],[1750,3550,'Fenwick Chapel','Father Holt']
+   [3950,1250,'Ashen Road Chapel','Sister Vane']
   ].forEach(function(h){
     HOUSES.push({x:clearOfWaterX(h[0],h[1],320,250),y:h[1],w:320,h:250,name:h[2],resident:h[3],church:1,style:'church'});
   });
@@ -31342,8 +31316,7 @@ function ensureGrandNpcs(){
     n.shop=null;n.homeX=n.x;n.homeY=n.y;n.territory='emberfall-streets';
     NPCS.push(n);socialPersona(n);});
   /* ---- brothels: the Rose in Emberfall + city red-light houses ---- */
-  [['The Gilded Rose',-570,2640,370,240,'Madam Rosalind','Emberfall'],
-   ['The Lanternwick Rose',4480,5800,340,240,'Madam Faye','Lanternwick'],
+  [['The Lanternwick Rose',4480,5800,340,240,'Madam Faye','Lanternwick'],
    ['The Brickhaven Rose',7480,2320,320,210,'Madam Brick','Brickhaven'],
    ['The Concrete Rose',1630,6250,320,210,'Madam Vera-9','Concrete Flats']
   ].forEach(function(bh){
@@ -31353,9 +31326,7 @@ function ensureGrandNpcs(){
   });
   /* ---- BARS (owner): signed BAR buildings, enterable, bartender
      outside + inside, drunk patrons, cocaine under the counter ---- */
-  [['The Drunken Pawn Bar',-260,2860,370,240,'Barkeep Odessa','Emberfall','barEmberfall',
-     ['Barkeep Odessa','Old Cobb','Jittery Jonah']],
-   ['The Lanternwick Bar',3620,5800,340,240,'Barkeep Pell','Lanternwick','barLanternwick',
+  [['The Lanternwick Bar',3620,5800,340,240,'Barkeep Pell','Lanternwick','barLanternwick',
      ['Barkeep Pell','Odile','Rill']],
    ['The Brick & Barrel Bar',7140,2320,320,210,'Barkeep Brick','Brickhaven','barBrickhaven',
      ['Barkeep Brick','Mason','Keeper']],
@@ -31814,50 +31785,9 @@ function buildGrandPlaces(){
     grass=grass.filter(function(g){return !(g.x>h.x-30&&g.x<h.x+h.w+30&&g.y>h.y-30&&g.y<h.y+h.h+80)});
   });
   buildGrassGrid();
-  castleWalls(CASTLE,false);
+  /* TOWER1 castle walls deleted */
   castleWalls(ECAS,true);
-  /* ---- Emberfall Castle courtyard ---- */
-  /* the gate lane stays EMPTY (owner: something blocked the castle
-     door): fountain, statue, benches and lamps flank the promenade,
-     nothing solid stands between the gate and the keep door */
-  addProp('fountain',548,1052,{hp:999,r:34,id:'castle-fountain'});
-  lights.push({x:548,y:1026,r:300,c:'255,196,120',flick:1});
-  flowerBed(268,1092,6,2,42,'castle-flower-a',0);
-  flowerBed(592,1092,6,2,42,'castle-flower-b',0);
-  /* castle detail: statues, benches, hedges, gatehouse lanterns */
-  addProp('statue',318,958,{hp:999,r:24,id:'castle-statue'});
-  [[330,1010],[530,1010],[150,1160],[605,1160]].forEach(function(o,i){
-    addProp('bench',o[0],o[1],{hp:999,r:22,id:'castle-bench'+i})});
-  [[180,985],[680,985],[180,1140],[680,1140]].forEach(function(o,i){
-    addProp('hedge',o[0],o[1],{hp:999,r:26,id:'castle-hedge'+i})});
-  [[338,1196],[522,1196]].forEach(function(o,i){
-    addProp('pillar',o[0],o[1],{hp:999,r:30,id:'castle-gatepost'+i});
-    lights.push({x:o[0],y:o[1]-70,r:240,c:'255,196,120',flick:1});});
-  [[180,1030],[680,1030],[338,1152],[522,1152]].forEach(function(o,i){
-    addProp('lantern',o[0],o[1],{hp:1,r:13,id:'castle-lamp'+i});
-    lights.push({x:o[0],y:o[1]-30,r:220,c:'255,176,92',flick:1});});
-  /* ROYAL GARDENS where the battle arena stood (owner: arena out) —
-     lawn, ring flower beds, hedge arcs, benches, a quiet statue. */
-  var A=CASTLE.arena;
-  flowerBed(A.x,A.y-96,7,1,40,'garden-flower-n',0);
-  flowerBed(A.x,A.y+96,7,1,40,'garden-flower-s',0);
-  flowerBed(A.x-118,A.y,1,4,42,'garden-flower-w',0);
-  flowerBed(A.x+118,A.y,1,4,42,'garden-flower-e',0);
-  flowerBed(A.x,A.y,5,2,42,'garden-flower-c',0);
-  [[-150,-70],[150,-70],[-150,78],[150,78]].forEach(function(o,i){
-    addProp('hedge',A.x+o[0],A.y+o[1],{hp:999,r:27,id:'garden-hedge'+i})});
-  [[-84,52],[84,52]].forEach(function(o,i){
-    addProp('bench',A.x+o[0],A.y+o[1],{hp:999,r:22,id:'garden-bench'+i})});
-  addProp('statue',A.x,A.y-8,{hp:999,r:23,id:'garden-statue'});
-  var ab=addProp('banner',A.x,A.y-A.r*.86-30,{hp:999,r:18,id:'garden-banner'});
-  ab.placeName='Royal Gardens';ab.placeSub='the old arena, planted over — pick the flowers';
-  lights.push({x:A.x,y:A.y-60,r:320,c:'255,214,150',flick:.8});
-  /* GUARD TOWERS outside the four corners (owner): guards enter,
-     climb and keep lookout from these — never posted inside. */
-  [[30,640],[830,640],[-140,1240],[1080,1240]].forEach(function(o,i){
-    var gt=addProp('gtower',o[0],o[1],{hp:999,r:40,id:'guard-tower-'+i});
-    gt.placeName='Guard Tower';gt.placeSub='wall guards keep lookout here';
-    lights.push({x:o[0],y:o[1]-150,r:250,c:'255,196,120',flick:1});});
+  /* TOWER1 castle courtyard/gardens/guard towers deleted */
   /* TOWN SHOPFRONTS: signed counters in front of each shop building,
      vendor behind the counter. Talk to the vendor or tap the counter. */
   [[455,1440,'weaponsShop','WEAPONS','#4a3b2c'],[455,1880,'swordShop','SWORDS','#7a2e22'],
@@ -32963,8 +32893,11 @@ function rebuildSpawnZone(){
   NPCS=NPCS.filter(function(n){return n.id==='bram'||!inSpawnZone(n.x,n.y,40)});
   VILLAGERS=VILLAGERS.filter(function(n){return !inSpawnZone(n.x,n.y,40)});
   /* no other friendly town spawns near the main hub */
-  CASTLE_CHAIN=CASTLE_CHAIN.filter(function(e){
-    return ['emberfall','lakebeach','hippiegrove'].indexOf(e.id)<0});
+  CASTLE_CHAIN=CASTLE_CHAIN.filter(function(e){ /* TOWER1 */
+    return !inSpawnZone(e.cx,e.cy,400)&&!inSpawnZone(e.kx,e.ky,400)});
+  props=props.filter(function(p){return !/^(castle-|garden-|guard-tower|Emberfall Castle-)/.test(p.id||'')});
+  HOUSES=HOUSES.filter(function(h){return !((h.castle||h.keepH)&&
+    h.x+h.w>Z.x0-400&&h.x<Z.x1+400&&h.y+h.h>Z.y0-400&&h.y<Z.y1+400)});
   TOWN_PLAZAS=TOWN_PLAZAS.filter(function(p){return !inSpawnZone(p.x,p.y,200)});
   SETTLED_CIRCLES=SETTLED_CIRCLES.filter(function(c){return !inSpawnZone(c[0],c[1],200)});
   FRIENDLY_CIRCLES=FRIENDLY_CIRCLES.filter(function(c){return !inSpawnZone(c[0],c[1],200)});
@@ -54877,8 +54810,8 @@ function w3Tree(t){
     -Math.sin(lean)*trunkH*.3,trunkH*.78,0,
     21+t.r*.34,trunkH*.58,21+t.r*.34);
   trunkTop.rotation.z=lean+lean2;
-  var root=w3Mesh(g,_w3.geo.trunk,_w3.mat.bark,0,9,0,
-    40+t.r*.7,34,40+t.r*.7,seed); /* root flare */
+  var root=w3Mesh(g,_w3.geo.trunk,_w3.mat.bark,0,0,0,
+    40+t.r*.7,58,40+t.r*.7,seed); /* TREE1 root flare buried */
   /* branches: short, thin, high, reaching INTO the canopy — the old
      long bare sticks poked out of the foliage like scaffolding */
   for(var i=0;i<11;i++){ /* DETAIL1: layered branches + twigs */
@@ -54954,7 +54887,11 @@ function w3Tree(t){
     }
   }
   w3Contact(g,t.r*3.7,t.r*3.7);
-  g.position.set(t.x,w3GroundH(t.x,t.y),t.y);
+  /* TREE1 ground on slopes: seat at lowest ground around trunk, sunk */
+  var _gy=Math.min(w3GroundH(t.x,t.y),w3GroundH(t.x-t.r*1.2,t.y),
+    w3GroundH(t.x+t.r*1.2,t.y),w3GroundH(t.x,t.y-t.r*1.2),
+    w3GroundH(t.x,t.y+t.r*1.2));
+  g.position.set(t.x,_gy-10,t.y);
   g.rotation.y=seed;
   return g;
 }
@@ -56681,7 +56618,7 @@ function w3FarField(){
   var all=pines.concat(leafs);
   inst(new THREE.CylinderGeometry(.32,.5,1,6),trunkMat,all,
     function(t,i,d,c){
-      d.position.set(t.x,t.gh+t.th*.30,t.y);
+      d.position.set(t.x,t.gh+t.th*.25,t.y); /* TREE1 sunk */
       d.rotation.set(0,t.h*6.28,0);
       d.scale.set(34,t.th*.62,34);c.setRGB(1,1,1);});
   inst(new THREE.ConeGeometry(.5,1,8),leafMat,pines,
