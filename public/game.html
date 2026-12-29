@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-white1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-forge1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-white1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-forge1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-white1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-forge1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -26528,8 +26528,8 @@ function freshState(){
       shelters:[{x:3450,y:1420},{x:2350,y:2760}]},
     hunts:{mire:'available',cinder:'available',drowned:'available',alpha:'available',thorn:'available',hollowking:'available',reedqueen:'available',stormshep:'available',briarsaint:'available',glasswyrm:'available',boneduchess:'available',nightgardener:'available'},
     bossDead:{},regionsFound:{core:true},
-    quests:{ruin:'available',hay:'available',pack:'available',mill:'available',fish:'available'},
-    questProg:{hay:0,pack:0,ruin:0,mill:0,fish:0},
+    quests:{logger:'available',ruin:'available',hay:'available',pack:'available',mill:'available',fish:'available'},
+    questProg:{logger:0,hay:0,pack:0,ruin:0,mill:0,fish:0},
     destroyed:{},eliteDead:false,chestOpened:false,
     dungeonsCleared:{},dungeonChests:{},campsCleared:{},seenPlaces:{},
     chain:{idx:0,place:false,contract:null,contractsDone:0},
@@ -35015,7 +35015,7 @@ function lifeTrackTarget(){
 /* the one objective the tracker + gold arrow agree on; never empty */
 function currentObjective(){
   ensureChain();
-  var ids=['hay','pack','fish','mill','ruin'],i,id;
+  var ids=['logger','hay','pack','fish','mill','ruin'],i,id;
   for(i=0;i<ids.length;i++){id=ids[i];
     if(R.quests[id]==='ready')
       return{kind:'early',id:id,title:QUESTS[id].title,ready:true,
@@ -35379,7 +35379,7 @@ function playerSlash(opts){ var autoOnly=!!(opts&&opts.autoOnly);
     var td=Math.sqrt(dist2(R.px,R.py,tr.x,tr.y));
     if(td>range+tr.r*.6)continue;
     if(Math.abs(angDiff(Math.atan2(tr.y-R.py,tr.x-R.px),P.slashDir))>arc/2&&td>26)continue;
-    tr.hp--;if(Math.random()<Math.min(.6,(skillLvl('lumberjack')-1)*.012))tr.hp--; /* seasoned arms fell it sooner */
+    tr.hp-=(typeof bagQty==='function'&&bagQty('logger_axe')>0)?2:1;if(Math.random()<Math.min(.6,(skillLvl('lumberjack')-1)*.012))tr.hp--; /* seasoned arms fell it sooner */
     burst(tr.x,tr.y-30,5,['#7a5a36','#8a6a42'],160,.5,3.4);
     sfx.wood();hitAny=true;gainSkill('lumberjack',9);
     if(typeof w3TreeHitVisual==='function')
@@ -35689,7 +35689,7 @@ function damageProp(p,amount){
   if(!propDestructible(p)){protectedFeedback(p.x,p.y);return false}
   if(p.maxHp===undefined)p.maxHp=Math.max(p.hp,1);
   if(p.kind==='oreRock'&&!isBuiltProp(p)){ /* mining a resource */
-    p.hp--;if(Math.random()<Math.min(.6,(skillLvl('mining')-1)*.012))p.hp--;
+    p.hp-=(typeof bagQty==='function'&&bagQty('mining_axe')>0)?2:1;if(Math.random()<Math.min(.6,(skillLvl('mining')-1)*.012))p.hp--;
     markShake(p);sfx.clang(false);gainSkill('mining',10);
     burst(p.x,p.y-26,8,['#8f9291','#c9ccca','#e07b39'],190,.5,3.2,320);
     if(Math.random()<.45)dropLoot(p.x+(Math.random()-.5)*40,p.y+16,'item','common',0,Math.random()<.6?'ore':'stone');
@@ -48616,15 +48616,15 @@ function openDialogue(){
     ready:'“Ha! Knew that shield arm was steady. Here — earned, every coin.”',
     done:'“Fields are quiet, but the board never is. Chapters and contracts, hero — the ➤ track button knows the way.”'
   };
-  var ids=['mill','ruin','pack','hay','fish'];
+  var ids=['logger','mill','ruin','pack','hay','fish'];
   var anyReady=ids.some(function(k){return R.quests[k]==='ready'});
   var anyActive=ids.some(function(k){return R.quests[k]==='active'});
   var anyAvail=ids.some(function(k){return R.quests[k]==='available'});
   var text=anyReady?lines.ready:anyActive?lines.active:anyAvail?lines.none:lines.done;
   var html='<div id="rpgDlgWho">Miller Bram</div><div id="rpgDlgRole">MILLER · EMBERFALL VILLAGE EDGE</div>'+
     '<p id="rpgDlgText">'+text+'</p>';
-  var _ord={hay:'1 · Lv1 · easy',pack:'2 · Lv1',fish:'3 · Lv1',mill:'4 · Lv2 · main',ruin:'5 · Lv3 · main'};
-  ids=['hay','pack','fish','mill','ruin'].forEach(function(id){
+  var _ord={logger:'1 · Lv1 · first job',hay:'2 · Lv1 · easy',pack:'2 · Lv1',fish:'3 · Lv1',mill:'4 · Lv2 · main',ruin:'5 · Lv3 · main'};
+  ids=['logger','hay','pack','fish','mill','ruin'].forEach(function(id){
     var q=QUESTS[id],st=R.quests[id];
     if(st==='available')
       html+='<button class="rpgDlgBtn" data-accept="'+id+'" type="button">'+
@@ -48696,7 +48696,7 @@ function openPause(openCat){
   html+='</details><details class="acc" data-cat="skills"><summary>Skills — level 1–99, train by doing (total '+skillTotal()+')</summary>';
   html+=skillsHtml();
   html+='</details><details class="acc" data-cat="quests"><summary>Quests</summary>';
-  ['mill','ruin','pack','hay','fish'].forEach(function(id){
+  ['logger','mill','ruin','pack','hay','fish'].forEach(function(id){
     var q=QUESTS[id],st=R.quests[id]||'available';
     var stTxt=st==='done'?'DONE':st==='ready'?'RETURN TO BRAM':st==='active'?
       Math.min(R.questProg[id],q.need)+' / '+q.need:'SEE BRAM';
@@ -60218,8 +60218,9 @@ function drawRpgMap(cvEl,mode){
   if(R.faction&&R.faction.shelters)R.faction.shelters.forEach(function(sh){
     if(R.destroyed&&R.destroyed['shelter-'+R.faction.shelters.indexOf(sh)])return;
     g.fillStyle='#ff9a8a';g.fillRect(MX(sh.x)-gr*.7,MY(sh.y)-gr*.7,gr*1.4,gr*1.4)});
-  if(R.built)R.built.forEach(function(b){g.fillStyle=b.kind==='drugplot'?'#c084fc':'#ffffff';
-    g.fillRect(MX(b.x)-gr*.6,MY(b.y)-gr*.6,gr*1.2,gr*1.2)});
+  if(R.built)R.built.forEach(function(b){g.fillStyle=b.kind==='drugplot'?'#c084fc':b.kind==='claim_banner'?'#ffd76a':'#ffffff';
+    g.fillRect(MX(b.x)-gr*.6,MY(b.y)-gr*.6,gr*1.2,gr*1.2);
+    if(b.baseName&&big){g.fillStyle='#ffd76a';g.font='700 12px Manrope,sans-serif';g.textAlign='center';g.fillText('⚑ '+b.baseName,MX(b.x),MY(b.y)-10)}});
   ensureDC();
   DUNGEONS.forEach(function(d){
     if(!seenAt(d.x,d.y)&&!(R.seenPlaces&&R.seenPlaces[d.id]))return;
@@ -66804,5 +66805,177 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
 @media (max-width:640px){#menu .sigWrap{right:24px;width:150px}#menu .creatorSig{font-size:22px}}
 
 </style>
+
+<script>/* FORGE1 big batch: logger/mining/craft/claim/fortress/highlight */
+(function(){
+function T(m,k){try{toast(m,k||'rare')}catch(e){}}
+function has(id){try{return bagQty(id)>0}catch(e){return false}}
+/* items + fortress builds */
+try{
+ ITEMS.logger_axe={name:"Logger's Axe",val:20,tab:'Tools'};
+ ITEMS.mining_axe={name:'Mining Axe',val:24,tab:'Tools'};
+ ITEMS.builder_hammer={name:"Builder's Hammer",val:24,tab:'Tools'};
+ ITEMS.plank={name:'Planks',val:8,tab:'Materials'};
+ ITEMS.stone_brick={name:'Stone Bricks',val:9,tab:'Materials'};
+ if(BUILD_CATS.indexOf('Fortress')<0)BUILD_CATS.push('Fortress');
+ BUILDS.fort_wall={cat:'Fortress',name:'Wooden Fortress Wall',hp:260,r:30,cost:{plank:2,timber:2},desc:'Interlocking fortress wall. Snaps to grid inside your claim.'};
+ BUILDS.fort_floor={cat:'Fortress',name:'Wooden Fortress Floor',hp:180,r:30,walk:true,cost:{plank:3},desc:'Snappy interlocking floor tile.'};
+ BUILDS.fort_frame={cat:'Fortress',name:'Wooden Frame',hp:200,r:28,cost:{plank:2,timber:1},desc:'Castle-free frame for walls, roofs and towers.'};
+ BUILDS.fort_gate={cat:'Fortress',name:'Fortress Gate',hp:320,r:32,cost:{plank:4,timber:2},desc:'Your gate. Friendlies pass, enemies must break it.'};
+ BUILDS.fort_tower={cat:'Fortress',name:'Wooden Watch Tower',hp:520,r:44,cost:{plank:8,timber:6},desc:'Tall wooden tower for your base.'};
+ BUILDS.claim_banner={cat:'Fortress',name:'Claim Banner',hp:300,r:24,cost:{timber:10,stone:5},desc:'Claim wild land. Your base name goes on the map.'};
+ /* build costs understand planks/bricks */
+ var _bct=buildCostText;buildCostText=function(c){var p=[];if(c.plank)p.push(c.plank+' Planks');if(c.stone_brick)p.push(c.stone_brick+' Stone Bricks');var s=_bct(c);if(s)p.push(s);return p.join(' · ')};
+ var _baf=buildAfford;buildAfford=function(c){return(!c.plank||bagQty('plank')>=c.plank)&&(!c.stone_brick||bagQty('stone_brick')>=c.stone_brick)&&_baf(c)};
+ var _bpay=buildPay;buildPay=function(c){if(c.plank)bagTake('plank',c.plank);if(c.stone_brick)bagTake('stone_brick',c.stone_brick);_bpay(c)};
+}catch(e){}
+/* stacks to 99999 */
+try{var _ba=bagAdd;bagAdd=function(id,qty){_ba(id,qty||1);R.bag.forEach(function(b){if(b.qty>99999)b.qty=99999})};}catch(e){}
+try{defResCap=function(){return 99999}}catch(e){}
+/* first mission */
+try{
+ QUESTS.logger={title:"Logger's First Cut",desc:"Bram lends you a Logger's Axe (in your Pack). Chop 3 trees in the Wilds: face a tree, Slash — overhead chop, whole tree drops, Timber stacks in your Pack. Chopping trains Lumberjack 1-99: faster felling, extra Timber. Mining and Building train the same way, by doing.",
+  target:function(){return{x:760,y:4200}},need:3,reward:{xp:80,gold:25},rewardText:"80 XP · 25 gold · Mining Axe + Builder's Hammer recipe"};
+ QUEST_NPC.logger='bram';
+ var _acc=acceptQuest;acceptQuest=function(id){_acc(id);
+  if(id==='logger'){if(!has('logger_axe'))bagAdd('logger_axe',1);
+   T("<b>Logger's Axe in your Pack.</b> Face a tree in the Wilds and Slash: overhead chop, chips fly, whole tree drops for Timber. Every chop trains <b>Lumberjack</b> (1–99) — faster, extra Timber. Same for Mining and Building: do it to level it.");}};
+ var _turn=turnInQuest;turnInQuest=function(id){_turn(id);
+  if(id==='logger'){if(!has('mining_axe'))bagAdd('mining_axe',1);
+   T("<b>Mining Axe earned.</b> Chip ore rocks and stone with it. Craft a <b>Builder's Hammer</b> (Build button) to claim Wilds land and raise a fortress.");}};
+}catch(e){}
+/* ensure save fields + grant logger to new heroes on first Bram job */
+setInterval(function(){try{
+ if(!R)return;if(!R.claims)R.claims=[];
+ if(!R.quests.logger){R.quests.logger='available';R.questProg.logger=R.questProg.logger||0}
+ if(R.hay>99999)R.hay=99999;
+ if(DEF&&DEF.res){['timber','marble','tribute'].forEach(function(k){if(DEF.res[k]>99999)DEF.res[k]=99999})}
+}catch(e){}},800);
+/* tree-fall quest progress */
+var _deadTrees=null;
+setInterval(function(){try{
+ if(!R||!R.destroyed)return;
+ var n=Object.keys(R.destroyed).filter(function(k){return /tree/i.test(k)}).length;
+ if(_deadTrees===null){_deadTrees=n;return}
+ if(n>_deadTrees&&R.quests.logger==='active')bumpQuest('logger',n-_deadTrees);
+ _deadTrees=n;
+}catch(e){}},700);
+/* distinct overhead chop + 10x chips/crumble */
+try{var _slash=playerSlash;playerSlash=function(opts){
+ var tgt=null,bd=260;
+ try{trees.forEach(function(t){if(t.dead)return;var d=Math.hypot(t.x-R.px,t.y-R.py);if(d<bd){bd=d;tgt={o:t,kind:'tree'}}});
+  props.forEach(function(p){if(p.dead||(p.kind!=='oreRock'&&p.kind!=='hay'))return;var d=Math.hypot(p.x-R.px,p.y-R.py);if(d<bd){bd=d;tgt={o:p,kind:p.kind}}});
+ }catch(e){}
+ if(tgt){R.face=Math.atan2(tgt.o.y-R.py,tgt.o.x-R.px);window.__chopSwing=Date.now();
+  try{P.slashAnim=.34;P.combo=2}catch(e){}
+  var cols=tgt.kind==='tree'?['#7a5a36','#8a6a42','#5a7a3a','#3d5a2a']:tgt.kind==='oreRock'?['#8f9291','#c9ccca','#e07b39','#6a6e72']:['#9a8a5c','#7d6a3e','#b3a678'];
+  try{burst(tgt.o.x,tgt.o.y-34,70,cols,340,1.1,5,460);burst(tgt.o.x,tgt.o.y-18,40,cols,240,.8,4,520);
+   if(typeof w3PropChunks==='function')w3PropChunks(tgt.o,22,24,1.35);
+   if(typeof markShake==='function')markShake(tgt.o);
+   floater(tgt.o.x,tgt.o.y-104,tgt.kind==='tree'?'CHOP!':tgt.kind==='oreRock'?'MINE!':'BURST!','#ffe9a8',true);
+   shake=Math.max(shake,4.5);}catch(e){}
+ }
+ return _slash(opts);
+};}catch(e){}
+/* crafting + claim panel */
+var RECIPES2=[
+ {name:'Planks ×4',need:{timber:2},get:'plank',n:4,desc:'Fortress walls, floors, frames'},
+ {name:'Stone Bricks ×4',need:{stone:2},get:'stone_brick',n:4,desc:'Stone building blocks'},
+ {name:'Mining Axe',need:{timber:3,stone:2},get:'mining_axe',n:1,desc:'Chip ore rocks and stone terrain'},
+ {name:"Builder's Hammer",need:{timber:2,stone:2},get:'builder_hammer',n:1,desc:'Required to claim land and build'},
+ {name:"Logger's Axe",need:{timber:3,stone:1},get:'logger_axe',n:1,desc:'Chop trees, train Lumberjack'}];
+function needText(c){return Object.keys(c).map(function(k){return c[k]+' '+(ITEMS[k]?ITEMS[k].name:k)+' ('+bagQty(k)+')'}).join(' · ')}
+function afford(c){return Object.keys(c).every(function(k){return bagQty(k)>=c[k]})}
+window.efCraft=function(){
+ var el=document.getElementById('efCraft');if(el){el.remove();return}
+ el=document.createElement('div');el.id='efCraft';
+ el.style.cssText='position:fixed;inset:auto 12px 96px 12px;z-index:60;background:rgba(18,14,10,.96);border:2px solid #c9a24a;border-radius:16px;padding:14px;color:#f3e6c8;max-height:62vh;overflow:auto;font-family:inherit';
+ var h='<h3 style="margin:0 0 6px">Craft · Claim · Build</h3><p style="margin:0 0 10px;font-size:13px">Resources stack to <b>99,999</b>. Building is <b>Wilds only</b>, inside your claim, and needs a <b>Builder\'s Hammer</b> in your Pack. Pieces snap together — build castle-free.</p>';
+ RECIPES2.forEach(function(r,i){h+='<button data-craft="'+i+'" style="display:block;width:100%;text-align:left;margin:6px 0;padding:10px;border-radius:10px;background:#2a2118;color:#ffe9a8;border:1px solid #8a6d2f"><b>'+r.name+'</b> — '+needText(r.need)+'<br><small>'+r.desc+'</small></button>'});
+ h+='<button id="efClaim" style="display:block;width:100%;padding:12px;margin:10px 0;border-radius:10px;background:#5a3d14;color:#fff;border:2px solid #ffd76a"><b>Claim this Wilds zone</b> — 10 Timber · 5 Stone · name your base for the map</button>';
+ h+='<button id="efCraftX" style="width:100%;padding:10px;border-radius:10px">Close</button>';
+ el.innerHTML=h;document.body.appendChild(el);
+ el.querySelector('#efCraftX').onclick=function(){el.remove()};
+ el.querySelectorAll('[data-craft]').forEach(function(b){b.onclick=function(){
+  var r=RECIPES2[+b.getAttribute('data-craft')];
+  if(!afford(r.need)){T('Need '+needText(r.need),'bad');return}
+  Object.keys(r.need).forEach(function(k){bagTake(k,r.need[k])});
+  bagAdd(r.get,r.n);try{gainSkill('building',18)}catch(e){}
+  T('<b>Crafted '+r.name+'</b> — in your Pack');el.remove();window.efCraft();
+ }});
+ el.querySelector('#efClaim').onclick=function(){
+  if(!has('builder_hammer')){T("Craft a <b>Builder's Hammer</b> first — it unlocks claiming and building",'bad');return}
+  try{if(emberfallTownAt(R.px,R.py)||townFloorAt(R.px,R.py)){T('Claim in the <b>Wilds</b> — not in a friendly town','bad');return}}catch(e){}
+  if(bagQty('timber')<10||bagQty('stone')<5){T('Claim needs 10 Timber · 5 Stone','bad');return}
+  var name=prompt('Name your base (shows on the map):',(R.name||'Hero')+' Fort');if(!name)return;
+  bagTake('timber',10);bagTake('stone',5);
+  if(!R.claims)R.claims=[];
+  R.claims.push({x:R.px,y:R.py,r:950,name:String(name).slice(0,28)});
+  var rec={kind:'claim_banner',x:R.px,y:R.py-40,hp:300,id:'built-claim-'+Date.now(),rot:0,baseName:String(name).slice(0,28)};
+  R.built.push(rec);try{spawnBuiltProp(rec)}catch(e){}
+  try{gainSkill('building',60);saveGame(true)}catch(e){}
+  T('<b>'+rec.baseName+' claimed!</b> Build inside the ring — your name is on the map.');el.remove();
+ };
+};
+/* hammer gate + wilds/claim placement + snap */
+try{var _openBuild=openBuild;openBuild=function(){
+ if(!has('builder_hammer')){T("You need a <b>Builder's Hammer</b> in your Pack to build — craft it here");window.efCraft();return}
+ _openBuild();
+ setTimeout(function(){try{var sh=document.getElementById('rpgBuildSheet');
+  if(sh&&!document.getElementById('efCraftBtn')){var b=document.createElement('button');
+   b.id='efCraftBtn';b.className='rpgBig';b.textContent='Craft · Claim Wilds zone · name your base';
+   b.onclick=function(){window.efCraft()};sh.insertBefore(b,sh.firstChild.nextSibling);}
+ }catch(e){}},60);
+};}catch(e){}
+try{var _place=placeAt;placeAt=function(x,y){
+ var kind=BLD.sel;
+ try{if(emberfallTownAt(x,y)||townFloorAt(x,y)){T('Build in the <b>Wilds</b> — friendly towns stay clean','bad');return false}}catch(e){}
+ if(kind!=='claim_banner'){
+  var inside=(R.claims||[]).some(function(c){return Math.hypot(x-c.x,y-c.y)<c.r});
+  if(!inside){T('Claim this Wilds zone first (Build → Craft · Claim) — then build inside your ring','bad');return false}
+ }
+ if(/^fort_/.test(kind)){x=Math.round(x/52)*52+26;y=Math.round(y/52)*52+26} /* snappy interlock */
+ return _place(x,y);
+};}catch(e){}
+/* touch/highlight everything */
+var chip=document.createElement('button');chip.id='efTouch';
+chip.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:172px;z-index:55;display:none;padding:10px 16px;border-radius:999px;background:rgba(18,14,10,.92);color:#ffe9a8;border:2px solid #ffd76a;font-weight:700';
+document.body.appendChild(chip);
+var ring=document.createElement('div');
+ring.style.cssText='position:fixed;z-index:54;display:none;width:74px;height:74px;margin:-37px 0 0 -37px;border:3px solid #ffd76a;border-radius:50%;pointer-events:none;box-shadow:0 0 18px #ffd76a';
+document.body.appendChild(ring);
+var cur=null;
+function nearest(){
+ if(!R)return null;var best=null,bd=300;
+ function consider(o,kind,label,act){if(!o||o.dead)return;var d=Math.hypot(o.x-R.px,o.y-R.py);if(d<bd){bd=d;best={o:o,kind:kind,label:label,act:act,d:d}}}
+ try{NPCS.forEach(function(n){consider(n,'npc',n.name,'Talk')});
+  VILLAGERS.forEach(function(n){consider(n,'villager',n.name,'Talk')});
+  enemies.forEach(function(e){consider(e,'enemy',e.name||e.type||'Enemy',/wolf|boar|rat|deer|rabbit|fox|bear|dog|cat|horse|sheep|pig/.test(e.type||'')?'Attack animal':'Attack')});
+  trees.forEach(function(t){consider(t,'tree','Tree',has('logger_axe')?'Chop':'Need Logger Axe')});
+  props.forEach(function(p){if(p.kind==='oreRock')consider(p,'rock','Ore rock / stone',has('mining_axe')?'Mine':'Need Mining Axe');
+   else if(p.kind==='hay')consider(p,'bush','Hay / bush','Burst');
+   else if(p.kind==='flower')consider(p,'flower','Flower','Pick');
+   else if(p.bkind)consider(p,'built',(BUILDS[p.bkind]||{}).name||'Your build','Touch')});
+  HOUSES.forEach(function(h){consider({x:h.x+h.w/2,y:h.y+h.h/2},'house',h.name||'Building','Look')});
+ }catch(e){}
+ return best;
+}
+setInterval(function(){
+ cur=nearest();
+ if(!cur){chip.style.display='none';ring.style.display='none';return}
+ chip.style.display='block';chip.textContent=cur.act+': '+cur.label+' · '+Math.round(cur.d/10)+'m';
+ try{ring.style.display='block';ring.style.left=w2sX(cur.o.x)+'px';ring.style.top=w2sY(cur.o.y)+'px'}catch(e){ring.style.display='none'}
+},160);
+chip.onclick=function(){if(!cur||!R)return;var o=cur.o;
+ R.face=Math.atan2(o.y-R.py,o.x-R.px);
+ if(cur.kind==='npc'){try{openChat(o.id)}catch(e){T('<b>'+cur.label+'</b>')}}
+ else if(cur.kind==='villager'){T('<b>'+cur.label+'</b> — friendly folk. Chat/orders via Talk when close.')}
+ else if(cur.kind==='house'){T('<b>'+cur.label+'</b> — town buildings don\'t break. Enemy and player-built ones crumble completely.')}
+ else if(cur.kind==='tree'&&!has('logger_axe')){T("Get the <b>Logger's Axe</b> from Bram's first job, then chop")}
+ else if(cur.kind==='rock'&&!has('mining_axe')){T("Craft/earn a <b>Mining Axe</b> to chip stone and ore")}
+ else{try{playerSlash()}catch(e){}}
+};
+})();
+</script>
 </body>
 </html>
