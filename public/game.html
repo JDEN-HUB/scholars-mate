@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-sword1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-tree2</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-sword1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-tree2</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-sword1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-tree2';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -54895,7 +54895,7 @@ function w3Tree(t){
     21+t.r*.34,trunkH*.58,21+t.r*.34);
   trunkTop.rotation.z=lean+lean2;
   var root=w3Mesh(g,_w3.geo.trunk,_w3.mat.bark,0,0,0,
-    40+t.r*.7,58,40+t.r*.7,seed); /* TREE1 root flare buried */
+    40+t.r*.7,190,40+t.r*.7,seed); /* TREE2 root column buried deep */
   /* branches: short, thin, high, reaching INTO the canopy — the old
      long bare sticks poked out of the foliage like scaffolding */
   for(var i=0;i<11;i++){ /* DETAIL1: layered branches + twigs */
@@ -54975,7 +54975,7 @@ function w3Tree(t){
   var _gy=Math.min(w3GroundH(t.x,t.y),w3GroundH(t.x-t.r*1.2,t.y),
     w3GroundH(t.x+t.r*1.2,t.y),w3GroundH(t.x,t.y-t.r*1.2),
     w3GroundH(t.x,t.y+t.r*1.2));
-  g.position.set(t.x,_gy-10,t.y);
+  g.position.set(t.x,_gy-70,t.y); /* TREE2 deep seat below lowest ground */
   g.rotation.y=seed;
   return g;
 }
@@ -55013,7 +55013,7 @@ function w3Landmark(g,p){
     var trees=style==='elderwood'?[[-150,60,.72],[150,80,.8],[0,-30,1]]:[[0,0,1]];
     trees.forEach(function(tr,ti){
       var sc=tr[2],tx=tr[0],tz=tr[1];
-      var trunk=w3Mesh(g,_w3.geo.trunk,_w3.mat.bark,tx,190*sc,tz,86*sc,380*sc,92*sc,seed+ti);
+      var trunk=w3Mesh(g,_w3.geo.trunk,_w3.mat.bark,tx,110*sc,tz,86*sc,560*sc,92*sc,seed+ti); /* TREE2 */
       trunk.castShadow=false;
       [[-70,330],[70,345],[0,395]].forEach(function(br,bi){
         var b=w3Mesh(g,_w3.geo.trunk,_w3.mat.bark,tx+br[0]*sc,br[1]*sc,tz,
@@ -56702,9 +56702,9 @@ function w3FarField(){
   var all=pines.concat(leafs);
   inst(new THREE.CylinderGeometry(.32,.5,1,6),trunkMat,all,
     function(t,i,d,c){
-      d.position.set(t.x,t.gh+t.th*.25,t.y); /* TREE1 sunk */
+      d.position.set(t.x,t.gh+t.th*.05,t.y); /* TREE2 far trunk base well below ground */
       d.rotation.set(0,t.h*6.28,0);
-      d.scale.set(34,t.th*.62,34);c.setRGB(1,1,1);});
+      d.scale.set(34,t.th*.95,34);c.setRGB(1,1,1);});
   inst(new THREE.ConeGeometry(.5,1,8),leafMat,pines,
     function(t,i,d,c){
       d.position.set(t.x,t.gh+t.th*.72,t.y);
@@ -66428,11 +66428,11 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
     var leathC=tex('leather-c',2,2),leathN=tex('leather-n',2,2);
     var fabC=tex('fabric-c',3,3),fabN=tex('fabric-n',3,3);
     return {
-      gunmetal:new THREE.MeshStandardMaterial({map:metalC,normalMap:metalN,roughnessMap:metalR,color:0x8a9099,metalness:.88,roughness:.42}),
+      gunmetal:new THREE.MeshStandardMaterial({map:metalC,normalMap:metalN,roughnessMap:metalR,color:0xaab2bc,metalness:.95,roughness:.3,envMapIntensity:1.5}),
       darkMetal:new THREE.MeshStandardMaterial({map:metalC,normalMap:metalN,color:0x3c4148,metalness:.85,roughness:.5}),
       polymer:new THREE.MeshStandardMaterial({map:fabC,normalMap:fabN,color:0x2e3230,metalness:.05,roughness:.82}),
       wood:new THREE.MeshStandardMaterial({map:woodC,normalMap:woodN,color:0xb98a5e,metalness:0,roughness:.62}),
-      steel:new THREE.MeshStandardMaterial({normalMap:metalN,color:0xe9eff7,metalness:.82,roughness:.27,emissive:0x2a3138,emissiveIntensity:.55}),
+      steel:new THREE.MeshStandardMaterial({normalMap:metalN,color:0xf2f7ff,metalness:.95,roughness:.16,emissive:0x33404d,emissiveIntensity:.7,envMapIntensity:1.6}),
       brass:new THREE.MeshStandardMaterial({color:0xc9a227,metalness:.95,roughness:.32}),
       glove:new THREE.MeshStandardMaterial({map:leathC,normalMap:leathN,color:0x6b5b43,metalness:0,roughness:.78}),
       sleeve:new THREE.MeshStandardMaterial({map:fabC,normalMap:fabN,color:0x55604a,metalness:0,roughness:.9}),
@@ -66467,9 +66467,9 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
     var palm=mesh(new THREE.SphereGeometry(.040,28,22),mat,0,0,0); /* HAND1 less blob */
     palm.scale.set(.78,1.0,1.35);g.add(palm);
     for(var i=0;i<4;i++){
-      var f=capsule(.011,.058,mat,-.028+i*.019,-.045,-.028,1.15,0,(i-1.5)*.1);
+      var f=capsule(.0115,.062,mat,-.028+i*.019,-.042,-.030,1.35,0,(i-1.5)*.08); /* GRIP1 wrap */
       g.add(f);
-      var tip=capsule(.012,.03,mat,-.028+i*.019,-.062,.012,2.2,0,(i-1.5)*.1);
+      var tip=capsule(.011,.034,mat,-.028+i*.019,-.058,.014,2.45,0,(i-1.5)*.08); g.add(mesh(new THREE.SphereGeometry(.013,14,10),mat,-.028+i*.019,-.038,-.042));
       g.add(tip);
     }
     g.add(capsule(.015,.05,mat,.052,-.01,-.01,.7,0,-.9)); /* thumb */
@@ -66672,6 +66672,13 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       groups.sword=buildSword();groups.spear=buildSpear(false);
       groups.magic=buildSpear(true);
       for(var k in groups){groups[k].visible=false;scene.add(groups[k])}
+      /* SKIN1 top-tier FP skins: emissive accent + gold trim, no lights */
+      ['gun','gunPistol','gunSmg','spear','magic'].forEach(function(kk){
+        var gm=new THREE.MeshBasicMaterial({color:kk==='magic'?0x7fd4ff:0xffb84d,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false});
+        var strip=box(.006,.006,kk==='gun'?.7:kk==='gunSmg'?.5:.28,gm,.032,kk==='spear'||kk==='magic'?.9:.13,kk==='gun'?-.45:kk==='gunSmg'?-.35:-.05);
+        if(kk==='spear'||kk==='magic'){strip.rotation.x=0;strip.scale.set(1,60,1)}
+        groups[kk].add(strip);
+      });
       /* muzzle flash: additive sprite + light, fired by tick */
       var fc=document.createElement('canvas');fc.width=fc.height=128;
       var fx=fc.getContext('2d'),gr=fx.createRadialGradient(64,64,2,64,64,64);
