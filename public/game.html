@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-quality1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-quality2</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-quality1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-quality2</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-quality1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-quality2';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -49878,7 +49878,7 @@ function heldMats(){
   function pbrTex(n){var t=new THREE.TextureLoader().load('assets/tex/'+n+'.webp');
     t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);
     t.colorSpace=n.slice(-2)==='-c'?THREE.SRGBColorSpace:THREE.NoColorSpace;
-    t.anisotropy=8;return t}
+    t.anisotropy=16;return t} /* QUALITY2 sharp grazing angles */
   var _metalC=pbrTex('metal-c'),_metalN=pbrTex('metal-n'),
       _woodC=pbrTex('wood-c'),_woodN=pbrTex('wood-n'),
       _leathC=pbrTex('leather-c'),_fabC=pbrTex('fabric-c');
@@ -52282,7 +52282,7 @@ function* w3MakeAssetsSteps(){ /* LOAD1: yield between texture bakes */
       g.fillStyle='#3a2a1c';g.fillRect(60,0,8,128);g.fillRect(0,60,128,8);
       g.strokeStyle='#2c1e12';g.lineWidth=10;g.strokeRect(0,0,128,128);
       var tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;
-      tx.anisotropy=8;
+      tx.anisotropy=16;
       return new THREE.MeshStandardMaterial({map:tx,color:0xffffff,roughness:.3,
         emissive:0xffaa33,emissiveMap:tx,emissiveIntensity:.55,
         polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});})(),
