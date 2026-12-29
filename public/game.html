@@ -1367,6 +1367,15 @@
     .knightWorld img{animation:none}
     #menu #rpgBtn::after{animation:none;opacity:0}}
 </style>
+<style>/* HUDFIX1: every HUD button tappable, above all overlays */
+#rpgRoot #rpgBtns{z-index:30!important}
+#rpgRoot .rpgBtn,#rpgRoot .rpgMini,#rpgRoot #rpgTopBtns{pointer-events:auto!important}
+#rpgRoot .rpgBtn{z-index:31!important}
+#rpgRoot #rpgTopBtns{z-index:32!important}
+#rpgRoot .rpgSheetWrap:not(.open){display:none!important;pointer-events:none!important}
+#w3Loc{z-index:33!important;top:calc(122px + var(--safeT,0px))!important}
+#efTouch{z-index:34!important}
+</style>
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -1451,7 +1460,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-autocam1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-hudfix1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1614,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-autocam1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-hudfix1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2578,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-autocam1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-hudfix1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -65932,8 +65941,9 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       w3Comp.classList.toggle('on',show);
       /* LOC1 location above compass: town blue, Wilds green, enemy red */
       var _loc=document.getElementById('w3Loc');
-      if(_loc){_loc.style.display=show?'block':'none';
-        if(show&&r){var _nm='Wilds',_col='#5ee06e';
+      if(_loc&&root&&_loc.parentNode!==root)root.appendChild(_loc);
+      if(_loc){_loc.style.display=(r&&root&&!root.classList.contains('hidden'))?'block':'none';
+        if(r){var _nm='Wilds',_col='#5ee06e';
           try{
             if(typeof CAMPS!=='undefined')for(var _ci=0;_ci<CAMPS.length;_ci++){
               var _c=CAMPS[_ci];if(Math.hypot(_c.x-r.px,_c.y-r.py)<620){_nm=_c.name;_col='#ff5a4e';break}}
@@ -66948,10 +66958,10 @@ try{var _place=placeAt;placeAt=function(x,y){
 /* touch/highlight everything */
 var chip=document.createElement('button');chip.id='efTouch';
 chip.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:172px;z-index:55;display:none;padding:10px 16px;border-radius:999px;background:rgba(18,14,10,.92);color:#ffe9a8;border:2px solid #ffd76a;font-weight:700';
-document.body.appendChild(chip);
+(document.getElementById('rpgRoot')||document.body).appendChild(chip);
 var ring=document.createElement('div');
 ring.style.cssText='position:fixed;z-index:54;display:none;width:74px;height:74px;margin:-37px 0 0 -37px;border:3px solid #ffd76a;border-radius:50%;pointer-events:none;box-shadow:0 0 18px #ffd76a';
-document.body.appendChild(ring);
+(document.getElementById('rpgRoot')||document.body).appendChild(ring);
 var cur=null;
 function nearest(){
  if(!R)return null;var best=null,bd=300;
