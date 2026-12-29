@@ -1460,7 +1460,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-nostring1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-doorfix1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1614,7 +1614,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-nostring1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-doorfix1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2578,7 +2578,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-nostring1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-doorfix1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -31166,6 +31166,23 @@ function buildDungeonInterior(def){
    fades to black first (door sound), the build happens behind
    the fade, then it fades back in. Same build, no freeze-face. */
 var _doorBusy=false;
+function recoverDoorFailure(){
+  /* DOORFIX1: a failed interior/exit build must never strand the hero.
+     Entry failed (dungeon set, body still in the street): roll back to
+     the doorstep and rebuild the outside world. Exit failed (world
+     half-built): rebuild it. Either way the character stays playable. */
+  autoDoorHold=null;
+  if(dungeon&&(Math.abs(R.px-DUN.cx)>DUN.w/2||Math.abs(R.py-DUN.cy)>DUN.h/2)){
+    var rx=dungeon.returnX,ry=dungeon.returnY;
+    dungeon=null;R.dungeon=null;R.dungeonDef=null;R.dungeonReturn=null;
+    R.px=rx;R.py=ry;buildWorld();R.px=rx;R.py=ry;
+    cam.x=rx;cam.y=ry;if(P){P.vx=0;P.vy=0}
+    toast('The door sticks - you step back outside','rare');
+  }else if(!dungeon){
+    var px=R.px,py=R.py;buildWorld();R.px=px;R.py=py;cam.x=px;cam.y=py;
+  }
+  syncHud();saveGame(true);
+}
 function doorTransition(build,label){
   if(_doorBusy)return;_doorBusy=true;
   var el=document.getElementById('doorFade');
@@ -31181,7 +31198,7 @@ function doorTransition(build,label){
   requestAnimationFrame(function(){el.style.opacity='1'});
   if(typeof sfx!=='undefined'&&sfx.door)sfx.door();
   setTimeout(function(){
-    try{build()}catch(e){}
+    try{build()}catch(e){try{recoverDoorFailure()}catch(e2){}}
     requestAnimationFrame(function(){
       el.style.opacity='0';el.style.pointerEvents='none';
       setTimeout(function(){_doorBusy=false},180);});
@@ -31215,7 +31232,7 @@ function exitDungeonNow(){
   var rx=dungeon.returnX,ry=dungeon.returnY,name=dungeon.def.name;
   dungeon=null;R.dungeon=null;R.dungeonDef=null;R.dungeonReturn=null;
   R.px=rx;R.py=ry;
-  buildWorld();
+  try{buildWorld()}catch(e){recoverDoorFailure()}
   R.px=rx;R.py=ry;R.face=Math.PI/2;P.vx=0;P.vy=0;cam.x=rx;cam.y=ry;
   toast('You leave <b>'+name+'</b>','rare');
   syncHud();saveGame(true);
@@ -31228,7 +31245,11 @@ function restoreDungeon(){
     R.dungeon=null;R.px=CAMPFIRE.x+50;R.py=CAMPFIRE.y+30;return false;
   }
   dungeon={def:def,returnX:R.dungeonReturn.x,returnY:R.dungeonReturn.y};
-  if(def.interior)buildInterior(def);else buildDungeonInterior(def);
+  try{if(def.interior)buildInterior(def);else buildDungeonInterior(def);}
+  catch(e){ /* DOORFIX1: broken interior save wakes at the doorstep, not a glitched street */
+    var _rx=R.dungeonReturn.x,_ry=R.dungeonReturn.y;
+    dungeon=null;R.dungeon=null;R.dungeonDef=null;R.dungeonReturn=null;
+    R.px=_rx;R.py=_ry;return false;}
   if(Math.abs(R.px-DUN.cx)>DUN.w/2||Math.abs(R.py-DUN.cy)>DUN.h/2){
     R.px=DUN.cx;R.py=DUN.cy+520;
   }
@@ -31869,13 +31890,7 @@ function clearBuildingEntrances(){
         if(Math.abs(perp)>=limit)continue;
         relocate(p,c,perp,along,isFlower?30:pr+16);
         passMoved++;break;}}
-    if(!(typeof R!=='undefined'&&R&&(R._jh||0)>46))
-  for(i=0;i<decor.length;i++){var _rk=decor[i];
-    if(_rk.kind!=='rock'||_rk.fallen)continue;
-    if(Math.abs(o.x-_rk.x)>150||Math.abs(o.y-_rk.y)>150)continue;
-    var _rdx=o.x-_rk.x,_rdy=o.y-_rk.y,_rd=Math.hypot(_rdx,_rdy),
-        _rm=r+(_rk.r||30)*.8;
-    if(_rd<_rm&&_rd>0){o.x=_rk.x+_rdx/_rd*_rm;o.y=_rk.y+_rdy/_rd*_rm}}
+    /* DOORFIX1: stray rock-collision copy removed - o/r undefined here threw on every interior build, stranding hero in street in dungeon mode */
   for(i=0;i<trees.length;i++){var t=trees[i];if(t.dead)continue;
       var tNear=nearCorridors(t.x,t.y);
       for(var ti=0;ti<tNear.length;ti++){var tc=tNear[ti];
