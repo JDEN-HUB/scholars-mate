@@ -305,7 +305,8 @@ async function radioTts(req, res) {
           input: text, voice, response_format: 'wav' }),
         signal: AbortSignal.timeout(20000)
       });
-      if (!r.ok) return json(503, { error: 'upstream', status: r.status });
+      if (!r.ok) { const detail = clip(await r.text().catch(() => ''), 300);
+        return json(503, { error: 'upstream', status: r.status, detail }); }
       const buf = Buffer.from(await r.arrayBuffer());
       if (buf.length < 1000) return json(503, { error: 'empty-audio' });
       if (ttsCache.size > 64) ttsCache.clear();
