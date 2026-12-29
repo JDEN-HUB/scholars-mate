@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-rebuild3</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-hub1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-rebuild3</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-hub1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-rebuild3';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-hub1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -27785,7 +27785,7 @@ var FRIENDLY_CIRCLES=[[1880,1960,560],[750,3800,560],[7650,2050,640],
   [7550,5850,640],[4500,2050,560],[4200,5450,640],[7650,1960,640],
   [4500,1500,780],[3950,3950,780],[10260,7300,720]];
 function friendlySettledAt(x,y){
-  if(x>-820&&x<2120&&y>340&&y<3680)return true; /* Emberfall + spawn */
+  if(x>-650&&x<1950&&y>450&&y<3850)return true; /* REBUILD4 hub */
   for(var i=0;i<FRIENDLY_CIRCLES.length;i++){var c=FRIENDLY_CIRCLES[i];
     var dx=x-c[0],dy=y-c[1];if(dx*dx+dy*dy<c[2]*c[2])return true;}
   return false;
@@ -27800,7 +27800,7 @@ function friendlyPushPos(x,y,margin){
       x=SAFE_ZONE.x+Math.cos(sa)*(SAFE_ZONE.r+margin);
       y=SAFE_ZONE.y+Math.sin(sa)*(SAFE_ZONE.r+margin);moved=true;
     }
-    var rx0=-820-margin,rx1=2120+margin,ry0=340-margin,ry1=3680+margin;
+    var rx0=-650-margin,rx1=1950+margin,ry0=450-margin,ry1=3850+margin;
     if(x>rx0&&x<rx1&&y>ry0&&y<ry1){
       var dl=x-rx0,dr=rx1-x,dt2=y-ry0,db=ry1-y,mn=Math.min(dl,dr,dt2,db);
       if(mn===dl)x=rx0;else if(mn===dr)x=rx1;
@@ -28168,7 +28168,7 @@ var SETTLED_CIRCLES=[[1880,1960,560],[750,3800,560],[7650,2050,640],[7550,5850,6
   [4500,2050,560],[4200,5450,640],[7650,1960,640],[4500,1500,780],[3950,3950,780],[10260,7300,720]];
 function settledAt(x,y){
   if(inCityZone(x,y,120))return true; /* neon cities: pavement, not hay */
-  if(x>-820&&x<2120&&y>340&&y<3680)return true; /* Emberfall castle+town+new south spawn */
+  if(x>-650&&x<1950&&y>450&&y<3850)return true; /* REBUILD4 hub */
   for(var i=0;i<SETTLED_CIRCLES.length;i++){var c=SETTLED_CIRCLES[i];
     var dx=x-c[0],dy=y-c[1];if(dx*dx+dy*dy<c[2]*c[2])return true;}
   return false;
@@ -28178,9 +28178,9 @@ function settledAt(x,y){
    across this band instead of stepping flat->hill at a hard
    circle, so a town sits on its own levelled ground. */
 function settledDepth(x,y){
-  var dx=Math.max(-820-x,0,x-2120),dy=Math.max(340-y,0,y-3680);
+  var dx=Math.max(-650-x,0,x-1950),dy=Math.max(450-y,0,y-3850);
   var out=Math.hypot(dx,dy);
-  var best=out>0?-out:Math.min(x+820,2120-x,y-340,3680-y);
+  var best=out>0?-out:Math.min(x+650,1950-x,y-450,3850-y);
   for(var i=0;i<SETTLED_CIRCLES.length;i++){var c=SETTLED_CIRCLES[i];
     var ddx=x-c[0],ddy=y-c[1],lim=c[2]+340;
     if(ddx*ddx+ddy*ddy>lim*lim)continue;
@@ -28196,12 +28196,8 @@ function emberfallTownDepth(x,y){
   var ax=Math.max(qx,0),ay=Math.max(qy,0);
   return 760-(Math.hypot(ax,ay)+Math.min(Math.max(qx,qy),0));
 }
-function emberfallTownAt(x,y){
-  if(emberfallTownDepth(x,y)<=0)return false;
-  if(pointInWater(x,y,24))return false;
-  if(Math.hypot(x-595,y-905)<185)return false; /* royal gardens */
-  return true;
-}
+function emberfallTownAt(x,y){ /* REBUILD4 formal uniform paving, whole hub, no patches */
+  return x>=-650&&x<=1950&&y>=450&&y<=3850;}
 /* standing on a paved town floor (cobble/asphalt, not beach sand
    or grove earth): no grass tufts through the stones */
 function townFloorAt(x,y){
@@ -31803,7 +31799,6 @@ function buildGrandPlaces(){
      shops/houses stand clear. Hay country starts beyond town. */
   trees=trees.filter(function(t){return !(t.x>-760&&t.x<2060&&t.y>380&&t.y<3680)});
   grass=grass.filter(function(g){return !(g.x>-760&&g.x<2060&&g.y>380&&g.y<3680)});
-  HOUSES=HOUSES.filter(function(h){return !(h.x>-3000&&h.x<4500&&h.y>-1000&&h.y<6000 /* WIPE5 town */)}); /* WIPE3 buildings */
   props=props.filter(function(pr){
     if(pr.id.indexOf('built-')===0)return true;
     if(pr.kind==='hay'&&settledAt(pr.x,pr.y))return false;
@@ -31945,12 +31940,6 @@ function buildGrandPlaces(){
     addProp('hedge',o[0],o[1]+70,{hp:999,r:26,id:'spawn-hedge'+i});});
   addProp('statue',430,3380,{hp:999,r:24,id:'spawn-statue'});
   /* VILLAGE2: clean plaza ring, avenue kept empty, quests same */
-  HOUSES=HOUSES.filter(function(h){return !(h.x>-3000&&h.x<4500&&h.y>-1000&&h.y<6000 /* WIPE5 town */)}); /* WIPE3 buildings */
-  props=props.filter(function(pr){
-    if(pr.x>-3000&&pr.x<4500&&pr.y>-1000&&pr.y<6000 /* WIPE1 */&&
-       (true||pr.kind==='crate' /* WIPE2 all props */||pr.kind==='barrel'||pr.kind==='pot'||pr.kind==='bones'||pr.kind==='tent'||pr.kind==='bridge'||((pr.kind==='pillar'||pr.kind==='wall'||pr.kind==='gate'||pr.kind==='doorleaf'||pr.kind==='fence'||pr.kind==='hedge')&&!(pr.id&&pr.id.indexOf('spawn-')===0))) /* VILLAGE4 arch back */ /* PILLAR1 */ /* BRIDGE1 deleted */)
-      return false;
-    return true;});
   [[760,2920],[760,2520]].forEach(function(o,i){
     addProp('lantern',o[0]-260,o[1],{hp:999,r:13,id:'plaza-lamp-l'+i});
     addProp('lantern',o[0]+260,o[1],{hp:999,r:13,id:'plaza-lamp-r'+i});});
@@ -32686,7 +32675,7 @@ function drawGrandGround(vx,vy,vx2,vy2){
     if(vx<1980&&vx2>-980&&vy<3520&&vy2>380){
       ctx.fillStyle='rgba(122,110,90,.62)';
       ctx.beginPath();
-      var _rx=-980,_ry=380,_rw=2960,_rh=3140,_rr=760;
+      var _rx=-650,_ry=450,_rw=2600,_rh=3400,_rr=60;
       ctx.moveTo(w2sX(_rx+_rr),w2sY(_ry));
       ctx.lineTo(w2sX(_rx+_rw-_rr),w2sY(_ry));
       ctx.quadraticCurveTo(w2sX(_rx+_rw),w2sY(_ry),w2sX(_rx+_rw),w2sY(_ry+_rr));
@@ -32697,10 +32686,7 @@ function drawGrandGround(vx,vy,vx2,vy2){
       ctx.lineTo(w2sX(_rx),w2sY(_ry+_rr));
       ctx.quadraticCurveTo(w2sX(_rx),w2sY(_ry),w2sX(_rx+_rr),w2sY(_ry));
       ctx.closePath();ctx.fill();
-      cobbles(-980,380,1980,3520,'rgba(62,54,42,.34)','rgba(255,240,205,.12)');
-      /* one worn avenue course, castle gate to the new spawn */
-      var wear='rgba(96,84,64,.5)';
-      path([[760,900],[758,1800],[758,2700],[760,3520]],300,wear);
+      cobbles(-650,450,1950,3850,'rgba(62,54,42,.34)','rgba(255,240,205,.12)');
       /* spawn ring */
       ctx.strokeStyle='rgba(216,190,120,.55)';
       ctx.lineWidth=Math.max(1.4,5*cam.scale);
@@ -32708,12 +32694,6 @@ function drawGrandGround(vx,vy,vx2,vy2){
       ctx.ellipse(w2sX(SPAWN.x),w2sY(SPAWN.y),126*cam.scale,100*cam.scale,0,0,6.29);
       ctx.stroke();
     }
-    /* dirt only where it leaves the cobbles */
-    var dirt2='rgba(104,82,52,.5)';
-    path([[760,1520],[980,1380],[1250,1220],[1550,1120],[1850,1050],
-      [2045,1030],[2240,875],[2400,655]],90,dirt2);
-    path([[1450,1940],[1560,2020],[1612,2080]],70,dirt2);
-    path([[1450,2360],[1580,2420],[1650,2450]],70,dirt2);
   }
   rect(3520,4760,1360,1500,'rgba(110,98,78,.32)');
   cobbles(3520,4760,4880,6260,'rgba(64,54,40,.28)','rgba(255,214,150,.10)');
@@ -32959,8 +32939,122 @@ function* buildWorldSteps(){ /* LOAD1: same order, same seed — yields let the 
   })();
   clearBuildingEntrances(); /* no glow flowers / clutter in any doorway */
   pruneTreesInBuilt(); /* no trees in buildings or on paths (owner) */
+  rebuildSpawnZone(); /* REBUILD4 last: wipe+rebuild hub */
   yield* renderGroundSteps();
 }
+
+/* REBUILD4: spawn zone wiped + rebuilt magically (owner order).
+   Zone is the whole friendly spawn town; nearest other friendly
+   towns (Concrete Flats 1800,5900 / Lanternwick 4200,5450) are
+   >2000 units past the south/east walls — well over 100m clear.
+   Runs LAST in buildWorldSteps so nothing old can glitch back. */
+var SPAWN_ZONE={x0:-650,x1:1950,y0:450,y1:3850,
+  gates:[[760,450],[760,3850],[-650,2150],[1950,2150]]};
+function inSpawnZone(x,y,pad){pad=pad||0;
+  return x>SPAWN_ZONE.x0-pad&&x<SPAWN_ZONE.x1+pad&&
+         y>SPAWN_ZONE.y0-pad&&y<SPAWN_ZONE.y1+pad;}
+var SPAWN_ANIMALS={wolf:1,boar:1,rat:1,spider:1,bat:1,beetle:1,
+  deer:1,rabbit:1,fox:1,bear:1,dog:1,cat:1,horse:1,sheep:1,pig:1};
+function rebuildSpawnZone(){
+  var Z=SPAWN_ZONE;
+  /* ---- WIPE: literally everything old in the zone ---- */
+  props=props.filter(function(p){return !inSpawnZone(p.x,p.y,60)});
+  HOUSES=HOUSES.filter(function(h){
+    return !(h.x+h.w>Z.x0&&h.x<Z.x1&&h.y+h.h>Z.y0&&h.y<Z.y1)});
+  trees=trees.filter(function(t){return !inSpawnZone(t.x,t.y,60)});
+  grass=grass.filter(function(g){return !inSpawnZone(g.x,g.y,20)});
+  lights=lights.filter(function(l){return !inSpawnZone(l.x,l.y,60)});
+  enemies=enemies.filter(function(e){return !inSpawnZone(e.x,e.y,40)});
+  NPCS=NPCS.filter(function(n){return n.id==='bram'||!inSpawnZone(n.x,n.y,40)});
+  VILLAGERS=VILLAGERS.filter(function(n){return !inSpawnZone(n.x,n.y,40)});
+  /* no other friendly town spawns near the main hub */
+  CASTLE_CHAIN=CASTLE_CHAIN.filter(function(e){
+    return ['emberfall','lakebeach','hippiegrove'].indexOf(e.id)<0});
+  TOWN_PLAZAS=TOWN_PLAZAS.filter(function(p){return !inSpawnZone(p.x,p.y,200)});
+  SETTLED_CIRCLES=SETTLED_CIRCLES.filter(function(c){return !inSpawnZone(c[0],c[1],200)});
+  FRIENDLY_CIRCLES=FRIENDLY_CIRCLES.filter(function(c){return !inSpawnZone(c[0],c[1],200)});
+  /* ---- REBUILD: formal symmetrical magical layout ---- */
+  /* north hall (not a castle) + symmetrical shop/cottage rows */
+  HOUSES.push({x:590,y:620,w:340,h:240,name:'Emberfall Hall',
+    resident:'Elder Marta',town:'Emberfall',style:'stone'});
+  var rows=[
+    [-300,1050,'Emberfall Weapons Shop','Haldor','WEAPONS','#4a3b2c'],
+    [1460,1050,'Emberfall Gun Shop','Odric','GUNS','#33373c'],
+    [-300,1600,'Emberfall Sword Shop','Old Rook Tam','SWORDS','#7a2e22'],
+    [1460,1600,'Emberfall Goods Shop','Sella','GOODS','#b98a2e'],
+    [-300,2150,'Emberfall Potions Shop','Brother Anselm','POTIONS','#3d6b4f'],
+    [1460,2150,'Emberfall Clothes Shop','Tilda','CLOTHES','#a04a7a'],
+    [-300,2700,'Hessa Cottage','Hessa',null,null],
+    [1460,2700,"Tilda's Swap Shop",'Tilda','SWAP','#27436e']];
+  rows.forEach(function(h){
+    var hh={x:h[0],y:h[1],w:340,h:240,name:h[2],resident:h[3],town:'Emberfall'};
+    if(h[4]){hh.shopSign=h[4];hh.shopCol=h[5];}
+    HOUSES.push(hh);});
+  /* vendors + a few folk at fixed posts; Bram waits at spawn */
+  NPC.x=760;NPC.y=3380;NPC.face=Math.PI/2;
+  NPCS.forEach(function(n){if(n.id==='bram'){
+    n.x=760;n.y=3380;n.homeX=760;n.homeY=3380;}});
+  [['sella',1630,1920,'Sella','Goods Shop · general goods','castleGoods'],
+   ['tam',-130,1920,'Old Rook Tam','Sword Shop · blades only','swordShop'],
+   ['marta',760,980,'Elder Marta','Village elder · lore & quests',null],
+   ['anselm',-130,2470,'Brother Anselm','Potions & blessings','chapel']
+  ].forEach(function(v){
+    NPCS.push({id:v[0],x:v[1],y:v[2],homeX:v[1],homeY:v[2],
+      name:v[3],role:v[4],shop:v[5]});});
+  [['Hessa',430,2920],['Corin',1090,2920],['Alba',430,1800],
+   ['Berta',1090,1800],['Willa',760,1500],['Caspar',430,1250],
+   ['Odette',1090,1250]].forEach(function(v,i){
+    VILLAGERS.push({name:v[0],x:v[1],y:v[2],homeX:v[1],homeY:v[2],
+      ph:i*1.3,post:true});});
+  /* central magical plaza: statue, ember flame, flower ring */
+  addProp('statue',760,2150,{hp:999,r:24,id:'hub-statue'});
+  addProp('efire',760,2280,{hp:999,r:20,solid:false,id:'hub-ember'});
+  lights.push({x:760,y:2260,r:340,c:'255,190,110',flick:1});
+  flowerBed(560,2150,3,2,44,'hub-flower-w',0);
+  flowerBed(960,2150,3,2,44,'hub-flower-e',0);
+  flowerBed(760,1980,4,1,44,'hub-flower-n',0);
+  flowerBed(760,2420,4,1,44,'hub-flower-s',0);
+  var hb=addProp('banner',760,3220,{hp:999,r:18,solid:false,id:'hub-banner'});
+  hb.placeName='Emberfall Fields';
+  hb.placeSub='main hub · shops on the avenue · gates to the wilds';
+  /* formal avenue: lantern pairs, benches, hedges, planted trees —
+     symmetrical, nothing random, no pillars, no signs */
+  for(var ly=1100;ly<=3300;ly+=440){
+    [500,1020].forEach(function(lx){
+      addProp('lantern',lx,ly,{hp:999,r:13,id:'hub-lamp-'+lx+'-'+ly});
+      lights.push({x:lx,y:ly-34,r:220,c:'255,190,110',flick:.9});});
+    [300,1220].forEach(function(tx){
+      trees.push({x:tx,y:ly+180,r:30,seed:ly/97,hp:999,dead:false,
+        id:'hub-tree-'+tx+'-'+ly});});
+  }
+  [[430,2400],[1090,2400],[430,3050],[1090,3050]].forEach(function(o,i){
+    addProp('bench',o[0],o[1],{hp:999,r:22,id:'hub-bench'+i});
+    addProp('hedge',o[0],o[1]+80,{hp:999,r:26,id:'hub-hedge'+i});});
+  /* ---- WALL around the whole zone, gates to the wilds ---- */
+  var wi=0;
+  function wallRun(x0,y0,x1,y1,rot){
+    var len=Math.hypot(x1-x0,y1-y0),n=Math.floor(len/100);
+    for(var i=0;i<=n;i++){
+      var x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n,gate=false;
+      Z.gates.forEach(function(g){
+        if(Math.hypot(x-g[0],y-g[1])<150)gate=true;});
+      if(gate)continue;
+      addProp('wall',x,y,{hp:999,r:46,rot:rot,id:'hub-wall'+(wi++)});}
+  }
+  wallRun(Z.x0,Z.y0,Z.x1,Z.y0,0);
+  wallRun(Z.x0,Z.y1,Z.x1,Z.y1,0);
+  wallRun(Z.x0,Z.y0,Z.x0,Z.y1,Math.PI/2);
+  wallRun(Z.x1,Z.y0,Z.x1,Z.y1,Math.PI/2);
+  Z.gates.forEach(function(g,i){
+    var vert=(i>=2);
+    [-170,170].forEach(function(off,j){
+      addProp('gate',g[0]+(vert?0:off),g[1]+(vert?off:0),
+        {hp:999,r:40,rot:vert?Math.PI/2:0,solid:false,
+         id:'hub-gate'+i+'-'+j});});
+    lights.push({x:g[0],y:g[1],r:260,c:'255,205,130',flick:.8});});
+  buildGrassGrid();
+}
+
 function buildWorld(){var g=buildWorldSteps(),r;do{r=g.next()}while(!r.done);return r.value}
 function spawnEnemies(){
   enemies=[];
@@ -43621,7 +43715,7 @@ function surfaceAt(x,y){
   var nearGrass=false;
   for(var i=0;i<grass.length;i+=7){if(!grass[i].cut&&dist2(x,y,grass[i].x,grass[i].y)<40*40){nearGrass=true;break}}
   if(nearGrass)return'tallgrass';
-  if(typeof townFloorAt==='function'&&townFloorAt(x,y))return'dirt';
+  if(typeof townFloorAt==='function'&&townFloorAt(x,y))return'stone'; /* REBUILD4 formal */
   return'grass';
 }
 function updateWorld(dt){
@@ -60386,9 +60480,27 @@ function frame(ts){
   /* BARRIER1: enemies never enter friendly towns — pushed to
      the wilds/camps edge every frame, quest pack stays north */
   if(open&&typeof enemies!=='undefined'&&typeof friendlyPushPos==='function')
-    for(var _bi=0;_bi<enemies.length;_bi++){var _be=enemies[_bi];
+    for(var _bi=enemies.length-1;_bi>=0;_bi--){var _be=enemies[_bi];
       if(_be.dead)continue; /* BARRIER2 bosses too */
-      if(typeof friendlySettledAt==='function'&&friendlySettledAt(_be.x,_be.y)){
+      /* REBUILD4 gate barrier: animals pass; other enemies inside
+         the hub lose interest, walk to the nearest gate, despawn.
+         The player walks through freely. */
+      if(typeof inSpawnZone==='function'&&inSpawnZone(_be.x,_be.y,0)&&
+         !(typeof SPAWN_ANIMALS!=='undefined'&&SPAWN_ANIMALS[_be.type])){
+        _be.alert=false;_be.alerted=false;_be.hurt=false;_be.memT=0;
+        _be.state='idle';_be.foe=null;
+        var _g=SPAWN_ZONE.gates[0],_gd=1e18;
+        SPAWN_ZONE.gates.forEach(function(g){
+          var d=Math.hypot(g[0]-_be.x,g[1]-_be.y);
+          if(d<_gd){_gd=d;_g=g;}});
+        var _ga=Math.atan2(_g[1]-_be.y,_g[0]-_be.x);
+        var _step=Math.max(160,(_be.spd||100))*dt;
+        if(_gd<_step+30){enemies.splice(_bi,1);continue;}
+        _be.x+=Math.cos(_ga)*_step;_be.y+=Math.sin(_ga)*_step;
+        _be.homeX=_be.x;_be.homeY=_be.y;continue;}
+      if(typeof friendlySettledAt==='function'&&friendlySettledAt(_be.x,_be.y)&&
+         !(typeof SPAWN_ANIMALS!=='undefined'&&SPAWN_ANIMALS[_be.type]&&
+           typeof inSpawnZone==='function'&&inSpawnZone(_be.x,_be.y,0))){
         var _bp=friendlyPushPos(_be.x,_be.y,40);
         _be.x=_bp.x;_be.y=_bp.y;_be.homeX=_bp.x;_be.homeY=_bp.y;}}
   /* ARROW1: track arrow points at quest, camera-relative */
