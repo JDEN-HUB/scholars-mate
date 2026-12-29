@@ -1460,7 +1460,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-map1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-wall1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1614,7 +1614,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-map1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-wall1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2578,7 +2578,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-map1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-wall1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -55386,10 +55386,27 @@ function w3Prop(p){
       w3Mesh(g,_w3.geo.ico,_w3.mat.leafDark,20,16,14,34,26,34,seed);
       w3Mesh(g,_w3.geo.ico,_w3.mat.leafDark,-18,10,-12,28,20,28,seed+2);
       break;}
-    case 'wall':case 'gate':case 'regiongate':
-      w3Box(g,kind==='wall'?_w3.mat.stone:_w3.mat.wood,0,72,0,104,144,22);
-      w3Box(g,_w3.mat.darkWood,0,72,13,76,112,6);
-      break;
+    case 'wall':case 'gate':case 'regiongate':{
+      /* WALL1 (owner): enemy camp wall was stone frame + terrible
+         wood panels; hub wall reads plain stone. Same stone both
+         sides, no wood panel, gates stone too. Segment width
+         matches each run's spacing (dungeon 52 / castle 54 /
+         mill 90 / hub 100) instead of 104 everywhere — the old
+         overlap put coplanar faces on top of each other and the
+         texture jumped/z-fought as the camera moved. Butt joints
+         + proud stone coping/plinth = stable texture. */
+      var _wid=String(p.id||'');
+      var _ww=/^(dw|iw)-/.test(_wid)?53:/-w[nsew]/.test(_wid)?55:
+        _wid.indexOf('hub-')===0?101:91;
+      w3Box(g,_w3.mat.stone,0,72,0,_ww,144,24);
+      w3Box(g,_w3.mat.stone,0,150,0,_ww,12,32); /* coping cap */
+      w3Box(g,_w3.mat.stone,0,7,0,_ww,14,30);   /* plinth */
+      if(kind!=='wall'){ /* gate: stone leaf, iron bands, no wood */
+        [-38,0,38].forEach(function(_gy){
+          w3Box(g,_w3.mat.metal,0,72+_gy,13,_ww-8,7,3);
+          w3Box(g,_w3.mat.metal,0,72+_gy,-13,_ww-8,7,3);});
+      }
+      break;}
     case 'doorleaf':{ /* a real door: frame, hinged leaf, handle — swings when opened */
       w3Box(g,_w3.mat.stone,-58,76,0,20,152,30);
       w3Box(g,_w3.mat.stone,58,76,0,20,152,30);
