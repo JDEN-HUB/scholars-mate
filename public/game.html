@@ -1460,7 +1460,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-sword2</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-hud2</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1614,7 +1614,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-sword2</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-hud2</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2578,7 +2578,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-sword2';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-hud2';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -27111,6 +27111,11 @@ function musicIntensityTarget(){
 }
 function musicStart(){
   if(MUS||!AC)return;
+  /* RADIO4 (owner): radio replaces the OG soundtrack — never both.
+     A saved station comes back on launch instead of the score. */
+  if(typeof RADIO!=='undefined'&&RADIO.station){radioSet(RADIO.station);return}
+  try{var _savedRadio=localStorage.getItem('ef-radio');
+    if(_savedRadio&&typeof RADIO_STATIONS!=='undefined'&&RADIO_STATIONS[_savedRadio]){radioSet(_savedRadio);return}}catch(e){}
   MUS={step:0,next:AC.currentTime+.08,inten:.12,
     timer:setInterval(function(){
       if(!MUS||!AC)return;
@@ -27126,6 +27131,7 @@ function musicStart(){
 function musicStop(){if(MUS){clearInterval(MUS.timer);MUS=null}}
 function musicStep(st,delay){
   if(window.muted)return;
+  if(typeof RADIO!=='undefined'&&RADIO.station)return; /* RADIO4: OG silent under radio */
   var bar=(st/16)|0,cur=MUS_BARS[bar%8],sub=st%16;
   var I=MUS?MUS.inten:.12;
   var gCombat=clamp((I-.3)/.25,0,1),gBoss=clamp((I-.68)/.22,0,1);
@@ -27223,7 +27229,10 @@ function radioSet(id){
   RADIO.station=id||null;
   try{var _rl=document.getElementById('rpgRadioLab');if(_rl)_rl.textContent=id?({country:'Country',hiphop:'Crown',trending:'Neon'}[id]||'Radio'):'Radio'}catch(e){}
   try{localStorage.setItem('ef-radio',id||'')}catch(e){}
-  if(!id){try{toast('Radio off','rare')}catch(e){} return}
+  if(!id){try{toast('Radio off','rare')}catch(e){}
+    if(window.__rpgOpen)musicStart(); /* RADIO4: OG returns only when radio off */
+    return}
+  musicStop(); /* RADIO4: kill OG soundtrack the moment radio starts */
   if(!AC){try{toast('Radio needs sound on first — tap Resume','rare')}catch(e){} return}
   var st=RADIO_STATIONS[id];if(!st)return;
   RADIO.step=0;RADIO.next=AC.currentTime+.1;RADIO.hostAt=performance.now()+2500;
@@ -61133,6 +61142,7 @@ function closeRpg(skipSave){
   endTryOn(true);
   exitHudArrange();
   musicStop();
+  if(typeof RADIO!=='undefined'&&RADIO.timer){clearInterval(RADIO.timer);RADIO.timer=null} /* station kept for reopen */
   efLoadGen++;efLoading=false;loadReady=true;var _rl=$('rpgLoad');if(_rl)_rl.style.display='none';
   if(!skipSave&&R&&!$('rpgStartWrap').classList.contains('open'))saveGame(true);
   open=false;window.__rpgOpen=false;cancelAnimationFrame(rafId);
@@ -65846,6 +65856,21 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
 }
 </style>
 
+<style>
+/* ===== HUD2 (owner screenshot: AUTO/Pack jumbled top-left) =====
+   Pack had NO position (absolute, no coords) so it landed on AUTO.
+   Bag already shows in the top rail on desktop/narrow, so Pack only
+   exists in the easy phone HUD — as the next button in the left
+   rail under Radio: AUTO 10-58, Help/Pause/Radio 64-202, Pack 208. */
+#rpgPackBtn{display:none!important}
+@media (pointer:coarse) and (max-width:900px){
+  #rpgPackBtn{display:flex!important;width:44px;height:44px;
+    left:calc(10px + var(--safeL,0px));right:auto;
+    top:calc(208px + var(--safeT,0px));bottom:auto}
+  #rpgPackBtn .ico{font-size:17px}
+  #rpgPackBtn small{font-size:7.5px;letter-spacing:.08em;text-transform:uppercase}
+}
+</style>
 <div id="w3Loc" aria-hidden="true" style="position:absolute;left:50%;transform:translateX(-50%);top:calc(116px + var(--safeT,0px));z-index:6;pointer-events:none;font:800 14px Cinzel,Georgia,serif;letter-spacing:.08em;text-shadow:0 1px 5px #000,0 0 10px rgba(0,0,0,.8);white-space:nowrap;display:none"></div>
 <div id="w3Compass" aria-hidden="true"><div id="w3CompassIn"></div><div id="w3QuestTick"></div><div id="w3CompassTick"></div></div>
 <div id="fpView" aria-hidden="true">
