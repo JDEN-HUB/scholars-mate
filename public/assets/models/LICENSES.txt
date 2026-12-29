@@ -34,3 +34,9 @@ fire-chief, musketeer): 1DesignTool free 3D library
 https://1mediatool.com/3d — free personal/commercial use in games,
 modification allowed, no credit required; files not re-sold or
 re-distributed standalone. Textures resized for phone loading.
+
+NPC remodel packs (glassblower 98k tris realistic, woodcutter 37k tris 2K atlas):
+  1DesignTool free 3D library https://1mediatool.com/3d — free
+  personal/commercial use in games, modification allowed, no credit
+  required; files not re-sold/redistributed standalone. Optimized
+  meshopt + 1024px WebP PBR textures for phone delivery.
