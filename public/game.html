@@ -1460,7 +1460,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-wall1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-fence1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1614,7 +1614,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-wall1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-fence1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2578,7 +2578,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-wall1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-fence1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -33179,11 +33179,27 @@ function rebuildSpawnZone(){
       for(var gi=0;gi<26;gi++){var ga=gi*2.399,gr=18+(gi%5)*16;
         grass.push({x:tx+Math.cos(ga)*gr,y:ty+Math.sin(ga)*gr,
           h:30+(gi%4)*7,ph:gi*1.7,cut:0,regrow:0,shade:(gi%7)/7});}
+      /* FENCE1 (owner: NPC + player trapped in display fences):
+         the square was sealed and its east/west sides collided as
+         small circles, so folk slipped in through the gaps and
+         wedged. Now every side collides as the rail it is drawn
+         as (propFoot is rotation-aware) and the avenue-facing
+         side has a real gate opening — north half omitted, ~96
+         wide — so anyone inside simply walks out, and NPC
+         steering/A* see the fence and route around or through
+         the gate instead of into the plot. */
+      var gateSide=tx<760?'e':'w';
       [-46,46].forEach(function(off){
         addProp('fence',tx+off,ty-100,{hp:999,r:24,rot:0,id:'hub-tfence-n-'+tx+'-'+ly+'-'+off});
         addProp('fence',tx+off,ty+100,{hp:999,r:24,rot:0,id:'hub-tfence-s-'+tx+'-'+ly+'-'+off});
-        addProp('fence',tx-100,ty+off,{hp:999,r:24,rot:Math.PI/2,id:'hub-tfence-w-'+tx+'-'+ly+'-'+off});
-        addProp('fence',tx+100,ty+off,{hp:999,r:24,rot:Math.PI/2,id:'hub-tfence-e-'+tx+'-'+ly+'-'+off});});
+        if(!(gateSide==='w'&&off<0))
+          addProp('fence',tx-100,ty+off,{hp:999,r:24,rot:Math.PI/2,id:'hub-tfence-w-'+tx+'-'+ly+'-'+off});
+        if(!(gateSide==='e'&&off<0))
+          addProp('fence',tx+100,ty+off,{hp:999,r:24,rot:Math.PI/2,id:'hub-tfence-e-'+tx+'-'+ly+'-'+off});});
+      /* gate posts flank the opening so it reads as a gate */
+      var gx=tx+(gateSide==='e'?100:-100);
+      addProp('lantern',gx,ty-96,{hp:999,r:13,id:'hub-tgate-a-'+tx+'-'+ly});
+      addProp('lantern',gx,ty-2,{hp:999,r:13,id:'hub-tgate-b-'+tx+'-'+ly});
       trees.push({x:tx,y:ty,r:30,seed:ly/97,hp:999,dead:false,
         id:'hub-tree-'+tx+'-'+ly});});
   }
@@ -36123,7 +36139,16 @@ function peakBouldersNear(x,y){
 }
 function propFoot(p){
   var f=PROP_FOOT[p.kind];
-  if(f)return f;
+  if(f){
+    /* FENCE1: a rail turned 90 degrees is tall, not wide. The old
+       footprint never swapped, so collideWorld skipped the rect
+       for rotated props and used a 20-radius circle — porous
+       east/west fence/wall sides folk slipped through and got
+       trapped behind. Near-90-degree props swap; diagonals keep
+       the plain footprint (collideWorld circles those). */
+    if(p.rot&&Math.abs(Math.sin(p.rot))>.92)return[f[1],f[0]];
+    return f;
+  }
   if(p.kind&&p.kind.indexOf('b_')===0){
     var plain=PROP_FOOT[p.kind.slice(2)];
     if(plain)return plain;
@@ -36193,7 +36218,7 @@ function collideWorld(o,r){
     var _lim=p.kind==='landmark'?340:170;
     if(Math.abs(o.x-p.x)>_lim||Math.abs(o.y-p.y)>_lim)continue;
     var foot=propFoot(p);
-    if(foot&&!(p.rot&&Math.abs(Math.sin(p.rot))>.35)){
+    if(foot&&!(p.rot&&Math.abs(Math.sin(p.rot))>.35&&Math.abs(Math.sin(p.rot))<=.92)){
       /* rectangle push-out, same as houses: slide along the canvas
          wall, never clip through the corner */
       var qx=clamp(o.x,p.x-foot[0],p.x+foot[0]);
