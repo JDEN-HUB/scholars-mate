@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-auto1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-fol1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-auto1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-fol1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-auto1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-fol1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -52269,7 +52269,7 @@ function* w3MakeAssetsSteps(){ /* LOAD1: yield between texture bakes */
     leaf:std(leafTex,0xcfe0bd,1,{alphaTest:.42,side:THREE.DoubleSide,emissive:0x0d1a08,emissiveMap:leafTex,emissiveIntensity:.16}) /* GFX2 no neon canopy */,
     leafDark:std(leafTex,0x9db88c,1,{alphaTest:.42,side:THREE.DoubleSide,emissive:0x0a1606,emissiveMap:leafTex,emissiveIntensity:.14}),
     leafAutumn:std(leafAutumnTex,0xffffff,1,{alphaTest:.42,side:THREE.DoubleSide}),
-    leafBlossom:std(leafBlossomTex,0xffffff,1,{alphaTest:.42,side:THREE.DoubleSide}),
+    leafBlossom:std(leafBlossomTex,0xf2d7e4,1,{alphaTest:.55,side:THREE.DoubleSide}) /* FOL1 */,
     rock:std(stoneTex,0x9aa0a4,1), /* smooth-shaded: flat facets = poly style, out */
     sand:std(dirtTex,0xd8c090,1),
     glass:new THREE.MeshStandardMaterial({color:0x9fd4e8,roughness:.12,
