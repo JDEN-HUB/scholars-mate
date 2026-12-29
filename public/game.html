@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-noflirt1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-autocam1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-noflirt1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-autocam1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-noflirt1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-autocam1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -25154,9 +25154,28 @@ function resetCameraNorth(){ /* N / button: camera back behind hero */
 }
 /* per-frame: GTA third person is the only non-FP mode */
 function camNorthTick(dt){
-  if(fpOn()){cam._fpWas=1;return}
+  if(fpOn()){cam._fpWas=1;
+    if(typeof AUTO!=='undefined'&&AUTO.track&&typeof P!=='undefined'&&P&&Math.hypot(P.vx||0,P.vy||0)>18&&fpLook.id===null)
+      R.face+=clamp(angDiff(Math.atan2(P.vy,P.vx),R.face)*Math.min(1,dt*5),-dt*4.2,dt*4.2);
+    return}
   if(typeof R==='undefined'||!R)return;
   cam.tpOn=1;cam.tp=1;
+  /* AUTOCAM1 (owner): AUTO on = camera LOCKED behind movement
+     direction. Overrides swing-hold/weapon-still; heading from
+     actual velocity so turns/route bends swing view with travel. */
+  if(typeof AUTO!=='undefined'&&AUTO.track&&typeof P!=='undefined'&&P){
+    var _avx=P.vx||0,_avy=P.vy||0,_asp=Math.hypot(_avx,_avy);
+    if(_asp>18){var _ah=Math.atan2(_avy,_avx);
+      if(cam._autoFace===undefined)cam._autoFace=_ah;
+      cam._autoFace+=clamp(angDiff(_ah,cam._autoFace)*Math.min(1,dt*5),-dt*4.2,dt*4.2);
+      cam._faceSm=cam._autoFace;
+      cam.tpYaw=Math.atan2(-Math.cos(cam._autoFace),-Math.sin(cam._autoFace));
+      cam.yaw=(cam.yaw||0)+clamp(angDiff(cam.tpYaw,cam.yaw||0)*Math.min(1,dt*6),-dt*4.4,dt*4.4);
+      while(cam.yaw>Math.PI)cam.yaw-=Math.PI*2;
+      while(cam.yaw<-Math.PI)cam.yaw+=Math.PI*2;
+      camSpinHoldT=0;cam._tpReturn=0;}
+    return;}
+  cam._autoFace=undefined;
   if(cam.zoom<2.0||cam.zoom>3.4){cam.zoom=clamp(cam.zoom||2.6,2.0,3.4);
     cam.zoomTarget=clamp(cam.zoomTarget||2.6,2.0,3.4);}
   if(cam._fpWas){ /* load / leaving first person: start behind hero */
@@ -44021,7 +44040,7 @@ function syncTracker(){
        AUTO.state==='gather'?' · gathering':'')+'</span>';
   }
   var html='<div class="q'+(o.main?' main':'')+(o.ready?' ready':'')+'">'+
-    lifeTrackerHtml()+
+    (typeof AUTO!=='undefined'&&AUTO.track?'':lifeTrackerHtml())+
     '<span class="qMain">'+label+'<b>'+o.title+'</b>'+
     (o.ready?' — return to Bram':
      o.need>1?' <span class="prog">'+o.prog+' / '+o.need+'</span>':'')+
@@ -44029,8 +44048,8 @@ function syncTracker(){
     (R.faction&&R.faction.raidT<45&&factionLevel()>=2&&!R.faction.raidActive?
       ' · <b style="color:#ff9a8a">RAID SOON</b>':'')+'</span>'+
     _autoLine+
-    '<span class="qMeta">Day '+R.day+
-    (R.faction?' · <span class="thr">Threat '+factionLevel()+'</span>':'')+'</span>'+
+    ((typeof AUTO!=='undefined'&&AUTO.track)?'':'<span class="qMeta">Day '+R.day+
+    (R.faction?' · <span class="thr">Threat '+factionLevel()+'</span>':'')+'</span>')+
     '<span class="chev" aria-hidden="true">\u25be</span>'+
     '<span class="qDetail">'+desc+'<br>Threat rises slowly with time & kills; burn shelters / break raids to lower it.'+lifeDetailHtml()+
     '<br><button class="chipQuests" type="button">All quests \u203a</button></span></div>';
@@ -49262,7 +49281,8 @@ var M3_MODELS={
   /* CHAR1 new PBR 65-bone packs (1DesignTool free commercial) */
   innkeeper:{file:'innkeeper',proc:1,real:1},saloonSinger:{file:'saloon-singer',proc:1,real:1},
   flapper:{file:'flapper',proc:1,real:1},fireChief:{file:'fire-chief',proc:1,real:1},
-  musketeer:{file:'musketeer',proc:1},
+  musketeer:{file:'musketeer',proc:1,real:1},
+  glassblower:{file:'glassblower',proc:1,real:1},woodcutter:{file:'woodcutter',proc:1,real:1}, /* NPC1 downloaded realistic PBR */
   /* creatures (Quaternius CC0, baked animation clips) */
   wolf:{file:'wolf',idle:'Idle',walk:'Walk',attack:'Attack',quad:1},
   bull:{file:'bull',idle:'Idle_2',walk:'Walk',attack:'Attack_Headbutt',quad:1},
@@ -51270,7 +51290,7 @@ function m3PreloadWorld(){
   queue=trio.concat(queue.filter(function(k){return trio.indexOf(k)<0}));
   ['boxer','wolf','skeleton','werewolf','asteroidMiner'].forEach(function(k){
     if(queue.indexOf(k)<0)queue.push(k)});
-  if(!IS_IOS)Object.keys(M3_MODELS).filter(function(k){return ['innkeeper','saloonSinger','flapper','fireChief'].indexOf(k)<0}).forEach(function(k){ /* CHAR1 lazy */
+  if(!IS_IOS)Object.keys(M3_MODELS).filter(function(k){return ['innkeeper','saloonSinger','flapper','fireChief','glassblower','woodcutter'].indexOf(k)<0}).forEach(function(k){ /* CHAR1 lazy */
     if(queue.indexOf(k)<0)queue.push(k)});
   else queue=queue.slice(0,12); /* IOS1: town trio + hero donors only; rest stream on demand */
   queue.splice(0,IS_IOS?2:6).forEach(function(k){m3Fetch(k,function(){})});
@@ -51458,31 +51478,28 @@ function m3PersonModel(o){
   /* CLOTHED TOWN FOLK: armour, tunics, robes and dresses from the
      model library. Gladiator/boxer (shirtless) only when explicitly
      that identity (arena), never the default man. */
-  var keep={royalKnight:1,paladin:1,castleGuard:1,squire:1,miller:1,
-    blacksmith:1,archer:1,thief:1,samurai:1,oldKing:1,queen:1,
-    iceWitch:1,courtLady:1,herbalist:1,elfRanger:1,fireMage:1,
-    swampWitch:1,vampire:1,sheriff:1,sniper:1,gladiator:1,boxer:1};
+  var keep={queen:1,iceWitch:1,innkeeper:1,saloonSinger:1,flapper:1,woodcutter:1,glassblower:1,musketeer:1,sheriff:1,sniper:1,gladiator:1,boxer:1,fireChief:1,asteroidMiner:1}; /* NPC1 no low-poly geometric NPCs */
   var seed=0,nm=String(o.id||'')+'|'+String(o.name||'');
   for(var i=0;i<nm.length;i++)seed=(seed*31+nm.charCodeAt(i))>>>0;
   seed=(seed+Math.round((o.ph||0)*97))>>>0;
   function pick(list){return list[seed%list.length]}
   if(o.model&&keep[o.model])return o.model;
-  var men=['squire','miller','archer','thief','blacksmith','samurai'];
-  var women=['courtLady','herbalist','queen','iceWitch','elfRanger'];
-  var by={knight:female?'paladin':'royalKnight',soldier:pick(['castleGuard','squire','archer']),
-    noble:female?pick(['queen','courtLady']):pick(['oldKing','vampire','paladin']),
-    blouseDress:pick(['courtLady','herbalist','queen']),sundress:pick(['herbalist','courtLady','queen']),
-    skirtCrop:pick(['elfRanger','thief','herbalist']),fionaGown:'queen',
+  var men=['woodcutter','glassblower','musketeer','sheriff','fireChief'];
+  var women=['innkeeper','saloonSinger','flapper','queen','iceWitch'];
+  var by={knight:female?'queen':'musketeer',soldier:pick(['musketeer','sheriff','fireChief']),
+    noble:female?pick(['queen','innkeeper']):pick(['musketeer','sheriff']),
+    blouseDress:pick(['innkeeper','saloonSinger','queen']),sundress:pick(['innkeeper','flapper','saloonSinger']),
+    skirtCrop:pick(['flapper','saloonSinger','innkeeper']),fionaGown:'queen',
     bikini:pick(['iceWitch','queen']),
-    shorts:female?pick(['elfRanger','herbalist']):pick(['archer','thief','squire']),
-    workM:pick(['blacksmith','miller','squire']),shirtless:'boxer',
-    hippie:female?pick(women):pick(['archer','herbalist','thief']),
-    hippieM:pick(['archer','thief','squire']),
+    shorts:female?pick(['flapper','innkeeper']):pick(['woodcutter','glassblower']),
+    workM:pick(['woodcutter','glassblower','fireChief']),shirtless:'boxer',
+    hippie:female?pick(women):pick(['woodcutter','glassblower']),
+    hippieM:pick(['woodcutter','glassblower']),
     townM:pick(men),townF:pick(women)};
   if(o.outfit&&by[o.outfit])return by[o.outfit];
-  if(o.prop==='staff')return female?'fireMage':'swampWitch';
-  if(o.prop==='purse')return female?pick(women):pick(['squire','thief','miller']);
-  if(o.apron)return pick(['miller','blacksmith']);
+  if(o.prop==='staff')return female?'iceWitch':'glassblower';
+  if(o.prop==='purse')return female?pick(women):pick(men);
+  if(o.apron)return female?'innkeeper':pick(['woodcutter','glassblower']);
   return female?pick(women):pick(men);
 }
 /* one adult person as a real 3D model; false = use the 2D fallback.
@@ -51494,7 +51511,7 @@ function drawPersonModel(x,y,s,o){
   var model=o.bot?'asteroidMiner':m3PersonModel(o);
   var tint=o.bot==='dome'?'#b8c8e8':o.bot==='thruster'?'#ffc8a8'
     :(o.tint||m3PersonTint(o));
-  var body=o.body?Math.min(1.28,Math.max(.90,o.body)):1;
+  var body=o.body?Math.min(1.12,Math.max(.92,o.body)):1; /* NPC1 proper adult scale */
   var slot=o.moving?'walk':o.pose==='sit'?'sit':
     o.pose==='dance'?'dance':'idle';
   var ok=m3DrawSprite(model,tint,1.98,
@@ -55774,7 +55791,7 @@ function w3Actor(key,model,tint,height,dist){
      rather than leaving nobody there. A close actor whose model
      is ready also jumps the per-frame build budget. */
   var close=dist!==undefined&&dist<(fpOn()?560:340);
-  var hidePh=close&&!_m3.failed[model];
+  var hidePh=!_m3.failed[model]; /* NPC1 geometric placeholder never shown */
   if(a&&a.sig===sig){a.group.visible=true;
     _w3.seen['actor:'+key]=time;return a}
   if(a&&a.sig==='loading:'+sig&&
@@ -55951,22 +55968,22 @@ function w3PlaceActor(a,x,y,face,lift,smooth,dt){
 }
 function w3NpcStyle(n){
   var named={ /* realistic donors; who they are reads from tint, held gear and build */
-    sella:{model:'courtLady',cloth:'#8a3f34',sex:'f',body:1},
-    tam:{model:'blacksmith',cloth:'#4c4038',sex:'m',body:1.18},
-    marta:{model:'swampWitch',cloth:'#3e3a4a',sex:'f',body:.95},
-    anselm:{model:'fireMage',cloth:'#7a4a8a',sex:'m',body:1.05},
-    fen:{model:'archer',cloth:'#44503c',sex:'m',body:1.1},
-    wren:{model:'elfRanger',cloth:'#3c4a3a',sex:'f',body:.94},
+    sella:{model:'innkeeper',cloth:'#8a3f34',sex:'f',body:1},
+    tam:{model:'glassblower',cloth:'#4c4038',sex:'m',body:1.18},
+    marta:{model:'iceWitch',cloth:'#3e3a4a',sex:'f',body:.95},
+    anselm:{model:'musketeer',cloth:'#7a4a8a',sex:'m',body:1.05},
+    fen:{model:'woodcutter',cloth:'#44503c',sex:'m',body:1.1},
+    wren:{model:'flapper',cloth:'#3c4a3a',sex:'f',body:.94},
     arenaMaster:{model:'gladiator',cloth:'#6e2f26',sex:'m',body:1.24},
-    gardener:{model:'herbalist',cloth:'#5da244',sex:'f',body:.98,tint:'#b8e6a8'},
-    guardCap:{model:'royalKnight',cloth:'#8a6d2f',sex:'m',body:1.2,tint:'#e8d9a8'},
-    cSmith:{model:'blacksmith',cloth:'#4c3428',sex:'m',body:1.2},
-    cPotions:{model:'herbalist',cloth:'#2e5a44',sex:'f',body:1},
-    cGoods:{model:'squire',cloth:'#6e5a2a',sex:'m',body:1.1},
-    cSwap:{model:'courtLady',cloth:'#4a90c2',sex:'f',body:1},
+    gardener:{model:'innkeeper',cloth:'#5da244',sex:'f',body:.98,tint:'#b8e6a8'},
+    guardCap:{model:'musketeer',cloth:'#8a6d2f',sex:'m',body:1.2,tint:'#e8d9a8'},
+    cSmith:{model:'glassblower',cloth:'#4c3428',sex:'m',body:1.2},
+    cPotions:{model:'saloonSinger',cloth:'#2e5a44',sex:'f',body:1},
+    cGoods:{model:'woodcutter',cloth:'#6e5a2a',sex:'m',body:1.1},
+    cSwap:{model:'flapper',cloth:'#4a90c2',sex:'f',body:1},
     clothier:{model:'queen',cloth:'#a04a7a',sex:'f',body:1},
-    guns0:{model:'thief',cloth:'#c94f6d',sex:'f',body:1},
-    guns1:{model:'castleGuard',cloth:'#37424a',sex:'m',body:1.18}
+    guns0:{model:'saloonSinger',cloth:'#c94f6d',sex:'f',body:1},
+    guns1:{model:'sheriff',cloth:'#37424a',sex:'m',body:1.18}
   };
   if(named[n.id])return n._w3style||
     (n._w3style=Object.assign({},n,named[n.id]));
@@ -56056,7 +56073,7 @@ function w3SyncActors(dt){
       lift,n.name+questMarkerFor(n.id),npcHeld);
   });
   var pip=NPCS.filter(function(n){return n.id==='pip'})[0];
-  if(pip)add('npc:pip',pip.x,pip.y,pip.face,'squire',m3TintFrom('#6a5a34'),
+  if(pip)add('npc:pip',pip.x,pip.y,pip.face,'woodcutter',m3TintFrom('#6a5a34'),
     64,pip.moving?'walk':'idle',pip.moving?pip.walkPh/7.4:time+7.7,false,0,pip.name);
   VILLAGERS.forEach(function(v,i){
     var _vdx=v.x-R.px,_vdy=v.y-R.py;
@@ -56621,12 +56638,10 @@ function w3Horizon(){
       _w3.scene.add(rec.group);built++;
     }
     /* fade in as real houses stream out; hold to the horizon */
-    var op=clamp((d-2550)/950,0,1);
-    rec.group.visible=d<9500&&op>.01; /* DIST1 */
-    if(rec.group.visible){
-      rec.mats.forEach(function(m){
-        m.opacity=op;m.depthWrite=op>.92;});
-    }
+    /* GHOST1: horizon towns SOLID or absent — never blue ghost */
+    rec.group.visible=d<9500&&d>2900;
+    if(rec.group.visible&&!rec._solid){rec._solid=1;
+      rec.mats.forEach(function(m){m.transparent=false;m.opacity=1;m.depthWrite=true;m.needsUpdate=true;});}
   }
 }
 /* FAR FOREST: instanced trees + rocks between settlements, so
@@ -57132,7 +57147,7 @@ function w3SyncWorld(dt){
     var ghost=w3Object('build-ghost',function(){
       var g=new THREE.Group();
       var box=w3Box(g,new THREE.MeshStandardMaterial({color:0xffd76a,
-        transparent:true,opacity:.42,roughness:.6}),0,46,0,76,92,76);
+        transparent:true,opacity:.9,wireframe:true}),0,46,0,76,92,76);
       box.castShadow=false;return g;
     });
     if(ghost){ghost.position.set(BLD.gx,w3GroundH(BLD.gx,BLD.gy),BLD.gy);
