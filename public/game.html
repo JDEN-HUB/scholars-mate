@@ -1461,7 +1461,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-talk1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-campaign1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1615,7 +1615,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-talk1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-campaign1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2579,7 +2579,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-talk1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-campaign1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -67519,6 +67519,183 @@ chip.onclick=function(){if(!cur||!R)return;var o=cur.o;
  else if(cur.kind==='rock'&&!has('mining_axe')){T("Craft/earn a <b>Mining Axe</b> to chip stone and ore")}
  else{try{playerSlash()}catch(e){}}
 };
+})();
+</script>
+<script>
+/* ===== THE EMBERFALL COVENANT — new campaign + quest log =====
+   One mission active at a time. Reward paid on completion, then the
+   next mission unlocks. Progress is measured from the moment each
+   mission starts, so old saves never bulk-complete the story. */
+(function(){
+var CAMP=[
+ {act:'Act I · The Hearth',t:'Bread, Timber, and a Promise',m:'metBram',need:1,tg:'bram',rw:{xp:60,gold:20},
+  s:'Miller Bram has kept Emberfall fed through three dark winters. Now the mill wheel turns slower every night, though no hand touches it. He does not ask for a hero. He asks for someone who will stay.',
+  o:'Talk to Miller Bram on the avenue. Hear him out — every legend in Emberfall starts with a neighbour who needs help.'},
+ {act:'Act I · The Hearth',t:"Logger's First Cut",m:'trees',need:3,tg:'wilds',rw:{xp:90,gold:30,potions:1},
+  s:'The old pines beyond the wall have begun growing toward town, roots cracking the formal paving. Bram lends his Logger\u2019s Axe: cut clean, cut honest, and the Wilds will give timber back.',
+  o:'Chop 3 trees in the Wilds. Face a tree and Slash — overhead chop, chips fly, the whole tree drops. Timber stacks in your Pack; Lumberjack levels by doing.'},
+ {act:'Act I · The Hearth',t:'Hay for the Long Night',m:'grass',need:60,tg:'field',rw:{xp:90,gold:30},
+  s:'Winter stores are thin and the horses are thinner. In the tall grass something has been nesting — Bram will not say what, only that the hay must come in before dark.',
+  o:'Cut 60 tufts of tall grass / burst hay. Slash trims grass and bursts haystacks; watch what nests in it.'},
+ {act:'Act I · The Hearth',t:'The Pack at the Fence',m:'kills',need:5,tg:'foe',rw:{xp:120,gold:45,potions:1},
+  s:'Wolves with ember eyes circle the display trees at night, and black pawns walk among them like shepherds. Whatever is gathering the Wilds, it is learning to hunt in formation.',
+  o:'Slay 5 foes in the Wilds. Block to guard, tap Block as a blow lands to parry, then Slash for double.'},
+ {act:'Act I · The Hearth',t:'Still Water, Deep Answer',m:'fish',need:3,tg:'lake',rw:{xp:120,gold:45},
+  s:'Fen swears the lake fish now face the same direction, all of them, toward the ruin. Catch three and look in their eyes. Bram wants to know if the water is warning us — or watching us.',
+  o:'Catch 3 fish at Mirror Lake. Fen at the dock lends the rod; fish sell for gold and train Fishing.'},
+ {act:'Act II · The Toll and the Ruin',t:'Take Millfort',m:'camps',need:1,tg:'camp',rw:{xp:180,gold:70,potions:1},
+  s:'Captain Vex taxes every cart on the north-west road and pays the coin to someone who never shows a face. Break his toll-keep and the road belongs to Emberfall again.',
+  o:'Clear 1 enemy camp — slay its chief. Enemy buildings crumble completely; town buildings never break.'},
+ {act:'Act II · The Toll and the Ruin',t:'The Ruin Warden',m:'bosses',need:1,tg:'boss',rw:{xp:240,gold:95,laurels:1},
+  s:'East past the village the ruin bell rings on windless nights. The Warden inside was a guardian once. Something hollowed him out and left the armour standing.',
+  o:'Slay 1 frontier boss. Bosses soften on the sixth attempt — learn the telegraphs, keep moving, bring potions.'},
+ {act:'Act II · The Toll and the Ruin',t:'Into the Deep',m:'dungeons',need:1,tg:'dungeon',rw:{xp:260,gold:105,potions:2},
+  s:'Under the fields are older Emberfalls, stacked like pages. The first dungeon chest holds a map drawn by a hand that knew your name before you were born.',
+  o:'Clear 1 dungeon and take its chest. Inside, the tracker points to warden, chest, then exit.'},
+ {act:'Act II · The Toll and the Ruin',t:'No Safe Fires',m:'camps',need:2,tg:'camp',rw:{xp:300,gold:120},
+  s:'The camps are answering each other with signal fires — a language of smoke spelling one word over and over. Marta translates it at last: SOON.',
+  o:'Clear 2 more enemy camps. Claim Wilds land with a Builder\u2019s Hammer if you need a forward base; name it on the map.'},
+ {act:'Act III · The Roads Beyond',t:'The Roads Beyond',m:'ages',need:1,tg:'ages',rw:{xp:320,gold:130,potions:1},
+  s:'There are no borders in Emberfall, only distances. Walk far enough and the world itself grows up around you — primal fields, market towns, iron smoke, neon. The Covenant was never about one town.',
+  o:'Discover 1 new age by travelling outward. No gates, no keys — follow the tracker and keep walking.'},
+ {act:'Act III · The Roads Beyond',t:'Guns & Green Spears',m:'place',need:1,tg:'place',rw:{xp:340,gold:140},
+  s:'A gun city arms its children; a forest temple arms its trees. Both sent Bram the same letter, in the same handwriting, on the same day. Someone is collecting allies — or targets.',
+  o:'Reach a gun city or a forest temple. Shops, banks and new weapons wait in every ally town.'},
+ {act:'Act III · The Roads Beyond',t:'Push Them Back',m:'faction',need:2,tg:'shelter',rw:{xp:380,gold:155,laurels:1},
+  s:'The enemy faction learns. It builds shelters, breeds garrisons, plans raids, hunts at night. Every shelter you burn teaches it your name. Good. Let it learn fear too.',
+  o:'Burn faction shelters or break raids — 2 in all. Threat falls when you strike back.'},
+ {act:'Act III · The Roads Beyond',t:'The Deepening Dark',m:'dungeons',need:2,tg:'dungeon',rw:{xp:420,gold:175,potions:2},
+  s:'The second page of the under-map shows a crown with no head inside it. The third page is blank — except for footprints, walking off the edge toward Neon Haven.',
+  o:'Clear 2 more dungeons. Loot everything; resources stack to 99,999 so your Pack stays free.'},
+ {act:'Act IV · The Hollow Crown',t:'Boss-Hunter',m:'bosses',need:2,tg:'boss',rw:{xp:520,gold:220,laurels:1},
+  s:'Glass raiders, the Mire Mother, things with too many joints — the frontier bosses are not monsters. They are locks. And something has been trying every key it can grow.',
+  o:'Slay 2 more frontier bosses. Radio on, potions ready, AUTO camera behind you on the road.'},
+ {act:'Act IV · The Hollow Crown',t:'Scour the Wilds',m:'camps',need:3,tg:'camp',rw:{xp:560,gold:240,potions:2},
+  s:'Emberfall\u2019s wall keeps enemies out, but walls do not win wars — roads do. Clear the camps and caravans roll again: timber, fish, hay, news, hope.',
+  o:'Clear 3 more enemy camps. Build fortress walls/floors in claimed Wilds land to hold what you take.'},
+ {act:'Act IV · The Hollow Crown',t:'The Cyber Age',m:'ages',need:2,tg:'reactor',rw:{xp:640,gold:275,laurels:2},
+  s:'Far south-east, Neon Haven burns blue against the sky and the Arc Particle Reactor hums in its plaza like a heart that learned mathematics. The footprints on the map end at its ring.',
+  o:'Discover 2 more ages, toward Neon Haven. The reactor is free — but the Hollow King stands before the far dark.'},
+ {act:'Act IV · The Hollow Crown',t:'The Hollow King',m:'hollow',need:1,tg:'hollow',rw:{xp:1000,gold:450,laurels:3,potions:3},
+  s:'He was the first miller, the first logger, the first name on the Covenant — and he traded his heart for a crown that never rusts. End him, and every bell in Emberfall rings once, together.',
+  o:'Slay the Hollow King. This is the campaign\u2019s great fight: best gear, full potions, a friend beside you if you can.'},
+ {act:'Act V · Beyond Chrome',t:'The Arc Particle Reactor',m:'reactor',need:1,tg:'reactor',rw:{xp:800,gold:360,laurels:2},
+  s:'The reactor does not open a door. It remembers a world where Emberfall kept growing — Quantum City, sky bridges, dome folk, and a Covenant with your name already signed.',
+  o:'Walk into the reactor ring in Neon Haven plaza and step into World 2. Free, forever, both ways.'},
+ {act:'Act V · Beyond Chrome',t:'Quantum City',m:'world2',need:1,tg:'world2',rw:{xp:850,gold:390,potions:2},
+  s:'Bigger towers. Hotels with cafeterias in the clouds. Robots who ask about the weather in Emberfall like it is a story their grandparents told. It is. You are the grandparent.',
+  o:'Arrive in Quantum City. Explore, shop, bank, and look back at how far the avenue carried you.'},
+ {act:'Act V · Beyond Chrome',t:'Past Cybernetic',m:'ages',need:2,tg:'world2far',rw:{xp:1100,gold:500,laurels:3},
+  s:'Biotech gardens, cyborg marches, chrome cathedrals — World 2 keeps ageing outward just like home. Somewhere out there a mill wheel turns by itself, waiting for a Bram.',
+  o:'Discover 2 more ages in World 2. No aliens yet — just us, further on.'},
+ {act:'Act V · Beyond Chrome',t:'Beyond Chrome',m:'ages',need:2,tg:'world2far',rw:{xp:1500,gold:700,laurels:4,potions:3},
+  s:'The farthest age has no name because nobody who reached it came back to name it — they stayed, and built, and put their names on the map. That is the whole Covenant. That was always the whole Covenant.',
+  o:'Discover the final ages. Then claim land, raise your fortress, and write the next campaign yourself.'}
+];
+function metric(m){
+ if(!R)return 0;
+ if(m==='metBram')return R.metBram?1:0;
+ if(m==='kills')return R.kills||0;
+ if(m==='fish')return R.fishTotal||0;
+ if(m==='grass')return R.grassCut||0;
+ if(m==='trees')return R.destroyed?Object.keys(R.destroyed).filter(function(k){return /tree/i.test(k)}).length:0;
+ try{return chainMetric(m)}catch(e){return 0}
+}
+function ensureCamp(){
+ if(!R)return null;
+ if(!R.campaign||typeof R.campaign!=='object')
+  R.campaign={idx:0,base:metric(CAMP[0].m),done:[]};
+ if(R.campaign.idx<CAMP.length&&R.campaign.base===undefined)
+  R.campaign.base=metric(CAMP[R.campaign.idx].m);
+ return R.campaign;
+}
+function campProg(){
+ var c=ensureCamp();if(!c||c.idx>=CAMP.length)return null;
+ var q=CAMP[c.idx];
+ return Math.max(0,Math.min(q.need,metric(q.m)-c.base));
+}
+window.EF_CAMPAIGN=CAMP;
+setInterval(function(){
+ try{
+  if(!R||!window.__rpgOpen)return;
+  var c=ensureCamp();if(!c||c.idx>=CAMP.length)return;
+  var q=CAMP[c.idx];
+  if(metric(q.m)-c.base<q.need)return;
+  /* ONE mission rewarded at a time */
+  c.done.push(q.t);c.idx++;
+  var rw=q.rw;
+  if(rw.gold)R.gold+=rw.gold;
+  if(rw.potions)R.potions+=rw.potions;
+  if(rw.laurels)R.laurels=(R.laurels||0)+rw.laurels;
+  if(rw.xp&&typeof gainXp==='function')gainXp(rw.xp);
+  try{sfx.quest();buzz(60);
+   burst(R.px,R.py-40,60,['#ffd76a','#9fe8a8','#c084fc','#fff3c4'],300,1.1,5,-60);}catch(e){}
+  var nxt=c.idx<CAMP.length?CAMP[c.idx]:null;
+  if(nxt)c.base=metric(nxt.m);
+  var rwt=[];if(rw.xp)rwt.push(rw.xp+' XP');if(rw.gold)rwt.push(rw.gold+' gold');
+  if(rw.potions)rwt.push(rw.potions+' potion'+(rw.potions>1?'s':''));
+  if(rw.laurels)rwt.push('+'+rw.laurels+' Laurels');
+  toast('<b>Mission complete — '+q.t+'</b> · '+rwt.join(' · ')+
+   (nxt?'<br><b>'+nxt.act+' · '+nxt.t+'</b><br>'+nxt.s+'<br><i>'+nxt.o+'</i>'
+       :'<br><b>The Emberfall Covenant is complete.</b> The board is yours — contracts, building, and the far ages await.'),'epic');
+  try{syncTracker();syncHud();saveGame(true)}catch(e){}
+ }catch(e){}
+},900);
+/* tracker: campaign is the main objective, one mission at a time */
+try{
+ var _co=currentObjective;
+ currentObjective=function(){
+  var c=ensureCamp();
+  if(c&&c.idx<CAMP.length){
+   var q=CAMP[c.idx];
+   return{kind:'campaign',title:q.t,prog:campProg(),need:q.need,main:true,camp:q};
+  }
+  return _co();
+ };
+ var _ot=objectiveTarget;
+ objectiveTarget=function(){
+  var c=ensureCamp();
+  if(c&&c.idx<CAMP.length&&!(typeof dungeon!=='undefined'&&dungeon)){
+   var q=CAMP[c.idx];
+   if(q.tg==='bram')return{x:NPC.x,y:NPC.y,label:'Miller Bram'};
+   if(q.tg==='wilds')return{x:760,y:4200,label:'Wilds trees — chop'};
+   if(q.tg==='lake')return{x:LAKE.dockX,y:LAKE.dockY,label:'Mirror Lake'};
+   if(q.tg==='field')return{x:1250,y:1150,label:'Tall grass fields'};
+   try{var t=chainTarget(q.tg);if(t)return t}catch(e){}
+  }
+  return _ot();
+ };
+}catch(e){}
+/* quest log in Pause: full campaign, acts, story, rewards */
+function campLogHtml(){
+ var c=ensureCamp();if(!c)return'';
+ var h='<details class="acc" data-cat="campaign" open><summary>Quest Log — The Emberfall Covenant ('+
+  Math.min(c.idx,CAMP.length)+' / '+CAMP.length+')</summary>'+
+  '<p style="text-align:left;color:#cbbd8f">One mission at a time. Finish it, claim the reward, and the next chapter unlocks. The tracker and ➤ button always point at the current mission.</p>';
+ var lastAct='';
+ CAMP.forEach(function(q,i){
+  if(q.act!==lastAct){lastAct=q.act;h+='<h3>'+q.act.toUpperCase()+'</h3>'}
+  var st=i<c.idx?'DONE':i===c.idx?campProg()+' / '+q.need:'LOCKED';
+  var rw=[];if(q.rw.xp)rw.push(q.rw.xp+' XP');if(q.rw.gold)rw.push(q.rw.gold+' gold');
+  if(q.rw.potions)rw.push(q.rw.potions+' potions');if(q.rw.laurels)rw.push('+'+q.rw.laurels+' Laurels');
+  h+='<div class="rpgQuestRow" style="'+(i>c.idx?'opacity:.5':'')+'"><span class="st'+
+   (i<c.idx?' done':'')+'">'+st+'</span><b>'+(i+1)+'. '+q.t+'</b><br>'+
+   (i<=c.idx?q.s+'<br><i>'+q.o+'</i>':'Complete the mission before this to reveal its story.')+
+   '<br><span class="rw">Reward: '+rw.join(' · ')+'</span></div>';
+ });
+ return h+'</details>';
+}
+new MutationObserver(function(){
+ try{
+  var sheet=document.getElementById('rpgPauseSheet');
+  if(!sheet||!sheet.innerHTML||sheet.querySelector('[data-cat="campaign"]'))return;
+  if(sheet.innerHTML.indexOf('data-cat="quests"')<0)return;
+  var d=document.createElement('div');d.innerHTML=campLogHtml();
+  var node=d.firstChild;if(!node)return;
+  var quests=sheet.querySelector('[data-cat="quests"]');
+  if(quests&&quests.parentNode)quests.parentNode.insertBefore(node,quests);
+ }catch(e){}
+}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>
