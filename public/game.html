@@ -1460,7 +1460,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-loc3</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-loc4</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1614,7 +1614,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-loc3</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-loc4</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2578,7 +2578,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-loc3';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-loc4';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -66139,9 +66139,10 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
             if(typeof CASTLE_CHAIN!=='undefined')CASTLE_CHAIN.forEach(function(t){
               _cand(t.name,'#5ab0ff',t.cx,t.cy,1600)});
             if(typeof TOWN_PLAZAS!=='undefined')TOWN_PLAZAS.forEach(function(p){
-              if(p.kind==='beach'||p.kind==='grove')return;
               var en=p.kind==='enemy';
-              _cand(_nearName(p.x,p.y)||(en?'Enemy Town':'Town'),
+              _cand(_nearName(p.x,p.y)||(en?'Enemy Town':
+                p.kind==='beach'?'Lakeside Camp':p.kind==='grove'?'Free Grove':
+                p.kind==='temple'?'Temple':'Town'),
                 en?'#ff5a4e':'#5ab0ff',p.x,p.y,1250)});
             if(typeof FRIENDLY_CIRCLES!=='undefined')FRIENDLY_CIRCLES.forEach(function(c){
               _cand(_nearName(c[0],c[1])||'Emberfall Fields','#5ab0ff',c[0],c[1],Math.max(c[2],700))});
@@ -66153,11 +66154,40 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
                 var m=String(h.name).match(/^(.+?)\s+(Church|Chapel|Inn|Bakery|Smithy|Watch House|Guild Hall|Miller House|Keep|Spire|Hall)$/);
                 if(m&&!/^(Abandoned|Ruined|Village|City|Town|Concrete|Brick|Flats|Slab|Cement|Kiln|Mortar|Brickworks|Brick Row|Brick Hotel|Brick Chapel|Watch|Flats Chapel|Flats Barracks|Flats Bakery)$/.test(m[1]))nm=m[1];}
               if(nm)_cand(nm,(h.ruined||h.enemy)?'#ff5a4e':'#5ab0ff',hx,hy,900)});
+            /* LOC4: cities, temples, every named place prop (frontier
+               town/enemy banners, chunk camps, shrines, dungeon
+               mouths, lairs, Millfort, shelter towns), player claims */
+            if(typeof CITIES!=='undefined')CITIES.forEach(function(c){
+              _cand(c.name,'#5ab0ff',c.x,c.y,1500)});
+            if(typeof TEMPLES!=='undefined')TEMPLES.forEach(function(t){
+              _cand(t.name,'#5ab0ff',t.x,t.y,850)});
+            if(r.claims)r.claims.forEach(function(c){
+              _cand(c.name,'#5ab0ff',c.x,c.y,c.r||950)});
+            if(typeof props!=='undefined')props.forEach(function(p){
+              if(p.dead||Math.abs(p.x-r.px)>1250||Math.abs(p.y-r.py)>1250)return;
+              if(p.kind==='claim_banner'&&p.baseName){
+                _cand(p.baseName,'#5ab0ff',p.x,p.y,950);return}
+              var nm=p.placeName||(p.kind==='waypoint'?p.wpName:null);
+              if(!nm)return;
+              if(/^(reactor|flightsuit|bank|stonebath|roadshrine)$/.test(p.kind))return;
+              if(/Bank$|Reactor|Flight Suit|Stone Bath/.test(nm))return;
+              nm=String(nm).replace(/\s*\u2191$/,'').replace(/\s+(Church|Chapel)$/,'');
+              var en=p.enemyBanner||p.campId||p.enemy||
+                /abandoned|enemy|lair|ruin/i.test(nm+' '+(p.placeSub||''));
+              var rad=(p.kind==='banner'||p.kind==='cbanner')?1150:
+                p.kind==='waypoint'?1000:
+                (p.kind==='shrine'||p.kind==='dungeon')?720:850;
+              _cand(nm,en?'#ff5a4e':'#5ab0ff',p.x,p.y,rad)});
             /* Emberwaste: church town on the south road, in no registry */
             _cand('Emberwaste','#5ab0ff',950,5250,1150);
             if(typeof townFloorAt==='function'&&townFloorAt(r.px,r.py)&&_nm==='Wilds'){
               _nm=_nearName(r.px,r.py)||'Emberfall Fields';_col='#5ab0ff'}
             if(r.px>-800&&r.px<2100&&r.py>300&&r.py<4000){_nm='Emberfall Fields';_col='#5ab0ff'}
+            /* LOC4: inside a building/dungeon the label is that place,
+               never Wilds (interior coords sit far off the world map) */
+            if(r.dungeon&&r.dungeonDef&&r.dungeonDef.name){
+              _nm=r.dungeonDef.name;
+              _col=(r.dungeonDef.hostile||!r.dungeonDef.interior)?'#ff5a4e':'#5ab0ff'}
           }catch(e){}
           if(_loc.textContent!==_nm)_loc.textContent=_nm;
           if(_loc.style.color!==_col)_loc.style.color=_col;
