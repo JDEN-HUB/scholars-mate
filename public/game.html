@@ -1460,7 +1460,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-display1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-fount1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1614,7 +1614,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-display1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-fount1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2578,7 +2578,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-display1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-fount1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -55552,22 +55552,49 @@ function w3Prop(p){
       w3Box(g,_w3.mat.red,0,128,-30,76,142,18);
       w3Box(g,_w3.mat.gold,0,206,-30,54,18,12);
       break;
-    case 'fountain':case 'well':case 'bank':case 'stonebath':{
-      w3Cyl(g,_w3.mat.stone,0,30,0,72,60);
-      var rim=w3Mesh(g,_w3.geo.torus,_w3.mat.stone,0,60,0,132,132,20,0,Math.PI/2);
+    case 'fountain':{ /* FOUNT1 tiered marble fountain: wide basin, gold trim,
+       upper bowl, arcing streams (segmented, thin) — no blue spikes */
+      w3Cyl(g,_w3.mat.stone,0,8,0,86,16);                 /* plinth */
+      w3Cyl(g,_w3.mat.stone,0,34,0,74,40);                /* basin wall */
+      var rim=w3Mesh(g,_w3.geo.torus,_w3.mat.stone,0,56,0,142,142,17,0,Math.PI/2);
       rim.castShadow=false;
-      if(kind!=='bank'){ /* recessed below the rim, never on top */
-        var water=w3Cyl(g,_w3.mat.water,0,kind==='well'?26:53,0,60,5);
-        water.castShadow=false;water.renderOrder=2;}
+      var trim=w3Mesh(g,_w3.geo.torus,_w3.mat.gold,0,50,0,148,148,5,0,Math.PI/2);
+      trim.castShadow=false;
+      var water=w3Cyl(g,_w3.mat.water,0,50,0,64,4);
+      water.castShadow=false;water.renderOrder=2;
+      for(var li=0;li<8;li++){var la=li/8*6.283;          /* lion-head spouts */
+        w3Mesh(g,_w3.geo.ico,_w3.mat.gold,Math.cos(la)*72,44,Math.sin(la)*72,13,13,13,li);}
+      w3Cyl(g,_w3.mat.stone,0,78,0,20,52);                /* pedestal */
+      w3Mesh(g,_w3.geo.sphere,_w3.mat.stone,0,104,0,34,22,34); /* collar */
+      w3Cyl(g,_w3.mat.stone,0,116,0,44,14);               /* upper bowl */
+      var urim=w3Mesh(g,_w3.geo.torus,_w3.mat.stone,0,124,0,84,84,11,0,Math.PI/2);
+      urim.castShadow=false;
+      var uw=w3Cyl(g,_w3.mat.water,0,121,0,38,3);
+      uw.castShadow=false;uw.renderOrder=2;
+      w3Cyl(g,_w3.mat.stone,0,142,0,11,38);               /* finial stem */
+      w3Mesh(g,_w3.geo.sphere,_w3.mat.gold,0,168,0,17,17,17);
+      w3Mesh(g,_w3.geo.cone,_w3.mat.gold,0,186,0,11,24,11);
+      for(var fi=0;fi<8;fi++){var fa=fi/8*6.283,fx=Math.cos(fa),fz=Math.sin(fa);
+        /* arc: 3 thin segments bowl->basin */
+        [[40,120,.5],[54,102,.85],[62,76,.25]].forEach(function(seg){
+          var st=w3Cyl(g,_w3.mat.water,fx*seg[0],seg[1],fz*seg[0],2.1,34);
+          st.rotation.z=fx*seg[2];st.rotation.x=-fz*seg[2];
+          st.castShadow=false;st.renderOrder=2;});
+        var splash=w3Mesh(g,_w3.geo.torus,_w3.mat.water,fx*64,53,fz*64,17,17,3,0,Math.PI/2);
+        splash.castShadow=false;splash.renderOrder=2;}
+      /* centre jet */
+      var jet=w3Cyl(g,_w3.mat.water,0,196,0,2.4,26);
+      jet.castShadow=false;jet.renderOrder=2;
+      break;}
+    case 'well':case 'bank':case 'stonebath':{
+      w3Cyl(g,_w3.mat.stone,0,30,0,72,60);
+      var rim2=w3Mesh(g,_w3.geo.torus,_w3.mat.stone,0,60,0,132,132,20,0,Math.PI/2);
+      rim2.castShadow=false;
+      if(kind!=='bank'){
+        var water2=w3Cyl(g,_w3.mat.water,0,26,0,60,5);
+        water2.castShadow=false;water2.renderOrder=2;}
       w3Cyl(g,_w3.mat.stone,0,82,0,18,82);
       w3Cyl(g,_w3.mat.stone,0,128,0,38,16);
-      if(kind==='fountain'){
-        var upper=w3Cyl(g,_w3.mat.water,0,133,0,32,4);
-        upper.castShadow=false;upper.renderOrder=2;
-        for(var fi=0;fi<6;fi++){var fa=fi/6*6.283;
-          var stream=w3Cyl(g,_w3.mat.water,Math.cos(fa)*46,94,Math.sin(fa)*46,3.2,76);
-          stream.rotation.z=Math.cos(fa)*.32;stream.rotation.x=-Math.sin(fa)*.32;
-          stream.castShadow=false;stream.renderOrder=2;}}
       break;}
     case 'dummy':{
       /* training dummy: straw-stuffed tapered torso bound with
