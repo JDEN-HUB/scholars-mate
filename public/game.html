@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-cloud1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-arrow8</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-cloud1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-arrow8</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-cloud1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-arrow8';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -34780,7 +34780,7 @@ function journeyTarget(){
   return{x:j.x,y:j.y,label:j.title,stage:st,def:j};
 }
 function compassTo(x,y){
-  var a=Math.atan2(y-R.py,x-R.px),dirs=['\u2192 east','\u2198 south-east','\u2193 south','\u2199 south-west','\u2190 west','\u2196 north-west','\u2191 north','\u2197 north-east'];
+  var a=Math.atan2(y-R.py,x-R.px),dirs=['east','south-east','south','south-west','west','north-west','north','north-east'] /* ARROW8 no moving arrow */;
   var ix=Math.round(((a%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI/4))%8;
   var d=Math.hypot(x-R.px,y-R.py)/10;
   return dirs[ix]+' '+(d>=1000?(d/1000).toFixed(1)+'km':Math.round(d)+'m');
