@@ -343,7 +343,19 @@ const server = http.createServer((req, res) => {
   if (full !== PUBLIC && !full.startsWith(PUBLIC + path.sep)) { res.writeHead(403); return res.end('Forbidden'); }
   if (file.endsWith('.glb') || file.endsWith('.webp') || file.endsWith('.jpg') || file.endsWith('.mp3')) {
     return fs.readFile(full + '.b64', 'utf8', (err, b64) => {
-      if (err) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found'); }
+      if (err) { /* RADIO6: chunked .b64.00/.01/... for push-size limits */
+        let parts = [], i = 0;
+        const next = () => fs.readFile(full + '.b64.' + String(i).padStart(2, '0'), 'utf8', (e2, part) => {
+          if (e2) {
+            if (!parts.length) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found'); }
+            const ct2 = file.endsWith('.glb') ? 'model/gltf-binary' : file.endsWith('.webp') ? 'image/webp' : file.endsWith('.mp3') ? 'audio/mpeg' : 'image/jpeg';
+            res.writeHead(200, { 'Content-Type': ct2, 'Cache-Control': 'public, max-age=86400' });
+            return res.end(Buffer.from(parts.join(''), 'base64'));
+          }
+          parts.push(part.trim()); i++; next();
+        });
+        return next();
+      }
       const ct = file.endsWith('.glb') ? 'model/gltf-binary' : file.endsWith('.webp') ? 'image/webp' : file.endsWith('.mp3') ? 'audio/mpeg' : 'image/jpeg';
       res.writeHead(200, { 'Content-Type': ct, 'Cache-Control': 'public, max-age=86400' });
       res.end(Buffer.from(b64, 'base64'));
