@@ -1460,7 +1460,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-loc4</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-map1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1614,7 +1614,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-loc4</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-map1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2578,7 +2578,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-loc4';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-map1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -24501,10 +24501,22 @@ requestAnimationFrame(frame);
   #rpgMapCv{width:100%;height:100%;display:block}
   #rpgMapLab{position:absolute;left:0;right:0;bottom:0;padding:2px 0 3px;text-align:center;
     font:800 9.5px Manrope,system-ui,sans-serif;letter-spacing:.18em;color:#cfe0f4;background:rgba(5,8,14,.72)}
-  #rpgMapSheet canvas{width:100%;height:auto;display:block;border-radius:12px;background:#0b1220}
-  #rpgMapLegend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 2px;
-    font-size:12px;font-weight:700;color:#d8e2f0}
-  #rpgMapLegend span{border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:3px 9px;background:rgba(255,255,255,.05)}
+  /* MAP1: literally just the detailed map, most of the screen,
+     plus a pin-only AI chat box. No legend clutter. */
+  #rpgMapSheet{width:min(980px,98vw);height:96dvh;max-height:96dvh;display:flex;
+    flex-direction:column;padding:8px;overflow:hidden}
+  #rpgMapSheet .sheetBar{flex:0 0 auto}
+  #rpgMapSheet canvas{flex:1 1 auto;min-height:0;width:100%;height:100%;
+    display:block;border-radius:12px;background:#0b1220;touch-action:manipulation}
+  #rpgMapChat{flex:0 0 auto;padding-top:8px}
+  #rpgMapChatReply{font-size:13px;font-weight:700;color:#ffe9a8;min-height:18px;
+    padding:0 4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #rpgMapChatRow{display:flex;gap:8px}
+  #rpgMapChatIn{flex:1 1 auto;min-width:0;padding:12px 14px;border-radius:999px;
+    border:1px solid rgba(255,215,106,.45);background:rgba(255,255,255,.07);
+    color:#fff;font-size:15px;outline:none}
+  #rpgMapChatBtn{flex:0 0 auto;padding:12px 20px;border-radius:999px;border:0;
+    background:#ffd76a;color:#241a05;font-weight:900;font-size:15px;cursor:pointer}
   #rpgDash{overflow:hidden}
   .rpgDashCd{position:absolute;inset:0;border-radius:50%;pointer-events:none;
     background:conic-gradient(rgba(165,205,255,.55) calc(var(--cd,0)*1turn),rgba(165,205,255,.04) 0)}
@@ -24886,7 +24898,7 @@ requestAnimationFrame(frame);
   <div class="rpgSheetWrap" id="rpgBagWrap"><div class="rpgSheet" id="rpgBag"></div></div>
   <div class="rpgSheetWrap" id="rpgGearWrap"><div class="rpgSheet" id="rpgGear"></div></div>
   <div class="rpgSheetWrap" id="rpgBuildWrap"><div class="rpgSheet" id="rpgBuildSheet"></div></div>
-  <div class="rpgSheetWrap" id="rpgMapWrapBig"><div class="rpgSheet" id="rpgMapSheet"><div class="sheetBar"><span class="sbTitle">Map</span><button class="sheetX" id="rpgMapX" type="button" aria-label="Close map">✕</button></div><h2>Map</h2><div class="sub" id="rpgMapSub">Explored land only — walk to reveal more · tap anywhere to drop a 📍 pin and auto-track there</div><canvas id="rpgMapBigCv" width="660" height="660"></canvas><div id="rpgMapLegend"><span style="color:#cbbd9a">▲ Landmark — mountain / elder tree / statue (no borders, no keys)</span><span style="color:#c084fc">◆ ⚛ Arc Particle Reactor — free · World 2</span><span style="color:#c084fc">▦ Quantum City (World 2) — sky bridges · hotels · cafeterias · dome folk</span><span style="color:#ffb36b">● City — guns</span><span style="color:#9fe86a">▲ Temple — spears</span><span style="color:#ff9a8a">■ Enemy shelter</span><span style="color:#c084fc">◆ Dungeon</span><span style="color:#ff6a5a">✕ Enemy camp</span><span style="color:#9fe8a8">◆/✕ green = cleared</span><span style="color:#fff">■ Your building</span><span style="color:#c084fc">■ Drug farm plot — grow doses, sell to addicts</span><span style="color:#ffd76a">♜ Castle-settlement keep / spire — every friendly settlement has one, tall enough to see from the next friendly castle (and back), with the full settlement around it</span><span style="color:#7df9ff">♜ Cyan = futuristic skyline spire — visible really far off, resolves into skyscrapers as you approach</span><span style="color:#cbbd9a">▲ Mountains are real climbable ground, snowcaps and all</span><span style="color:#9fe8a8">SHOPS — Emberfall town main street: GUNS · SWORDS · WEAPONS · CLOTHES · POTIONS · GOODS · SWAP — every ally town has all seven</span><span style="color:#ff8ab0">💊 Drugs + Boner Pills — Potions/Goods shops</span><span style="color:#d8cbb0">🧺 Homeless · 💉 Addicts · 👑 Wealthy — in every town</span><span style="color:#ff8ab0">🌹 The Rose brothel — south Emberfall + every town</span><span style="color:#ff8fab">✿ Flowers to pick</span><span style="color:#ffe9a8">† Church</span><span style="color:#c9a86a">▦ City district</span><span style="color:#9a8f7a">✕ Abandoned town</span><span style="color:#7df9ff">◆ Waypoint — save · fast travel</span><span style="color:#ff5ac8">Travel through the ages: Age I primal &amp; medieval + dinosaurs → market towns → iron &amp; smoke → neon frontier → cyber deep → reactor → World 2 biotech → cyborg → beyond chrome</span><span style="color:#7df9ff">▦ Neon Haven — cyber mega-city, far south-east (bigger than NYC): Chrome Heights · Voltage Row · Cellworks · Holo Gardens · Skyport</span></div><button class="rpgBig" id="rpgMapClose" type="button">Close map</button></div></div>
+  <div class="rpgSheetWrap" id="rpgMapWrapBig"><div class="rpgSheet" id="rpgMapSheet"><div class="sheetBar"><span class="sbTitle">Map</span><button class="sheetX" id="rpgMapX" type="button" aria-label="Close map">✕</button></div><canvas id="rpgMapBigCv" width="660" height="900"></canvas><div id="rpgMapChat"><div id="rpgMapChatReply">Ask me to pin a place — town, shop, dungeon, camp, quest…</div><div id="rpgMapChatRow"><input id="rpgMapChatIn" type="text" autocomplete="off" placeholder="Pin… e.g. nearest gun shop"><button id="rpgMapChatBtn" type="button">📍 Pin</button></div></div></div></div>
   <div class="rpgSheetWrap" id="rpgFishWrap"><div class="rpgSheet" id="rpgFish"></div></div>
 </div>
 <script>
@@ -60437,6 +60449,18 @@ function drawRpgMap(cvEl,mode){
       g.fillText(autoModeGlyph(AUTO.mode)+' '+AUTO.label,_dx2,_dy2-11);}
     g.restore();
   }
+  /* MAP1 pin */
+  if(window._mapPin&&window._mapPin.x>=x0&&window._mapPin.x<=x1&&
+     window._mapPin.y>=y0&&window._mapPin.y<=y1){
+    var _px2=MX(window._mapPin.x),_py2=MY(window._mapPin.y);
+    g.fillStyle='#ff5a8a';g.beginPath();
+    g.arc(_px2,_py2-10,big?10:7,0,6.29);g.fill();
+    g.beginPath();g.moveTo(_px2-(big?8:6),_py2-4);g.lineTo(_px2+(big?8:6),_py2-4);
+    g.lineTo(_px2,_py2+(big?12:9));g.closePath();g.fill();
+    g.fillStyle='#fff';g.beginPath();g.arc(_px2,_py2-10,big?4:3,0,6.29);g.fill();
+    if(big&&window._mapPin.label){g.fillStyle='#ffd9e6';
+      g.font='800 12px Manrope,sans-serif';g.textAlign='center';
+      g.fillText('📍 '+window._mapPin.label,_px2,_py2-26);}}
   /* player: gold dot, white ring, facing tick */
   var px=MX(R.px),py=MY(R.py);
   g.fillStyle='#ffd76a';g.beginPath();g.arc(px,py,big?7:5,0,6.29);g.fill();
@@ -63554,6 +63578,93 @@ function init(){
       }
       startAutoTrack(mode);
     });});
+  /* MAP1 pin-only AI: its only job is pinning spots. Named places,
+     nearest categories, quest/Bram/home — anything else gets a
+     pin-shaped answer, never a lecture. */
+  window.mapPinSet=function(x,y,label){
+    window._mapPin={x:x,y:y,label:label};
+    startAutoTrack('pin',{x:x,y:y,label:label});
+    var rep=$('rpgMapChatReply');
+    if(rep)rep.textContent='📍 Pinned '+label+' — '+
+      Math.round(Math.hypot(x-R.px,y-R.py)/10)+'m away, walking there. ✕ to watch.';
+    drawRpgMap($('rpgMapBigCv'),'big');
+  };
+  function mapPinAsk(q){
+    var rep=$('rpgMapChatReply');
+    function say(t){if(rep)rep.textContent=t}
+    q=String(q||'').toLowerCase().trim();
+    if(!q||!R)return;
+    var nearest=/nearest|closest|near me|nearby/.test(q);
+    var clean=q.replace(/^(please\s+)?(pin|find|show|mark|take me to|go to|where is|where's|locate)\s+/,'')
+      .replace(/\b(nearest|closest|near me|nearby|please|the|a|an)\b/g,' ')
+      .replace(/\s+/g,' ').trim();
+    var cands=[];
+    function add(name,x,y,cat){
+      if(!name||x===undefined||y===undefined)return;
+      cands.push({name:String(name),x:x,y:y,cat:cat||'',
+        d:Math.hypot(x-R.px,y-R.py)});}
+    if(typeof DEV_TOWNS!=='undefined')DEV_TOWNS.forEach(function(t){
+      add(t.id==='village'||t.id==='castle'?'Emberfall Fields':t.name,t.x,t.y,'town')});
+    if(typeof CASTLE_CHAIN!=='undefined')CASTLE_CHAIN.forEach(function(t){
+      add(t.name,t.cx,t.cy,'town')});
+    if(typeof CITIES!=='undefined')CITIES.forEach(function(c){add(c.name,c.x,c.y,'town')});
+    if(typeof TEMPLES!=='undefined')TEMPLES.forEach(function(t){add(t.name,t.x,t.y,'temple')});
+    if(typeof CAMPS!=='undefined')CAMPS.forEach(function(c){add(c.name,c.x,c.y,'camp enemy')});
+    if(typeof DUNGEONS!=='undefined')DUNGEONS.forEach(function(d){add(d.name,d.x,d.y,'dungeon')});
+    add('Emberwaste',950,5250,'town');
+    add('Emberfall Fields',760,3480,'town home spawn');
+    if(typeof NPCS!=='undefined')NPCS.forEach(function(n){
+      if(n.name)add(n.name,n.x,n.y,'person '+(n.role||''))});
+    if(typeof HOUSES!=='undefined')HOUSES.forEach(function(h){
+      var hx=h.x+(h.w||300)/2,hy=h.y+(h.h||220)/2;
+      var cat=h.church?'church':h.bar?'bar':h.brothel?'rose brothel':'building';
+      if(h.shopSign)cat+=' shop '+String(h.shopSign).toLowerCase();
+      if(h.name)add(h.name,hx,hy,cat);
+      if(h.town)add(h.town,hx,hy,'town');});
+    if(typeof props!=='undefined')props.forEach(function(p){
+      if(p.dead)return;
+      if(p.kind==='stall'&&p.sign)add(p.sign+' Shop',p.x,p.y,'shop '+String(p.sign).toLowerCase());
+      else if(p.kind==='bank')add((p.bankName||'')+' Bank',p.x,p.y,'bank');
+      else if(p.kind==='waypoint')add(p.wpName||'Waypoint',p.x,p.y,'waypoint');
+      else if(p.kind==='dungeon'&&p.placeName)add(p.placeName,p.x,p.y,'dungeon');
+      else if(p.kind==='cbanner'&&p.placeName)add(p.placeName,p.x,p.y,'camp enemy');
+      else if(p.kind==='banner'&&p.placeName)add(p.placeName,p.x,p.y,'town');
+      else if(p.kind==='shrine'&&p.placeName)add(p.placeName,p.x,p.y,'temple shrine');
+      else if(p.kind==='barTent')add(p.placeName||'Bar',p.x,p.y,'bar');
+      else if(p.kind==='roseTent')add(p.placeName||'The Rose',p.x,p.y,'rose brothel');
+      else if(p.kind==='reactor')add('Arc Particle Reactor',p.x,p.y,'reactor world 2');});
+    if(R.waypoints)Object.keys(R.waypoints).forEach(function(k){
+      add(R.waypoints[k].name,R.waypoints[k].x,R.waypoints[k].y,'waypoint')});
+    if(/quest|objective|job|mission/.test(clean)){
+      var t=(typeof objectiveTarget==='function')?objectiveTarget():null;
+      if(t){mapPinSet(t.x,t.y,t.label||'Quest');return}
+      say('No quest to pin right now — name a place.');return;}
+    if(/\bbram\b/.test(clean)){mapPinSet(760,3380,'Miller Bram');return}
+    if(/^(home|spawn)$/.test(clean)){mapPinSet(760,3480,'Emberfall Fields');return}
+    var toks=clean.split(' ').filter(function(w){return w.length>2});
+    var best=null,bestScore=-1;
+    cands.forEach(function(c){
+      var nm=c.name.toLowerCase(),score=0;
+      if(clean&&nm===clean)score=100;
+      else if(clean&&nm.indexOf(clean)>=0)score=80;
+      else if(clean&&clean.indexOf(nm)>=0&&nm.length>3)score=75;
+      else toks.forEach(function(w){
+        if(nm.indexOf(w)>=0)score+=30;
+        else if(c.cat.indexOf(w)>=0)score+=18;});
+      if(nearest&&score>0)score+=Math.max(0,20-c.d/400);
+      else if(score>0)score+=Math.max(0,6-c.d/1500);
+      if(score>bestScore){bestScore=score;best=c}});
+    if(best&&bestScore>=18){mapPinSet(best.x,best.y,best.name);return}
+    say('Couldn\'t pin "'+q+'" — try a town, shop, church, dungeon, camp or quest.');
+  }
+  var mapChatBtn=$('rpgMapChatBtn'),mapChatIn=$('rpgMapChatIn');
+  if(mapChatBtn)mapChatBtn.addEventListener('click',function(){
+    audioInit();mapPinAsk(mapChatIn?mapChatIn.value:'');
+    if(mapChatIn)mapChatIn.value='';});
+  if(mapChatIn)mapChatIn.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){e.preventDefault();audioInit();
+      mapPinAsk(mapChatIn.value);mapChatIn.value='';}
+    e.stopPropagation();});
   var bigMapCv=$('rpgMapBigCv');
   if(bigMapCv)bigMapCv.addEventListener('click',function(e){
     var view=bigMapCv._atView;
@@ -63564,8 +63675,7 @@ function init(){
     var py=(e.clientY-rect.top)/rect.height*view.H;
     var wx=view.x0+(px-view.ox)/view.sc;
     var wy=view.y0+(py-view.oy)/view.sc;
-    $('rpgMapWrapBig').classList.remove('open');
-    audioInit();startAutoTrack('pin',{x:wx,y:wy,label:'Map pin'});
+    audioInit();mapPinSet(wx,wy,'Map pin');
   });
   bindHold($('rpgPotion'),function(){usePotion()});
   var crouchBtn=$('rpgCrouch');
@@ -63583,7 +63693,6 @@ function init(){
   var gearBtn=$('rpgGearBtn');if(gearBtn)gearBtn.addEventListener('click',function(){audioInit();if(R)openGear()});
   var buildBtn=$('rpgBuildBtn');if(buildBtn)buildBtn.addEventListener('click',function(){audioInit();if(R)openBuild()});
   var mapWrapEl=$('rpgMapWrap');if(mapWrapEl)mapWrapEl.addEventListener('click',function(){if($('rpgRoot').classList.contains('hudArrange'))return;audioInit();if(R){$('rpgMapWrapBig').classList.add('open');drawRpgMap($('rpgMapBigCv'),'big')}});
-  var mapCloseEl=$('rpgMapClose');if(mapCloseEl)mapCloseEl.addEventListener('click',function(){$('rpgMapWrapBig').classList.remove('open')});
   var mapXEl=$('rpgMapX');if(mapXEl)mapXEl.addEventListener('click',function(){$('rpgMapWrapBig').classList.remove('open')});
   var trackerEl=$('rpgTracker');if(trackerEl)trackerEl.addEventListener('click',function(e){
     if($('rpgRoot').classList.contains('hudArrange'))return;audioInit();if(!R)return;
