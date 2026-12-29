@@ -1461,7 +1461,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-bram3</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-bram4</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1615,7 +1615,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-bram3</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-bram4</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2579,7 +2579,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-bram3';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-bram4';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -67511,9 +67511,9 @@ setInterval(function(){
  chip.style.display='block';chip.textContent=cur.act+': '+cur.label+' · '+Math.round(cur.d/10)+'m';
  try{ring.style.display='block';ring.style.left=w2sX(cur.o.x)+'px';ring.style.top=w2sY(cur.o.y)+'px'}catch(e){ring.style.display='none'}
 },160);
-chip.onclick=function(){if(!cur||!R)return;var o=cur.o;
+chip.onpointerdown=function(e){e.preventDefault();e.stopPropagation();if(!cur||!R)return;var o=cur.o;
  R.face=Math.atan2(o.y-R.py,o.x-R.px);
- if(cur.kind==='npc'){try{openChat(o.id)}catch(e){T('<b>'+cur.label+'</b>')}}
+ if(cur.kind==='npc'){try{if(o.id==='bram')openDialogue();else openChat(o.id)}catch(e){T('<b>'+cur.label+'</b>')}}
  else if(cur.kind==='villager'){T('<b>'+cur.label+'</b> — friendly folk. Chat/orders via Talk when close.')}
  else if(cur.kind==='house'){T('<b>'+cur.label+'</b> — town buildings don\'t break. Enemy and player-built ones crumble completely.')}
  else if(cur.kind==='tree'&&!has('logger_axe')){T("Get the <b>Logger's Axe</b> from Bram's first job, then chop")}
