@@ -1461,7 +1461,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-campaign1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-unravel1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1615,7 +1615,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-campaign1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-unravel1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2579,7 +2579,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-campaign1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-unravel1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -67666,23 +67666,31 @@ try{
   return _ot();
  };
 }catch(e){}
-/* quest log in Pause: full campaign, acts, story, rewards */
+/* quest log in Pause: UNRAVELS as you play — future missions are
+   completely hidden (no titles, acts, rewards, or total count).
+   Only completed missions + the current one exist in the log.
+   Finishing the current mission reveals the next one (toast + log). */
 function campLogHtml(){
  var c=ensureCamp();if(!c)return'';
- var h='<details class="acc" data-cat="campaign" open><summary>Quest Log — The Emberfall Covenant ('+
-  Math.min(c.idx,CAMP.length)+' / '+CAMP.length+')</summary>'+
-  '<p style="text-align:left;color:#cbbd8f">One mission at a time. Finish it, claim the reward, and the next chapter unlocks. The tracker and ➤ button always point at the current mission.</p>';
+ var shown=Math.min(c.idx+1,CAMP.length);
+ var h='<details class="acc" data-cat="campaign" open><summary>Quest Log — The Emberfall Covenant</summary>'+
+  '<p style="text-align:left;color:#cbbd8f">The story unravels as you play. Finish the current mission and the next chapter reveals itself. The tracker and \u27a4 button always point at it.</p>';
  var lastAct='';
- CAMP.forEach(function(q,i){
+ for(var i=0;i<shown;i++){
+  var q=CAMP[i];
   if(q.act!==lastAct){lastAct=q.act;h+='<h3>'+q.act.toUpperCase()+'</h3>'}
-  var st=i<c.idx?'DONE':i===c.idx?campProg()+' / '+q.need:'LOCKED';
+  var st=i<c.idx?'DONE':campProg()+' / '+q.need;
   var rw=[];if(q.rw.xp)rw.push(q.rw.xp+' XP');if(q.rw.gold)rw.push(q.rw.gold+' gold');
   if(q.rw.potions)rw.push(q.rw.potions+' potions');if(q.rw.laurels)rw.push('+'+q.rw.laurels+' Laurels');
-  h+='<div class="rpgQuestRow" style="'+(i>c.idx?'opacity:.5':'')+'"><span class="st'+
+  h+='<div class="rpgQuestRow"><span class="st'+
    (i<c.idx?' done':'')+'">'+st+'</span><b>'+(i+1)+'. '+q.t+'</b><br>'+
-   (i<=c.idx?q.s+'<br><i>'+q.o+'</i>':'Complete the mission before this to reveal its story.')+
-   '<br><span class="rw">Reward: '+rw.join(' · ')+'</span></div>';
- });
+   q.s+'<br><i>'+q.o+'</i>'+
+   '<br><span class="rw">Reward: '+rw.join(' \u00b7 ')+'</span></div>';
+ }
+ if(c.idx<CAMP.length)
+  h+='<p style="text-align:center;color:#8a7f5c;font-style:italic">\u2026the road ahead is unwritten. Complete this mission to unravel what comes next.</p>';
+ else
+  h+='<p style="text-align:center;color:#cbbd8f">The Emberfall Covenant is complete.</p>';
  return h+'</details>';
 }
 new MutationObserver(function(){
