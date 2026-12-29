@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-radio1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-radio2</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-radio1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-radio2</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-radio1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-radio2';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -27131,6 +27131,85 @@ function musicStep(st,delay){
   }
 }
 
+
+/* RADIO2 original in-game stations: procedural original tunes (no copyrighted
+   songs, no real station copy), original host lines via speech synthesis. */
+var RADIO={station:null,timer:null,step:0,next:0,hostAt:0,lineIdx:0};
+var RADIO_STATIONS={
+ country:{name:'Ember Country 101',host:'Dusty Vale',bpm:96,root:-5,female:false,pitch:.85,rate:.96,
+  chords:[[0,4,7],[ -3,0,4],[5,9,12],[7,11,14]],
+  lines:["Ember Country one-oh-one, Dusty Vale here. Sun's up, boots on, road's open.",
+   "News from the hub: Bram's mill is turning, the gates are clear, and somebody finally fixed the benches.",
+   "That last tune was an Emberfall original, written right here for the long road south.",
+   "Weather call: clear skies over the Wilds, light wind, perfect riding weather.",
+   "Keep it country, keep it kind, and if you see a boss in town, holler — that ain't supposed to happen."]},
+ hiphop:{name:'Crown City 98',host:'DJ Crown',bpm:92,root:-8,female:false,pitch:.75,rate:1.02,
+  chords:[[0,3,7],[-2,2,5],[-4,0,3],[3,7,10]],
+  lines:["Crown City ninety-eight, DJ Crown on the ones and twos. Original beats only, all day.",
+   "Hub report: plaza's clean, shops are open, and the avenue is moving smooth.",
+   "New Emberfall original coming up — made in the city, for the city.",
+   "Shout out to every hero grinding levels out in the Wilds. Stay sharp.",
+   "Traffic on the south road is clear. Gates open, enemies keep out."]},
+ trending:{name:'Neon Trending FM',host:'Nova',bpm:118,root:-2,female:true,pitch:1.15,rate:1.05,
+  chords:[[0,4,7],[7,11,14],[9,12,16],[5,9,12]],
+  lines:["Neon Trending FM, Nova here with what's hot in Emberfall right now.",
+   "Trending today: new heroes, clean hub, and a wall that actually keeps the trouble out.",
+   "Fresh original pop from our own studio — no copies, just the good stuff.",
+   "Your quest tracker says adventure. My playlist says let's go.",
+   "Top of the hour soon: news, weather, and another original hit."]}
+};
+function radioHost(st){
+  var line=st.lines[RADIO.lineIdx++%st.lines.length];
+  try{toast('<b>'+st.name+'</b> · '+line,'rare')}catch(e){}
+  try{auSpeak(line,st.female,st.pitch,st.rate,0,.9)}catch(e){}
+}
+function radioStep(st,step,delay){
+  if(window.muted)return;
+  var bar=((step/16)|0)%4,sub=step%16,ch=st.chords[bar],root=st.root;
+  var kick=(sub===0||sub===8),snare=(sub===4||sub===12);
+  if(RADIO.station==='country'){
+    if(sub%4===0)tone({f0:musHz(root+ch[0]-12),dur:.8,vol:.07,type:'sine',delay:delay,bus:'music'});
+    if(sub%2===0)pluckTone(root+ch[[0,1,2,1][(sub/2)%4]]+12,.6,.045,delay,sub%4?.25:-.25,false);
+    if(sub===6||sub===14)pluckTone(root+ch[2]+24,.4,.025,delay,.3,true);
+    if(snare)noiseHit({dur:.08,type:'bandpass',f0:1800,vol:.03,delay:delay,bus:'music'});
+  }else if(RADIO.station==='hiphop'){
+    if(kick||sub===7||sub===10)tone({f0:120,f1:45,dur:.28,vol:.16,type:'sine',delay:delay,bus:'music'});
+    if(snare)noiseHit({dur:.12,type:'bandpass',f0:1600,vol:.07,delay:delay,bus:'music'});
+    if(sub%2===0)noiseHit({dur:.04,type:'highpass',f0:7500,vol:sub%4?.02:.035,delay:delay,bus:'music'});
+    if(sub===0||sub===10)tone({f0:musHz(root+ch[0]-12),dur:.9,vol:.11,type:'triangle',delay:delay,bus:'music'});
+    if(sub%4===2)pianoTone(root+ch[1]+12,.5,.035,delay,.15);
+  }else{
+    if(sub%4===0)tone({f0:130,f1:55,dur:.22,vol:.13,type:'sine',delay:delay,bus:'music'});
+    if(snare)noiseHit({dur:.09,type:'bandpass',f0:2000,vol:.05,delay:delay,bus:'music'});
+    if(sub%2===1)noiseHit({dur:.04,type:'highpass',f0:8000,vol:.025,delay:delay,bus:'music'});
+    pluckTone(root+ch[[0,1,2,1,2,1][sub%6]]+12,.35,.04,delay,sub%2?.3:-.3,false);
+    if(sub===0)tone({f0:musHz(root+ch[0]-12),dur:1.2,vol:.08,type:'sawtooth',delay:delay,bus:'music'});
+  }
+}
+function radioSet(id){
+  if(RADIO.timer){clearInterval(RADIO.timer);RADIO.timer=null}
+  RADIO.station=id||null;
+  try{localStorage.setItem('ef-radio',id||'')}catch(e){}
+  if(!id){try{toast('Radio off','rare')}catch(e){} return}
+  if(!AC){try{toast('Radio needs sound on first — tap Resume','rare')}catch(e){} return}
+  var st=RADIO_STATIONS[id];if(!st)return;
+  RADIO.step=0;RADIO.next=AC.currentTime+.1;RADIO.hostAt=performance.now()+2500;
+  try{toast('<b>'+st.name+'</b> · '+st.host,'rare')}catch(e){}
+  var stepDur=(60/st.bpm)/4;
+  RADIO.timer=setInterval(function(){
+    if(!RADIO.station||!AC)return;
+    while(RADIO.next<AC.currentTime+.2){
+      radioStep(st,RADIO.step,Math.max(0,RADIO.next-AC.currentTime));
+      RADIO.step++;RADIO.next+=stepDur;
+    }
+    if(performance.now()>RADIO.hostAt){radioHost(st);RADIO.hostAt=performance.now()+45000}
+  },42);
+}
+function radioCycle(){
+  var order=[null,'country','hiphop','trending'];
+  radioSet(order[(order.indexOf(RADIO.station)+1)%order.length]);
+}
+
 /* ---------------- world definition ---------------- */
 /* NEW SPAWN (owner: delete the main spawn point, make a new one,
    refined, easier to leave and start journeying; keep NPCs and shops,
@@ -48586,7 +48665,10 @@ function openPause(openCat){
   var html='<div class="sheetBar"><span class="sbTitle">Emberfall Fields</span>'+
     '<button class="rpgBig sbResume" id="rpgResumeTop" type="button">Resume</button>'+
     '<button class="rpgBig" id="rpgBalTop" type="button">? Help — ask the guide</button>'+
-    '<a class="rpgBig" id="rpgRadioListen" href="https://hotcountry939.com/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;text-align:center">Listen — Hot Country 93.9</a>'+ /* RADIO1 link only, official player, no embedded stream */
+    '<button class="rpgBig" data-radio="country" type="button">Radio · Ember Country 101</button>'+
+    '<button class="rpgBig" data-radio="hiphop" type="button">Radio · Crown City 98</button>'+
+    '<button class="rpgBig" data-radio="trending" type="button">Radio · Neon Trending FM</button>'+
+    '<button class="rpgBig" data-radio="" type="button">Radio Off</button>'+
     '<button class="sheetX" id="rpgPauseX" type="button" aria-label="Close pause and resume">\u2715</button></div>'+
     '<h2>'+heroName()+'</h2><div class="sub">'+classDef().glyph+' '+classDef().name.toUpperCase()+' · LEVEL '+R.level+' · '+
     R.weapon.name+' (+'+R.weapon.dmg+')'+(R.charm?' · '+R.charm.name+' +'+R.charm.val:'')+'</div>';
@@ -48784,6 +48866,7 @@ function openPause(openCat){
   $('rpgResume').onclick=function(){$('rpgPauseWrap').classList.remove('open')};
   var _rt=$('rpgResumeTop');if(_rt)_rt.onclick=function(){$('rpgPauseWrap').classList.remove('open')};
   var _bt=$('rpgBalTop');if(_bt)_bt.onclick=function(){$('rpgPauseWrap').classList.remove('open');balanceToggle()};
+  document.querySelectorAll('[data-radio]').forEach(function(b){b.onclick=function(){radioSet(b.getAttribute('data-radio')||null);$('rpgPauseWrap').classList.remove('open')}});
   var _px=$('rpgPauseX');if(_px)_px.onclick=function(){$('rpgPauseWrap').classList.remove('open')};
   var nameSet=$('rpgNameSet');
   if(nameSet)nameSet.onchange=function(){
