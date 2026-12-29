@@ -1460,7 +1460,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-slash1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-mapzoom1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1614,7 +1614,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-slash1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-mapzoom1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2578,7 +2578,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-slash1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-mapzoom1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -24504,10 +24504,17 @@ requestAnimationFrame(frame);
   /* MAP1: literally just the detailed map, most of the screen,
      plus a pin-only AI chat box. No legend clutter. */
   #rpgMapSheet{width:min(980px,98vw);height:96dvh;max-height:96dvh;display:flex;
-    flex-direction:column;padding:8px;overflow:hidden}
+    flex-direction:column;padding:8px;overflow:hidden;position:relative}
+  /* MAPZOOM1: pinch / drag / buttons */
+  #rpgMapZoom{position:absolute;right:16px;top:64px;z-index:5;display:flex;
+    flex-direction:column;gap:8px}
+  #rpgMapZoom button{width:48px;height:48px;border-radius:50%;border:1.5px solid rgba(255,215,106,.6);
+    background:rgba(10,12,16,.82);color:#ffe9a8;font:900 22px Manrope,system-ui,sans-serif;
+    cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5);touch-action:manipulation}
+  #rpgMapZoom button:active{background:rgba(255,215,106,.35)}
   #rpgMapSheet .sheetBar{flex:0 0 auto}
   #rpgMapSheet canvas{flex:1 1 auto;min-height:0;width:100%;height:100%;
-    display:block;border-radius:12px;background:#0b1220;touch-action:manipulation}
+    display:block;border-radius:12px;background:#0b1220;touch-action:none}
   #rpgMapChat{flex:0 0 auto;padding-top:8px}
   #rpgMapChatReply{font-size:13px;font-weight:700;color:#ffe9a8;min-height:18px;
     padding:0 4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -24898,7 +24905,7 @@ requestAnimationFrame(frame);
   <div class="rpgSheetWrap" id="rpgBagWrap"><div class="rpgSheet" id="rpgBag"></div></div>
   <div class="rpgSheetWrap" id="rpgGearWrap"><div class="rpgSheet" id="rpgGear"></div></div>
   <div class="rpgSheetWrap" id="rpgBuildWrap"><div class="rpgSheet" id="rpgBuildSheet"></div></div>
-  <div class="rpgSheetWrap" id="rpgMapWrapBig"><div class="rpgSheet" id="rpgMapSheet"><div class="sheetBar"><span class="sbTitle">Map</span><button class="sheetX" id="rpgMapX" type="button" aria-label="Close map">✕</button></div><canvas id="rpgMapBigCv" width="660" height="900"></canvas><div id="rpgMapChat"><div id="rpgMapChatReply">Ask me to pin a place — town, shop, dungeon, camp, quest…</div><div id="rpgMapChatRow"><input id="rpgMapChatIn" type="text" autocomplete="off" placeholder="Pin… e.g. nearest gun shop"><button id="rpgMapChatBtn" type="button">📍 Pin</button></div></div></div></div>
+  <div class="rpgSheetWrap" id="rpgMapWrapBig"><div class="rpgSheet" id="rpgMapSheet"><div class="sheetBar"><span class="sbTitle">Map</span><button class="sheetX" id="rpgMapX" type="button" aria-label="Close map">✕</button></div><canvas id="rpgMapBigCv" width="660" height="900"></canvas><div id="rpgMapZoom"><button id="rpgMapZoomIn" type="button" aria-label="Zoom map in">+</button><button id="rpgMapZoomOut" type="button" aria-label="Zoom map out">−</button><button id="rpgMapZoomHome" type="button" aria-label="Centre map on me">◎</button></div><div id="rpgMapChat"><div id="rpgMapChatReply">Ask me to pin a place — town, shop, dungeon, camp, quest…</div><div id="rpgMapChatRow"><input id="rpgMapChatIn" type="text" autocomplete="off" placeholder="Pin… e.g. nearest gun shop"><button id="rpgMapChatBtn" type="button">📍 Pin</button></div></div></div></div>
   <div class="rpgSheetWrap" id="rpgFishWrap"><div class="rpgSheet" id="rpgFish"></div></div>
 </div>
 <script>
@@ -60266,6 +60273,15 @@ function drawRpgMap(cvEl,mode){
       x0=Math.min(x0,cx*CHUNK);y0=Math.min(y0,cy*CHUNK);
       x1=Math.max(x1,(cx+1)*CHUNK);y1=Math.max(y1,(cy+1)*CHUNK);});
     var pad=300;x0-=pad;y0-=pad;x1+=pad;y1+=pad;
+    /* MAPZOOM1: zoom shrinks the explored bounds around the zoom
+       centre (player until pinched/dragged elsewhere) */
+    var _mz=window._mapZoom;
+    if(_mz&&_mz.z>1){
+      var _cx=_mz.cx==null?R.px:_mz.cx,_cy=_mz.cy==null?R.py:_mz.cy;
+      _cx=clamp(_cx,x0,x1);_cy=clamp(_cy,y0,y1);_mz.cx=_cx;_mz.cy=_cy;
+      var _hw=(x1-x0)/2/_mz.z,_hh=(y1-y0)/2/_mz.z;
+      x0=_cx-_hw;x1=_cx+_hw;y0=_cy-_hh;y1=_cy+_hh;
+    }
   }
   var sc=Math.min(W/(x1-x0),H/(y1-y0));
   var ox=(W-(x1-x0)*sc)/2,oy=(H-(y1-y0)*sc)/2;
@@ -63708,7 +63724,87 @@ function init(){
       mapPinAsk(mapChatIn.value);mapChatIn.value='';}
     e.stopPropagation();});
   var bigMapCv=$('rpgMapBigCv');
+  /* MAPZOOM1: pinch to zoom, drag to pan, +/-/◎ buttons, wheel.
+     A tap still pins; a drag/pinch never does. */
+  window._mapZoom=window._mapZoom||{z:1,cx:null,cy:null};
+  function mapZoomSet(z,cx,cy){
+    var mz=window._mapZoom;
+    mz.z=Math.max(1,Math.min(8,z));
+    if(cx!==undefined){mz.cx=cx;mz.cy=cy}
+    if(mz.z<=1){mz.cx=null;mz.cy=null}
+    drawRpgMap($('rpgMapBigCv'),'big');
+  }
+  function mapZoomStep(f){
+    var mz=window._mapZoom;
+    mapZoomSet(mz.z*f,mz.cx==null?(R?R.px:null):mz.cx,
+      mz.cy==null?(R?R.py:null):mz.cy);
+  }
+  var mzIn=$('rpgMapZoomIn'),mzOut=$('rpgMapZoomOut'),mzHome=$('rpgMapZoomHome');
+  if(mzIn)mzIn.addEventListener('click',function(e){e.preventDefault();audioInit();mapZoomStep(1.6)});
+  if(mzOut)mzOut.addEventListener('click',function(e){e.preventDefault();audioInit();mapZoomStep(1/1.6)});
+  if(mzHome)mzHome.addEventListener('click',function(e){e.preventDefault();audioInit();
+    if(R)mapZoomSet(Math.max(window._mapZoom.z,2.5),R.px,R.py)});
+  if(bigMapCv){
+    var _mzPtrs={},_mzPinch=0,_mzMoved=false,_mzLast=null;
+    function mzWorld(clientX,clientY){
+      var view=bigMapCv._atView,rect=bigMapCv.getBoundingClientRect();
+      if(!view||!rect.width)return null;
+      var px=(clientX-rect.left)/rect.width*view.W;
+      var py=(clientY-rect.top)/rect.height*view.H;
+      return{x:view.x0+(px-view.ox)/view.sc,y:view.y0+(py-view.oy)/view.sc,
+        sc:view.sc*rect.width/view.W};
+    }
+    bigMapCv.addEventListener('pointerdown',function(e){
+      _mzPtrs[e.pointerId]={x:e.clientX,y:e.clientY};
+      _mzLast={x:e.clientX,y:e.clientY};
+      if(Object.keys(_mzPtrs).length===2){
+        var p=Object.keys(_mzPtrs).map(function(k){return _mzPtrs[k]});
+        _mzPinch=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);_mzMoved=true;
+      }
+    });
+    bigMapCv.addEventListener('pointermove',function(e){
+      if(!_mzPtrs[e.pointerId])return;
+      _mzPtrs[e.pointerId]={x:e.clientX,y:e.clientY};
+      var keys=Object.keys(_mzPtrs);
+      if(keys.length===2){
+        var p=keys.map(function(k){return _mzPtrs[k]});
+        var d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+        if(_mzPinch>0&&d>0){
+          var mid=mzWorld((p[0].x+p[1].x)/2,(p[0].y+p[1].y)/2);
+          var mz=window._mapZoom;
+          mapZoomSet(mz.z*d/_mzPinch,mid?mid.x:mz.cx,mid?mid.y:mz.cy);
+        }
+        _mzPinch=d;_mzMoved=true;_mzLast={x:e.clientX,y:e.clientY};
+        return;
+      }
+      if(keys.length===1&&_mzLast&&window._mapZoom.z>1){
+        var dx=e.clientX-_mzLast.x,dy=e.clientY-_mzLast.y;
+        if(Math.abs(dx)+Math.abs(dy)>2){
+          var w=mzWorld(e.clientX,e.clientY);
+          if(w&&w.sc>0){
+            var mz2=window._mapZoom;
+            if(mz2.cx==null&&R){mz2.cx=R.px;mz2.cy=R.py}
+            mz2.cx-=dx/w.sc;mz2.cy-=dy/w.sc;_mzMoved=true;
+            drawRpgMap(bigMapCv,'big');
+          }
+        }
+      }else if(_mzLast&&Math.hypot(e.clientX-_mzLast.x,e.clientY-_mzLast.y)>8)_mzMoved=true;
+      _mzLast={x:e.clientX,y:e.clientY};
+    });
+    ['pointerup','pointercancel'].forEach(function(ev){
+      bigMapCv.addEventListener(ev,function(e){
+        delete _mzPtrs[e.pointerId];_mzPinch=0;
+        bigMapCv._mzDragged=_mzMoved;
+        setTimeout(function(){_mzMoved=false;bigMapCv._mzDragged=false},80);
+      });});
+    bigMapCv.addEventListener('wheel',function(e){
+      e.preventDefault();
+      var w=mzWorld(e.clientX,e.clientY),mz=window._mapZoom;
+      mapZoomSet(mz.z*(e.deltaY<0?1.25:0.8),w?w.x:mz.cx,w?w.y:mz.cy);
+    },{passive:false});
+  }
   if(bigMapCv)bigMapCv.addEventListener('click',function(e){
+    if(bigMapCv._mzDragged)return;
     var view=bigMapCv._atView;
     if(!view||!R||dungeon)return;
     var rect=bigMapCv.getBoundingClientRect();
