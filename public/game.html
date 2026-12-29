@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-char1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-loc1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-char1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-loc1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-char1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-loc1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -65804,6 +65804,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
 }
 </style>
 
+<div id="w3Loc" aria-hidden="true" style="position:absolute;left:50%;transform:translateX(-50%);top:calc(116px + var(--safeT,0px));z-index:6;pointer-events:none;font:800 14px Cinzel,Georgia,serif;letter-spacing:.08em;text-shadow:0 1px 5px #000,0 0 10px rgba(0,0,0,.8);white-space:nowrap;display:none"></div>
 <div id="w3Compass" aria-hidden="true"><div id="w3CompassIn"></div><div id="w3QuestTick"></div><div id="w3CompassTick"></div></div>
 <div id="fpView" aria-hidden="true">
   <div id="fpSky"></div>
@@ -65899,6 +65900,23 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       var show=!!(r&&window.__W3D&&!window.__FP&&root&&
         !root.classList.contains('hidden')&&!sheetIsOpen());
       w3Comp.classList.toggle('on',show);
+      /* LOC1 location above compass: town blue, Wilds green, enemy red */
+      var _loc=document.getElementById('w3Loc');
+      if(_loc){_loc.style.display=show?'block':'none';
+        if(show&&r){var _nm='Wilds',_col='#5ee06e';
+          try{
+            if(typeof CAMPS!=='undefined')for(var _ci=0;_ci<CAMPS.length;_ci++){
+              var _c=CAMPS[_ci];if(Math.hypot(_c.x-r.px,_c.y-r.py)<620){_nm=_c.name;_col='#ff5a4e';break}}
+            if(_nm==='Wilds'&&typeof DEV_TOWNS!=='undefined'){
+              var _bd=950;for(var _ti=0;_ti<DEV_TOWNS.length;_ti++){var _t=DEV_TOWNS[_ti];
+                if(/raider|enemy/i.test(_t.id+' '+_t.sub))continue;
+                var _d=Math.hypot(_t.x-r.px,_t.y-r.py);
+                if(_d<_bd){_bd=_d;_nm=_t.name;_col='#5ab0ff'}}}
+            if(r.px>-650&&r.px<1950&&r.py>450&&r.py<3850){_nm='Emberfall Fields';_col='#5ab0ff'}
+          }catch(e){}
+          if(_loc.textContent!==_nm)_loc.textContent=_nm;
+          if(_loc.style.color!==_col)_loc.style.color=_col;
+        }}
       if(!show)return;
       var _yaw=(b.cam&&b.cam.yaw)||0;
       var heading=((-_yaw)*180/Math.PI%360+360)%360; /* camera heading: orbit spins the compass */
