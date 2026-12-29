@@ -1460,7 +1460,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-hud2</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-radio5</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1614,7 +1614,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-hud2</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-radio5</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2578,7 +2578,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-hud2';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-radio5';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -27174,21 +27174,24 @@ function musicStep(st,delay){
    songs, no real station copy), original host lines via speech synthesis. */
 var RADIO={station:null,timer:null,step:0,next:0,hostAt:0,lineIdx:0};
 var RADIO_STATIONS={
- country:{name:'Ember Country 101',host:'Dusty Vale',bpm:96,root:-5,female:false,pitch:.85,rate:.96,
+ country:{name:'Ember Country 101',host:'Dusty Vale',voice:'troy',bpm:96,root:-5,female:false,pitch:.85,rate:.96,
+  tracks:[{t:'Wide Open Spaces',a:'HoliznaCC0',f:'assets/radio/country-wide-open-spaces.mp3'},{t:'Maggie The Mut',a:'HoliznaCC0',f:'assets/radio/country-maggie-the-mut.mp3'},{t:'Bad Bad Barn Yard',a:'HoliznaCC0',f:'assets/radio/country-bad-bad-barn-yard.mp3'}],
   chords:[[0,4,7],[ -3,0,4],[5,9,12],[7,11,14]],
   lines:["Ember Country one-oh-one, Dusty Vale here. Sun's up, boots on, road's open.",
    "News from the hub: Bram's mill is turning, the gates are clear, and somebody finally fixed the benches.",
    "That last tune was an Emberfall original, written right here for the long road south.",
    "Weather call: clear skies over the Wilds, light wind, perfect riding weather.",
    "Keep it country, keep it kind, and if you see a boss in town, holler — that ain't supposed to happen."]},
- hiphop:{name:'Crown City 98',host:'DJ Crown',bpm:92,root:-8,female:false,pitch:.75,rate:1.02,
+ hiphop:{name:'Crown City 98',host:'DJ Crown',voice:'daniel',bpm:92,root:-8,female:false,pitch:.75,rate:1.02,
+  tracks:[{t:'Make Funk',a:'HoliznaCC0',f:'assets/radio/hiphop-make-funk.mp3'},{t:'Tension In The Air',a:'HoliznaCC0',f:'assets/radio/hiphop-tension-in-the-air.mp3'}],
   chords:[[0,3,7],[-2,2,5],[-4,0,3],[3,7,10]],
   lines:["Crown City ninety-eight, DJ Crown on the ones and twos. Original beats only, all day.",
    "Hub report: plaza's clean, shops are open, and the avenue is moving smooth.",
    "New Emberfall original coming up — made in the city, for the city.",
    "Shout out to every hero grinding levels out in the Wilds. Stay sharp.",
    "Traffic on the south road is clear. Gates open, enemies keep out."]},
- trending:{name:'Neon Trending FM',host:'Nova',bpm:118,root:-2,female:true,pitch:1.15,rate:1.05,
+ trending:{name:'Neon Trending FM',host:'Nova',voice:'autumn',bpm:118,root:-2,female:true,pitch:1.15,rate:1.05,
+  tracks:[{t:'Earth',a:'HoliznaCC0',f:'assets/radio/pop-earth.mp3'},{t:'Tengu',a:'HoliznaCC0',f:'assets/radio/pop-tengu.mp3'}],
   chords:[[0,4,7],[7,11,14],[9,12,16],[5,9,12]],
   lines:["Neon Trending FM, Nova here with what's hot in Emberfall right now.",
    "Trending today: new heroes, clean hub, and a wall that actually keeps the trouble out.",
@@ -27199,7 +27202,47 @@ var RADIO_STATIONS={
 function radioHost(st){
   var line=st.lines[RADIO.lineIdx++%st.lines.length];
   try{toast('<b>'+st.name+'</b> · '+line,'rare')}catch(e){}
-  try{auSpeak(line,st.female,st.pitch,st.rate,0,.9)}catch(e){}
+  if(window.muted)return;
+  /* RADIO5 real-life voice: Groq Orpheus via server, cached clips;
+     browser speech only if TTS unavailable. Song ducks under host. */
+  var duck=function(on){try{if(RADIO.audio)RADIO.audio.volume=radioVol()*(on?.25:1)}catch(e){}};
+  duck(true);
+  var done=function(){duck(false)};
+  try{
+    fetch('/api/radio-tts',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({text:line,voice:st.voice||'autumn'})})
+    .then(function(r){if(!r.ok)throw 0;return r.blob()})
+    .then(function(b){
+      var a=new Audio(URL.createObjectURL(b));a.volume=.95;
+      a.onended=a.onerror=done;a.play().catch(done);
+    })
+    .catch(function(){done();try{auSpeak(line,st.female,st.pitch,st.rate,0,.9)}catch(e){}});
+  }catch(e){done();try{auSpeak(line,st.female,st.pitch,st.rate,0,.9)}catch(e2){}}
+}
+function radioVol(){var vs=window.volSet||{};return window.muted?0:Math.min(1,(vs.music==null?.6:vs.music)*1.15)}
+function radioPlayTrack(st){
+  if(!RADIO.station||!st.tracks||!st.tracks.length)return false;
+  var tr=st.tracks[RADIO.trackIdx++%st.tracks.length];
+  try{
+    if(!RADIO.audio){RADIO.audio=new Audio();RADIO.audio.preload='auto';
+      RADIO.audio.onended=function(){if(RADIO.station)radioPlayTrack(RADIO_STATIONS[RADIO.station])};
+      RADIO.audio.onerror=function(){RADIO.audio=null;radioProcedural(RADIO_STATIONS[RADIO.station])};}
+    RADIO.audio.src=tr.f;RADIO.audio.volume=radioVol();
+    var pr=RADIO.audio.play();if(pr&&pr.catch)pr.catch(function(){});
+    try{toast('<b>'+st.name+'</b> · '+tr.t+' — '+tr.a+' (CC0)','rare')}catch(e){}
+    return true;
+  }catch(e){return false}
+}
+function radioProcedural(st){
+  if(!st||RADIO.timer)return;
+  var stepDur=(60/st.bpm)/4;
+  RADIO.timer=setInterval(function(){
+    if(!RADIO.station||!AC)return;
+    while(RADIO.next<AC.currentTime+.2){
+      radioStep(st,RADIO.step,Math.max(0,RADIO.next-AC.currentTime));
+      RADIO.step++;RADIO.next+=stepDur;
+    }
+  },42);
 }
 function radioStep(st,step,delay){
   if(window.muted)return;
@@ -27226,6 +27269,8 @@ function radioStep(st,step,delay){
 }
 function radioSet(id){
   if(RADIO.timer){clearInterval(RADIO.timer);RADIO.timer=null}
+  if(RADIO.hostTimer){clearInterval(RADIO.hostTimer);RADIO.hostTimer=null}
+  try{if(RADIO.audio){RADIO.audio.pause();RADIO.audio.removeAttribute('src');RADIO.audio.load()}}catch(e){}
   RADIO.station=id||null;
   try{var _rl=document.getElementById('rpgRadioLab');if(_rl)_rl.textContent=id?({country:'Country',hiphop:'Crown',trending:'Neon'}[id]||'Radio'):'Radio'}catch(e){}
   try{localStorage.setItem('ef-radio',id||'')}catch(e){}
@@ -27235,17 +27280,15 @@ function radioSet(id){
   musicStop(); /* RADIO4: kill OG soundtrack the moment radio starts */
   if(!AC){try{toast('Radio needs sound on first — tap Resume','rare')}catch(e){} return}
   var st=RADIO_STATIONS[id];if(!st)return;
-  RADIO.step=0;RADIO.next=AC.currentTime+.1;RADIO.hostAt=performance.now()+2500;
+  RADIO.step=0;RADIO.next=AC.currentTime+.1;RADIO.hostAt=performance.now()+2500;RADIO.trackIdx=RADIO.trackIdx||0;
   try{toast('<b>'+st.name+'</b> · '+st.host,'rare')}catch(e){}
-  var stepDur=(60/st.bpm)/4;
-  RADIO.timer=setInterval(function(){
-    if(!RADIO.station||!AC)return;
-    while(RADIO.next<AC.currentTime+.2){
-      radioStep(st,RADIO.step,Math.max(0,RADIO.next-AC.currentTime));
-      RADIO.step++;RADIO.next+=stepDur;
-    }
-    if(performance.now()>RADIO.hostAt){radioHost(st);RADIO.hostAt=performance.now()+45000}
-  },42);
+  /* RADIO5: real CC0 songs; procedural only if a file fails to load */
+  if(!radioPlayTrack(st))radioProcedural(st);
+  RADIO.hostTimer=setInterval(function(){
+    if(!RADIO.station)return;
+    try{if(RADIO.audio)RADIO.audio.volume=radioVol()}catch(e){}
+    if(performance.now()>RADIO.hostAt){radioHost(st);RADIO.hostAt=performance.now()+60000}
+  },1000);
 }
 function radioCycle(){
   var order=[null,'country','hiphop','trending'];
@@ -61142,7 +61185,9 @@ function closeRpg(skipSave){
   endTryOn(true);
   exitHudArrange();
   musicStop();
-  if(typeof RADIO!=='undefined'&&RADIO.timer){clearInterval(RADIO.timer);RADIO.timer=null} /* station kept for reopen */
+  if(typeof RADIO!=='undefined'){if(RADIO.timer){clearInterval(RADIO.timer);RADIO.timer=null}
+    if(RADIO.hostTimer){clearInterval(RADIO.hostTimer);RADIO.hostTimer=null}
+    try{if(RADIO.audio)RADIO.audio.pause()}catch(e){}} /* station kept for reopen */
   efLoadGen++;efLoading=false;loadReady=true;var _rl=$('rpgLoad');if(_rl)_rl.style.display='none';
   if(!skipSave&&R&&!$('rpgStartWrap').classList.contains('open'))saveGame(true);
   open=false;window.__rpgOpen=false;cancelAnimationFrame(rafId);
@@ -66660,7 +66705,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       g.add(box(.003,.028,.011,runeMat,0,.14+ri*.095,0));
     }
     /* WHITE2: trail plane deleted — it was the white square */
-    var tipGlow=mesh(new THREE.SphereGeometry(.022,14,10),glowMat,0,.80,0);g.add(tipGlow);
+    /* TIP1: white ball at sword tip deleted (owner) */
     g.userData.swordFx={glow:glowMat,shine:shineMat,rune:runeMat,trail:null,trailMesh:null};
     /* crossguard, grip with leather rings, pommel */
     g.add(capsule(.016,.20,M.brass,0,-.015,0,0,0,Math.PI/2));

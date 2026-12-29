@@ -17,7 +17,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
   '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2',
   '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.txt': 'text/plain; charset=utf-8',
-  '.webmanifest': 'application/manifest+json' };
+  '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg', '.wav': 'audio/wav' };
 
 // ---------- rooms ----------
 const rooms = new Map(); // code -> {host, guest, seed, hostName, created, touched}
@@ -274,10 +274,53 @@ async function npcChat(req, res) {
   });
 }
 
+
+// ---------- radio host TTS (Groq Orpheus, key stays server-side) ----------
+// Real-life host voices for the in-game radio. Lines repeat, so cache
+// every clip in memory: ~15 lines ever synthesized per server run.
+// Falls back client-side to speechSynthesis on any 503 (no key, terms
+// not accepted in Groq console, upstream down).
+const ttsCache = new Map();
+const TTS_VOICES = ['autumn','diana','hannah','austin','daniel','troy'];
+async function radioTts(req, res) {
+  const ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.socket.remoteAddress;
+  const json = (code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
+  if (!allow(ip, 'tts', 30, 60 * 1000)) return json(429, { error: 'rate-limited' });
+  let body = '';
+  req.on('data', c => { body += c; if (body.length > 4096) req.destroy(); });
+  req.on('end', async () => {
+    let m; try { m = JSON.parse(body); } catch { return json(400, { error: 'bad-json' }); }
+    const text = clip(m.text, 200);
+    const voice = TTS_VOICES.includes(m.voice) ? m.voice : 'autumn';
+    if (!text) return json(400, { error: 'empty' });
+    const key = voice + '|' + text;
+    const hit = ttsCache.get(key);
+    if (hit) { res.writeHead(200, { 'Content-Type': 'audio/wav', 'Cache-Control': 'public, max-age=86400' }); return res.end(hit); }
+    if (!process.env.GROQ_API_KEY) return json(503, { error: 'no-key' });
+    try {
+      const r = await fetch('https://api.groq.com/openai/v1/audio/speech', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.GROQ_API_KEY}` },
+        body: JSON.stringify({ model: process.env.GROQ_TTS_MODEL || 'canopylabs/orpheus-v1-english',
+          input: text, voice, response_format: 'wav' }),
+        signal: AbortSignal.timeout(20000)
+      });
+      if (!r.ok) return json(503, { error: 'upstream', status: r.status });
+      const buf = Buffer.from(await r.arrayBuffer());
+      if (buf.length < 1000) return json(503, { error: 'empty-audio' });
+      if (ttsCache.size > 64) ttsCache.clear();
+      ttsCache.set(key, buf);
+      res.writeHead(200, { 'Content-Type': 'audio/wav', 'Cache-Control': 'public, max-age=86400' });
+      res.end(buf);
+    } catch { json(503, { error: 'upstream' }); }
+  });
+}
+
 // ---------- http ----------
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (url.pathname === '/api/npc-chat' && req.method === 'POST') return npcChat(req, res);
+  if (url.pathname === '/api/radio-tts' && req.method === 'POST') return radioTts(req, res);
   if (url.pathname === '/api/brain/stats' && req.method === 'GET') return brainStats(req, res);
   if (url.pathname === '/api/brain/forget' && req.method === 'POST') return brainForget(req, res);
   if (url.pathname === '/api/perf') {
@@ -297,10 +340,10 @@ const server = http.createServer((req, res) => {
   file = path.normalize(file).replace(/^(\.\.[/\\])+/, '');
   const full = path.join(PUBLIC, file);
   if (full !== PUBLIC && !full.startsWith(PUBLIC + path.sep)) { res.writeHead(403); return res.end('Forbidden'); }
-  if (file.endsWith('.glb') || file.endsWith('.webp') || file.endsWith('.jpg')) {
+  if (file.endsWith('.glb') || file.endsWith('.webp') || file.endsWith('.jpg') || file.endsWith('.mp3')) {
     return fs.readFile(full + '.b64', 'utf8', (err, b64) => {
       if (err) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found'); }
-      const ct = file.endsWith('.glb') ? 'model/gltf-binary' : file.endsWith('.webp') ? 'image/webp' : 'image/jpeg';
+      const ct = file.endsWith('.glb') ? 'model/gltf-binary' : file.endsWith('.webp') ? 'image/webp' : file.endsWith('.mp3') ? 'audio/mpeg' : 'image/jpeg';
       res.writeHead(200, { 'Content-Type': ct, 'Cache-Control': 'public, max-age=86400' });
       res.end(Buffer.from(b64, 'base64'));
     });
