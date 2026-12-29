@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-radio2</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-sword1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-radio2</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-sword1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-radio2';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-sword1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -66592,6 +66592,24 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       [-.019,.05]],.007,M.steel,.002);
     blade.rotation.y=0;g.add(blade);
     g.add(box(.004,.54,.002,M.brass,0,.36,.005));
+    /* SWORD1 eye candy, FPS-free: edge glow, shine strip, runes, trail.
+       Few basic-material meshes, no extra lights/passes. */
+    var glowMat=new THREE.MeshBasicMaterial({color:0x9fe8ff,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false});
+    var shineMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false});
+    var runeMat=new THREE.MeshBasicMaterial({color:0xffd76a,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false});
+    [-1,1].forEach(function(sd){
+      var edge=box(.0035,.58,.009,glowMat,sd*.0175,.36,0,0,0,sd*-.012);g.add(edge);
+    });
+    var shine=box(.007,.62,.010,shineMat,-.006,.38,0,0,0,.01);g.add(shine);
+    for(var ri=0;ri<6;ri++){
+      var rune=box(.012,.012,.011,runeMat,0,.14+ri*.095,0,0,0,Math.PI/4);g.add(rune);
+      g.add(box(.003,.028,.011,runeMat,0,.14+ri*.095,0));
+    }
+    var trailMat=new THREE.MeshBasicMaterial({color:0x7fd4ff,transparent:true,opacity:0,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false});
+    var trail=mesh(new THREE.PlaneGeometry(.55,.78),trailMat,-.24,.40,-.02,0,.5,.35);
+    g.add(trail);
+    var tipGlow=mesh(new THREE.SphereGeometry(.022,14,10),glowMat,0,.80,0);g.add(tipGlow);
+    g.userData.swordFx={glow:glowMat,shine:shineMat,rune:runeMat,trail:trailMat,trailMesh:trail};
     /* crossguard, grip with leather rings, pommel */
     g.add(capsule(.016,.20,M.brass,0,-.015,0,0,0,Math.PI/2));
     g.add(mesh(new THREE.SphereGeometry(.024,22,16),M.brass,.125,-.015,0));
@@ -66729,6 +66747,14 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
           flash.material.rotation=Math.random()*Math.PI;
           flashLight.position.copy(mp);flashLight.intensity=2.6;
         }else flashLight.intensity=0;
+      }
+      if(cls==='sword'&&g.userData.swordFx){
+        var fx=g.userData.swordFx,tt=performance.now()/1000,swing=Math.min(1,Math.abs(p.rot||0)/55);
+        fx.glow.opacity=.65+.3*Math.sin(tt*3.2);
+        fx.shine.opacity=.35+.35*(.5+.5*Math.sin(tt*2.1));
+        fx.rune.opacity=.75+.25*Math.sin(tt*4.0);
+        fx.trail.opacity=swing*.38;
+        fx.trailMesh.visible=swing>.04;
       }
       R.render(scene,cam);
       return true;
