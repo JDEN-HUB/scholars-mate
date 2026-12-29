@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-help1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-redesign1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-help1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-redesign1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-help1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-redesign1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -28395,7 +28395,7 @@ function castleKeepHouse(e){
 }
 function ensureCastleKeeps(){
   /* main + enemy keeps grow to chain height on their own footprint */
-  try{CASTLE.keep.keepH=1120;CASTLE.keep.keepStyle='stone'}catch(err){}
+  try{CASTLE.keep.keepH=1680 /* REDESIGN1 castle scale */;CASTLE.keep.keepStyle='stone'}catch(err){}
   try{ECAS.keep.keepH=980;ECAS.keep.keepStyle='iron'}catch(err){}
   CASTLE_CHAIN.forEach(function(e){
     if(inWorld2(e.cx,e.cy)&&!(typeof world2Built!=='undefined'&&world2Built))return;
@@ -31919,7 +31919,7 @@ function buildGrandPlaces(){
   ].forEach(function(hh){
     if(!HOUSES.some(function(h){return h.name===hh[2]}))
       HOUSES.push({x:hh[0],y:hh[1],w:340,h:240,name:hh[2],resident:hh[3]});});
-  addProp('fountain',1085,3380,{hp:999,r:34,id:'spawn-fountain'});
+  /* REDESIGN1 fountain deleted */
   lights.push({x:1085,y:3350,r:300,c:'150,210,255',flick:.7});
   addProp('pillar',505,3260,{hp:999,r:26,id:'spawn-arch-l'});
   addProp('pillar',1015,3260,{hp:999,r:26,id:'spawn-arch-r'});
