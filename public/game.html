@@ -1460,7 +1460,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-hudfix1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-sword2</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1614,7 +1614,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-hudfix1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-sword2</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2578,7 +2578,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-hudfix1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-sword2';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -25179,7 +25179,10 @@ function camNorthTick(dt){
       cam._autoFace+=clamp(angDiff(_ah,cam._autoFace)*Math.min(1,dt*5),-dt*4.2,dt*4.2);
       cam._faceSm=cam._autoFace;
       cam.tpYaw=Math.atan2(-Math.cos(cam._autoFace),-Math.sin(cam._autoFace));
-      cam.yaw=(cam.yaw||0)+clamp(angDiff(cam.tpYaw,cam.yaw||0)*Math.min(1,dt*6),-dt*4.4,dt*4.4);
+      var _drift=Math.abs(angDiff(cam.tpYaw,cam.yaw||0));
+      cam._autoDriftT=_drift>.35?(cam._autoDriftT||0)+dt:0;
+      if(cam._autoDriftT>1.5){cam.yaw=cam.tpYaw;cam._autoDriftT=0;}
+      else cam.yaw=(cam.yaw||0)+clamp(angDiff(cam.tpYaw,cam.yaw||0)*Math.min(1,dt*9),-dt*6.5,dt*6.5);
       while(cam.yaw>Math.PI)cam.yaw-=Math.PI*2;
       while(cam.yaw<-Math.PI)cam.yaw+=Math.PI*2;
       camSpinHoldT=0;cam._tpReturn=0;}
@@ -66631,11 +66634,9 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       var rune=box(.012,.012,.011,runeMat,0,.14+ri*.095,0,0,0,Math.PI/4);g.add(rune);
       g.add(box(.003,.028,.011,runeMat,0,.14+ri*.095,0));
     }
-    var trailMat=new THREE.MeshBasicMaterial({color:0x7fd4ff,transparent:true,opacity:0,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false});
-    var trail=mesh(new THREE.PlaneGeometry(.55,.78),trailMat,-.24,.40,-.02,0,.5,.35);
-    g.add(trail);
+    /* WHITE2: trail plane deleted — it was the white square */
     var tipGlow=mesh(new THREE.SphereGeometry(.022,14,10),glowMat,0,.80,0);g.add(tipGlow);
-    g.userData.swordFx={glow:glowMat,shine:shineMat,rune:runeMat,trail:trailMat,trailMesh:trail};
+    g.userData.swordFx={glow:glowMat,shine:shineMat,rune:runeMat,trail:null,trailMesh:null};
     /* crossguard, grip with leather rings, pommel */
     g.add(capsule(.016,.20,M.brass,0,-.015,0,0,0,Math.PI/2));
     g.add(mesh(new THREE.SphereGeometry(.024,22,16),M.brass,.125,-.015,0));
@@ -66767,7 +66768,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
         g.position.set(bx+(p.tx||0)/900,by-(p.ty||0)/900,bz);
         g.rotation.set(-.32,POSE.yaw,POSE.rz-((p.rot||0)*Math.PI/180));
       }
-      g.scale.setScalar(baseScale*(p.sc||1));
+      g.scale.setScalar(baseScale*(p.sc||1)*(cls==='sword'?1.55:1)); /* BIGSWORD FP */
       /* muzzle flash at the real muzzle, in world space */
       if(flash){
         var firing=!!p.firing&&isGun;
@@ -66786,8 +66787,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
         fx.glow.opacity=.65+.3*Math.sin(tt*3.2);
         fx.shine.opacity=.35+.35*(.5+.5*Math.sin(tt*2.1));
         fx.rune.opacity=.75+.25*Math.sin(tt*4.0);
-        fx.trail.opacity=swing*.38;
-        fx.trailMesh.visible=swing>.04;
+        /* no trail plane */
       }
       R.render(scene,cam);
       return true;
