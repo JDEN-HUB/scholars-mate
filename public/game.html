@@ -1460,7 +1460,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-duo1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-nostring1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1614,7 +1614,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-duo1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-nostring1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2578,7 +2578,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-duo1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-nostring1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -35409,7 +35409,11 @@ function fireGun(cls){
       var _ex=_fa.x-R.px,_ey=_fa.y-R.py,_al=_ex*cs+_ey*sn;
       if(_al<10||_al>range)continue;
       if(Math.abs(-_ex*sn+_ey*cs)<26){knockFriendly(_fa,cs,sn);break;}}}
-  tracers.push({x1:mx,y1:my,x2:hit?hit.x:tx,y2:hit?hit.y-20:ty-10,t:0,life:isGun?.09:.22,
+  /* NOSTRING1: no flying bullet/tracer ever. This record is ONLY an
+     impact mark at the crosshair hit point; muzzle blast is the
+     viewmodel flash + burst at the barrel, kept as-is. */
+  tracers.push({x1:mx,y1:my,x2:hit?hit.x:tx,y2:hit?hit.y-20:ty-10,t:0,life:.30,
+    own:1,hit:hit?1:0,
     c:isMagic?'192,132,252':isGun?'255,214,120':'159,232,106',w:isMagic?3.2:isGun?2.2:1.6});
   if(hit){var crit=Math.random()<critCh();
     /* softer per-shot damage + falloff past 220 paces: a wolf or a
@@ -37553,15 +37557,7 @@ function drawFxShader(){
       (p.spark?26:20)*p.size/3.2*cam.scale*(blood?.8:1),
       pa*glow,kind,(p.rot||0)/6.28);
   }
-  for(var ti=0;ti<tracers.length&&n<cap;ti++){
-    var tr=tracers[ti],ta=clamp(1-tr.t/tr.life,0,1);
-    var tcol='rgba('+tr.c+',1)';
-    for(var tk=0;tk<3;tk++){
-      var tf=tk/2;
-      push(w2sX(tr.x1+(tr.x2-tr.x1)*tf),w2sY(tr.y1+(tr.y2-tr.y1)*tf),
-        tcol,30*cam.scale,ta*.4,2,tf+ti*.13);
-    }
-  }
+  /* NOSTRING1: no tracer points strung between barrel and target. */
   for(var ei=0;ei<eShots.length&&n<cap;ei++){
     var es=eShots[ei];
     push(w2sX(es.x),w2sY(es.y),'#9fe86a',44*cam.scale,.45,1,ei*.37);
@@ -38096,36 +38092,22 @@ function render(){
   }
   ctx.globalAlpha=1;
   drawFxShader(); /* particle effect shaders: glow/star/ember layer */
-  /* tracers: gunfire & volt arcs — bright core, fast fade.
-     FIRST PERSON (owner: tracer came from the left of the screen):
-     the world-space line is top-down projected, which is wrong at
-     the eye — in FP the tracer is drawn screen-space from the gun's
-     muzzle (lower centre-right, where the viewmodel barrel sits)
-     converging on the crosshair, exactly where the shot went. */
+  /* NOSTRING1: impact mark ONLY — no flying bullet, no string, no
+     line from barrel to target. Player shots land on the crosshair
+     (screen centre, FP and TP); ally/watch/arc marks sit on their
+     target. Muzzle blast stays on the weapon itself. */
   for(i2=0;i2<tracers.length;i2++){var tr2=tracers[i2];
     var ta=clamp(1-tr2.t/tr2.life,0,1);
-    var _tx1,_ty1,_tx2,_ty2,_tw;
-    if(fpOn()){
-      _tx1=VW*.575;_ty1=VH*.60; /* muzzle of the held gun */
-      _tx2=VW/2;_ty2=VH/2;     /* crosshair: the truth of the shot */
-      _tw=Math.max(1.6,tr2.w*1.15);
-    }else{
-      _tx1=w2sX(tr2.x1);_ty1=w2sY(tr2.y1);
-      _tx2=w2sX(tr2.x2);_ty2=w2sY(tr2.y2);
-      _tw=tr2.w*cam.scale;
-    }
-    /* GUN1: no hairline — short bright streak + muzzle blast star */
-    /* IMPACT1: no flying bullet — impact mark where it lands */
-    ctx.strokeStyle='rgba(255,210,120,'+ta+')';ctx.lineWidth=2.5;
-    ctx.beginPath();ctx.arc(_tx2,_ty2,10+(1-ta)*16,0,6.29);ctx.stroke();
-    ctx.fillStyle='rgba(40,30,20,'+(ta*.85)+')';
-    ctx.beginPath();ctx.arc(_tx2,_ty2,4,0,6.29);ctx.fill();
-    ctx.fillStyle='rgba(255,190,90,'+(ta*.7)+')';
-    ctx.beginPath();ctx.arc(_tx2,_ty2,7*ta+2,0,6.29);ctx.fill();
-    ctx.fillStyle='rgba(255,220,140,'+ta+')';
-    ctx.beginPath();ctx.arc(_tx1,_ty1,16*ta+6,0,6.29);ctx.fill();
-    ctx.fillStyle='rgba(255,150,50,'+(ta*.8)+')';
-    ctx.beginPath();ctx.arc(_tx1,_ty1,26*ta+8,0,6.29);ctx.fill();
+    var _tx2,_ty2;
+    if(tr2.own){_tx2=VW/2;_ty2=VH/2;}
+    else{_tx2=w2sX(tr2.x2);_ty2=w2sY(tr2.y2);}
+    var _pr=1-ta;
+    ctx.strokeStyle='rgba('+tr2.c+','+ta+')';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.arc(_tx2,_ty2,6+_pr*18,0,6.29);ctx.stroke();
+    ctx.fillStyle='rgba(30,22,14,'+(ta*.9)+')';
+    ctx.beginPath();ctx.arc(_tx2,_ty2,3.6,0,6.29);ctx.fill();
+    ctx.fillStyle='rgba('+tr2.c+','+(ta*.75)+')';
+    ctx.beginPath();ctx.arc(_tx2,_ty2,6*ta+1.5,0,6.29);ctx.fill();
   }
   /* confetti: the key-celebration rain */
   for(i2=0;i2<confetti.length;i2++){var cf2=confetti[i2];
@@ -57253,9 +57235,11 @@ function w3SyncWorld(dt){
       lc.setXYZ(li*2+1,tmpC2.r,tmpC2.g,tmpC2.b);
       li++;
     }
-    tracers.forEach(function(t){seg(t.x1,t.y1,t.x2,t.y2,t.c||'#ffe9a8',66)});
+    /* NOSTRING1: tracer line segments deleted — that was the string
+       bullet. Impact marks are drawn screen-space in w3DrawFloaters.
+       Enemy spit stays a dot, never a streak. */
     eShots.forEach(function(s){
-      seg(s.x,s.y,s.x-(s.vx||0)*.055,s.y-(s.vy||0)*.055,'#a8e86a',58);});
+      seg(s.x,s.y,s.x+2,s.y+2,'#a8e86a',58);});
     _w3.lines.geometry.setDrawRange(0,li*2);
     if(li>0||_w3._lN>0){lp.needsUpdate=true;lc.needsUpdate=true;}
     _w3._lN=li;
@@ -57919,6 +57903,23 @@ function w3ChimeraActor(parts,sex){
   return a;
 }
 function w3DrawFloaters(){
+  /* NOSTRING1: impact mark only, over the 3D world. Player shots:
+     exactly on the crosshair (screen centre) where the shot went.
+     Ally/watch/arc: on their target. No line back to any barrel;
+     muzzle blast is the weapon flash, unchanged. */
+  for(var ii=0;ii<tracers.length;ii++){var im=tracers[ii];
+    var ia=clamp(1-im.t/im.life,0,1);if(ia<=0)continue;
+    var ix,iy;
+    if(im.own){ix=VW/2;iy=VH/2;}
+    else{var ip=w3Project(im.x2,im.y2,66);if(!ip)continue;ix=ip[0];iy=ip[1];}
+    var ipr=1-ia;
+    ctx.strokeStyle='rgba('+im.c+','+ia+')';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.arc(ix,iy,6+ipr*18,0,6.29);ctx.stroke();
+    ctx.fillStyle='rgba(30,22,14,'+(ia*.9)+')';
+    ctx.beginPath();ctx.arc(ix,iy,3.6,0,6.29);ctx.fill();
+    ctx.fillStyle='rgba('+im.c+','+(ia*.75)+')';
+    ctx.beginPath();ctx.arc(ix,iy,6*ia+1.5,0,6.29);ctx.fill();
+  }
   ctx.textAlign='center';
   for(var i=0;i<floaters.length;i++){var f=floaters[i];
     var life=f.life||1.25;
