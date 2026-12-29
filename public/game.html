@@ -1461,7 +1461,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-talk2</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-bram1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1615,7 +1615,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-talk2</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-bram1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2579,7 +2579,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-talk2';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-bram1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -37468,6 +37468,7 @@ function enemyStrike(e,dist){
   }
 }
 function doInteract(){
+  if(nearInteract&&nearInteract.kind==='npc'&&nearInteract.id==='bram'){openDialogue();return;}
   if(sheetOpen()||!nearInteract)return;
   audioInit();
   if(builtDoInteract(nearInteract))return;
@@ -48795,6 +48796,7 @@ function fishCatch(){
 }
 
 function openDialogue(){
+  if(!R.quests)R.quests={};['logger','hay','pack','fish','mill','ruin'].forEach(function(k){if(!R.quests[k])R.quests[k]='available';if(R.questProg[k]==null)R.questProg[k]=0});
   if(R&&!R.metBram){R.metBram=1;toast('<b>Talk to Miller Bram</b> ✓ — pick a job below','rare');syncTracker();saveGame(true)}
   var lines={
     none:'“Emberfall\'s gone dark since the Warden took the ruin, friend. Sword and shield suit you. Work for you, if you\'re willing — coin, and my thanks.”',
@@ -48834,7 +48836,7 @@ function openDialogue(){
   html+='<button class="rpgGhost" id="rpgDlgChat" type="button">Chat with Bram — talk, or give him an order</button>';
   html+='<button class="rpgGhost" id="rpgDlgClose" type="button">Leave</button>';
   $('rpgDlg').innerHTML=html;
-  $('rpgDlgWrap').classList.add('open');
+  $('rpgDlgWrap').classList.add('open');$('rpgDlgWrap').style.zIndex='999';$('rpgDlgWrap').style.display='flex';
   $('rpgDlg').querySelectorAll('[data-accept]').forEach(function(b){
     b.onclick=function(){acceptQuest(b.getAttribute('data-accept'));openDialogue()}});
   $('rpgDlg').querySelectorAll('[data-turnin]').forEach(function(b){
