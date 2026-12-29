@@ -1460,7 +1460,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-radio6</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-chimera1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1614,7 +1614,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-radio6</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-chimera1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2578,7 +2578,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-radio6';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-chimera1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -49179,18 +49179,22 @@ function wireChimeraControls(st,render){
   sheet.querySelectorAll('[data-part]').forEach(function(btn){
     btn.onclick=function(){
       var slot=btn.getAttribute('data-part'),dir=+btn.getAttribute('data-dir');
-      var i=PART_DONOR_IDS.indexOf(st.parts[slot]);
-      st.parts[slot]=PART_DONOR_IDS[(i+dir+PART_DONOR_IDS.length)%PART_DONOR_IDS.length];
+      var list=slot==='legs'?PART_LEGS_IDS:PART_DONOR_IDS;
+      var i=list.indexOf(st.parts[slot]);if(i<0)i=0;
+      st.parts[slot]=list[(i+dir+list.length)%list.length];
       audioInit();sfx.pickup('magic');render()}});
   var rnd=sheet.querySelector('#chimeraRandom');
   if(rnd)rnd.onclick=function(){
     PART_SLOTS.forEach(function(sl){
-      st.parts[sl[0]]=PART_DONOR_IDS[(Math.random()*PART_DONOR_IDS.length)|0]});
+      var list=sl[0]==='legs'?PART_LEGS_IDS:PART_DONOR_IDS;
+      st.parts[sl[0]]=list[(Math.random()*list.length)|0]});
     audioInit();sfx.pickup('magic');render()};
   var full=sheet.querySelector('#chimeraFullSet');
   if(full)full.onclick=function(){
     var d=st.parts.head;
-    PART_SLOTS.forEach(function(sl){st.parts[sl[0]]=d});
+    PART_SLOTS.forEach(function(sl){
+      if(sl[0]==='legs'&&PART_LEGS_IDS.indexOf(d)<0)return; /* keep pants */
+      st.parts[sl[0]]=d});
     audioInit();sfx.pickup('magic');render()};
 }
 
@@ -49825,7 +49829,7 @@ function m3Pose(inst,dt){
   var lfX=-.22-sway*.05-gest*.06,rfX=-.22+sway*.05+gest*.05,raise=0,chop=0;
   var llX=sway*.025,rlX=-sway*.025,lkX=.055+Math.max(0,sway)*.05;
   var rkX=.055+Math.max(0,-sway)*.05;
-  var lFoot=-.03+sway*.035,rFoot=-.03-sway*.035,lToe=0,rToe=0;
+  var lFoot=-.10+sway*.02,rFoot=-.10-sway*.02,lToe=0,rToe=0; /* CHIMERA1 feet flat, never pointing up */
   var hipsX=0,hipsY=-.008+breathe*.006,hipsZ=sway*.018;
   var hipsYaw=sway*.045,hipsRoll=sway*.035;
   var spX=.025+breathe*.035,spY=-sway*.035,spRoll=-sway*.018;
@@ -49880,7 +49884,7 @@ function m3Pose(inst,dt){
       var inter=Math.acos(clamp((.49*.49+.51*.51-d*d)/(2*.49*.51),-1,1));
       /* foot pitch: toe up at plant, flat mid-stance, toe down
          through toe-off, near-flat in swing */
-      var pitch=(.26*s-.20*Math.max(0,-s))*amp;
+      var pitch=(.10*s-.14*Math.max(0,-s))*amp; /* CHIMERA1 no toe-up ballet feet */
       var toe=.5*Math.max(0,-s)*Math.max(0,-c)*amp;
       return [-(line+al),Math.PI-inter,pitch,toe];
     }
@@ -49934,7 +49938,7 @@ function m3Pose(inst,dt){
   }else if(slot==='sit'){
     var settle=Math.sin(t*1.25)*.012;
     llX=-1.28;rlX=-1.24;lkX=1.32;rkX=1.28;
-    lFoot=.18;rFoot=.16;lToe=.05;rToe=.05;
+    lFoot=.02;rFoot=.02;lToe=.02;rToe=.02;
     hipsY=-.30+settle;hipsX=.012;hipsYaw=sway*.025;hipsRoll=sway*.02;
     spX=.10+breathe*.025;spY=sway*.05;spRoll=sway*.02;
     laX=.24+sway*.05;raX=.24-sway*.05;laOut=.30;raOut=.30;
@@ -50724,7 +50728,9 @@ var PART_DONORS={
   innkeeper:{name:'★ Innkeeper',stat:'VIT',trait:'Hearth Strength'},
   saloonSinger:{name:'★ Saloon Singer',stat:'INT',trait:'Velvet Voice'},
   flapper:{name:'★ Flapper',stat:'DEX',trait:'Jazz Feet'},
-  fireChief:{name:'★ Fire Chief',stat:'VIT',trait:'Commanding Presence'}
+  fireChief:{name:'★ Fire Chief',stat:'VIT',trait:'Commanding Presence'},
+  glassblower:{name:'★ Glassblower',stat:'DEX',trait:'Steady Hands'},
+  woodcutter:{name:'★ Woodcutter',stat:'STR',trait:'Timber Arms'}
 };
 /* HERO MODERN PACK (owner: hero poly terrible, modern textures/packs):
    creation offers only the realistic 65-bone donors; legacy stylized
@@ -50733,7 +50739,17 @@ var PART_DONOR_IDS=['royalKnight','paladin','musketeer','squire','innkeeper','sa
   'miller','blacksmith','archer','thief','samurai','oldKing',
   'queen','iceWitch','courtLady','herbalist','elfRanger','fireMage',
   'swampWitch','vampire','sheriff','sniper','asteroidMiner','welder',
-  'bombTech','cryoSleeper','werewolf','gladiator','boxer'];
+  'bombTech','cryoSleeper','werewolf','gladiator','boxer','glassblower','woodcutter'];
+/* CHIMERA1 pants only (owner: more pants options without cape
+   bottoms): the LEGS picker cycles real trousers/hose/leggings
+   donors only - no gowns, robes, capes or skirt bottoms. */
+var PART_LEGS_IDS=['royalKnight','paladin','musketeer','squire','innkeeper',
+  'saloonSinger','flapper','fireChief','glassblower','woodcutter','miller',
+  'blacksmith','archer','thief','samurai','sheriff','sniper','asteroidMiner',
+  'welder','bombTech','cryoSleeper','werewolf','gladiator','boxer'];
+var PART_LEGS_FIX={queen:'saloonSinger',iceWitch:'flapper',courtLady:'flapper',
+  herbalist:'squire',elfRanger:'archer',fireMage:'squire',swampWitch:'thief',
+  vampire:'musketeer',oldKing:'musketeer'};
 var PART_UPGRADE={castleGuard:'musketeer',trooper:'asteroidMiner',troll:'werewolf',
   skeleton:'oldKing',barbarian:'samurai'}; /* clothed donors keep their own armour/tunics */
 /* legacy donors upgrade to era-realistic equivalents — a knight
@@ -50749,7 +50765,8 @@ function chimeraParts(st){
   if(p.head==='gladiator'&&p.torso==='gladiator'&&p.legs==='gladiator'&&p.boots==='gladiator')p={};
   return {head:up(p.head,_fem?'courtLady':'squire'),
     torso:up(p.torso,_fem?'queen':'royalKnight'),
-    legs:up(p.legs,_fem?'iceWitch':'royalKnight'),
+    legs:(function(){var l=up(p.legs,_fem?'flapper':'royalKnight');
+      return PART_LEGS_IDS.indexOf(l)>=0?l:(PART_LEGS_FIX[l]||'royalKnight')})(),
     boots:up(p.boots,_fem?'queen':'royalKnight')};
   /* default hero = full realistic medieval set, face and hair
      showing; cyber parts only when the player chose them */
@@ -52745,15 +52762,15 @@ function w3LoadPBR(){
     mat.needsUpdate=true;
   }
   var M=_w3.mat;
-  swap(M.terrain,'grass',0xa9bc8a,.85); /* living turf, patchwork vertex colour does the variety */
-  swap(M.dirt,'forest',0xa8906c,.9);      /* Poly Haven forest leaves floor */
-  swap(M.cobble,'cobble',0xb8b4ac,.7);
-  swap(M.stone,'stonewall',0xffffff,1.05); /* Poly Haven old stone wall */
-  if(M.paving)swap(M.paving,'paving',0xe6e0d4,1.25); /* real flagstones, grey, dark mortar */
-  swap(M.plaster,'plaster',0xcdbb9c,.55);
+  swap(M.terrain,'grass',0xa9bc8a,1.25); /* TEX1 ground relief */ /* living turf, patchwork vertex colour does the variety */
+  swap(M.dirt,'forest',0xa8906c,1.2);      /* Poly Haven forest leaves floor */
+  swap(M.cobble,'cobble',0xb8b4ac,1.15);
+  swap(M.stone,'stonewall',0xffffff,1.4); /* TEX1 wall relief */ /* Poly Haven old stone wall */
+  if(M.paving)swap(M.paving,'paving',0xe6e0d4,1.55); /* real flagstones, grey, dark mortar */
+  swap(M.plaster,'plaster',0xcdbb9c,.85);
   swap(M.plasterWarm,'plaster',0xd3ba96,.55);
   swap(M.plasterPale,'plaster',0xdcccae,.55);
-  swap(M.brick,'brick',0xffffff,.95);
+  swap(M.brick,'brick',0xffffff,1.25);
   swap(M.wood,'wood',0xe2c8a8,.7);
   swap(M.darkWood,'wood',0x9a7a58,.7);
   [M.wood,M.darkWood].forEach(function(wm){['map','normalMap','roughnessMap'].forEach(function(k){
@@ -52826,7 +52843,7 @@ function w3LoadPBR(){
     M.neonRoad.needsUpdate=true;}
   /* terrain: finer tile, offset synced in w3UpdateTerrain */
   [M.terrain.map,M.terrain.normalMap,M.terrain.roughnessMap]
-    .forEach(function(t){if(t)t.repeat.set(30,30)});
+    .forEach(function(t){if(t)t.repeat.set(46,46)}); /* TEX1 finer ground tile, no smooth bare ground */
   M.thatch=new THREE.MeshStandardMaterial({roughness:.96});
   M.thatch.map=tex('thatch','c',3,2,true);
   M.thatch.normalMap=tex('thatch','n',3,2,false);
@@ -53270,15 +53287,17 @@ function w3TerrainDetail(mat){
       '#include <map_fragment>\n'+
       '{ vec3 det=texture2D(map,vMapUv*6.73+vec2(0.371,0.713)).rgb;'+
       '  vec3 det2=texture2D(map,vMapUv*0.173+vec2(0.117,0.529)).rgb;'+
-      '  diffuseColor.rgb*=0.76+0.48*det.g;'+
-      '  diffuseColor.rgb*=0.84+0.32*det2.g;'+
+      '  vec3 det3=texture2D(map,vMapUv*23.9+vec2(0.731,0.193)).rgb;'+
+      '  diffuseColor.rgb*=0.68+0.64*det.g;'+
+      '  diffuseColor.rgb*=0.80+0.40*det2.g;'+
+      '  diffuseColor.rgb*=0.86+0.28*det3.g;'+ /* TEX1 micro grain at boot scale */
       '  float vsat=max(vColor.r,max(vColor.g,vColor.b))'+
       '    -min(vColor.r,min(vColor.g,vColor.b));'+
       '  float lum=dot(diffuseColor.rgb,vec3(0.333));'+
       '  diffuseColor.rgb=mix(vec3(lum)*1.06,diffuseColor.rgb,'+
       '    clamp(vsat*3.4,0.22,1.0)); }');
   };
-  mat.customProgramCacheKey=function(){return 'terrainDetail1'};
+  mat.customProgramCacheKey=function(){return 'terrainDetail2'};
   return mat;
 }
 
@@ -66377,7 +66396,7 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       /* LOC1 location above compass: town blue, Wilds green, enemy red */
       var _loc=document.getElementById('w3Loc');
       if(_loc&&root&&_loc.parentNode!==root)root.appendChild(_loc);
-      if(_loc){_loc.style.display=(r&&root&&!root.classList.contains('hidden'))?'block':'none';
+      if(_loc){_loc.style.display=(r&&window.__rpgOpen&&root&&!root.classList.contains('hidden')&&!sheetIsOpen())?'block':'none'; /* LOC5 label only in-game, never over creation/intro */
         if(r){var _nm='Wilds',_col='#5ee06e';
           try{
             /* LOC3: every settlement source counts, nearest wins -
