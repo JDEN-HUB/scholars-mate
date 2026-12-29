@@ -1460,7 +1460,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-radio5</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-display1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1614,7 +1614,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-radio5</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-display1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2578,7 +2578,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-radio5';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-display1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -33116,7 +33116,19 @@ function rebuildSpawnZone(){
       addProp('lantern',lx,ly,{hp:999,r:13,id:'hub-lamp-'+lx+'-'+ly});
       lights.push({x:lx,y:ly-34,r:220,c:'255,190,110',flick:.9});});
     [300,1220].forEach(function(tx){
-      trees.push({x:tx,y:ly+180,r:30,seed:ly/97,hp:999,dead:false,
+      /* DISPLAY1 (owner): village trees are display pieces — planted
+         on a grass lawn plot, fence all the way around each one */
+      var ty=ly+180;
+      addProp('lawn',tx,ty,{hp:999,r:98,solid:false,id:'hub-lawn-'+tx+'-'+ly});
+      for(var gi=0;gi<26;gi++){var ga=gi*2.399,gr=18+(gi%5)*16;
+        grass.push({x:tx+Math.cos(ga)*gr,y:ty+Math.sin(ga)*gr,
+          h:30+(gi%4)*7,ph:gi*1.7,cut:0,regrow:0,shade:(gi%7)/7});}
+      [-46,46].forEach(function(off){
+        addProp('fence',tx+off,ty-100,{hp:999,r:24,rot:0,id:'hub-tfence-n-'+tx+'-'+ly+'-'+off});
+        addProp('fence',tx+off,ty+100,{hp:999,r:24,rot:0,id:'hub-tfence-s-'+tx+'-'+ly+'-'+off});
+        addProp('fence',tx-100,ty+off,{hp:999,r:24,rot:Math.PI/2,id:'hub-tfence-w-'+tx+'-'+ly+'-'+off});
+        addProp('fence',tx+100,ty+off,{hp:999,r:24,rot:Math.PI/2,id:'hub-tfence-e-'+tx+'-'+ly+'-'+off});});
+      trees.push({x:tx,y:ty,r:30,seed:ly/97,hp:999,dead:false,
         id:'hub-tree-'+tx+'-'+ly});});
   }
   [[430,2400],[1090,2400],[430,3050],[1090,3050]].forEach(function(o,i){
@@ -40530,6 +40542,11 @@ function drawProp(p){
       ctx.beginPath();ctx.moveTo(x-7*s,y-27*s);ctx.lineTo(x,y-34*s);ctx.lineTo(x+7*s,y-27*s);ctx.stroke();
     }
     if(p.hp<p.maxHp)hpPips(x,y-60*s,p.hp,p.maxHp,'#c9a24a');
+  }else if(p.kind==='lawn'){
+    ctx.fillStyle='#4c7a34';ctx.beginPath();
+    ctx.ellipse(x,y,98*s,52*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='#5d9040';ctx.beginPath();
+    ctx.ellipse(x,y,84*s,44*s,0,0,6.29);ctx.fill();
   }else if(p.kind==='fence'){
     ctx.save();ctx.translate(x,y);ctx.rotate(p.rot);
     shadow(0,8*s,34*s,7*s);
@@ -55290,6 +55307,10 @@ function w3Prop(p){
       _diag.rotation.z=.72;
       if(kind!=='crate'){w3Box(g,_w3.mat.gold,0,42,34,16,20,6,seed);}
       break;
+    case 'lawn':
+      w3Cyl(g,_w3.mat.leafDark,0,3,0,98,6);
+      w3Cyl(g,_w3.mat.leaf,0,5,0,86,4);
+      break;
     case 'fence':case 'pwall':
       [-34,0,34].forEach(function(x){w3Box(g,_w3.mat.darkWood,x,38,0,10,76,10)});
       [24,54].forEach(function(y){w3Box(g,_w3.mat.wood,0,y,0,92,10,7)});
@@ -66020,12 +66041,23 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
           try{
             if(typeof CAMPS!=='undefined')for(var _ci=0;_ci<CAMPS.length;_ci++){
               var _c=CAMPS[_ci];if(Math.hypot(_c.x-r.px,_c.y-r.py)<620){_nm=_c.name;_col='#ff5a4e';break}}
-            if(_nm==='Wilds'&&typeof DEV_TOWNS!=='undefined'){
-              var _bd=950;for(var _ti=0;_ti<DEV_TOWNS.length;_ti++){var _t=DEV_TOWNS[_ti];
+            /* LOC2 (owner screenshot: WILDS inside town): town floor
+               itself counts, town radius matches plaza footprint,
+               hub wins over camps inside its walls */
+            if(typeof townFloorAt==='function'&&townFloorAt(r.px,r.py)){
+              _nm='Emberfall Fields';_col='#5ab0ff';
+              if(typeof DEV_TOWNS!=='undefined'){var _bd2=1500;
+                for(var _tj=0;_tj<DEV_TOWNS.length;_tj++){var _t2=DEV_TOWNS[_tj];
+                  if(/raider|enemy/i.test(_t2.id+' '+_t2.sub))continue;
+                  if(_t2.id==='village'||_t2.id==='castle')continue;
+                  var _d2=Math.hypot(_t2.x-r.px,_t2.y-r.py);
+                  if(_d2<_bd2){_bd2=_d2;_nm=_t2.name}}}
+            }else if(_nm==='Wilds'&&typeof DEV_TOWNS!=='undefined'){
+              var _bd=1500;for(var _ti=0;_ti<DEV_TOWNS.length;_ti++){var _t=DEV_TOWNS[_ti];
                 if(/raider|enemy/i.test(_t.id+' '+_t.sub))continue;
                 var _d=Math.hypot(_t.x-r.px,_t.y-r.py);
-                if(_d<_bd){_bd=_d;_nm=_t.name;_col='#5ab0ff'}}}
-            if(r.px>-650&&r.px<1950&&r.py>450&&r.py<3850){_nm='Emberfall Fields';_col='#5ab0ff'}
+                if(_d<_bd){_bd=_d;_nm=_t.id==='village'||_t.id==='castle'?'Emberfall Fields':_t.name;_col='#5ab0ff'}}}
+            if(r.px>-800&&r.px<2100&&r.py>300&&r.py<4000){_nm='Emberfall Fields';_col='#5ab0ff'}
           }catch(e){}
           if(_loc.textContent!==_nm)_loc.textContent=_nm;
           if(_loc.style.color!==_col)_loc.style.color=_col;
