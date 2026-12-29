@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-loc1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-bench1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-loc1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-bench1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-loc1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-bench1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -32687,12 +32687,7 @@ function drawGrandGround(vx,vy,vx2,vy2){
       ctx.quadraticCurveTo(w2sX(_rx),w2sY(_ry),w2sX(_rx+_rr),w2sY(_ry));
       ctx.closePath();ctx.fill();
       cobbles(-650,450,1950,3850,'rgba(62,54,42,.34)','rgba(255,240,205,.12)');
-      /* spawn ring */
-      ctx.strokeStyle='rgba(216,190,120,.55)';
-      ctx.lineWidth=Math.max(1.4,5*cam.scale);
-      ctx.beginPath();
-      ctx.ellipse(w2sX(SPAWN.x),w2sY(SPAWN.y),126*cam.scale,100*cam.scale,0,0,6.29);
-      ctx.stroke();
+      /* BENCH1 spawn circle removed */
     }
   }
   rect(3520,4760,1360,1500,'rgba(110,98,78,.32)');
@@ -33028,7 +33023,7 @@ function rebuildSpawnZone(){
         id:'hub-tree-'+tx+'-'+ly});});
   }
   [[430,2400],[1090,2400],[430,3050],[1090,3050]].forEach(function(o,i){
-    addProp('bench',o[0],o[1],{hp:999,r:22,id:'hub-bench'+i});
+    addProp('bench',o[0],o[1],{hp:999,r:22,rot:o[0]<760?Math.PI/2:-Math.PI/2,id:'hub-bench'+i}); /* BENCH1 face road */
     addProp('hedge',o[0],o[1]+80,{hp:999,r:26,id:'hub-hedge'+i});});
   /* ---- WALL around the whole zone, gates to the wilds ---- */
   var wi=0;
@@ -53356,9 +53351,7 @@ function* w3StaticWorldSteps(){ /* LOAD1: yield between static sections */
       cobMat,2.35,function(x,y){return emberfallTownAt(x,y);}));
     var aveMat=w3FloorMat(_w3.mat.paving,0xd6cfc0,undefined,340);
     _w3.scene.add(w3DrapedStrip(760,900,756,3520,300,aveMat,2.6));
-    /* spawn ring medallion, flat on the avenue end */
-    _w3.scene.add(w3DrapedAnnulus(SPAWN.x,SPAWN.y,118,134,
-      w3FloorMat(_w3.mat.paving,null,undefined,340),2.8));
+    /* BENCH1 spawn circle removed */
     /* Night Keep courtyard: same floor, cold dark stone */
     _w3.scene.add(w3DrapedGrid(6380,5330,7320,6170,105,
       w3FloorMat(_w3.mat.paving,0x8a8fa0,.5,340),1.8,function(x,y){
