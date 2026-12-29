@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-hub1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-char1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-hub1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-char1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-hub1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-char1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -49252,6 +49252,10 @@ var M3_MODELS={
   welder:{file:'welder',proc:1,real:1},
   cryoSleeper:{file:'cryo-sleeper',proc:1,real:1},
   bombTech:{file:'bomb-tech',proc:1,real:1},
+  /* CHAR1 new PBR 65-bone packs (1DesignTool free commercial) */
+  innkeeper:{file:'innkeeper',proc:1,real:1},saloonSinger:{file:'saloon-singer',proc:1,real:1},
+  flapper:{file:'flapper',proc:1,real:1},fireChief:{file:'fire-chief',proc:1,real:1},
+  musketeer:{file:'musketeer',proc:1},
   /* creatures (Quaternius CC0, baked animation clips) */
   wolf:{file:'wolf',idle:'Idle',walk:'Walk',attack:'Attack',quad:1},
   bull:{file:'bull',idle:'Idle_2',walk:'Walk',attack:'Attack_Headbutt',quad:1},
@@ -50500,7 +50504,6 @@ var PART_DONORS={
   bombTech:{name:'★ Bomb Tech',stat:'VIT',trait:'Steady Nerves'},
   trooper:{name:'Neon Cyborg',stat:'DEX',trait:'Chrome Reflexes'},
   oldKing:{name:'The Old King',stat:'STR',trait:'Royal Might'},
-  castleGuard:{name:'Castle Warden',stat:'VIT',trait:'Warden Stamina'},
   royalKnight:{name:'Royal Knight',stat:'STR',trait:'Knightly Arms'},
   paladin:{name:'Paladin',stat:'VIT',trait:'Oathbound Heart'},
   troll:{name:'Night Gardener',stat:'STR',trait:'Pruning Strength'},
@@ -50517,17 +50520,22 @@ var PART_DONORS={
   archer:{name:'Archer',stat:'DEX',trait:'Eagle Eye'},
   thief:{name:'Thief',stat:'DEX',trait:'Light Fingers'},
   samurai:{name:'Street Samurai',stat:'DEX',trait:'Iaido Calm'},
-  squire:{name:'Emberfall Squire',stat:'VIT',trait:'Road Legs'}
+  squire:{name:'Emberfall Squire',stat:'VIT',trait:'Road Legs'},
+  musketeer:{name:'★ Musketeer',stat:'DEX',trait:'Dashing Blade'},
+  innkeeper:{name:'★ Innkeeper',stat:'VIT',trait:'Hearth Strength'},
+  saloonSinger:{name:'★ Saloon Singer',stat:'INT',trait:'Velvet Voice'},
+  flapper:{name:'★ Flapper',stat:'DEX',trait:'Jazz Feet'},
+  fireChief:{name:'★ Fire Chief',stat:'VIT',trait:'Commanding Presence'}
 };
 /* HERO MODERN PACK (owner: hero poly terrible, modern textures/packs):
    creation offers only the realistic 65-bone donors; legacy stylized
    donor ids in old saves upgrade to their modern equivalent. */
-var PART_DONOR_IDS=['royalKnight','paladin','castleGuard','squire',
+var PART_DONOR_IDS=['royalKnight','paladin','musketeer','squire','innkeeper','saloonSinger','flapper','fireChief',
   'miller','blacksmith','archer','thief','samurai','oldKing',
   'queen','iceWitch','courtLady','herbalist','elfRanger','fireMage',
   'swampWitch','vampire','sheriff','sniper','asteroidMiner','welder',
   'bombTech','cryoSleeper','werewolf','gladiator','boxer'];
-var PART_UPGRADE={trooper:'asteroidMiner',troll:'werewolf',
+var PART_UPGRADE={castleGuard:'musketeer',trooper:'asteroidMiner',troll:'werewolf',
   skeleton:'oldKing',barbarian:'samurai'}; /* clothed donors keep their own armour/tunics */
 /* legacy donors upgrade to era-realistic equivalents — a knight
    never wakes up in a bomb suit (owner regression) */
@@ -50542,7 +50550,7 @@ function chimeraParts(st){
   if(p.head==='gladiator'&&p.torso==='gladiator'&&p.legs==='gladiator'&&p.boots==='gladiator')p={};
   return {head:up(p.head,_fem?'courtLady':'squire'),
     torso:up(p.torso,_fem?'queen':'royalKnight'),
-    legs:up(p.legs,_fem?'iceWitch':'castleGuard'),
+    legs:up(p.legs,_fem?'iceWitch':'royalKnight'),
     boots:up(p.boots,_fem?'queen':'royalKnight')};
   /* default hero = full realistic medieval set, face and hair
      showing; cyber parts only when the player chose them */
@@ -50620,14 +50628,14 @@ function m3PartSlot(o){
 var _PART_GARMENT=['body','suit','shell','hardware','harness','gown',
   'mantle','fur','robe','dress','coat','cloak','cape','ghillie','trim',
   'frost','plate','smock','tabard','armour','armor','jacket','apron',
-  'jerkin','tunic'];
+  'jerkin','tunic','blouse','bodice','sleeves','gloves','fringe','ruffles','breeches'];
 function m3PartGarment(o){
   var clean=m3PartClean(o);
   for(var i=0;i<_PART_GARMENT.length;i++)
     if(clean.slice(-_PART_GARMENT[i].length)===_PART_GARMENT[i])return true;
   return false;
 }
-var _PART_BAND={head:[.81,1.30],torso:[.38,.855],legs:[.05,.58],
+var _PART_BAND={head:[.81,1.30],torso:[.30,.855],legs:[.05,.58], /* CHAR1 arms */
   boots:[-.06,.30]};
 /* donors whose 'body' mesh actually contains leg skin. Most body
    meshes are head+arms only; wearing one in the legs slot clipped
@@ -51255,7 +51263,7 @@ function m3PreloadWorld(){
   queue=trio.concat(queue.filter(function(k){return trio.indexOf(k)<0}));
   ['boxer','wolf','skeleton','werewolf','asteroidMiner'].forEach(function(k){
     if(queue.indexOf(k)<0)queue.push(k)});
-  if(!IS_IOS)Object.keys(M3_MODELS).forEach(function(k){
+  if(!IS_IOS)Object.keys(M3_MODELS).filter(function(k){return ['innkeeper','saloonSinger','flapper','fireChief'].indexOf(k)<0}).forEach(function(k){ /* CHAR1 lazy */
     if(queue.indexOf(k)<0)queue.push(k)});
   else queue=queue.slice(0,12); /* IOS1: town trio + hero donors only; rest stream on demand */
   queue.splice(0,IS_IOS?2:6).forEach(function(k){m3Fetch(k,function(){})});
@@ -58702,7 +58710,7 @@ function openCreation(){
     outfit:null,accent:null,cape:'none',
     build:'classic',faceShape:'classic',eye:'#3a2413',facial:'none',
     makeup:'natural',marking:'none',hair2:null,
-    parts:{head:'squire',torso:'royalKnight',legs:'castleGuard',boots:'royalKnight'},
+    parts:{head:'squire',torso:'royalKnight',legs:'royalKnight',boots:'royalKnight'},
     gear:{helm:null,chest:'town_chest',legs:'town_legs',boots:'town_boots'}};
   var skins=[['#f0c8a0','Pale'],['#d9a06b','Tan'],['#b07a4a','Bronze'],
     ['#8a5a38','Brown'],['#5d3a22','Deep'],['#3a2415','Richest']];
