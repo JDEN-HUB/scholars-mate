@@ -1451,7 +1451,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.28-bridge2</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.28-bridge3</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1605,7 +1605,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.28-bridge2</p>
+    <p class="buildVer" id="pauseVer">v2026.12.28-bridge3</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2569,7 +2569,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.28-bridge2';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.28-bridge3';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -53493,27 +53493,7 @@ function* w3StaticWorldSteps(){ /* LOAD1: yield between static sections */
   yield;
   waterDisc(LAKE.x,LAKE.y,LAKE.rx,LAKE.ry);
   POOLS.forEach(function(p){waterDisc(p.x,p.y,p.rx,p.ry)});
-  /* bridges: arched deck, rails, piers in the water */
-  BRIDGES.forEach(function(br){
-    var g=new THREE.Group(),cy=(br[0]+br[1])/2;
-    for(var i=0;i<9;i++){
-      var t=i/8,x=1932+t*226,arc=Math.sin(t*Math.PI)*17;
-      w3Box(g,_w3.mat.wood,x,13+arc,cy,30,7,br[1]-br[0]);
-    }
-    [-1,1].forEach(function(side){
-      var z=cy+side*((br[1]-br[0])/2-5);
-      for(var i=0;i<=8;i++){var t=i/8,x=1938+t*214;
-        w3Box(g,_w3.mat.darkWood,x,34+Math.sin(t*Math.PI)*17,z,6,42,6);}
-      for(var i=0;i<8;i++){var t=(i+.5)/8,x=1938+t*214;
-        var rail=w3Box(g,_w3.mat.darkWood,x,52+Math.sin(t*Math.PI)*17,z,34,6,6);
-        rail.rotation.z=Math.cos(t*Math.PI)*.16;}
-    });
-    [1986,2045,2104].forEach(function(x){
-      w3Cyl(g,_w3.mat.darkWood,x,2,cy-34,11,38);
-      w3Cyl(g,_w3.mat.darkWood,x,2,cy+34,11,38);
-    });
-    _w3.scene.add(g);
-  });
+  /* BRIDGE3 ghost bridges deleted */
   /* ROADS BETWEEN CASTLE-SETTLEMENTS (owner: fill the wide view):
      the journey roads and chain links are real dirt ribbons in
      3D, draped over the ground, so zoomed out the country reads
