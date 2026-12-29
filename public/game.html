@@ -1374,6 +1374,7 @@
 #rpgRoot #rpgTopBtns{z-index:32!important}
 #rpgRoot .rpgSheetWrap:not(.open){display:none!important;pointer-events:none!important}
 #w3Loc{z-index:33!important;top:calc(122px + var(--safeT,0px))!important}
+#rpgInteract.show{display:flex!important;z-index:32!important;pointer-events:auto!important} /* TALK1 always tappable when shown */
 #efTouch{z-index:34!important}
 </style>
 </head>
@@ -1460,7 +1461,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-chimera1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-talk1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1614,7 +1615,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-chimera1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-talk1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2578,7 +2579,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-chimera1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-talk1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -36520,7 +36521,7 @@ function update(dt){
   nearInteract=null;
   /* inside: the south exit door walks you out, the chest opens as you
      reach it — no Leave / Open button (autoDoorTick) */
-  var bestNpc=null,bnd=dungeon?0:105*105;
+  var bestNpc=null,bnd=190*190; /* TALK1 restored: generous talk radius, dungeon folk too */
   ensureVillagerIds();
   var _isFollower=function(n){var o=R.npcOrders&&R.npcOrders[n.id];
     return o&&(o.mode==='follow'||o.mode==='fight')};
@@ -36531,15 +36532,19 @@ function update(dt){
     if(n.id===_lock&&dd<170*170){bestNpc=n;bnd=dd;return}
     if(bestNpc&&bestNpc.id===_lock)return;
     if(dd<bnd){bnd=dd;bestNpc=n}});
-  if(!dungeon)VILLAGERS.forEach(function(n){if(n._kdT>2.7)return;
+  VILLAGERS.forEach(function(n){if(n._kdT>2.7)return;
     if(bestNpc&&bestNpc.id===_lock)return;
     if(_isFollower(n)&&n.id!==_lock)return;
     var dd=dist2(R.px,R.py,n.x,n.y);if(dd<bnd){bnd=dd;bestNpc=n}});
+  if(!bestNpc){ /* TALK1: followers/companions talk too when nobody else is near */
+    NPCS.concat(VILLAGERS).forEach(function(n){
+      if(n.hostile||n._kdT>2.7)return;
+      var dd=dist2(R.px,R.py,n.x,n.y);if(dd<bnd){bnd=dd;bestNpc=n}});}
   if(bestNpc)nearInteract={kind:'npc',id:bestNpc.id,
     label:'Talk · '+String(bestNpc.name||'').split(' ').slice(-1)[0],d:Math.sqrt(bnd)};
   /* unalerted Black pawns can be talked to — refusal or terms */
   if(!dungeon&&!bestNpc){
-    var foe=null,fd=105*105;
+    var foe=null,fd=150*150;
     enemies.forEach(function(e){
       if(e.dead||e.alerted||e.hurt||e.boss||e.campChief)return;
       if(e.type!=='pawn'&&e.type!=='shieldpawn'&&e.type!=='spitter')return;
@@ -36552,16 +36557,16 @@ function update(dt){
   /* dungeon mouths and the ruin chest are walk-in / walk-over too */
   var _gi=grandInteract();
   /* a person closer than their stall/door wins the prompt: Talk first */
-  if(_gi&&(!nearInteract||_gi.pri>=3||
-     (_gi.pri>=2&&!(nearInteract.kind==='npc'&&nearInteract.d<(_gi.d||1e9)))))nearInteract=_gi;
+  if(_gi&&(!nearInteract||(_gi.pri>=3&&!(nearInteract.kind==='npc'&&nearInteract.d<150))||
+     (_gi.pri>=2&&!(nearInteract.kind==='npc'&&nearInteract.d<(_gi.d||1e9)))))nearInteract=_gi; /* TALK1 person wins over stall/door */
   var _bi=builtInteract();
   if(_bi&&(!nearInteract||!(nearInteract.kind==='npc'&&nearInteract.d<(_bi.d||1e9)))&&
      (!_gi||_gi.pri<2||nearInteract===_gi))nearInteract=_bi;
   var ib=$('rpgInteract');
   var _ibLab=nearInteract?nearInteract.label:'';
+  ib.classList.toggle('show',!!nearInteract); /* TALK1 sync every frame, no stale-cache hide */
   if(update._ibLab!==_ibLab){update._ibLab=_ibLab;
-    if(nearInteract){ib.classList.add('show');$('rpgInteractLab').textContent=_ibLab}
-    else ib.classList.remove('show');}
+    if(nearInteract)$('rpgInteractLab').textContent=_ibLab;}
   /* CAMERA (owner: zoom/angles buggy, no jumps): dt clamped so a frame
      hitch never snaps the camera; zoom eases GEOMETRICALLY (even steps
      in and out); base scale eases after resize/rotate; the over-shoulder
