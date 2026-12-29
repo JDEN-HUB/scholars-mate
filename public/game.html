@@ -1460,7 +1460,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-doorfix1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-loc3</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1614,7 +1614,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-doorfix1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-loc3</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2578,7 +2578,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-doorfix1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-loc3';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -66110,24 +66110,53 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
       if(_loc){_loc.style.display=(r&&root&&!root.classList.contains('hidden'))?'block':'none';
         if(r){var _nm='Wilds',_col='#5ee06e';
           try{
-            if(typeof CAMPS!=='undefined')for(var _ci=0;_ci<CAMPS.length;_ci++){
-              var _c=CAMPS[_ci];if(Math.hypot(_c.x-r.px,_c.y-r.py)<620){_nm=_c.name;_col='#ff5a4e';break}}
-            /* LOC2 (owner screenshot: WILDS inside town): town floor
-               itself counts, town radius matches plaza footprint,
-               hub wins over camps inside its walls */
-            if(typeof townFloorAt==='function'&&townFloorAt(r.px,r.py)){
-              _nm='Emberfall Fields';_col='#5ab0ff';
-              if(typeof DEV_TOWNS!=='undefined'){var _bd2=1500;
-                for(var _tj=0;_tj<DEV_TOWNS.length;_tj++){var _t2=DEV_TOWNS[_tj];
-                  if(/raider|enemy/i.test(_t2.id+' '+_t2.sub))continue;
-                  if(_t2.id==='village'||_t2.id==='castle')continue;
-                  var _d2=Math.hypot(_t2.x-r.px,_t2.y-r.py);
-                  if(_d2<_bd2){_bd2=_d2;_nm=_t2.name}}}
-            }else if(_nm==='Wilds'&&typeof DEV_TOWNS!=='undefined'){
-              var _bd=1500;for(var _ti=0;_ti<DEV_TOWNS.length;_ti++){var _t=DEV_TOWNS[_ti];
-                if(/raider|enemy/i.test(_t.id+' '+_t.sub))continue;
-                var _d=Math.hypot(_t.x-r.px,_t.y-r.py);
-                if(_d<_bd){_bd=_d;_nm=_t.id==='village'||_t.id==='castle'?'Emberfall Fields':_t.name;_col='#5ab0ff'}}}
+            /* LOC3: every settlement source counts, nearest wins -
+               DEV towns, castle chain, town plazas, friendly circles,
+               and the houses themselves (town field, or church name
+               prefix like Emberwaste Church -> Emberwaste). A town
+               registered in any system can no longer read WILDS. */
+            var _best=1e9;
+            function _cand(nm,col,x,y,rad){
+              if(!nm||x===undefined||y===undefined)return;
+              var d=Math.hypot(x-r.px,y-r.py);
+              if(d<rad&&d/rad<_best){_best=d/rad;_nm=nm;_col=col}}
+            function _nearName(x,y){
+              var bn=null,bd=2200;
+              if(typeof DEV_TOWNS!=='undefined')DEV_TOWNS.forEach(function(t){
+                if(/raider|enemy/i.test(t.id+' '+t.sub))return;
+                var d=Math.hypot(t.x-x,t.y-y);
+                if(d<bd){bd=d;bn=(t.id==='village'||t.id==='castle')?'Emberfall Fields':t.name}});
+              if(typeof CASTLE_CHAIN!=='undefined')CASTLE_CHAIN.forEach(function(t){
+                var d=Math.hypot(t.cx-x,t.cy-y);
+                if(d<bd){bd=d;bn=t.name}});
+              return bn}
+            if(typeof CAMPS!=='undefined')CAMPS.forEach(function(c){
+              _cand(c.name,'#ff5a4e',c.x,c.y,620)});
+            if(typeof DEV_TOWNS!=='undefined')DEV_TOWNS.forEach(function(t){
+              if(/raider|enemy/i.test(t.id+' '+t.sub))return;
+              _cand((t.id==='village'||t.id==='castle')?'Emberfall Fields':t.name,
+                '#5ab0ff',t.x,t.y,1500)});
+            if(typeof CASTLE_CHAIN!=='undefined')CASTLE_CHAIN.forEach(function(t){
+              _cand(t.name,'#5ab0ff',t.cx,t.cy,1600)});
+            if(typeof TOWN_PLAZAS!=='undefined')TOWN_PLAZAS.forEach(function(p){
+              if(p.kind==='beach'||p.kind==='grove')return;
+              var en=p.kind==='enemy';
+              _cand(_nearName(p.x,p.y)||(en?'Enemy Town':'Town'),
+                en?'#ff5a4e':'#5ab0ff',p.x,p.y,1250)});
+            if(typeof FRIENDLY_CIRCLES!=='undefined')FRIENDLY_CIRCLES.forEach(function(c){
+              _cand(_nearName(c[0],c[1])||'Emberfall Fields','#5ab0ff',c[0],c[1],Math.max(c[2],700))});
+            if(typeof HOUSES!=='undefined')HOUSES.forEach(function(h){
+              var hx=h.x+(h.w||300)/2,hy=h.y+(h.h||220)/2;
+              if(Math.abs(hx-r.px)>950||Math.abs(hy-r.py)>950)return;
+              var nm=h.town||null;
+              if(!nm&&h.name){
+                var m=String(h.name).match(/^(.+?)\s+(Church|Chapel|Inn|Bakery|Smithy|Watch House|Guild Hall|Miller House|Keep|Spire|Hall)$/);
+                if(m&&!/^(Abandoned|Ruined|Village|City|Town|Concrete|Brick|Flats|Slab|Cement|Kiln|Mortar|Brickworks|Brick Row|Brick Hotel|Brick Chapel|Watch|Flats Chapel|Flats Barracks|Flats Bakery)$/.test(m[1]))nm=m[1];}
+              if(nm)_cand(nm,(h.ruined||h.enemy)?'#ff5a4e':'#5ab0ff',hx,hy,900)});
+            /* Emberwaste: church town on the south road, in no registry */
+            _cand('Emberwaste','#5ab0ff',950,5250,1150);
+            if(typeof townFloorAt==='function'&&townFloorAt(r.px,r.py)&&_nm==='Wilds'){
+              _nm=_nearName(r.px,r.py)||'Emberfall Fields';_col='#5ab0ff'}
             if(r.px>-800&&r.px<2100&&r.py>300&&r.py<4000){_nm='Emberfall Fields';_col='#5ab0ff'}
           }catch(e){}
           if(_loc.textContent!==_nm)_loc.textContent=_nm;
