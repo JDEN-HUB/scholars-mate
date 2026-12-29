@@ -1460,7 +1460,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-fount1</span></p>
+    <p class="buildVer"><span id="buildVer">v2026.12.29-pillar1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1614,7 +1614,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-fount1</p>
+    <p class="buildVer" id="pauseVer">v2026.12.29-pillar1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2578,7 +2578,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-fount1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2026.12.29-pillar1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -32011,8 +32011,7 @@ function buildGrandPlaces(){
       HOUSES.push({x:hh[0],y:hh[1],w:340,h:240,name:hh[2],resident:hh[3]});});
   /* REDESIGN1 fountain deleted */
   lights.push({x:1085,y:3350,r:300,c:'150,210,255',flick:.7});
-  addProp('pillar',505,3260,{hp:999,r:26,id:'spawn-arch-l'});
-  addProp('pillar',1015,3260,{hp:999,r:26,id:'spawn-arch-r'});
+  /* PILLAR1 spawn arch pillars deleted */
   var sb=addProp('banner',760,3240,{hp:999,r:18,id:'spawn-banner',solid:false});
   sb.placeName='Emberfall Fields';sb.placeSub='shops north · castle beyond · journey south';
   [[430,3080,'BAKERY','#c0392b'],[1090,3080,'FLOWERS','#c2185b'],
@@ -33029,6 +33028,19 @@ function* buildWorldSteps(){ /* LOAD1: same order, same seed — yields let the 
   clearBuildingEntrances(); /* no glow flowers / clutter in any doorway */
   pruneTreesInBuilt(); /* no trees in buildings or on paths (owner) */
   rebuildSpawnZone(); /* REBUILD4 last: wipe+rebuild hub */
+  /* PILLAR1: no random pillars / standalone doors in friendly towns.
+     Keeps hub wall gates, temple/dungeon/maglev pillars, enemy gates,
+     player builds. */
+  props=props.filter(function(p){
+    if(p.kind!=='pillar'&&p.kind!=='gate'&&p.kind!=='door')return true;
+    if(p.enemy||p.built||p.playerBuilt)return true;
+    var id=String(p.id||'');
+    if(/^(hub-|temple-|dungeon-|dw-|iw-|neoncity-maglev)/.test(id))return true;
+    if(friendlySettledAt(p.x,p.y))return false;
+    for(var i=0;i<FRIENDLY_CIRCLES.length;i++){var c=FRIENDLY_CIRCLES[i];
+      var dx=p.x-c[0],dy=p.y-c[1];
+      if(dx*dx+dy*dy<(c[2]+420)*(c[2]+420))return false;}
+    return true;});
   yield* renderGroundSteps();
 }
 
@@ -61839,8 +61851,7 @@ function grandTerritory(cx,cy,enemy,idBase,chunk){
      everywhere): two gate posts and a fountain mark the plaza —
      no corner-pillar ring, no statue, no hedge/bench maze. The
      ground between shops stays street, not furniture. */
-  [[-360,540],[360,540]].forEach(function(o,i){
-    P('pillar',cx+o[0],cy+o[1],{hp:999,r:26,tag:'gate'+i});
+  [[-360,540],[360,540]].forEach(function(o,i){ /* PILLAR1 gate pillars deleted */
     P(cyber?'neon':'lantern',cx+o[0],cy+o[1]-44,{hp:999,r:14,solid:false,tag:'gatelamp'+i});});
   P('fountain',cx,cy+84,{hp:999,r:32,tag:'fountain'});
   lights.push({x:cx,y:cy+50,r:300,c:enemy?'190,90,255':'255,214,150',flick:.9,ch:chunk});
@@ -61924,8 +61935,8 @@ function buildEraExpansion(){
       var a=i/10*Math.PI*2,rx=z.x+Math.cos(a)*980,ry=z.y+Math.sin(a)*740;
       var id=z.id+'-ring-'+i;
       if(props.some(function(p){return p.id===id}))continue;
-      var kind=z.ctx==='cyber'?(i%2?'neon':'pillar'):(i%3?'lantern':'hedge');
-      var p=addProp(kind,rx,ry,{hp:999,r:kind==='pillar'?30:16,solid:kind==='pillar',id:id});
+      var kind=z.ctx==='cyber'?'neon':(i%3?'lantern':'hedge'); /* PILLAR1 */
+      var p=addProp(kind,rx,ry,{hp:999,r:16,solid:false,id:id});
       if(kind==='neon')p.neonCol=i%2?'#ff5ac8':'#7df9ff';
       lights.push({x:rx,y:ry-36,r:220,c:z.enemy?'190,90,255':z.ctx==='cyber'?'80,220,255':'255,196,120',flick:.9});
     }
