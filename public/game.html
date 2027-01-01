@@ -1461,7 +1461,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2027.01.01-chat4</span></p>
+    <p class="buildVer"><span id="buildVer">v2027.01.01-shoot1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1615,7 +1615,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2027.01.01-chat4</p>
+    <p class="buildVer" id="pauseVer">v2027.01.01-shoot1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2579,7 +2579,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2027.01.01-chat4';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2027.01.01-shoot1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -35476,17 +35476,69 @@ function fireGun(cls){
     if(along<10||along>range)continue;
     var perp=Math.abs(-ex*sn+ey*cs);
     if(perp<e.r*(fpAim?1.15:.9)+(fpAim?12:5)&&along<hd){hd=along;hit=e}}
-  if(!hit){var _fl=[NPC].concat(NPCS,VILLAGERS);
+  /* SHOOT1 (owner): bullets break everything melee can break —
+     trees, ore rocks, hay, flowers, your builds, enemy props and
+     enemy buildings — same HP pools, same loot, same whole-object
+     destruction as a slash. Town buildings/items stay protected
+     (w3HouseDamage enforces it) but still stop the bullet. The
+     nearest thing on the ray wins, so a tree in front of a wolf
+     takes the shot. Cheap along/perp rejects keep it fps-free. */
+  var bHit=null,bd2=hd;
+  var _ray=function(x,y,rad){var ex=x-R.px,ey=y-R.py,al=ex*cs+ey*sn;
+    if(al<10||al>range||al>=bd2)return -1;
+    if(Math.abs(-ex*sn+ey*cs)>rad)return -1;return al};
+  for(i=0;i<trees.length;i++){var _tr=trees[i];if(_tr.dead)continue;
+    var _ta=_ray(_tr.x,_tr.y,(_tr.r||30)*.75+10);
+    if(_ta>0){bd2=_ta;bHit={kind:'tree',obj:_tr,along:_ta,x:_tr.x,y:_tr.y}}}
+  for(i=0;i<props.length;i++){var _pr=props[i];
+    if(_pr.dead||!propDestructible(_pr))continue;
+    var _pa=_ray(_pr.x,_pr.y,(_pr.r||26)+6);
+    if(_pa>0){bd2=_pa;bHit={kind:'prop',obj:_pr,along:_pa,x:_pr.x,y:_pr.y}}}
+  if(!dungeon)for(i=0;i<HOUSES.length;i++){var _hh=HOUSES[i];
+    if(_hh._ruined)continue;
+    var _tmin=0,_tmax=range,_miss=false;
+    if(Math.abs(cs)<1e-6){if(R.px<_hh.x||R.px>_hh.x+_hh.w)_miss=true}
+    else{var _t1=(_hh.x-R.px)/cs,_t2=(_hh.x+_hh.w-R.px)/cs;
+      _tmin=Math.max(_tmin,Math.min(_t1,_t2));
+      _tmax=Math.min(_tmax,Math.max(_t1,_t2))}
+    if(!_miss){
+      if(Math.abs(sn)<1e-6){if(R.py<_hh.y||R.py>_hh.y+_hh.h)_miss=true}
+      else{var _t3=(_hh.y-R.py)/sn,_t4=(_hh.y+_hh.h-R.py)/sn;
+        _tmin=Math.max(_tmin,Math.min(_t3,_t4));
+        _tmax=Math.min(_tmax,Math.max(_t3,_t4))}}
+    if(_miss||_tmax<_tmin||_tmin<10||_tmin>=bd2)continue;
+    bd2=_tmin;bHit={kind:'house',obj:_hh,along:_tmin,
+      x:R.px+cs*_tmin,y:R.py+sn*_tmin}}
+  if(bHit)hit=null; /* the breakable was closer — it takes the bullet */
+  if(!hit&&!bHit){var _fl=[NPC].concat(NPCS,VILLAGERS);
     for(i=0;i<_fl.length;i++){var _fa=_fl[i];
       if(!_fa||_fa.hostile||_fa.id==='pip'||_fa._kdT>0)continue;
       var _ex=_fa.x-R.px,_ey=_fa.y-R.py,_al=_ex*cs+_ey*sn;
       if(_al<10||_al>range)continue;
       if(Math.abs(-_ex*sn+_ey*cs)<26){knockFriendly(_fa,cs,sn);break;}}}
+  /* SHOOT1: the bullet trims tall grass along its path, like a slash */
+  if(grassGrid&&grass.length){
+    var _endA=bHit?bHit.along:(hit?hd:range),_cut=0;
+    for(var _ga=40;_ga<=_endA;_ga+=56){
+      var _gx=R.px+cs*_ga,_gy=R.py+sn*_ga;
+      eachGrassIn(_gx-30,_gy-30,_gx+30,_gy+30,function(g){
+        if(g.cut)return;
+        if(dist2(_gx,_gy,g.x,g.y)>900)return;
+        g.cut=1;g.regrow=42+Math.random()*26;cutList.push(g);
+        _cut++;R.grassCut++;});
+    }
+    if(_cut>0){gainSkill('foraging',Math.min(8,_cut*.4));
+      var _hay=_cut>=14?2:_cut>=6?1:0;
+      if(_hay>0){R.hay+=_hay;
+        floater(R.px,R.py-62,'+'+_hay+' Hay','#c9b586');
+        if(R.quests.hay==='active')bumpQuest('hay',_hay);syncHud()}}
+  }
   /* NOSTRING1: no flying bullet/tracer ever. This record is ONLY an
      impact mark at the crosshair hit point; muzzle blast is the
      viewmodel flash + burst at the barrel, kept as-is. */
-  tracers.push({x1:mx,y1:my,x2:hit?hit.x:tx,y2:hit?hit.y-20:ty-10,t:0,life:.30,
-    own:1,hit:hit?1:0,
+  tracers.push({x1:mx,y1:my,x2:hit?hit.x:(bHit?bHit.x:tx),
+    y2:hit?hit.y-20:(bHit?bHit.y-24:ty-10),t:0,life:.30,
+    own:1,hit:(hit||bHit)?1:0,
     c:isMagic?'192,132,252':isGun?'255,214,120':'159,232,106',w:isMagic?3.2:isGun?2.2:1.6});
   if(hit){var crit=Math.random()<critCh();
     /* softer per-shot damage + falloff past 220 paces: a wolf or a
@@ -35496,6 +35548,38 @@ function fireGun(cls){
     damageEnemy(hit,atkDmg()*dmgMul*fall*(1+(skillLvl(isMagic?'magic':'shooting')-1)*.006)*(crit?1.8:1)*(.9+Math.random()*.25),crit,false);
     gainSkill(isMagic?'magic':'shooting',crit?11:7);
     if(cls==='dart'&&!hit.dead){hit.poiT=Math.max(hit.poiT||0,2.6);hit.poiD=atkDmg()*.14}
+    hitstop=Math.max(hitstop,.02)}
+  /* SHOOT1: apply the shot to the breakable — same damage maths as
+     the enemy hit above, then the exact melee destruction paths */
+  if(bHit){var crit2=Math.random()<critCh();
+    var dmgMul2=((R.weapon&&R.weapon.dmgMul)||(isGun?.55:.85))*(isGun?.78:.8);
+    var fall2=bHit.along<=220?1:clamp(1-(bHit.along-220)/(range-220)*(isGun?.55:.35),isGun?.45:.65,1);
+    var amount=atkDmg()*dmgMul2*fall2*(1+(skillLvl(isMagic?'magic':'shooting')-1)*.006)*(crit2?1.8:1)*(.9+Math.random()*.25);
+    gainSkill(isMagic?'magic':'shooting',crit2?11:7);
+    if(bHit.kind==='tree'){var tr2=bHit.obj;
+      tr2.hp-=crit2?2:1; /* one bullet, one chop's worth (crit: two) */
+      burst(tr2.x,tr2.y-30,6,['#7a5a36','#8a6a42','#5a7a3a'],180,.5,3.4);
+      sfx.wood();gainSkill('lumberjack',9);
+      if(typeof w3TreeHitVisual==='function')
+        w3TreeHitVisual(tr2,tr2.hp<=0,cs,sn);
+      if(tr2.hp<=0&&!tr2.dead){tr2.dead=true;R.destroyed[tr2.id]=1;
+        gainSkill('lumberjack',30);
+        burst(tr2.x,tr2.y-40,42,['#5a7a3a','#3d5a2a','#7a5a36'],280,1,5);
+        dropLoot(tr2.x,tr2.y,'item','common',0,'timber');
+        if(Math.random()<Math.min(.6,(skillLvl('lumberjack')-1)*.01)){
+          dropLoot(tr2.x+22,tr2.y+14,'item','common',0,'timber');
+          floater(tr2.x,tr2.y-72,'Lumberjack\u2019s extra timber','#c9f79a')}
+        if(Math.random()<.35)
+          dropLoot(tr2.x,tr2.y,'gold','common',2+((Math.random()*5)|0));
+        saveGame(true)}
+    }else if(bHit.kind==='prop'){
+      damageProp(bHit.obj,amount);
+    }else if(bHit.kind==='house'){
+      if(typeof w3HouseDamage==='function')
+        w3HouseDamage(bHit.obj,bHit.x,bHit.y,
+          (typeof w3GroundH==='function'?w3GroundH(bHit.x,bHit.y):0)+74,
+          amount,86,cs,sn);
+    }
     hitstop=Math.max(hitstop,.02)}
 }
 function playerSlash(opts){ var autoOnly=!!(opts&&opts.autoOnly);
@@ -65391,7 +65475,7 @@ try{['R','NPCS','VILLAGERS','enemies','trees','props','HOUSES','ITEMS','BUILDS',
   try{Object.defineProperty(window,k,{configurable:true,get:function(){return eval(k)}})}catch(e){}
 });window.openChat=openChat;window.openDialogue=openDialogue;window.toast=toast;
 window.bagQty=bagQty;window.bagAdd=bagAdd;window.bagTake=bagTake;window.saveGame=saveGame;
-window.playerSlash=playerSlash;window.openBuild=openBuild;window.w2sX=w2sX;window.w2sY=w2sY;}catch(e){}
+window.playerSlash=playerSlash;window.fireGun=fireGun;window.openBuild=openBuild;window.w2sX=w2sX;window.w2sY=w2sY;}catch(e){}
 window.__rpg={open:openRpg,close:closeRpg,toast:toast,
   toastState:function(){var b=$('rpgToast');return{
     shown:b?b.children.length:0,
