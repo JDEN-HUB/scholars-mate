@@ -1461,7 +1461,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2027.01.01-chat3</span></p>
+    <p class="buildVer"><span id="buildVer">v2027.01.01-chat4</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1615,7 +1615,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2027.01.01-chat3</p>
+    <p class="buildVer" id="pauseVer">v2027.01.01-chat4</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2579,7 +2579,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2027.01.01-chat3';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2027.01.01-chat4';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -27426,6 +27426,9 @@ var HOUSES=[ /* EMBERFALL, THINNED OUT (owner: keep NPCs and shops,
 var LAKE={x:1820,y:2080,rx:205,ry:100,dockX:1612,dockY:2080}; /* water kept well east of spawn; dock on the west bank, no building on the shore */
 var MILL={x:620,y:430};
 var QUESTS={
+  logger:{title:"Logger's First Cut",desc:"Bram lends you a Logger's Axe (in your Pack). Chop 3 trees in the Wilds: face a tree, Slash \u2014 overhead chop, whole tree drops, Timber stacks in your Pack.",
+    target:function(){return{x:760,y:4200}},need:3,reward:{xp:80,gold:25},
+    rewardText:"80 XP \u00b7 25 gold \u00b7 Mining Axe + Builder's Hammer recipe"},
   mill:{main:true,title:'Take Millfort',desc:'Storm the enemy toll-keep north-west. Break the gate guard and slay Captain Vex.',
     target:function(){return{x:MILL.x,y:MILL.y}},need:1,reward:{xp:120,gold:45},
     rewardText:'120 XP · 45 gold · Millfort banner claimed'},
@@ -48813,7 +48816,7 @@ function openDialogue(){
     '<p id="rpgDlgText">'+text+'</p>';
   var _ord={logger:'1 · Lv1 · first job',hay:'2 · Lv1 · easy',pack:'2 · Lv1',fish:'3 · Lv1',mill:'4 · Lv2 · main',ruin:'5 · Lv3 · main'};
   ids=['logger','hay','pack','fish','mill','ruin'].forEach(function(id){
-    var q=QUESTS[id],st=R.quests[id];
+    var q=QUESTS[id];if(!q)return;var st=R.quests[id];
     if(st==='available')
       html+='<button class="rpgDlgBtn" data-accept="'+id+'" type="button">'+
         'Accept: '+q.title+' <small>['+_ord[id]+']</small><small>'+q.desc+'<br>Reward: '+q.rewardText+'</small></button>';
@@ -48887,7 +48890,7 @@ function openPause(openCat){
   html+=skillsHtml();
   html+='</details><details class="acc" data-cat="quests"><summary>Quests</summary>';
   ['logger','mill','ruin','pack','hay','fish'].forEach(function(id){
-    var q=QUESTS[id],st=R.quests[id]||'available';
+    var q=QUESTS[id];if(!q)return;var st=R.quests[id]||'available';
     var stTxt=st==='done'?'DONE':st==='ready'?'RETURN TO BRAM':st==='active'?
       Math.min(R.questProg[id],q.need)+' / '+q.need:'SEE BRAM';
     html+='<div class="rpgQuestRow"><span class="st'+(st==='done'?' done':'')+'">'+stTxt+'</span>'+
@@ -64010,7 +64013,7 @@ function init(){
       if(e.target.closest&&e.target.closest(
         'button,a,input,textarea,select,.rpgSheetWrap,#rpgTracker,#rpgMapWrap'))
         return;
-      if(fpOn()&&e.clientX<innerWidth*.5&&!joy.active){
+      if(e.clientX<innerWidth*.5&&!joy.active){
         joy.active=true;joy.id=e.pointerId;
         joy.ox=e.clientX;joy.oy=e.clientY;joy.dx=0;joy.dy=0;
         var st=$('rpgStick');st.style.display='block';
@@ -65382,6 +65385,13 @@ window.__fpBridge={
   resetPitch:function(){fpPitch=0;fpLook.id=null;pinch.active=false;
     cam.tilt=0;cam._fpWas=1;camSpinHoldT=0}}; /* leaving FP: GTA camera re-seats behind hero */
 /* exposed for smoke tests */
+/* EF_GLOBALS1: later modules (efTouch/campaign/forge) reference RPG
+   state bare; without these they throw ReferenceError and die silently */
+try{['R','NPCS','VILLAGERS','enemies','trees','props','HOUSES','ITEMS','BUILDS','BUILD_CATS','QUESTS','P','BLD','DEF'].forEach(function(k){
+  try{Object.defineProperty(window,k,{configurable:true,get:function(){return eval(k)}})}catch(e){}
+});window.openChat=openChat;window.openDialogue=openDialogue;window.toast=toast;
+window.bagQty=bagQty;window.bagAdd=bagAdd;window.bagTake=bagTake;window.saveGame=saveGame;
+window.playerSlash=playerSlash;window.openBuild=openBuild;window.w2sX=w2sX;window.w2sY=w2sY;}catch(e){}
 window.__rpg={open:openRpg,close:closeRpg,toast:toast,
   toastState:function(){var b=$('rpgToast');return{
     shown:b?b.children.length:0,
@@ -67769,7 +67779,7 @@ new MutationObserver(function(){
 </script>
 
 <style>/* INPUT1: no overlay may eat HUD taps (owner: NONE of the buttons work) */
-#rpgCanvas,#rpgWorld3d,#rpgFxGl,#w3Vignette,#fpView,#rpgFade,#mmoConnect,
+#rpgWorld3d,#rpgFxGl,#w3Vignette,#fpView,#rpgFade,#mmoConnect,
 #rpgToast,#rpgHigh,#rpgFollower,#rpgGod,#rpgSky,#rpgBars,#rpgXpBar,#rpgBoss,
 #rpgPurse,#mmoStatus,#w3Loc,#w3Compass,#tpCross,#rpgStick,#rpgZoom{
   pointer-events:none!important}
