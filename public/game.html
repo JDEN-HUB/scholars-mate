@@ -1461,7 +1461,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2027.01.01-shoot1</span></p>
+    <p class="buildVer"><span id="buildVer">v2027.01.01-shoot2</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1615,7 +1615,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2027.01.01-shoot1</p>
+    <p class="buildVer" id="pauseVer">v2027.01.01-shoot2</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2579,7 +2579,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2027.01.01-shoot1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2027.01.01-shoot2';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -65475,7 +65475,7 @@ try{['R','NPCS','VILLAGERS','enemies','trees','props','HOUSES','ITEMS','BUILDS',
   try{Object.defineProperty(window,k,{configurable:true,get:function(){return eval(k)}})}catch(e){}
 });window.openChat=openChat;window.openDialogue=openDialogue;window.toast=toast;
 window.bagQty=bagQty;window.bagAdd=bagAdd;window.bagTake=bagTake;window.saveGame=saveGame;
-window.playerSlash=playerSlash;window.fireGun=fireGun;window.openBuild=openBuild;window.w2sX=w2sX;window.w2sY=w2sY;}catch(e){}
+window.playerSlash=playerSlash;window.fireGun=fireGun;window.w3Project=w3Project;window.bumpQuest=bumpQuest;window.openBuild=openBuild;window.w2sX=w2sX;window.w2sY=w2sY;}catch(e){}
 window.__rpg={open:openRpg,close:closeRpg,toast:toast,
   toastState:function(){var b=$('rpgToast');return{
     shown:b?b.children.length:0,
@@ -66389,10 +66389,15 @@ window.__rpg={open:openRpg,close:closeRpg,toast:toast,
    exists in the easy phone HUD — as the next button in the left
    rail under Radio: AUTO 10-58, Help/Pause/Radio 64-202, Pack 208. */
 #rpgPackBtn{display:none!important}
-@media (pointer:coarse) and (max-width:900px){
-  #rpgPackBtn{display:flex!important;width:44px;height:44px;
-    left:calc(10px + var(--safeL,0px));right:auto;
-    top:calc(208px + var(--safeT,0px));bottom:auto}
+@media (max-width:900px){
+  /* PACK3 (owner: no bag to switch items): Pack is always visible on
+     phone — !important beats saved HUD-arrange inline positions and
+     hudOff visibility, any pointer type. Left rail under Radio. */
+  #rpgPackBtn{display:flex!important;visibility:visible!important;
+    position:absolute!important;width:48px;height:48px;z-index:85!important;
+    left:calc(10px + var(--safeL,0px))!important;right:auto!important;
+    top:calc(258px + var(--safeT,0px))!important;bottom:auto!important;
+    pointer-events:auto!important}
   #rpgPackBtn .ico{font-size:17px}
   #rpgPackBtn small{font-size:7.5px;letter-spacing:.08em;text-transform:uppercase}
 }
@@ -67487,6 +67492,9 @@ try{
 setInterval(function(){try{
  if(!R)return;if(!R.claims)R.claims=[];
  if(!R.quests.logger){R.quests.logger='available';R.questProg.logger=R.questProg.logger||0}
+ if(R.quests.logger==='active'&&bagQty('logger_axe')<=0&&!R._axeGranted){
+  R._axeGranted=1;bagAdd('logger_axe',1);
+  T("<b>Logger's Axe in your Pack.</b> Face a tree and Slash \u2014 or shoot it down, that counts too.");}
  if(R.hay>99999)R.hay=99999;
  if(DEF&&DEF.res){['timber','marble','tribute'].forEach(function(k){if(DEF.res[k]>99999)DEF.res[k]=99999})}
 }catch(e){}},800);
@@ -67580,8 +67588,8 @@ try{var _place=placeAt;placeAt=function(x,y){
 var chip=document.createElement('button');chip.id='efTouch';
 chip.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:172px;z-index:55;display:none;padding:10px 16px;border-radius:999px;background:rgba(18,14,10,.92);color:#ffe9a8;border:2px solid #ffd76a;font-weight:700';
 (document.getElementById('rpgRoot')||document.body).appendChild(chip);
-var ring=document.createElement('div');
-ring.style.cssText='position:fixed;z-index:54;display:none;width:74px;height:74px;margin:-37px 0 0 -37px;border:3px solid #ffd76a;border-radius:50%;pointer-events:none;box-shadow:0 0 18px #ffd76a';
+var ring=document.createElement('div');ring.id='efRing';
+ring.style.cssText='position:fixed;z-index:54;display:none;width:64px;height:64px;margin:-32px 0 0 -32px;border:3px solid #ffd76a;border-radius:50%;pointer-events:none;box-shadow:0 0 18px #ffd76a,inset 0 0 0 2px rgba(18,14,10,.55);background:radial-gradient(circle,#ffd76a 0 5px,rgba(255,215,106,.18) 6px 10px,transparent 11px)';
 (document.getElementById('rpgRoot')||document.body).appendChild(ring);
 var cur=null;
 function nearest(){
@@ -67590,8 +67598,9 @@ function nearest(){
  try{NPCS.forEach(function(n){consider(n,'npc',n.name,'Talk')});
   VILLAGERS.forEach(function(n){consider(n,'villager',n.name,'Talk')});
   enemies.forEach(function(e){consider(e,'enemy',e.name||e.type||'Enemy',/wolf|boar|rat|deer|rabbit|fox|bear|dog|cat|horse|sheep|pig/.test(e.type||'')?'Attack animal':'Attack')});
-  trees.forEach(function(t){consider(t,'tree','Tree',has('logger_axe')?'Chop':'Need Logger Axe')});
-  props.forEach(function(p){if(p.kind==='oreRock')consider(p,'rock','Ore rock / stone',has('mining_axe')?'Mine':'Need Mining Axe');
+  var _ranged=R&&R.weapon&&/^(gun|dart|magic)$/.test(R.weapon.cls||'');
+  trees.forEach(function(t){consider(t,'tree','Tree',has('logger_axe')?'Chop':_ranged?'Shoot':'Need Logger Axe')});
+  props.forEach(function(p){if(p.kind==='oreRock')consider(p,'rock','Ore rock / stone',has('mining_axe')?'Mine':_ranged?'Shoot':'Need Mining Axe');
    else if(p.kind==='hay')consider(p,'bush','Hay / bush','Burst');
    else if(p.kind==='flower')consider(p,'flower','Flower','Pick');
    else if(p.bkind)consider(p,'built',(BUILDS[p.bkind]||{}).name||'Your build','Touch')});
@@ -67602,16 +67611,38 @@ function nearest(){
 setInterval(function(){
  cur=nearest();
  if(!cur){chip.style.display='none';ring.style.display='none';return}
- chip.style.display='block';chip.textContent=cur.act+': '+cur.label+' · '+Math.round(cur.d/10)+'m';
- try{ring.style.display='block';ring.style.left=w2sX(cur.o.x)+'px';ring.style.top=w2sY(cur.o.y)+'px'}catch(e){ring.style.display='none'}
+ chip.style.display='block';chip.textContent=cur.act+': '+cur.label+' \u00b7 '+Math.round(cur.d/10)+'m';
+ /* RING1: project through the 3D camera — the old 2D w2s position
+    floated as an empty gold circle in FP/TP, nowhere near the thing
+    it marked. Behind camera or off-screen: no ring at all. */
+ try{
+  var _h=cur.kind==='tree'?110:cur.kind==='house'?130:
+    (cur.kind==='npc'||cur.kind==='villager'||cur.kind==='enemy')?72:52;
+  var _p=(window.__W3D&&typeof window.w3Project==='function')?
+    window.w3Project(cur.o.x,cur.o.y,_h):[w2sX(cur.o.x),w2sY(cur.o.y)];
+  if(!_p||_p[0]<-50||_p[0]>innerWidth+50||_p[1]<-50||_p[1]>innerHeight+50){
+    ring.style.display='none';return}
+  ring.style.display='block';
+  ring.style.left=_p[0]+'px';ring.style.top=_p[1]+'px';
+ }catch(e){ring.style.display='none'}
 },160);
 chip.onpointerdown=function(e){e.preventDefault();e.stopPropagation();if(!cur||!R)return;var o=cur.o;
  R.face=Math.atan2(o.y-R.py,o.x-R.px);
  if(cur.kind==='npc'){try{if(o.id==='bram')openDialogue();else openChat(o.id)}catch(e){T('<b>'+cur.label+'</b>')}}
  else if(cur.kind==='villager'){T('<b>'+cur.label+'</b> — friendly folk. Chat/orders via Talk when close.')}
  else if(cur.kind==='house'){T('<b>'+cur.label+'</b> — town buildings don\'t break. Enemy and player-built ones crumble completely.')}
- else if(cur.kind==='tree'&&!has('logger_axe')){T("Get the <b>Logger's Axe</b> from Bram's first job, then chop")}
- else if(cur.kind==='rock'&&!has('mining_axe')){T("Craft/earn a <b>Mining Axe</b> to chip stone and ore")}
+ else if((cur.kind==='tree'&&!has('logger_axe'))||
+         (cur.kind==='rock'&&!has('mining_axe'))){
+  var _wc=R&&R.weapon&&R.weapon.cls;
+  if(/^(gun|dart|magic)$/.test(_wc||'')&&typeof window.fireGun==='function'){
+   /* no axe needed: shoot it down — quest progress counts the fall */
+   try{if(!window.__FP&&window.__fpBridge&&window.__fpBridge.cam)
+     window.__fpBridge.cam.yaw=R.face-Math.PI/2}catch(e){}
+   window.fireGun(_wc);
+  }else if(cur.kind==='tree')
+   T("Get the <b>Logger's Axe</b> from Bram's first job, then chop \u2014 or shoot the tree down");
+  else T("Craft/earn a <b>Mining Axe</b> to chip stone and ore \u2014 or shoot the rock apart");
+ }
  else{try{playerSlash()}catch(e){}}
 };
 })();
@@ -67628,7 +67659,7 @@ var CAMP=[
   o:'Talk to Miller Bram on the avenue. Hear him out — every legend in Emberfall starts with a neighbour who needs help.'},
  {act:'Act I · The Hearth',t:"Logger's First Cut",m:'trees',need:3,tg:'wilds',rw:{xp:90,gold:30,potions:1},
   s:'The old pines beyond the wall have begun growing toward town, roots cracking the formal paving. Bram lends his Logger\u2019s Axe: cut clean, cut honest, and the Wilds will give timber back.',
-  o:'Chop 3 trees in the Wilds. Face a tree and Slash — overhead chop, chips fly, the whole tree drops. Timber stacks in your Pack; Lumberjack levels by doing.'},
+  o:'Chop 3 trees in the Wilds. Face a tree and Slash — overhead chop, chips fly, the whole tree drops. A gun works too: shoot them down, it counts. Timber stacks in your Pack; Lumberjack levels by doing.'},
  {act:'Act I · The Hearth',t:'Hay for the Long Night',m:'grass',need:60,tg:'field',rw:{xp:90,gold:30},
   s:'Winter stores are thin and the horses are thinner. In the tall grass something has been nesting — Bram will not say what, only that the hay must come in before dark.',
   o:'Cut 60 tufts of tall grass / burst hay. Slash trims grass and bursts haystacks; watch what nests in it.'},
