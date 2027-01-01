@@ -1461,7 +1461,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2027.01.01-chat2</span></p>
+    <p class="buildVer"><span id="buildVer">v2027.01.01-chat3</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1615,7 +1615,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2027.01.01-chat2</p>
+    <p class="buildVer" id="pauseVer">v2027.01.01-chat3</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2579,7 +2579,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2027.01.01-chat2';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2027.01.01-chat3';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -67765,6 +67765,59 @@ new MutationObserver(function(){
   }
   bindAll();
   setInterval(bindAll,1500); /* efTouch chip is created by a later module */
+})();
+</script>
+
+<style>/* INPUT1: no overlay may eat HUD taps (owner: NONE of the buttons work) */
+#rpgCanvas,#rpgWorld3d,#rpgFxGl,#w3Vignette,#fpView,#rpgFade,#mmoConnect,
+#rpgToast,#rpgHigh,#rpgFollower,#rpgGod,#rpgSky,#rpgBars,#rpgXpBar,#rpgBoss,
+#rpgPurse,#mmoStatus,#w3Loc,#w3Compass,#tpCross,#rpgStick,#rpgZoom{
+  pointer-events:none!important}
+#rpgLoad.done{display:none!important;pointer-events:none!important}
+#rpgRoot #rpgBtns{z-index:80!important}
+#rpgRoot .rpgBtn{z-index:81!important;pointer-events:auto!important}
+#rpgRoot #rpgTopBtns{z-index:82!important;pointer-events:auto!important}
+#rpgRoot .rpgMini{pointer-events:auto!important}
+#rpgTracker,#rpgMapWrap{z-index:80!important;pointer-events:auto!important}
+#efTouch{z-index:83!important}
+#rpgInteract.show,#rpgTrack{z-index:84!important}
+</style>
+<script>/* INPUT1 guards + universal tap fallback for every HUD button */
+(function(){
+  var lastClick={};
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('#rpgRoot button,#rpgMapWrap,#rpgTracker'):null;
+    if(b&&b.id)lastClick[b.id]=performance.now();
+  },true);
+  function bindTap(el){
+    if(!el||!el.id||el._input1)return;el._input1=1;
+    var sx=0,sy=0,st=0;
+    el.addEventListener('pointerdown',function(e){sx=e.clientX;sy=e.clientY;st=performance.now();},true);
+    el.addEventListener('pointerup',function(e){
+      var root=document.getElementById('rpgRoot');
+      if(root&&root.classList.contains('hudArrange'))return;
+      if(performance.now()-st>700)return;
+      if(Math.hypot(e.clientX-sx,e.clientY-sy)>28)return;
+      var upAt=performance.now(),id=el.id;
+      setTimeout(function(){if((lastClick[id]||0)<upAt)el.click();},350);
+    },true);
+  }
+  function sweep(){
+    document.querySelectorAll('#rpgBtns button,#rpgTopBtns button,#rpgMapWrap,#rpgTracker')
+      .forEach(bindTap);
+    /* stuck empty sheet = invisible full-screen blocker: close it */
+    document.querySelectorAll('#rpgRoot .rpgSheetWrap.open').forEach(function(w){
+      var sh=w.querySelector('.rpgSheet');
+      if(sh&&!sh.innerHTML.trim()){w.classList.remove('open');w.style.display='';}
+    });
+    /* arrange mode without its bar = every HUD tap becomes a drag */
+    var root=document.getElementById('rpgRoot'),bar=document.getElementById('rpgArrangeBar');
+    if(root&&root.classList.contains('hudArrange')&&bar&&
+       getComputedStyle(bar).display==='none')root.classList.remove('hudArrange');
+    var load=document.getElementById('rpgLoad');
+    if(load&&load.classList.contains('done'))load.style.display='none';
+  }
+  sweep();setInterval(sweep,1500);
 })();
 </script>
 </body>
