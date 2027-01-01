@@ -1461,7 +1461,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2026.12.29-bram4</span></p>
+    <p class="buildVer"><span id="buildVer">v2027.01.01-chat1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1615,7 +1615,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2026.12.29-bram4</p>
+    <p class="buildVer" id="pauseVer">v2027.01.01-chat1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2579,7 +2579,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2026.12.29-bram4';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2027.01.01-chat1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -67705,6 +67705,66 @@ new MutationObserver(function(){
   if(quests&&quests.parentNode)quests.parentNode.insertBefore(node,quests);
  }catch(e){}
 }).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
+<style>/* CHAT1: chat/AUTO taps win over every HUD overlay (owner phone) */
+#rpgRoot .rpgSheetWrap.open{z-index:90!important;pointer-events:auto!important}
+#rpgRoot .rpgSheetWrap:not(.open){display:none!important;pointer-events:none!important}
+#rpgRoot #rpgBtns{z-index:40!important;pointer-events:none!important}
+#rpgRoot .rpgBtn{z-index:41!important;pointer-events:auto!important;touch-action:manipulation!important}
+#rpgRoot #rpgTopBtns{z-index:42!important;pointer-events:auto!important}
+#rpgRoot .rpgMini{pointer-events:auto!important;touch-action:manipulation!important}
+#rpgInteract.show{z-index:44!important;pointer-events:auto!important}
+#rpgTrack{z-index:44!important;pointer-events:auto!important}
+#efTouch{z-index:43!important;pointer-events:auto!important;touch-action:manipulation!important;bottom:calc(286px + var(--safeB,0px))!important;max-width:92vw}
+#rpgTrackMenu{z-index:95!important;pointer-events:auto!important}
+#balPanel{z-index:94!important}
+#chatBtn,#chatPanel{z-index:300!important;pointer-events:auto!important}
+@media (pointer:coarse) and (max-width:900px){
+  #rpgWorldBtn{display:flex!important;flex-direction:column;align-items:center;justify-content:center}
+}
+</style>
+<script>/* CHAT1 tap fallback: phone webviews sometimes swallow the click
+   after a touch on fixed HUD buttons (AUTO/World are click-only).
+   If no real click lands within 350ms of a short tap, fire it once.
+   Talk/chip are pointerdown-driven: re-fire only if no sheet opened. */
+(function(){
+  var lastClick={};
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('#rpgTrack,#rpgWorldBtn'):null;
+    if(b)lastClick[b.id]=performance.now();
+  },true);
+  function sheetIsOpen(){
+    return !!document.querySelector('#rpgRoot .rpgSheetWrap.open');
+  }
+  function bindTap(id,mode){
+    var el=document.getElementById(id);if(!el||el._chat1)return;el._chat1=1;
+    var sx=0,sy=0,st=0;
+    el.addEventListener('pointerdown',function(e){sx=e.clientX;sy=e.clientY;st=performance.now();},true);
+    el.addEventListener('pointerup',function(e){
+      var root=document.getElementById('rpgRoot');
+      if(root&&root.classList.contains('hudArrange'))return;
+      if(performance.now()-st>700)return;
+      if(Math.hypot(e.clientX-sx,e.clientY-sy)>28)return;
+      var upAt=performance.now();
+      setTimeout(function(){
+        if(mode==='click'){
+          if((lastClick[id]||0)<upAt)el.click();
+        }else if(!sheetIsOpen()){
+          try{el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerType:'touch'}));}catch(_e){}
+        }
+      },350);
+    },true);
+  }
+  function bindAll(){
+    bindTap('rpgTrack','click');
+    bindTap('rpgWorldBtn','click');
+    bindTap('rpgInteract','down');
+    bindTap('efTouch','down');
+  }
+  bindAll();
+  setInterval(bindAll,1500); /* efTouch chip is created by a later module */
 })();
 </script>
 </body>
