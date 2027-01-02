@@ -1461,7 +1461,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2027.01.02-hud1</span></p>
+    <p class="buildVer"><span id="buildVer">v2027.01.02-hud2</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1615,7 +1615,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2027.01.02-hud1</p>
+    <p class="buildVer" id="pauseVer">v2027.01.02-hud2</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2579,7 +2579,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2027.01.02-hud1';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2027.01.02-hud2';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -67610,7 +67610,7 @@ function nearest(){
 }
 setInterval(function(){
  cur=nearest();
- if(!cur||cur.kind==='npc'||cur.kind==='villager'){chip.style.display='none';ring.style.display='none';return} /* HUD1 one Talk prompt only, no ring on people */
+ chip.style.display='none';ring.style.display='none';return; /* HUD2 chip+circle removed entirely, Talk button only */
  chip.style.display='block';chip.textContent=cur.act+': '+cur.label+' \u00b7 '+Math.round(cur.d/10)+'m';
  /* RING1: project through the 3D camera — the old 2D w2s position
     floated as an empty gold circle in FP/TP, nowhere near the thing
