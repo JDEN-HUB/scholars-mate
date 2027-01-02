@@ -1461,7 +1461,7 @@
         <span class="creatorSig" aria-hidden="true">Jaiden Rennie</span>
       </div>
     </div>
-    <p class="buildVer"><span id="buildVer">v2027.01.01-shoot2</span></p>
+    <p class="buildVer"><span id="buildVer">v2027.01.02-hud1</span></p>
     <div class="fsRow"><button class="fsBtn" id="menuFsBtn" type="button" aria-pressed="false"><svg class="fsIco" viewBox="0 0 24 24" aria-hidden="true"><path class="fsEnter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsExit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fsLab">Fullscreen — take the whole screen</span></button></div>
     <div id="orientBig" role="group" aria-label="Orientation">
       <div class="orientBigLab">Orientation</div>
@@ -1615,7 +1615,7 @@
       <button class="qbtn" id="soundBtn" type="button">Sound: on</button>
       <span id="audioState"></span>
     </div>
-    <p class="buildVer" id="pauseVer">v2027.01.01-shoot2</p>
+    <p class="buildVer" id="pauseVer">v2027.01.02-hud1</p>
     <div class="qrow"><span>Minimap</span>
       <button class="qbtn mapSel" data-m="kingdom">Kingdom</button>
       <button class="qbtn mapSel" data-m="board">Board</button>
@@ -2579,7 +2579,7 @@ function applySeedInput(force){
    Buses Master/Music/SFX/Ambience/UI/Bishop -> gentle comp -> limiter.
    Spatial gain is applied INSIDE the envelope ramp (the old post-hoc
    g.gain.value was overridden by automation, so distance never scaled). */
-var BUILD_VER='v2027.01.01-shoot2';window.EF_BUILD=BUILD_VER;
+var BUILD_VER='v2027.01.02-hud1';window.EF_BUILD=BUILD_VER;
 var AC=null,muted=false,AU=null;
 /* internal scale: saved slider values are never overwritten, defaults just
    land quieter (ambience/music especially) so combat sits on top */
@@ -53176,9 +53176,9 @@ function w3Label(key,text,x,y,z,scale,color){
   var isPlace=key.indexOf('prop:')===0||key.indexOf('house:')===0;
   var range=isHero?1e9:isPlace?(zoom>=1.6?820:zoom>=.85?560:340)
     :(zoom>=2.5?760:zoom>=1.4?420:185);
-  var sc=Math.min(base*.85,Math.max(68,dist*.34)); /* PLATE1 smaller */ /* FIXALL plates not billboards */ /* TEXT2 plates readable close */
+  var sc=Math.min(base*.85,Math.max(40,dist*.30)); /* HUD1 */ /* PLATE1 smaller */ /* FIXALL plates not billboards */ /* TEXT2 plates readable close */
   sp.scale.set(sc,sc*.20,1);
-  var op=dist<95&&!isHero?Math.max(0,(dist-55)/40)
+  var op=dist<170&&!isHero?Math.max(0,(dist-120)/50) /* HUD1 no ghost plate close-up */
     :dist>range?Math.max(0,1-(dist-range)/160):1;
   sp.material.opacity=op*.94;sp.visible=op>0.02;
   _w3.seen['label:'+key]=time;return sp;
@@ -67589,7 +67589,7 @@ var chip=document.createElement('button');chip.id='efTouch';
 chip.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:172px;z-index:55;display:none;padding:10px 16px;border-radius:999px;background:rgba(18,14,10,.92);color:#ffe9a8;border:2px solid #ffd76a;font-weight:700';
 (document.getElementById('rpgRoot')||document.body).appendChild(chip);
 var ring=document.createElement('div');ring.id='efRing';
-ring.style.cssText='position:fixed;z-index:54;display:none;width:64px;height:64px;margin:-32px 0 0 -32px;border:3px solid #ffd76a;border-radius:50%;pointer-events:none;box-shadow:0 0 18px #ffd76a,inset 0 0 0 2px rgba(18,14,10,.55);background:radial-gradient(circle,#ffd76a 0 5px,rgba(255,215,106,.18) 6px 10px,transparent 11px)';
+ring.style.cssText='position:fixed;z-index:54;display:none;width:40px;height:40px;margin:-20px 0 0 -20px;border:2px solid rgba(255,215,106,.85);border-radius:50%;pointer-events:none;box-shadow:0 0 18px #ffd76a,inset 0 0 0 2px rgba(18,14,10,.55);background:radial-gradient(circle,#ffd76a 0 5px,rgba(255,215,106,.18) 6px 10px,transparent 11px)';
 (document.getElementById('rpgRoot')||document.body).appendChild(ring);
 var cur=null;
 function nearest(){
@@ -67610,7 +67610,7 @@ function nearest(){
 }
 setInterval(function(){
  cur=nearest();
- if(!cur){chip.style.display='none';ring.style.display='none';return}
+ if(!cur||cur.kind==='npc'||cur.kind==='villager'){chip.style.display='none';ring.style.display='none';return} /* HUD1 one Talk prompt only, no ring on people */
  chip.style.display='block';chip.textContent=cur.act+': '+cur.label+' \u00b7 '+Math.round(cur.d/10)+'m';
  /* RING1: project through the 3D camera — the old 2D w2s position
     floated as an empty gold circle in FP/TP, nowhere near the thing
